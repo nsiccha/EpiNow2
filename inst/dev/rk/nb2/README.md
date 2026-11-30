@@ -116,7 +116,8 @@ LLVM 21 build of it, the same emitted source passes with static activity:
   residual within 3.8e-12 (scaled).
 - Exported with the six-patch LLVM-CBE, the largest C stack frame is 2.9 KB.
   The gcc-built library passes the same R comparison, bit-identical to native
-  code.
+  code. The compiler owner's read-only check compares all 126 saved values as
+  IEEE 754 bits, signed zeros included (`saved-output-bits.json`).
 - The densities equal those of the accepted `12bdb394` emission at all 42
   points; the gradients at four points differ by at most 1.1e-16.
 

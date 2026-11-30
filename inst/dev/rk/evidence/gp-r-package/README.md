@@ -49,7 +49,10 @@ explains.
 
 Acceptance is for Linux x86_64 with R 4.5.2 only. Gradients are accepted for
 Poisson observations with only `q` active; the NB2 gradients of this package's
-`kernel.c` are not accepted. The trajectories are checked against RK's native
+`kernel.c` are not accepted. The current graph's fixed-dispersion NB2 gradient
+is accepted separately, from its own build
+(`../../nb2/evidence/current-model-404f/`); this package was not rebuilt with
+it. The trajectories are checked against RK's native
 outputs and an independent manual R oracle. They are not checked against
 Stan's own trajectory outputs, which were never cached. No binary release is
 published.
