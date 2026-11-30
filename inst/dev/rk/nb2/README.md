@@ -28,6 +28,13 @@ integer count. The exact reference, failure log and hashes are retained in
 `evidence/input-check-345428/`. This is separate from the compiler owner's
 input-check lowering repair.
 
+Compiler revision `b3990c5ae4` repairs the native count check. The unchanged
+consolidated graph passes all 42 native density comparisons, with maximum
+scaled error 7.16e-12. Its C++ emission then fails on a typed local declaration
+in the breakpoint prior; no C++ or Enzyme artefact was produced. The exact
+isolated source pin, native values and failed emission log are retained in
+`evidence/typed-local-b399/`. `check_native.py` reproduces the density check.
+
 Compiled NB2 gradients remain pending. The owner's active-concentration AD
 probe also found an incorrect gradient and memory corruption. Fixed dispersion
 is a distinct activity case: the wrapper marks only the two model coordinates

@@ -21,6 +21,7 @@ mkdir -p "$out"
 out=$(cd "$out" && pwd)
 Rscript "$domain/make_reference.R" "$reference" "$out"
 julia --project="$RK_JULIA_PROJECT" "$domain/generate.jl" "$out"
+python3 "$domain/check_native.py" "$out"
 cp "$domain/enzyme-wrapper.cpp" "$out/enzyme-wrapper.cpp"
 export_args=(
   "$out/enzyme-wrapper.cpp" "$out/export"
