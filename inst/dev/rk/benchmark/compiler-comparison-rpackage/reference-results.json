@@ -1,0 +1,1236 @@
+{
+  "sampler_chains": 0,
+  "timing_scope": "Warm gradient calls from R; data/evaluator construction and compilation excluded. Native C batch timings are separate and have no native Stan counterpart.",
+  "stan_reference": "5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c",
+  "session": ["R version 4.5.2 (2025-10-31)", "Platform: x86_64-pc-linux-gnu", "Running under: Ubuntu 26.04.1 LTS", "", "Matrix products: default", "BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.1 ", "LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.1;  LAPACK version 3.12.0", "", "locale:", " [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       ", " [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   ", " [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          ", "[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   ", "", "time zone: Europe/Berlin", "tzcode source: system (glibc)", "", "attached base packages:", "[1] stats     graphics  grDevices utils     datasets  methods   base     ", "", "other attached packages:", "[1] jsonlite_2.0.0     rstan_2.32.7       StanHeaders_2.39.1", "", "loaded via a namespace (and not attached):", " [1] vctrs_0.7.3        cli_3.6.6          rlang_1.3.0        generics_0.1.4    ", " [5] S7_0.2.2           RcppParallel_6.2.1 glue_1.8.1         gridExtra_2.3.1   ", " [9] pkgbuild_1.4.8     stats4_4.5.2       scales_1.4.0       grid_4.5.2        ", "[13] tibble_3.3.1       lifecycle_1.0.5    QuickJSR_1.11.0    inline_0.3.21     ", "[17] compiler_4.5.2     codetools_0.2-20   dplyr_1.2.1        RColorBrewer_1.1-3", "[21] pkgconfig_2.0.3    Rcpp_1.1.2         farver_2.1.2       R6_2.6.1          ", "[25] tidyselect_1.2.1   parallel_4.5.2     pillar_1.11.1      magrittr_2.0.5    ", "[29] loo_2.10.1         tools_4.5.2        gtable_0.3.6       matrixStats_1.5.0 ", "[33] ggplot2_4.0.3     "],
+  "cases": [
+    {
+      "n_time": 15,
+      "parameters": 2,
+      "generation_pmf": [0, 0.20000000000000001, 0.5, 0.29999999999999999],
+      "parity": [
+        {
+          "q": [-0.02, 2.3025850929940459],
+          "gradients": {
+            "stan": [187.32983687432463, 52.610601564870997],
+            "manual": [187.32960333269276, 52.610601564870997],
+            "rkplusplus": [187.32960333269278, 52.610601564870997]
+          },
+          "values": [290.12243695219973, -45.892568756354578, -45.892568756354585],
+          "stan_vs_rk_scaled": 1.2400670850627219e-06,
+          "rk_fd": [187.32960331391268, 52.610601564140325],
+          "rk_fd_scaled": 9.9719316151201015e-11
+        },
+        {
+          "q": [-0.0050000000000000001, 2.9957322735539909],
+          "gradients": {
+            "stan": [-333.13963163147059, -102.16609928239197],
+            "manual": [-333.13962454014666, -102.16609928239197],
+            "rkplusplus": [-333.13962454014683, -102.166099282392]
+          },
+          "values": [278.92857210907653, -57.086433599477779, -57.086433599477793],
+          "stan_vs_rk_scaled": 2.1222635973449435e-08,
+          "rk_fd": [-333.13962456205104, -102.16609929614151],
+          "rk_fd_scaled": 1.3327550059113195e-10
+        },
+        {
+          "q": [0.0050000000000000001, 2.4849066497880004],
+          "gradients": {
+            "stan": [29.920399655147609, 9.984333862519982],
+            "manual": [29.92040031430415, 9.984333862519982],
+            "rkplusplus": [29.920400314304171, 9.9843338625199838]
+          },
+          "values": [298.82364069811274, -37.191365010441416, -37.191365010441395],
+          "stan_vs_rk_scaled": 2.131785389494022e-08,
+          "rk_fd": [29.920400308469652, 9.9843338574601148],
+          "rk_fd_scaled": 4.6064413499446791e-10
+        },
+        {
+          "q": [0.02, 2.0794415416798357],
+          "gradients": {
+            "stan": [205.41239493251365, 64.730287008779584],
+            "manual": [205.41267329095274, 64.730287008779584],
+            "rkplusplus": [205.41267329095274, 64.730287008779584]
+          },
+          "values": [284.85600393759398, -51.159001770960217, -51.159001770960209],
+          "stan_vs_rk_scaled": 1.348554863581483e-06,
+          "rk_fd": [205.41267327445212, 64.730287029135525],
+          "rk_fd_scaled": 3.0968890982989527e-10
+        }
+      ],
+      "timings": [
+        {
+          "backend": "stan",
+          "batch": 1,
+          "iterations": 7143,
+          "elapsed": 0.14200000000000035,
+          "cpu": 0.13700000000000001,
+          "checksum": 159700.74786043592
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 1,
+          "iterations": 12500,
+          "elapsed": 0.1419999999999999,
+          "cpu": 0.13900000000000023,
+          "checksum": 279759.53874316061
+        },
+        {
+          "backend": "manual",
+          "batch": 1,
+          "iterations": 50001,
+          "elapsed": 0.096999999999999975,
+          "cpu": 0.094000000000000306,
+          "checksum": 1118705.0153477697
+        },
+        {
+          "backend": "stan",
+          "batch": 2,
+          "iterations": 7143,
+          "elapsed": 0.12900000000000045,
+          "cpu": 0.12700000000000022,
+          "checksum": 159700.74786043592
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 2,
+          "iterations": 12500,
+          "elapsed": 0.13599999999999923,
+          "cpu": 0.13600000000000034,
+          "checksum": 279759.53874316061
+        },
+        {
+          "backend": "manual",
+          "batch": 2,
+          "iterations": 50001,
+          "elapsed": 0.10700000000000021,
+          "cpu": 0.09800000000000042,
+          "checksum": 1118705.0153477697
+        },
+        {
+          "backend": "stan",
+          "batch": 3,
+          "iterations": 7143,
+          "elapsed": 0.1379999999999999,
+          "cpu": 0.13300000000000001,
+          "checksum": 159700.74786043592
+        },
+        {
+          "backend": "manual",
+          "batch": 3,
+          "iterations": 50001,
+          "elapsed": 0.14000000000000057,
+          "cpu": 0.127,
+          "checksum": 1118705.0153477697
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 3,
+          "iterations": 12500,
+          "elapsed": 0.14700000000000024,
+          "cpu": 0.14100000000000001,
+          "checksum": 279759.53874316061
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 4,
+          "iterations": 12500,
+          "elapsed": 0.13300000000000001,
+          "cpu": 0.13199999999999967,
+          "checksum": 279759.53874316061
+        },
+        {
+          "backend": "manual",
+          "batch": 4,
+          "iterations": 50001,
+          "elapsed": 0.10200000000000031,
+          "cpu": 0.097999999999999865,
+          "checksum": 1118705.0153477697
+        },
+        {
+          "backend": "stan",
+          "batch": 4,
+          "iterations": 7143,
+          "elapsed": 0.13900000000000023,
+          "cpu": 0.13300000000000001,
+          "checksum": 159700.74786043592
+        },
+        {
+          "backend": "manual",
+          "batch": 5,
+          "iterations": 50001,
+          "elapsed": 0.099999999999999645,
+          "cpu": 0.099000000000000199,
+          "checksum": 1118705.0153477697
+        },
+        {
+          "backend": "stan",
+          "batch": 5,
+          "iterations": 7143,
+          "elapsed": 0.13699999999999957,
+          "cpu": 0.13100000000000023,
+          "checksum": 159700.74786043592
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 5,
+          "iterations": 12500,
+          "elapsed": 0.13999999999999968,
+          "cpu": 0.12700000000000067,
+          "checksum": 279759.53874316061
+        },
+        {
+          "backend": "stan",
+          "batch": 6,
+          "iterations": 7143,
+          "elapsed": 0.12200000000000077,
+          "cpu": 0.11799999999999944,
+          "checksum": 159700.74786043592
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 6,
+          "iterations": 12500,
+          "elapsed": 0.13999999999999879,
+          "cpu": 0.13300000000000001,
+          "checksum": 279759.53874316061
+        },
+        {
+          "backend": "manual",
+          "batch": 6,
+          "iterations": 50001,
+          "elapsed": 0.10099999999999909,
+          "cpu": 0.097999999999999865,
+          "checksum": 1118705.0153477697
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 7,
+          "iterations": 12500,
+          "elapsed": 0.16199999999999903,
+          "cpu": 0.15200000000000102,
+          "checksum": 279759.53874316061
+        },
+        {
+          "backend": "manual",
+          "batch": 7,
+          "iterations": 50001,
+          "elapsed": 0.1039999999999992,
+          "cpu": 0.10199999999999854,
+          "checksum": 1118705.0153477697
+        },
+        {
+          "backend": "stan",
+          "batch": 7,
+          "iterations": 7143,
+          "elapsed": 0.13900000000000112,
+          "cpu": 0.13100000000000023,
+          "checksum": 159700.74786043592
+        }
+      ],
+      "native_enzyme_timings": [
+        {
+          "backend": "manual",
+          "batch": 1,
+          "iterations": 100002,
+          "elapsed": 0.061999999999999389,
+          "cpu": 0.061999999999999389,
+          "checksum": 4495439.9478406813
+        },
+        {
+          "backend": "manual",
+          "batch": 2,
+          "iterations": 100002,
+          "elapsed": 0.064999999999999503,
+          "cpu": 0.064000000000000057,
+          "checksum": 4495439.9478406813
+        },
+        {
+          "backend": "manual",
+          "batch": 3,
+          "iterations": 100002,
+          "elapsed": 0.066000000000000725,
+          "cpu": 0.064999999999999503,
+          "checksum": 4495439.9478406813
+        },
+        {
+          "backend": "manual",
+          "batch": 4,
+          "iterations": 100002,
+          "elapsed": 0.058999999999999275,
+          "cpu": 0.059000000000001052,
+          "checksum": 4495439.9478406813
+        },
+        {
+          "backend": "manual",
+          "batch": 5,
+          "iterations": 100002,
+          "elapsed": 0.066000000000000725,
+          "cpu": 0.061999999999999389,
+          "checksum": 4495439.9478406813
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 1,
+          "iterations": 25000,
+          "elapsed": 0.24000000000000021,
+          "cpu": 0.23799999999999955,
+          "checksum": 1123838.696083409
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 2,
+          "iterations": 25000,
+          "elapsed": 0.22700000000000031,
+          "cpu": 0.22700000000000081,
+          "checksum": 1123838.696083409
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 3,
+          "iterations": 25000,
+          "elapsed": 0.22199999999999953,
+          "cpu": 0.22100000000000009,
+          "checksum": 1123838.696083409
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 4,
+          "iterations": 25000,
+          "elapsed": 0.23900000000000077,
+          "cpu": 0.23199999999999987,
+          "checksum": 1123838.696083409
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 5,
+          "iterations": 25000,
+          "elapsed": 0.23499999999999943,
+          "cpu": 0.2289999999999992,
+          "checksum": 1123838.696083409
+        }
+      ]
+    },
+    {
+      "n_time": 100,
+      "parameters": 2,
+      "generation_pmf": [0, 0.20000000000000001, 0.5, 0.29999999999999999],
+      "parity": [
+        {
+          "q": [-0.02, 2.3025850929940459],
+          "gradients": {
+            "stan": [17641.307946154047, 648.81701081424205],
+            "manual": [17641.305068813992, 648.81701081424205],
+            "rkplusplus": [17641.305068813988, 648.81701081424205]
+          },
+          "values": [1726.9314183565687, -535.97221913238616, -535.97221913238604],
+          "stan_vs_rk_scaled": 1.6309317736885389e-07,
+          "rk_fd": [17641.305067172652, 648.81701086960675],
+          "rk_fd_scaled": 9.3034100601355642e-11
+        },
+        {
+          "q": [-0.0050000000000000001, 2.9957322735539909],
+          "gradients": {
+            "stan": [-9765.5526039087035, -485.01115155790086],
+            "manual": [-9765.5525706488461, -485.01115155790086],
+            "rkplusplus": [-9765.5525706488679, -485.01115155790143]
+          },
+          "values": [1949.8848879237914, -313.0187495651636, -313.01874956516383],
+          "stan_vs_rk_scaled": 3.405483691837323e-09,
+          "rk_fd": [-9765.552578187453, -485.01115159638175],
+          "rk_fd_scaled": 7.7187780057554808e-10
+        },
+        {
+          "q": [0.0050000000000000001, 2.4849066497880004],
+          "gradients": {
+            "stan": [-2629.6219473585406, -56.317098993958055],
+            "manual": [-2629.6219511902013, -56.317098993958055],
+            "rkplusplus": [-2629.6219511901941, -56.317098993957806]
+          },
+          "values": [2021.4292827598877, -241.47435472906889, -241.47435472906895],
+          "stan_vs_rk_scaled": 1.4565579953230993e-09,
+          "rk_fd": [-2629.6219576664726, -56.317099023317496],
+          "rk_fd_scaled": 2.4618811027027557e-09
+        },
+        {
+          "q": [0.02, 2.0794415416798357],
+          "gradients": {
+            "stan": [-5814.7333965103771, -34.504510283913241],
+            "manual": [-5814.7335424607354, -34.504510283913241],
+            "rkplusplus": [-5814.7335424607445, -34.504510283913433]
+          },
+          "values": [1976.1052358786976, -286.79840161025754, -286.79840161025754],
+          "stan_vs_rk_scaled": 2.5095780259840679e-08,
+          "rk_fd": [-5814.7335498688335, -34.504510296073931],
+          "rk_fd_scaled": 1.273801308284503e-09
+        }
+      ],
+      "timings": [
+        {
+          "backend": "stan",
+          "batch": 1,
+          "iterations": 7501,
+          "elapsed": 0.15399999999999991,
+          "cpu": 0.15300000000000047,
+          "checksum": -1075890.5556481488
+        },
+        {
+          "backend": "manual",
+          "batch": 1,
+          "iterations": 30000,
+          "elapsed": 0.15599999999999881,
+          "cpu": 0.14899999999999969,
+          "checksum": -4264522.4661444454
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 1,
+          "iterations": 3125,
+          "elapsed": 0.14800000000000146,
+          "cpu": 0.14300000000000002,
+          "checksum": -453844.49204505561
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 2,
+          "iterations": 3125,
+          "elapsed": 0.13600000000000101,
+          "cpu": 0.13599999999999923,
+          "checksum": -453844.49204505561
+        },
+        {
+          "backend": "manual",
+          "batch": 2,
+          "iterations": 30000,
+          "elapsed": 0.15300000000000047,
+          "cpu": 0.14699999999999958,
+          "checksum": -4264522.4661444454
+        },
+        {
+          "backend": "stan",
+          "batch": 2,
+          "iterations": 7501,
+          "elapsed": 0.18200000000000038,
+          "cpu": 0.17199999999999882,
+          "checksum": -1075890.5556481488
+        },
+        {
+          "backend": "stan",
+          "batch": 3,
+          "iterations": 7501,
+          "elapsed": 0.20199999999999996,
+          "cpu": 0.18700000000000117,
+          "checksum": -1075890.5556481488
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 3,
+          "iterations": 3125,
+          "elapsed": 0.15899999999999892,
+          "cpu": 0.14700000000000024,
+          "checksum": -453844.49204505561
+        },
+        {
+          "backend": "manual",
+          "batch": 3,
+          "iterations": 30000,
+          "elapsed": 0.14900000000000091,
+          "cpu": 0.1460000000000008,
+          "checksum": -4264522.4661444454
+        },
+        {
+          "backend": "manual",
+          "batch": 4,
+          "iterations": 30000,
+          "elapsed": 0.14899999999999913,
+          "cpu": 0.14500000000000013,
+          "checksum": -4264522.4661444454
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 4,
+          "iterations": 3125,
+          "elapsed": 0.16600000000000037,
+          "cpu": 0.14999999999999858,
+          "checksum": -453844.49204505561
+        },
+        {
+          "backend": "stan",
+          "batch": 4,
+          "iterations": 7501,
+          "elapsed": 0.18099999999999916,
+          "cpu": 0.17099999999999993,
+          "checksum": -1075890.5556481488
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 5,
+          "iterations": 3125,
+          "elapsed": 0.14700000000000024,
+          "cpu": 0.14299999999999891,
+          "checksum": -453844.49204505561
+        },
+        {
+          "backend": "manual",
+          "batch": 5,
+          "iterations": 30000,
+          "elapsed": 0.16400000000000148,
+          "cpu": 0.15099999999999858,
+          "checksum": -4264522.4661444454
+        },
+        {
+          "backend": "stan",
+          "batch": 5,
+          "iterations": 7501,
+          "elapsed": 0.1720000000000006,
+          "cpu": 0.16799999999999982,
+          "checksum": -1075890.5556481488
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 6,
+          "iterations": 3125,
+          "elapsed": 0.1440000000000019,
+          "cpu": 0.13999999999999879,
+          "checksum": -453844.49204505561
+        },
+        {
+          "backend": "stan",
+          "batch": 6,
+          "iterations": 7501,
+          "elapsed": 0.1650000000000027,
+          "cpu": 0.15799999999999947,
+          "checksum": -1075890.5556481488
+        },
+        {
+          "backend": "manual",
+          "batch": 6,
+          "iterations": 30000,
+          "elapsed": 0.17900000000000205,
+          "cpu": 0.16200000000000137,
+          "checksum": -4264522.4661444454
+        },
+        {
+          "backend": "manual",
+          "batch": 7,
+          "iterations": 30000,
+          "elapsed": 0.17300000000000182,
+          "cpu": 0.16000000000000014,
+          "checksum": -4264522.4661444454
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 7,
+          "iterations": 3125,
+          "elapsed": 0.17999999999999972,
+          "cpu": 0.16499999999999915,
+          "checksum": -453844.49204505561
+        },
+        {
+          "backend": "stan",
+          "batch": 7,
+          "iterations": 7501,
+          "elapsed": 0.17400000000000304,
+          "cpu": 0.16300000000000026,
+          "checksum": -1075890.5556481488
+        }
+      ],
+      "native_enzyme_timings": [
+        {
+          "backend": "manual",
+          "batch": 1,
+          "iterations": 60000,
+          "elapsed": 0.21199999999999974,
+          "cpu": 0.20000000000000284,
+          "checksum": 217382511.8368268
+        },
+        {
+          "backend": "manual",
+          "batch": 2,
+          "iterations": 60000,
+          "elapsed": 0.20699999999999719,
+          "cpu": 0.19699999999999918,
+          "checksum": 217382511.8368268
+        },
+        {
+          "backend": "manual",
+          "batch": 3,
+          "iterations": 60000,
+          "elapsed": 0.19400000000000261,
+          "cpu": 0.19099999999999895,
+          "checksum": 217382511.8368268
+        },
+        {
+          "backend": "manual",
+          "batch": 4,
+          "iterations": 60000,
+          "elapsed": 0.18999999999999773,
+          "cpu": 0.18599999999999994,
+          "checksum": 217382511.8368268
+        },
+        {
+          "backend": "manual",
+          "batch": 5,
+          "iterations": 60000,
+          "elapsed": 0.19000000000000128,
+          "cpu": 0.18600000000000227,
+          "checksum": 217382511.8368268
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 1,
+          "iterations": 6250,
+          "elapsed": 0.31400000000000006,
+          "cpu": 0.28699999999999892,
+          "checksum": 22653921.859848343
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 2,
+          "iterations": 6250,
+          "elapsed": 0.25799999999999912,
+          "cpu": 0.25600000000000256,
+          "checksum": 22653921.859848343
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 3,
+          "iterations": 6250,
+          "elapsed": 0.24700000000000344,
+          "cpu": 0.24699999999999867,
+          "checksum": 22653921.859848343
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 4,
+          "iterations": 6250,
+          "elapsed": 0.25899999999999679,
+          "cpu": 0.25400000000000134,
+          "checksum": 22653921.859848343
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 5,
+          "iterations": 6250,
+          "elapsed": 0.27200000000000202,
+          "cpu": 0.2569999999999979,
+          "checksum": 22653921.859848343
+        }
+      ]
+    },
+    {
+      "n_time": 365,
+      "parameters": 2,
+      "generation_pmf": [0, 0.20000000000000001, 0.5, 0.29999999999999999],
+      "parity": [
+        {
+          "q": [-0.02, 2.3025850929940459],
+          "gradients": {
+            "stan": [364967.13803822553, 3719.6808565206693],
+            "manual": [364967.12154354632, 3719.6808565206693],
+            "rkplusplus": [364967.12154354627, 3719.6808565206693]
+          },
+          "values": [1684.7189384106857, -6596.7186393176162, -6596.7186393176171],
+          "stan_vs_rk_scaled": 4.5194847291016562e-08,
+          "rk_fd": [364967.12149528321, 3719.6808548287663],
+          "rk_fd_scaled": 4.5472940206286112e-10
+        },
+        {
+          "q": [-0.0050000000000000001, 2.9957322735539909],
+          "gradients": {
+            "stan": [48470.862263939409, -140.8734737221607],
+            "manual": [48470.862273676539, -140.8734737221607],
+            "rkplusplus": [48470.86227367643, -140.87347372216249]
+          },
+          "values": [7269.2893717017005, -1012.1482060266028, -1012.1482060266029],
+          "stan_vs_rk_scaled": 2.0087986552549601e-10,
+          "rk_fd": [48470.861470320873, -140.87347403801687],
+          "rk_fd_scaled": 1.6573647730578781e-08
+        },
+        {
+          "q": [0.0050000000000000001, 2.4849066497880004],
+          "gradients": {
+            "stan": [-279956.16604819446, -2228.2144931275566],
+            "manual": [-279956.16619913635, -2228.2144931275566],
+            "rkplusplus": [-279956.16619913559, -2228.2144931275543]
+          },
+          "values": [6869.6037882614355, -1411.8337894668728, -1411.8337894668705],
+          "stan_vs_rk_scaled": 5.3915797127376507e-10,
+          "rk_fd": [-279956.16813689139, -2228.214492333791],
+          "rk_fd_scaled": 6.9216152024270998e-09
+        },
+        {
+          "q": [0.02, 2.0794415416798357],
+          "gradients": {
+            "stan": [-2988757.2092685211, -21529.702561625178],
+            "manual": [-2988757.3013237813, -21529.702561625178],
+            "rkplusplus": [-2988757.3013237827, -21529.702561625178]
+          },
+          "values": [-8180.64088531589, -16462.078463044185, -16462.07846304417],
+          "stan_vs_rk_scaled": 3.080050481008717e-08,
+          "rk_fd": [-2988757.3129362864, -21529.702567931963],
+          "rk_fd_scaled": 3.8853940578275336e-09
+        }
+      ],
+      "timings": [
+        {
+          "backend": "manual",
+          "batch": 1,
+          "iterations": 11539,
+          "elapsed": 0.15200000000000102,
+          "cpu": 0.1509999999999998,
+          "checksum": -8237834737.6124744
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 1,
+          "iterations": 1035,
+          "elapsed": 0.14899999999999736,
+          "cpu": 0.14299999999999713,
+          "checksum": -739881317.40131533
+        },
+        {
+          "backend": "stan",
+          "batch": 1,
+          "iterations": 3948,
+          "elapsed": 0.12999999999999901,
+          "cpu": 0.12799999999999889,
+          "checksum": -2818156795.1393886
+        },
+        {
+          "backend": "manual",
+          "batch": 2,
+          "iterations": 11539,
+          "elapsed": 0.16100000000000136,
+          "cpu": 0.15600000000000114,
+          "checksum": -8237834737.6124744
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 2,
+          "iterations": 1035,
+          "elapsed": 0.18799999999999883,
+          "cpu": 0.17999999999999972,
+          "checksum": -739881317.40131533
+        },
+        {
+          "backend": "stan",
+          "batch": 2,
+          "iterations": 3948,
+          "elapsed": 0.12899999999999778,
+          "cpu": 0.125,
+          "checksum": -2818156795.1393886
+        },
+        {
+          "backend": "manual",
+          "batch": 3,
+          "iterations": 11539,
+          "elapsed": 0.17300000000000182,
+          "cpu": 0.16400000000000148,
+          "checksum": -8237834737.6124744
+        },
+        {
+          "backend": "stan",
+          "batch": 3,
+          "iterations": 3948,
+          "elapsed": 0.14000000000000057,
+          "cpu": 0.13100000000000023,
+          "checksum": -2818156795.1393886
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 3,
+          "iterations": 1035,
+          "elapsed": 0.15700000000000003,
+          "cpu": 0.15200000000000102,
+          "checksum": -739881317.40131533
+        },
+        {
+          "backend": "stan",
+          "batch": 4,
+          "iterations": 3948,
+          "elapsed": 0.13200000000000145,
+          "cpu": 0.13000000000000256,
+          "checksum": -2818156795.1393886
+        },
+        {
+          "backend": "manual",
+          "batch": 4,
+          "iterations": 11539,
+          "elapsed": 0.15599999999999881,
+          "cpu": 0.15200000000000102,
+          "checksum": -8237834737.6124744
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 4,
+          "iterations": 1035,
+          "elapsed": 0.1460000000000008,
+          "cpu": 0.14200000000000301,
+          "checksum": -739881317.40131533
+        },
+        {
+          "backend": "manual",
+          "batch": 5,
+          "iterations": 11539,
+          "elapsed": 0.18200000000000216,
+          "cpu": 0.16999999999999815,
+          "checksum": -8237834737.6124744
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 5,
+          "iterations": 1035,
+          "elapsed": 0.16399999999999793,
+          "cpu": 0.16199999999999903,
+          "checksum": -739881317.40131533
+        },
+        {
+          "backend": "stan",
+          "batch": 5,
+          "iterations": 3948,
+          "elapsed": 0.13100000000000023,
+          "cpu": 0.12800000000000011,
+          "checksum": -2818156795.1393886
+        },
+        {
+          "backend": "stan",
+          "batch": 6,
+          "iterations": 3948,
+          "elapsed": 0.1440000000000019,
+          "cpu": 0.1319999999999979,
+          "checksum": -2818156795.1393886
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 6,
+          "iterations": 1035,
+          "elapsed": 0.1720000000000006,
+          "cpu": 0.16199999999999903,
+          "checksum": -739881317.40131533
+        },
+        {
+          "backend": "manual",
+          "batch": 6,
+          "iterations": 11539,
+          "elapsed": 0.16300000000000026,
+          "cpu": 0.15900000000000247,
+          "checksum": -8237834737.6124744
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 7,
+          "iterations": 1035,
+          "elapsed": 0.1650000000000027,
+          "cpu": 0.16000000000000014,
+          "checksum": -739881317.40131533
+        },
+        {
+          "backend": "stan",
+          "batch": 7,
+          "iterations": 3948,
+          "elapsed": 0.15499999999999758,
+          "cpu": 0.15100000000000213,
+          "checksum": -2818156795.1393886
+        },
+        {
+          "backend": "manual",
+          "batch": 7,
+          "iterations": 11539,
+          "elapsed": 0.18299999999999983,
+          "cpu": 0.17199999999999704,
+          "checksum": -8237834737.6124744
+        }
+      ],
+      "native_enzyme_timings": [
+        {
+          "backend": "manual",
+          "batch": 1,
+          "iterations": 23078,
+          "elapsed": 0.34700000000000131,
+          "cpu": 0.30600000000000083,
+          "checksum": 365775474.48203671
+        },
+        {
+          "backend": "manual",
+          "batch": 2,
+          "iterations": 23078,
+          "elapsed": 0.29899999999999949,
+          "cpu": 0.28400000000000003,
+          "checksum": 365775474.48203671
+        },
+        {
+          "backend": "manual",
+          "batch": 3,
+          "iterations": 23078,
+          "elapsed": 0.31400000000000006,
+          "cpu": 0.28300000000000236,
+          "checksum": 365775474.48203671
+        },
+        {
+          "backend": "manual",
+          "batch": 4,
+          "iterations": 23078,
+          "elapsed": 0.29599999999999937,
+          "cpu": 0.28500000000000014,
+          "checksum": 365775474.48203671
+        },
+        {
+          "backend": "manual",
+          "batch": 5,
+          "iterations": 23078,
+          "elapsed": 0.31500000000000128,
+          "cpu": 0.29699999999999704,
+          "checksum": 365775474.48203671
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 1,
+          "iterations": 2070,
+          "elapsed": 0.32899999999999707,
+          "cpu": 0.31299999999999994,
+          "checksum": 33111802.350855462
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 2,
+          "iterations": 2070,
+          "elapsed": 0.31300000000000239,
+          "cpu": 0.29600000000000293,
+          "checksum": 33111802.350855462
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 3,
+          "iterations": 2070,
+          "elapsed": 0.37699999999999889,
+          "cpu": 0.35300000000000031,
+          "checksum": 33111802.350855462
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 4,
+          "iterations": 2070,
+          "elapsed": 0.35300000000000153,
+          "cpu": 0.3279999999999994,
+          "checksum": 33111802.350855462
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 5,
+          "iterations": 2070,
+          "elapsed": 0.31999999999999673,
+          "cpu": 0.29999999999999949,
+          "checksum": 33111802.350855462
+        }
+      ]
+    },
+    {
+      "n_time": 1000,
+      "parameters": 2,
+      "generation_pmf": [0, 0.20000000000000001, 0.5, 0.29999999999999999],
+      "parity": [
+        {
+          "q": [-0.02, 2.3025850929940459],
+          "gradients": {
+            "stan": [3034740.4777853168, 11946.970648046417],
+            "manual": [3034740.4248078093, 11946.970648046417],
+            "rkplusplus": [3034740.4248078112, 11946.970648046417]
+          },
+          "values": [-32928.928942263468, -55638.428880648731, -55638.428880648731],
+          "stan_vs_rk_scaled": 1.7457007785826149e-08,
+          "rk_fd": [3034740.4247731902, 11946.970622375375],
+          "rk_fd_scaled": 2.1485692893514434e-09
+        },
+        {
+          "q": [-0.0050000000000000001, 2.9957322735539909],
+          "gradients": {
+            "stan": [1938203.9287669933, 5368.895571385824],
+            "manual": [1938203.9284001242, 5368.895571385824],
+            "rkplusplus": [1938203.9284001249, 5368.895571385824]
+          },
+          "values": [15852.590534331155, -6856.909404054164, -6856.9094040541659],
+          "stan_vs_rk_scaled": 1.8928259122272753e-10,
+          "rk_fd": [1938203.9138022265, 5368.8955658799387],
+          "rk_fd_scaled": 7.5316589310099536e-09
+        },
+        {
+          "q": [0.0050000000000000001, 2.4849066497880004],
+          "gradients": {
+            "stan": [-12953252.878553774, -36428.997162003892],
+            "manual": [-12953252.881021252, -36428.997162003892],
+            "rkplusplus": [-12953252.881021244, -36428.997162003892]
+          },
+          "values": [-1647.1807431945647, -24356.680681579834, -24356.680681579808],
+          "stan_vs_rk_scaled": 1.904903792288429e-10,
+          "rk_fd": [-12953253.268644404, -36428.997183975298],
+          "rk_fd_scaled": 2.9924770345407586e-08
+        },
+        {
+          "q": [0.02, 2.0794415416798357],
+          "gradients": {
+            "stan": [-4927023097.43262, -11533159.169192076],
+            "manual": [-4927023146.746172, -11533159.169192076],
+            "rkplusplus": [-4927023146.7461681, -11533159.169192076]
+          },
+          "values": [-11457174.385048194, -11479883.884986578, -11479883.884986553],
+          "stan_vs_rk_scaled": 1.0008791739531587e-08,
+          "rk_fd": [-4927023302.0409946, -11533159.166574478],
+          "rk_fd_scaled": 3.1518995741651812e-08
+        }
+      ],
+      "timings": [
+        {
+          "backend": "rkplusplus",
+          "batch": 1,
+          "iterations": 307,
+          "elapsed": 0.12700000000000244,
+          "cpu": 0.1190000000000021,
+          "checksum": -379998300796.52087
+        },
+        {
+          "backend": "manual",
+          "batch": 1,
+          "iterations": 3261,
+          "elapsed": 0.13000000000000256,
+          "cpu": 0.11900000000000333,
+          "checksum": -4022025877844.3418
+        },
+        {
+          "backend": "stan",
+          "batch": 1,
+          "iterations": 1516,
+          "elapsed": 0.11299999999999955,
+          "cpu": 0.10400000000000276,
+          "checksum": -1870366290837.8801
+        },
+        {
+          "backend": "stan",
+          "batch": 2,
+          "iterations": 1516,
+          "elapsed": 0.1039999999999992,
+          "cpu": 0.098999999999996646,
+          "checksum": -1870366290837.8801
+        },
+        {
+          "backend": "manual",
+          "batch": 2,
+          "iterations": 3261,
+          "elapsed": 0.11400000000000432,
+          "cpu": 0.1129999999999971,
+          "checksum": -4022025877844.3418
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 2,
+          "iterations": 307,
+          "elapsed": 0.125,
+          "cpu": 0.12199999999999989,
+          "checksum": -379998300796.52087
+        },
+        {
+          "backend": "stan",
+          "batch": 3,
+          "iterations": 1516,
+          "elapsed": 0.090000000000003411,
+          "cpu": 0.086999999999996191,
+          "checksum": -1870366290837.8801
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 3,
+          "iterations": 307,
+          "elapsed": 0.11200000000000188,
+          "cpu": 0.1109999999999971,
+          "checksum": -379998300796.52087
+        },
+        {
+          "backend": "manual",
+          "batch": 3,
+          "iterations": 3261,
+          "elapsed": 0.11500000000000199,
+          "cpu": 0.10999999999999943,
+          "checksum": -4022025877844.3418
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 4,
+          "iterations": 307,
+          "elapsed": 0.12100000000000222,
+          "cpu": 0.11599999999999966,
+          "checksum": -379998300796.52087
+        },
+        {
+          "backend": "manual",
+          "batch": 4,
+          "iterations": 3261,
+          "elapsed": 0.11200000000000188,
+          "cpu": 0.11200000000000188,
+          "checksum": -4022025877844.3418
+        },
+        {
+          "backend": "stan",
+          "batch": 4,
+          "iterations": 1516,
+          "elapsed": 0.088999999999998636,
+          "cpu": 0.089000000000005741,
+          "checksum": -1870366290837.8801
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 5,
+          "iterations": 307,
+          "elapsed": 0.12599999999999767,
+          "cpu": 0.12400000000000233,
+          "checksum": -379998300796.52087
+        },
+        {
+          "backend": "stan",
+          "batch": 5,
+          "iterations": 1516,
+          "elapsed": 0.088000000000000966,
+          "cpu": 0.087999999999993861,
+          "checksum": -1870366290837.8801
+        },
+        {
+          "backend": "manual",
+          "batch": 5,
+          "iterations": 3261,
+          "elapsed": 0.12199999999999989,
+          "cpu": 0.11400000000000432,
+          "checksum": -4022025877844.3418
+        },
+        {
+          "backend": "manual",
+          "batch": 6,
+          "iterations": 3261,
+          "elapsed": 0.1180000000000021,
+          "cpu": 0.11299999999999955,
+          "checksum": -4022025877844.3418
+        },
+        {
+          "backend": "stan",
+          "batch": 6,
+          "iterations": 1516,
+          "elapsed": 0.10699999999999932,
+          "cpu": 0.10600000000000165,
+          "checksum": -1870366290837.8801
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 6,
+          "iterations": 307,
+          "elapsed": 0.10800000000000409,
+          "cpu": 0.10800000000000409,
+          "checksum": -379998300796.52087
+        },
+        {
+          "backend": "stan",
+          "batch": 7,
+          "iterations": 1516,
+          "elapsed": 0.097999999999998977,
+          "cpu": 0.094999999999998863,
+          "checksum": -1870366290837.8801
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 7,
+          "iterations": 307,
+          "elapsed": 0.13300000000000267,
+          "cpu": 0.13100000000000023,
+          "checksum": -379998300796.52087
+        },
+        {
+          "backend": "manual",
+          "batch": 7,
+          "iterations": 3261,
+          "elapsed": 0.14399999999999835,
+          "cpu": 0.13400000000000034,
+          "checksum": -4022025877844.3418
+        }
+      ],
+      "native_enzyme_timings": [
+        {
+          "backend": "manual",
+          "batch": 1,
+          "iterations": 6522,
+          "elapsed": 0.23299999999999699,
+          "cpu": 0.22599999999999909,
+          "checksum": -34954433340.307167
+        },
+        {
+          "backend": "manual",
+          "batch": 2,
+          "iterations": 6522,
+          "elapsed": 0.25500000000000256,
+          "cpu": 0.23799999999999955,
+          "checksum": -34954433340.307167
+        },
+        {
+          "backend": "manual",
+          "batch": 3,
+          "iterations": 6522,
+          "elapsed": 0.24900000000000233,
+          "cpu": 0.24399999999999977,
+          "checksum": -34954433340.307167
+        },
+        {
+          "backend": "manual",
+          "batch": 4,
+          "iterations": 6522,
+          "elapsed": 0.22399999999999665,
+          "cpu": 0.21800000000000352,
+          "checksum": -34954433340.307167
+        },
+        {
+          "backend": "manual",
+          "batch": 5,
+          "iterations": 6522,
+          "elapsed": 0.23600000000000421,
+          "cpu": 0.22399999999999898,
+          "checksum": -34954433340.307167
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 1,
+          "iterations": 614,
+          "elapsed": 0.25099999999999767,
+          "cpu": 0.24399999999999977,
+          "checksum": -3278244208.3442144
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 2,
+          "iterations": 614,
+          "elapsed": 0.25999999999999801,
+          "cpu": 0.24599999999999511,
+          "checksum": -3278244208.3442144
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 3,
+          "iterations": 614,
+          "elapsed": 0.23300000000000409,
+          "cpu": 0.22499999999999665,
+          "checksum": -3278244208.3442144
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 4,
+          "iterations": 614,
+          "elapsed": 0.23199999999999932,
+          "cpu": 0.22400000000000375,
+          "checksum": -3278244208.3442144
+        },
+        {
+          "backend": "rkplusplus",
+          "batch": 5,
+          "iterations": 614,
+          "elapsed": 0.2359999999999971,
+          "cpu": 0.22699999999999676,
+          "checksum": -3278244208.3442144
+        }
+      ]
+    }
+  ]
+}

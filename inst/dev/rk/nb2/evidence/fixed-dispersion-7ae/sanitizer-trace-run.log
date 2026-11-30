@@ -1,0 +1,4 @@
+
+[kb-run-compact] pid=1080167 pgid=1080167 argv=bash .cache/rk/nb2-7ae/trace-first-point.sh started=2026-11-30T16:21:56Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.H979ns
+[kb-run-compact] exit=1 elapsed=1s ended=2026-11-30T16:21:56Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.H979ns
+[kb-run-compact] host-pressure at child exit: mem_avail_kb=73883632 swap_free_kb=2782816 load1=25.88

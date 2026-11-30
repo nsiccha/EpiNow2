@@ -1,0 +1,4 @@
+freeing without malloc   %549 = phi ptr [ %551, %548 ], [ %546, %.preheader ] in   call void @free(ptr noundef nonnull %549) #33
+freeing without malloc   %552 = load ptr, ptr %549, align 8, !tbaa !83 in   call void @free(ptr noundef %552) #33
+freeing without malloc   %549 = phi ptr [ %551, %548 ], [ %546, %.preheader ] in   call void @free(ptr noundef nonnull %549) #34
+freeing without malloc   %552 = load ptr, ptr %549, align 8, !tbaa !83 in   call void @free(ptr noundef %552) #34

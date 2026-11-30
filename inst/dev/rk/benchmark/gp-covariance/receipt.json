@@ -1,0 +1,62 @@
+{
+  "status": "Completed bounded benchmark",
+  "integrated_GP_gate": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/receipt.toml",
+  "integrated_GP_commit": "7ae408107889ecb40032862bac8bf0cc025d7ae7",
+  "fresh_GP_AD_receipt": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/compiled-llvm-results.json",
+  "benchmark_RK_library_commit": "17e63f4878f6c8503dd06dd712770032e2671c8f",
+  "benchmark_RK_scope": "Previously accepted shared SE/Mat\u00e9rn graph with runtime family choice, native LLVM through its exported C ABI. No exported-C backend claimed.",
+  "Stan_recompiles": 0,
+  "fits": 0,
+  "chains": 0,
+  "commands": [
+    [
+      "R",
+      "CMD",
+      "SHLIB",
+      "gp_bridge.c",
+      "-o",
+      "gp_bridge.so",
+      "-ldl"
+    ],
+    [
+      "Rscript",
+      "--vanilla",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/gp-covariance-benchmark/benchmark.R",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/gp-covariance-benchmark"
+    ]
+  ],
+  "input_sha256_before_and_after": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/receipt.toml": "de0ea6944a550f9210a792f7b1d2a4f10ce9361e94caf571dbf207d8c2fad4a4",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/compiled-llvm-results.json": "ec95b93f9b5062b5d4a71803ff83ddd636a87e9aebc2a5d5ab8183a88c2422f9",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-covariance/primary_rt_delay.jl": "05f5907a89ca47b36f428987830629724a38df3b959db23a8c97a8f491737b95",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-covariance/emitted/gp-llvm.so": "0ea162c37e8dc81b513a3bc1576c872296b9db0b3fd0930db09b0a1971d6f077",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-covariance/emitted/emission.toml": "dc00b3a0a759252c21ca20ee0bc5c296e198560ae5ab718d663b163b01b6f5b6",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-covariance/emitted/export/manifest.json": "2b030512c3601f55d86b909462ff19b58230fdf4d0ee7426b3b25ec38de989fb",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-covariance/upstream-comparison/results.json": "ee97eed8a3f98b61b54f69df3b8fafa3e4146b0b015b58dcd2383b3e17531f84",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-covariance/upstream-comparison/compiled-points.json": "f8bcb7a14396ca1c534a9582ea96b939876793a0998cf0416da0840dbaf4d5ba",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-covariance/upstream-comparison/receipt.json": "601a7e0549f1faabc3cff3fed0d8a73101f02a2be60149fdef595efd67d4e0d5",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-covariance/stan_data.R": "07e5bf7123e632af3407a356c8dbe3935ee086986c4674817f7cae73138baf7a",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-native-cache/sourceCpp-x86_64-pc-linux-gnu-1.1.2/sourcecpp_250d827e1e325/sourceCpp_2.so": "6c7cb3649accaef18d659183293dba58bfbed934c4c1fa7680762faf49198ec4",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-native-cache/sourceCpp-x86_64-pc-linux-gnu-1.1.2/sourcecpp_250d827e1e325/stan_native.cpp.R": "123bb518c63b69c8ea38fa3e8228bc79d9d6d7c70f1d472586492f04800fa201",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-native-cache/sourceCpp-x86_64-pc-linux-gnu-1.1.2/sourcecpp_250d827e1e325/stan_native.cpp": "e0527246def89a891122f2550abf3739d4edcc21912b4bcc5921f025749e27ba",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan_model.hpp": "788c288bc5e6f7f5fc92773bd1190c821e86114eff907ed9b6a67fed83813038",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-header-provenance.json": "8ab0cbf522ec01ca65390c844635a184f9f1c529081c3045e95a5a93c1013677",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/gp-covariance-benchmark/gp_bridge.c": "ec5d247bdf30758c0b716d44afa36189010e78bc42c39c10c9c40a6034ae9fdb",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/gp-covariance-benchmark/benchmark.R": "8a9a7d635b1a3e12c0868cbe368060ee9fde09c82235a5bdb1f0f91a1efd6ba7",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/gp-covariance-benchmark/abi-schema.json": "a05ad85253d66c5ff2ea71c2fe35faec44c35e9933bbe3f9b04d3fb25a7a54a0"
+  },
+  "bridge_sha256": "8c1181317a3d99ac949e48e14ab7e20944eb91523c33493ec2f82b0ea816c489",
+  "artifacts": {
+    "benchmark.R": "8a9a7d635b1a3e12c0868cbe368060ee9fde09c82235a5bdb1f0f91a1efd6ba7",
+    "gp_bridge.c": "ec5d247bdf30758c0b716d44afa36189010e78bc42c39c10c9c40a6034ae9fdb",
+    "gp_bridge.o": "c0417a36a77ae09d8a185b5bf54a8dc9d6373eb9bb409220ddb77a0a560ec26b",
+    "gp_bridge.so": "8c1181317a3d99ac949e48e14ab7e20944eb91523c33493ec2f82b0ea816c489",
+    "bridge-build.log": "64690f2b59ea8e4b9715a83fef852c7a277cb890e703cf46f782c8e32611176b",
+    "build-receipt.json": "94d1cee6a8fb42a287ccd02d846548c5f42c55d408ed2c2eaf2bb2f655fe731a",
+    "preparation.json": "a71c80834809dec47243b4fd87501af965f5196e524e9b5e238cf9333d31fe85",
+    "run.py": "14aa1766706bd292a4506ee1cb484cd05207effbacc2a89f2c18aaba0c084806",
+    "results.json": "b78f424946893c7435c24097ad137205b68a30856dec6bfb1b850b07a5f5a603",
+    "run.log": "5cb78dfa4a51baa3e0709251d59f06ef4ec611ee338d7e1a05c96d465f949d4b",
+    "abi-schema.json": "a05ad85253d66c5ff2ea71c2fe35faec44c35e9933bbe3f9b04d3fb25a7a54a0"
+  }
+}

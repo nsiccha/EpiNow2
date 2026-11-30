@@ -1,0 +1,97 @@
+{
+  "status": "PASS bounded prototype; pending downstream acceptance/consolidation",
+  "base_source": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/generated/primary.jl",
+  "base_sha256": "12bdb394acc271d941fcba60cf07285cc4f8212bbfb3dc9b66c39f3fb1afcdf0",
+  "model_sha256": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+  "patch_sha256": "64360f2663e0f1f114af043d7c5ab0d10d4f3686005cd4654e4b34f0a18b2c65",
+  "compiler_commit": "7ae408107889ecb40032862bac8bf0cc025d7ae7",
+  "compiler_git_status": "",
+  "native_assertions": 306,
+  "fixture_count": 16,
+  "basis_have": [
+    "gp_on",
+    "gp_M",
+    "gp_L",
+    "n_time",
+    "n_centre",
+    "gp_stationary",
+    "gp_future_fixed",
+    "gp_fixed_from"
+  ],
+  "basis_order": "time-major: (t-1)*gp_M+j; t outer, j inner",
+  "full_have_count": 33,
+  "staged_have": "original ordered HAVE tuple plus gp_basis::Vector{Float64}",
+  "public_api": [
+    "prepare(model; have=basis_have, want=:gp_basis)",
+    "prepare(model; have=(original_have...,:gp_basis), want=:log_density)",
+    "cpp_source(model; have=basis_have, want=:gp_basis, runtime=:portable)",
+    "cpp_source(model; have=(original_have...,:gp_basis), want=:log_density, runtime=:portable)"
+  ],
+  "basis_length_semantics": "Existing checked indexing reads the active time-major prefix; short active storage fails, surplus entries are ignored, GP-off storage is unused. Same-length stale settings remain caller responsibility.",
+  "native_result": "Original, full factored, and staged deterministic outputs are bit-exact for the checked inputs; arrays are independently owned and inputs unchanged.",
+  "ordinary_ad_scope": "Ordinary Enzyme reverse differentiation of emitted primal with only q active; all preparation inputs and supplied basis constant. No derivative w.r.t preparation settings claimed.",
+  "max_gradient_scaled_error_vs_full": 0.0,
+  "max_gradient_scaled_error_vs_independent_fd": 1.812800398081942e-08,
+  "body_structure": {
+    "gp_original": {
+      "source_sha256": "783733108efcedf23bd093644d53af29e5cd757f588ec7c2ac9319a90d4bf782",
+      "bytes": 761552,
+      "body_sine_calls": 1,
+      "body_for_regions": 27,
+      "body_while_regions": 1
+    },
+    "gp_full": {
+      "source_sha256": "a834e6079fe452ec9c1a221ac9261cdf5bb224587beb4f13d6d8e8ca0f3dfbac",
+      "bytes": 765774,
+      "body_sine_calls": 1,
+      "body_for_regions": 29,
+      "body_while_regions": 1
+    },
+    "gp_staged": {
+      "source_sha256": "37945180f38a3f74d6edeee811e06546bda977c68498a5bdf1918c57455c91b1",
+      "bytes": 757072,
+      "body_sine_calls": 0,
+      "body_for_regions": 25,
+      "body_while_regions": 1
+    },
+    "gp_basis": {
+      "source_sha256": "c19a8b5c80e202c902754c82b8905cc0f5b7cecc18862a282fcebbc428aab630",
+      "bytes": 21624,
+      "body_sine_calls": 1,
+      "body_for_regions": 5,
+      "body_while_regions": 0
+    }
+  },
+  "scope": "Poisson fixed-point values and gradients only; runtime NB2 branch preserved but active dispersion not tested; no fits/chains",
+  "limits": [
+    "No automatic cache invalidation; caller regenerates after any basis HAVE dependency changes. Same-length stale or reordered content is not authenticated.",
+    "Time-major vector equals as.vector(t(PHI)) for upstream R column-major PHI; production should query this authored graph.",
+    "Basis storage costs O(gp_dimension*gp_M); retained loops and capacities remain runtime.",
+    "Preparation setting derivatives (for example gp_L) are not represented by treating basis as constant. Only q derivatives checked.",
+    "NB2 remains in the same model source; new acceptance uses Poisson and inactive dispersion.",
+    "Reference original-primary.jl is an immutable test snapshot, not a maintained second model. Consolidate basis.patch into downstream primary.jl.",
+    "Active invalid gp_L/rho/q combinations were not tested. Factoring may change ordering among independent failing recipes; first-error equivalence for such inputs is not established. Checked active short-basis failure and GP-off inactive-setting laziness are evidenced separately."
+  ],
+  "fits": 0,
+  "chains": 0,
+  "external_math_binding": "Exact existing benchmark/cpp_export/nb2_reverse_rmath.c forwards ordinary-Enzyme digamma to Rf_digamma; no authored derivative added",
+  "compiler_modifications": false,
+  "downstream_modifications": false,
+  "evidence": {
+    "primary.jl": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+    "basis.patch": "64360f2663e0f1f114af043d7c5ab0d10d4f3686005cd4654e4b34f0a18b2c65",
+    "check_native.jl": "0141aa5de16c904debb395dfdb0f7e6d7930887e49f84ee2afd6684f846984f5",
+    "make_wrapper.py": "5d0eeaa7953177efffd807c0075fe852ea88c7faaa6426f56c5383c7616bb511",
+    "check_compiled.py": "c4562ab22116f1efbafccc7c8cbeffab739f8355701f51aed295a82b5a982e0e",
+    "fixtures.json": "2d374731f059fc1f540ab6507df1912cbeffde3634fa6bccb4b63ee512bcdfe0",
+    "emitted/native-receipt.json": "f5b4a25ca664798d4006e7ee187f9a014e5264702ff6bdb01997c1210801ccbb",
+    "check_native-before-toml-fix.jl": "fe4eef3078ff7dea5d6fcef50ea41cd2deef34d7fdf79775227561761069f645",
+    "native.log": "b82c9afc92c6b5d283e2483668de69db9e839a2edd132cef713b901154b737c9",
+    "emitted/compiled-receipt.json": "9b27a116233f4071c631f4b1a56fc5d45e95787967c9314f0954ea51507a4d9b",
+    "emitted/export/manifest.json": "1712d3938b020c0cb3dc7d05ef84188586b792d115dfab5d71014e8b6614e682",
+    "emitted/rmath-link-provenance.json": "d3779e89960b44870f4df2d7387bc8d826b0153f9d1ba33b13f1d46565066e6d",
+    "emitted/rmath-bridge.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee",
+    "emitted/rmath-bridge.o": "90107d9c7a6b0d2c553e0731bc081bd54a530506ff1581ef7e2cc66b98888f81",
+    "emitted/basis-llvm.so": "f760e445d8a2e3583bff3b4104fc57cbb6b32f6895b4fc6e2d8eddcf64098ba9"
+  }
+}

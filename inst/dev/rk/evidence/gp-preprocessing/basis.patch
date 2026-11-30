@@ -1,0 +1,30 @@
+--- a/inst/dev/rk/generated/primary.jl
++++ b/inst/dev/rk/generated/primary.jl
+@@ -79,13 +79,26 @@
+         end
+         weights
+     end
++    # Data-only, time-major basis. A WANT query can prepare this once; a
++    # later density query can supply it through HAVE without changing the model.
++    gp_basis::Vector{Float64} = begin
++        table = zeros(gp_on ? gp_dimension * gp_M : 0)
++        if gp_on
++            for t in 1:gp_dimension
++                for j in 1:gp_M
++                    table[(t - 1) * gp_M + j] = sin(pi / (2 * gp_L) * (gp_x[t] + gp_L) * j) / sqrt(gp_L)
++                end
++            end
++        end
++        table
++    end
+     gp_noise = begin
+         noise = zeros(gp_dimension)
+         if gp_on
+             for t in 1:gp_dimension
+                 value = 0.0
+                 for j in 1:gp_M
+-                    basis = sin(pi / (2 * gp_L) * (gp_x[t] + gp_L) * j) / sqrt(gp_L)
++                    basis = gp_basis[(t - 1) * gp_M + j]
+                     value += basis * gp_spectral[j] * q[gp_offset + 2 + j]
+                 end
+                 noise[t] = value

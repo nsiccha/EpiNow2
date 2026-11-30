@@ -1,0 +1,21 @@
+{
+  "export_command": [
+    "/usr/bin/python3",
+    "/home/niko/.local/state/kb-agents-worktrees/ReactiveKernels-cran/benchmark/cpp_export/export.py",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-default/softplus-fixed/enzyme-wrapper.cpp",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-default/softplus-fixed/export",
+    "--clang",
+    "/usr/lib/llvm-21/bin/clang++",
+    "--opt",
+    "/usr/lib/llvm-21/bin/opt",
+    "--enzyme",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/enzyme-build21/Enzyme/LLVMEnzyme-21.so",
+    "--cbe",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/r-package-smoke/cbe-compat/build22-diagnostics/tools/llvm-cbe/llvm-cbe"
+  ],
+  "export_exit_code": 1,
+  "native_LLVM_point_check_exit_code": 0,
+  "C_point_check_exit_code": null,
+  "no_generated_source_or_IR_edits": true,
+  "all_23_fixtures_including_midpoint_required": true
+}

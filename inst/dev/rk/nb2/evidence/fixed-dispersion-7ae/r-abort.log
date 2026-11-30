@@ -1,0 +1,10 @@
+
+[kb-run-compact] pid=973514 pgid=973514 argv=bash .cache/rk/nb2-7ae/check-linked.sh started=2026-11-30T16:20:00Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.SKgRyp
+using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+gcc -I"/usr/share/R/include" -DNDEBUG      -std=gnu17 -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c math_runtime.c -o math_runtime.o
+gcc -shared -L/usr/lib/R/lib -Wl,-Bsymbolic-functions -Wl,--package-metadata=%7B%22type%22:%22deb%22%2C%22os%22:%22ubuntu%22%2C%22name%22:%22r-base%22%2C%22version%22:%224.5.2-1ubuntu2%22%2C%22architecture%22:%22amd64%22%7D -flto=auto -ffat-lto-objects -Wl,-z,relro -o rkcranbridge.so kernel.o adapter.o bridge.o math_runtime.o -lm -L/usr/lib/R/lib -lR
+free(): invalid pointer
+.cache/rk/nb2-7ae/check-linked.sh: line 14: 973588 Aborted                    (core dumped) Rscript "$domain/check_compiled.R" "$out"
+[kb-run-compact] attribution: child returned signal-shaped status 134 (SIG6) while this wrapper stayed alive — either the child was signaled directly or its shell propagated a signaled descendant's status.
+[kb-run-compact] exit=134 elapsed=6s ended=2026-11-30T16:20:04Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.SKgRyp
+[kb-run-compact] host-pressure at child exit: mem_avail_kb=71138960 swap_free_kb=2757248 load1=34.45

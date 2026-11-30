@@ -1,0 +1,15 @@
+{
+  "source_directory": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/smoke",
+  "changes": "Only shell replay paths changed. Source, generated C, Rmath ABI binding and recorded numerical results are preserved unchanged.",
+  "sha256": {
+    "manifest.json": "a702af71fdf7aa407e2feff837f7d319b714284b9098ad428378f594b9598ab7",
+    "parity-rmath.csv": "3f3109d2b031fb56f992b07faec740065bdd0a945bea309878d17fd8b83e054d",
+    "check-active-gamma.sh": "7750024ee25765a27880b0cf0f1d2901f1bafd24c92dee95c6e91f3790e97795",
+    "generate-active-gamma.jl": "7a7a6f92fdff2bf500c1cd48c5dd22f0a05a83bfaf7c390a9a3e96c6d408efd7",
+    "active-gamma-ad.cpp": "80b8ae5f5253d7362d0c7e0dfb1fe2a460e195cd60fb6ba4de368f0276d684cc",
+    "check-active-gamma.R": "025c29f14a1ac5ee81ceaad52162cf72edd8ded185825050503ad3ea53039eb1",
+    "active-gamma.cpp": "270b6161c0d0f26eb33f270d0f6d26098c6b587e61f7c23851ebd12659d2c84d",
+    "kernel.c": "028921e424eb785e315a34a3e060d5602e502de519f0c70943fa5174ce9357ba",
+    "active-gamma-rmath.c": "553e1af3f442d56e43edc03799bfa9d8fa93f7b1f901235e76ecf60e19711e1e"
+  }
+}

@@ -52,6 +52,23 @@
 
 ## Documentation
 
+- Added squared-exponential covariance selection to the developer graph and
+  retained its upstream gradient comparisons.
+- Consolidated the developer Rt, delay, GP and observation-family graph and
+  preserved the verified GP gradient comparison evidence.
+- Fixed source archive naming in the native macOS developer check and recorded
+  its partial platform result.
+- Added developer reference fixtures for fixed-dispersion negative-binomial
+  observation models, including changed dimensions, sparse and empty
+  observations, and a standalone memory-safety harness.
+- Added developer gradient benchmarks and direct Stan comparison evidence for
+  breakpoint Rt and fixed reporting delays.
+- Named the developer graph's GP sine basis as one recipe that can be prepared
+  once and supplied to later density evaluations.
+- Recorded developer evidence for the fixed-dispersion negative-binomial
+  gradient memory failure, a fresh GP compiler acceptance, and timings for GP
+  covariance, GP basis staging and compiler inlining.
+
 - The prior choice guide vignette now draws more samples in its `estimate_secondary()` examples to avoid low tail effective sample size warnings in the rendered output.
 - Clarified the Stan documentation for delay-related vectors and their lookup index arrays, naming them explicitly as ragged data structures and linking to the Stan User's Guide section on the topic.
 - Documented input consistency requirements that were previously only enforced in code but not spelled out in the function documentation, and what happens when they are not met: the distribution family and finite-maximum requirements checked by `gt_opts()`, `delay_opts()` and `trunc_opts()`; the zero-first-element requirement for nonparametric generation times; the rejection of `rt_opts(pop_period = "all")` without a non-zero `pop`, and the separate warning issued when a fixed `pop` is smaller than the cumulative case count; the requirement that `opts_list()` overrides be named by region, and that unmatched names are silently unused; and the requirement that truncation snapshots in `estimate_truncation()` cover a complete, gap-free range of dates, which is not currently checked.

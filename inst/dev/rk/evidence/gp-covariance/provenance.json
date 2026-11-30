@@ -1,0 +1,331 @@
+{
+  "upstream": {
+    "repository": "https://github.com/epiforecasts/EpiNow2",
+    "main_commit": "5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c",
+    "main_version": "1.9.0.9000",
+    "release_tag": "v1.9.0",
+    "release_commit": "35b7f5a07b14db5691468c48226e78b6b359e1f4",
+    "license": "MIT; copyright (c) 2020 EpiForecasts",
+    "license_file": "https://github.com/epiforecasts/EpiNow2/blob/5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c/LICENSE.md#L1",
+    "third_party_notice": "R_to_r.hpp cites Apache-2.0 CDCgov/Rt-without-renewal d6344cc6e451e3e6c4188e4984247f890ae60795; retain attribution and applicable license text when redistributing derived source."
+  },
+  "RK_commit": "17e63f4878f6c8503dd06dd712770032e2671c8f",
+  "base_model": {
+    "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-default/primary_rt_delay.jl",
+    "sha256": "65f8fac82fdb575ab286a752da89aa89d10a054dc5272108f21046b5c08a7fd1",
+    "unchanged_after_patch_dry_run": true
+  },
+  "integration": {
+    "patch": "covariance.patch",
+    "lines": 44,
+    "patch_dry_run_exit_code": 0,
+    "new_source": "primary_rt_delay.jl",
+    "new_source_sha256": "05f5907a89ca47b36f428987830629724a38df3b959db23a8c97a8f491737b95",
+    "purpose": "Apply this small increment to the single canonical downstream authored graph while integrating NB2 and preceding GP features. This snapshot is validation evidence, not a permanent second model.",
+    "API_change": "One trailing runtime Bool gp_squared_exponential; false preserves Mat\u00e9rn3/2, true selects squared-exponential. Unconstrained parameter layout and all prior/transform graphs unchanged.",
+    "R_mapper": "gp_squared_exponential true maps to upstream gp_type=0, nu=Inf; false maps to gp_type=2, nu=1.5.",
+    "source_of_truth": "Inference density and deterministic trajectory outputs are WANT cuts of the same graph. reference.R is an independent test oracle only."
+  },
+  "supported_configuration": {
+    "covariances": [
+      "Mat\u00e9rn3/2",
+      "squared-exponential / exponentiated-quadratic"
+    ],
+    "runtime": "GP on/off; stationary/nonstationary; positive or bounded rho; alpha/rho prior hyperparameters; M/L; forecast holding; breakpoint schedule; data lengths",
+    "other": "Existing fixed generation/reporting PMFs and Poisson observation scope retained",
+    "priors": "Same positive Normal alpha, LogNormal rho, standard-normal eta, initial Rt and breakpoint priors; all Jacobians unchanged",
+    "fixture_lengths": [
+      1,
+      3,
+      15,
+      30,
+      100
+    ],
+    "fixture_basis_sizes": [
+      1,
+      4,
+      12,
+      16
+    ],
+    "explicit_exclusions": [
+      "Automatic prior-quantile M/L preprocessing",
+      "Mat\u00e9rn1/2 and5/2 covariance",
+      "Periodic covariance",
+      "NB2 integration owned by downstream",
+      "Portable C export remains blocked by separately owned CBE freeze support"
+    ]
+  },
+  "SE_formula": {
+    "upstream_function": "diagSPD_EQ",
+    "source": "inst/stan/functions/gaussian_process.stan:19",
+    "url": "https://github.com/epiforecasts/EpiNow2/blob/5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c/inst/stan/functions/gaussian_process.stan#L19",
+    "rho_scaling": "rho_basis=2*rho/max(noise_dimension-1,1)",
+    "spectral_weights": "alpha*sqrt(sqrt(2*pi)*rho_basis)*exp(-0.25*(rho_basis*pi/(2*L))^2*j^2)",
+    "basis_and_Rt": "Existing sine basis, stationary path or centered cumulative increments, holding and all priors unchanged"
+  },
+  "native_results": {
+    "status": "PASS",
+    "assertions": 885,
+    "fixtures": 34,
+    "log": "emission.log",
+    "test_file_sha256": "9cf66cb5885a8af03fd07b48494f56b25b9afbd73c77f1ed5b7d951526b04353",
+    "test_file_unchanged_after_FD_oracle_upgrade": true,
+    "emission": "emitted/emission.toml",
+    "WANT_cuts": [
+      "log_density",
+      "R",
+      "infections",
+      "reports",
+      "gp_noise",
+      "gp_path",
+      "gp_rho"
+    ]
+  },
+  "compiled_results": {
+    "status": "PASS all34 ordinary-Enzyme LLVM gradient/primal/trajectory/input-ownership fixtures",
+    "density_max_abs_error": 2.5011104298755527e-12,
+    "gradient_max_scaled_FD_error": 1.812800398081942e-08,
+    "trajectory_max_abs_error": 7.105427357601002e-14,
+    "acceptance_scaled_gradient_tolerance": 2e-07,
+    "evidence": "emitted/compiled-llvm-results.json",
+    "ordinary_AD_pipeline": "native_export.py performs the same preprocessing/Clang/ordinary-Enzyme/optimization stages as the generic driver, without invoking CBE. No generated source or IR edits; full source/tool hashes in emitted/export/manifest.json.",
+    "CBE_invocations": 0
+  },
+  "oracle_precision": {
+    "status": "Original central h1e-6 roundoff on new long-series case diagnosed; no model/library or tolerance change",
+    "original_fixtures": "fixtures-first-central-fd.json",
+    "original_failure": "emitted/gradient-failure.json",
+    "diagnostic": "oracle-diagnostic.json",
+    "method": "Fourth-order centered finite differences at h1e-4 for all34 fixtures; diagnostic/test oracle only, never a derivative implementation",
+    "long_case_scaled_error_central_h1e6": 1.143936e-06,
+    "long_case_scaled_error_fourth_order_h1e4": 1.812800398081942e-08,
+    "long_case_scaled_error_fourth_order_h5e4": 1.984655e-09
+  },
+  "upstream_comparison": {
+    "receipt": "upstream-comparison/receipt.json",
+    "points": 102,
+    "summary": {
+      "fixtures": 34,
+      "points": 102,
+      "mapping_max_abs_error": 1.0064837852041819e-11,
+      "density_difference_max_error": 4.547473508864641e-12,
+      "omitted_constant_max_error": 7.275957614183426e-12,
+      "compiled_manual_R_max_error": 2.5011104298755527e-12,
+      "gradient_max_abs_error": 0.0034653590118978173,
+      "gradient_max_scaled_error": 0.000267468037629451
+    },
+    "gradient_attribution_residual": 4.819080598710956e-09,
+    "sampler_chains": 0,
+    "fits": 0
+  },
+  "artifacts": {
+    "native_export.py": {
+      "bytes": 4012,
+      "sha256": "6edc6d25ea06a867a3817994c83f9ffdec8b2dd266024c1cce6744ecd4b142d8"
+    },
+    "stan_data.R": {
+      "bytes": 6020,
+      "sha256": "07e5bf7123e632af3407a356c8dbe3935ee086986c4674817f7cae73138baf7a"
+    },
+    "check_native.jl": {
+      "bytes": 139904,
+      "sha256": "9cf66cb5885a8af03fd07b48494f56b25b9afbd73c77f1ed5b7d951526b04353"
+    },
+    "emission.log": {
+      "bytes": 1312,
+      "sha256": "7f73e864b0d08d16efd2b8c3f1d06e36db84a38c2bb9333cbd7d37345263df5b"
+    },
+    "make_check.py": {
+      "bytes": 2653,
+      "sha256": "c1c519f156e627deadfa358908504c0b255ba9a315512938e5642bdcc2d3ca55"
+    },
+    "oracle-diagnostic.json": {
+      "bytes": 5359,
+      "sha256": "e21d1e8435b0a30e3304b1e99b622eb68beccf6f43ac8ba7cd20f5e82e18c921"
+    },
+    "regression-inputs.json": {
+      "bytes": 39918,
+      "sha256": "c3b03eab0f86a4332cada7f83538c67d21bca78d02abc8c67bee4db6cb7e04d6"
+    },
+    "enzyme-wrapper.cpp": {
+      "bytes": 4232,
+      "sha256": "add78ae23f33bc95888d4e8d841f33e81a3b3ebf3ec2074f48535270b46d8085"
+    },
+    "check_compiled.py": {
+      "bytes": 5030,
+      "sha256": "8622ded4678b5eb62da7ef8a41cf7fe3787d87f328a8ab93f164ff0a188acd49"
+    },
+    "fixtures.json": {
+      "bytes": 186537,
+      "sha256": "1dfd51af37670355002e36f6823765c95d9fd87825e92231ebbcfdee533af22e"
+    },
+    "run_gradient.sh": {
+      "bytes": 395,
+      "sha256": "30648773b1e706388a63b47b816a9b274b346c62a8f5b419a7f58d24856cd7b2"
+    },
+    "diagnose_oracle.R": {
+      "bytes": 1271,
+      "sha256": "5c07fa3fda6d3bddaa2077485b5c40e16dc05ee8d345f280f233665c0abb5396"
+    },
+    "reference.R": {
+      "bytes": 8386,
+      "sha256": "ed578be4055fed84f20a9da597b1520b40f4dbca6b9b2aa9b0b55ed816d4621f"
+    },
+    "run_emission.sh": {
+      "bytes": 402,
+      "sha256": "605ef5f71cf124f4b939169ebae867e7b5ab445e0a68fe7b70cd89d8ba2e9b89"
+    },
+    "emit.jl": {
+      "bytes": 1622,
+      "sha256": "f225508115a3d6ae627dec33815b16c7fddeffe0c05e3140ec483432072d878c"
+    },
+    "fixtures-first-central-fd.json": {
+      "bytes": 186492,
+      "sha256": "85f5aaf565ff0c9adf1f1a7035a6b473469a6155824328e851433497a16571c7"
+    },
+    "covariance.patch": {
+      "bytes": 2010,
+      "sha256": "a7b6a435554f36be8b30689c79223b78142f2dcfda8f084e2c14ce03a44ef5b0"
+    },
+    "primary_rt_delay.jl": {
+      "bytes": 10778,
+      "sha256": "05f5907a89ca47b36f428987830629724a38df3b959db23a8c97a8f491737b95"
+    },
+    "upstream-comparison/compiled-points.json": {
+      "bytes": 152205,
+      "sha256": "f8bcb7a14396ca1c534a9582ea96b939876793a0998cf0416da0840dbaf4d5ba"
+    },
+    "upstream-comparison/growth-discrepancy.json": {
+      "bytes": 286171,
+      "sha256": "9ed8da67847264a5e42b6d8fdb1441433306c95ae4eebce2d4348c79f2414423"
+    },
+    "upstream-comparison/diagnose_growth.R": {
+      "bytes": 4064,
+      "sha256": "416c532fbef46a16d427f51fa6fa61cf11375b8edbdeeff26423d394f61d9910"
+    },
+    "upstream-comparison/run.R": {
+      "bytes": 129,
+      "sha256": "74f14fe819fc7341892c55ffb524e0d38e9fdfd297da31ccf6035fa96271aa77"
+    },
+    "upstream-comparison/upstream-generated.cpp": {
+      "bytes": 603396,
+      "sha256": "120c046dd69a8b217d700507ba57f2d911efa08a221740afc561041323e521f4"
+    },
+    "upstream-comparison/prepare_compiled.py": {
+      "bytes": 3303,
+      "sha256": "9421a685a6a13589c04b978d4d785b39aef014223155acbb64ff37c0bd28dda5"
+    },
+    "upstream-comparison/run-check.sh": {
+      "bytes": 213,
+      "sha256": "14c787f9fb3d320067b5aaf17f41e3980773f6491e90ff04eb2e00016b7c64d1"
+    },
+    "upstream-comparison/results.json": {
+      "bytes": 238121,
+      "sha256": "ee97eed8a3f98b61b54f69df3b8fafa3e4146b0b015b58dcd2383b3e17531f84"
+    },
+    "upstream-comparison/run.log": {
+      "bytes": 6973,
+      "sha256": "d1e21163b1189557ab08ffdd19542620f9feb0115e2eb44d8b3eefc423ad95f6"
+    },
+    "upstream-comparison/receipt.json": {
+      "bytes": 3349,
+      "sha256": "ba07318b3feafeeaf47d3176de8ec172ee850231aea9a0d94dd7fc0bc9dd71b7"
+    },
+    "upstream-comparison/compare.R": {
+      "bytes": 8635,
+      "sha256": "9e6f46477381aac68b8371b89fd67cfc492595faca848c630dc09cdd3ff69f35"
+    },
+    "emitted/epinow2_gp_R.cpp": {
+      "bytes": 54871,
+      "sha256": "fed1bb0f45fa9faacd97d3fd5c7a038b1e8c5036868c01db71235ef751b83ee7"
+    },
+    "emitted/emission.toml": {
+      "bytes": 911,
+      "sha256": "dc00b3a0a759252c21ca20ee0bc5c296e198560ae5ab718d663b163b01b6f5b6"
+    },
+    "emitted/epinow2_gp_path.cpp": {
+      "bytes": 45208,
+      "sha256": "3eae3124825b5d5addabc49e16e85e0ef8f87c4ee2a375dc113ab5912f5923db"
+    },
+    "emitted/epinow2_gp.cpp": {
+      "bytes": 143572,
+      "sha256": "4d6c55648daa27f02953cf2a686808ae4a0b3ef8787b63a4b3ca455970931bcf"
+    },
+    "emitted/epinow2_gp_rho.cpp": {
+      "bytes": 16687,
+      "sha256": "f41091bf8dfa9408492dd6827260aad7d04a11e3975f4680ea886afd010d0f30"
+    },
+    "emitted/compiled-llvm-results.json": {
+      "bytes": 51321,
+      "sha256": "41dd1696ec8bdabe0ef4d620e6a30f9b5520f71bf519a16ce13b0adaec2bf3d8"
+    },
+    "emitted/epinow2_gp_infections.cpp": {
+      "bytes": 76584,
+      "sha256": "88ddf2b16332f7459eb9867a4a690e67e7a627dd29b5a10d95e6fccc87ef9ebf"
+    },
+    "emitted/enzyme-wrapper.cpp": {
+      "bytes": 4232,
+      "sha256": "add78ae23f33bc95888d4e8d841f33e81a3b3ebf3ec2074f48535270b46d8085"
+    },
+    "emitted/structure.json": {
+      "bytes": 1047,
+      "sha256": "d0646480e48e9d0f22719b30d5339496e238207982aee508f7753aae8503fc18"
+    },
+    "emitted/epinow2_gp_noise.cpp": {
+      "bytes": 40882,
+      "sha256": "9ce00d0f49986c4796b5c1386301054736920c7fbcb783f25dc8827ceed7b2c8"
+    },
+    "emitted/gp-llvm.so": {
+      "bytes": 183008,
+      "sha256": "0ea162c37e8dc81b513a3bc1576c872296b9db0b3fd0930db09b0a1971d6f077"
+    },
+    "emitted/epinow2_gp_reports.cpp": {
+      "bytes": 83920,
+      "sha256": "0f8175fcc289cce9c7cbee24b83f064d62b74911b7cb9a9420f4c4cb0df3d067"
+    },
+    "emitted/gradient-failure.json": {
+      "bytes": 79097,
+      "sha256": "0817b749b5ca48daca337cb98909b5ca160b7d69f20acf56b02ff25871df1c20"
+    },
+    "emitted/export/manifest.json": {
+      "bytes": 3361,
+      "sha256": "2b030512c3601f55d86b909462ff19b58230fdf4d0ee7426b3b25ec38de989fb"
+    },
+    "emitted/export/translation-unit.ii": {
+      "bytes": 1093949,
+      "sha256": "eeb80d62b9c825bbf7b7ba73ac4922e291409b810b8adcf477c8e7b69b6ca1b1"
+    },
+    "emitted/export/enzyme.ll": {
+      "bytes": 3637044,
+      "sha256": "1a6bc07edfcdc700632aa382f0d94624336ad8d1b02625bcae849e158402c132"
+    },
+    "emitted/export/optimize.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "emitted/export/optimized.ll": {
+      "bytes": 4849483,
+      "sha256": "b0686958671a9fda73e15793237760fb9508386e5884707df1bc1ce1fc5fdc0c"
+    },
+    "emitted/export/commands.json": {
+      "bytes": 1635,
+      "sha256": "397680336e48c6e6969191c51f546b166cfc5ac241b7d4eec71d80ac948c2c9c"
+    },
+    "emitted/export/clang.log": {
+      "bytes": 2090,
+      "sha256": "9f9b50595f5cf7d20db3a980fd67d816ec52f56b810dffce39dac27d55855aeb"
+    },
+    "emitted/export/primal.ll": {
+      "bytes": 709472,
+      "sha256": "ecfe3571dc77378715f4b4d7602cd1197d335786b758b2b014cf93c458db1bb9"
+    },
+    "emitted/export/preprocess.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "emitted/export/enzyme.log": {
+      "bytes": 486,
+      "sha256": "f7d99193bc5d4de57818af45cc7158927f87fd164113d881e0c736843fc5773b"
+    }
+  }
+}

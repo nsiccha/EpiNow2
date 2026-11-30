@@ -1,0 +1,205 @@
+{
+  "inputs": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/smoke/rk-committed-c-export/optimized.ll": "1f2585b4bb31952db5f52750fb78065a3b4ea00468e9f0ed5b8ce0a55bff901a",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/r-package-smoke/rk-packed-adapter/epinow2_rk_adapter.c": "0b196447894cf2c58797bc03eeeadf24e7c1ec3afadd069335958eefc547613b",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/model_api.h": "6e9c3a002f6268cb2de8c05af498a1e1d6cf9b9a424ce39310c5a319e977bd12",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/smoke/rk-committed-c-export/manifest.json": "166b76500d8de23bc91c8bc245d4779be462f09681c53f2f2dee1a1d24e365da",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/smoke/rk-committed-c-export/kernel.c": "ab85b4af4835b7c52d15f953188f85051e80a4f7ffb65326b5c9a5d3aeaeab6c",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/fixture.json": "fd8f72b8bb277efd8c01a443f66d896aab5bb339089012e80a75f0ade9827a6f",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/stan_data.R": "eaadc11d4e371ed0d211be7d1b51d25beebc4a6630147c514d98317f19e786ab",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/reference-results.json": "59e254202a08b066e2579d672569467eca941805648cc1ceb97a994be60c6f5e",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk-gcc.so": "bb54a9a07efaaf3b8446c78507c593692c7f1fc2c7d46d5f91b86a6601888170",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk-clang-21.so": "0b750c28f2b0d1fedc260e4eeb58ddd1e0bbee85a6e7fda965c387b8d40f9eb7",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/builds.json": "7829b5413058fe934eeb32c8911c356887c12fac500be10683c9eeece516718a",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/bridge.so": "1840090422bd9778f3c3920ba0d7986986119130d1a178a2abffbbbeb3400075",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/bridge.c": "6e08cbab7d4f8bf9d3116a39209c7e02051e096432b28b6288b4f7ba5cbe440d",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-native-cache/sourceCpp-x86_64-pc-linux-gnu-1.1.2/sourcecpp_250d827e1e325/sourceCpp_2.so": "6c7cb3649accaef18d659183293dba58bfbed934c4c1fa7680762faf49198ec4",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-native-cache/sourceCpp-x86_64-pc-linux-gnu-1.1.2/sourcecpp_250d827e1e325/stan_native.cpp.R": "123bb518c63b69c8ea38fa3e8228bc79d9d6d7c70f1d472586492f04800fa201"
+  },
+  "compiler_version": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-21/bin\n",
+  "commands": [
+    {
+      "command": [
+        "clang-21",
+        "-O2",
+        "-fPIC",
+        "-c",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/smoke/rk-committed-c-export/optimized.ll",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm-sameabi/kernel.o"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.272408464923501,
+      "log": "compile-ir.log"
+    },
+    {
+      "command": [
+        "clang-21",
+        "-O2",
+        "-std=c17",
+        "-fPIC",
+        "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+        "-c",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/r-package-smoke/rk-packed-adapter/epinow2_rk_adapter.c",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm-sameabi/adapter.o"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.07472223811782897,
+      "log": "compile-adapter.log"
+    },
+    {
+      "command": [
+        "clang-21",
+        "-shared",
+        "-Wl,-z,defs",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm-sameabi/kernel.o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm-sameabi/adapter.o",
+        "-lm",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm.so"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.03174178907647729,
+      "log": "link-libc-libm.log"
+    }
+  ],
+  "existing_c_builds": {
+    "input_sources": {
+      "manual_raw.c": {
+        "source": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/manual/epinow2_raw.c",
+        "sha256": "fccac5cf2dcacd5de6ef385e457a1a5ce4b649c4d2baa85d0206547c3b570a30"
+      },
+      "manual_adapter.c": {
+        "source": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/manual/epinow2_adapter.c",
+        "sha256": "9ffd23429e36b3550a5688a44e48e78612948710d1d0509f280dfe200ae87b3d"
+      },
+      "rk_raw.c": {
+        "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/smoke/rk-committed-c-export/kernel.c",
+        "sha256": "ab85b4af4835b7c52d15f953188f85051e80a4f7ffb65326b5c9a5d3aeaeab6c"
+      },
+      "rk_adapter.c": {
+        "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/r-package-smoke/rk-packed-adapter/epinow2_rk_adapter.c",
+        "sha256": "0b196447894cf2c58797bc03eeeadf24e7c1ec3afadd069335958eefc547613b"
+      },
+      "model_api.h": {
+        "source": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/generated/density/model_api.h",
+        "sha256": "6e9c3a002f6268cb2de8c05af498a1e1d6cf9b9a424ce39310c5a319e977bd12"
+      },
+      "fixture.json": {
+        "source": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/fixed_rt_fixture.json",
+        "sha256": "fd8f72b8bb277efd8c01a443f66d896aab5bb339089012e80a75f0ade9827a6f"
+      },
+      "stan_data.R": {
+        "source": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/fixed_rt_stan_data.R",
+        "sha256": "eaadc11d4e371ed0d211be7d1b51d25beebc4a6630147c514d98317f19e786ab"
+      },
+      "reference-results.json": {
+        "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/results.json",
+        "sha256": "59e254202a08b066e2579d672569467eca941805648cc1ceb97a994be60c6f5e"
+      }
+    },
+    "builds": [
+      {
+        "compiler": "gcc",
+        "compiler_version": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+        "model": "manual",
+        "command": [
+          "gcc",
+          "-O2",
+          "-std=c17",
+          "-fPIC",
+          "-shared",
+          "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/manual_raw.c",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/manual_adapter.c",
+          "-lm",
+          "-o",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/manual-gcc.so"
+        ],
+        "exit_code": 0,
+        "build_seconds": 0.20384433609433472,
+        "library": "manual-gcc.so",
+        "library_sha256": "049e9a12f57bdfc6f7bd33c161794b1f5f3553f7e7074159dc0fb6c8c3a1849c"
+      },
+      {
+        "compiler": "gcc",
+        "compiler_version": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+        "model": "rk",
+        "command": [
+          "gcc",
+          "-O2",
+          "-std=c17",
+          "-fPIC",
+          "-shared",
+          "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_adapter.c",
+          "-lm",
+          "-o",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk-gcc.so"
+        ],
+        "exit_code": 0,
+        "build_seconds": 0.7791970090474933,
+        "library": "rk-gcc.so",
+        "library_sha256": "bb54a9a07efaaf3b8446c78507c593692c7f1fc2c7d46d5f91b86a6601888170"
+      },
+      {
+        "compiler": "clang-21",
+        "compiler_version": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+        "model": "manual",
+        "command": [
+          "clang-21",
+          "-O2",
+          "-std=c17",
+          "-fPIC",
+          "-shared",
+          "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/manual_raw.c",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/manual_adapter.c",
+          "-lm",
+          "-o",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/manual-clang-21.so"
+        ],
+        "exit_code": 0,
+        "build_seconds": 0.23143554897978902,
+        "library": "manual-clang-21.so",
+        "library_sha256": "87fd3793f1bafb3eb526e2add45be76369a36cd64aedad0321ae82e543bdc9c3"
+      },
+      {
+        "compiler": "clang-21",
+        "compiler_version": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+        "model": "rk",
+        "command": [
+          "clang-21",
+          "-O2",
+          "-std=c17",
+          "-fPIC",
+          "-shared",
+          "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_adapter.c",
+          "-lm",
+          "-o",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk-clang-21.so"
+        ],
+        "exit_code": 0,
+        "build_seconds": 0.598964530043304,
+        "library": "rk-clang-21.so",
+        "library_sha256": "0b750c28f2b0d1fedc260e4eeb58ddd1e0bbee85a6e7fda965c387b8d40f9eb7"
+      }
+    ],
+    "loaded_baseline": {
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/bridge.so": "1840090422bd9778f3c3920ba0d7986986119130d1a178a2abffbbbeb3400075",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/bridge.c": "6e08cbab7d4f8bf9d3116a39209c7e02051e096432b28b6288b4f7ba5cbe440d",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-native-cache/sourceCpp-x86_64-pc-linux-gnu-1.1.2/sourcecpp_250d827e1e325/sourceCpp_2.so": "6c7cb3649accaef18d659183293dba58bfbed934c4c1fa7680762faf49198ec4",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-native-cache/sourceCpp-x86_64-pc-linux-gnu-1.1.2/sourcecpp_250d827e1e325/stan_native.cpp.R": "123bb518c63b69c8ea38fa3e8228bc79d9d6d7c70f1d472586492f04800fa201"
+    }
+  },
+  "native_llvm_sha256": "2760f0de97dd972e4e5e8e190e6875f4d47e144f88e6c6ba5177cea18fa9e436",
+  "native_llvm_path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm.so",
+  "objects": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm-sameabi/kernel.o": "b1b6d4ef0ce2084783c75ea19ca8ed1baf37898637132743627538ab84d73b9e",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm-sameabi/adapter.o": "57507d3f3b967a08b667f3c14721112f265a5b4af700d0378e60b605634bd165"
+  }
+}

@@ -1,0 +1,97 @@
+[
+  {
+    "fixture": "gp_off",
+    "median_us": {
+      "baseline_native": 16.18712956419317,
+      "baseline_oldCBE": 53.143079237713074,
+      "baseline_newCBE": 48.59447219604147,
+      "inline_native": 4.582444321829856,
+      "inline_oldCBE": 10.586164944649447,
+      "inline_newCBE": 4.812621857190748
+    },
+    "inlining_speedup_native": 3.532422529845239,
+    "inlining_speedup_new_CBE": 10.097296990710865,
+    "bit_count_speedup_inlined": 2.1996668881915578,
+    "combined_export_speedup": 11.042438158383394,
+    "inlined_newCBE_to_native_time": 1.050230296146616,
+    "old_and_new_CBE_gradient_bytes_identical_for_each_compiler": true,
+    "max_absolute_gradient_difference_to_baseline_native": 2.220446049250313e-16,
+    "post_timing_all_gradient_value_bytes_identical": true
+  },
+  {
+    "fixture": "default_GP_prior_settings",
+    "median_us": {
+      "baseline_native": 26.882133056133057,
+      "baseline_oldCBE": 64.75984738955823,
+      "baseline_newCBE": 56.735796923076826,
+      "inline_native": 9.174467021276596,
+      "inline_oldCBE": 17.952298906439854,
+      "inline_newCBE": 8.900821043028737
+    },
+    "inlining_speedup_native": 2.9301029687926765,
+    "inlining_speedup_new_CBE": 6.3742206082789625,
+    "bit_count_speedup_inlined": 2.0169261711536577,
+    "combined_export_speedup": 7.275716147588335,
+    "inlined_newCBE_to_native_time": 0.970173092604372,
+    "old_and_new_CBE_gradient_bytes_identical_for_each_compiler": true,
+    "max_absolute_gradient_difference_to_baseline_native": 2.220446049250313e-16,
+    "post_timing_all_gradient_value_bytes_identical": true
+  },
+  {
+    "fixture": "stationary_matern32",
+    "median_us": {
+      "baseline_native": 25.53999328558639,
+      "baseline_oldCBE": 68.51692127071824,
+      "baseline_newCBE": 54.936212606837614,
+      "inline_native": 9.502304040800313,
+      "inline_oldCBE": 16.63468107942349,
+      "inline_newCBE": 9.875333070244674
+    },
+    "inlining_speedup_native": 2.6877684797207704,
+    "inlining_speedup_new_CBE": 5.5629731388367745,
+    "bit_count_speedup_inlined": 1.6844678514738285,
+    "combined_export_speedup": 6.938188391555754,
+    "inlined_newCBE_to_native_time": 1.039256692676079,
+    "old_and_new_CBE_gradient_bytes_identical_for_each_compiler": true,
+    "max_absolute_gradient_difference_to_baseline_native": 1.2212453270876722e-15,
+    "post_timing_all_gradient_value_bytes_identical": true
+  },
+  {
+    "fixture": "more_basis",
+    "median_us": {
+      "baseline_native": 33.441681210415204,
+      "baseline_oldCBE": 73.81078360655738,
+      "baseline_newCBE": 67.23855638166047,
+      "inline_native": 13.493582586786093,
+      "inline_oldCBE": 24.4314591503268,
+      "inline_newCBE": 13.961479586281982
+    },
+    "inlining_speedup_native": 2.4783396844633208,
+    "inlining_speedup_new_CBE": 4.816005063512503,
+    "bit_count_speedup_inlined": 1.7499190540186171,
+    "combined_export_speedup": 5.286745086751482,
+    "inlined_newCBE_to_native_time": 1.0346755204917994,
+    "old_and_new_CBE_gradient_bytes_identical_for_each_compiler": true,
+    "max_absolute_gradient_difference_to_baseline_native": 1.887379141862766e-15,
+    "post_timing_all_gradient_value_bytes_identical": true
+  },
+  {
+    "fixture": "extended_held_forecast",
+    "median_us": {
+      "baseline_native": 32.195131510416665,
+      "baseline_oldCBE": 77.78237331081081,
+      "baseline_newCBE": 63.16298869346734,
+      "inline_native": 10.780551444606111,
+      "inline_oldCBE": 22.373572003218023,
+      "inline_newCBE": 11.105880562951674
+    },
+    "inlining_speedup_native": 2.98640859661451,
+    "inlining_speedup_new_CBE": 5.687346296895538,
+    "bit_count_speedup_inlined": 2.0145698376997196,
+    "combined_export_speedup": 7.003710590071225,
+    "inlined_newCBE_to_native_time": 1.0301774097565608,
+    "old_and_new_CBE_gradient_bytes_identical_for_each_compiler": true,
+    "max_absolute_gradient_difference_to_baseline_native": 1.4210854715202004e-14,
+    "post_timing_all_gradient_value_bytes_identical": true
+  }
+]

@@ -1,0 +1,87 @@
+{
+  "input": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/enzyme-wrapper.cpp",
+  "input_sha256": "9e8b3388c7125efb7475bca42f5ab31b967521a10a853fd694f8de523ffe8240",
+  "enzyme_plugin": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/enzyme-build21/Enzyme/LLVMEnzyme-21.so",
+  "enzyme_plugin_sha256": "b541fe54b9f4231d7da834449b5b80b6e249a1e75e6a407aa9aa1b4f87c4df5a",
+  "versions": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-21/bin\n",
+    "opt": "Ubuntu LLVM version 21.1.8\n  Optimized build.\n  Default target: x86_64-pc-linux-gnu\n  Host CPU: znver5\n",
+    "cbe": "Ubuntu LLVM version 22.1.2\n  Optimized build.\n\n  Registered Targets:\n    aarch64     - AArch64 (little endian)\n    aarch64_32  - AArch64 (little endian ILP32)\n    aarch64_be  - AArch64 (big endian)\n    amdgcn      - AMD GCN GPUs\n    arm         - ARM\n    arm64       - ARM64 (little endian)\n    arm64_32    - ARM64 (little endian ILP32)\n    armeb       - ARM (big endian)\n    avr         - Atmel AVR Microcontroller\n    bpf         - BPF (host endian)\n    bpfeb       - BPF (big endian)\n    bpfel       - BPF (little endian)\n    c           - C backend\n    hexagon     - Hexagon\n    lanai       - Lanai\n    loongarch32 - 32-bit LoongArch\n    loongarch64 - 64-bit LoongArch\n    m68k        - Motorola 68000 family\n    mips        - MIPS (32-bit big endian)\n    mips64      - MIPS (64-bit big endian)\n    mips64el    - MIPS (64-bit little endian)\n    mipsel      - MIPS (32-bit little endian)\n    msp430      - MSP430 [experimental]\n    nvptx       - NVIDIA PTX 32-bit\n    nvptx64     - NVIDIA PTX 64-bit\n    ppc32       - PowerPC 32\n    ppc32le     - PowerPC 32 LE\n    ppc64       - PowerPC 64\n    ppc64le     - PowerPC 64 LE\n    r600        - AMD GPUs HD2XXX-HD6XXX\n    riscv32     - 32-bit RISC-V\n    riscv32be   - 32-bit big endian RISC-V\n    riscv64     - 64-bit RISC-V\n    riscv64be   - 64-bit big endian RISC-V\n    sparc       - Sparc\n    sparcel     - Sparc LE\n    sparcv9     - Sparc V9\n    spirv       - SPIR-V Logical\n    spirv32     - SPIR-V 32-bit\n    spirv64     - SPIR-V 64-bit\n    systemz     - SystemZ\n    thumb       - Thumb\n    thumbeb     - Thumb (big endian)\n    ve          - VE\n    wasm32      - WebAssembly 32-bit\n    wasm64      - WebAssembly 64-bit\n    x86         - 32-bit X86: Pentium-Pro and above\n    x86-64      - 64-bit X86: EM64T and AMD64\n    xcore       - XCore\n    xtensa      - Xtensa 32\n"
+  },
+  "tool_binaries": {
+    "clang": {
+      "path": "/usr/lib/llvm-21/bin/clang",
+      "sha256": "412bbe8c60571a1eb06f48fde89635033621caeb01a9b4ee76d46711bae8e932"
+    },
+    "opt": {
+      "path": "/usr/lib/llvm-21/bin/opt",
+      "sha256": "f3a0c71473eb573797c003382bbe096e6a6468f4da5caf406246f2dbb5e86531"
+    },
+    "cbe": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-landed-freeze/llvm-cbe",
+      "sha256": "df6a7efb65eef0486c22aca614c1ae2876bc04c73fd8ab7b0286fe57fce45d5a"
+    }
+  },
+  "commands": [
+    [
+      "/usr/lib/llvm-21/bin/clang++",
+      "-std=c++17",
+      "-O2",
+      "-fno-vectorize",
+      "-fno-slp-vectorize",
+      "-fno-unroll-loops",
+      "-fno-builtin-fmax",
+      "-fno-builtin-fmin",
+      "-E",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/enzyme-wrapper.cpp",
+      "-o",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/export/translation-unit.ii"
+    ],
+    [
+      "/usr/lib/llvm-21/bin/clang++",
+      "-std=c++17",
+      "-O2",
+      "-fno-vectorize",
+      "-fno-slp-vectorize",
+      "-fno-unroll-loops",
+      "-fno-builtin-fmax",
+      "-fno-builtin-fmin",
+      "-S",
+      "-emit-llvm",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/export/translation-unit.ii",
+      "-o",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/export/primal.ll"
+    ],
+    [
+      "/usr/lib/llvm-21/bin/opt",
+      "-load-pass-plugin=/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/enzyme-build21/Enzyme/LLVMEnzyme-21.so",
+      "-passes=enzyme",
+      "-S",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/export/primal.ll",
+      "-o",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/export/enzyme.ll"
+    ],
+    [
+      "/usr/lib/llvm-21/bin/opt",
+      "-passes=default<O2>",
+      "-S",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/export/enzyme.ll",
+      "-o",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/export/optimized.ll"
+    ],
+    [
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-landed-freeze/llvm-cbe",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/export/optimized.ll",
+      "-o",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/export/kernel.c"
+    ]
+  ],
+  "artifacts": {
+    "translation-unit.ii": "ceb22c770e8ab2c5f5bd8033d9ba791a5405aebdfcce1d4d89367566d0838b56",
+    "primal.ll": "8d03832121e3cba28c247a12cbba9256f190a96d076cac90cffd6a281dbf5b81",
+    "enzyme.ll": "38a0e66902f966b333c58cda50bf83e2d03c47e3ce672b2ff965f761894238c2",
+    "optimized.ll": "9bb1529ba740693e6cfe416d8b1ec5ffc81dc2ec934f26b354e36da6b7e209b5",
+    "kernel.c": "1cce951c61a09d0468a9e8a30aacff81300b73995bc0db54d04c1130e08e218c"
+  },
+  "acceptance": "Source export only; numerical, error, ABI and platform checks are separate."
+}

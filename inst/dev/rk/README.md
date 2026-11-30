@@ -15,6 +15,19 @@ equations. Evaluators are constructed with zero chains. The historical
 `fit_model()` service uses the genuine Stan sampler, but rerun drivers forbid
 calling it. ReactiveKernels core does not depend on Stan.
 
+The [gradient benchmark](benchmark/README.md) preserves comparisons with full
+Stan, including measurements that exclude R overhead per gradient. The
+[Rt and reporting-delay receipt](evidence/rt-delay/README.md) records the
+next model increment's direct upstream comparison.
+The [NB2 increment](nb2/README.md) extends the shared authored graph; the
+checked-in Poisson package artifacts remain pinned to their earlier source.
+The [GP checkpoint](evidence/gp-default/README.md) preserves verified stationary
+and nonstationary graph evidence. The current source is `generated/primary.jl`;
+GP, Rt, reporting delay and observation family share that one graph.
+The [covariance increment](evidence/gp-covariance/README.md) adds runtime
+squared-exponential selection alongside Matérn 3/2, with its own verified
+Poisson checkpoint and 102 upstream gradient-comparison points.
+
 `predict_model(fit, data)` returns matrices of paired parameter draws, Rt,
 infections and expected reports. Infections include the seeding period first;
 the other trajectories span the observation and forecast grid. Expected
@@ -27,6 +40,8 @@ dependencies, rstantools, testthat, jsonlite and ordinary C/C++ compilers.
 No Julia, LLVM, Enzyme plugin or C backend is needed to build the checked-in
 C source. `SystemRequirements: USE_C17` selects C17 through R's build system.
 The checked-in RK prediction C++ uses the ordinary target C++17 compiler.
+The maintainer assembler uses Git to retrieve the matching historical model
+source for the Poisson package's provenance; this is not an end-user dependency.
 
 ```sh
 # Linux: assemble, build, check and compare numerical outputs from the binary.
@@ -79,6 +94,10 @@ wrapper changes only its include path to the local primal. Prediction sources
 come from emitter `c66661230`, with exact hashes and the owner-supplied replay
 script recorded in `generated/prediction-provenance.json` and
 `reproduce_predictions.jl`; they are not labelled as `b8e459ecd` output.
+For that historical replay, retrieve the authored model from EpiNow2 commit
+`c1c5cae70c304be005f3cac641765a8411d1e47d`; the working model has since gained
+runtime observation-family inputs. The old model's recorded SHA remains
+`84eacae95269f49cf21cfb540a7d9aff3a25e869e00e0f33a96c645ec725d421`.
 
 ## Model and boundary
 
@@ -145,21 +164,31 @@ behaviour. Checks were not `--as-cran` or checks of the whole EpiNow2 package.
 `evidence/final-assembly.json` confirms that adding the RK licence notice
 changed only attribution files from the tested package assembly.
 
-This is not yet a full EpiNow2 backend. There is no coverage of time-varying Rt,
-delays, truncation, negative-binomial observations, weekly effects, scaling or
-population depletion. The checked-in
+This is not yet a full EpiNow2 backend. The package checkpoint covers fixed Rt
+and Poisson observations; the additional graph increments and their receipts
+are linked above. Truncation, weekly effects, scaling and population depletion
+remain outside the checkpoint. The checked-in
 C backend uses the ReactiveKernels maintainer patch for allocation
 attributes, Boolean spelling and inline declarations. It has compiler checks
 with GCC and Clang on Linux. No macOS or Windows claim follows from these tests.
-`platform/check-native-macos.sh` preserves an unrun, standalone density/gradient
+`platform/check-native-macos.sh` preserves a standalone density/gradient
 package gate. It contains no sampler tests and requires its own native-run
 approval; syntax checks are not native platform evidence.
+The approved native run passed five source and compiler-disabled binary
+density/gradient fixtures on macOS arm64, but its overall exit was 1: archive
+naming stopped `R CMD check` before package checks. The log also reports 2,410
+compiler warnings. `platform/assessment.json` retains this partial result.
+The naming repair is checked locally; the revised script has not run on macOS.
 
 The other model entry points (`estimate_secondary`, `estimate_truncation`,
 `estimate_dist`, `dist_fit`, `simulate_infections` and `simulate_secondary`)
 are not ported. Production integration still needs the existing option/data
 builders, initialisation, fit extraction and prediction interfaces to work
 across those configurations, with reference comparisons for each branch.
+The separate GP graph increment takes basis count `M` and boundary `L` as
+runtime inputs. Automatic selection of these values and the associated prior
+quantile preprocessing remain unported; graph parity does not establish full
+default-option preprocessing coverage.
 
 The skeleton maintainer identity is a placeholder. The model transcription
 inherits EpiNow2's MIT attribution; the Newton iteration carries the upstream

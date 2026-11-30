@@ -1,0 +1,1455 @@
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:404:7: warning: incompatible redeclaration of library function 'memset' [-Wincompatible-library-redeclaration]
+  404 | void* memset(void* _1432, uint32_t _1433, uint64_t _1434);
+      |       ^
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:404:7: note: 'memset' is a builtin with type 'void *(void *, int, unsigned long)'
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:857:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+  857 |   if ((_18 == ((void*)/*NULL*/0))) {
+      |        ~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:857:12: note: remove extraneous parentheses around the comparison to silence this warning
+  857 |   if ((_18 == ((void*)/*NULL*/0))) {
+      |       ~    ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:857:12: note: use '=' to turn this equality comparison into an assignment
+  857 |   if ((_18 == ((void*)/*NULL*/0))) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:956:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+  956 |   if ((_49 == 0u)) {
+      |        ~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:956:12: note: remove extraneous parentheses around the comparison to silence this warning
+  956 |   if ((_49 == 0u)) {
+      |       ~    ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:956:12: note: use '=' to turn this equality comparison into an assignment
+  956 |   if ((_49 == 0u)) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:973:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+  973 |   if ((_51 == 0u)) {
+      |        ~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:973:12: note: remove extraneous parentheses around the comparison to silence this warning
+  973 |   if ((_51 == 0u)) {
+      |       ~    ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:973:12: note: use '=' to turn this equality comparison into an assignment
+  973 |   if ((_51 == 0u)) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:992:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+  992 |   if ((_53 == 0u)) {
+      |        ~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:992:12: note: remove extraneous parentheses around the comparison to silence this warning
+  992 |   if ((_53 == 0u)) {
+      |       ~    ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:992:12: note: use '=' to turn this equality comparison into an assignment
+  992 |   if ((_53 == 0u)) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1005:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1005 |   if ((_55 == 0u)) {
+      |        ~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1005:12: note: remove extraneous parentheses around the comparison to silence this warning
+ 1005 |   if ((_55 == 0u)) {
+      |       ~    ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1005:12: note: use '=' to turn this equality comparison into an assignment
+ 1005 |   if ((_55 == 0u)) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1024:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1024 |   if ((_57 == 0u)) {
+      |        ~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1024:12: note: remove extraneous parentheses around the comparison to silence this warning
+ 1024 |   if ((_57 == 0u)) {
+      |       ~    ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1024:12: note: use '=' to turn this equality comparison into an assignment
+ 1024 |   if ((_57 == 0u)) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1047:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1047 |   if ((_59 == 0u)) {
+      |        ~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1047:12: note: remove extraneous parentheses around the comparison to silence this warning
+ 1047 |   if ((_59 == 0u)) {
+      |       ~    ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1047:12: note: use '=' to turn this equality comparison into an assignment
+ 1047 |   if ((_59 == 0u)) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1066:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1066 |   if ((_61 == 0u)) {
+      |        ~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1066:12: note: remove extraneous parentheses around the comparison to silence this warning
+ 1066 |   if ((_61 == 0u)) {
+      |       ~    ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1066:12: note: use '=' to turn this equality comparison into an assignment
+ 1066 |   if ((_61 == 0u)) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1095:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1095 |   if ((_66 == 0u)) {
+      |        ~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1095:12: note: remove extraneous parentheses around the comparison to silence this warning
+ 1095 |   if ((_66 == 0u)) {
+      |       ~    ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1095:12: note: use '=' to turn this equality comparison into an assignment
+ 1095 |   if ((_66 == 0u)) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1125:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1125 |   if ((_72 == 0u)) {
+      |        ~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1125:12: note: remove extraneous parentheses around the comparison to silence this warning
+ 1125 |   if ((_72 == 0u)) {
+      |       ~    ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1125:12: note: use '=' to turn this equality comparison into an assignment
+ 1125 |   if ((_72 == 0u)) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1142:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1142 |   if ((_76 == 0u)) {
+      |        ~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1142:12: note: remove extraneous parentheses around the comparison to silence this warning
+ 1142 |   if ((_76 == 0u)) {
+      |       ~    ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1142:12: note: use '=' to turn this equality comparison into an assignment
+ 1142 |   if ((_76 == 0u)) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1153:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1153 |   if ((_77 == UINT64_C(0))) {
+      |        ~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1153:12: note: remove extraneous parentheses around the comparison to silence this warning
+ 1153 |   if ((_77 == UINT64_C(0))) {
+      |       ~    ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1153:12: note: use '=' to turn this equality comparison into an assignment
+ 1153 |   if ((_77 == UINT64_C(0))) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1169:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1169 |   if ((_84 == _79)) {
+      |        ~~~~^~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1169:12: note: remove extraneous parentheses around the comparison to silence this warning
+ 1169 |   if ((_84 == _79)) {
+      |       ~    ^     ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1169:12: note: use '=' to turn this equality comparison into an assignment
+ 1169 |   if ((_84 == _79)) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1204:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1204 |   if ((_90 == ((void*)/*NULL*/0))) {
+      |        ~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1204:12: note: remove extraneous parentheses around the comparison to silence this warning
+ 1204 |   if ((_90 == ((void*)/*NULL*/0))) {
+      |       ~    ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1204:12: note: use '=' to turn this equality comparison into an assignment
+ 1204 |   if ((_90 == ((void*)/*NULL*/0))) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1219:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1219 |   if ((_92 == ((void*)/*NULL*/0))) {
+      |        ~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1219:12: note: remove extraneous parentheses around the comparison to silence this warning
+ 1219 |   if ((_92 == ((void*)/*NULL*/0))) {
+      |       ~    ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1219:12: note: use '=' to turn this equality comparison into an assignment
+ 1219 |   if ((_92 == ((void*)/*NULL*/0))) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:2807:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 2807 |   if ((_209 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:2807:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 2807 |   if ((_209 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:2807:13: note: use '=' to turn this equality comparison into an assignment
+ 2807 |   if ((_209 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:2853:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 2853 |   if ((_212 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:2853:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 2853 |   if ((_212 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:2853:13: note: use '=' to turn this equality comparison into an assignment
+ 2853 |   if ((_212 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:2923:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 2923 |   if ((_213 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:2923:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 2923 |   if ((_213 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:2923:13: note: use '=' to turn this equality comparison into an assignment
+ 2923 |   if ((_213 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:2998:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 2998 |   if ((_215 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:2998:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 2998 |   if ((_215 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:2998:13: note: use '=' to turn this equality comparison into an assignment
+ 2998 |   if ((_215 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:3096:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 3096 |   if ((_218 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:3096:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 3096 |   if ((_218 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:3096:13: note: use '=' to turn this equality comparison into an assignment
+ 3096 |   if ((_218 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:3222:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 3222 |   if ((_221 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:3222:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 3222 |   if ((_221 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:3222:13: note: use '=' to turn this equality comparison into an assignment
+ 3222 |   if ((_221 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:3351:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 3351 |   if ((_224 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:3351:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 3351 |   if ((_224 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:3351:13: note: use '=' to turn this equality comparison into an assignment
+ 3351 |   if ((_224 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:3695:37: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 3695 |   if ((llvm_cbe__2e_pre_2e_i_2e_pre == 0u)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:3695:37: note: remove extraneous parentheses around the comparison to silence this warning
+ 3695 |   if ((llvm_cbe__2e_pre_2e_i_2e_pre == 0u)) {
+      |       ~                             ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:3695:37: note: use '=' to turn this equality comparison into an assignment
+ 3695 |   if ((llvm_cbe__2e_pre_2e_i_2e_pre == 0u)) {
+      |                                     ^~
+      |                                     =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:4052:39: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 4052 |   if ((llvm_cbe__2e_pre80_2e_i_2e_pre == 0u)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:4052:39: note: remove extraneous parentheses around the comparison to silence this warning
+ 4052 |   if ((llvm_cbe__2e_pre80_2e_i_2e_pre == 0u)) {
+      |       ~                               ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:4052:39: note: use '=' to turn this equality comparison into an assignment
+ 4052 |   if ((llvm_cbe__2e_pre80_2e_i_2e_pre == 0u)) {
+      |                                       ^~
+      |                                       =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:4730:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 4730 |   if ((_236 == ((void*)/*NULL*/0))) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:4730:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 4730 |   if ((_236 == ((void*)/*NULL*/0))) {
+      |       ~     ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:4730:13: note: use '=' to turn this equality comparison into an assignment
+ 4730 |   if ((_236 == ((void*)/*NULL*/0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:4764:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 4764 |   if ((_242 == ((void*)/*NULL*/0))) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:4764:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 4764 |   if ((_242 == ((void*)/*NULL*/0))) {
+      |       ~     ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:4764:13: note: use '=' to turn this equality comparison into an assignment
+ 4764 |   if ((_242 == ((void*)/*NULL*/0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5085:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5085 |   if ((_247 == ((void*)/*NULL*/0))) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5085:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 5085 |   if ((_247 == ((void*)/*NULL*/0))) {
+      |       ~     ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5085:13: note: use '=' to turn this equality comparison into an assignment
+ 5085 |   if ((_247 == ((void*)/*NULL*/0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5107:47: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5107 |   if ((llvm_cbe__2e_sroa_2e_72_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_66_2e_1_2e_i_2e_i)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5107:47: note: remove extraneous parentheses around the comparison to silence this warning
+ 5107 |   if ((llvm_cbe__2e_sroa_2e_72_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_66_2e_1_2e_i_2e_i)) {
+      |       ~                                       ^                                        ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5107:47: note: use '=' to turn this equality comparison into an assignment
+ 5107 |   if ((llvm_cbe__2e_sroa_2e_72_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_66_2e_1_2e_i_2e_i)) {
+      |                                               ^~
+      |                                               =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5154:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5154 |   if ((_253 == llvm_cbe__2e_sroa_2e_114_2e_1_2e_i_2e_i)) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5154:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 5154 |   if ((_253 == llvm_cbe__2e_sroa_2e_114_2e_1_2e_i_2e_i)) {
+      |       ~     ^                                         ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5154:13: note: use '=' to turn this equality comparison into an assignment
+ 5154 |   if ((_253 == llvm_cbe__2e_sroa_2e_114_2e_1_2e_i_2e_i)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5175:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5175 |   if ((_260 == llvm_cbe__27_ipg25_unwrap_2e_i_2e_i_2e_i)) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5175:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 5175 |   if ((_260 == llvm_cbe__27_ipg25_unwrap_2e_i_2e_i_2e_i)) {
+      |       ~     ^                                          ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5175:13: note: use '=' to turn this equality comparison into an assignment
+ 5175 |   if ((_260 == llvm_cbe__27_ipg25_unwrap_2e_i_2e_i_2e_i)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5191:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5191 |   if ((_256 == llvm_cbe__27_ipg25_unwrap_2e_i_2e_i_2e_i_2e_1)) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5191:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 5191 |   if ((_256 == llvm_cbe__27_ipg25_unwrap_2e_i_2e_i_2e_i_2e_1)) {
+      |       ~     ^                                               ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5191:13: note: use '=' to turn this equality comparison into an assignment
+ 5191 |   if ((_256 == llvm_cbe__27_ipg25_unwrap_2e_i_2e_i_2e_i_2e_1)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5204:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5204 |   if ((_255 == UINT64_C(0))) {
+      |        ~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5204:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 5204 |   if ((_255 == UINT64_C(0))) {
+      |       ~     ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5204:13: note: use '=' to turn this equality comparison into an assignment
+ 5204 |   if ((_255 == UINT64_C(0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5246:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5246 |   if ((_263 == llvm_cbe__27_ipg25_unwrap_2e_i_2e_i_2e_i_2e_prol)) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5246:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 5246 |   if ((_263 == llvm_cbe__27_ipg25_unwrap_2e_i_2e_i_2e_i_2e_prol)) {
+      |       ~     ^                                                  ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5246:13: note: use '=' to turn this equality comparison into an assignment
+ 5246 |   if ((_263 == llvm_cbe__27_ipg25_unwrap_2e_i_2e_i_2e_i_2e_prol)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5264:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5264 |   if ((_251 == UINT64_C(0))) {
+      |        ~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5264:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 5264 |   if ((_251 == UINT64_C(0))) {
+      |       ~     ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5264:13: note: use '=' to turn this equality comparison into an assignment
+ 5264 |   if ((_251 == UINT64_C(0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5282:47: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5282 |   if ((llvm_cbe_iv5_27_ac_2e_0_2e_i_2e_i_2e_i == UINT64_C(0))) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5282:47: note: remove extraneous parentheses around the comparison to silence this warning
+ 5282 |   if ((llvm_cbe_iv5_27_ac_2e_0_2e_i_2e_i_2e_i == UINT64_C(0))) {
+      |       ~                                       ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5282:47: note: use '=' to turn this equality comparison into an assignment
+ 5282 |   if ((llvm_cbe_iv5_27_ac_2e_0_2e_i_2e_i_2e_i == UINT64_C(0))) {
+      |                                               ^~
+      |                                               =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5298:47: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5298 |   if ((llvm_cbe__2e_sroa_2e_92_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_96_2e_1_2e_i_2e_i)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5298:47: note: remove extraneous parentheses around the comparison to silence this warning
+ 5298 |   if ((llvm_cbe__2e_sroa_2e_92_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_96_2e_1_2e_i_2e_i)) {
+      |       ~                                       ^                                        ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5298:47: note: use '=' to turn this equality comparison into an assignment
+ 5298 |   if ((llvm_cbe__2e_sroa_2e_92_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_96_2e_1_2e_i_2e_i)) {
+      |                                               ^~
+      |                                               =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5320:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5320 |   if ((_272 == llvm_cbe__27_ipg56_unwrap_2e_i_2e_i_2e_i)) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5320:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 5320 |   if ((_272 == llvm_cbe__27_ipg56_unwrap_2e_i_2e_i_2e_i)) {
+      |       ~     ^                                          ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5320:13: note: use '=' to turn this equality comparison into an assignment
+ 5320 |   if ((_272 == llvm_cbe__27_ipg56_unwrap_2e_i_2e_i_2e_i)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5354:48: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5354 |   if ((llvm_cbe__2e_sroa_2e_148_2e_1_2e_i_2e_i == UINT64_C(9223372036854775808))) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5354:48: note: remove extraneous parentheses around the comparison to silence this warning
+ 5354 |   if ((llvm_cbe__2e_sroa_2e_148_2e_1_2e_i_2e_i == UINT64_C(9223372036854775808))) {
+      |       ~                                        ^                               ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5354:48: note: use '=' to turn this equality comparison into an assignment
+ 5354 |   if ((llvm_cbe__2e_sroa_2e_148_2e_1_2e_i_2e_i == UINT64_C(9223372036854775808))) {
+      |                                                ^~
+      |                                                =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5459:36: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5459 |   if ((llvm_cbe_iv8_2e_i_2e_i_2e_i == _278)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5459:36: note: remove extraneous parentheses around the comparison to silence this warning
+ 5459 |   if ((llvm_cbe_iv8_2e_i_2e_i_2e_i == _278)) {
+      |       ~                            ^      ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5459:36: note: use '=' to turn this equality comparison into an assignment
+ 5459 |   if ((llvm_cbe_iv8_2e_i_2e_i_2e_i == _278)) {
+      |                                    ^~
+      |                                    =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5500:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5500 |   if ((_199 == llvm_cbe__27_mi86_2e_sroa_2e_3_2e_0_2e_i_2e_i)) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5500:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 5500 |   if ((_199 == llvm_cbe__27_mi86_2e_sroa_2e_3_2e_0_2e_i_2e_i)) {
+      |       ~     ^                                               ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5500:13: note: use '=' to turn this equality comparison into an assignment
+ 5500 |   if ((_199 == llvm_cbe__27_mi86_2e_sroa_2e_3_2e_0_2e_i_2e_i)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5521:46: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5521 |   if ((llvm_cbe_iv_27_ac_2e_0_2e_i_2e_i_2e_i == UINT64_C(0))) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5521:46: note: remove extraneous parentheses around the comparison to silence this warning
+ 5521 |   if ((llvm_cbe_iv_27_ac_2e_0_2e_i_2e_i_2e_i == UINT64_C(0))) {
+      |       ~                                      ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5521:46: note: use '=' to turn this equality comparison into an assignment
+ 5521 |   if ((llvm_cbe_iv_27_ac_2e_0_2e_i_2e_i_2e_i == UINT64_C(0))) {
+      |                                              ^~
+      |                                              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5541:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5541 |   if ((_300 == llvm_cbe__27_ipg47_unwrap_2e_i_2e_i_2e_i)) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5541:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 5541 |   if ((_300 == llvm_cbe__27_ipg47_unwrap_2e_i_2e_i_2e_i)) {
+      |       ~     ^                                          ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5541:13: note: use '=' to turn this equality comparison into an assignment
+ 5541 |   if ((_300 == llvm_cbe__27_ipg47_unwrap_2e_i_2e_i_2e_i)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5609:48: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5609 |   if ((llvm_cbe__2e_sroa_2e_128_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_126_2e_1_2e_i_2e_i)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5609:48: note: remove extraneous parentheses around the comparison to silence this warning
+ 5609 |   if ((llvm_cbe__2e_sroa_2e_128_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_126_2e_1_2e_i_2e_i)) {
+      |       ~                                        ^                                         ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5609:48: note: use '=' to turn this equality comparison into an assignment
+ 5609 |   if ((llvm_cbe__2e_sroa_2e_128_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_126_2e_1_2e_i_2e_i)) {
+      |                                                ^~
+      |                                                =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5702:47: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5702 |   if ((llvm_cbe_iv6_27_ac_2e_2_2e_i_2e_i_2e_i == UINT64_C(0))) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5702:47: note: remove extraneous parentheses around the comparison to silence this warning
+ 5702 |   if ((llvm_cbe_iv6_27_ac_2e_2_2e_i_2e_i_2e_i == UINT64_C(0))) {
+      |       ~                                       ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5702:47: note: use '=' to turn this equality comparison into an assignment
+ 5702 |   if ((llvm_cbe_iv6_27_ac_2e_2_2e_i_2e_i_2e_i == UINT64_C(0))) {
+      |                                               ^~
+      |                                               =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5759:47: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5759 |   if ((llvm_cbe_iv8_27_ac_2e_1_2e_i_2e_i_2e_i == UINT64_C(0))) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5759:47: note: remove extraneous parentheses around the comparison to silence this warning
+ 5759 |   if ((llvm_cbe_iv8_27_ac_2e_1_2e_i_2e_i_2e_i == UINT64_C(0))) {
+      |       ~                                       ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5759:47: note: use '=' to turn this equality comparison into an assignment
+ 5759 |   if ((llvm_cbe_iv8_27_ac_2e_1_2e_i_2e_i_2e_i == UINT64_C(0))) {
+      |                                               ^~
+      |                                               =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5802:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5802 |   if ((_336 == llvm_cbe__27_ipg119_unwrap_2e_i_2e_i_2e_i)) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5802:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 5802 |   if ((_336 == llvm_cbe__27_ipg119_unwrap_2e_i_2e_i_2e_i)) {
+      |       ~     ^                                           ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5802:13: note: use '=' to turn this equality comparison into an assignment
+ 5802 |   if ((_336 == llvm_cbe__27_ipg119_unwrap_2e_i_2e_i_2e_i)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5983:48: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5983 |   if ((llvm_cbe__2e_sroa_2e_210_2e_1_2e_i_2e_i == llvm_cbe__27_ipg25_unwrap_2e_i80_2e_i_2e_i)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5983:48: note: remove extraneous parentheses around the comparison to silence this warning
+ 5983 |   if ((llvm_cbe__2e_sroa_2e_210_2e_1_2e_i_2e_i == llvm_cbe__27_ipg25_unwrap_2e_i80_2e_i_2e_i)) {
+      |       ~                                        ^                                            ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5983:48: note: use '=' to turn this equality comparison into an assignment
+ 5983 |   if ((llvm_cbe__2e_sroa_2e_210_2e_1_2e_i_2e_i == llvm_cbe__27_ipg25_unwrap_2e_i80_2e_i_2e_i)) {
+      |                                                ^~
+      |                                                =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5995:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 5995 |   if ((_191 == llvm_cbe__27_mi91_2e_sroa_2e_3_2e_0_2e_i_2e_i)) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5995:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 5995 |   if ((_191 == llvm_cbe__27_mi91_2e_sroa_2e_3_2e_0_2e_i_2e_i)) {
+      |       ~     ^                                               ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:5995:13: note: use '=' to turn this equality comparison into an assignment
+ 5995 |   if ((_191 == llvm_cbe__27_mi91_2e_sroa_2e_3_2e_0_2e_i_2e_i)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6077:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6077 |   if ((_356 == UINT64_C(0))) {
+      |        ~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6077:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 6077 |   if ((_356 == UINT64_C(0))) {
+      |       ~     ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6077:13: note: use '=' to turn this equality comparison into an assignment
+ 6077 |   if ((_356 == UINT64_C(0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6213:45: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6213 |   if ((llvm_cbe_iv_2e_next11_2e_i_2e_i_2e_i == _373)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6213:45: note: remove extraneous parentheses around the comparison to silence this warning
+ 6213 |   if ((llvm_cbe_iv_2e_next11_2e_i_2e_i_2e_i == _373)) {
+      |       ~                                     ^      ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6213:45: note: use '=' to turn this equality comparison into an assignment
+ 6213 |   if ((llvm_cbe_iv_2e_next11_2e_i_2e_i_2e_i == _373)) {
+      |                                             ^~
+      |                                             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6240:46: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6240 |   if ((llvm_cbe_iv_2e_next9_2e_i97_2e_i_2e_i == _356)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6240:46: note: remove extraneous parentheses around the comparison to silence this warning
+ 6240 |   if ((llvm_cbe_iv_2e_next9_2e_i97_2e_i_2e_i == _356)) {
+      |       ~                                      ^      ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6240:46: note: use '=' to turn this equality comparison into an assignment
+ 6240 |   if ((llvm_cbe_iv_2e_next9_2e_i97_2e_i_2e_i == _356)) {
+      |                                              ^~
+      |                                              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6263:48: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6263 |   if ((llvm_cbe__2e_sroa_2e_240_2e_1_2e_i_2e_i == (llvm_select_u64((((int64_t)llvm_cbe__2e_sroa_2e_236_2e_1_2e_i_2e_i) < ((int64_t)llvm_cbe__2e_sroa_2e_238_2e_1_2e_i_2e_i)), 0, (llvm_add_u64(llvm_cbe__2e_sroa_2e_238_2e_1_2e_i_2e_i, (llvm_cbe__2e_sroa_2e_236_2e_1_2e_i_2e_i ^ -1))))))) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6263:48: note: remove extraneous parentheses around the comparison to silence this warning
+ 6263 |   if ((llvm_cbe__2e_sroa_2e_240_2e_1_2e_i_2e_i == (llvm_select_u64((((int64_t)llvm_cbe__2e_sroa_2e_236_2e_1_2e_i_2e_i) < ((int64_t)llvm_cbe__2e_sroa_2e_238_2e_1_2e_i_2e_i)), 0, (llvm_add_u64(llvm_cbe__2e_sroa_2e_238_2e_1_2e_i_2e_i, (llvm_cbe__2e_sroa_2e_236_2e_1_2e_i_2e_i ^ -1))))))) {
+      |       ~                                        ^                                                                                                                                                                                                                                          ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6263:48: note: use '=' to turn this equality comparison into an assignment
+ 6263 |   if ((llvm_cbe__2e_sroa_2e_240_2e_1_2e_i_2e_i == (llvm_select_u64((((int64_t)llvm_cbe__2e_sroa_2e_236_2e_1_2e_i_2e_i) < ((int64_t)llvm_cbe__2e_sroa_2e_238_2e_1_2e_i_2e_i)), 0, (llvm_add_u64(llvm_cbe__2e_sroa_2e_238_2e_1_2e_i_2e_i, (llvm_cbe__2e_sroa_2e_236_2e_1_2e_i_2e_i ^ -1))))))) {
+      |                                                ^~
+      |                                                =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6303:48: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6303 |   if ((llvm_cbe_iv_27_ac_2e_1_2e_i88_2e_i_2e_i == UINT64_C(0))) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6303:48: note: remove extraneous parentheses around the comparison to silence this warning
+ 6303 |   if ((llvm_cbe_iv_27_ac_2e_1_2e_i88_2e_i_2e_i == UINT64_C(0))) {
+      |       ~                                        ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6303:48: note: use '=' to turn this equality comparison into an assignment
+ 6303 |   if ((llvm_cbe_iv_27_ac_2e_1_2e_i88_2e_i_2e_i == UINT64_C(0))) {
+      |                                                ^~
+      |                                                =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6381:50: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6381 |   if ((llvm_cbe_iv8_27_ac_2e_2_2e_i101_2e_i_2e_i == UINT64_C(0))) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6381:50: note: remove extraneous parentheses around the comparison to silence this warning
+ 6381 |   if ((llvm_cbe_iv8_27_ac_2e_2_2e_i101_2e_i_2e_i == UINT64_C(0))) {
+      |       ~                                          ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6381:50: note: use '=' to turn this equality comparison into an assignment
+ 6381 |   if ((llvm_cbe_iv8_27_ac_2e_2_2e_i101_2e_i_2e_i == UINT64_C(0))) {
+      |                                                  ^~
+      |                                                  =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6419:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6419 |   if ((_199 == llvm_cbe__27_mi87_2e_sroa_2e_8_2e_0_2e_i_2e_i)) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6419:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 6419 |   if ((_199 == llvm_cbe__27_mi87_2e_sroa_2e_8_2e_0_2e_i_2e_i)) {
+      |       ~     ^                                               ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6419:13: note: use '=' to turn this equality comparison into an assignment
+ 6419 |   if ((_199 == llvm_cbe__27_mi87_2e_sroa_2e_8_2e_0_2e_i_2e_i)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6460:48: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6460 |   if ((llvm_cbe_iv10_27_ac_2e_0_2e_i_2e_i_2e_i == UINT64_C(0))) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6460:48: note: remove extraneous parentheses around the comparison to silence this warning
+ 6460 |   if ((llvm_cbe_iv10_27_ac_2e_0_2e_i_2e_i_2e_i == UINT64_C(0))) {
+      |       ~                                        ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6460:48: note: use '=' to turn this equality comparison into an assignment
+ 6460 |   if ((llvm_cbe_iv10_27_ac_2e_0_2e_i_2e_i_2e_i == UINT64_C(0))) {
+      |                                                ^~
+      |                                                =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6495:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6495 |   if ((_396 == llvm_cbe__27_ipg154_unwrap_2e_i_2e_i_2e_i)) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6495:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 6495 |   if ((_396 == llvm_cbe__27_ipg154_unwrap_2e_i_2e_i_2e_i)) {
+      |       ~     ^                                           ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6495:13: note: use '=' to turn this equality comparison into an assignment
+ 6495 |   if ((_396 == llvm_cbe__27_ipg154_unwrap_2e_i_2e_i_2e_i)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6510:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6510 |   if ((_359 == _402)) {
+      |        ~~~~~^~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6510:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 6510 |   if ((_359 == _402)) {
+      |       ~     ^      ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6510:13: note: use '=' to turn this equality comparison into an assignment
+ 6510 |   if ((_359 == _402)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6545:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6545 |   if ((_359 == _408)) {
+      |        ~~~~~^~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6545:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 6545 |   if ((_359 == _408)) {
+      |       ~     ^      ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6545:13: note: use '=' to turn this equality comparison into an assignment
+ 6545 |   if ((_359 == _408)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6558:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6558 |   if ((_191 == llvm_cbe__27_mi87_2e_sroa_2e_6_2e_0_2e_i_2e_i)) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6558:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 6558 |   if ((_191 == llvm_cbe__27_mi87_2e_sroa_2e_6_2e_0_2e_i_2e_i)) {
+      |       ~     ^                                               ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6558:13: note: use '=' to turn this equality comparison into an assignment
+ 6558 |   if ((_191 == llvm_cbe__27_mi87_2e_sroa_2e_6_2e_0_2e_i_2e_i)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6672:46: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6672 |   if ((llvm_cbe_iv_2e_next_2e_i118_2e_i_2e_i == llvm_cbe__2e_sroa_2e_282_2e_1_2e_i_2e_i)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6672:46: note: remove extraneous parentheses around the comparison to silence this warning
+ 6672 |   if ((llvm_cbe_iv_2e_next_2e_i118_2e_i_2e_i == llvm_cbe__2e_sroa_2e_282_2e_1_2e_i_2e_i)) {
+      |       ~                                      ^                                         ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6672:46: note: use '=' to turn this equality comparison into an assignment
+ 6672 |   if ((llvm_cbe_iv_2e_next_2e_i118_2e_i_2e_i == llvm_cbe__2e_sroa_2e_282_2e_1_2e_i_2e_i)) {
+      |                                              ^~
+      |                                              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6692:49: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6692 |   if ((llvm_cbe_iv_27_ac_2e_0_2e_i124_2e_i_2e_i == UINT64_C(0))) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6692:49: note: remove extraneous parentheses around the comparison to silence this warning
+ 6692 |   if ((llvm_cbe_iv_27_ac_2e_0_2e_i124_2e_i_2e_i == UINT64_C(0))) {
+      |       ~                                         ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6692:49: note: use '=' to turn this equality comparison into an assignment
+ 6692 |   if ((llvm_cbe_iv_27_ac_2e_0_2e_i124_2e_i_2e_i == UINT64_C(0))) {
+      |                                                 ^~
+      |                                                 =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6708:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6708 |   if ((_428 == llvm_cbe__27_ipg30_unwrap_2e_i_2e_i_2e_i)) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6708:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 6708 |   if ((_428 == llvm_cbe__27_ipg30_unwrap_2e_i_2e_i_2e_i)) {
+      |       ~     ^                                          ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6708:13: note: use '=' to turn this equality comparison into an assignment
+ 6708 |   if ((_428 == llvm_cbe__27_ipg30_unwrap_2e_i_2e_i_2e_i)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6731:48: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6731 |   if ((llvm_cbe__2e_sroa_2e_376_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_294_2e_1_2e_i_2e_i)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6731:48: note: remove extraneous parentheses around the comparison to silence this warning
+ 6731 |   if ((llvm_cbe__2e_sroa_2e_376_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_294_2e_1_2e_i_2e_i)) {
+      |       ~                                        ^                                         ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6731:48: note: use '=' to turn this equality comparison into an assignment
+ 6731 |   if ((llvm_cbe__2e_sroa_2e_376_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_294_2e_1_2e_i_2e_i)) {
+      |                                                ^~
+      |                                                =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6752:48: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6752 |   if ((llvm_cbe__2e_sroa_2e_376_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_294_2e_1_2e_i_2e_i)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6752:48: note: remove extraneous parentheses around the comparison to silence this warning
+ 6752 |   if ((llvm_cbe__2e_sroa_2e_376_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_294_2e_1_2e_i_2e_i)) {
+      |       ~                                        ^                                         ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6752:48: note: use '=' to turn this equality comparison into an assignment
+ 6752 |   if ((llvm_cbe__2e_sroa_2e_376_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_294_2e_1_2e_i_2e_i)) {
+      |                                                ^~
+      |                                                =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6860:48: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6860 |   if ((llvm_cbe__2e_sroa_2e_326_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_304_2e_1_2e_i_2e_i)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6860:48: note: remove extraneous parentheses around the comparison to silence this warning
+ 6860 |   if ((llvm_cbe__2e_sroa_2e_326_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_304_2e_1_2e_i_2e_i)) {
+      |       ~                                        ^                                         ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6860:48: note: use '=' to turn this equality comparison into an assignment
+ 6860 |   if ((llvm_cbe__2e_sroa_2e_326_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_304_2e_1_2e_i_2e_i)) {
+      |                                                ^~
+      |                                                =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6976:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 6976 |   if ((_469 == UINT64_C(0))) {
+      |        ~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6976:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 6976 |   if ((_469 == UINT64_C(0))) {
+      |       ~     ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:6976:13: note: use '=' to turn this equality comparison into an assignment
+ 6976 |   if ((_469 == UINT64_C(0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7058:48: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7058 |   if ((llvm_cbe__2e_sroa_2e_302_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_300_2e_1_2e_i_2e_i)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7058:48: note: remove extraneous parentheses around the comparison to silence this warning
+ 7058 |   if ((llvm_cbe__2e_sroa_2e_302_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_300_2e_1_2e_i_2e_i)) {
+      |       ~                                        ^                                         ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7058:48: note: use '=' to turn this equality comparison into an assignment
+ 7058 |   if ((llvm_cbe__2e_sroa_2e_302_2e_1_2e_i_2e_i == llvm_cbe__2e_sroa_2e_300_2e_1_2e_i_2e_i)) {
+      |                                                ^~
+      |                                                =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7104:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7104 |   if ((_447 == llvm_cbe__27_ipg98_unwrap_2e_i_2e_i_2e_i)) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7104:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 7104 |   if ((_447 == llvm_cbe__27_ipg98_unwrap_2e_i_2e_i_2e_i)) {
+      |       ~     ^                                          ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7104:13: note: use '=' to turn this equality comparison into an assignment
+ 7104 |   if ((_447 == llvm_cbe__27_ipg98_unwrap_2e_i_2e_i_2e_i)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7126:49: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7126 |   if ((llvm_cbe_iv_27_ac_2e_0_2e_i138_2e_i_2e_i == UINT64_C(0))) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7126:49: note: remove extraneous parentheses around the comparison to silence this warning
+ 7126 |   if ((llvm_cbe_iv_27_ac_2e_0_2e_i138_2e_i_2e_i == UINT64_C(0))) {
+      |       ~                                         ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7126:49: note: use '=' to turn this equality comparison into an assignment
+ 7126 |   if ((llvm_cbe_iv_27_ac_2e_0_2e_i138_2e_i_2e_i == UINT64_C(0))) {
+      |                                                 ^~
+      |                                                 =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7150:55: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7150 |   if ((llvm_cbe__cache208_2e_sroa_2e_0_2e_0_2e_i_2e_i == llvm_cbe__2e_sroa_2e_356_2e_1_2e_i_2e_i)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7150:55: note: remove extraneous parentheses around the comparison to silence this warning
+ 7150 |   if ((llvm_cbe__cache208_2e_sroa_2e_0_2e_0_2e_i_2e_i == llvm_cbe__2e_sroa_2e_356_2e_1_2e_i_2e_i)) {
+      |       ~                                               ^                                         ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7150:55: note: use '=' to turn this equality comparison into an assignment
+ 7150 |   if ((llvm_cbe__cache208_2e_sroa_2e_0_2e_0_2e_i_2e_i == llvm_cbe__2e_sroa_2e_356_2e_1_2e_i_2e_i)) {
+      |                                                       ^~
+      |                                                       =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7164:55: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7164 |   if ((llvm_cbe__cache208_2e_sroa_2e_0_2e_0_2e_i_2e_i == llvm_cbe__2e_sroa_2e_356_2e_1_2e_i_2e_i)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7164:55: note: remove extraneous parentheses around the comparison to silence this warning
+ 7164 |   if ((llvm_cbe__cache208_2e_sroa_2e_0_2e_0_2e_i_2e_i == llvm_cbe__2e_sroa_2e_356_2e_1_2e_i_2e_i)) {
+      |       ~                                               ^                                         ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7164:55: note: use '=' to turn this equality comparison into an assignment
+ 7164 |   if ((llvm_cbe__cache208_2e_sroa_2e_0_2e_0_2e_i_2e_i == llvm_cbe__2e_sroa_2e_356_2e_1_2e_i_2e_i)) {
+      |                                                       ^~
+      |                                                       =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7178:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7178 |   if ((_477 == UINT64_C(0))) {
+      |        ~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7178:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 7178 |   if ((_477 == UINT64_C(0))) {
+      |       ~     ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7178:13: note: use '=' to turn this equality comparison into an assignment
+ 7178 |   if ((_477 == UINT64_C(0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7238:55: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7238 |   if ((llvm_cbe__cache208_2e_sroa_2e_0_2e_0_2e_i_2e_i == llvm_cbe__2e_sroa_2e_356_2e_1_2e_i_2e_i)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7238:55: note: remove extraneous parentheses around the comparison to silence this warning
+ 7238 |   if ((llvm_cbe__cache208_2e_sroa_2e_0_2e_0_2e_i_2e_i == llvm_cbe__2e_sroa_2e_356_2e_1_2e_i_2e_i)) {
+      |       ~                                               ^                                         ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7238:55: note: use '=' to turn this equality comparison into an assignment
+ 7238 |   if ((llvm_cbe__cache208_2e_sroa_2e_0_2e_0_2e_i_2e_i == llvm_cbe__2e_sroa_2e_356_2e_1_2e_i_2e_i)) {
+      |                                                       ^~
+      |                                                       =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7266:55: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7266 |   if ((llvm_cbe__cache208_2e_sroa_2e_4_2e_0_2e_i_2e_i == UINT64_C(0))) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7266:55: note: remove extraneous parentheses around the comparison to silence this warning
+ 7266 |   if ((llvm_cbe__cache208_2e_sroa_2e_4_2e_0_2e_i_2e_i == UINT64_C(0))) {
+      |       ~                                               ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7266:55: note: use '=' to turn this equality comparison into an assignment
+ 7266 |   if ((llvm_cbe__cache208_2e_sroa_2e_4_2e_0_2e_i_2e_i == UINT64_C(0))) {
+      |                                                       ^~
+      |                                                       =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7343:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7343 |   if ((_569 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7343:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 7343 |   if ((_569 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7343:13: note: use '=' to turn this equality comparison into an assignment
+ 7343 |   if ((_569 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7414:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7414 |   if ((_582 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7414:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 7414 |   if ((_582 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7414:13: note: use '=' to turn this equality comparison into an assignment
+ 7414 |   if ((_582 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7474:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7474 |   if ((_585 == UINT64_C(0))) {
+      |        ~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7474:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 7474 |   if ((_585 == UINT64_C(0))) {
+      |       ~     ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7474:13: note: use '=' to turn this equality comparison into an assignment
+ 7474 |   if ((_585 == UINT64_C(0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7484:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7484 |   if ((_591 == ((void*)/*NULL*/0))) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7484:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 7484 |   if ((_591 == ((void*)/*NULL*/0))) {
+      |       ~     ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7484:13: note: use '=' to turn this equality comparison into an assignment
+ 7484 |   if ((_591 == ((void*)/*NULL*/0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7493:24: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7493 |   if ((llvm_cbe_calloc == ((void*)/*NULL*/0))) {
+      |        ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7493:24: note: remove extraneous parentheses around the comparison to silence this warning
+ 7493 |   if ((llvm_cbe_calloc == ((void*)/*NULL*/0))) {
+      |       ~                ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7493:24: note: use '=' to turn this equality comparison into an assignment
+ 7493 |   if ((llvm_cbe_calloc == ((void*)/*NULL*/0))) {
+      |                        ^~
+      |                        =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7510:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7510 |   if ((_585 == UINT64_C(1))) {
+      |        ~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7510:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 7510 |   if ((_585 == UINT64_C(1))) {
+      |       ~     ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7510:13: note: use '=' to turn this equality comparison into an assignment
+ 7510 |   if ((_585 == UINT64_C(1))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7623:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7623 |   if ((_611 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7623:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 7623 |   if ((_611 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7623:13: note: use '=' to turn this equality comparison into an assignment
+ 7623 |   if ((_611 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7733:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7733 |   if ((_647 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7733:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 7733 |   if ((_647 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7733:13: note: use '=' to turn this equality comparison into an assignment
+ 7733 |   if ((_647 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7815:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7815 |   if ((_663 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7815:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 7815 |   if ((_663 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7815:13: note: use '=' to turn this equality comparison into an assignment
+ 7815 |   if ((_663 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7870:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7870 |   if ((_668 == UINT64_C(0))) {
+      |        ~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7870:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 7870 |   if ((_668 == UINT64_C(0))) {
+      |       ~     ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7870:13: note: use '=' to turn this equality comparison into an assignment
+ 7870 |   if ((_668 == UINT64_C(0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7895:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7895 |   if ((_676 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7895:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 7895 |   if ((_676 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7895:13: note: use '=' to turn this equality comparison into an assignment
+ 7895 |   if ((_676 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7954:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7954 |   if ((_689 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7954:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 7954 |   if ((_689 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7954:13: note: use '=' to turn this equality comparison into an assignment
+ 7954 |   if ((_689 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7986:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7986 |   if ((_699 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7986:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 7986 |   if ((_699 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7986:13: note: use '=' to turn this equality comparison into an assignment
+ 7986 |   if ((_699 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7996:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 7996 |   if ((_700 == ((void*)/*NULL*/0))) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7996:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 7996 |   if ((_700 == ((void*)/*NULL*/0))) {
+      |       ~     ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:7996:13: note: use '=' to turn this equality comparison into an assignment
+ 7996 |   if ((_700 == ((void*)/*NULL*/0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8004:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8004 |   if ((_701 == ((void*)/*NULL*/0))) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8004:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8004 |   if ((_701 == ((void*)/*NULL*/0))) {
+      |       ~     ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8004:13: note: use '=' to turn this equality comparison into an assignment
+ 8004 |   if ((_701 == ((void*)/*NULL*/0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8143:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8143 |   if ((_725 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8143:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8143 |   if ((_725 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8143:13: note: use '=' to turn this equality comparison into an assignment
+ 8143 |   if ((_725 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8189:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8189 |   if ((_734 == UINT64_C(0))) {
+      |        ~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8189:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8189 |   if ((_734 == UINT64_C(0))) {
+      |       ~     ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8189:13: note: use '=' to turn this equality comparison into an assignment
+ 8189 |   if ((_734 == UINT64_C(0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8198:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8198 |   if ((_735 == ((void*)/*NULL*/0))) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8198:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8198 |   if ((_735 == ((void*)/*NULL*/0))) {
+      |       ~     ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8198:13: note: use '=' to turn this equality comparison into an assignment
+ 8198 |   if ((_735 == ((void*)/*NULL*/0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8207:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8207 |   if ((_736 == ((void*)/*NULL*/0))) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8207:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8207 |   if ((_736 == ((void*)/*NULL*/0))) {
+      |       ~     ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8207:13: note: use '=' to turn this equality comparison into an assignment
+ 8207 |   if ((_736 == ((void*)/*NULL*/0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8260:31: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8260 |   if ((llvm_cbe_index_2e_next == llvm_cbe_n_2e_vec)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8260:31: note: remove extraneous parentheses around the comparison to silence this warning
+ 8260 |   if ((llvm_cbe_index_2e_next == llvm_cbe_n_2e_vec)) {
+      |       ~                       ^                   ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8260:31: note: use '=' to turn this equality comparison into an assignment
+ 8260 |   if ((llvm_cbe_index_2e_next == llvm_cbe_n_2e_vec)) {
+      |                               ^~
+      |                               =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8277:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8277 |   if ((_747 == _743)) {
+      |        ~~~~~^~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8277:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8277 |   if ((_747 == _743)) {
+      |       ~     ^      ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8277:13: note: use '=' to turn this equality comparison into an assignment
+ 8277 |   if ((_747 == _743)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8288:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8288 |   if ((_747 == _733)) {
+      |        ~~~~~^~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8288:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8288 |   if ((_747 == _733)) {
+      |       ~     ^      ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8288:13: note: use '=' to turn this equality comparison into an assignment
+ 8288 |   if ((_747 == _733)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8373:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8373 |   if ((_779 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8373:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8373 |   if ((_779 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8373:13: note: use '=' to turn this equality comparison into an assignment
+ 8373 |   if ((_779 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8470:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8470 |   if ((_760 == _731)) {
+      |        ~~~~~^~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8470:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8470 |   if ((_760 == _731)) {
+      |       ~     ^      ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8470:13: note: use '=' to turn this equality comparison into an assignment
+ 8470 |   if ((_760 == _731)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8539:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8539 |   if ((_822 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8539:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8539 |   if ((_822 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8539:13: note: use '=' to turn this equality comparison into an assignment
+ 8539 |   if ((_822 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8561:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8561 |   if ((_824 == UINT64_C(0))) {
+      |        ~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8561:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8561 |   if ((_824 == UINT64_C(0))) {
+      |       ~     ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8561:13: note: use '=' to turn this equality comparison into an assignment
+ 8561 |   if ((_824 == UINT64_C(0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8571:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8571 |   if ((_828 == ((void*)/*NULL*/0))) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8571:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8571 |   if ((_828 == ((void*)/*NULL*/0))) {
+      |       ~     ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8571:13: note: use '=' to turn this equality comparison into an assignment
+ 8571 |   if ((_828 == ((void*)/*NULL*/0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8580:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8580 |   if ((_829 == ((void*)/*NULL*/0))) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8580:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8580 |   if ((_829 == ((void*)/*NULL*/0))) {
+      |       ~     ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8580:13: note: use '=' to turn this equality comparison into an assignment
+ 8580 |   if ((_829 == ((void*)/*NULL*/0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8695:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8695 |   if ((_854 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8695:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8695 |   if ((_854 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8695:13: note: use '=' to turn this equality comparison into an assignment
+ 8695 |   if ((_854 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8719:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8719 |   if ((_861 == UINT64_C(0))) {
+      |        ~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8719:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8719 |   if ((_861 == UINT64_C(0))) {
+      |       ~     ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8719:13: note: use '=' to turn this equality comparison into an assignment
+ 8719 |   if ((_861 == UINT64_C(0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8729:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8729 |   if ((_862 == ((void*)/*NULL*/0))) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8729:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8729 |   if ((_862 == ((void*)/*NULL*/0))) {
+      |       ~     ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8729:13: note: use '=' to turn this equality comparison into an assignment
+ 8729 |   if ((_862 == ((void*)/*NULL*/0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8738:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8738 |   if ((_863 == ((void*)/*NULL*/0))) {
+      |        ~~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8738:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8738 |   if ((_863 == ((void*)/*NULL*/0))) {
+      |       ~     ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8738:13: note: use '=' to turn this equality comparison into an assignment
+ 8738 |   if ((_863 == ((void*)/*NULL*/0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8805:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8805 |   if ((_878 == UINT64_C(0))) {
+      |        ~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8805:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8805 |   if ((_878 == UINT64_C(0))) {
+      |       ~     ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8805:13: note: use '=' to turn this equality comparison into an assignment
+ 8805 |   if ((_878 == UINT64_C(0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8822:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8822 |   if ((_881 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8822:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8822 |   if ((_881 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8822:13: note: use '=' to turn this equality comparison into an assignment
+ 8822 |   if ((_881 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8905:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 8905 |   if ((_908 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8905:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 8905 |   if ((_908 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8905:13: note: use '=' to turn this equality comparison into an assignment
+ 8905 |   if ((_908 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9182:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 9182 |   if ((_921 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9182:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 9182 |   if ((_921 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9182:13: note: use '=' to turn this equality comparison into an assignment
+ 9182 |   if ((_921 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9254:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 9254 |   if ((_933 == _924)) {
+      |        ~~~~~^~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9254:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 9254 |   if ((_933 == _924)) {
+      |       ~     ^      ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9254:13: note: use '=' to turn this equality comparison into an assignment
+ 9254 |   if ((_933 == _924)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9267:25: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 9267 |   if ((llvm_cbe__2e_pre == 0u)) {
+      |        ~~~~~~~~~~~~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9267:25: note: remove extraneous parentheses around the comparison to silence this warning
+ 9267 |   if ((llvm_cbe__2e_pre == 0u)) {
+      |       ~                 ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9267:25: note: use '=' to turn this equality comparison into an assignment
+ 9267 |   if ((llvm_cbe__2e_pre == 0u)) {
+      |                         ^~
+      |                         =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9294:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 9294 |   if ((_924 == UINT64_C(0))) {
+      |        ~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9294:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 9294 |   if ((_924 == UINT64_C(0))) {
+      |       ~     ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9294:13: note: use '=' to turn this equality comparison into an assignment
+ 9294 |   if ((_924 == UINT64_C(0))) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9363:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 9363 |   if ((_949 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9363:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 9363 |   if ((_949 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9363:13: note: use '=' to turn this equality comparison into an assignment
+ 9363 |   if ((_949 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9517:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 9517 |   if ((_963 == _950)) {
+      |        ~~~~~^~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9517:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 9517 |   if ((_963 == _950)) {
+      |       ~     ^      ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9517:13: note: use '=' to turn this equality comparison into an assignment
+ 9517 |   if ((_963 == _950)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9933:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 9933 |   if ((_984 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9933:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 9933 |   if ((_984 == 0u)) {
+      |       ~     ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:9933:13: note: use '=' to turn this equality comparison into an assignment
+ 9933 |   if ((_984 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10010:20: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 10010 |   if ((llvm_cbe_iv == _994)) {
+       |        ~~~~~~~~~~~~^~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10010:20: note: remove extraneous parentheses around the comparison to silence this warning
+ 10010 |   if ((llvm_cbe_iv == _994)) {
+       |       ~            ^      ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10010:20: note: use '=' to turn this equality comparison into an assignment
+ 10010 |   if ((llvm_cbe_iv == _994)) {
+       |                    ^~
+       |                    =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10056:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 10056 |   if ((_1013 == 0u)) {
+       |        ~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10056:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 10056 |   if ((_1013 == 0u)) {
+       |       ~      ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10056:14: note: use '=' to turn this equality comparison into an assignment
+ 10056 |   if ((_1013 == 0u)) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10267:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 10267 |   if ((_1070 == 0u)) {
+       |        ~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10267:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 10267 |   if ((_1070 == 0u)) {
+       |       ~      ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10267:14: note: use '=' to turn this equality comparison into an assignment
+ 10267 |   if ((_1070 == 0u)) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10297:21: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 10297 |   if ((llvm_cbe_iv8 == _1016)) {
+       |        ~~~~~~~~~~~~~^~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10297:21: note: remove extraneous parentheses around the comparison to silence this warning
+ 10297 |   if ((llvm_cbe_iv8 == _1016)) {
+       |       ~             ^       ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10297:21: note: use '=' to turn this equality comparison into an assignment
+ 10297 |   if ((llvm_cbe_iv8 == _1016)) {
+       |                     ^~
+       |                     =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10527:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 10527 |   if ((_1092 == 0u)) {
+       |        ~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10527:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 10527 |   if ((_1092 == 0u)) {
+       |       ~      ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10527:14: note: use '=' to turn this equality comparison into an assignment
+ 10527 |   if ((_1092 == 0u)) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10567:28: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 10567 |   if ((llvm_cbe_iv_2e_next == _1097)) {
+       |        ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10567:28: note: remove extraneous parentheses around the comparison to silence this warning
+ 10567 |   if ((llvm_cbe_iv_2e_next == _1097)) {
+       |       ~                    ^       ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10567:28: note: use '=' to turn this equality comparison into an assignment
+ 10567 |   if ((llvm_cbe_iv_2e_next == _1097)) {
+       |                            ^~
+       |                            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10591:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 10591 |   if ((_1097 == UINT64_C(0))) {
+       |        ~~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10591:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 10591 |   if ((_1097 == UINT64_C(0))) {
+       |       ~      ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10591:14: note: use '=' to turn this equality comparison into an assignment
+ 10591 |   if ((_1097 == UINT64_C(0))) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10624:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 10624 |   if ((_1105 == 0u)) {
+       |        ~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10624:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 10624 |   if ((_1105 == 0u)) {
+       |       ~      ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10624:14: note: use '=' to turn this equality comparison into an assignment
+ 10624 |   if ((_1105 == 0u)) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10769:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 10769 |   if ((_1119 == 0u)) {
+       |        ~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10769:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 10769 |   if ((_1119 == 0u)) {
+       |       ~      ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10769:14: note: use '=' to turn this equality comparison into an assignment
+ 10769 |   if ((_1119 == 0u)) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10810:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 10810 |   if ((_1132 == 0u)) {
+       |        ~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10810:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 10810 |   if ((_1132 == 0u)) {
+       |       ~      ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:10810:14: note: use '=' to turn this equality comparison into an assignment
+ 10810 |   if ((_1132 == 0u)) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11204:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 11204 |   if ((_1147 == 0u)) {
+       |        ~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11204:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 11204 |   if ((_1147 == 0u)) {
+       |       ~      ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11204:14: note: use '=' to turn this equality comparison into an assignment
+ 11204 |   if ((_1147 == 0u)) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11253:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 11253 |   if ((_1156 == UINT64_C(0))) {
+       |        ~~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11253:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 11253 |   if ((_1156 == UINT64_C(0))) {
+       |       ~      ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11253:14: note: use '=' to turn this equality comparison into an assignment
+ 11253 |   if ((_1156 == UINT64_C(0))) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11322:31: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 11322 |   if ((llvm_cbe_index_2e_next == llvm_cbe_n_2e_vec)) {
+       |        ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11322:31: note: remove extraneous parentheses around the comparison to silence this warning
+ 11322 |   if ((llvm_cbe_index_2e_next == llvm_cbe_n_2e_vec)) {
+       |       ~                       ^                   ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11322:31: note: use '=' to turn this equality comparison into an assignment
+ 11322 |   if ((llvm_cbe_index_2e_next == llvm_cbe_n_2e_vec)) {
+       |                               ^~
+       |                               =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11339:20: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 11339 |   if ((llvm_cbe_iv == _1156)) {
+       |        ~~~~~~~~~~~~^~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11339:20: note: remove extraneous parentheses around the comparison to silence this warning
+ 11339 |   if ((llvm_cbe_iv == _1156)) {
+       |       ~            ^       ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11339:20: note: use '=' to turn this equality comparison into an assignment
+ 11339 |   if ((llvm_cbe_iv == _1156)) {
+       |                    ^~
+       |                    =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11357:28: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 11357 |   if ((llvm_cbe_iv_2e_next == _1155)) {
+       |        ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11357:28: note: remove extraneous parentheses around the comparison to silence this warning
+ 11357 |   if ((llvm_cbe_iv_2e_next == _1155)) {
+       |       ~                    ^       ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11357:28: note: use '=' to turn this equality comparison into an assignment
+ 11357 |   if ((llvm_cbe_iv_2e_next == _1155)) {
+       |                            ^~
+       |                            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11614:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 11614 |   if ((_1242 == 0u)) {
+       |        ~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11614:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 11614 |   if ((_1242 == 0u)) {
+       |       ~      ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11614:14: note: use '=' to turn this equality comparison into an assignment
+ 11614 |   if ((_1242 == 0u)) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11808:30: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 11808 |   if ((llvm_cbe_iv_2e_next11 == _1210)) {
+       |        ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11808:30: note: remove extraneous parentheses around the comparison to silence this warning
+ 11808 |   if ((llvm_cbe_iv_2e_next11 == _1210)) {
+       |       ~                      ^       ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11808:30: note: use '=' to turn this equality comparison into an assignment
+ 11808 |   if ((llvm_cbe_iv_2e_next11 == _1210)) {
+       |                              ^~
+       |                              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11856:29: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 11856 |   if ((llvm_cbe_iv_2e_next9 == _1153)) {
+       |        ~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11856:29: note: remove extraneous parentheses around the comparison to silence this warning
+ 11856 |   if ((llvm_cbe_iv_2e_next9 == _1153)) {
+       |       ~                     ^       ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11856:29: note: use '=' to turn this equality comparison into an assignment
+ 11856 |   if ((llvm_cbe_iv_2e_next9 == _1153)) {
+       |                             ^~
+       |                             =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12128:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 12128 |   if ((_1278 == 0u)) {
+       |        ~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12128:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 12128 |   if ((_1278 == 0u)) {
+       |       ~      ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12128:14: note: use '=' to turn this equality comparison into an assignment
+ 12128 |   if ((_1278 == 0u)) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12152:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 12152 |   if ((_1280 == UINT64_C(0))) {
+       |        ~~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12152:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 12152 |   if ((_1280 == UINT64_C(0))) {
+       |       ~      ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12152:14: note: use '=' to turn this equality comparison into an assignment
+ 12152 |   if ((_1280 == UINT64_C(0))) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12235:28: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 12235 |   if ((llvm_cbe_iv_2e_next == _1280)) {
+       |        ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12235:28: note: remove extraneous parentheses around the comparison to silence this warning
+ 12235 |   if ((llvm_cbe_iv_2e_next == _1280)) {
+       |       ~                    ^       ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12235:28: note: use '=' to turn this equality comparison into an assignment
+ 12235 |   if ((llvm_cbe_iv_2e_next == _1280)) {
+       |                            ^~
+       |                            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12568:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 12568 |   if ((_1314 == 0u)) {
+       |        ~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12568:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 12568 |   if ((_1314 == 0u)) {
+       |       ~      ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12568:14: note: use '=' to turn this equality comparison into an assignment
+ 12568 |   if ((_1314 == 0u)) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12594:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 12594 |   if ((_1321 == UINT64_C(0))) {
+       |        ~~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12594:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 12594 |   if ((_1321 == UINT64_C(0))) {
+       |       ~      ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12594:14: note: use '=' to turn this equality comparison into an assignment
+ 12594 |   if ((_1321 == UINT64_C(0))) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12800:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 12800 |   if ((_1372 == UINT64_C(0))) {
+       |        ~~~~~~^~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12800:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 12800 |   if ((_1372 == UINT64_C(0))) {
+       |       ~      ^             ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12800:14: note: use '=' to turn this equality comparison into an assignment
+ 12800 |   if ((_1372 == UINT64_C(0))) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12808:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 12808 |   if ((_1374 == 0u)) {
+       |        ~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12808:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 12808 |   if ((_1374 == 0u)) {
+       |       ~      ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12808:14: note: use '=' to turn this equality comparison into an assignment
+ 12808 |   if ((_1374 == 0u)) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12826:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 12826 |   if ((_1377 == 0u)) {
+       |        ~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12826:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 12826 |   if ((_1377 == 0u)) {
+       |       ~      ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12826:14: note: use '=' to turn this equality comparison into an assignment
+ 12826 |   if ((_1377 == 0u)) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12918:14: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 12918 |   if ((_1395 == 0u)) {
+       |        ~~~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12918:14: note: remove extraneous parentheses around the comparison to silence this warning
+ 12918 |   if ((_1395 == 0u)) {
+       |       ~      ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12918:14: note: use '=' to turn this equality comparison into an assignment
+ 12918 |   if ((_1395 == 0u)) {
+       |              ^~
+       |              =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12951:28: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 12951 |   if ((llvm_cbe_iv_2e_next == _1321)) {
+       |        ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12951:28: note: remove extraneous parentheses around the comparison to silence this warning
+ 12951 |   if ((llvm_cbe_iv_2e_next == _1321)) {
+       |       ~                    ^       ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:12951:28: note: use '=' to turn this equality comparison into an assignment
+ 12951 |   if ((llvm_cbe_iv_2e_next == _1321)) {
+       |                            ^~
+       |                            =
+146 warnings generated.

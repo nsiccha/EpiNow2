@@ -1,0 +1,107 @@
+
+[kb-run-compact] pid=1934330 pgid=1934330 argv=bash .cache/rk/nb2-fixed/prepare.sh started=2026-11-30T15:32:45Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.IvMCln
+the number of chains is less than 1; sampling not done
+the number of chains is less than 1; sampling not done
+the number of chains is less than 1; sampling not done
+the number of chains is less than 1; sampling not done
+the number of chains is less than 1; sampling not done
+the number of chains is less than 1; sampling not done
+the number of chains is less than 1; sampling not done
+the number of chains is less than 1; sampling not done
+the number of chains is less than 1; sampling not done
+the number of chains is less than 1; sampling not done
+the number of chains is less than 1; sampling not done
+the number of chains is less than 1; sampling not done
+the number of chains is less than 1; sampling not done
+the number of chains is less than 1; sampling not done
+the number of chains is less than 1; sampling not done
+ [1] 5.684342e-14 1.421085e-13 8.526513e-14 2.557954e-13 4.831691e-13
+ [6] 1.335820e-12 7.389644e-13 2.220446e-16 1.776357e-14 5.684342e-14
+[11] 1.421085e-14 9.313226e-10 0.000000e+00 8.881784e-16 0.000000e+00
+Evaluated 42 points; zero sampler chains
+ERROR: LoadError: MethodError: no method matching (::ReactiveKernels._AuthoredInputCheck{Float64, :m})(::Int64)
+
+Closest candidates are:
+  (::ReactiveKernels._AuthoredInputCheck{T})(::Any) where T
+   @ ReactiveKernels ~/.local/state/kb-agents-worktrees/ReactiveKernels-cran-v2/src/core.jl:2311
+
+Stacktrace:
+  [1] _AuthoredInputCheck
+    @ ~/.local/state/kb-agents-worktrees/ReactiveKernels-cran-v2/src/core.jl:2312 [inlined]
+  [2] _input_check(f::ReactiveKernels._AuthoredInputCheck{Float64, :m}, args::Int64)
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/ReactiveKernels-cran-v2/src/core.jl:2341
+  [3] macro expansion
+    @ ~/.local/state/kb-agents-worktrees/ReactiveKernels-cran-v2/src/derivative_rules.jl:101 [inlined]
+  [4] (::ScalarDerivativeRule{:logrising, 2, (:a, :m), ((:a, :m), ((nothing, Val{ReactiveKernels._AuthoredInputCheck{Float64, :a}}(), (:a,)), (nothing, Val{ReactiveKernels._AuthoredInputCheck{Float64, :m}}(), (:m,)), (:y, :local, (Val{Float64}(),)), (:y, 1, (:a, :m))), :y), (((:a, :m), ((nothing, Val{ReactiveKernels._AuthoredInputCheck{Float64, :a}}(), (:a,)), (nothing, Val{ReactiveKernels._AuthoredInputCheck{Float64, :m}}(), (:m,)), (:y, :local, (Val{Float64}(),)), (:dy_da, :local, (Val{Float64}(),)), ((:y, :dy_da), 1, (:a, :m))), (:y, :dy_da)), ((:a, :m), ((nothing, Val{ReactiveKernels._AuthoredInputCheck{Float64, :a}}(), (:a,)), (nothing, Val{ReactiveKernels._AuthoredInputCheck{Float64, :m}}(), (:m,)), (:y, :local, (Val{Float64}(),)), (:y, 1, (:a, :m)), (:dy_dm, :local, (Val{Float64}(),)), (:dy_dm, 2, (:a, :m))), (:y, :dy_dm)), ((:a, :m), ((nothing, Val{ReactiveKernels._AuthoredInputCheck{Float64, :a}}(), (:a,)), (nothing, Val{ReactiveKernels._AuthoredInputCheck{Float64, :m}}(), (:m,)), (:y, :local, (Val{Float64}(),)), (:dy_da, :local, (Val{Float64}(),)), ((:y, :dy_da), 1, (:a, :m)), (:dy_dm, :local, (Val{Float64}(),)), (:dy_dm, 2, (:a, :m))), (:y, :dy_da, :dy_dm))), Tuple{typeof(ReactiveKernels._logrising_value)}, Tuple{Tuple{typeof(ReactiveKernels._logrising_joint)}, Tuple{typeof(ReactiveKernels._logrising_value), typeof(ReactiveKernels._logrising_count_partial)}, Tuple{typeof(ReactiveKernels._logrising_joint), typeof(ReactiveKernels._logrising_count_partial)}}})(::Float64, ::Int64)
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/ReactiveKernels-cran-v2/src/derivative_rules.jl:101
+  [5] macro expansion
+    @ ./rk:(other statements):1 [inlined]
+  [6] macro expansion
+    @ ./<missing>:0 [inlined]
+  [7] macro expansion
+    @ ./none:0 [inlined]
+  [8] _KernelSource
+    @ ./none:0 [inlined]
+  [9] macro expansion
+    @ ./none:0 [inlined]
+ [10] _KernelBranch
+    @ ./none:0 [inlined]
+ [11] macro expansion
+    @ ./none:0 [inlined]
+ [12] _kernel_source_call
+    @ ./none:0 [inlined]
+ [13] macro expansion
+    @ ./none:0 [inlined]
+ [14] _KernelSourceOp
+    @ ./none:0 [inlined]
+ [15] macro expansion
+    @ ./rk:logpdf.value:1 [inlined]
+ [16] macro expansion
+    @ ./<missing>:1 [inlined]
+ [17] macro expansion
+    @ ./rk:terms:276 [inlined]
+ [18] macro expansion
+    @ ~/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/generated/primary.jl:273 [inlined]
+ [19] macro expansion
+    @ ./rk:(other statements):1 [inlined]
+ [20] macro expansion
+    @ ./<missing>:0 [inlined]
+ [21] macro expansion
+    @ ./none:0 [inlined]
+ [22] _KernelSource
+    @ ./none:0 [inlined]
+ [23] macro expansion
+    @ ./rk:log_lik:1 [inlined]
+ [24] macro expansion
+    @ ./rk:(other statements):1 [inlined]
+ [25] macro expansion
+    @ ./<missing>:0 [inlined]
+ [26] macro expansion
+    @ ~/.julia/packages/RuntimeGeneratedFunctions/shJFB/src/RuntimeGeneratedFunctions.jl:243 [inlined]
+ [27] macro expansion
+    @ ./none:0 [inlined]
+ [28] generated_callfunc
+    @ ./none:0 [inlined]
+ [29] macro expansion
+    @ ./none:0 [inlined]
+ [30] _native_array_body_call
+    @ ./none:0 [inlined]
+ [31] _ArrayFunction
+    @ ~/.local/state/kb-agents-worktrees/ReactiveKernels-cran-v2/src/codegen.jl:8927 [inlined]
+ [32] macro expansion
+    @ ./none:0 [inlined]
+ [33] _prepared_call
+    @ ./none:0 [inlined]
+ [34] (::PreparedKernel{ReactiveKernels._ArrayFunction{RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(:__constants__, :__callables__, :q, :cases, :case_times, :generation_pmf, :n_time, :seeding_time, :rt_meanlog, :rt_sdlog, :initial_sd, :initial_window, :growth_tolerance, :growth_max_steps, :obs_weight, :bp_n, :breakpoints, :n_centre, :reporting_pmf, :bp_prior_sd, :gp_on, :gp_M, :gp_L, :gp_future_fixed, :gp_fixed_from, :alpha_prior_mean, :alpha_prior_sd, :rho_prior_meanlog, :rho_prior_sdlog, :gp_stationary, :rho_lower, :rho_upper, :observation_family, :reporting_overdispersion, :gp_squared_exponential), ReactiveKernels.var"#_RGF_ModTag", ReactiveKernels.var"#_RGF_ModTag", (0xfff9009b, 0xba3737f9, 0x171bf8c6, 0x05c0e39a, 0xd4e2ba96), Nothing}}, NTuple{47, Nothing}, Tuple{Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, ReactiveKernels._KernelSource{@NamedTuple{}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(Symbol("##captures#1"), :gp_dimension, :gp_on, :gp_M, :gp_L, :gp_x, :gp_spectral, :q, :gp_offset), ReactiveKernels.var"#_RGF_ModTag", ReactiveKernels.var"#_RGF_ModTag", (0xd14a3a72, 0x2f724a13, 0x5e33ecb4, 0xa7167060, 0x0e2ed3a1), Nothing}, Nothing}, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, ReactiveKernels._KernelSource{@NamedTuple{}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(Symbol("##captures#1"), :gt_rev_pmf, :reproduction_number, :growth_tolerance, :growth_max_steps), ReactiveKernels.var"#_RGF_ModTag", ReactiveKernels.var"#_RGF_ModTag", (0xf1b4a587, 0x5971a363, 0xb1a5aacb, 0x97d57d3b, 0xb9d62efe), Nothing}, Nothing}, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, ReactiveKernels._KernelSource{@NamedTuple{}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(Symbol("##captures#1"), :cases, :reports, :case_times, :obs_weight, :observation_family, :reporting_overdispersion), ReactiveKernels.var"#_RGF_ModTag", ReactiveKernels.var"#_RGF_ModTag", (0xe7e3cb49, 0xb5db6b1c, 0x30efaa7e, 0xe54e3a78, 0x2e246dc0), Nothing}, Nothing}, Nothing}, Tuple{Value{Vector{Float64}}, Value{Vector{Int64}}, Value{Vector{Int64}}, Value{Vector{Float64}}, Value{Int64}, Value{Int64}, Value{Float64}, Value{Float64}, Value{Float64}, Value{Int64}, Value{Float64}, Value{Int64}, Value{Float64}, Value{Int64}, Value{Vector{Int64}}, Value{Int64}, Value{Vector{Float64}}, Value{Float64}, Value{Bool}, Value{Int64}, Value{Float64}, Value{Bool}, Value{Int64}, Value{Float64}, Value{Float64}, Value{Float64}, Value{Float64}, Value{Bool}, Value{Float64}, Value{Float64}, Value{Int64}, Value{Float64}, Value{Bool}}, Tuple{Value{Any}}, NTuple{47, Recipe}, Nothing})(::Vector{Float64}, ::Vector{Int64}, ::Vector{Int64}, ::Vector{Float64}, ::Int64, ::Int64, ::Float64, ::Float64, ::Float64, ::Int64, ::Float64, ::Int64, ::Float64, ::Int64, ::Vector{Int64}, ::Int64, ::Vector{Float64}, ::Float64, ::Bool, ::Int64, ::Float64, ::Bool, ::Int64, ::Float64, ::Float64, ::Float64, ::Float64, ::Bool, ::Float64, ::Float64, ::Int64, ::Float64, ::Bool)
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/ReactiveKernels-cran-v2/src/codegen.jl:9841
+ [35] (::var"#815#816")(file::IOStream)
+    @ Main ~/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/nb2/generate.jl:23
+ [36] open(::var"#815#816", ::String, ::Vararg{String}; kwargs::@Kwargs{})
+    @ Base ./io.jl:396
+ [37] open(::Function, ::String, ::String)
+    @ Base ./io.jl:393
+ [38] top-level scope
+    @ ~/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/nb2/generate.jl:20
+in expression starting at /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/nb2/generate.jl:20
+[kb-run-compact] exit=1 elapsed=221s ended=2026-11-30T15:36:25Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.IvMCln
+[kb-run-compact] host-pressure at child exit: mem_avail_kb=74669056 swap_free_kb=1825328 load1=33.54

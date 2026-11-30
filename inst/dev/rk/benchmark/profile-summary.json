@@ -1,0 +1,63 @@
+{
+  "scope": "Read-only pinned-candidate diagnosis; scratch forced-inline experiment, no production edit or derivative override.",
+  "operation_order": [
+    "malloc",
+    "calloc",
+    "realloc",
+    "nonnull_free"
+  ],
+  "allocation_count_warning": "Counts are calls, not peak live allocation. requested_bytes sums allocation requests including realloc replacement sizes, not net/live bytes. Timing excludes profiler.",
+  "inline_change": "51 immediate lambda declarations annotated always_inline; all graph expressions, numerical operations, guards and runtime dimensions preserved.",
+  "C_export": {
+    "accepted": false,
+    "error": "llvm-cbe: unsupported LLVM instruction in:   %.fr134 = freeze { ptr, i64 } %187 in function rk_epinow2_status_raw @ \nLLVM ERROR: unsupported LLVM instruction\n",
+    "surviving_freezes": [
+      {
+        "line": 283,
+        "instruction": "%.fr134 = freeze { ptr, i64 } %186"
+      },
+      {
+        "line": 1117,
+        "instruction": "%_augmented38.i.i.fr = freeze { { ptr, ptr, ptr, ptr, i1 }, { ptr, i64 }, { ptr, i64 } } %_augmented38.i.i"
+      },
+      {
+        "line": 1823,
+        "instruction": "%.sroa.72.1.i.fr.i = freeze i64 %.sroa.72.1.i.i"
+      }
+    ],
+    "context": "First freeze is aggregate {ptr,i64} returned by rk_cpp::array_values<double> for initial scan history. No freezes removed or replaced."
+  },
+  "logs": [
+    "../kb-run-compact.n0Srsi",
+    "../kb-run-compact.33e1UD",
+    "../kb-run-compact.EYBWwA",
+    "../kb-run-compact.s4SICl",
+    "../kb-run-compact.opHyKg"
+  ],
+  "artifacts": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cpp-emitter/portable-epinow2-b8e459ecd.cpp": "0d881b6d103f44d2cf4fee0de13b61e3f40c2a97c4ee36afbb4889d00e56d6fe",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/smoke/rk-epinow2-committed-ad.cpp": "ece93afe7ef6ddf0ecf9011b6d4c7bab447432788ed1defc2f2361b78b5a5c65",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/smoke/rk-committed-c-export/kernel.c": "ab85b4af4835b7c52d15f953188f85051e80a4f7ffb65326b5c9a5d3aeaeab6c",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/smoke/rk-committed-c-export/optimized.ll": "1f2585b4bb31952db5f52750fb78065a3b4ea00468e9f0ed5b8ce0a55bff901a",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/r-package-smoke/rk-packed-adapter/epinow2_rk_adapter.c": "0b196447894cf2c58797bc03eeeadf24e7c1ec3afadd069335958eefc547613b",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/bridge.so": "1840090422bd9778f3c3920ba0d7986986119130d1a178a2abffbbbeb3400075",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-profile/prepare_inline.py": "0f25e366abf1dfe63ad4c126b830a926be2dca0c6b8119216622faa88bf35bd7",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-profile/check_inline.py": "25c7c198cfd1458db2011b9b0ecfb565681e2669c94201763c94775539d8b5be",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-profile/run_inline.sh": "c6df1aea3654f2a19130e1a3ae7008ebee528e9ea95bf18d7336e770858b763f",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-profile/run_native_inline.sh": "886a23905b47d875e692755967ff3b72bf408eb89f47dba16da7754df64fdabe",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-profile/run.sh": "f265ca9b23ab171c62883142ab371f4fb0c5cf00265165391c630d7497541fbb",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-profile/alloc_trace.c": "8ea0c6c2873b7ecdec26ad09131e06ef0ab0633e9cc637393b78f9c785c745e6",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-profile/probe.c": "a1a249b024f44dc1456364550419603ea2ace356f7ec0c17e9e651f716a20216",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-profile/time_inline.R": "76ebf964382d8e9cab16ed1d7cf3834f78d4d06837dd725690c72531fff5a679",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-profile/inline-export/commands.json": "227605c1d8ea1df98af6dd6d899e5bcba8356d636230234abab2ab948c0cbaf3",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-profile/inline-export/cbe.log": "41da25c3322349d6d3c1b615546a45274096bcdb619899e624d481758a3771f3",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-profile/inline-export/optimized.ll": "7d9002ada97fd70d7e179e53e788ae9b2ee7eef1f349bd7d8758be808ecd3bf2",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-profile/inline-timings.json": "8ded1ff0dac2bce5b73be77b9639fc3f3fd9de6e740b40a14edce709efa13dcf",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-profile/inline-parity.json": "cd53b4fd3520dc43385a54fd0d64dbada082c36cacc2ca9a287209600fe9c3f1"
+  },
+  "full_diagnosis": {
+    "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-profile/diagnosis.json",
+    "sha256": "c0d699479a5dd9ba0e75554dc78a45169e74a8adc9aa61f82de7f648871aa6a2",
+    "note": "Per-call allocation records omitted from this compact preservation; original full record remains at the named path."
+  }
+}

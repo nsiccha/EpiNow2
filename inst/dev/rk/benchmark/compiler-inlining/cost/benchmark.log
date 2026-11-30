@@ -1,0 +1,5 @@
+gp_off baseline_native 16.187 us; baseline_oldCBE 53.143 us; baseline_newCBE 48.594 us; inline_native 4.5824 us; inline_oldCBE 10.586 us; inline_newCBE 4.8126 us 
+default_GP_prior_settings baseline_native 26.882 us; baseline_oldCBE 64.76 us; baseline_newCBE 56.736 us; inline_native 9.1745 us; inline_oldCBE 17.952 us; inline_newCBE 8.9008 us 
+stationary_matern32 baseline_native 25.54 us; baseline_oldCBE 68.517 us; baseline_newCBE 54.936 us; inline_native 9.5023 us; inline_oldCBE 16.635 us; inline_newCBE 9.8753 us 
+more_basis baseline_native 33.442 us; baseline_oldCBE 73.811 us; baseline_newCBE 67.239 us; inline_native 13.494 us; inline_oldCBE 24.431 us; inline_newCBE 13.961 us 
+extended_held_forecast baseline_native 32.195 us; baseline_oldCBE 77.782 us; baseline_newCBE 63.163 us; inline_native 10.781 us; inline_oldCBE 22.374 us; inline_newCBE 11.106 us 

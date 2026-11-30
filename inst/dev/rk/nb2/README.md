@@ -1,0 +1,91 @@
+# Fixed-dispersion negative-binomial increment
+
+The shared authored graph in `../generated/primary.jl` now selects
+Poisson or NB2 through runtime data. NB2 calls the owned distribution law;
+the model does not copy its stable rising-factorial implementation. Upstream
+reporting overdispersion maps to `phi = 1 / dispersion^2`. The density has no
+clamp or Poisson fallback; upstream applies those guards only in simulation.
+
+The two active coordinates remain log mean Rt and initial log infections.
+Dispersion is fixed data in this increment. There is no dispersion prior or
+Jacobian. The driver configures the same graph with GP and breakpoints disabled
+and an empty reporting-delay PMF. No fixed-Rt model equations are maintained
+separately. Inferred dispersion remains subsequent work.
+
+The retained evidence contains 36 native Julia densities from the fixed-Rt
+graph at `b2e09a53` and direct full-Stan reference evaluations, all without
+sampler chains. These predate consolidation. Fixtures cover the owned
+law's count and concentration boundaries, zero and fractional likelihood
+weights, runtime Poisson, and tiny and large means. The largest native/R
+density error is 1.39e-9 near concentration 2^30, almost constant across active
+coordinates; the maximum scaled error is 7.16e-12.
+
+The full-Stan reference now covers 42 points, adding changed time, seed and
+generation lengths, sparse observations and empty observations. The attempted
+consolidated-graph run on compiler revision `3454280245` failed in native Julia
+before emitting C++: the owned NB2 rising-factorial input check rejects its
+integer count. The exact reference, failure log and hashes are retained in
+`evidence/input-check-345428/`. This is separate from the compiler owner's
+input-check lowering repair.
+
+Compiler revision `b3990c5ae4` repairs the native count check. The unchanged
+consolidated graph passes all 42 native density comparisons, with maximum
+scaled error 7.16e-12. Its C++ emission then fails on a typed local declaration
+in the breakpoint prior; no C++ or Enzyme artefact was produced. The exact
+isolated source pin, native values and failed emission log are retained in
+`evidence/typed-local-b399/`. `check_native.py` reproduces the density check.
+
+Compiler revision `7ae4081078` (landed as `a0ac1d2b11`) emits the unchanged
+graph, and ordinary Enzyme generates its reverse LLVM. The generated code calls
+`digamma`, which `math_runtime.c` binds to R's `Rf_digamma`. The fixed-dispersion
+gradient check then fails. The R comparison aborts with an invalid free before
+writing any gradient comparison. AddressSanitizer reports a heap use-after-free
+inside the generated reverse function, on memory allocated by its augmented
+forward pass. The first failing call is the second evaluation at point 4
+(dispersion 0.5, so phi 4). The three earlier points, at 20 repetitions each,
+and the first call at point 4 passed every driver check. That is not an
+acceptance claim. No portable C export, active-dispersion rerun or fit was
+attempted. The exact source, LLVM, wrapper, ABI, first failing fixture and
+sanitizer stacks are in `evidence/fixed-dispersion-7ae/`. The issue is reported
+to the Enzyme owner, and its root cause is not established here.
+
+Compiled NB2 gradients are not accepted. The owner's active-concentration AD
+probe also found an incorrect gradient and memory corruption. Fixed dispersion
+is a distinct activity case: the wrapper marks only the two model coordinates
+active and keeps dispersion constant. Neither case is claimed safe until its
+actual gradient and memory checks pass. No model maths or input-check
+workaround is substituted downstream.
+
+To reproduce the full compiled comparison after that support is available,
+set the toolchain variables documented by `run.sh`, then run from the EpiNow2
+repository root:
+
+```sh
+bash inst/dev/rk/nb2/run.sh .cache/rk/nb2-reproduction \
+  .cache/rk/reference-model.rds
+```
+
+The reference RDS is the compiled full upstream model from
+`../check_reference.R`. The driver evaluates matched unconstrained points with
+zero chains. It records ordinary Enzyme gradients, independent R and compiled
+finite differences, and a diagnostic attribution of upstream's implicit-root
+gradient difference. No diagnostic derivative replaces the emitted gradient.
+Set `RK_EXPORT_FORMAT=llvm` to use the preserved ordinary-Enzyme LLVM driver
+without invoking CBE; this route does not establish portable C acceptance.
+Both routes run the standalone safety check after the numerical comparison.
+
+The probe ABI adds family and fixed dispersion after the previous packed data
+payload. It is internal evaluation scaffolding, not a public backend API.
+The C adapter validates these fields, creates the single breakpoint level and
+marshals inputs. The Enzyme wrapper supplies the fixed configuration settings
+to the full emitted graph. Neither contains model equations or derivative
+formulas. R's registered `.Call` interface supplies direct density and gradient
+evaluation without a sampler dependency.
+
+`check_sanitizer.sh` checks the same reference points through the actual packed
+adapter, with 20 repetitions and byte comparisons of every input and repeated
+output. It instruments every defined function in the post-AD LLVM with
+AddressSanitizer. UBSan covers the C adapter and test driver; it does not add
+source-level arithmetic checks to LLVM generated earlier. The original LLVM
+remains unchanged. Syntax checks and a deliberately invalid-read probe verify
+the harness instrumentation; these do not establish model memory safety.

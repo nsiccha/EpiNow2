@@ -1,0 +1,53 @@
+
+[kb-run-compact] pid=3768028 pgid=3768028 argv=julia --project=.cache/rk/nb2-b399/env inst/dev/rk/nb2/generate.jl .cache/rk/nb2-b399 started=2026-11-30T15:57:36Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.sgNpJ1
+ERROR: LoadError: CppEmissionError: source construct `local` is not translated yet: local var"#log_scale#4"::Float64 (in breakpoint_log_prior)
+Stacktrace:
+  [1] _cpp_error(::ReactiveKernels._CppContext, ::String, ::Vararg{Any})
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:28
+  [2] _cpp_expr(ctx::ReactiveKernels._CppContext, ex::Expr)
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:377
+  [3] _cpp_statement!(ctx::ReactiveKernels._CppContext, ex::Expr)
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:252
+  [4] _cpp_body!(ctx::ReactiveKernels._CppContext, body::Expr; result::Bool)
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:178
+  [5] _cpp_expr(ctx::ReactiveKernels._CppContext, ex::Expr)
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:300
+  [6] _cpp_expr(ctx::ReactiveKernels._CppContext, ex::Expr)
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:281
+  [7] _cpp_statement!(ctx::ReactiveKernels._CppContext, ex::Expr)
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:196
+  [8] _cpp_body!(ctx::ReactiveKernels._CppContext, body::Expr; result::Bool)
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:178
+  [9] _cpp_body!(ctx::ReactiveKernels._CppContext, body::Expr)
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:173
+ [10] _cpp_statement!(ctx::ReactiveKernels._CppContext, ex::Expr)
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:208
+ [11] _cpp_body!(ctx::ReactiveKernels._CppContext, body::Expr; result::Bool)
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:178
+ [12] _cpp_body!
+    @ ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:173 [inlined]
+ [13] _cpp_lambda(ctx::ReactiveKernels._CppContext, body::Expr; locals::Dict{Symbol, Any}, mod::Module, captures::@NamedTuple{}, arguments::Vector{Symbol})
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:114
+ [14] _cpp_call(ctx::ReactiveKernels._CppContext, f::ReactiveKernels._KernelSource{@NamedTuple{}, RuntimeGeneratedFunctions.RuntimeGeneratedFunction{(Symbol("##captures#1"), :bp_n, :q, :bp_prior_sd), ReactiveKernels.var"#_RGF_ModTag", ReactiveKernels.var"#_RGF_ModTag", (0xa56def63, 0xef9092f5, 0xbc6f17e5, 0xa87107f6, 0x3f58cbc0), Nothing}, Nothing}, args::Vector{Any})
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:551
+ [15] _cpp_plan_body!(ctx::ReactiveKernels._CppContext, plan::Plan, values::Dict{ReactiveKernels.ValueId, Any})
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:675
+ [16] _cpp_source(p::Plan, types::Nothing, name::Symbol, runtime::Symbol)
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:967
+ [17] (::ReactiveKernels.var"#9490#9491"{Nothing, Symbol, Symbol, Plan})()
+    @ ReactiveKernels ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:939
+ [18] #invokelatest#2
+    @ ./essentials.jl:892 [inlined]
+ [19] invokelatest
+    @ ./essentials.jl:889 [inlined]
+ [20] _translate_in_latest_world
+    @ ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/jax.jl:1033 [inlined]
+ [21] cpp_source
+    @ ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:938 [inlined]
+ [22] #cpp_source#9471
+    @ ~/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b399/compiler-source/src/cpp.jl:933 [inlined]
+ [23] top-level scope
+    @ ~/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/nb2/generate.jl:28
+in expression starting at /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/nb2/generate.jl:28
+[kb-run-compact] exit=1 elapsed=204s ended=2026-11-30T16:00:59Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.sgNpJ1
+[kb-run-compact] host-pressure at child exit: mem_avail_kb=62276272 swap_free_kb=2568768 load1=38.58

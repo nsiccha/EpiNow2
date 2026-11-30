@@ -1,0 +1,39 @@
+{
+  "status": "Prepared only; no timing bridge build or benchmark run",
+  "awaiting": "Successful native599/seven-cut emission receipt plus fresh ordinary-Enzyme23-fixture receipt that tests the exact newly emitted density source. Historical byte identity is not required.",
+  "planned_backends": [
+    "Existing ordinary-Enzyme LLVM covariance library through its C ABI",
+    "Existing cached full native Stan sourceCpp_2.so"
+  ],
+  "planned_cases": [
+    "gp_off",
+    "stationary_matern32",
+    "default_GP_prior_settings",
+    "more_basis",
+    "SE_stationary_matern32",
+    "SE_one_basis_short_series",
+    "SE_length100_basis16"
+  ],
+  "planned_points_per_case": 3,
+  "planned_randomized_rounds": 7,
+  "target_batch_seconds": 0.08,
+  "planned_measured_seconds": 7.84,
+  "timing_excludes": [
+    "Compilation",
+    "package loading",
+    "data/model binding",
+    "validation",
+    "warmup",
+    "calibration"
+  ],
+  "raw_gradients": "Compare each backend to its own accepted raw reference, then report Stan-versus-RK raw discrepancy without attribution/substitution",
+  "ownership": "R input serialization and internal int64/real data-buffer snapshots checked after every point and batch",
+  "source_scripts": {
+    "benchmark.R": "8a9a7d635b1a3e12c0868cbe368060ee9fde09c82235a5bdb1f0f91a1efd6ba7",
+    "gp_bridge.c": "ec5d247bdf30758c0b716d44afa36189010e78bc42c39c10c9c40a6034ae9fdb",
+    "run.py": "14aa1766706bd292a4506ee1cb484cd05207effbacc2a89f2c18aaba0c084806",
+    "abi-schema.json": "a05ad85253d66c5ff2ea71c2fe35faec44c35e9933bbe3f9b04d3fb25a7a54a0"
+  },
+  "numerical_preprocessing": "Active-GP Stan constructor caches PHI; current RK emitted density recomputes sine basis. This is recorded as part of the timed execution paths.",
+  "source_parse_checks": "Python driver compiled to syntax tree and R script parsed successfully; no bridge compilation or numerical execution."
+}

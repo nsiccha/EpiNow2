@@ -1,0 +1,177 @@
+{
+  "upstream": {
+    "repository": "https://github.com/epiforecasts/EpiNow2",
+    "main_commit": "5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c",
+    "main_version": "1.9.0.9000",
+    "release_tag": "v1.9.0",
+    "release_commit": "35b7f5a07b14db5691468c48226e78b6b359e1f4",
+    "license": "MIT; copyright (c) 2020 EpiForecasts",
+    "license_file": "https://github.com/epiforecasts/EpiNow2/blob/5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c/LICENSE.md#L1",
+    "third_party_notice": "R_to_r.hpp cites Apache-2.0 CDCgov/Rt-without-renewal d6344cc6e451e3e6c4188e4984247f890ae60795; retain attribution and applicable license text when redistributing derived source."
+  },
+  "configuration": {
+    "estimate_r": 1,
+    "fixed": 1,
+    "bp_n": "runtime zero or positive",
+    "generation_time": "single fixed nonparametric PMF, lag0zero",
+    "reporting_delay": "single fixed nonparametric PMF or none",
+    "observations": "Poisson with runtime weight and sparse case_times",
+    "no_features": [
+      "GP",
+      "weekly effects",
+      "observation fraction",
+      "truncation",
+      "population",
+      "accumulated reports",
+      "estimated delays",
+      "NB2"
+    ]
+  },
+  "coordinate_layout": "q=[log(R_mean),initial_infections] for bp_n0; append log(bp_sd),bp_effects[1:bp_n] otherwise. Use reference unconstrain_pars for independent coordinate mapping.",
+  "initial_Rt_prior": "Lognormal prior on R[1], relative log(R[1])-log(R_mean) Jacobian, plus positive R_mean coordinate; breakpoint sd positive transform separately. Corrected main semantics, not released extra Jacobian.",
+  "centering": "Mean cumulative breakpoint level over first n_centre days, where n_centre equals observed window, never forecast horizon.",
+  "preconditions": "n_time>=1,1<=n_centre<=n_time,seeding_time>=1,bp_n>=0,q length matches bp_n,breakpoints length n_time and indices1:bp_n+1, GT finite nonnegative with lag0zero and positive mass, reporting PMF finite nonnegative unit mass or empty, valid observation counts/times, positive sd/tolerance, integer config. Boundary validation remains adapter responsibility as in first prototype.",
+  "runtime_configuration": "All dimensions, priors, weights, PMFs, q and breakpoint lookup are runtime HAVE values. Normal breakpoint mean0 and cumulative initial0 express the upstream model definition.",
+  "authoring": "Owned Normal and Poisson endpoints. Cumulative levels and convolution are runtime loops; renewal is one history scan. No model-size source unrolling; no new compiler files edited.",
+  "source_functions": [
+    {
+      "function": "convolve_with_rev_pmf",
+      "source": "inst/stan/functions/convolve.stan",
+      "line": 32,
+      "url": "https://github.com/epiforecasts/EpiNow2/blob/5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c/inst/stan/functions/convolve.stan#L32"
+    },
+    {
+      "function": "convolve_to_report",
+      "source": "inst/stan/functions/convolve.stan",
+      "line": 54,
+      "url": "https://github.com/epiforecasts/EpiNow2/blob/5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c/inst/stan/functions/convolve.stan#L54"
+    },
+    {
+      "function": "get_delay_rev_pmf",
+      "source": "inst/stan/functions/delays.stan",
+      "line": 101,
+      "url": "https://github.com/epiforecasts/EpiNow2/blob/5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c/inst/stan/functions/delays.stan#L101"
+    },
+    {
+      "function": "generate_infections",
+      "source": "inst/stan/functions/infections.stan",
+      "line": 93,
+      "url": "https://github.com/epiforecasts/EpiNow2/blob/5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c/inst/stan/functions/infections.stan#L93"
+    },
+    {
+      "function": "report_lp",
+      "source": "inst/stan/functions/observation_model.stan",
+      "line": 164,
+      "url": "https://github.com/epiforecasts/EpiNow2/blob/5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c/inst/stan/functions/observation_model.stan#L164"
+    },
+    {
+      "function": "init_priors_lp",
+      "source": "inst/stan/functions/params.stan",
+      "line": 153,
+      "url": "https://github.com/epiforecasts/EpiNow2/blob/5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c/inst/stan/functions/params.stan#L153"
+    },
+    {
+      "function": "bp_log_levels",
+      "source": "inst/stan/functions/rt.stan",
+      "line": 60,
+      "url": "https://github.com/epiforecasts/EpiNow2/blob/5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c/inst/stan/functions/rt.stan#L60"
+    },
+    {
+      "function": "centred_log_intercept",
+      "source": "inst/stan/functions/rt.stan",
+      "line": 81,
+      "url": "https://github.com/epiforecasts/EpiNow2/blob/5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c/inst/stan/functions/rt.stan#L81"
+    },
+    {
+      "function": "update_Rt",
+      "source": "inst/stan/functions/rt.stan",
+      "line": 113,
+      "url": "https://github.com/epiforecasts/EpiNow2/blob/5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c/inst/stan/functions/rt.stan#L113"
+    },
+    {
+      "function": "rt_lp",
+      "source": "inst/stan/functions/rt.stan",
+      "line": 146,
+      "url": "https://github.com/epiforecasts/EpiNow2/blob/5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c/inst/stan/functions/rt.stan#L146"
+    },
+    {
+      "function": "R_to_r",
+      "source": "inst/stan/functions/rt.stan",
+      "line": 182,
+      "url": "https://github.com/epiforecasts/EpiNow2/blob/5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c/inst/stan/functions/rt.stan#L182"
+    }
+  ],
+  "RK_commit": "e59df1f8acd7aead1afbaa9903178456432589ff",
+  "validation": {
+    "native": "154/154 assertions across9fixtures, native-check.log",
+    "ordinary_Enzyme": "LLVMEnzyme reverse mode on unedited emitted RK primal, through maintainer exporter and CBE; compiled-results.json",
+    "fixtures": 9,
+    "max_density_error": 2.1316282072803006e-14,
+    "max_gradient_scaled_error_against_R_FD": 1.3815917614378436e-09,
+    "max_prediction_error": 1.0658141036401503e-14,
+    "compiled_full_upstream_Stan": "cpp_emitter direct27point comparison complete: constrained coordinate mapping<=8.3e-17, density differences/known constants<=1.14e-13. Original9gradient max3.3548e-4, perturbed points1.2355e-3; all explained by finite-Newton vs implicit-root gradient, residual<=6.5e-10. No fits/chains.",
+    "gradient_semantics": "R finite differences are test diagnostics, not derivative implementation. Compare upstream implicit R_to_r gradient separately from Enzyme AD through finite Newton algorithm, as in first slice.",
+    "emission_gaps": "None encountered for this explicitly supported configuration; does not establish remaining GP/NB2/delay-law support.",
+    "upstream_comparison_artifacts": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-rt-delay/upstream-comparison"
+  },
+  "artifacts": {
+    "epinow2_rt_delay_infections.cpp": {
+      "bytes": 41414,
+      "sha256": "fa900f5a295b6859509d86f82be7db9638ac1f7c15793a2d57bbf9eb9eb312dc"
+    },
+    "stan_data.R": {
+      "bytes": 4315,
+      "sha256": "db38a474e208bab47c8b65bd32cbc5b8be8cb2f5c6ab203936e4c49b5dfbbabf"
+    },
+    "rt-delay.so": {
+      "bytes": 80448,
+      "sha256": "392de100b1a3e8b089c241e97086c833cfcae195092face167362443233b8f83"
+    },
+    "native-check.log": {
+      "bytes": 556,
+      "sha256": "8b8626b1ffcdb6391c378df07048d3726977913f30d677668faf4d8a2ff38d14"
+    },
+    "epinow2_rt_delay_R.cpp": {
+      "bytes": 19849,
+      "sha256": "29cfa305ed48597bc81e8ce4def51c03fab3332a9bfcd8904b82bcd6b9db7914"
+    },
+    "check_native.jl": {
+      "bytes": 20697,
+      "sha256": "0ca3243fc51cdf7ea8325cad4719ba76bf83ea56bc272b9228a8ef8da61de483"
+    },
+    "epinow2_rt_delay.cpp": {
+      "bytes": 81771,
+      "sha256": "ff8f577abdbedfb7f0b6994f5e058c1274224043f437799f8a3a896776db4c0d"
+    },
+    "enzyme-wrapper.cpp": {
+      "bytes": 2964,
+      "sha256": "e4638f5450a9f3e37cbac9a752fe6bf09929c84bea2bb653b618d683fc45c21f"
+    },
+    "compiled-results.json": {
+      "bytes": 8410,
+      "sha256": "a2dd761a87d74d149954be3d262ecbe4bb77da8f3e85aec223c23f29c16abd8c"
+    },
+    "check_compiled.py": {
+      "bytes": 3570,
+      "sha256": "a80e568489ba47e07140210335a189042001bc5eca863967164216301a3b144c"
+    },
+    "fixtures.json": {
+      "bytes": 27461,
+      "sha256": "92544efce52f513c8afb5e51d2ae64d9dc5654252d6696aa8d02c56985177a64"
+    },
+    "reference.R": {
+      "bytes": 6325,
+      "sha256": "364218f20d8be9658310659e01ef2eabd134edebc720afe3a1fcd0fa06307e6b"
+    },
+    "epinow2_rt_delay_reports.cpp": {
+      "bytes": 48742,
+      "sha256": "72f744401b032b95bc68b0307fd29c88f1bf54a1c841f96b185616cb5e27030e"
+    },
+    "primary_rt_delay.jl": {
+      "bytes": 6289,
+      "sha256": "a79c2d2b86c2db359f726be17af5ce639bc4bad49056a319a07ffb11998126e2"
+    }
+  },
+  "no_fits_direction": "[[ReactiveKernels:cran/briefs/2026-11-30T14-55-40-105-18ifceo#feedback-1]]",
+  "mapper_correction": "day_of_week_simplex and bp_effects use as.array so singleton vectors retain Stan shape."
+}

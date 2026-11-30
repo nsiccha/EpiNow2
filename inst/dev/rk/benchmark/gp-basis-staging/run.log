@@ -1,0 +1,4 @@
+gp_off RK_original 18.78 us; RK_full 19.16 us; RK_staged 18.998 us; Stan_cached_native 4.4138 us; RK_basis_prepare 0.0074428 us 
+default_GP_prior_settings RK_original 29.02 us; RK_full 31.061 us; RK_staged 26.848 us; Stan_cached_native 5.8987 us; RK_basis_prepare 0.93966 us 
+more_basis RK_original 40.478 us; RK_full 43.19 us; RK_staged 33.565 us; Stan_cached_native 6.1399 us; RK_basis_prepare 2.8309 us 
+SE_length100_basis16 RK_original 241.4 us; RK_full 257.71 us; RK_staged 178.83 us; Stan_cached_native 11.359 us; RK_basis_prepare 23.718 us 

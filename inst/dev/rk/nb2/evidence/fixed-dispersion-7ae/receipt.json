@@ -1,0 +1,90 @@
+{
+  "status": "ordinary_ad_generated_memory_check_failed",
+  "acceptance": "FAILED. No compiled NB2 gradient is accepted for this activity case.",
+  "compiler_revision": "7ae408107889ecb40032862bac8bf0cc025d7ae7",
+  "compiler_landed_as": "a0ac1d2b11731ab1eacfac0b8feba5deea203d91",
+  "compiler_landing_note": "The compiler owner reports the relevant core, source, extension and distribution-kernel sources are byte-identical to the reviewed revision, so this emission's provenance remains valid.",
+  "model_source_sha256": "12bdb394acc271d941fcba60cf07285cc4f8212bbfb3dc9b66c39f3fb1afcdf0",
+  "model_source": "../../../generated/primary.jl at commit 8c5d51e6 (unchanged single authored graph)",
+  "emitted_cpp_sha256": "e907741d67356d4ccc4c636c1d6e8948a7785584791ab64e98fe015e505aa4b3",
+  "enzyme_wrapper_sha256": "4d701dea061c3618dfb3291f38f9a8fecac3a63906ea701631e3d0f8f443ec5c",
+  "enzyme_plugin": "LLVMEnzyme-21.so from the compiler owner's CRAN toolchain build",
+  "enzyme_plugin_sha256": "b541fe54b9f4231d7da834449b5b80b6e249a1e75e6a407aa9aa1b4f87c4df5a",
+  "llvm": "Ubuntu clang/opt 21.1.8",
+  "activity": "Only q = (log mean Rt, initial log infections) is enzyme_dup. Dispersion, observed counts, lengths and every other argument are enzyme_const; enzyme_runtime_activity is enabled.",
+  "external_math": "Enzyme-emitted digamma resolves through ../../math_runtime.c to R's Rf_digamma. No derivative formula is supplied.",
+  "reference": "../input-check-345428/reference.json (sha256 2cd7fdc99a9d9b1f5a41413d6aeafbc20dd776896039dabd395fa2909bde3e08)",
+  "sampler_chains": 0,
+  "fits": 0,
+  "portable_c_export": "not attempted",
+  "active_dispersion_rerun": false,
+  "runs": [
+    {
+      "step": "first R comparison link",
+      "exit_code": 1,
+      "result": "dyn.load failed: undefined symbol digamma",
+      "log": "initial-link-failure.log"
+    },
+    {
+      "step": "R comparison after Rmath binding (check_compiled.R)",
+      "exit_code": 134,
+      "result": "free(): invalid pointer; R aborted before any gradient comparison was written",
+      "log": "r-abort.log"
+    },
+    {
+      "step": "AddressSanitizer harness (check_sanitizer.sh)",
+      "exit_code": 1,
+      "result": "heap-use-after-free inside the generated reverse function",
+      "log": "sanitizer-run.log, sanitizer.log"
+    },
+    {
+      "step": "same harness with RK_CHECK_TRACE=1",
+      "exit_code": 1,
+      "result": "same report with the call sequence",
+      "log": "sanitizer-trace-run.log, sanitizer-first-point.log"
+    }
+  ],
+  "sanitizer_classification": {
+    "kind": "heap-use-after-free",
+    "access": "READ of size 8 at offset 0 of a 64-byte heap region",
+    "read_in": "generated diffe_ lambda of rk_epinow2_nb2_status_raw",
+    "freed_in": "the same generated diffe_ lambda",
+    "allocated_in": "generated augmented_ lambda (calloc)",
+    "call_path": "check_sanitizer.c main -> smoke_log_density_gradient (adapter.c:149) -> rk_epinow2_nb2_gradient_raw -> differk_epinow2_nb2_status_raw",
+    "instrumentation": "AddressSanitizer on all 69 defined functions of the post-AD LLVM; UBSan on the C adapter and test driver only",
+    "root_cause": "not established downstream; reported to the Enzyme owner"
+  },
+  "first_failing_call": {
+    "point_one_based": 4,
+    "group": "phi_4",
+    "repetition_zero_based": 1,
+    "q": [
+      0.13976194237515863,
+      2.302585092994046
+    ],
+    "reporting_overdispersion": 0.5,
+    "phi": 4,
+    "density_before_failure": -76.7987419696212,
+    "fixture": "first-failing-fixture.json"
+  },
+  "calls_passing_before_failure": "Points 1-3, 20 repetitions each, and the first call at point 4 passed every driver check: input bytes unchanged, density within 1e-10 and gradient within 2e-6 (relative) of the independent R finite-difference reference, and repeats bitwise identical. This is not an acceptance claim.",
+  "upstream_report": "Co-report on Enzyme snag rk-c-owned-nb2-r-3472f4b2 (Enzyme/snags), filed 2026-11-30T17:24:08 by EpiNow2:rk. Common root cause with the active-dispersion failure is not assumed.",
+  "large_artefacts_sha256": {
+    "primal.cpp": "e907741d67356d4ccc4c636c1d6e8948a7785584791ab64e98fe015e505aa4b3",
+    "translation-unit.ii": "25f22e507655a6932e059c9d57dba4c9bdd4feb6052ae69b592c0037cd42c556",
+    "primal.ll": "20508cf2008fe4a7e84b9f7d51fe3c1d9be8185790748070a28d966e85a61a03",
+    "enzyme.ll": "7dd616c2a45e70f6cffb3f69ae254e6a8a6c98b6ad6aaf60f83fa8dd06f24788",
+    "optimized.ll": "95face222bde4c50fd79dd88dd6e43c0479e330bed9973c5bac697e6efcd8fd5"
+  },
+  "large_artefacts_location": "Complete replay bundle (bundle-sha256.json) on gordito at /home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/nb2-fixed-7ae40810-failure; the copy cited in the snag is /home/niko/scratch/kb-agent-tmp/EpiNow2-rk/nb2-fixed-7ae40810-failure. Both were verified against bundle-sha256.json.",
+  "replay": "bash replay.sh inside the bundle directory; needs clang/opt 21 and R headers, no Julia, Stan compiler or sampling.",
+  "export_diagnostics": {
+    "enzyme.log": {
+      "sha256": "9be0c791bed3faf2a5607b796873c870402fc8205bd65c8ecfbf04cd38f81d13",
+      "note": "Enzyme printed 'freeing without malloc' for two free sites during the export. The passing GP export at the same compiler revision prints the same pattern, so this alone does not discriminate the failure."
+    },
+    "clang.log": {
+      "sha256": "b0a2869e097cce5d95798a6e35ce8dff8bab415b0ec2feb088e278576d2e1889"
+    }
+  }
+}

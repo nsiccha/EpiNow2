@@ -1,0 +1,2467 @@
+{
+  "sampler_chains": 0,
+  "fits": 0,
+  "stan_recompiles": 0,
+  "seed": 20261130,
+  "method": "Strict -O3 and -O3 LTO builds of unchanged exported C and adapter, with existing GCC/Clang -O2 and native LLVM -O2 controls plus cached Stan. No fast-math flags or source edits. Same 16 fixed points and API. Seven randomized interleaved native batches per backend/length, full four-point cycles. Inputs verified per point and after every batch.",
+  "timing_scope": "Warm gradient-only native batches. Construction/compilation/per-gradient R interface excluded; identical packed adapters/native allocations included. Shared host; CPU times and all raw batches retained.",
+  "builds": {
+    "inputs": {
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c": "ab85b4af4835b7c52d15f953188f85051e80a4f7ffb65326b5c9a5d3aeaeab6c",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_adapter.c": "0b196447894cf2c58797bc03eeeadf24e7c1ec3afadd069335958eefc547613b",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/model_api.h": "6e9c3a002f6268cb2de8c05af498a1e1d6cf9b9a424ce39310c5a319e977bd12"
+    },
+    "builds": [
+      {
+        "name": "clang_O3",
+        "command": [
+          "clang-21",
+          "-std=c17",
+          "-O3",
+          "-fPIC",
+          "-shared",
+          "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_adapter.c",
+          "-lm",
+          "-o",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/optimization-check/clang_O3.so"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 1.0408858919981867,
+        "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+        "library_sha256": "6b1ffeb10ac3c90658c00cdd6e150396eff7b79bbfd71b499494ec178528137e"
+      },
+      {
+        "name": "clang_O3_lto",
+        "command": [
+          "clang-21",
+          "-std=c17",
+          "-O3",
+          "-flto",
+          "-fuse-ld=lld",
+          "-fPIC",
+          "-shared",
+          "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_adapter.c",
+          "-lm",
+          "-o",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/optimization-check/clang_O3_lto.so"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 1.3634002949111164,
+        "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+        "library_sha256": "05d5bcc45147fc4fac97a22b404fb21d67dd07729c2f59d26478f4c17a39a4ce"
+      },
+      {
+        "name": "gcc_O3",
+        "command": [
+          "gcc",
+          "-std=c17",
+          "-O3",
+          "-fPIC",
+          "-shared",
+          "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_adapter.c",
+          "-lm",
+          "-o",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/optimization-check/gcc_O3.so"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 1.4234555750153959,
+        "compiler": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+        "library_sha256": "e19111558fd58f00a870ec07ee16b9b94b67caf791876dfcabf4c1e95ca74b02"
+      },
+      {
+        "name": "gcc_O3_lto",
+        "command": [
+          "gcc",
+          "-std=c17",
+          "-O3",
+          "-flto",
+          "-fPIC",
+          "-shared",
+          "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_adapter.c",
+          "-lm",
+          "-o",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/optimization-check/gcc_O3_lto.so"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 1.7250182221177965,
+        "compiler": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+        "library_sha256": "d6aa4b8100686f9dbc99c73db8e8ca9538e23b1119218e3d578f32417642a510"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "n_time": 15,
+      "parameters": 2,
+      "parity": [
+        {
+          "q": [-0.02, 2.3025850929940459],
+          "gradients": {
+            "rk_gcc": [187.32960333269278, 52.610601564870997],
+            "rk_clang": [187.32960333269278, 52.610601564870997],
+            "rk_native_llvm": [187.32960333269278, 52.610601564870997],
+            "clang_O3": [187.32960333269278, 52.610601564870997],
+            "clang_O3_lto": [187.32960333269278, 52.610601564870997],
+            "gcc_O3": [187.32960333269278, 52.610601564870997],
+            "gcc_O3_lto": [187.32960333269278, 52.610601564870997]
+          },
+          "stan_gradient": [187.32983687432463, 52.610601564870997],
+          "values": [-45.892568756354585, -45.892568756354585, -45.892568756354585, -45.892568756354585, -45.892568756354585, -45.892568756354585, -45.892568756354585],
+          "optimization_errors": [0, 0, 0, 0, 0, 0, 0],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [-0.0050000000000000001, 2.9957322735539909],
+          "gradients": {
+            "rk_gcc": [-333.13962454014683, -102.166099282392],
+            "rk_clang": [-333.13962454014683, -102.166099282392],
+            "rk_native_llvm": [-333.13962454014683, -102.166099282392],
+            "clang_O3": [-333.13962454014683, -102.166099282392],
+            "clang_O3_lto": [-333.13962454014683, -102.166099282392],
+            "gcc_O3": [-333.13962454014683, -102.166099282392],
+            "gcc_O3_lto": [-333.13962454014683, -102.166099282392]
+          },
+          "stan_gradient": [-333.13963163147059, -102.16609928239197],
+          "values": [-57.086433599477793, -57.086433599477793, -57.086433599477793, -57.086433599477793, -57.086433599477793, -57.086433599477793, -57.086433599477793],
+          "optimization_errors": [0, 0, 0, 0, 0, 0, 0],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.0050000000000000001, 2.4849066497880004],
+          "gradients": {
+            "rk_gcc": [29.920400314304171, 9.9843338625199838],
+            "rk_clang": [29.920400314304171, 9.9843338625199838],
+            "rk_native_llvm": [29.920400314304175, 9.9843338625199838],
+            "clang_O3": [29.920400314304171, 9.9843338625199838],
+            "clang_O3_lto": [29.920400314304171, 9.9843338625199838],
+            "gcc_O3": [29.920400314304171, 9.9843338625199838],
+            "gcc_O3_lto": [29.920400314304171, 9.9843338625199838]
+          },
+          "stan_gradient": [29.920399655147609, 9.984333862519982],
+          "values": [-37.191365010441395, -37.191365010441395, -37.191365010441395, -37.191365010441395, -37.191365010441395, -37.191365010441395, -37.191365010441395],
+          "optimization_errors": [1.148986960934322e-16, 1.148986960934322e-16, 0, 1.148986960934322e-16, 1.148986960934322e-16, 1.148986960934322e-16, 1.148986960934322e-16],
+          "scaled_gradient_errors": [0, 1.1489869609343223e-16, 1.1489869609343223e-16, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.02, 2.0794415416798357],
+          "gradients": {
+            "rk_gcc": [205.41267329095274, 64.730287008779584],
+            "rk_clang": [205.41267329095274, 64.730287008779584],
+            "rk_native_llvm": [205.41267329095274, 64.730287008779584],
+            "clang_O3": [205.41267329095274, 64.730287008779584],
+            "clang_O3_lto": [205.41267329095274, 64.730287008779584],
+            "gcc_O3": [205.41267329095274, 64.730287008779584],
+            "gcc_O3_lto": [205.41267329095274, 64.730287008779584]
+          },
+          "stan_gradient": [205.41239493251365, 64.730287008779584],
+          "values": [-51.159001770960209, -51.159001770960209, -51.159001770960209, -51.159001770960209, -51.159001770960209, -51.159001770960209, -51.159001770960209],
+          "optimization_errors": [0, 0, 0, 0, 0, 0, 0],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        }
+      ],
+      "input_preservation": true,
+      "timings": [
+        {
+          "backend": "clang_O3",
+          "batch": 1,
+          "iterations": 17648,
+          "elapsed": 0.14800000000000013,
+          "cpu": 0.14700000000000024,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 1,
+          "iterations": 37500,
+          "elapsed": 0.1639999999999997,
+          "cpu": 0.16400000000000015,
+          "checksum": 1685760.227397549
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 1,
+          "iterations": 20004,
+          "elapsed": 0.18000000000000016,
+          "cpu": 0.17499999999999982,
+          "checksum": 899250.77105816
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 1,
+          "iterations": 15792,
+          "elapsed": 0.18200000000000038,
+          "cpu": 0.17199999999999971,
+          "checksum": 709906.42754207726
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 1,
+          "iterations": 14288,
+          "elapsed": 0.15000000000000036,
+          "cpu": 0.14999999999999991,
+          "checksum": 642296.29158571723
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 1,
+          "iterations": 16668,
+          "elapsed": 0.16699999999999982,
+          "cpu": 0.16800000000000015,
+          "checksum": 749285.73545282951
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 1,
+          "iterations": 25000,
+          "elapsed": 0.17300000000000004,
+          "cpu": 0.17300000000000004,
+          "checksum": 1123838.696083409
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 1,
+          "iterations": 17648,
+          "elapsed": 0.17099999999999937,
+          "cpu": 0.16999999999999993,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 2,
+          "iterations": 20004,
+          "elapsed": 0.15300000000000047,
+          "cpu": 0.1519999999999998,
+          "checksum": 899250.77105816
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 2,
+          "iterations": 16668,
+          "elapsed": 0.14999999999999947,
+          "cpu": 0.14999999999999947,
+          "checksum": 749285.73545282951
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 2,
+          "iterations": 17648,
+          "elapsed": 0.16099999999999959,
+          "cpu": 0.15900000000000003,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 2,
+          "iterations": 17648,
+          "elapsed": 0.16099999999999959,
+          "cpu": 0.16099999999999959,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 2,
+          "iterations": 25000,
+          "elapsed": 0.16800000000000015,
+          "cpu": 0.16800000000000015,
+          "checksum": 1123838.696083409
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 2,
+          "iterations": 37500,
+          "elapsed": 0.14100000000000001,
+          "cpu": 0.14100000000000001,
+          "checksum": 1685760.227397549
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 2,
+          "iterations": 14288,
+          "elapsed": 0.15300000000000047,
+          "cpu": 0.15200000000000014,
+          "checksum": 642296.29158571723
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 2,
+          "iterations": 15792,
+          "elapsed": 0.21499999999999986,
+          "cpu": 0.20800000000000018,
+          "checksum": 709906.42754207726
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 3,
+          "iterations": 16668,
+          "elapsed": 0.16800000000000104,
+          "cpu": 0.16800000000000015,
+          "checksum": 749285.73545282951
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 3,
+          "iterations": 25000,
+          "elapsed": 0.20100000000000051,
+          "cpu": 0.18699999999999939,
+          "checksum": 1123838.696083409
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 3,
+          "iterations": 14288,
+          "elapsed": 0.16900000000000048,
+          "cpu": 0.16900000000000048,
+          "checksum": 642296.29158571723
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 3,
+          "iterations": 17648,
+          "elapsed": 0.17700000000000138,
+          "cpu": 0.16799999999999982,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 3,
+          "iterations": 15792,
+          "elapsed": 0.14299999999999891,
+          "cpu": 0.14299999999999891,
+          "checksum": 709906.42754207726
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 3,
+          "iterations": 17648,
+          "elapsed": 0.17700000000000138,
+          "cpu": 0.17400000000000004,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 3,
+          "iterations": 20004,
+          "elapsed": 0.21499999999999986,
+          "cpu": 0.18199999999999916,
+          "checksum": 899250.77105816
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 3,
+          "iterations": 37500,
+          "elapsed": 0.17399999999999949,
+          "cpu": 0.17100000000000115,
+          "checksum": 1685760.227397549
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 4,
+          "iterations": 17648,
+          "elapsed": 0.17199999999999882,
+          "cpu": 0.16699999999999982,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 4,
+          "iterations": 25000,
+          "elapsed": 0.17100000000000115,
+          "cpu": 0.17099999999999937,
+          "checksum": 1123838.696083409
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 4,
+          "iterations": 37500,
+          "elapsed": 0.20899999999999963,
+          "cpu": 0.17499999999999949,
+          "checksum": 1685760.227397549
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 4,
+          "iterations": 14288,
+          "elapsed": 0.17600000000000016,
+          "cpu": 0.1740000000000006,
+          "checksum": 642296.29158571723
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 4,
+          "iterations": 15792,
+          "elapsed": 0.19700000000000095,
+          "cpu": 0.19500000000000028,
+          "checksum": 709906.42754207726
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 4,
+          "iterations": 16668,
+          "elapsed": 0.16999999999999993,
+          "cpu": 0.1659999999999997,
+          "checksum": 749285.73545282951
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 4,
+          "iterations": 20004,
+          "elapsed": 0.18200000000000038,
+          "cpu": 0.17800000000000082,
+          "checksum": 899250.77105816
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 4,
+          "iterations": 17648,
+          "elapsed": 0.18200000000000038,
+          "cpu": 0.18000000000000149,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 5,
+          "iterations": 14288,
+          "elapsed": 0.16799999999999926,
+          "cpu": 0.16699999999999982,
+          "checksum": 642296.29158571723
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 5,
+          "iterations": 17648,
+          "elapsed": 0.1899999999999995,
+          "cpu": 0.18799999999999939,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 5,
+          "iterations": 15792,
+          "elapsed": 0.19599999999999973,
+          "cpu": 0.18599999999999994,
+          "checksum": 709906.42754207726
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 5,
+          "iterations": 37500,
+          "elapsed": 0.14199999999999946,
+          "cpu": 0.14299999999999877,
+          "checksum": 1685760.227397549
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 5,
+          "iterations": 25000,
+          "elapsed": 0.16899999999999871,
+          "cpu": 0.16800000000000104,
+          "checksum": 1123838.696083409
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 5,
+          "iterations": 20004,
+          "elapsed": 0.15800000000000125,
+          "cpu": 0.15700000000000114,
+          "checksum": 899250.77105816
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 5,
+          "iterations": 16668,
+          "elapsed": 0.18100000000000094,
+          "cpu": 0.17899999999999849,
+          "checksum": 749285.73545282951
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 5,
+          "iterations": 17648,
+          "elapsed": 0.15399999999999991,
+          "cpu": 0.15300000000000047,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 6,
+          "iterations": 37500,
+          "elapsed": 0.14899999999999736,
+          "cpu": 0.14799999999999969,
+          "checksum": 1685760.227397549
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 6,
+          "iterations": 25000,
+          "elapsed": 0.17599999999999838,
+          "cpu": 0.17500000000000071,
+          "checksum": 1123838.696083409
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 6,
+          "iterations": 14288,
+          "elapsed": 0.17999999999999972,
+          "cpu": 0.17100000000000171,
+          "checksum": 642296.29158571723
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 6,
+          "iterations": 16668,
+          "elapsed": 0.15500000000000114,
+          "cpu": 0.15499999999999992,
+          "checksum": 749285.73545282951
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 6,
+          "iterations": 17648,
+          "elapsed": 0.15699999999999648,
+          "cpu": 0.15599999999999881,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 6,
+          "iterations": 20004,
+          "elapsed": 0.16700000000000159,
+          "cpu": 0.16400000000000026,
+          "checksum": 899250.77105816
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 6,
+          "iterations": 17648,
+          "elapsed": 0.15700000000000003,
+          "cpu": 0.15500000000000114,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 6,
+          "iterations": 15792,
+          "elapsed": 0.16700000000000159,
+          "cpu": 0.16200000000000259,
+          "checksum": 709906.42754207726
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 7,
+          "iterations": 17648,
+          "elapsed": 0.15299999999999869,
+          "cpu": 0.1509999999999998,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 7,
+          "iterations": 15792,
+          "elapsed": 0.17300000000000182,
+          "cpu": 0.17199999999999704,
+          "checksum": 709906.42754207726
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 7,
+          "iterations": 14288,
+          "elapsed": 0.14099999999999824,
+          "cpu": 0.13900000000000046,
+          "checksum": 642296.29158571723
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 7,
+          "iterations": 37500,
+          "elapsed": 0.14500000000000313,
+          "cpu": 0.14500000000000191,
+          "checksum": 1685760.227397549
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 7,
+          "iterations": 20004,
+          "elapsed": 0.18199999999999861,
+          "cpu": 0.16899999999999804,
+          "checksum": 899250.77105816
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 7,
+          "iterations": 17648,
+          "elapsed": 0.16600000000000037,
+          "cpu": 0.16300000000000026,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 7,
+          "iterations": 16668,
+          "elapsed": 0.16200000000000259,
+          "cpu": 0.16099999999999781,
+          "checksum": 749285.73545282951
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 7,
+          "iterations": 25000,
+          "elapsed": 0.15299999999999869,
+          "cpu": 0.15300000000000102,
+          "checksum": 1123838.696083409
+        }
+      ],
+      "summary": [
+        {
+          "backend": "rk_gcc",
+          "median_us": 10.01919846412286,
+          "median_cpu_us": 9.9592032637388836,
+          "elapsed_us_range": [8.9992800575953602, 10.859131269498496],
+          "elapsed_us_iqr": [9.5092392608592426, 10.139188864890839]
+        },
+        {
+          "backend": "rk_clang",
+          "median_us": 9.689483227561162,
+          "median_cpu_us": 9.6328195829555732,
+          "elapsed_us_range": [8.8961922030823022, 10.766092475067968],
+          "elapsed_us_iqr": [9.264505893019038, 10.171124206709024]
+        },
+        {
+          "backend": "rk_native_llvm",
+          "median_us": 6.8400000000000469,
+          "median_cpu_us": 6.8399999999999759,
+          "elapsed_us_range": [6.1199999999999477, 8.0400000000000205],
+          "elapsed_us_iqr": [6.7399999999999771, 6.9799999999999685]
+        },
+        {
+          "backend": "clang_O3",
+          "median_us": 8.8961922030825047,
+          "median_cpu_us": 8.7828649138713253,
+          "elapsed_us_range": [8.3862194016319211, 10.029465095195],
+          "elapsed_us_iqr": [8.6978694469627875, 9.4344968268358578]
+        },
+        {
+          "backend": "clang_O3_lto",
+          "median_us": 8.9982003599280223,
+          "median_cpu_us": 8.4483103379323161,
+          "elapsed_us_range": [7.6484703059388357, 10.74785042991401],
+          "elapsed_us_iqr": [8.1233753249350844, 9.0981803639271899]
+        },
+        {
+          "backend": "gcc_O3",
+          "median_us": 11.524822695035486,
+          "median_cpu_us": 10.891590678824702,
+          "elapsed_us_range": [9.0552178318135059, 13.614488348530893],
+          "elapsed_us_iqr": [10.764944275582682, 12.443009118541056]
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "median_us": 11.758118701007788,
+          "median_cpu_us": 11.688129899216113,
+          "elapsed_us_range": [9.8684210526314544, 12.597984322508378],
+          "elapsed_us_iqr": [10.603303471444598, 12.073068309070571]
+        },
+        {
+          "backend": "stan_cached",
+          "median_us": 3.9733333333332626,
+          "median_cpu_us": 3.9466666666666583,
+          "elapsed_us_range": [3.7599999999999998, 5.5733333333333235],
+          "elapsed_us_iqr": [3.8266666666667009, 4.5066666666666562]
+        }
+      ]
+    },
+    {
+      "n_time": 100,
+      "parameters": 2,
+      "parity": [
+        {
+          "q": [-0.02, 2.3025850929940459],
+          "gradients": {
+            "rk_gcc": [17641.305068813988, 648.81701081424205],
+            "rk_clang": [17641.305068813988, 648.81701081424205],
+            "rk_native_llvm": [17641.305068813988, 648.81701081424205],
+            "clang_O3": [17641.305068813988, 648.81701081424205],
+            "clang_O3_lto": [17641.305068813988, 648.81701081424205],
+            "gcc_O3": [17641.305068813988, 648.81701081424205],
+            "gcc_O3_lto": [17641.305068813988, 648.81701081424205]
+          },
+          "stan_gradient": [17641.307946154047, 648.81701081424205],
+          "values": [-535.97221913238604, -535.97221913238604, -535.97221913238604, -535.97221913238604, -535.97221913238604, -535.97221913238604, -535.97221913238604],
+          "optimization_errors": [0, 0, 0, 0, 0, 0, 0],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [-0.0050000000000000001, 2.9957322735539909],
+          "gradients": {
+            "rk_gcc": [-9765.5525706488679, -485.01115155790143],
+            "rk_clang": [-9765.5525706488679, -485.01115155790143],
+            "rk_native_llvm": [-9765.5525706488679, -485.01115155790143],
+            "clang_O3": [-9765.5525706488679, -485.01115155790143],
+            "clang_O3_lto": [-9765.5525706488679, -485.01115155790143],
+            "gcc_O3": [-9765.5525706488679, -485.01115155790143],
+            "gcc_O3_lto": [-9765.5525706488679, -485.01115155790143]
+          },
+          "stan_gradient": [-9765.5526039087035, -485.01115155790086],
+          "values": [-313.01874956516383, -313.01874956516383, -313.01874956516383, -313.01874956516383, -313.01874956516383, -313.01874956516383, -313.01874956516383],
+          "optimization_errors": [0, 0, 0, 0, 0, 0, 0],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.0050000000000000001, 2.4849066497880004],
+          "gradients": {
+            "rk_gcc": [-2629.6219511901941, -56.317098993957806],
+            "rk_clang": [-2629.6219511901941, -56.317098993957806],
+            "rk_native_llvm": [-2629.6219511901941, -56.317098993957806],
+            "clang_O3": [-2629.6219511901941, -56.317098993957806],
+            "clang_O3_lto": [-2629.6219511901941, -56.317098993957806],
+            "gcc_O3": [-2629.6219511901941, -56.317098993957806],
+            "gcc_O3_lto": [-2629.6219511901941, -56.317098993957806]
+          },
+          "stan_gradient": [-2629.6219473585406, -56.317098993958055],
+          "values": [-241.47435472906895, -241.47435472906895, -241.47435472906895, -241.47435472906895, -241.47435472906895, -241.47435472906895, -241.47435472906895],
+          "optimization_errors": [0, 0, 0, 0, 0, 0, 0],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.02, 2.0794415416798357],
+          "gradients": {
+            "rk_gcc": [-5814.7335424607445, -34.504510283913433],
+            "rk_clang": [-5814.7335424607445, -34.504510283913433],
+            "rk_native_llvm": [-5814.7335424607445, -34.504510283913433],
+            "clang_O3": [-5814.7335424607445, -34.504510283913433],
+            "clang_O3_lto": [-5814.7335424607445, -34.504510283913433],
+            "gcc_O3": [-5814.7335424607445, -34.504510283913433],
+            "gcc_O3_lto": [-5814.7335424607445, -34.504510283913433]
+          },
+          "stan_gradient": [-5814.7333965103771, -34.504510283913241],
+          "values": [-286.79840161025754, -286.79840161025754, -286.79840161025754, -286.79840161025754, -286.79840161025754, -286.79840161025754, -286.79840161025754],
+          "optimization_errors": [0, 0, 0, 0, 0, 0, 0],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        }
+      ],
+      "input_preservation": true,
+      "timings": [
+        {
+          "backend": "clang_O3_lto",
+          "batch": 1,
+          "iterations": 4840,
+          "elapsed": 0.15800000000000125,
+          "cpu": 0.15700000000000003,
+          "checksum": 17535522.621496089
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 1,
+          "iterations": 3704,
+          "elapsed": 0.19999999999999929,
+          "cpu": 0.19599999999999906,
+          "checksum": 13419747.064054213
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 1,
+          "iterations": 3064,
+          "elapsed": 0.17400000000000304,
+          "cpu": 0.16199999999999781,
+          "checksum": 11101000.271129213
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 1,
+          "iterations": 3704,
+          "elapsed": 0.14900000000000091,
+          "cpu": 0.14900000000000091,
+          "checksum": 13419747.064054213
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 1,
+          "iterations": 3660,
+          "elapsed": 0.12100000000000222,
+          "cpu": 0.12000000000000099,
+          "checksum": 13260333.22204062
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 1,
+          "iterations": 15792,
+          "elapsed": 0.11599999999999966,
+          "cpu": 0.11600000000000077,
+          "checksum": 57215088.490291096
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 1,
+          "iterations": 5264,
+          "elapsed": 0.16000000000000014,
+          "cpu": 0.15700000000000003,
+          "checksum": 19071692.371808901
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 1,
+          "iterations": 3128,
+          "elapsed": 0.15700000000000003,
+          "cpu": 0.15300000000000225,
+          "checksum": 11332874.950421713
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 2,
+          "iterations": 4840,
+          "elapsed": 0.14900000000000091,
+          "cpu": 0.14700000000000202,
+          "checksum": 17535522.621496089
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 2,
+          "iterations": 3064,
+          "elapsed": 0.12300000000000111,
+          "cpu": 0.12199999999999989,
+          "checksum": 11101000.271129213
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 2,
+          "iterations": 5264,
+          "elapsed": 0.13700000000000045,
+          "cpu": 0.13599999999999923,
+          "checksum": 19071692.371808901
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 2,
+          "iterations": 3704,
+          "elapsed": 0.15000000000000213,
+          "cpu": 0.14999999999999858,
+          "checksum": 13419747.064054213
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 2,
+          "iterations": 15792,
+          "elapsed": 0.11500000000000199,
+          "cpu": 0.11499999999999722,
+          "checksum": 57215088.490291096
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 2,
+          "iterations": 3704,
+          "elapsed": 0.18100000000000094,
+          "cpu": 0.1720000000000006,
+          "checksum": 13419747.064054213
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 2,
+          "iterations": 3660,
+          "elapsed": 0.12399999999999878,
+          "cpu": 0.12299999999999986,
+          "checksum": 13260333.22204062
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 2,
+          "iterations": 3128,
+          "elapsed": 0.13899999999999935,
+          "cpu": 0.13900000000000168,
+          "checksum": 11332874.950421713
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 3,
+          "iterations": 3704,
+          "elapsed": 0.14699999999999847,
+          "cpu": 0.14499999999999957,
+          "checksum": 13419747.064054213
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 3,
+          "iterations": 4840,
+          "elapsed": 0.15700000000000003,
+          "cpu": 0.15599999999999992,
+          "checksum": 17535522.621496089
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 3,
+          "iterations": 3128,
+          "elapsed": 0.13299999999999912,
+          "cpu": 0.13299999999999901,
+          "checksum": 11332874.950421713
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 3,
+          "iterations": 3660,
+          "elapsed": 0.11899999999999977,
+          "cpu": 0.11899999999999977,
+          "checksum": 13260333.22204062
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 3,
+          "iterations": 5264,
+          "elapsed": 0.13600000000000279,
+          "cpu": 0.13399999999999912,
+          "checksum": 19071692.371808901
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 3,
+          "iterations": 15792,
+          "elapsed": 0.14000000000000057,
+          "cpu": 0.13799999999999812,
+          "checksum": 57215088.490291096
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 3,
+          "iterations": 3064,
+          "elapsed": 0.12800000000000011,
+          "cpu": 0.12800000000000011,
+          "checksum": 11101000.271129213
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 3,
+          "iterations": 3704,
+          "elapsed": 0.17500000000000071,
+          "cpu": 0.17500000000000071,
+          "checksum": 13419747.064054213
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 4,
+          "iterations": 5264,
+          "elapsed": 0.13799999999999812,
+          "cpu": 0.13799999999999812,
+          "checksum": 19071692.371808901
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 4,
+          "iterations": 3064,
+          "elapsed": 0.14199999999999591,
+          "cpu": 0.14199999999999946,
+          "checksum": 11101000.271129213
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 4,
+          "iterations": 15792,
+          "elapsed": 0.12299999999999756,
+          "cpu": 0.12300000000000111,
+          "checksum": 57215088.490291096
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 4,
+          "iterations": 3704,
+          "elapsed": 0.13700000000000045,
+          "cpu": 0.13700000000000156,
+          "checksum": 13419747.064054213
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 4,
+          "iterations": 3704,
+          "elapsed": 0.15800000000000125,
+          "cpu": 0.15900000000000247,
+          "checksum": 13419747.064054213
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 4,
+          "iterations": 3128,
+          "elapsed": 0.13100000000000023,
+          "cpu": 0.13100000000000023,
+          "checksum": 11332874.950421713
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 4,
+          "iterations": 3660,
+          "elapsed": 0.13799999999999812,
+          "cpu": 0.13800000000000523,
+          "checksum": 13260333.22204062
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 4,
+          "iterations": 4840,
+          "elapsed": 0.18799999999999528,
+          "cpu": 0.18599999999999994,
+          "checksum": 17535522.621496089
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 5,
+          "iterations": 4840,
+          "elapsed": 0.15799999999999415,
+          "cpu": 0.15800000000000125,
+          "checksum": 17535522.621496089
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 5,
+          "iterations": 3064,
+          "elapsed": 0.14700000000000557,
+          "cpu": 0.14600000000000546,
+          "checksum": 11101000.271129213
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 5,
+          "iterations": 3704,
+          "elapsed": 0.16899999999999693,
+          "cpu": 0.1610000000000037,
+          "checksum": 13419747.064054213
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 5,
+          "iterations": 5264,
+          "elapsed": 0.14699999999999847,
+          "cpu": 0.14400000000000068,
+          "checksum": 19071692.371808901
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 5,
+          "iterations": 3128,
+          "elapsed": 0.15299999999999869,
+          "cpu": 0.15200000000000102,
+          "checksum": 11332874.950421713
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 5,
+          "iterations": 3704,
+          "elapsed": 0.17000000000000171,
+          "cpu": 0.16900000000000637,
+          "checksum": 13419747.064054213
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 5,
+          "iterations": 3660,
+          "elapsed": 0.11899999999999977,
+          "cpu": 0.11899999999999977,
+          "checksum": 13260333.22204062
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 5,
+          "iterations": 15792,
+          "elapsed": 0.12599999999999767,
+          "cpu": 0.12600000000000233,
+          "checksum": 57215088.490291096
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 6,
+          "iterations": 4840,
+          "elapsed": 0.17099999999999937,
+          "cpu": 0.17100000000000171,
+          "checksum": 17535522.621496089
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 6,
+          "iterations": 3660,
+          "elapsed": 0.125,
+          "cpu": 0.12400000000000233,
+          "checksum": 13260333.22204062
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 6,
+          "iterations": 3704,
+          "elapsed": 0.1769999999999996,
+          "cpu": 0.17499999999999949,
+          "checksum": 13419747.064054213
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 6,
+          "iterations": 3128,
+          "elapsed": 0.13400000000000034,
+          "cpu": 0.13400000000000267,
+          "checksum": 11332874.950421713
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 6,
+          "iterations": 15792,
+          "elapsed": 0.117999999999995,
+          "cpu": 0.11599999999999966,
+          "checksum": 57215088.490291096
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 6,
+          "iterations": 3704,
+          "elapsed": 0.14699999999999847,
+          "cpu": 0.14500000000000546,
+          "checksum": 13419747.064054213
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 6,
+          "iterations": 5264,
+          "elapsed": 0.13599999999999568,
+          "cpu": 0.13400000000000034,
+          "checksum": 19071692.371808901
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 6,
+          "iterations": 3064,
+          "elapsed": 0.16400000000000148,
+          "cpu": 0.15599999999999881,
+          "checksum": 11101000.271129213
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 7,
+          "iterations": 3660,
+          "elapsed": 0.15100000000000335,
+          "cpu": 0.1410000000000029,
+          "checksum": 13260333.22204062
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 7,
+          "iterations": 15792,
+          "elapsed": 0.11200000000000188,
+          "cpu": 0.11199999999999477,
+          "checksum": 57215088.490291096
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 7,
+          "iterations": 3064,
+          "elapsed": 0.17999999999999972,
+          "cpu": 0.17999999999999972,
+          "checksum": 11101000.271129213
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 7,
+          "iterations": 3128,
+          "elapsed": 0.16099999999999426,
+          "cpu": 0.16000000000000369,
+          "checksum": 11332874.950421713
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 7,
+          "iterations": 3704,
+          "elapsed": 0.16700000000000159,
+          "cpu": 0.16699999999999682,
+          "checksum": 13419747.064054213
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 7,
+          "iterations": 5264,
+          "elapsed": 0.15400000000000347,
+          "cpu": 0.15500000000000114,
+          "checksum": 19071692.371808901
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 7,
+          "iterations": 4840,
+          "elapsed": 0.15999999999999659,
+          "cpu": 0.16000000000000369,
+          "checksum": 17535522.621496089
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 7,
+          "iterations": 3704,
+          "elapsed": 0.16100000000000136,
+          "cpu": 0.15999999999999892,
+          "checksum": 13419747.064054213
+        }
+      ],
+      "summary": [
+        {
+          "backend": "rk_gcc",
+          "median_us": 44.437340153452482,
+          "median_cpu_us": 44.437340153453228,
+          "elapsed_us_range": [41.87979539641951, 51.470588235292283],
+          "elapsed_us_iqr": [42.679028132992244, 49.552429667518979]
+        },
+        {
+          "backend": "rk_clang",
+          "median_us": 40.226781857451648,
+          "median_cpu_us": 40.226781857451648,
+          "elapsed_us_range": [36.987041036717187, 48.86609071274323],
+          "elapsed_us_iqr": [39.686825053995264, 45.35637149028058]
+        },
+        {
+          "backend": "rk_native_llvm",
+          "median_us": 26.215805471124266,
+          "median_cpu_us": 26.215805471124266,
+          "elapsed_us_range": [25.835866261397356, 30.395136778115528],
+          "elapsed_us_iqr": [25.930851063830097, 28.590425531915074]
+        },
+        {
+          "backend": "clang_O3",
+          "median_us": 33.879781420764694,
+          "median_cpu_us": 33.606557377049143,
+          "elapsed_us_range": [32.51366120218573, 41.25683060109381],
+          "elapsed_us_iqr": [32.786885245901914, 35.928961748633625]
+        },
+        {
+          "backend": "clang_O3_lto",
+          "median_us": 32.644628099173815,
+          "median_cpu_us": 32.644628099173815,
+          "elapsed_us_range": [30.785123966942336, 38.842975206610596],
+          "elapsed_us_iqr": [32.541322314048983, 34.194214876032646]
+        },
+        {
+          "backend": "gcc_O3",
+          "median_us": 45.896328293736964,
+          "median_cpu_us": 45.62634989201036,
+          "elapsed_us_range": [40.496760259179837, 53.995680345572168],
+          "elapsed_us_iqr": [43.061555075594306, 47.516198704103708]
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "median_us": 47.976501305484845,
+          "median_cpu_us": 47.650130548304659,
+          "elapsed_us_range": [40.14360313315963, 58.746736292428103],
+          "elapsed_us_iqr": [44.060052219320497, 55.156657963447209]
+        },
+        {
+          "backend": "stan_cached",
+          "median_us": 7.4721377912864106,
+          "median_cpu_us": 7.3454913880446284,
+          "elapsed_us_range": [7.0921985815604023, 8.8652482269503921],
+          "elapsed_us_iqr": [7.3138297872340949, 7.8837386018235573]
+        }
+      ]
+    },
+    {
+      "n_time": 365,
+      "parameters": 2,
+      "parity": [
+        {
+          "q": [-0.02, 2.3025850929940459],
+          "gradients": {
+            "rk_gcc": [364967.12154354627, 3719.6808565206693],
+            "rk_clang": [364967.12154354627, 3719.6808565206693],
+            "rk_native_llvm": [364967.12154354627, 3719.6808565206693],
+            "clang_O3": [364967.12154354627, 3719.6808565206693],
+            "clang_O3_lto": [364967.12154354627, 3719.6808565206693],
+            "gcc_O3": [364967.12154354627, 3719.6808565206693],
+            "gcc_O3_lto": [364967.12154354627, 3719.6808565206693]
+          },
+          "stan_gradient": [364967.13803822553, 3719.6808565206693],
+          "values": [-6596.7186393176171, -6596.7186393176171, -6596.7186393176171, -6596.7186393176171, -6596.7186393176171, -6596.7186393176171, -6596.7186393176171],
+          "optimization_errors": [0, 0, 0, 0, 0, 0, 0],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [-0.0050000000000000001, 2.9957322735539909],
+          "gradients": {
+            "rk_gcc": [48470.86227367643, -140.87347372216249],
+            "rk_clang": [48470.86227367643, -140.87347372216249],
+            "rk_native_llvm": [48470.86227367643, -140.87347372216249],
+            "clang_O3": [48470.86227367643, -140.87347372216249],
+            "clang_O3_lto": [48470.86227367643, -140.87347372216249],
+            "gcc_O3": [48470.86227367643, -140.87347372216249],
+            "gcc_O3_lto": [48470.86227367643, -140.87347372216249]
+          },
+          "stan_gradient": [48470.862263939409, -140.8734737221607],
+          "values": [-1012.1482060266029, -1012.1482060266029, -1012.1482060266029, -1012.1482060266029, -1012.1482060266029, -1012.1482060266029, -1012.1482060266029],
+          "optimization_errors": [0, 0, 0, 0, 0, 0, 0],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.0050000000000000001, 2.4849066497880004],
+          "gradients": {
+            "rk_gcc": [-279956.16619913559, -2228.2144931275543],
+            "rk_clang": [-279956.16619913559, -2228.2144931275543],
+            "rk_native_llvm": [-279956.16619913559, -2228.2144931275543],
+            "clang_O3": [-279956.16619913559, -2228.2144931275543],
+            "clang_O3_lto": [-279956.16619913559, -2228.2144931275543],
+            "gcc_O3": [-279956.16619913559, -2228.2144931275543],
+            "gcc_O3_lto": [-279956.16619913559, -2228.2144931275543]
+          },
+          "stan_gradient": [-279956.16604819446, -2228.2144931275566],
+          "values": [-1411.8337894668705, -1411.8337894668705, -1411.8337894668705, -1411.8337894668705, -1411.8337894668705, -1411.8337894668705, -1411.8337894668705],
+          "optimization_errors": [0, 0, 0, 0, 0, 0, 0],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.02, 2.0794415416798357],
+          "gradients": {
+            "rk_gcc": [-2988757.3013237827, -21529.702561625178],
+            "rk_clang": [-2988757.3013237827, -21529.702561625178],
+            "rk_native_llvm": [-2988757.3013237827, -21529.702561625178],
+            "clang_O3": [-2988757.3013237827, -21529.702561625178],
+            "clang_O3_lto": [-2988757.3013237827, -21529.702561625178],
+            "gcc_O3": [-2988757.3013237827, -21529.702561625178],
+            "gcc_O3_lto": [-2988757.3013237827, -21529.702561625178]
+          },
+          "stan_gradient": [-2988757.2092685211, -21529.702561625178],
+          "values": [-16462.07846304417, -16462.07846304417, -16462.07846304417, -16462.07846304417, -16462.07846304417, -16462.07846304417, -16462.07846304417],
+          "optimization_errors": [0, 0, 0, 0, 0, 0, 0],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        }
+      ],
+      "input_preservation": true,
+      "timings": [
+        {
+          "backend": "rk_gcc",
+          "batch": 1,
+          "iterations": 1136,
+          "elapsed": 0.15400000000000347,
+          "cpu": 0.15400000000000347,
+          "checksum": 17988667.723774213
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 1,
+          "iterations": 1228,
+          "elapsed": 0.12899999999999778,
+          "cpu": 0.12899999999999778,
+          "checksum": 19445496.447882637
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 1,
+          "iterations": 1532,
+          "elapsed": 0.125,
+          "cpu": 0.125,
+          "checksum": 24259365.275371343
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 1,
+          "iterations": 1208,
+          "elapsed": 0.14999999999999858,
+          "cpu": 0.14999999999999858,
+          "checksum": 19128794.551337328
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 1,
+          "iterations": 8336,
+          "elapsed": 0.15400000000000347,
+          "cpu": 0.15399999999999636,
+          "checksum": 132001385.16956429
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 1,
+          "iterations": 1024,
+          "elapsed": 0.18900000000000006,
+          "cpu": 0.18999999999999773,
+          "checksum": 16215137.103120465
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 1,
+          "iterations": 760,
+          "elapsed": 0.10799999999999699,
+          "cpu": 0.10800000000000409,
+          "checksum": 12034672.068722133
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 1,
+          "iterations": 1316,
+          "elapsed": 0.1460000000000008,
+          "cpu": 0.14499999999999602,
+          "checksum": 20838984.792682
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 2,
+          "iterations": 1208,
+          "elapsed": 0.18799999999999528,
+          "cpu": 0.18500000000000227,
+          "checksum": 19128794.551337328
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 2,
+          "iterations": 1136,
+          "elapsed": 0.19399999999999551,
+          "cpu": 0.18000000000000205,
+          "checksum": 17988667.723774213
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 2,
+          "iterations": 8336,
+          "elapsed": 0.17999999999999972,
+          "cpu": 0.17499999999999716,
+          "checksum": 132001385.16956429
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 2,
+          "iterations": 1532,
+          "elapsed": 0.16300000000000381,
+          "cpu": 0.16199999999999903,
+          "checksum": 24259365.275371343
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 2,
+          "iterations": 1316,
+          "elapsed": 0.1629999999999967,
+          "cpu": 0.1629999999999967,
+          "checksum": 20838984.792682
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 2,
+          "iterations": 1024,
+          "elapsed": 0.1769999999999996,
+          "cpu": 0.17199999999999704,
+          "checksum": 16215137.103120465
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 2,
+          "iterations": 1228,
+          "elapsed": 0.16400000000000148,
+          "cpu": 0.16000000000000369,
+          "checksum": 19445496.447882637
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 2,
+          "iterations": 760,
+          "elapsed": 0.11700000000000443,
+          "cpu": 0.11699999999999966,
+          "checksum": 12034672.068722133
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 3,
+          "iterations": 1024,
+          "elapsed": 0.20000000000000284,
+          "cpu": 0.19999999999999574,
+          "checksum": 16215137.103120465
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 3,
+          "iterations": 760,
+          "elapsed": 0.12800000000000011,
+          "cpu": 0.12800000000000011,
+          "checksum": 12034672.068722133
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 3,
+          "iterations": 1136,
+          "elapsed": 0.16400000000000148,
+          "cpu": 0.1639999999999967,
+          "checksum": 17988667.723774213
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 3,
+          "iterations": 1228,
+          "elapsed": 0.13700000000000045,
+          "cpu": 0.13799999999999812,
+          "checksum": 19445496.447882637
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 3,
+          "iterations": 1532,
+          "elapsed": 0.13600000000000279,
+          "cpu": 0.13499999999999801,
+          "checksum": 24259365.275371343
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 3,
+          "iterations": 1316,
+          "elapsed": 0.1629999999999967,
+          "cpu": 0.16099999999999426,
+          "checksum": 20838984.792682
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 3,
+          "iterations": 1208,
+          "elapsed": 0.17499999999999716,
+          "cpu": 0.17300000000000182,
+          "checksum": 19128794.551337328
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 3,
+          "iterations": 8336,
+          "elapsed": 0.17199999999999704,
+          "cpu": 0.17199999999999704,
+          "checksum": 132001385.16956429
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 4,
+          "iterations": 8336,
+          "elapsed": 0.1629999999999967,
+          "cpu": 0.16299999999999903,
+          "checksum": 132001385.16956429
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 4,
+          "iterations": 1136,
+          "elapsed": 0.15900000000000603,
+          "cpu": 0.15899999999999892,
+          "checksum": 17988667.723774213
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 4,
+          "iterations": 1316,
+          "elapsed": 0.16699999999999449,
+          "cpu": 0.16599999999999682,
+          "checksum": 20838984.792682
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 4,
+          "iterations": 1024,
+          "elapsed": 0.19200000000000017,
+          "cpu": 0.1910000000000025,
+          "checksum": 16215137.103120465
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 4,
+          "iterations": 1228,
+          "elapsed": 0.14000000000000057,
+          "cpu": 0.14000000000000057,
+          "checksum": 19445496.447882637
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 4,
+          "iterations": 1208,
+          "elapsed": 0.18299999999999983,
+          "cpu": 0.18199999999999972,
+          "checksum": 19128794.551337328
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 4,
+          "iterations": 1532,
+          "elapsed": 0.12800000000000011,
+          "cpu": 0.12899999999999778,
+          "checksum": 24259365.275371343
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 4,
+          "iterations": 760,
+          "elapsed": 0.11599999999999966,
+          "cpu": 0.11599999999999966,
+          "checksum": 12034672.068722133
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 5,
+          "iterations": 760,
+          "elapsed": 0.13400000000000034,
+          "cpu": 0.13200000000000023,
+          "checksum": 12034672.068722133
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 5,
+          "iterations": 1228,
+          "elapsed": 0.18099999999999739,
+          "cpu": 0.17999999999999972,
+          "checksum": 19445496.447882637
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 5,
+          "iterations": 1024,
+          "elapsed": 0.13500000000000512,
+          "cpu": 0.13600000000000279,
+          "checksum": 16215137.103120465
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 5,
+          "iterations": 8336,
+          "elapsed": 0.14299999999999358,
+          "cpu": 0.14300000000000068,
+          "checksum": 132001385.16956429
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 5,
+          "iterations": 1208,
+          "elapsed": 0.16200000000000614,
+          "cpu": 0.16199999999999903,
+          "checksum": 19128794.551337328
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 5,
+          "iterations": 1316,
+          "elapsed": 0.1629999999999967,
+          "cpu": 0.15800000000000125,
+          "checksum": 20838984.792682
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 5,
+          "iterations": 1136,
+          "elapsed": 0.18200000000000216,
+          "cpu": 0.1769999999999996,
+          "checksum": 17988667.723774213
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 5,
+          "iterations": 1532,
+          "elapsed": 0.15899999999999892,
+          "cpu": 0.15500000000000336,
+          "checksum": 24259365.275371343
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 6,
+          "iterations": 1208,
+          "elapsed": 0.18099999999999739,
+          "cpu": 0.17999999999999972,
+          "checksum": 19128794.551337328
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 6,
+          "iterations": 1228,
+          "elapsed": 0.13400000000000034,
+          "cpu": 0.13300000000000267,
+          "checksum": 19445496.447882637
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 6,
+          "iterations": 1316,
+          "elapsed": 0.15699999999999648,
+          "cpu": 0.15700000000000358,
+          "checksum": 20838984.792682
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 6,
+          "iterations": 8336,
+          "elapsed": 0.15799999999999415,
+          "cpu": 0.15700000000000358,
+          "checksum": 132001385.16956429
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 6,
+          "iterations": 1136,
+          "elapsed": 0.17399999999999949,
+          "cpu": 0.17199999999999938,
+          "checksum": 17988667.723774213
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 6,
+          "iterations": 1024,
+          "elapsed": 0.17200000000000415,
+          "cpu": 0.17000000000000171,
+          "checksum": 16215137.103120465
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 6,
+          "iterations": 1532,
+          "elapsed": 0.13600000000000279,
+          "cpu": 0.13600000000000279,
+          "checksum": 24259365.275371343
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 6,
+          "iterations": 760,
+          "elapsed": 0.10199999999999676,
+          "cpu": 0.10200000000000387,
+          "checksum": 12034672.068722133
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 7,
+          "iterations": 1228,
+          "elapsed": 0.14799999999999613,
+          "cpu": 0.14700000000000557,
+          "checksum": 19445496.447882637
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 7,
+          "iterations": 1532,
+          "elapsed": 0.13799999999999812,
+          "cpu": 0.13800000000000046,
+          "checksum": 24259365.275371343
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 7,
+          "iterations": 1208,
+          "elapsed": 0.1699999999999946,
+          "cpu": 0.16700000000000159,
+          "checksum": 19128794.551337328
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 7,
+          "iterations": 760,
+          "elapsed": 0.11899999999999977,
+          "cpu": 0.11899999999999977,
+          "checksum": 12034672.068722133
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 7,
+          "iterations": 1024,
+          "elapsed": 0.15299999999999869,
+          "cpu": 0.1530000000000058,
+          "checksum": 16215137.103120465
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 7,
+          "iterations": 1136,
+          "elapsed": 0.17199999999999704,
+          "cpu": 0.17099999999999937,
+          "checksum": 17988667.723774213
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 7,
+          "iterations": 1316,
+          "elapsed": 0.15599999999999881,
+          "cpu": 0.15399999999999869,
+          "checksum": 20838984.792682
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 7,
+          "iterations": 8336,
+          "elapsed": 0.16500000000000625,
+          "cpu": 0.16400000000000148,
+          "checksum": 132001385.16956429
+        }
+      ],
+      "summary": [
+        {
+          "backend": "rk_gcc",
+          "median_us": 151.40845070422273,
+          "median_cpu_us": 150.52816901408397,
+          "elapsed_us_range": [135.56338028169318, 170.77464788731999],
+          "elapsed_us_iqr": [142.16549295774979, 156.69014084507114]
+        },
+        {
+          "backend": "rk_clang",
+          "median_us": 144.86754966887182,
+          "median_cpu_us": 143.21192052980282,
+          "elapsed_us_range": [124.17218543046239, 155.62913907284377],
+          "elapsed_us_iqr": [137.41721854304666, 150.66225165562798]
+        },
+        {
+          "backend": "rk_native_llvm",
+          "median_us": 88.772845953004435,
+          "median_cpu_us": 88.772845953004435,
+          "elapsed_us_range": [81.592689295039165, 106.39686684073357],
+          "elapsed_us_iqr": [86.161879895562308, 96.932114882505573]
+        },
+        {
+          "backend": "clang_O3",
+          "median_us": 123.86018237081817,
+          "median_cpu_us": 120.06079027355719,
+          "elapsed_us_range": [110.94224924012218, 126.89969604862804],
+          "elapsed_us_iqr": [118.9209726443751, 123.86018237081817]
+        },
+        {
+          "backend": "clang_O3_lto",
+          "median_us": 114.00651465798093,
+          "median_cpu_us": 114.00651465798093,
+          "elapsed_us_range": [105.04885993485162, 147.39413680781544],
+          "elapsed_us_iqr": [110.34201954397427, 127.03583061889154]
+        },
+        {
+          "backend": "gcc_O3",
+          "median_us": 153.94736842105848,
+          "median_cpu_us": 153.9473684210522,
+          "elapsed_us_range": [134.21052631578522, 176.31578947368467],
+          "elapsed_us_iqr": [147.36842105262937, 162.49999999999994]
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "median_us": 172.8515624999996,
+          "median_cpu_us": 167.9687499999971,
+          "elapsed_us_range": [131.835937500005, 195.31250000000279],
+          "elapsed_us_iqr": [158.69140625000139, 186.03515625000011]
+        },
+        {
+          "backend": "stan_cached",
+          "median_us": 19.553742802302867,
+          "median_cpu_us": 19.553742802303148,
+          "elapsed_us_range": [17.154510556621108, 21.593090211132402],
+          "elapsed_us_iqr": [18.714011516314635, 20.213531669865841]
+        }
+      ]
+    },
+    {
+      "n_time": 1000,
+      "parameters": 2,
+      "parity": [
+        {
+          "q": [-0.02, 2.3025850929940459],
+          "gradients": {
+            "rk_gcc": [3034740.4248078112, 11946.970648046417],
+            "rk_clang": [3034740.4248078112, 11946.970648046417],
+            "rk_native_llvm": [3034740.4248078112, 11946.970648046417],
+            "clang_O3": [3034740.4248078112, 11946.970648046417],
+            "clang_O3_lto": [3034740.4248078112, 11946.970648046417],
+            "gcc_O3": [3034740.4248078112, 11946.970648046417],
+            "gcc_O3_lto": [3034740.4248078112, 11946.970648046417]
+          },
+          "stan_gradient": [3034740.4777853168, 11946.970648046417],
+          "values": [-55638.428880648731, -55638.428880648731, -55638.428880648731, -55638.428880648731, -55638.428880648731, -55638.428880648731, -55638.428880648731],
+          "optimization_errors": [0, 0, 0, 0, 0, 0, 0],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [-0.0050000000000000001, 2.9957322735539909],
+          "gradients": {
+            "rk_gcc": [1938203.9284001249, 5368.895571385824],
+            "rk_clang": [1938203.9284001249, 5368.895571385824],
+            "rk_native_llvm": [1938203.9284001249, 5368.895571385824],
+            "clang_O3": [1938203.9284001249, 5368.895571385824],
+            "clang_O3_lto": [1938203.9284001249, 5368.895571385824],
+            "gcc_O3": [1938203.9284001249, 5368.895571385824],
+            "gcc_O3_lto": [1938203.9284001249, 5368.895571385824]
+          },
+          "stan_gradient": [1938203.9287669933, 5368.895571385824],
+          "values": [-6856.9094040541659, -6856.9094040541659, -6856.9094040541659, -6856.9094040541659, -6856.9094040541659, -6856.9094040541659, -6856.9094040541659],
+          "optimization_errors": [0, 0, 0, 0, 0, 0, 0],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.0050000000000000001, 2.4849066497880004],
+          "gradients": {
+            "rk_gcc": [-12953252.881021244, -36428.997162003892],
+            "rk_clang": [-12953252.881021244, -36428.997162003892],
+            "rk_native_llvm": [-12953252.881021244, -36428.997162003892],
+            "clang_O3": [-12953252.881021244, -36428.997162003892],
+            "clang_O3_lto": [-12953252.881021244, -36428.997162003892],
+            "gcc_O3": [-12953252.881021244, -36428.997162003892],
+            "gcc_O3_lto": [-12953252.881021244, -36428.997162003892]
+          },
+          "stan_gradient": [-12953252.878553774, -36428.997162003892],
+          "values": [-24356.680681579808, -24356.680681579808, -24356.680681579808, -24356.680681579808, -24356.680681579808, -24356.680681579808, -24356.680681579808],
+          "optimization_errors": [0, 0, 0, 0, 0, 0, 0],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.02, 2.0794415416798357],
+          "gradients": {
+            "rk_gcc": [-4927023146.7461681, -11533159.169192076],
+            "rk_clang": [-4927023146.7461681, -11533159.169192076],
+            "rk_native_llvm": [-4927023146.7461681, -11533159.169192076],
+            "clang_O3": [-4927023146.7461681, -11533159.169192076],
+            "clang_O3_lto": [-4927023146.7461681, -11533159.169192076],
+            "gcc_O3": [-4927023146.7461681, -11533159.169192076],
+            "gcc_O3_lto": [-4927023146.7461681, -11533159.169192076]
+          },
+          "stan_gradient": [-4927023097.43262, -11533159.169192076],
+          "values": [-11479883.884986553, -11479883.884986553, -11479883.884986553, -11479883.884986553, -11479883.884986553, -11479883.884986553, -11479883.884986553],
+          "optimization_errors": [0, 0, 0, 0, 0, 0, 0],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        }
+      ],
+      "input_preservation": true,
+      "timings": [
+        {
+          "backend": "clang_O3",
+          "batch": 1,
+          "iterations": 512,
+          "elapsed": 0.14399999999999125,
+          "cpu": 0.14400000000000546,
+          "checksum": -2745126749.4187536
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 1,
+          "iterations": 372,
+          "elapsed": 0.13800000000000523,
+          "cpu": 0.13799999999999102,
+          "checksum": -1994506153.8745735
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 1,
+          "iterations": 412,
+          "elapsed": 0.16600000000001103,
+          "cpu": 0.16599999999999682,
+          "checksum": -2208969181.1729136
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 1,
+          "iterations": 372,
+          "elapsed": 0.15399999999999636,
+          "cpu": 0.15399999999999636,
+          "checksum": -1994506153.8745735
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 1,
+          "iterations": 552,
+          "elapsed": 0.15100000000001046,
+          "cpu": 0.15000000000000568,
+          "checksum": -2959589776.7170897
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 1,
+          "iterations": 412,
+          "elapsed": 0.15800000000000125,
+          "cpu": 0.15699999999999648,
+          "checksum": -2208969181.1729136
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 1,
+          "iterations": 3452,
+          "elapsed": 0.15500000000000114,
+          "cpu": 0.15399999999999159,
+          "checksum": -18508159207.99773
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 1,
+          "iterations": 524,
+          "elapsed": 0.16899999999999693,
+          "cpu": 0.16799999999999216,
+          "checksum": -2809465657.6082544
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 2,
+          "iterations": 3452,
+          "elapsed": 0.15000000000000568,
+          "cpu": 0.15000000000000568,
+          "checksum": -18508159207.99773
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 2,
+          "iterations": 372,
+          "elapsed": 0.18099999999999739,
+          "cpu": 0.18000000000000205,
+          "checksum": -1994506153.8745735
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 2,
+          "iterations": 524,
+          "elapsed": 0.1769999999999925,
+          "cpu": 0.17499999999999716,
+          "checksum": -2809465657.6082544
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 2,
+          "iterations": 372,
+          "elapsed": 0.15900000000000603,
+          "cpu": 0.15800000000000125,
+          "checksum": -1994506153.8745735
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 2,
+          "iterations": 512,
+          "elapsed": 0.15699999999999648,
+          "cpu": 0.15699999999999648,
+          "checksum": -2745126749.4187536
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 2,
+          "iterations": 552,
+          "elapsed": 0.1530000000000058,
+          "cpu": 0.15399999999999636,
+          "checksum": -2959589776.7170897
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 2,
+          "iterations": 412,
+          "elapsed": 0.16100000000000136,
+          "cpu": 0.15999999999999659,
+          "checksum": -2208969181.1729136
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 2,
+          "iterations": 412,
+          "elapsed": 0.16400000000000148,
+          "cpu": 0.1629999999999967,
+          "checksum": -2208969181.1729136
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 3,
+          "iterations": 524,
+          "elapsed": 0.1910000000000025,
+          "cpu": 0.19099999999998829,
+          "checksum": -2809465657.6082544
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 3,
+          "iterations": 372,
+          "elapsed": 0.16500000000000625,
+          "cpu": 0.16400000000000148,
+          "checksum": -1994506153.8745735
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 3,
+          "iterations": 412,
+          "elapsed": 0.15500000000000114,
+          "cpu": 0.15300000000000569,
+          "checksum": -2208969181.1729136
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 3,
+          "iterations": 512,
+          "elapsed": 0.16500000000000625,
+          "cpu": 0.16499999999999204,
+          "checksum": -2745126749.4187536
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 3,
+          "iterations": 372,
+          "elapsed": 0.15699999999999648,
+          "cpu": 0.15500000000001057,
+          "checksum": -1994506153.8745735
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 3,
+          "iterations": 3452,
+          "elapsed": 0.14499999999999602,
+          "cpu": 0.14499999999999602,
+          "checksum": -18508159207.99773
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 3,
+          "iterations": 552,
+          "elapsed": 0.12000000000000455,
+          "cpu": 0.12000000000000455,
+          "checksum": -2959589776.7170897
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 3,
+          "iterations": 412,
+          "elapsed": 0.16499999999999204,
+          "cpu": 0.16500000000000625,
+          "checksum": -2208969181.1729136
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 4,
+          "iterations": 372,
+          "elapsed": 0.19300000000001205,
+          "cpu": 0.19299999999999784,
+          "checksum": -1994506153.8745735
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 4,
+          "iterations": 412,
+          "elapsed": 0.20299999999998875,
+          "cpu": 0.20399999999998875,
+          "checksum": -2208969181.1729136
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 4,
+          "iterations": 412,
+          "elapsed": 0.18999999999999773,
+          "cpu": 0.18999999999999773,
+          "checksum": -2208969181.1729136
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 4,
+          "iterations": 372,
+          "elapsed": 0.17100000000000648,
+          "cpu": 0.17199999999999704,
+          "checksum": -1994506153.8745735
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 4,
+          "iterations": 512,
+          "elapsed": 0.1629999999999967,
+          "cpu": 0.16199999999999193,
+          "checksum": -2745126749.4187536
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 4,
+          "iterations": 552,
+          "elapsed": 0.13800000000000523,
+          "cpu": 0.13800000000000046,
+          "checksum": -2959589776.7170897
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 4,
+          "iterations": 3452,
+          "elapsed": 0.15200000000000102,
+          "cpu": 0.15200000000000102,
+          "checksum": -18508159207.99773
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 4,
+          "iterations": 524,
+          "elapsed": 0.1769999999999925,
+          "cpu": 0.17499999999999716,
+          "checksum": -2809465657.6082544
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 5,
+          "iterations": 412,
+          "elapsed": 0.17900000000000205,
+          "cpu": 0.17099999999999693,
+          "checksum": -2208969181.1729136
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 5,
+          "iterations": 512,
+          "elapsed": 0.17199999999999704,
+          "cpu": 0.16900000000000637,
+          "checksum": -2745126749.4187536
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 5,
+          "iterations": 412,
+          "elapsed": 0.18000000000000682,
+          "cpu": 0.17999999999999261,
+          "checksum": -2208969181.1729136
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 5,
+          "iterations": 524,
+          "elapsed": 0.19299999999999784,
+          "cpu": 0.18999999999999773,
+          "checksum": -2809465657.6082544
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 5,
+          "iterations": 3452,
+          "elapsed": 0.17900000000000205,
+          "cpu": 0.17500000000000659,
+          "checksum": -18508159207.99773
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 5,
+          "iterations": 372,
+          "elapsed": 0.1629999999999967,
+          "cpu": 0.16000000000000603,
+          "checksum": -1994506153.8745735
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 5,
+          "iterations": 372,
+          "elapsed": 0.15099999999999625,
+          "cpu": 0.15200000000000102,
+          "checksum": -1994506153.8745735
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 5,
+          "iterations": 552,
+          "elapsed": 0.13899999999999579,
+          "cpu": 0.13799999999999568,
+          "checksum": -2959589776.7170897
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 6,
+          "iterations": 552,
+          "elapsed": 0.12800000000000011,
+          "cpu": 0.12800000000000011,
+          "checksum": -2959589776.7170897
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 6,
+          "iterations": 412,
+          "elapsed": 0.13700000000000045,
+          "cpu": 0.13799999999999102,
+          "checksum": -2208969181.1729136
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 6,
+          "iterations": 372,
+          "elapsed": 0.16499999999999204,
+          "cpu": 0.16399999999998727,
+          "checksum": -1994506153.8745735
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 6,
+          "iterations": 512,
+          "elapsed": 0.1629999999999967,
+          "cpu": 0.16299999999999193,
+          "checksum": -2745126749.4187536
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 6,
+          "iterations": 524,
+          "elapsed": 0.18099999999999739,
+          "cpu": 0.18099999999999739,
+          "checksum": -2809465657.6082544
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 6,
+          "iterations": 372,
+          "elapsed": 0.18500000000000227,
+          "cpu": 0.18099999999999739,
+          "checksum": -1994506153.8745735
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 6,
+          "iterations": 412,
+          "elapsed": 0.15500000000000114,
+          "cpu": 0.1559999999999917,
+          "checksum": -2208969181.1729136
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 6,
+          "iterations": 3452,
+          "elapsed": 0.15100000000001046,
+          "cpu": 0.15000000000000568,
+          "checksum": -18508159207.99773
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 7,
+          "iterations": 3452,
+          "elapsed": 0.16999999999998749,
+          "cpu": 0.16600000000001103,
+          "checksum": -18508159207.99773
+        },
+        {
+          "backend": "clang_O3_lto",
+          "batch": 7,
+          "iterations": 524,
+          "elapsed": 0.17500000000001137,
+          "cpu": 0.17199999999999227,
+          "checksum": -2809465657.6082544
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "batch": 7,
+          "iterations": 372,
+          "elapsed": 0.22399999999998954,
+          "cpu": 0.19699999999999795,
+          "checksum": -1994506153.8745735
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 7,
+          "iterations": 552,
+          "elapsed": 0.18099999999999739,
+          "cpu": 0.17499999999999716,
+          "checksum": -2959589776.7170897
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 7,
+          "iterations": 412,
+          "elapsed": 0.2149999999999892,
+          "cpu": 0.19200000000000728,
+          "checksum": -2208969181.1729136
+        },
+        {
+          "backend": "gcc_O3",
+          "batch": 7,
+          "iterations": 372,
+          "elapsed": 0.14100000000000534,
+          "cpu": 0.14099999999999113,
+          "checksum": -1994506153.8745735
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 7,
+          "iterations": 412,
+          "elapsed": 0.15400000000001057,
+          "cpu": 0.15300000000000102,
+          "checksum": -2208969181.1729136
+        },
+        {
+          "backend": "clang_O3",
+          "batch": 7,
+          "iterations": 512,
+          "elapsed": 0.16599999999999682,
+          "cpu": 0.16500000000000625,
+          "checksum": -2745126749.4187536
+        }
+      ],
+      "summary": [
+        {
+          "backend": "rk_gcc",
+          "median_us": 402.91262135925007,
+          "median_cpu_us": 402.91262135921562,
+          "elapsed_us_range": [376.21359223301249, 521.84466019414856],
+          "elapsed_us_iqr": [383.49514563107101, 464.80582524271301]
+        },
+        {
+          "backend": "rk_clang",
+          "median_us": 398.05825242718805,
+          "median_cpu_us": 395.63106796115704,
+          "elapsed_us_range": [332.52427184466131, 461.16504854368384],
+          "elapsed_us_iqr": [378.6407766990435, 417.4757281553326]
+        },
+        {
+          "backend": "rk_native_llvm",
+          "median_us": 251.81159420289092,
+          "median_cpu_us": 250.00000000000085,
+          "elapsed_us_range": [217.39130434783431, 327.89855072463291],
+          "elapsed_us_iqr": [240.94202898551208, 275.36231884059441]
+        },
+        {
+          "backend": "clang_O3",
+          "median_us": 318.35937499999358,
+          "median_cpu_us": 318.35937499998425,
+          "elapsed_us_range": [281.24999999998289, 335.9374999999942],
+          "elapsed_us_iqr": [312.49999999999335, 323.24218750000301]
+        },
+        {
+          "backend": "clang_O3_lto",
+          "median_us": 337.78625954197042,
+          "median_cpu_us": 333.96946564884951,
+          "elapsed_us_range": [322.51908396945981, 368.32061068701881],
+          "elapsed_us_iqr": [335.87786259542355, 354.96183206106855]
+        },
+        {
+          "backend": "gcc_O3",
+          "median_us": 438.17204301074383,
+          "median_cpu_us": 430.10752688173665,
+          "elapsed_us_range": [370.96774193549794, 459.67741935485617],
+          "elapsed_us_iqr": [403.22580645162822, 443.54838709677193]
+        },
+        {
+          "backend": "gcc_O3_lto",
+          "median_us": 486.55913978493919,
+          "median_cpu_us": 483.87096774194094,
+          "elapsed_us_range": [405.91397849461356, 602.1505376343805],
+          "elapsed_us_iqr": [418.01075268816243, 508.06451612905147]
+        },
+        {
+          "backend": "stan_cached",
+          "median_us": 44.032444959444099,
+          "median_cpu_us": 44.032444959444099,
+          "elapsed_us_range": [42.004634994205105, 51.85399768250349],
+          "elapsed_us_iqr": [43.59791425260952, 47.074159907298466]
+        }
+      ]
+    }
+  ],
+  "session": ["R version 4.5.2 (2025-10-31)", "Platform: x86_64-pc-linux-gnu", "Running under: Ubuntu 26.04.1 LTS", "", "Matrix products: default", "BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.1 ", "LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.1;  LAPACK version 3.12.0", "", "locale:", " [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       ", " [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   ", " [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          ", "[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   ", "", "time zone: Europe/Berlin", "tzcode source: system (glibc)", "", "attached base packages:", "[1] stats     graphics  grDevices utils     datasets  methods   base     ", "", "other attached packages:", "[1] jsonlite_2.0.0     rstan_2.32.7       StanHeaders_2.39.1 Rcpp_1.1.2        ", "", "loaded via a namespace (and not attached):", " [1] vctrs_0.7.3        cli_3.6.6          rlang_1.3.0        generics_0.1.4    ", " [5] S7_0.2.2           RcppParallel_6.2.1 glue_1.8.1         gridExtra_2.3.1   ", " [9] pkgbuild_1.4.8     stats4_4.5.2       scales_1.4.0       grid_4.5.2        ", "[13] tibble_3.3.1       lifecycle_1.0.5    QuickJSR_1.11.0    inline_0.3.21     ", "[17] compiler_4.5.2     codetools_0.2-20   dplyr_1.2.1        RColorBrewer_1.1-3", "[21] pkgconfig_2.0.3    farver_2.1.2       R6_2.6.1           tidyselect_1.2.1  ", "[25] parallel_4.5.2     pillar_1.11.1      magrittr_2.0.5     loo_2.10.1        ", "[29] tools_4.5.2        gtable_0.3.6       matrixStats_1.5.0  ggplot2_4.0.3     "]
+}

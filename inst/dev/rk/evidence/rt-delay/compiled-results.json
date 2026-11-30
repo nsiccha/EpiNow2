@@ -1,0 +1,292 @@
+{
+  "reference": "Independent manual R equations at fixed parameter points; no fitting or chains",
+  "derivative": "Ordinary LLVM Enzyme reverse differentiation of emitted RK primal; finite differences are a diagnostic oracle, never the derivative implementation",
+  "command": [
+    "cc",
+    "-std=c17",
+    "-O2",
+    "-fPIC",
+    "-shared",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-rt-delay/export/kernel.c",
+    "-lm",
+    "-o",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-rt-delay/rt-delay.so"
+  ],
+  "compiler": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "artifacts": {
+    "primary_rt_delay.jl": "a79c2d2b86c2db359f726be17af5ce639bc4bad49056a319a07ffb11998126e2",
+    "fixtures.json": "92544efce52f513c8afb5e51d2ae64d9dc5654252d6696aa8d02c56985177a64",
+    "enzyme-wrapper.cpp": "e4638f5450a9f3e37cbac9a752fe6bf09929c84bea2bb653b618d683fc45c21f",
+    "epinow2_rt_delay.cpp": "ff8f577abdbedfb7f0b6994f5e058c1274224043f437799f8a3a896776db4c0d",
+    "export/kernel.c": "55595eed8428e12d3bbdd39d07b9087e767c07afd84233a0884fc48cb14427cc"
+  },
+  "fixtures": [
+    {
+      "name": "two_breakpoints",
+      "value": -30.539421468101082,
+      "value_abs_error": 3.552713678800501e-15,
+      "gradient": [
+        7.133213654995353,
+        6.302431897436626,
+        -0.8322222222222209,
+        -6.719139837589889,
+        9.665760528826185
+      ],
+      "R_equations_finite_difference": [
+        7.133213655308168,
+        6.302431900806482,
+        -0.8322222235790377,
+        -6.71913984007233,
+        9.665760531518686
+      ],
+      "gradient_abs_errors": [
+        3.128155512399644e-10,
+        3.369856393931059e-09,
+        1.3568168810706993e-09,
+        2.482440919493456e-09,
+        2.692500444823054e-09
+      ],
+      "gradient_max_scaled_error": 7.405307410911717e-10,
+      "prediction_max_errors": {
+        "R": 0.0,
+        "infections": 1.7763568394002505e-15,
+        "reports": 1.7763568394002505e-15
+      }
+    },
+    {
+      "name": "changed_coordinates",
+      "value": -79.02181241370958,
+      "value_abs_error": 1.4210854715202004e-14,
+      "gradient": [
+        256.04954842312105,
+        47.676007862144886,
+        -9.194444444444441,
+        3.794163830634898,
+        -33.80645675176326
+      ],
+      "R_equations_finite_difference": [
+        256.0495484331682,
+        47.67600787403126,
+        -9.194444444915462,
+        3.7941638240113207,
+        -33.806456748664004
+      ],
+      "gradient_abs_errors": [
+        1.0047131127066677e-08,
+        1.1886370998581697e-08,
+        4.710205558922098e-10,
+        6.6235772422373884e-09,
+        3.0992524102657626e-09
+      ],
+      "gradient_max_scaled_error": 1.3815917614378436e-09,
+      "prediction_max_errors": {
+        "R": 0.0,
+        "infections": 1.7763568394002505e-15,
+        "reports": 1.7763568394002505e-15
+      }
+    },
+    {
+      "name": "extended_horizon",
+      "value": -30.539421468101082,
+      "value_abs_error": 3.552713678800501e-15,
+      "gradient": [
+        7.133213654995353,
+        6.302431897436626,
+        -0.8322222222222209,
+        -6.719139837589889,
+        9.665760528826185
+      ],
+      "R_equations_finite_difference": [
+        7.133213655308168,
+        6.302431900806482,
+        -0.8322222235790377,
+        -6.71913984007233,
+        9.665760531518686
+      ],
+      "gradient_abs_errors": [
+        3.128155512399644e-10,
+        3.369856393931059e-09,
+        1.3568168810706993e-09,
+        2.482440919493456e-09,
+        2.692500444823054e-09
+      ],
+      "gradient_max_scaled_error": 7.405307410911717e-10,
+      "prediction_max_errors": {
+        "R": 0.0,
+        "infections": 7.105427357601002e-15,
+        "reports": 3.552713678800501e-15
+      }
+    },
+    {
+      "name": "zero_breakpoints",
+      "value": -30.21951145813641,
+      "value_abs_error": 3.552713678800501e-15,
+      "gradient": [
+        49.94830401286016,
+        19.32429950272387
+      ],
+      "R_equations_finite_difference": [
+        49.948304008395894,
+        19.324299504575038
+      ],
+      "gradient_abs_errors": [
+        4.4642689545071335e-09,
+        1.8511663313347526e-09
+      ],
+      "gradient_max_scaled_error": 9.108143338067084e-11,
+      "prediction_max_errors": {
+        "R": 0.0,
+        "infections": 1.0658141036401503e-14,
+        "reports": 7.105427357601002e-15
+      }
+    },
+    {
+      "name": "no_reporting_delay",
+      "value": -30.762968794183806,
+      "value_abs_error": 2.1316282072803006e-14,
+      "gradient": [
+        -20.050917245757805,
+        -5.970070452489859,
+        -0.8322222222222209,
+        -5.783271754610116,
+        16.95931716053624
+      ],
+      "R_equations_finite_difference": [
+        -20.050917248326527,
+        -5.970070455774135,
+        -0.8322222218026809,
+        -5.783271753045938,
+        16.959317163056653
+      ],
+      "gradient_abs_errors": [
+        2.568722123896805e-09,
+        3.2842759623008533e-09,
+        4.1953995832955115e-10,
+        1.5641781203612481e-09,
+        2.5204123232924758e-09
+      ],
+      "gradient_max_scaled_error": 4.711969531929334e-10,
+      "prediction_max_errors": {
+        "R": 0.0,
+        "infections": 1.7763568394002505e-15,
+        "reports": 1.7763568394002505e-15
+      }
+    },
+    {
+      "name": "lag_zero_only",
+      "value": -30.762968794183806,
+      "value_abs_error": 2.1316282072803006e-14,
+      "gradient": [
+        -20.050917245757805,
+        -5.970070452489859,
+        -0.8322222222222209,
+        -5.783271754610116,
+        16.95931716053624
+      ],
+      "R_equations_finite_difference": [
+        -20.050917248326527,
+        -5.970070455774135,
+        -0.8322222218026809,
+        -5.783271753045938,
+        16.959317163056653
+      ],
+      "gradient_abs_errors": [
+        2.568722123896805e-09,
+        3.2842759623008533e-09,
+        4.1953995832955115e-10,
+        1.5641781203612481e-09,
+        2.5204123232924758e-09
+      ],
+      "gradient_max_scaled_error": 4.711969531929334e-10,
+      "prediction_max_errors": {
+        "R": 0.0,
+        "infections": 1.7763568394002505e-15,
+        "reports": 1.7763568394002505e-15
+      }
+    },
+    {
+      "name": "one_day",
+      "value": -3.0982006019986734,
+      "value_abs_error": 0.0,
+      "gradient": [
+        2.9699434405001908,
+        -0.9514061949587005
+      ],
+      "R_equations_finite_difference": [
+        2.9699434402896685,
+        -0.9514061949378316
+      ],
+      "gradient_abs_errors": [
+        2.1052226628626158e-10,
+        2.0868862193879067e-11
+      ],
+      "gradient_max_scaled_error": 5.3029034154426324e-11,
+      "prediction_max_errors": {
+        "R": 0.0,
+        "infections": 8.881784197001252e-16,
+        "reports": 1.1102230246251565e-16
+      }
+    },
+    {
+      "name": "empty_cases",
+      "value": -3.1714963040223196,
+      "value_abs_error": 1.3322676295501878e-15,
+      "gradient": [
+        -0.19449018273437724,
+        -0.5756462732485115,
+        -0.8322222222222209,
+        -5.203673211510416,
+        8.95371894980035
+      ],
+      "R_equations_finite_difference": [
+        -0.19449018284767305,
+        -0.5756462733153,
+        -0.8322222222467701,
+        -5.203673211440218,
+        8.953718949822331
+      ],
+      "gradient_abs_errors": [
+        1.1329581717234305e-10,
+        6.678857467079524e-11,
+        2.454925152051146e-11,
+        7.01971814009994e-11,
+        2.19806395307387e-11
+      ],
+      "gradient_max_scaled_error": 9.484868004711852e-11,
+      "prediction_max_errors": {
+        "R": 0.0,
+        "infections": 1.7763568394002505e-15,
+        "reports": 1.7763568394002505e-15
+      }
+    },
+    {
+      "name": "one_breakpoint_short_seed",
+      "value": -7.92263356624029,
+      "value_abs_error": 0.0,
+      "gradient": [
+        0.277545328994859,
+        2.734182777537007,
+        -3.75,
+        -2.2961069662055897
+      ],
+      "R_equations_finite_difference": [
+        0.27754532938573107,
+        2.734182777519578,
+        -3.7499999998580336,
+        -2.296106966337419
+      ],
+      "gradient_abs_errors": [
+        3.908720569434365e-10,
+        1.7428725129775557e-11,
+        1.4196643860486802e-10,
+        1.3182921421162064e-10
+      ],
+      "gradient_max_scaled_error": 3.0595552889804347e-10,
+      "prediction_max_errors": {
+        "R": 0.0,
+        "infections": 0.0,
+        "reports": 0.0
+      }
+    }
+  ]
+}

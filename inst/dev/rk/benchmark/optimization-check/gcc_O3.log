@@ -1,0 +1,22 @@
+In function ‘_ZZZ21rk_epinow2_status_rawENK3_EC__0clEvENKUlvE6_clEv’,
+    inlined from ‘rk_epinow2_status_raw’ at /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:1043:9:
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:24:46: warning: iteration 1152921504606846976 invokes undefined behavior [-Waggressive-loop-optimizations]
+   24 | #define __UNALIGNED_LOAD__(type, align, op) ((struct { type data __attribute__((packed, aligned(align))); }*)op)->data
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8257:27: note: in expansion of macro ‘__UNALIGNED_LOAD__’
+ 8257 |   llvm_cbe_wide_2e_load = __UNALIGNED_LOAD__(struct l_vector_2_double, 8, (((&((double*)_741)[((int64_t)llvm_cbe_index)]))));
+      |                           ^~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:8260:6: note: within this loop
+ 8260 |   if ((llvm_cbe_index_2e_next == llvm_cbe_n_2e_vec)) {
+      |      ^
+In function ‘augmented__ZZZ21rk_epinow2_status_rawENK3_EC__0clEvENKUlvE6_clEv’,
+    inlined from ‘rk_epinow2_gradient_raw’ at /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:3191:37:
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:24:46: warning: iteration 1152921504606846976 invokes undefined behavior [-Waggressive-loop-optimizations]
+   24 | #define __UNALIGNED_LOAD__(type, align, op) ((struct { type data __attribute__((packed, aligned(align))); }*)op)->data
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11319:27: note: in expansion of macro ‘__UNALIGNED_LOAD__’
+11319 |   llvm_cbe_wide_2e_load = __UNALIGNED_LOAD__(struct l_vector_2_double, 8, (((&((double*)_1165)[((int64_t)llvm_cbe_index)]))));
+      |                           ^~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c:11322:6: note: within this loop
+11322 |   if ((llvm_cbe_index_2e_next == llvm_cbe_n_2e_vec)) {
+      |      ^

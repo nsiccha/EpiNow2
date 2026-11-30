@@ -1,0 +1,38 @@
+{
+  "base_source": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/generated/primary.jl",
+  "base_sha256": "12bdb394acc271d941fcba60cf07285cc4f8212bbfb3dc9b66c39f3fb1afcdf0",
+  "model_sha256": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+  "patch_sha256": "64360f2663e0f1f114af043d7c5ab0d10d4f3686005cd4654e4b34f0a18b2c65",
+  "compiler_commit": "7ae408107889ecb40032862bac8bf0cc025d7ae7",
+  "basis_order": "time-major: (t-1)*gp_M+j; t outer, j inner",
+  "basis_have": [
+    "gp_on",
+    "gp_M",
+    "gp_L",
+    "n_time",
+    "n_centre",
+    "gp_stationary",
+    "gp_future_fixed",
+    "gp_fixed_from"
+  ],
+  "fixture_names": [
+    "stationary_matern32",
+    "more_basis",
+    "gp_off",
+    "empty_cases",
+    "hold_forecast",
+    "extended_held_forecast",
+    "one_basis_short_series",
+    "gp_off_one_day",
+    "default_GP_prior_settings",
+    "nonstationary_hold",
+    "nonstationary_extended_hold",
+    "bounded_exact_midpoint",
+    "SE_stationary_matern32",
+    "SE_default_GP_prior_settings",
+    "SE_one_basis_short_series",
+    "SE_length100_basis16"
+  ],
+  "scope": "Poisson fixed-point values and gradients only; runtime NB2 branch preserved but active dispersion not tested; no fits/chains",
+  "basis_length_semantics": "Existing checked indexing reads the active time-major prefix; short active storage fails, surplus entries are ignored, GP-off storage is unused. Same-length stale settings remain caller responsibility."
+}

@@ -1,0 +1,54 @@
+=================================================================
+==999143==ERROR: AddressSanitizer: heap-use-after-free on address 0x7a2756fe5d60 at pc 0x5d2ef6d91518 bp 0x7ffc7e84ee70 sp 0x7ffc7e84ee68
+READ of size 8 at 0x7a2756fe5d60 thread T0
+    #0 0x5d2ef6d91517 in diffe_ZZZZZZZZZZZ25rk_epinow2_nb2_status_rawENK3$_0clEvENKUlvE56_clEvENKUlvE_clEvENKUlvE_clEvENKUlvE3_clEvENKUlvE_clEvENKUlvE_clEvENKUlvE2_clEvENKUlvE3_clEvENKUlvE2_clEv enzyme-wrapper.cpp
+    #1 0x5d2ef6d77075 in differk_epinow2_nb2_status_raw enzyme-wrapper.cpp
+    #2 0x5d2ef6d29c42 in rk_epinow2_nb2_gradient_raw (/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-7ae/check-sanitizer+0x11fc42) (BuildId: 95771e1662d2e9d0b1b36a4bbef8f050e962a5cf)
+    #3 0x5d2ef6d948b6 in smoke_log_density_gradient /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/nb2/adapter.c:149:5
+    #4 0x5d2ef6d94d53 in main /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/nb2/check_sanitizer.c:38:13
+    #5 0x7dc75a42a600 in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:59:16
+    #6 0x7dc75a42a717 in __libc_start_main csu/../csu/libc-start.c:360:3
+    #7 0x5d2ef6c39414 in _start (/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-7ae/check-sanitizer+0x2f414) (BuildId: 95771e1662d2e9d0b1b36a4bbef8f050e962a5cf)
+
+0x7a2756fe5d60 is located 0 bytes inside of 64-byte region [0x7a2756fe5d60,0x7a2756fe5da0)
+freed by thread T0 here:
+    #0 0x5d2ef6cde71a in free (/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-7ae/check-sanitizer+0xd471a) (BuildId: 95771e1662d2e9d0b1b36a4bbef8f050e962a5cf)
+    #1 0x5d2ef6d89edd in diffe_ZZZZZZZZZZZ25rk_epinow2_nb2_status_rawENK3$_0clEvENKUlvE56_clEvENKUlvE_clEvENKUlvE_clEvENKUlvE3_clEvENKUlvE_clEvENKUlvE_clEvENKUlvE2_clEvENKUlvE3_clEvENKUlvE2_clEv enzyme-wrapper.cpp
+
+previously allocated by thread T0 here:
+    #0 0x5d2ef6cdeb8d in calloc (/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-7ae/check-sanitizer+0xd4b8d) (BuildId: 95771e1662d2e9d0b1b36a4bbef8f050e962a5cf)
+    #1 0x5d2ef6d50c27 in augmented__ZZZZZZZZZZZZ25rk_epinow2_nb2_status_rawENK3$_0clEvENKUlvE56_clEvENKUlvE_clEvENKUlvE_clEvENKUlvE3_clEvENKUlvE_clEvENKUlvE_clEvENKUlvE2_clEvENKUlvE3_clEvENKUlvE2_clEvENKUlvE4_clEv enzyme-wrapper.cpp
+
+SUMMARY: AddressSanitizer: heap-use-after-free enzyme-wrapper.cpp in diffe_ZZZZZZZZZZZ25rk_epinow2_nb2_status_rawENK3$_0clEvENKUlvE56_clEvENKUlvE_clEvENKUlvE_clEvENKUlvE3_clEvENKUlvE_clEvENKUlvE_clEvENKUlvE2_clEvENKUlvE3_clEvENKUlvE2_clEv
+Shadow bytes around the buggy address:
+  0x7a2756fe5a80: fd fd fd fd fa fa fa fa fd fd fd fd fd fd fd fd
+  0x7a2756fe5b00: fa fa fa fa fd fd fd fd fd fd fd fd fa fa fa fa
+  0x7a2756fe5b80: fd fd fd fd fd fd fd fd fa fa fa fa fd fd fd fd
+  0x7a2756fe5c00: fd fd fd fd fa fa fa fa fd fd fd fd fd fd fd fd
+  0x7a2756fe5c80: fa fa fa fa fd fd fd fd fd fd fd fd fa fa fa fa
+=>0x7a2756fe5d00: fd fd fd fd fd fd fd fd fa fa fa fa[fd]fd fd fd
+  0x7a2756fe5d80: fd fd fd fd fa fa fa fa fd fd fd fd fd fd fd fd
+  0x7a2756fe5e00: fa fa fa fa fd fd fd fd fd fd fd fd fa fa fa fa
+  0x7a2756fe5e80: fd fd fd fd fd fd fd fd fa fa fa fa fd fd fd fd
+  0x7a2756fe5f00: fd fd fd fd fa fa fa fa fd fd fd fd fd fd fd fd
+  0x7a2756fe5f80: fa fa fa fa fd fd fd fd fd fd fd fd fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==999143==ABORTING

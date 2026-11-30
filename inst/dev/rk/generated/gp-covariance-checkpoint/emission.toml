@@ -1,0 +1,14 @@
+native_fixture_count = 34
+mode = "portable"
+model_sha256 = "05f5907a89ca47b36f428987830629724a38df3b959db23a8c97a8f491737b95"
+model_source = "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-covariance/primary_rt_delay.jl"
+emitter_commit = "17e63f4878f6c8503dd06dd712770032e2671c8f"
+
+[output_sha256]
+epinow2_gp = "4d6c55648daa27f02953cf2a686808ae4a0b3ef8787b63a4b3ca455970931bcf"
+epinow2_gp_rho = "f41091bf8dfa9408492dd6827260aad7d04a11e3975f4680ea886afd010d0f30"
+epinow2_gp_reports = "0f8175fcc289cce9c7cbee24b83f064d62b74911b7cb9a9420f4c4cb0df3d067"
+epinow2_gp_path = "3eae3124825b5d5addabc49e16e85e0ef8f87c4ee2a375dc113ab5912f5923db"
+epinow2_gp_noise = "9ce00d0f49986c4796b5c1386301054736920c7fbcb783f25dc8827ceed7b2c8"
+epinow2_gp_infections = "88ddf2b16332f7459eb9867a4a690e67e7a627dd29b5a10d95e6fccc87ef9ebf"
+epinow2_gp_R = "fed1bb0f45fa9faacd97d3fd5c7a038b1e8c5036868c01db71235ef751b83ee7"

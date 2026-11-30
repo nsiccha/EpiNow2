@@ -1,0 +1,140 @@
+# KB durable decision command operation
+# agent:   ReactiveKernels:cran
+# did:     2026-11-30T15-31-33-856-16m35za
+# cwd:     (KB process cwd)
+# started: 2026-11-30T14:46:44
+# observer: asynchronous — no request-time cap or signal
+# command:
+#   set -euo pipefail
+#   git -C /home/niko/github/nsiccha/EpiNow2.jl show c1c5cae70c304be005f3cac641765a8411d1e47d:inst/dev/rk/platform/check-native-macos.sh |
+#     python3 /home/niko/github/nsiccha/Claude/scripts/kb-ssh-exec.py mac 'PATH="$HOME/homebrew/bin:$PATH" bash -s'
+# ---- output (stdout+stderr) ----
+R version 4.4.2 (2024-10-31) -- "Pile of Leaves"
+Copyright (C) 2024 The R Foundation for Statistical Computing
+Platform: aarch64-apple-darwin20
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under the terms of the
+GNU General Public License versions 2 or 3.
+For more information about these matters see
+https://www.gnu.org/licenses/.
+
+               _                           
+platform       aarch64-apple-darwin20      
+arch           aarch64                     
+os             darwin20                    
+version.string R version 4.4.2 (2024-10-31)
+clang -arch arm64
+clang -arch arm64 -std=gnu17
+
+Log: /tmp/rkcranbridge-macos.SHmg7p/binary-install.log
+* installing *binary* package ‘rkcranbridge’ ...
+* DONE (rkcranbridge)
+
+Log: /tmp/rkcranbridge-macos.SHmg7p/binary-invalid-inputs.log
+invalid-input validation, unchanged inputs, and recovery passed
+
+Log: /tmp/rkcranbridge-macos.SHmg7p/binary-smoke.log
+case 1: value -29.268117839114243; 2 gradient coordinates; input ownership OK
+case 2: value -62.356439319194372; 2 gradient coordinates; input ownership OK
+case 3: value -186.84851985639622; 2 gradient coordinates; input ownership OK
+case 4: value -1.8914419102506566; 2 gradient coordinates; input ownership OK
+case 5: value -13.518440870842786; 2 gradient coordinates; input ownership OK
+verified 5 cases
+
+Log: /tmp/rkcranbridge-macos.SHmg7p/package-check.log
+* using log directory ‘/private/tmp/rkcranbridge-macos.SHmg7p/source.Rcheck’
+* using R version 4.4.2 (2024-10-31)
+* using platform: aarch64-apple-darwin20
+* R was compiled by
+    Apple clang version 14.0.0 (clang-1400.0.29.202)
+    GNU Fortran (GCC) 12.2.0
+* running under: macOS 26.6.2
+* using session charset: UTF-8
+* checking package directory ... ERROR
+package directory ‘/private/tmp/rkcranbridge-macos.SHmg7p/source.Rcheck/00_pkg_src/source’ does not exist
+* DONE
+
+Status: 1 ERROR
+See
+  ‘/private/tmp/rkcranbridge-macos.SHmg7p/source.Rcheck/00check.log’
+for details.
+
+
+Log: /tmp/rkcranbridge-macos.SHmg7p/source-install.log
+kernel.c:12568:7: warning: variable 'llvm_cbe__2e_sroa_2e_52_2e_0__PHI_TEMPORARY' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  if ((_1314 == 0u)) {
+      ^~~~~~~~~~~~~
+kernel.c:13110:34: note: uninitialized use occurs here
+  llvm_cbe__2e_sroa_2e_52_2e_0 = llvm_cbe__2e_sroa_2e_52_2e_0__PHI_TEMPORARY;
+                                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:12568:3: note: remove the 'if' if its condition is always true
+  if ((_1314 == 0u)) {
+  ^~~~~~~~~~~~~~~~~~~
+kernel.c:12519:52: note: initialize the variable 'llvm_cbe__2e_sroa_2e_52_2e_0__PHI_TEMPORARY' to silence this warning
+  void* llvm_cbe__2e_sroa_2e_52_2e_0__PHI_TEMPORARY;
+                                                   ^
+                                                    = 0
+kernel.c:12594:7: warning: variable 'llvm_cbe__2e_sroa_2e_54_2e_0__PHI_TEMPORARY' is used uninitialized whenever 'if' condition is true [-Wsometimes-uninitialized]
+  if ((_1321 == UINT64_C(0))) {
+      ^~~~~~~~~~~~~~~~~~~~~~
+kernel.c:13111:34: note: uninitialized use occurs here
+  llvm_cbe__2e_sroa_2e_54_2e_0 = llvm_cbe__2e_sroa_2e_54_2e_0__PHI_TEMPORARY;
+                                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:12594:3: note: remove the 'if' if its condition is always false
+  if ((_1321 == UINT64_C(0))) {
+  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:12587:7: warning: variable 'llvm_cbe__2e_sroa_2e_54_2e_0__PHI_TEMPORARY' is used uninitialized whenever 'if' condition is true [-Wsometimes-uninitialized]
+  if ((((uint64_t)_1321) > ((uint64_t)UINT64_C(2305843009213693951)))) {
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:13111:34: note: uninitialized use occurs here
+  llvm_cbe__2e_sroa_2e_54_2e_0 = llvm_cbe__2e_sroa_2e_54_2e_0__PHI_TEMPORARY;
+                                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:12587:3: note: remove the 'if' if its condition is always false
+  if ((((uint64_t)_1321) > ((uint64_t)UINT64_C(2305843009213693951)))) {
+  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:12568:7: warning: variable 'llvm_cbe__2e_sroa_2e_54_2e_0__PHI_TEMPORARY' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  if ((_1314 == 0u)) {
+      ^~~~~~~~~~~~~
+kernel.c:13111:34: note: uninitialized use occurs here
+  llvm_cbe__2e_sroa_2e_54_2e_0 = llvm_cbe__2e_sroa_2e_54_2e_0__PHI_TEMPORARY;
+                                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:12568:3: note: remove the 'if' if its condition is always true
+  if ((_1314 == 0u)) {
+  ^~~~~~~~~~~~~~~~~~~
+kernel.c:12521:52: note: initialize the variable 'llvm_cbe__2e_sroa_2e_54_2e_0__PHI_TEMPORARY' to silence this warning
+  void* llvm_cbe__2e_sroa_2e_54_2e_0__PHI_TEMPORARY;
+                                                   ^
+                                                    = 0
+2410 warnings generated.
+clang -arch arm64 -std=gnu17 -dynamiclib -Wl,-headerpad_max_install_names -undefined dynamic_lookup -L/Library/Frameworks/R.framework/Resources/lib -L/opt/R/arm64/lib -o rkcranbridge.so bridge.o epinow2_rk_adapter.o kernel.o -F/Library/Frameworks/R.framework/.. -framework R -Wl,-framework -Wl,CoreFoundation
+installing to /private/tmp/rkcranbridge-macos.SHmg7p/library-source/00LOCK-rkcranbridge/00new/rkcranbridge/libs
+** R
+** inst
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* creating tarball
+packaged installation of ‘rkcranbridge’ as ‘rkcranbridge_0.0.2.tgz’
+* DONE (rkcranbridge)
+
+Log: /tmp/rkcranbridge-macos.SHmg7p/source-invalid-inputs.log
+invalid-input validation, unchanged inputs, and recovery passed
+
+Log: /tmp/rkcranbridge-macos.SHmg7p/source-smoke.log
+case 1: value -29.268117839114243; 2 gradient coordinates; input ownership OK
+case 2: value -62.356439319194372; 2 gradient coordinates; input ownership OK
+case 3: value -186.84851985639622; 2 gradient coordinates; input ownership OK
+case 4: value -1.8914419102506566; 2 gradient coordinates; input ownership OK
+case 5: value -13.518440870842786; 2 gradient coordinates; input ownership OK
+verified 5 cases
+Native gate exit=1; artifacts=/tmp/rkcranbridge-macos.SHmg7p
+
+# ---- worker exit=1 signal=0 ----
+
+# ---- end (exit 1) ----

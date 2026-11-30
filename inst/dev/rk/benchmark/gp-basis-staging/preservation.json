@@ -1,0 +1,38 @@
+{
+  "status": "Final matched GP basis staging benchmark, preserved byte-for-byte",
+  "compiler_revision": "7ae408107889ecb40032862bac8bf0cc025d7ae7",
+  "model_sha256": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+  "scope": "Original, full and staged ordinary-Enzyme libraries of the current unified graph versus cached native Stan; Poisson cases; basis preparation timed separately.",
+  "original_directory": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/matched-benchmark",
+  "durable_copy": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/gp-basis-staging-benchmark (verified identical)",
+  "kept_here": [
+    "abi-schema.json",
+    "benchmark.R",
+    "build.log",
+    "gp_bridge.c",
+    "make_bridge.py",
+    "receipt.json",
+    "results.json",
+    "run.log",
+    "run.py",
+    "summary.json"
+  ],
+  "original_sha256": {
+    "abi-schema.json": "dd22ec57f8e7f73fbb40f60c4d0a49897e81c28387427eaf1390c2f003c9cad3",
+    "benchmark.R": "747df35575388795281a3110634e6794bc4a2593a8b19d5d7b7254076ccc4f7c",
+    "build.log": "64690f2b59ea8e4b9715a83fef852c7a277cb890e703cf46f782c8e32611176b",
+    "gp_bridge.c": "47b3dbbe765e4a1cb6501d94ebe89433c1957656088648d50148cf2752c487d2",
+    "gp_bridge.o": "f8d68829b9193ce7989b154971edf5e7e179958b0170176e36dc3608b9d1230e",
+    "gp_bridge.so": "0032345d84520fef8aa85e254e23a44b32eca30c6316508b6b0deffd003745ff",
+    "make_bridge.py": "baf60774142fa0c66ce58bd8856da091a8a81799d5fa18209db0407922c35606",
+    "receipt.json": "3316fd753d70cb0ec619f53998dc7b980a83d5e07f586828e57d2d2e074f3d8f",
+    "results.json": "e4252adda5f26f2ed3166205324592ac56a8055ab6873d4686481f1ba76cfbc7",
+    "run.log": "98f40c1db58322e0ab553e386f68e072935d25c1180f987005d6a59cfa56c22d",
+    "run.py": "7d4e69cf9bfe57d7b0dd07cd0fa22a94a7ce19a3a0437c43dfcdba8f3c61900a",
+    "summary.json": "a0b4190cb8be357968c40c2065295c27acd9906fb5fe0634c9a85f7e427b0901"
+  },
+  "fits": 0,
+  "chains": 0,
+  "numerical_reruns_for_preservation": 0,
+  "excluded": "Compiled libraries and objects, LLVM IR, preprocessed translation units, exported C kernels, emitted C++ cuts and Python caches are pinned here by SHA-256 only."
+}

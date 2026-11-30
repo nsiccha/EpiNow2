@@ -1,0 +1,6 @@
+status = "Full unified graph emitted; ordinary Enzyme validation is separate"
+model_sha256 = "12bdb394acc271d941fcba60cf07285cc4f8212bbfb3dc9b66c39f3fb1afcdf0"
+model_source = "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/unified-primary-snapshot.jl"
+have = ["q", "cases", "case_times", "generation_pmf", "n_time", "seeding_time", "rt_meanlog", "rt_sdlog", "initial_sd", "initial_window", "growth_tolerance", "growth_max_steps", "obs_weight", "bp_n", "breakpoints", "n_centre", "reporting_pmf", "bp_prior_sd", "gp_on", "gp_M", "gp_L", "gp_future_fixed", "gp_fixed_from", "alpha_prior_mean", "alpha_prior_sd", "rho_prior_meanlog", "rho_prior_sdlog", "gp_stationary", "rho_lower", "rho_upper", "observation_family", "reporting_overdispersion", "gp_squared_exponential"]
+emitter_commit = "7ae408107889ecb40032862bac8bf0cc025d7ae7"
+cpp_sha256 = "e907741d67356d4ccc4c636c1d6e8948a7785584791ab64e98fe015e505aa4b3"

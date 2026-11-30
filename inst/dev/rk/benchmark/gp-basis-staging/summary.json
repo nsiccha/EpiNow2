@@ -1,0 +1,75 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "fixture": "gp_off",
+      "median_us": {
+        "RK_original": 18.780398327061842,
+        "RK_full": 19.16020800900105,
+        "RK_staged": 18.997832592153287,
+        "Stan_cached_native": 4.413823229746508,
+        "RK_basis_prepare": 0.0074428205067726474
+      },
+      "original_over_staged": 0.9885547857084891,
+      "full_over_staged": 1.008547049567898,
+      "staged_over_Stan": 4.30416706861284,
+      "fraction_gradient_time_removed_vs_original": -0.01157772382165767
+    },
+    {
+      "fixture": "default_GP_prior_settings",
+      "median_us": {
+        "RK_original": 29.019782480600423,
+        "RK_full": 31.06073937683462,
+        "RK_staged": 26.84776765631679,
+        "Stan_cached_native": 5.89874503608755,
+        "RK_basis_prepare": 0.9396621219309396
+      },
+      "original_over_staged": 1.0809011330881582,
+      "full_over_staged": 1.156920745681684,
+      "staged_over_Stan": 4.551437211146875,
+      "fraction_gradient_time_removed_vs_original": 0.07484600636602334
+    },
+    {
+      "fixture": "more_basis",
+      "median_us": {
+        "RK_original": 40.478466794028755,
+        "RK_full": 43.18977676635414,
+        "RK_staged": 33.564579110270984,
+        "Stan_cached_native": 6.139937982227014,
+        "RK_basis_prepare": 2.830924750250537
+      },
+      "original_over_staged": 1.2059876175131918,
+      "full_over_staged": 1.286766523258377,
+      "staged_over_Stan": 5.466599045043903,
+      "fraction_gradient_time_removed_vs_original": 0.17080408996068208
+    },
+    {
+      "fixture": "SE_length100_basis16",
+      "median_us": {
+        "RK_original": 241.3952169044651,
+        "RK_full": 257.7093623888989,
+        "RK_staged": 178.82994143292308,
+        "Stan_cached_native": 11.358818349738916,
+        "RK_basis_prepare": 23.717873502205723
+      },
+      "original_over_staged": 1.3498590614648804,
+      "full_over_staged": 1.441086209188088,
+      "staged_over_Stan": 15.743709946469345,
+      "fraction_gradient_time_removed_vs_original": 0.25918191865542606
+    }
+  ],
+  "point_count": 12,
+  "measured_elapsed_seconds": 5.5984769116621464,
+  "max_saved_reference_scaled_error": 0,
+  "raw_Stan_RK_gradient_max_absolute": 0.0034653590118978173,
+  "worst_point": {
+    "fixture": "SE_length100_basis16",
+    "point": "perturbed_a"
+  },
+  "max_raw_Stan_RK_gradient_scaled": 1.564051249919373e-05,
+  "max_density_offset_residual": 7.275957614183426e-12,
+  "same_library_RK_gradients": "Original/full/staged exactly equal at all12 checked points",
+  "comparability": "All RK rows use the current primary12bdb394 family with preserved runtime NB2 branch, evaluated on Poisson cases. Do not infer a regression by comparing absolute times to historical covariance-only library. Other data preprocessing remains as implemented; only GP basis reuse is matched with cached Stan.",
+  "preparation": "Separate RK basis preparation uses public size query plus host allocation/fill query/free; GP-off performs an empty cut. Stan reported constructor cost is whole-model one-off, not isolated PHI timing.",
+  "first_error_scope": "Active invalid gp_L/rho/q combinations and first-error order among independent failures remain untested. No new invalid-domain policy was added."
+}

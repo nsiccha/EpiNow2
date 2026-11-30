@@ -1,0 +1,13 @@
+
+[kb-run-compact] pid=901131 pgid=901131 argv=bash .cache/rk/nb2-7ae/compile-native.sh started=2026-11-30T16:18:33Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.ZzHfMj
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-7ae/export/manifest.json
+using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+gcc -I"/usr/share/R/include" -DNDEBUG      -std=gnu17 -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c adapter.c -o adapter.o
+gcc -I"/usr/share/R/include" -DNDEBUG      -std=gnu17 -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c bridge.c -o bridge.o
+gcc -shared -L/usr/lib/R/lib -Wl,-Bsymbolic-functions -Wl,--package-metadata=%7B%22type%22:%22deb%22%2C%22os%22:%22ubuntu%22%2C%22name%22:%22r-base%22%2C%22version%22:%224.5.2-1ubuntu2%22%2C%22architecture%22:%22amd64%22%7D -flto=auto -ffat-lto-objects -Wl,-z,relro -o rkcranbridge.so kernel.o adapter.o bridge.o -lm -L/usr/lib/R/lib -lR
+Error in dyn.load(file.path(out, "rkcranbridge.so")) : 
+  unable to load shared object '/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-7ae/rkcranbridge.so':
+  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-7ae/rkcranbridge.so: undefined symbol: digamma
+Execution halted
+[kb-run-compact] exit=1 elapsed=12s ended=2026-11-30T16:18:44Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.ZzHfMj
+[kb-run-compact] host-pressure at child exit: mem_avail_kb=79867776 swap_free_kb=2691584 load1=29.65

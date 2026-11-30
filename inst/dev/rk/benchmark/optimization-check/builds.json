@@ -1,0 +1,92 @@
+{
+  "inputs": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c": "ab85b4af4835b7c52d15f953188f85051e80a4f7ffb65326b5c9a5d3aeaeab6c",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_adapter.c": "0b196447894cf2c58797bc03eeeadf24e7c1ec3afadd069335958eefc547613b",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/model_api.h": "6e9c3a002f6268cb2de8c05af498a1e1d6cf9b9a424ce39310c5a319e977bd12"
+  },
+  "builds": [
+    {
+      "name": "clang_O3",
+      "command": [
+        "clang-21",
+        "-std=c17",
+        "-O3",
+        "-fPIC",
+        "-shared",
+        "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_adapter.c",
+        "-lm",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/optimization-check/clang_O3.so"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.0408858919981867,
+      "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+      "library_sha256": "6b1ffeb10ac3c90658c00cdd6e150396eff7b79bbfd71b499494ec178528137e"
+    },
+    {
+      "name": "clang_O3_lto",
+      "command": [
+        "clang-21",
+        "-std=c17",
+        "-O3",
+        "-flto",
+        "-fuse-ld=lld",
+        "-fPIC",
+        "-shared",
+        "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_adapter.c",
+        "-lm",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/optimization-check/clang_O3_lto.so"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.3634002949111164,
+      "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+      "library_sha256": "05d5bcc45147fc4fac97a22b404fb21d67dd07729c2f59d26478f4c17a39a4ce"
+    },
+    {
+      "name": "gcc_O3",
+      "command": [
+        "gcc",
+        "-std=c17",
+        "-O3",
+        "-fPIC",
+        "-shared",
+        "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_adapter.c",
+        "-lm",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/optimization-check/gcc_O3.so"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.4234555750153959,
+      "compiler": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "library_sha256": "e19111558fd58f00a870ec07ee16b9b94b67caf791876dfcabf4c1e95ca74b02"
+    },
+    {
+      "name": "gcc_O3_lto",
+      "command": [
+        "gcc",
+        "-std=c17",
+        "-O3",
+        "-flto",
+        "-fPIC",
+        "-shared",
+        "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_adapter.c",
+        "-lm",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/optimization-check/gcc_O3_lto.so"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.7250182221177965,
+      "compiler": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "library_sha256": "d6aa4b8100686f9dbc99c73db8e8ca9538e23b1119218e3d578f32417642a510"
+    }
+  ]
+}

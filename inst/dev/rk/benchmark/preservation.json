@@ -1,0 +1,21 @@
+{
+  "source_directory": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark",
+  "changes": "Only script paths and an optional cached Stan model argument were changed; numerical source and recorded results are unchanged.",
+  "sampler_chains": 0,
+  "sha256": {
+    "benchmark.R": "7a22e0184a6df77e176d77daf9e8b303afeaae49ec5bae5d032b655c1ecc5f23",
+    "benchmark_native.R": "19313de265809ac539ce05dca7df3fdddcb48f881d3a7654f42f2ae03665c4f1",
+    "build_native_stan.R": "9085c252c08b1cb84a346d2e7f4a5d3ec796e5c5348eea1f8e93c1dba1c66564",
+    "stan-header-provenance.json": "8ab0cbf522ec01ca65390c844635a184f9f1c529081c3045e95a5a93c1013677",
+    "README.md": "e35fb865e03b9043d8fa042d0d421871115f33697d0b4e9a0812c55dcd51ac38",
+    "results-initial.json": "9818c784146b7f6a20c1f3c881f3baba807cafe49e12fe7a7e565c4a1481ac30",
+    "stan_native.cpp": "fc84cdc93e732fe56f5fe4875ae786f22ab93948eea737f8a7c953f34c13f85b",
+    ".gitignore": "5cea7c8b66b5b13df0f50fc361cd97f8536ffe89edbbe83f2e1ee93bea2096a1",
+    "results.json": "59e254202a08b066e2579d672569467eca941805648cc1ceb97a994be60c6f5e",
+    "bridge.c": "6e08cbab7d4f8bf9d3116a39209c7e02051e096432b28b6288b4f7ba5cbe440d",
+    "results-native.json": "0cc2d0a10297cc7215d4440c4cc1284846c4e1587d80927d0880f560af265b0f",
+    "cpu.json": "22e1f966060b9e951b9e6fa5e0ee646f31d78752e6356e3ae7a60e0c343fb85e",
+    "run.sh": "c2dd382ff1f09982750ee96a7bfc0145ef5c155a83a368c08187c54be58b6e07"
+  },
+  "header_reproduction": "Extracted from cached full Stan model; source and header hashes exactly match original native benchmark provenance."
+}

@@ -1,0 +1,86 @@
+{
+  "status": "passed",
+  "points": 16,
+  "fits": 0,
+  "chains": 0,
+  "stan_recompiles": 0,
+  "strict_math": true,
+  "source_edits": false,
+  "input_bytes_preserved": true,
+  "max_scaled_gradient_error": 1.148986960934322e-16,
+  "max_scaled_batch_checksum_error": 6.745586771859964e-13,
+  "results": [
+    {
+      "n_time": 15,
+      "median_us": {
+        "rk_gcc": 10.01919846412286,
+        "rk_clang": 9.689483227561162,
+        "rk_native_llvm": 6.840000000000047,
+        "clang_O3": 8.896192203082505,
+        "clang_O3_lto": 8.998200359928022,
+        "gcc_O3": 11.524822695035486,
+        "gcc_O3_lto": 11.758118701007788,
+        "stan_cached": 3.9733333333332626
+      },
+      "clang_O2_over_O3": 1.0891719745222888,
+      "clang_O2_over_O3_lto": 1.0768245693562961,
+      "best_C_over_native": 1.3006128951874918
+    },
+    {
+      "n_time": 100,
+      "median_us": {
+        "rk_gcc": 44.43734015345248,
+        "rk_clang": 40.22678185745165,
+        "rk_native_llvm": 26.215805471124266,
+        "clang_O3": 33.879781420764694,
+        "clang_O3_lto": 32.644628099173815,
+        "gcc_O3": 45.896328293736964,
+        "gcc_O3_lto": 47.976501305484845,
+        "stan_cached": 7.472137791286411
+      },
+      "clang_O2_over_O3": 1.1873388838570522,
+      "clang_O2_over_O3_lto": 1.232263444240914,
+      "best_C_over_native": 1.2452269732902412
+    },
+    {
+      "n_time": 365,
+      "median_us": {
+        "rk_gcc": 151.40845070422273,
+        "rk_clang": 144.86754966887182,
+        "rk_native_llvm": 88.77284595300443,
+        "clang_O3": 123.86018237081817,
+        "clang_O3_lto": 114.00651465798093,
+        "gcc_O3": 153.94736842105848,
+        "gcc_O3_lto": 172.8515624999996,
+        "stan_cached": 19.553742802302867
+      },
+      "clang_O2_over_O3": 1.169605493032142,
+      "clang_O2_over_O3_lto": 1.2706953642383847,
+      "best_C_over_native": 1.2842498562942881
+    },
+    {
+      "n_time": 1000,
+      "median_us": {
+        "rk_gcc": 402.91262135925007,
+        "rk_clang": 398.05825242718805,
+        "rk_native_llvm": 251.81159420289092,
+        "clang_O3": 318.3593749999936,
+        "clang_O3_lto": 337.7862595419704,
+        "gcc_O3": 438.17204301074383,
+        "gcc_O3_lto": 486.5591397849392,
+        "stan_cached": 44.0324449594441
+      },
+      "clang_O2_over_O3": 1.2503424861516834,
+      "clang_O2_over_O3_lto": 1.178432340518957,
+      "best_C_over_native": 1.2642760791367034
+    }
+  ],
+  "limitations": "Shared loaded host; interleaved within-run comparisons. No package compiler flags changed. LTO is only a compiler experiment, not portable CRAN policy.",
+  "hashes": {
+    "build.py": "2534bb514d8da204d30ff1b72f4a9004d2aeb1395c24881851bb02cd0292d4aa",
+    "compare.R": "f332c4e11b607fee9cbcf3d965cc90f6b51ded6194e33e0d43142d34e9fa52c3",
+    "verify.py": "e61037cec6d09a8c832f3bd49b44e21270a9482d7f34ed0c10b7b1b8e82b3c0f",
+    "builds.json": "cc0c355f95ac787ef8bd490746ec07ae0ed59d02e1bbe9e303f464f73ee97b96",
+    "results-optimization.json": "07ebf52d0d6ac04abd8dee881655424e3803a68df2b93c32d867485d5bb4006c"
+  }
+}

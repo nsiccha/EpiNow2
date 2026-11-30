@@ -1,0 +1,45 @@
+--- primary.jl
++++ primary.jl
+@@ -2,7 +2,8 @@
+ # R_to_r's Newton method carries upstream Apache-2.0 CDCgov provenance.
+ # Domain-specific source; intended owner is the downstream EpiNow2 RK port.
+ using ReactiveKernels
+-using ReactiveKernelsDistributionKernels.DistributionKernelSources: normal, poisson
++using ReactiveKernelsDistributionKernels.DistributionKernelSources:
++    normal, poisson, negative_binomial2
+ 
+ @kernel primary_rt_delay(q::Vector{Float64}, cases::Vector{Int64},
+     case_times::Vector{Int64}, generation_pmf::Vector{Float64},
+@@ -14,7 +15,8 @@
+     gp_on::Bool, gp_M::Int64, gp_L::Float64, gp_future_fixed::Bool,
+     gp_fixed_from::Int64, alpha_prior_mean::Float64, alpha_prior_sd::Float64,
+     rho_prior_meanlog::Float64, rho_prior_sdlog::Float64,
+-    gp_stationary::Bool, rho_lower::Float64, rho_upper::Float64) = begin
++    gp_stationary::Bool, rho_lower::Float64, rho_upper::Float64,
++    observation_family::Int64, reporting_overdispersion::Float64) = begin
+ 
+     # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...]
+     # The bp_sd/effect coordinates are absent when bp_n == 0.
+@@ -258,7 +260,13 @@
+         terms = zeros(length(cases))
+         for i in eachindex(cases)
+             rate = reports[case_times[i]]
+-            terms[i] = obs_weight * poisson(rate).logpdf(cases[i])
++            terms[i] = obs_weight * if observation_family == 1
++                # Upstream reporting_phi has no density clamp or RNG fallback.
++                phi = 1.0 / (reporting_overdispersion * reporting_overdispersion)
++                negative_binomial2(rate, phi).logpdf(cases[i])
++            else
++                poisson(rate).logpdf(cases[i])
++            end
+         end
+         terms
+     end
+@@ -279,5 +287,6 @@
+        gp_on = true, gp_M = Int64(4), gp_L = 1.5, gp_future_fixed = false,
+        gp_fixed_from = Int64(0), alpha_prior_mean = 0.0, alpha_prior_sd = 0.2,
+        rho_prior_meanlog = log(7.0), rho_prior_sdlog = 0.5,
+-       gp_stationary = true, rho_lower = 0.0, rho_upper = Inf)
++       gp_stationary = true, rho_lower = 0.0, rho_upper = Inf,
++       observation_family = Int64(0), reporting_overdispersion = 0.25)
+ end

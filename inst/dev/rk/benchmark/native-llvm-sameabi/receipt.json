@@ -1,0 +1,107 @@
+{
+  "status": "passed",
+  "verified_utc": "2026-11-30T14:44:21.291121+00:00",
+  "points": 16,
+  "repeated_batches": 7,
+  "fits": 0,
+  "chains": 0,
+  "stan_recompiles": 0,
+  "unchanged_inputs_and_baseline_libraries": true,
+  "input_bytes_preserved": true,
+  "max_scaled_gradient_errors": {
+    "c_compilers": 0,
+    "native_c_gcc": 1.1489869609343223e-16,
+    "native_c_clang": 1.1489869609343223e-16,
+    "stan_cached": 0
+  },
+  "max_scaled_density_errors": {
+    "c_compilers": 0,
+    "native_c_gcc": 0
+  },
+  "max_scaled_batch_checksum_error": 6.745586771859964e-13,
+  "timings": [
+    {
+      "n_time": 15,
+      "median_us": {
+        "rk_gcc": 8.49954669084315,
+        "rk_clang": 8.212457337883954,
+        "rk_native_llvm": 5.799072148456266,
+        "stan_cached": 3.3333333333333335
+      },
+      "median_cpu_us": {
+        "rk_gcc": 8.49954669084315,
+        "rk_clang": 8.265784982935168,
+        "rk_native_llvm": 5.7590785474324155,
+        "stan_cached": 3.3333333333333424
+      },
+      "c_clang_over_native_llvm": 1.416167470872067,
+      "c_gcc_over_native_llvm": 1.465673554881665,
+      "native_llvm_over_stan": 1.7397216445368797
+    },
+    {
+      "n_time": 100,
+      "median_us": {
+        "rk_gcc": 36.84210526315805,
+        "rk_clang": 34.74999999999984,
+        "rk_native_llvm": 22.333333333333393,
+        "stan_cached": 7.040000000000006
+      },
+      "median_cpu_us": {
+        "rk_gcc": 36.84210526315805,
+        "rk_clang": 34.74999999999984,
+        "rk_native_llvm": 22.166666666666817,
+        "stan_cached": 7.040000000000028
+      },
+      "c_clang_over_native_llvm": 1.55597014925372,
+      "c_gcc_over_native_llvm": 1.649646504320505,
+      "native_llvm_over_stan": 3.1723484848484906
+    },
+    {
+      "n_time": 365,
+      "median_us": {
+        "rk_gcc": 125.44802867383565,
+        "rk_clang": 122.8668941979508,
+        "rk_native_llvm": 81.87772925764115,
+        "stan_cached": 17.56572982774265
+      },
+      "median_cpu_us": {
+        "rk_gcc": 126.34408602150378,
+        "rk_clang": 122.8668941979508,
+        "rk_native_llvm": 81.87772925764308,
+        "stan_cached": 17.56572982774265
+      },
+      "c_clang_over_native_llvm": 1.5006143344709866,
+      "c_gcc_over_native_llvm": 1.5321385902031273,
+      "native_llvm_over_stan": 4.661219890125292
+    },
+    {
+      "n_time": 1000,
+      "median_us": {
+        "rk_gcc": 341.5178571428542,
+        "rk_clang": 318.1818181818033,
+        "rk_native_llvm": 210.9826589595387,
+        "stan_cached": 39.17910447761153
+      },
+      "median_cpu_us": {
+        "rk_gcc": 341.5178571428542,
+        "rk_clang": 318.1818181818033,
+        "rk_native_llvm": 210.9826589595387,
+        "stan_cached": 39.17910447761153
+      },
+      "c_clang_over_native_llvm": 1.5080946450808679,
+      "c_gcc_over_native_llvm": 1.6187010763209169,
+      "native_llvm_over_stan": 5.385081200110187
+    }
+  ],
+  "native_library_sha256": "2760f0de97dd972e4e5e8e190e6875f4d47e144f88e6c6ba5177cea18fa9e436",
+  "artifact_sha256": {
+    "build.py": "c0c9b06e016ce721963569587a60b8b80eca42d611270d54f061a777c9c0f035",
+    "compare.R": "95c822fbc71072757260b96218d50e68b488b722ef0f74244695adf449436bbe",
+    "run.sh": "592076fb527a473dad21d7af8032604bc7633e6ffccdd7d8fe84731453cc3b6a",
+    "verify.py": "b9d9d6027445e1fdc83661d532c9c840abbd45445c938c9d901477718c333794",
+    "builds.json": "9d1d6bb0ec225a4ac6bb6af0a43e8100b8ed3ce8f402b82ee93d017e2fdb7a24",
+    "results-native-llvm-sameabi.json": "a22ed6ae504af9d29af040a07b47b4f85548f7eca0e57eddaad71c71c9e26e3b",
+    "run.log": "7282279f22abee5665694ea0fa54c63f967919dfd5326f3f4fec60f145e72de3"
+  },
+  "limitations": "Shared-host microbenchmarks. Fixed-Rt graph only. Same packed adapter used for RK nativeLLVM and C; direct compiled Stan interface retains its own native data structures. Timings exclude construction and per-gradient R calls. Exact source IR retained, no profiler wrapper and no source changes."
+}
