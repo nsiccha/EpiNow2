@@ -1,0 +1,31 @@
+Cross-platform assessment (2026-11-30)
+
+assessment.json records exact artifact hashes, available paths and actual outcomes.
+target-probes.json and *-compile.log retain both local Clang target commands.
+Windows target: exit1, missing math.h. macOS arm64: exit1, missing SDK/libc
+header. No cross object, native executable or native R package was produced.
+
+Native macOS: check-native-macos.sh is a complete reviewable script with the
+86,162-byte source archive embedded and checked by SHA-256. Host Bash and an
+existing Bash3.2 container accept its syntax. It has NOT RUN on macOS. It uses
+existing R and C17 tools, installs into two private temporary R libraries, tests
+source and compiler-disabled binary installs, and requires R CMD check Status OK.
+It installs nothing system-wide and touches no patient/user documents.
+
+mac-jobs/SKILL.md, Native macOS runs (lines728-854):
+  "Two routes exist, and the user approves each run"
+  "A one-off run: a command-on-GO decision. Commit the script"
+  "The decision pins that commit as run_candidates ... not reviewed_candidates"
+  "needs_host=mac tells the KB the block needs maclink"
+Parent/downstream can commit this script and use the prescribed desktop
+git-show | kb-ssh-exec.py mac route. We did not launch a native command or
+file a KB decision under the parent's identity. The Mac VM is Linux ARM64.
+
+Windows: no native Windows host in configured fleet; no Rtools/MinGW/Windows
+R or target SDK discovered locally. The existing PAC image has Wine but no
+R/compiler found in its probe, and is not a native Windows environment. Need
+an existing Windows R + matching build toolchain or an explicitly approved
+Windows CI runner. No downloads/provisioning or public submission performed.
+
+Validated platform remains Linux x86_64. These missing-capability probes do not
+establish any model-source incompatibility with macOS or Windows.

@@ -1,0 +1,55 @@
+{
+  "exact_c_sha256": "ab85b4af4835b7c52d15f953188f85051e80a4f7ffb65326b5c9a5d3aeaeab6c",
+  "source_archive_sha256": "daa48adfdde1781b95560440a2bcbe3de98078a08b2cb0fba91dcdc335ee6e9e",
+  "native_macos_script_sha256": "f958d0c6d5a4ba6c81a31387fbd44918d524cbdd94b98e9231cf57991bfbfb51",
+  "native_macos_status": "NOT RUN: mac-jobs Native macOS runs requires a per-run command-on-GO using committed run_candidates and needs_host=mac; existing task does not provide that approved command.",
+  "native_macos_route": "Parent/downstream commits the self-contained script, then desktop streams git show SHA:path through scripts/kb-ssh-exec.py mac. Script reads only existing R/compiler commands and its embedded synthetic/public archive; writes one private temporary directory; installs into two isolated R libraries; runs source tests, compiler-disabled binary reinstall/tests, R CMD check.",
+  "local_cross_compile_results": [
+    {
+      "target": "x86_64-w64-windows-gnu",
+      "command": [
+        "clang-22",
+        "--target=x86_64-w64-windows-gnu",
+        "-std=c17",
+        "-O1",
+        "-c",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/r-package-smoke/epinow2-rk-package/src/kernel.c",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/r-package-smoke/cross-platform/windows.o"
+      ],
+      "exit_code": 1,
+      "object_created": false,
+      "log": "windows-compile.log"
+    },
+    {
+      "target": "arm64-apple-macos11",
+      "command": [
+        "clang-22",
+        "--target=arm64-apple-macos11",
+        "-std=c17",
+        "-O1",
+        "-c",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/r-package-smoke/epinow2-rk-package/src/kernel.c",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/r-package-smoke/cross-platform/macos-arm64.o"
+      ],
+      "exit_code": 1,
+      "object_created": false,
+      "log": "macos-arm64-compile.log"
+    }
+  ],
+  "windows_inventory": "No MinGW/Rtools/Windows R or Windows SDK found on current host PATH or probed standard locations. Existing kb-pac container exposes Wine only; probes found no R, Rscript, MinGW compiler or clang. No native Windows fleet host is listed.",
+  "windows_missing_capability": "Existing native Windows R with matching C compiler/toolchain, or an explicitly approved Windows CI runner. Local cross compilation additionally needs target CRT headers/libraries and matching R headers/import library; a cross object would not establish a native R install.",
+  "no_actions": [
+    "No system provisioning",
+    "No public CI/win-builder/CRAN submission",
+    "No native Mac command launched",
+    "No generated C or adapter modifications"
+  ],
+  "evidence_scope": "Only Linux x86_64 R installation evidence remains established; both local cross targets fail before compilation because target headers are absent.",
+  "native_macos_script_checks": [
+    "Embedded archive SHA-256 matches tested source package",
+    "bash -n exit0 on host",
+    "Existing bash:3.2 container parser exit0 with network disabled/read-only mount; syntax only, not native execution"
+  ]
+}

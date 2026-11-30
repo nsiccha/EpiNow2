@@ -34,6 +34,8 @@
 
 ## Bug fixes
 
+- Fixed the pairing of parameter draws and generated quantities when extracting
+  CmdStan samples, including the ordering of multidimensional parameters.
 - A bug was fixed where `simulate_infections()` and `simulate_secondary()` silently recycled a `day_of_week_effect` whose length did not match the observation model's week length, rather than rejecting it with an error.
 - A bug was fixed where the number of Gaussian process basis functions was calculated from a time series length that did not match the one used in the Stan model.
 - A bug was fixed where the Gaussian process lengthscale was rescaled by the number of time points rather than their half-range, making the lengthscale slightly shorter than specified.
@@ -58,6 +60,8 @@
 
 ## Internal
 
+- Added developer checks for RK/Enzyme densities and gradients in source and
+  binary R packages.
 - Pinned the `stan-model-benchmark` workflow to Ubuntu 24.04, as already done for the touchstone workflow. The benchmark chains failed on the newer `ubuntu-latest` image.
 - Removed redundant namespace qualification (`pkg::fn`) on imported functions across the package, and excluded `data-raw` from linting, so `lintr` passes cleanly.
 - Shortened verbose inline comments across the package, moving rationale worth keeping into roxygen documentation instead.

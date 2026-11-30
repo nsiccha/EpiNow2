@@ -1,0 +1,16 @@
+    inlined from ‘rk_epinow2_status_raw’ at epinow2_rk.c:1043:9:
+epinow2_rk.c:24:46: warning: iteration 1152921504606846976 invokes undefined behavior [-Waggressive-loop-optimizations]
+   24 | #define __UNALIGNED_LOAD__(type, align, op) ((struct { type data __attribute__((packed, aligned(align))); }*)op)->data
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+epinow2_rk.c:8257:27: note: in expansion of macro ‘__UNALIGNED_LOAD__’
+ 8257 |   llvm_cbe_wide_2e_load = __UNALIGNED_LOAD__(struct l_vector_2_double, 8, (((&((double*)_741)[((int64_t)llvm_cbe_index)]))));
+      |                           ^~~~~~~~~~~~~~~~~~
+epinow2_rk.c:8260:6: note: within this loop
+    inlined from ‘rk_epinow2_gradient_raw’ at epinow2_rk.c:3191:37:
+epinow2_rk.c:24:46: warning: iteration 1152921504606846976 invokes undefined behavior [-Waggressive-loop-optimizations]
+   24 | #define __UNALIGNED_LOAD__(type, align, op) ((struct { type data __attribute__((packed, aligned(align))); }*)op)->data
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+epinow2_rk.c:11319:27: note: in expansion of macro ‘__UNALIGNED_LOAD__’
+11319 |   llvm_cbe_wide_2e_load = __UNALIGNED_LOAD__(struct l_vector_2_double, 8, (((&((double*)_1165)[((int64_t)llvm_cbe_index)]))));
+      |                           ^~~~~~~~~~~~~~~~~~
+epinow2_rk.c:11322:6: note: within this loop

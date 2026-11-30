@@ -1,0 +1,12 @@
+{
+  "unstripped_archive_bytes": 11340361,
+  "unstripped_archive_sha256": "2ce6b5ea80f960d96ed4c2b89463de6c29bc10f710165c69cc9f8a5e433bf3ef",
+  "unstripped_shared_object_bytes": 52212856,
+  "unstripped_installed_bytes": 52442489,
+  "stripped_archive_bytes": 595134,
+  "stripped_archive_sha256": "73a6141d387f7f52eb4a2b933af2d597a3e9700818732c581ba020b149e1eb60",
+  "stripped_shared_object_bytes": 1204416,
+  "stripped_installed_bytes": 1434048,
+  "method": "R CMD INSTALL --build --strip; binary reinstalled and verified with compiler commands and model generators disabled and networking unavailable",
+  "r_dependencies_included": false
+}

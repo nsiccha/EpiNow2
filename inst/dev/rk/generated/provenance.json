@@ -1,0 +1,23 @@
+{
+  "kind": "RK-emitted primal outputs; manual Enzyme density is separate",
+  "files": {
+    "epinow2_R.cpp": {
+      "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cpp-emitter/epinow2-reviewed-R.cpp",
+      "sha256": "cd4f70b425aaa42979d7cf6760a20c62e60588459e2783f0b81c69bd257f38b8"
+    },
+    "epinow2_infections.cpp": {
+      "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cpp-emitter/epinow2-reviewed-infections.cpp",
+      "sha256": "925f680a997b5f08236542607bc96e747ed374add2e781cc46b8b399e44ed197"
+    },
+    "epinow2_reports.cpp": {
+      "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cpp-emitter/epinow2-reviewed-reports.cpp",
+      "sha256": "a14f03c51ba42b47f568995bb93b5e1aeaaf9d100a86444ba6ca8ca25b6c8e14"
+    },
+    "primary_fixed_rt.jl": {
+      "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-model-audit/primary_fixed_rt.jl",
+      "sha256": "84eacae95269f49cf21cfb540a7d9aff3a25e869e00e0f33a96c645ec725d421"
+    }
+  },
+  "generator_commit": "c6666123016035390a052cfb1501a82a528cd03e",
+  "generation_record": "prediction-provenance.json"
+}
