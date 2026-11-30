@@ -1,0 +1,16 @@
+gp_off T 15 M 4 q 5
+gp_original {'primal': {'malloc_calls': 20, 'calloc_calls': 0, 'realloc_calls': 0, 'requested': 968, 'peak': 968, 'peak_count': 20}, 'gradient': {'malloc_calls': 18, 'calloc_calls': 32, 'realloc_calls': 339, 'requested': 12948, 'peak': 8256, 'peak_count': 167}}
+gp_full {'primal': {'malloc_calls': 20, 'calloc_calls': 0, 'realloc_calls': 0, 'requested': 968, 'peak': 968, 'peak_count': 20}, 'gradient': {'malloc_calls': 18, 'calloc_calls': 32, 'realloc_calls': 339, 'requested': 12948, 'peak': 8256, 'peak_count': 167}}
+gp_staged {'primal': {'malloc_calls': 20, 'calloc_calls': 0, 'realloc_calls': 0, 'requested': 968, 'peak': 968, 'peak_count': 20}, 'gradient': {'malloc_calls': 18, 'calloc_calls': 32, 'realloc_calls': 339, 'requested': 12948, 'peak': 8256, 'peak_count': 167}}
+default_GP_prior_settings T 15 M 4 q 11
+gp_original {'primal': {'malloc_calls': 26, 'calloc_calls': 0, 'realloc_calls': 0, 'requested': 1272, 'peak': 1272, 'peak_count': 26}, 'gradient': {'malloc_calls': 21, 'calloc_calls': 41, 'realloc_calls': 441, 'requested': 16580, 'peak': 10752, 'peak_count': 226}}
+gp_full {'primal': {'malloc_calls': 28, 'calloc_calls': 0, 'realloc_calls': 0, 'requested': 1736, 'peak': 1736, 'peak_count': 28}, 'gradient': {'malloc_calls': 22, 'calloc_calls': 44, 'realloc_calls': 477, 'requested': 18660, 'peak': 12384, 'peak_count': 246}}
+gp_staged {'primal': {'malloc_calls': 24, 'calloc_calls': 0, 'realloc_calls': 0, 'requested': 1144, 'peak': 1144, 'peak_count': 24}, 'gradient': {'malloc_calls': 20, 'calloc_calls': 38, 'realloc_calls': 441, 'requested': 16324, 'peak': 10496, 'peak_count': 222}}
+more_basis T 15 M 12 q 19
+gp_original {'primal': {'malloc_calls': 26, 'calloc_calls': 0, 'realloc_calls': 0, 'requested': 1352, 'peak': 1352, 'peak_count': 26}, 'gradient': {'malloc_calls': 21, 'calloc_calls': 41, 'realloc_calls': 539, 'requested': 25716, 'peak': 15424, 'peak_count': 229}}
+gp_full {'primal': {'malloc_calls': 28, 'calloc_calls': 0, 'realloc_calls': 0, 'requested': 2808, 'peak': 2808, 'peak_count': 28}, 'gradient': {'malloc_calls': 22, 'calloc_calls': 44, 'realloc_calls': 607, 'requested': 32708, 'peak': 20512, 'peak_count': 250}}
+gp_staged {'primal': {'malloc_calls': 24, 'calloc_calls': 0, 'realloc_calls': 0, 'requested': 1216, 'peak': 1216, 'peak_count': 24}, 'gradient': {'malloc_calls': 20, 'calloc_calls': 38, 'realloc_calls': 539, 'requested': 25444, 'peak': 15152, 'peak_count': 225}}
+SE_length100_basis16 T 100 M 16 q 23
+gp_original {'primal': {'malloc_calls': 26, 'calloc_calls': 0, 'realloc_calls': 0, 'requested': 6672, 'peak': 6672, 'peak_count': 26}, 'gradient': {'malloc_calls': 21, 'calloc_calls': 41, 'realloc_calls': 2370, 'requested': 159012, 'peak': 92128, 'peak_count': 821}}
+gp_full {'primal': {'malloc_calls': 28, 'calloc_calls': 0, 'realloc_calls': 0, 'requested': 19360, 'peak': 19360, 'peak_count': 28}, 'gradient': {'malloc_calls': 22, 'calloc_calls': 44, 'realloc_calls': 2780, 'requested': 212212, 'peak': 132224, 'peak_count': 926}}
+gp_staged {'primal': {'malloc_calls': 24, 'calloc_calls': 0, 'realloc_calls': 0, 'requested': 5864, 'peak': 5864, 'peak_count': 24}, 'gradient': {'malloc_calls': 20, 'calloc_calls': 38, 'realloc_calls': 2370, 'requested': 157396, 'peak': 90512, 'peak_count': 817}}

@@ -1,0 +1,146 @@
+
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000023bf0 <gp_staged_gradient+0x30a0>:
+   23bf0:	21 d0                	and    %edx,%eax
+   23bf2:	48 01 c8             	add    %rcx,%rax
+   23bf5:	48 89 c1             	mov    %rax,%rcx
+   23bf8:	48 c1 e9 04          	shr    $0x4,%rcx
+   23bfc:	48 01 c1             	add    %rax,%rcx
+   23bff:	48 b8 0f 0f 0f 0f 0f 	movabs $0xf0f0f0f0f0f0f0f,%rax
+   23c06:	0f 0f 0f 
+   23c09:	48 21 c1             	and    %rax,%rcx
+   23c0c:	48 b8 01 01 01 01 01 	movabs $0x101010101010101,%rax
+   23c13:	01 01 01 
+   23c16:	48 0f af c8          	imul   %rax,%rcx
+   23c1a:	48 c1 e9 38          	shr    $0x38,%rcx
+   23c1e:	83 f9 02             	cmp    $0x2,%ecx
+   23c21:	77 5f                	ja     23c82 <gp_staged_gradient+0x3132>
+   23c23:	48 0f bd 8c 24 c0 08 	bsr    0x8c0(%rsp),%rcx
+   23c2a:	00 00 
+   23c2c:	83 f1 3f             	xor    $0x3f,%ecx
+   23c2f:	f6 d9                	neg    %cl
+   23c31:	41 be 08 00 00 00    	mov    $0x8,%r14d
+   23c37:	49 d3 e6             	shl    %cl,%r14
+   23c3a:	48 8b bc 24 28 0b 00 	mov    0xb28(%rsp),%rdi
+   23c41:	00 
+   23c42:	4c 89 f6             	mov    %r14,%rsi
+   23c45:	e8 c6 d4 fd ff       	call   1110 <realloc@plt>
+   23c4a:	48 89 84 24 28 0b 00 	mov    %rax,0xb28(%rsp)
+   23c51:	00 
+   23c52:	48 8b bc 24 20 0b 00 	mov    0xb20(%rsp),%rdi
+   23c59:	00 
+   23c5a:	4c 89 f6             	mov    %r14,%rsi
+   23c5d:	e8 ae d4 fd ff       	call   1110 <realloc@plt>
+   23c62:	48 89 84 24 20 0b 00 	mov    %rax,0xb20(%rsp)
+   23c69:	00 
+   23c6a:	48 8b bc 24 18 0b 00 	mov    0xb18(%rsp),%rdi
+   23c71:	00 
+   23c72:	4c 89 f6             	mov    %r14,%rsi
+   23c75:	e8 96 d4 fd ff       	call   1110 <realloc@plt>
+   23c7a:	48 89 84 24 18 0b 00 	mov    %rax,0xb18(%rsp)
+   23c81:	00 
+   23c82:	48 83 bc 24 18 17 00 	cmpq   $0x0,0x1718(%rsp)
+   23c89:	00 00 
+   23c8b:	0f 8e 74 02 00 00    	jle    23f05 <gp_staged_gradient+0x33b5>
+   23c91:	48 8b 84 24 a8 08 00 	mov    0x8a8(%rsp),%rax
+   23c98:	00 
+   23c99:	8b 00                	mov    (%rax),%eax
+   23c9b:	89 84 24 90 09 00 00 	mov    %eax,0x990(%rsp)
+   23ca2:	85 c0                	test   %eax,%eax
+   23ca4:	0f 94 c0             	sete   %al
+   23ca7:	48 89 84 24 20 09 00 	mov    %rax,0x920(%rsp)
+   23cae:	00 
+   23caf:	48 8b 84 24 18 0b 00 	mov    0xb18(%rsp),%rax
+   23cb6:	00 
+   23cb7:	48 8b 8c 24 40 09 00 	mov    0x940(%rsp),%rcx
+   23cbe:	00 
+   23cbf:	48 c7 04 c8 00 00 00 	movq   $0x0,(%rax,%rcx,8)
+   23cc6:	00 
+   23cc7:	48 8b 84 24 20 0b 00 	mov    0xb20(%rsp),%rax
+   23cce:	00 
+   23ccf:	48 c7 04 c8 00 00 00 	movq   $0x0,(%rax,%rcx,8)
+   23cd6:	00 
+   23cd7:	48 8b 84 24 28 0b 00 	mov    0xb28(%rsp),%rax
+   23cde:	00 
+   23cdf:	48 c7 04 c8 00 00 00 	movq   $0x0,(%rax,%rcx,8)
+   23ce6:	00 
+   23ce7:	66 0f 57 c0          	xorpd  %xmm0,%xmm0
+   23ceb:	f2 0f 11 84 24 b0 08 	movsd  %xmm0,0x8b0(%rsp)
+   23cf2:	00 00 
+   23cf4:	45 31 e4             	xor    %r12d,%r12d
+   23cf7:	49 8d 44 24 01       	lea    0x1(%r12),%rax
+   23cfc:	48 89 84 24 50 09 00 	mov    %rax,0x950(%rsp)
+   23d03:	00 
+   23d04:	41 f6 c4 01          	test   $0x1,%r12b
+   23d08:	0f 85 de 00 00 00    	jne    23dec <gp_staged_gradient+0x329c>
+   23d0e:	48 8b 84 24 50 09 00 	mov    0x950(%rsp),%rax
+   23d15:	00 
+   23d16:	48 d1 e8             	shr    $1,%rax
+   23d19:	48 b9 55 55 55 55 55 	movabs $0x5555555555555555,%rcx
+   23d20:	55 55 55 
+   23d23:	48 21 c8             	and    %rcx,%rax
+   23d26:	48 f7 d8             	neg    %rax
+   23d29:	4c 01 e0             	add    %r12,%rax
+   23d2c:	48 ff c0             	inc    %rax
+   23d2f:	48 89 c1             	mov    %rax,%rcx
+   23d32:	48 ba 33 33 33 33 33 	movabs $0x3333333333333333,%rdx
+   23d39:	33 33 33 
+   23d3c:	48 21 d1             	and    %rdx,%rcx
+   23d3f:	48 c1 e8 02          	shr    $0x2,%rax
+   23d43:	48 21 d0             	and    %rdx,%rax
+   23d46:	48 01 c8             	add    %rcx,%rax
+   23d49:	48 89 c1             	mov    %rax,%rcx
+   23d4c:	48 c1 e9 04          	shr    $0x4,%rcx
+   23d50:	48 01 c1             	add    %rax,%rcx
+   23d53:	48 b8 0f 0f 0f 0f 0f 	movabs $0xf0f0f0f0f0f0f0f,%rax
+   23d5a:	0f 0f 0f 
+   23d5d:	48 21 c1             	and    %rax,%rcx
+   23d60:	48 b8 01 01 01 01 01 	movabs $0x101010101010101,%rax
+   23d67:	01 01 01 
+   23d6a:	48 0f af c8          	imul   %rax,%rcx
+   23d6e:	48 c1 e9 38          	shr    $0x38,%rcx
+   23d72:	83 f9 03             	cmp    $0x3,%ecx
+   23d75:	73 75                	jae    23dec <gp_staged_gradient+0x329c>
+   23d77:	48 8b 84 24 28 0b 00 	mov    0xb28(%rsp),%rax
+   23d7e:	00 
+   23d7f:	4c 8b bc 24 40 09 00 	mov    0x940(%rsp),%r15
+   23d86:	00 
+   23d87:	4a 8b 3c f8          	mov    (%rax,%r15,8),%rdi
+   23d8b:	48 0f bd 8c 24 50 09 	bsr    0x950(%rsp),%rcx
+   23d92:	00 00 
+   23d94:	83 f1 3f             	xor    $0x3f,%ecx
+   23d97:	f6 d9                	neg    %cl
+   23d99:	41 be 08 00 00 00    	mov    $0x8,%r14d
+   23d9f:	49 d3 e6             	shl    %cl,%r14
+   23da2:	4c 89 f6             	mov    %r14,%rsi
+   23da5:	e8 66 d3 fd ff       	call   1110 <realloc@plt>
+   23daa:	48 8b 8c 24 28 0b 00 	mov    0xb28(%rsp),%rcx
+   23db1:	00 
+   23db2:	4a 89 04 f9          	mov    %rax,(%rcx,%r15,8)
+   23db6:	48 8b 84 24 20 0b 00 	mov    0xb20(%rsp),%rax
+   23dbd:	00 
+   23dbe:	4a 8b 3c f8          	mov    (%rax,%r15,8),%rdi
+   23dc2:	4c 89 f6             	mov    %r14,%rsi
+   23dc5:	e8 46 d3 fd ff       	call   1110 <realloc@plt>
+   23dca:	48 8b 8c 24 20 0b 00 	mov    0xb20(%rsp),%rcx
+   23dd1:	00 
+   23dd2:	4a 89 04 f9          	mov    %rax,(%rcx,%r15,8)
+   23dd6:	48 8b 84 24 18 0b 00 	mov    0xb18(%rsp),%rax
+   23ddd:	00 
+   23dde:	4a 8b 3c f8          	mov    (%rax,%r15,8),%rdi
+   23de2:	4c 89 f6             	mov    %r14,%rsi
+   23de5:	e8 26 d3 fd ff       	call   1110 <realloc@plt>
+   23dea:	eb 14                	jmp    23e00 <gp_staged_gradient+0x32b0>
+   23dec:	48 8b 84 24 18 0b 00 	mov    0xb18(%rsp),%rax
+   23df3:	00 
+   23df4:	48 8b 8c 24 40 09 00 	mov    0x940(%rsp),%rcx
+   23dfb:	00 
+   23dfc:	48 8b 04 c8          	mov    (%rax,%rcx,8),%rax
+   23e00:	48 8b 8c 24 18 0b 00 	mov    0xb18(%rsp),%rcx
+   23e07:	00 
+   23e08:	48 8b 94 24 40 09 00 	mov    0x940(%rsp),%rdx
+   23e0f:	00 

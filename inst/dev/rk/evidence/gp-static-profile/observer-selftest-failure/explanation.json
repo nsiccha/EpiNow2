@@ -1,0 +1,7 @@
+{
+  "stage": "Observer self-test, before any model profiling",
+  "failure": "Final self-test free was tail-called; filtering only its return address excluded it.",
+  "correction": "Count freeing already tracked pointers regardless of caller; allocator requests remain scoped to model DSO. This preserves tail-free accounting.",
+  "model_runs": 0,
+  "model_or_AD_compilations": 0
+}

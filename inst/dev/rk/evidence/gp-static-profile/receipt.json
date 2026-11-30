@@ -1,0 +1,75 @@
+{
+  "status": "PASS",
+  "scope": "Read-only exact static952fea native GP allocation diagnostic",
+  "limits": {
+    "wall_seconds_each": 60,
+    "cpu_seconds_each": 30,
+    "address_space_bytes": 2147483648
+  },
+  "commands": [
+    {
+      "name": "build-observer",
+      "argv": [
+        "cc",
+        "-O2",
+        "-fPIC",
+        "-shared",
+        "-fno-builtin",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/observe.so",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/observe.c"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1155773198697716
+    },
+    {
+      "name": "profile",
+      "argv": [
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/profile.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06581339496187866
+    }
+  ],
+  "input_sha256_before": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/receipt.json": "24ab841bea38c83c6b4ec5905780b40a7ca977b4524745508cc01b0dc1946f34",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so": "719eadd4a303de36cf1359a9e7beb5034c8d6f423b7c28048105e810cde68a12",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll": "4ba130b420fa7a928b7bbadcfcfe69dd35777c7742314563da3fd2c511ba5ada",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/enzyme.ll": "3a208b6b73a1ad55d92402eb7e787e4521696984d0be3ac0c7c0582c6554bc71",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/fixtures.json": "2d374731f059fc1f540ab6507df1912cbeffde3634fa6bccb4b63ee512bcdfe0",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/schema.json": "b867186ffaf26b1d9b0d971d024a94fa8e25659a7edded41d9a4953b374711cf",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/compiled-llvm-receipt.json": "e3ffa9cb7c9957588cc7794920a6ebd80233f046a1d4e34ed24ec08eefaa4a78",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/benchmark-native/results.json": "f880f3bf22f9a098fe03ca73121f29287a06f0e5ce1186bf18d2ead72bf08f13",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/observe.c": "7409197c71dc0d3f0af7dabe3076eed1d0216976a5fd3addaf465538fddb074a",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/profile.py": "20b705e62f7f9dae99eea2014d32a0f1ec6704c372ffa5ff0e73a01c37ae22cb",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/ir-inventory.json": "59521f191bc08c0f4a0fbbc874fcfc8528dbd7c45b5c1235ad008c1020de1a08",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/symbols.txt": "2d13319ba00c596dc9cf506e18c4bcb8927cc6b10cf34e1ff509db01b2a760d6",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/run.py": "001913c8f36a7450c03db880c057c921c5536ab7259617e5118dbb9de5576cc3"
+  },
+  "fits": 0,
+  "chains": 0,
+  "model_or_AD_compilations": 0,
+  "input_sha256_after": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/receipt.json": "24ab841bea38c83c6b4ec5905780b40a7ca977b4524745508cc01b0dc1946f34",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so": "719eadd4a303de36cf1359a9e7beb5034c8d6f423b7c28048105e810cde68a12",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll": "4ba130b420fa7a928b7bbadcfcfe69dd35777c7742314563da3fd2c511ba5ada",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/enzyme.ll": "3a208b6b73a1ad55d92402eb7e787e4521696984d0be3ac0c7c0582c6554bc71",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/fixtures.json": "2d374731f059fc1f540ab6507df1912cbeffde3634fa6bccb4b63ee512bcdfe0",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/schema.json": "b867186ffaf26b1d9b0d971d024a94fa8e25659a7edded41d9a4953b374711cf",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/compiled-llvm-receipt.json": "e3ffa9cb7c9957588cc7794920a6ebd80233f046a1d4e34ed24ec08eefaa4a78",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/benchmark-native/results.json": "f880f3bf22f9a098fe03ca73121f29287a06f0e5ce1186bf18d2ead72bf08f13",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/observe.c": "7409197c71dc0d3f0af7dabe3076eed1d0216976a5fd3addaf465538fddb074a",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/profile.py": "20b705e62f7f9dae99eea2014d32a0f1ec6704c372ffa5ff0e73a01c37ae22cb",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/ir-inventory.json": "59521f191bc08c0f4a0fbbc874fcfc8528dbd7c45b5c1235ad008c1020de1a08",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/symbols.txt": "2d13319ba00c596dc9cf506e18c4bcb8927cc6b10cf34e1ff509db01b2a760d6",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/run.py": "001913c8f36a7450c03db880c057c921c5536ab7259617e5118dbb9de5576cc3"
+  },
+  "inputs_unchanged": true,
+  "outputs": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/observe.so": "b94af35e901dc427dc7ff8a7067ed7aafd927b6809a43431640b6595c671f521",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/allocations.json": "0cf5481bf0187a5e9d84e3208161552bfcdc8ae0ca59e2f44aa4b9b777c0b830",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/build-observer.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/profile.log": "1cf0da9e4674772e7d7fe866571c64bf704938c9720fda37660fbc97595cadb9"
+  }
+}

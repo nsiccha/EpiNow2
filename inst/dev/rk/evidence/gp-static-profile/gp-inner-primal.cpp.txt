@@ -1,0 +1,82 @@
+  auto rk_gp_noise = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<double> {
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk_gp_dimension_3 = rk_gp_dimension;
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk_gp_on_7 = rk_gp_on;
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk_gp_M_3 = rk_gp_M;
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto&& rk_gp_basis_2 = rk_gp_basis;
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto&& rk_gp_spectral_2 = rk_gp_spectral;
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto&& rk_q_7 = rk_q;
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk_gp_offset_7 = rk_gp_offset;
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk_argument_131 = rk_gp_dimension_3;
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk__noise_2 = rk_cpp::filled<double>(rk_context, rk_argument_131, 0);
+  if (rk_context.error) return rk_cpp::array<double>{};
+  if (rk_gp_on_7) {
+  if (rk_context.error) return rk_cpp::array<double>{};
+    auto rk_argument_132 = int64_t(1);
+    if (rk_context.error) return rk_cpp::array<double>{};
+    auto rk_argument_133 = rk_gp_dimension_3;
+    if (rk_context.error) return rk_cpp::array<double>{};
+    const auto& rk_sequence_3 = rk_cpp::range{rk_argument_132, rk_argument_133};
+    if (rk_context.error) return rk_cpp::array<double>{};
+    for (const int64_t rk__t_3 : rk_sequence_3) {
+    if (rk_context.error) return rk_cpp::array<double>{};
+      auto rk__value_4 = 0.0;
+      if (rk_context.error) return rk_cpp::array<double>{};
+      auto rk_argument_134 = int64_t(1);
+      if (rk_context.error) return rk_cpp::array<double>{};
+      auto rk_argument_135 = rk_gp_M_3;
+      if (rk_context.error) return rk_cpp::array<double>{};
+      const auto& rk_sequence_4 = rk_cpp::range{rk_argument_134, rk_argument_135};
+      if (rk_context.error) return rk_cpp::array<double>{};
+      for (const int64_t rk__j_5 : rk_sequence_4) {
+      if (rk_context.error) return rk_cpp::array<double>{};
+        auto rk_argument_136 = rk__t_3;
+        if (rk_context.error) return rk_cpp::array<double>{};
+        auto rk_argument_137 = int64_t(1);
+        if (rk_context.error) return rk_cpp::array<double>{};
+        auto rk_argument_138 = rk_cpp::subtract<int64_t>(rk_argument_136, rk_argument_137);
+        if (rk_context.error) return rk_cpp::array<double>{};
+        auto rk_argument_139 = rk_gp_M_3;
+        if (rk_context.error) return rk_cpp::array<double>{};
+        auto rk_argument_140 = rk_cpp::multiply<int64_t>(rk_argument_138, rk_argument_139);
+        if (rk_context.error) return rk_cpp::array<double>{};
+        auto rk_argument_141 = rk__j_5;
+        if (rk_context.error) return rk_cpp::array<double>{};
+        auto rk__basis_6 = rk_cpp::get(rk_context, rk_gp_basis_2, rk_cpp::add<int64_t>(rk_argument_140, rk_argument_141));
+        if (rk_context.error) return rk_cpp::array<double>{};
+        auto rk_argument_142 = rk__value_4;
+        if (rk_context.error) return rk_cpp::array<double>{};
+        auto rk_argument_143 = rk__basis_6;
+        if (rk_context.error) return rk_cpp::array<double>{};
+        auto rk_argument_144 = rk_cpp::get(rk_context, rk_gp_spectral_2, rk__j_5);
+        if (rk_context.error) return rk_cpp::array<double>{};
+        auto rk_argument_145 = rk_gp_offset_7;
+        if (rk_context.error) return rk_cpp::array<double>{};
+        auto rk_argument_146 = int64_t(2);
+        if (rk_context.error) return rk_cpp::array<double>{};
+        auto rk_argument_147 = rk__j_5;
+        if (rk_context.error) return rk_cpp::array<double>{};
+        auto rk_argument_148 = rk_cpp::get(rk_context, rk_q_7, rk_cpp::add<int64_t>(rk_cpp::add<int64_t>(rk_argument_145, rk_argument_146), rk_argument_147));
+        if (rk_context.error) return rk_cpp::array<double>{};
+        auto rk_argument_149 = (rk_argument_143 * rk_argument_144 * rk_argument_148);
+        if (rk_context.error) return rk_cpp::array<double>{};
+        rk__value_4 = (rk_argument_142 + rk_argument_149);
+        if (rk_context.error) return rk_cpp::array<double>{};
+      }
+      if (rk_context.error) return rk_cpp::array<double>{};
+      rk_cpp::store(rk_context, rk__noise_2, rk__t_3, rk__value_4);
+      if (rk_context.error) return rk_cpp::array<double>{};
+    }
+    if (rk_context.error) return rk_cpp::array<double>{};
+  }
+  if (rk_context.error) return rk_cpp::array<double>{};
+  return rk__noise_2;
+  if (rk_context.error) return rk_cpp::array<double>{};
