@@ -289,7 +289,7 @@
    "cut_gradient_parity_scaled": 2e-11,
    "stan_minus_compiled_spread": 1e-09
   },
-  "checks": "Each point evaluates original, full and staged three times each with value, gradient and status entry points; results identical and input bytes unchanged. A surplus basis tail is ignored. Per group, a short q, short breakpoints and (GP on) a short basis return status 3 without writing, and the next valid call reproduces the earlier result."
+  "checks": "Each point evaluates original, full and staged three times each through the value, gradient and status entry points; repeats are identical and input bytes unchanged. Full and staged gradients equal the original's exactly (recorded maxima 0); full and staged values are checked against the original value with abs < 3e-10 at run time and are not saved. A surplus basis tail is ignored. Per group, a short q, short breakpoints and (GP on) a short basis return status 3 without writing, and the next valid call reproduces the earlier result."
  },
  "portable_c": {
   "status": "PASS",
@@ -301,7 +301,7 @@
   },
   "cbe_warnings": "none (c/cbe.log empty)",
   "gcc_notes": "one informational vector-ABI note (c/gcc-build.log)",
-  "bit_identity": "All results, including the bit patterns of every value and of the original, full and staged gradients at all 30 points, equal the native LLVM results; c-results.json differs from llvm-results.json only in the library path and hash."
+  "bit_identity": "At all 30 points, the saved original-cut values and the original, full and staged gradients (30 values plus 3 x 372 gradient coordinates = 1,146 IEEE 754 entries, signed zeros included) equal the native LLVM results bit for bit. Full and staged values are not saved separately; their runtime gate against the original value is abs < 3e-10. c-results.json differs from llvm-results.json only in the library path and hash. Independent owner comparison: review/combined-nb2-gp-ec9d747a.json (sha256 540ef25b72eb502e7e21eee8605a4893e408d2c4ef5e687a08cd9d9a07bbb889)."
  },
  "poisson_control_continuity": "The Poisson control's original point (stationary_matern32) gives the same value and gradient, bit for bit, as the accepted static GP build with libEnzyme 952fea4f (../gp-static-952fea/emitted/compiled-llvm-receipt.json).",
  "enzyme_warnings": "Three 'Mismatched activity' warnings in rk_cpp::array_values for constant { null, 0 } or lengths in an active { data, length } value (export/enzyme.log); the same class as Enzyme todo 0rcdcjo.",

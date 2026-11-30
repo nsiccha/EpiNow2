@@ -62,9 +62,10 @@ Native LLVM passes at all 30 points:
 - Gradients are within 1.3e-8 (scaled) of the oracle's finite differences.
 - Raw gradient differences from Stan reach 1.3e-3. The attribution explains
   them to within 2.9e-9 absolute (9.1e-11 scaled).
-- The original, full and staged cuts agree exactly. Each cut repeats three
-  times with identical results and unchanged input bytes, and a surplus basis
-  tail is ignored.
+- The full and staged gradients equal the original cut's exactly. Their
+  values agree with the original value within the run's check of 3e-10; only
+  the original value is saved. Each cut repeats three times with identical
+  results and unchanged input bytes, and a surplus basis tail is ignored.
 - In every configuration, a short `q`, short breakpoints and (with the GP on)
   a short basis return status 3 without writing any output. The next valid
   call then reproduces the earlier result.
@@ -72,8 +73,10 @@ Native LLVM passes at all 30 points:
 Portable C from the six-patch LLVM-CBE also passes:
 
 - The largest stack frame is 8.3 KB, and there are no CBE warnings.
-- All values and original, full and staged gradients equal native LLVM bit for
-  bit at all 30 points.
+- At all 30 points, the saved values (the original cut's) and the original,
+  full and staged gradients equal native LLVM bit for bit: 1,146 IEEE 754
+  entries, signed zeros included. The compiler owner's independent comparison
+  is `review/combined-nb2-gp-ec9d747a.json`.
 
 The Poisson control's starting point reproduces the accepted static GP build
 (libEnzyme `952fea4f`) bit for bit. Enzyme prints three warnings about
@@ -92,6 +95,7 @@ fits, chains, runtime activity or model change were involved.
 - Scripts: `make_reference.R`, `check_compiled.py` and `stage.sh`.
 - `reference.json` holds the oracle and Stan values for every point.
 - `llvm-results.json` holds the native LLVM results.
+- `review/` holds the compiler owner's read-only review of the first candidate.
 - Logs, the export manifest and commands, the C stack report and the build
   logs are also kept.
 - Not kept here: the IR, the generated C, the libraries and the C results file
