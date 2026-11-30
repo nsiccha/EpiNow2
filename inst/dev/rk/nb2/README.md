@@ -86,6 +86,10 @@ Current acceptance status:
   `f7ca4611` overflowed R's C stack.
 - **Fixed dispersion, runtime activity: not accepted** with the Enzyme builds
   tested here. The separate runtime-activity repair is not yet validated here.
+- **Fixed dispersion combined with the GP, breakpoints and a reporting delay,
+  static activity: accepted** as native LLVM and portable C with libEnzyme
+  `404f3acb`, on the frozen GP output queries of the current graph
+  (`../evidence/combined-nb2-gp/`).
 - **Active dispersion: not accepted.** The owner's active-concentration probe
   found an incorrect gradient and memory corruption, and no dispersion prior,
   Jacobian or active-dispersion run of the full model exists here.
