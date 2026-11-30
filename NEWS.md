@@ -52,6 +52,8 @@
 
 ## Documentation
 
+- Added developer reference fixtures for fixed-dispersion negative-binomial
+  observation models.
 - Added developer gradient benchmarks and direct Stan comparison evidence for
   breakpoint Rt and fixed reporting delays.
 

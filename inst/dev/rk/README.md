@@ -19,6 +19,8 @@ The [gradient benchmark](benchmark/README.md) preserves comparisons with full
 Stan, including measurements that exclude R overhead per gradient. The
 [Rt and reporting-delay receipt](evidence/rt-delay/README.md) records the
 next model increment's direct upstream comparison.
+The [NB2 increment](nb2/README.md) extends the shared authored graph; the
+checked-in Poisson package artifacts remain pinned to their earlier source.
 
 `predict_model(fit, data)` returns matrices of paired parameter draws, Rt,
 infections and expected reports. Infections include the seeding period first;
@@ -84,6 +86,10 @@ wrapper changes only its include path to the local primal. Prediction sources
 come from emitter `c66661230`, with exact hashes and the owner-supplied replay
 script recorded in `generated/prediction-provenance.json` and
 `reproduce_predictions.jl`; they are not labelled as `b8e459ecd` output.
+For that historical replay, retrieve the authored model from EpiNow2 commit
+`c1c5cae70c304be005f3cac641765a8411d1e47d`; the working model has since gained
+runtime observation-family inputs. The old model's recorded SHA remains
+`84eacae95269f49cf21cfb540a7d9aff3a25e869e00e0f33a96c645ec725d421`.
 
 ## Model and boundary
 

@@ -2,14 +2,16 @@
 # R_to_r's Newton method carries upstream Apache-2.0 CDCgov provenance.
 # Domain-specific source; intended owner is the downstream EpiNow2 RK port.
 using ReactiveKernels
-using ReactiveKernelsDistributionKernels.DistributionKernelSources: normal, poisson
+using ReactiveKernelsDistributionKernels.DistributionKernelSources:
+    normal, poisson, negative_binomial2
 
 @kernel primary_fixed_rt(q::Vector{Float64}, cases::Vector{Int64},
     case_times::Vector{Int64}, generation_pmf::Vector{Float64},
     n_time::Int64, seeding_time::Int64, rt_meanlog::Float64,
     rt_sdlog::Float64, initial_sd::Float64, initial_window::Int64,
     growth_tolerance::Float64, growth_max_steps::Int64,
-    obs_weight::Float64) = begin
+    obs_weight::Float64, observation_family::Int64,
+    reporting_overdispersion::Float64) = begin
 
     reproduction_number = exp(q[1])
     gt_rev_pmf = begin
@@ -88,7 +90,13 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources: normal, pois
         terms = zeros(length(cases))
         for i in eachindex(cases)
             rate = reports[case_times[i]]
-            terms[i] = obs_weight * poisson(rate).logpdf(cases[i])
+            terms[i] = obs_weight * if observation_family == 1
+                # Upstream reporting_phi has no density clamp or RNG fallback.
+                phi = 1.0 / (reporting_overdispersion * reporting_overdispersion)
+                negative_binomial2(rate, phi).logpdf(cases[i])
+            else
+                poisson(rate).logpdf(cases[i])
+            end
         end
         terms
     end
@@ -103,7 +111,8 @@ function primary_fixed_rt_fixture()
        n_time = Int64(15), seeding_time = Int64(3),
        rt_meanlog = log(1.1), rt_sdlog = 0.4, initial_sd = 2.0,
        initial_window = Int64(7), growth_tolerance = 1e-3,
-       growth_max_steps = Int64(100), obs_weight = 1.0)
+       growth_max_steps = Int64(100), obs_weight = 1.0,
+       observation_family = Int64(0), reporting_overdispersion = 0.25)
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
