@@ -1,0 +1,8 @@
+{
+  "comparison": "Final assembly against the source package tested with predictions",
+  "changed_files": [
+    "inst/PROVENANCE",
+    "inst/ReactiveKernels-LICENSE.txt"
+  ],
+  "result": "Only attribution metadata differs; all R, C, C++, Stan, build and Rd files are identical"
+}

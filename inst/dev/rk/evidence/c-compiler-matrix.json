@@ -1,0 +1,158 @@
+[
+  {
+    "compiler": "gcc",
+    "standard": "c17",
+    "command": [
+      "gcc",
+      "-std=c17",
+      "-Werror=attributes",
+      "-O2",
+      "-fPIC",
+      "-shared",
+      "inst/dev/rk/manual/epinow2_raw.c",
+      "inst/dev/rk/manual/epinow2_adapter.c",
+      "-lm",
+      "-o",
+      ".cache/rk/patched-compilers/gcc-c17.so"
+    ],
+    "cases": [
+      {
+        "value": 7.105427357601002e-15,
+        "gradient": 4.167127087839617e-09
+      },
+      {
+        "value": 0.0,
+        "gradient": 8.572925480621052e-09
+      },
+      {
+        "value": 2.842170943040401e-14,
+        "gradient": 1.0234526826025103e-07
+      },
+      {
+        "value": 4.440892098500626e-16,
+        "gradient": 1.0382511517192938e-10
+      },
+      {
+        "value": 3.552713678800501e-15,
+        "gradient": 3.6972025441173173e-10
+      }
+    ]
+  },
+  {
+    "compiler": "gcc",
+    "standard": "c23",
+    "command": [
+      "gcc",
+      "-std=c23",
+      "-Werror=attributes",
+      "-O2",
+      "-fPIC",
+      "-shared",
+      "inst/dev/rk/manual/epinow2_raw.c",
+      "inst/dev/rk/manual/epinow2_adapter.c",
+      "-lm",
+      "-o",
+      ".cache/rk/patched-compilers/gcc-c23.so"
+    ],
+    "cases": [
+      {
+        "value": 7.105427357601002e-15,
+        "gradient": 4.167127087839617e-09
+      },
+      {
+        "value": 0.0,
+        "gradient": 8.572925480621052e-09
+      },
+      {
+        "value": 2.842170943040401e-14,
+        "gradient": 1.0234526826025103e-07
+      },
+      {
+        "value": 4.440892098500626e-16,
+        "gradient": 1.0382511517192938e-10
+      },
+      {
+        "value": 3.552713678800501e-15,
+        "gradient": 3.6972025441173173e-10
+      }
+    ]
+  },
+  {
+    "compiler": "/usr/lib/llvm-21/bin/clang",
+    "standard": "c17",
+    "command": [
+      "/usr/lib/llvm-21/bin/clang",
+      "-std=c17",
+      "-Werror=attributes",
+      "-O2",
+      "-fPIC",
+      "-shared",
+      "inst/dev/rk/manual/epinow2_raw.c",
+      "inst/dev/rk/manual/epinow2_adapter.c",
+      "-lm",
+      "-o",
+      ".cache/rk/patched-compilers/clang-c17.so"
+    ],
+    "cases": [
+      {
+        "value": 7.105427357601002e-15,
+        "gradient": 4.167127087839617e-09
+      },
+      {
+        "value": 0.0,
+        "gradient": 8.572925480621052e-09
+      },
+      {
+        "value": 2.842170943040401e-14,
+        "gradient": 1.0234526826025103e-07
+      },
+      {
+        "value": 4.440892098500626e-16,
+        "gradient": 1.0382511517192938e-10
+      },
+      {
+        "value": 3.552713678800501e-15,
+        "gradient": 3.6972025441173173e-10
+      }
+    ]
+  },
+  {
+    "compiler": "/usr/lib/llvm-21/bin/clang",
+    "standard": "c23",
+    "command": [
+      "/usr/lib/llvm-21/bin/clang",
+      "-std=c23",
+      "-Werror=attributes",
+      "-O2",
+      "-fPIC",
+      "-shared",
+      "inst/dev/rk/manual/epinow2_raw.c",
+      "inst/dev/rk/manual/epinow2_adapter.c",
+      "-lm",
+      "-o",
+      ".cache/rk/patched-compilers/clang-c23.so"
+    ],
+    "cases": [
+      {
+        "value": 7.105427357601002e-15,
+        "gradient": 4.167127087839617e-09
+      },
+      {
+        "value": 0.0,
+        "gradient": 8.572925480621052e-09
+      },
+      {
+        "value": 2.842170943040401e-14,
+        "gradient": 1.0234526826025103e-07
+      },
+      {
+        "value": 4.440892098500626e-16,
+        "gradient": 1.0382511517192938e-10
+      },
+      {
+        "value": 3.552713678800501e-15,
+        "gradient": 3.6972025441173173e-10
+      }
+    ]
+  }
+]

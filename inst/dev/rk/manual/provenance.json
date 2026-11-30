@@ -1,0 +1,37 @@
+{
+  "model_origin": "Manual transcription; not emitted by ReactiveKernels",
+  "reference_commit": "5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c",
+  "enzyme_commit": "8fc3136ca458fff85e35b261bbdbddd8d6924513",
+  "enzyme_llvm": "21.1.8",
+  "llvm_cbe_commit": "a13fcf3b27079f4989902594b7c72f81f75c5357",
+  "llvm_cbe_llvm": "22.1.2",
+  "clang_flags": [
+    "-std=c++17",
+    "-Dsmoke_log_density=rk_epinow2_density_raw",
+    "-Dsmoke_log_density_gradient=rk_epinow2_gradient_raw",
+    "-O2",
+    "-fno-vectorize",
+    "-fno-slp-vectorize",
+    "-fno-unroll-loops",
+    "-fno-builtin-fmax",
+    "-fno-builtin-fmin",
+    "-S",
+    "-emit-llvm"
+  ],
+  "opt_pass": "enzyme",
+  "sha256": {
+    "epinow2_adapter.c": "9ffd23429e36b3550a5688a44e48e78612948710d1d0509f280dfe200ae87b3d",
+    "epinow2_manual.cpp": "39a11c14cb0612683698d64f2383e7637343428f21a0cf02187137609c7e8f7e",
+    "epinow2_raw.c": "fccac5cf2dcacd5de6ef385e457a1a5ce4b649c4d2baa85d0206547c3b570a30",
+    "primary_fixed_rt_reference.R": "ca1615da6d0999a6ed587e8c221451fc3f4db6c3a4c9f9bc24e92a966580f5a2"
+  },
+  "limitations": [
+    "Linux only; macOS and Windows not checked",
+    "No compiled prediction endpoint",
+    "Stan sampler; experimental placeholder package metadata"
+  ],
+  "llvm_cbe_patch": {
+    "path_in_ReactiveKernels": "benchmark/cpp_export/llvm-cbe-compat.patch",
+    "sha256": "91447bb5284c091ee09b1eb0d6abe14b59d8b5d71f6fb73886630b1485993176"
+  }
+}
