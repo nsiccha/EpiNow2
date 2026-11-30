@@ -1,0 +1,65 @@
+queue position: 0 waiter(s) ahead of you
+pool: held=6/32 longest=tok2/21m53s mem_avail_kb=46865880 next_grant_floor_kb=23868859 load=32.92/32.19/32.14 cpus=32 cores=16 runnable=30.00/30.30/33.01 grants_last_hour=34 last_grant=1m34s bound=cpu (CPU-bound: the 1- and 15-minute load, 30.00 and 32.14, are at or above 32.00, which is 100% of the 32 logical CPUs; the head starts once either falls below it; the load counts runnable tasks (the load average, which also counts tasks waiting on disk, reads 32.92 and 32.14); 6 CPUs granted in the last 120s count as busy, since the load does not show them yet)
+EXPRESS_HINT a run that finishes within 600s need not wait in this queue: kb-acquire-compute-token --here=cache --fast SECS --why '<what it is for>' -- <cmd> (the fast lane of this host, keeping this run's --here=cache; SECS <= 600 work, enforced; verified external compile-lock waits have a separate allowance; fast pool held=2/32)
+QUEUE_WAIT ahead=0 eta≈1m (when the CPUs granted in the last 2m stop counting as busy: the load is already below the CPU gate's limit; an estimate): end your turn now. You are woken when this command finishes (Claude: the harness task notice; Codex: the KB kb-compute-run notice), each poll of its output re-reads your whole context, and the KB keeps your prompt cache warm while you wait.
+CPU_WAIT load_1m=30.00 load_15m=32.14 limit=32.00 cpus=32 at=2026-11-30T22:25:23Z young=6 source=runnable (CPU saturated — queue head waiting for the 1- or 15-minute load to fall below 100% of the logical CPUs, no token held; the load counts runnable tasks (the load average, which also counts tasks waiting on disk, reads 32.92 and 32.14); 6 CPUs granted in the last 120s count as busy, since the load does not show them yet)
+MEM_OK mem_avail_kb=48843296 floor_kb=21820859 holders=15 reserve_kb=1024000
+TOKEN_ACQUIRED tok7 (queue)
+HOST_LOAD at=grant load=39.83/35.06/33.24 cpus=32 cores=16 holders=19 (a token reserves no CPU: compare timings only at similar load)
+MEM_CAP figure=10GiB kill_at=12.00GiB throttle_at=11.00GiB (the tree gets TERM when its anonymous memory reaches the figure, exit 82 with MEM_CAP_STOP; file cache is reclaimed from throttle_at, so a large file write is slowed, not killed)
+CPU_CAP cpus=1 (standard lane; the run gets at most 1 CPU of time however many threads it starts; thread pools: OPENBLAS_NUM_THREADS=1 (lane), OMP_NUM_THREADS=1 (lane), PJRT_NPROC=1 (lane))
+[kb-run-compact] pid=1653505 pgid=1653505 argv=bash inst/dev/rk/evidence/combined-nb2-gp/stage.sh started=2026-11-30T22:28:09Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.KdySUm
+[kb-run-compact +20s · 3001 bytes · 4 proc · cpu 18s +18s] 53c5b32946dcdad156f6c9c122f77647fca2f0e96cab0ce0e474e6f25934b2b8  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/c/kernel.c
+[kb-run-compact] exit=0 elapsed=29s ended=2026-11-30T22:28:38Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.KdySUm
+--- compact tail (full output is in the log above) ---
+974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/inputs/gp_basis.cpp
+95fcd2c68e5851fef907a5392075bf9b57bdcfef932a33f9a576aae2ee4872ae  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/inputs/gp_full.cpp
+434287340ec025adb7244a83b8956476cd81f760b2f5de3889609b0c6edbce8b  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/inputs/gp_original.cpp
+ccfb3580ccbfe8ac2c49e4abd1eb3df35ca47daccdb781d41e2277cf1a515bce  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/inputs/gp_staged.cpp
+f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/inputs/rmath-bridge.c
+b867186ffaf26b1d9b0d971d024a94fa8e25659a7edded41d9a4953b374711cf  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/inputs/schema.json
+08de0f1540e150496ca2f376dcca136f50fbbcf9fd68a74133ced8025163f498  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/reference/reference.json
+== A: static Enzyme export and native LLVM library
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/export/manifest.json
+runtime_activity_mentions=0
+1262d28c340656b7b433290bcd6772d2fe536a488b067fcd09bb8448709edfe4  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/export/primal.ll
+1c1a8038db3972306e3f2e149a19a9ddb618fe73fe7955d1e4c7e00f05d9f143  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/export/enzyme.ll
+a4d44acc82ce160adb91b37426f244e160523192ebf70841c9a1310628841ab9  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/export/optimized.ll
+PASS 30 points in 10 groups; {"oracle_abs_error": 1.36e-12, "fd_scaled_error": 1.26e-08, "stan_raw_gradient_abs_difference": 0.0013, "attribution_abs_residual": 2.87e-09, "attribution_scaled_residual": 9.08e-11, "full_vs_original_scaled": 0.0, "staged_vs_original_scaled": 0.0, "stan_minus_compiled_spread": 3.64e-12}
+== B: portable C
+53c5b32946dcdad156f6c9c122f77647fca2f0e96cab0ce0e474e6f25934b2b8  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/c/kernel.c
+largest_frame=8288 total_frames=33672
+PASS 30 points in 10 groups; {"oracle_abs_error": 1.36e-12, "fd_scaled_error": 1.26e-08, "stan_raw_gradient_abs_difference": 0.0013, "attribution_abs_residual": 2.87e-09, "attribution_scaled_residual": 9.08e-11, "full_vs_original_scaled": 0.0, "staged_vs_original_scaled": 0.0, "stan_minus_compiled_spread": 3.64e-12}
+portable C bit-identical to native LLVM at 30 of 30 points (402 value and gradient entries per cut)
+STAGES_DONE
+HOST_LOAD at=release load=45.87/36.92/33.91 held=30s
+MEM_PEAK anon=0.23GiB total=0.26GiB figure=10.00GiB (anon: the highest anonymous memory read, every 1s, so a last burst can be missed, and what --memory compares; total: the kernel's peak, with file cache it can reclaim)
+exit=0
+
+--- full run log ---
+
+[kb-run-compact] pid=1653505 pgid=1653505 argv=bash inst/dev/rk/evidence/combined-nb2-gp/stage.sh started=2026-11-30T22:28:09Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.KdySUm
+4354bd1a2442ba539a735bcd5eedf63e68682dd330751d9acaa7c8f7a93737d8  /home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/enzyme-static-404f3acb/LLVMEnzyme-21.so
+c2a0d3050cc35c18216a23b7073a76074a53aebcb0b6c926f52f663554544e5b  /home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-six-9880f26/llvm-cbe
+18a400170dc120f3740098cdbc42e983c1d0c8aedb3d2376d4a78afdce016d78  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/inputs/enzyme-wrapper.cpp
+974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/inputs/gp_basis.cpp
+95fcd2c68e5851fef907a5392075bf9b57bdcfef932a33f9a576aae2ee4872ae  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/inputs/gp_full.cpp
+434287340ec025adb7244a83b8956476cd81f760b2f5de3889609b0c6edbce8b  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/inputs/gp_original.cpp
+ccfb3580ccbfe8ac2c49e4abd1eb3df35ca47daccdb781d41e2277cf1a515bce  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/inputs/gp_staged.cpp
+f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/inputs/rmath-bridge.c
+b867186ffaf26b1d9b0d971d024a94fa8e25659a7edded41d9a4953b374711cf  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/inputs/schema.json
+08de0f1540e150496ca2f376dcca136f50fbbcf9fd68a74133ced8025163f498  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/reference/reference.json
+== A: static Enzyme export and native LLVM library
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/export/manifest.json
+runtime_activity_mentions=0
+1262d28c340656b7b433290bcd6772d2fe536a488b067fcd09bb8448709edfe4  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/export/primal.ll
+1c1a8038db3972306e3f2e149a19a9ddb618fe73fe7955d1e4c7e00f05d9f143  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/export/enzyme.ll
+a4d44acc82ce160adb91b37426f244e160523192ebf70841c9a1310628841ab9  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/export/optimized.ll
+PASS 30 points in 10 groups; {"oracle_abs_error": 1.36e-12, "fd_scaled_error": 1.26e-08, "stan_raw_gradient_abs_difference": 0.0013, "attribution_abs_residual": 2.87e-09, "attribution_scaled_residual": 9.08e-11, "full_vs_original_scaled": 0.0, "staged_vs_original_scaled": 0.0, "stan_minus_compiled_spread": 3.64e-12}
+== B: portable C
+53c5b32946dcdad156f6c9c122f77647fca2f0e96cab0ce0e474e6f25934b2b8  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/combined-404f/c/kernel.c
+largest_frame=8288 total_frames=33672
+PASS 30 points in 10 groups; {"oracle_abs_error": 1.36e-12, "fd_scaled_error": 1.26e-08, "stan_raw_gradient_abs_difference": 0.0013, "attribution_abs_residual": 2.87e-09, "attribution_scaled_residual": 9.08e-11, "full_vs_original_scaled": 0.0, "staged_vs_original_scaled": 0.0, "stan_minus_compiled_spread": 3.64e-12}
+portable C bit-identical to native LLVM at 30 of 30 points (402 value and gradient entries per cut)
+STAGES_DONE
+[kb-run-compact] exit=0 elapsed=29s ended=2026-11-30T22:28:38Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.KdySUm

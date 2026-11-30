@@ -1,0 +1,61 @@
+fast lane: work_budget=600s, verified external compile-lock wait_budget=3600s, own-image compile_finish=600s, wall_limit=4800s (token and memory stay reserved; unknown waits consume work time; a run writing its own package image when the work budget runs out may finish it, rule v126; TERM at the exhausted bound, KILL 10s later; a work overrun and an exhausted wait allowance each print their own status line)
+queue position: 0 waiter(s) ahead of you
+pool: held=2/32 longest=tok2/2m13s mem_avail_kb=55609828 next_grant_floor_kb=24892859 pricing=window=4810s,drop_kb=82876600 load=29.31/32.19/32.16 cpus=32 cores=16 runnable=30.33/30.64/32.90 grants_last_hour=68 last_grant=1m58s bound=none
+MEM_OK mem_avail_kb=57147908 floor_kb=24892859 holders=18 reserve_kb=1024000 pricing=window=4810s,drop_kb=82876600
+TOKEN_ACQUIRED tok3 (express)
+HOST_LOAD at=grant load=29.53/32.19/32.16 cpus=32 cores=16 holders=20 (a token reserves no CPU: compare timings only at similar load)
+MEM_CAP figure=6GiB kill_at=7.20GiB throttle_at=6.60GiB (the tree gets TERM when its anonymous memory reaches the figure, exit 82 with MEM_CAP_STOP; file cache is reclaimed from throttle_at, so a large file write is slowed, not killed)
+CPU_CAP cpus=1 (fast lane; the run gets at most 1 CPU of time however many threads it starts; thread pools: OPENBLAS_NUM_THREADS=1 (lane), OMP_NUM_THREADS=1 (lane), PJRT_NPROC=1 (lane))
+[kb-run-compact] pid=1455578 pgid=1455578 argv=Rscript --vanilla inst/dev/rk/evidence/combined-nb2-gp/make_reference.R .cache/rk/reference-model.rds .cache/rk/combined-404f/reference started=2026-11-30T22:24:05Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.UL6b6J
+[kb-run-compact] exit=0 elapsed=7s ended=2026-11-30T22:24:12Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.UL6b6J
+--- compact tail (full output is in the log above) ---
+nb2_stationary_matern32: Stan-minus-oracle spread 4.973799e-14
+the number of chains is less than 1; sampling not done
+nb2_SE_stationary: Stan-minus-oracle spread 7.81597e-14
+the number of chains is less than 1; sampling not done
+nb2_nonstationary_hold: Stan-minus-oracle spread 3.552714e-14
+the number of chains is less than 1; sampling not done
+nb2_default_GP_phi4: Stan-minus-oracle spread 5.684342e-14
+the number of chains is less than 1; sampling not done
+nb2_weighted_more_basis: Stan-minus-oracle spread 1.421085e-14
+the number of chains is less than 1; sampling not done
+nb2_extended_held_forecast: Stan-minus-oracle spread 7.105427e-15
+the number of chains is less than 1; sampling not done
+nb2_SE_length100_basis16_phi100: Stan-minus-oracle spread 5.911716e-12
+the number of chains is less than 1; sampling not done
+nb2_empty_observations: Stan-minus-oracle spread 8.881784e-16
+the number of chains is less than 1; sampling not done
+nb2_gp_off: Stan-minus-oracle spread 1.421085e-14
+the number of chains is less than 1; sampling not done
+poisson_control_stationary_matern32: Stan-minus-oracle spread 0
+Evaluated 30 points in 10 groups; zero sampler chains
+HOST_LOAD at=release load=29.57/32.15/32.15 held=7s
+MEM_PEAK anon=0.45GiB total=0.71GiB figure=6.00GiB (anon: the highest anonymous memory read, every 1s, so a last burst can be missed, and what --memory compares; total: the kernel's peak, with file cache it can reclaim)
+FAST_ACCOUNTING elapsed=7.11s work=7.11s lock_wait=0.00s wait_budget=3600s observations=4 failed=0
+exit=0
+
+--- full run log ---
+
+[kb-run-compact] pid=1455578 pgid=1455578 argv=Rscript --vanilla inst/dev/rk/evidence/combined-nb2-gp/make_reference.R .cache/rk/reference-model.rds .cache/rk/combined-404f/reference started=2026-11-30T22:24:05Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.UL6b6J
+the number of chains is less than 1; sampling not done
+nb2_stationary_matern32: Stan-minus-oracle spread 4.973799e-14
+the number of chains is less than 1; sampling not done
+nb2_SE_stationary: Stan-minus-oracle spread 7.81597e-14
+the number of chains is less than 1; sampling not done
+nb2_nonstationary_hold: Stan-minus-oracle spread 3.552714e-14
+the number of chains is less than 1; sampling not done
+nb2_default_GP_phi4: Stan-minus-oracle spread 5.684342e-14
+the number of chains is less than 1; sampling not done
+nb2_weighted_more_basis: Stan-minus-oracle spread 1.421085e-14
+the number of chains is less than 1; sampling not done
+nb2_extended_held_forecast: Stan-minus-oracle spread 7.105427e-15
+the number of chains is less than 1; sampling not done
+nb2_SE_length100_basis16_phi100: Stan-minus-oracle spread 5.911716e-12
+the number of chains is less than 1; sampling not done
+nb2_empty_observations: Stan-minus-oracle spread 8.881784e-16
+the number of chains is less than 1; sampling not done
+nb2_gp_off: Stan-minus-oracle spread 1.421085e-14
+the number of chains is less than 1; sampling not done
+poisson_control_stationary_matern32: Stan-minus-oracle spread 0
+Evaluated 30 points in 10 groups; zero sampler chains
+[kb-run-compact] exit=0 elapsed=7s ended=2026-11-30T22:24:12Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.UL6b6J

@@ -27,6 +27,9 @@ GP, Rt, reporting delay and observation family share that one graph.
 The [covariance increment](evidence/gp-covariance/README.md) adds runtime
 squared-exponential selection alongside Matérn 3/2, with its own verified
 Poisson checkpoint and 102 upstream gradient-comparison points.
+The [combined check](evidence/combined-nb2-gp/README.md) validates
+fixed-dispersion negative-binomial gradients together with the GP,
+breakpoints and reporting delay.
 The [standalone GP evaluator](evidence/gp-r-package/README.md) packages the
 accepted static GP portable C, and the model's reproduction number, infection
 and expected-report trajectories, as a separate developer R package with
