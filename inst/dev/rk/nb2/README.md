@@ -73,7 +73,7 @@ Current acceptance status:
 - **Fixed dispersion, portable C: not accepted.** The exported C overflows R's C
   stack.
 - **Fixed dispersion, runtime activity: not accepted** with the Enzyme builds
-  tested here. A candidate Enzyme repair awaits its decision.
+  tested here. The separate runtime-activity repair is not yet validated here.
 - **Active dispersion: not accepted.** The owner's active-concentration probe
   found an incorrect gradient and memory corruption, and no dispersion prior,
   Jacobian or active-dispersion run of the full model exists here.
