@@ -228,7 +228,6 @@ extract_delays <- function(samples, args) {
 #' @return List of data.tables with samples
 #' @keywords internal
 #'
-#' @importFrom data.table data.table melt setkey
 #' @importFrom rstan extract
 extract_stan_samples <- function(stan_fit, pars = NULL, include = TRUE) {
   if (inherits(stan_fit, "stanfit")) {
@@ -249,44 +248,31 @@ extract_stan_samples <- function(stan_fit, pars = NULL, include = TRUE) {
     all_pars <- stan_fit$metadata()$stan_variables
     pars <- setdiff(all_pars, pars)
   }
-  samples_df <- data.table(stan_fit$draws(
-    variables = pars, format = "df"
-  ))
-  # convert to rstan format
-  samples_df <- suppressWarnings(melt(
-    samples_df,
-    id.vars = c(".chain", ".iteration", ".draw")
-  ))
-  samples_df <- samples_df[
-    ,
-    index := sub("^.*\\[([0-9,]+)\\]$", "\\1", variable)
-  ][
-    ,
-    variable := sub("\\[.*$", "", variable)
-  ]
-  samples <- split(samples_df, by = "variable")
-  samples <- map(samples, function(df) {
-    permutation <- sample(max(df$.draw), max(df$.draw), replace = FALSE)
-    df <- df[, new_draw := permutation[.draw]]
-    setkey(df, new_draw)
-    max_indices <- strsplit(tail(df$index, 1), split = ",", fixed = TRUE)[[1]]
-    if (any(grepl("[^0-9]", max_indices))) {
-      max_indices <- 1
-    } else {
-      max_indices <- as.integer(max_indices)
-    }
-    ret <- aperm(
-      a = array(df$value, dim = c(max_indices, length(permutation))),
-      perm = c(length(max_indices) + 1, seq_along(max_indices))
-    )
-    ## permute
-    dimnames(ret) <- c(
-      list(iterations = NULL), rep(list(NULL), length(max_indices))
-    )
-    ret
-  })
+  extract_posterior_samples(stan_fit$draws(variables = pars, format = "df"))
+}
 
-  samples
+#' Convert posterior draws to a list of arrays
+#'
+#' Collapse chains into a common draw dimension, preserving the pairing of
+#' parameters and generated quantities within each draw.
+#' @param draws A draws object supported by [posterior::as_draws_rvars()].
+#' @return A named list of arrays, with draws in the first dimension.
+#' @keywords internal
+extract_posterior_samples <- function(draws) {
+  draws <- posterior::as_draws_rvars(draws)
+  permutation <- sample.int(posterior::ndraws(draws))
+  lapply(draws, function(variable) {
+    samples <- posterior::draws_of(variable)
+    dims <- dim(samples)
+    # Flatten parameter dimensions only while applying the shared permutation.
+    dim(samples) <- c(dims[1], prod(dims[-1]))
+    samples <- samples[permutation, , drop = FALSE]
+    dim(samples) <- dims
+    dimnames(samples) <- c(
+      list(iterations = NULL), rep(list(NULL), length(dims) - 1)
+    )
+    samples
+  })
 }
 
 #' Extract all samples from a stan fit
