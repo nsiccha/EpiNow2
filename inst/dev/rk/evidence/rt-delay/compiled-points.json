@@ -1,0 +1,1151 @@
+{
+  "reference_commit": "5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c",
+  "artifacts": {
+    "fixtures.json": "92544efce52f513c8afb5e51d2ae64d9dc5654252d6696aa8d02c56985177a64",
+    "compiled-results.json": "a2dd761a87d74d149954be3d262ecbe4bb77da8f3e85aec223c23f29c16abd8c",
+    "rt-delay.so": "392de100b1a3e8b089c241e97086c833cfcae195092face167362443233b8f83",
+    "primary_rt_delay.jl": "a79c2d2b86c2db359f726be17af5ce639bc4bad49056a319a07ffb11998126e2",
+    "stan_data.R": "8d50a580e98fc50769b5880b8e27ad9373df43e5f81d4190679ddca8d6a92f2d",
+    "reference.R": "364218f20d8be9658310659e01ef2eabd134edebc720afe3a1fcd0fa06307e6b"
+  },
+  "groups": [
+    {
+      "name": "two_breakpoints",
+      "data": {
+        "n_time": 15,
+        "n_centre": 12,
+        "seeding_time": 3,
+        "cases": [
+          9,
+          12,
+          12,
+          13,
+          13,
+          15,
+          16,
+          16,
+          18,
+          19,
+          20,
+          22
+        ],
+        "case_times": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "generation_pmf": [
+          0,
+          0.2,
+          0.5,
+          0.3
+        ],
+        "rt_meanlog": 0.09531017980432493,
+        "rt_sdlog": 0.4,
+        "initial_sd": 2,
+        "initial_window": 7,
+        "growth_tolerance": 0.001,
+        "growth_max_steps": 100,
+        "obs_weight": 1,
+        "bp_n": 2,
+        "breakpoints": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "reporting_pmf": [
+          0.2,
+          0.5,
+          0.3
+        ],
+        "bp_prior_sd": 0.1
+      },
+      "points": [
+        {
+          "point": "original",
+          "q": [
+            0.13976194237515863,
+            2.302585092994046,
+            -1.8971199848858813,
+            0.12,
+            -0.2
+          ],
+          "compiled": {
+            "value": -30.539421468101082,
+            "gradient": [
+              7.133213654995353,
+              6.302431897436626,
+              -0.8322222222222209,
+              -6.719139837589889,
+              9.665760528826185
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "q": [
+            0.17676194237515863,
+            2.221585092994046,
+            -1.8461199848858814,
+            0.13899999999999998,
+            -0.219
+          ],
+          "compiled": {
+            "value": -31.569263115489626,
+            "gradient": [
+              -23.38372350135425,
+              1.9071713738451062,
+              -0.7912735093707219,
+              -9.123017328753111,
+              12.373158262203884
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "q": [
+            0.08076194237515863,
+            2.415585092994046,
+            -1.9401199848858812,
+            0.093,
+            -0.17300000000000001
+          ],
+          "compiled": {
+            "value": -30.895403235420915,
+            "gradient": [
+              55.30835229790149,
+              13.950161798733102,
+              -1.1960293076517727,
+              -3.149189093894713,
+              4.183448089276864
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "changed_coordinates",
+      "data": {
+        "n_time": 15,
+        "n_centre": 12,
+        "seeding_time": 3,
+        "cases": [
+          9,
+          12,
+          12,
+          13,
+          13,
+          15,
+          16,
+          16,
+          18,
+          19,
+          20,
+          22
+        ],
+        "case_times": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "generation_pmf": [
+          0,
+          0.2,
+          0.5,
+          0.3
+        ],
+        "rt_meanlog": 0.09531017980432493,
+        "rt_sdlog": 0.4,
+        "initial_sd": 2,
+        "initial_window": 7,
+        "growth_tolerance": 0.001,
+        "growth_max_steps": 100,
+        "obs_weight": 1,
+        "bp_n": 2,
+        "breakpoints": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "reporting_pmf": [
+          0.2,
+          0.5,
+          0.3
+        ],
+        "bp_prior_sd": 0.1
+      },
+      "points": [
+        {
+          "point": "original",
+          "q": [
+            -0.2231435513142097,
+            2.8903717578961645,
+            -1.2039728043259361,
+            -0.1,
+            0.25
+          ],
+          "compiled": {
+            "value": -79.02181241370958,
+            "gradient": [
+              256.04954842312105,
+              47.676007862144886,
+              -9.194444444444441,
+              3.794163830634898,
+              -33.80645675176326
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "q": [
+            -0.1861435513142097,
+            2.8093717578961646,
+            -1.1529728043259362,
+            -0.081,
+            0.231
+          ],
+          "compiled": {
+            "value": -73.48336435097426,
+            "gradient": [
+              248.9557454527818,
+              51.15481599114861,
+              -10.365214170050256,
+              3.037176448419488,
+              -32.94181445420625
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "q": [
+            -0.2821435513142097,
+            3.0033717578961645,
+            -1.246972804325936,
+            -0.127,
+            0.277
+          ],
+          "compiled": {
+            "value": -90.0434693154098,
+            "gradient": [
+              268.46275751945996,
+              42.99505419084296,
+              -8.133934347272941,
+              4.482097638360503,
+              -35.510928944701924
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "extended_horizon",
+      "data": {
+        "n_time": 27,
+        "n_centre": 12,
+        "seeding_time": 3,
+        "cases": [
+          9,
+          12,
+          12,
+          13,
+          13,
+          15,
+          16,
+          16,
+          18,
+          19,
+          20,
+          22
+        ],
+        "case_times": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "generation_pmf": [
+          0,
+          0.2,
+          0.5,
+          0.3
+        ],
+        "rt_meanlog": 0.09531017980432493,
+        "rt_sdlog": 0.4,
+        "initial_sd": 2,
+        "initial_window": 7,
+        "growth_tolerance": 0.001,
+        "growth_max_steps": 100,
+        "obs_weight": 1,
+        "bp_n": 2,
+        "breakpoints": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "reporting_pmf": [
+          0.2,
+          0.5,
+          0.3
+        ],
+        "bp_prior_sd": 0.1
+      },
+      "points": [
+        {
+          "point": "original",
+          "q": [
+            0.13976194237515863,
+            2.302585092994046,
+            -1.8971199848858813,
+            0.12,
+            -0.2
+          ],
+          "compiled": {
+            "value": -30.539421468101082,
+            "gradient": [
+              7.133213654995353,
+              6.302431897436626,
+              -0.8322222222222209,
+              -6.719139837589889,
+              9.665760528826185
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "q": [
+            0.17676194237515863,
+            2.221585092994046,
+            -1.8461199848858814,
+            0.13899999999999998,
+            -0.219
+          ],
+          "compiled": {
+            "value": -31.569263115489626,
+            "gradient": [
+              -23.38372350135425,
+              1.9071713738451062,
+              -0.7912735093707219,
+              -9.123017328753111,
+              12.373158262203884
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "q": [
+            0.08076194237515863,
+            2.415585092994046,
+            -1.9401199848858812,
+            0.093,
+            -0.17300000000000001
+          ],
+          "compiled": {
+            "value": -30.895403235420915,
+            "gradient": [
+              55.30835229790149,
+              13.950161798733102,
+              -1.1960293076517727,
+              -3.149189093894713,
+              4.183448089276864
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "zero_breakpoints",
+      "data": {
+        "n_time": 15,
+        "n_centre": 12,
+        "seeding_time": 3,
+        "cases": [
+          9,
+          12,
+          12,
+          13,
+          13,
+          15,
+          16,
+          16,
+          18,
+          19,
+          20,
+          22
+        ],
+        "case_times": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "generation_pmf": [
+          0,
+          0.2,
+          0.5,
+          0.3
+        ],
+        "rt_meanlog": 0.09531017980432493,
+        "rt_sdlog": 0.4,
+        "initial_sd": 2,
+        "initial_window": 7,
+        "growth_tolerance": 0.001,
+        "growth_max_steps": 100,
+        "obs_weight": 1,
+        "bp_n": 0,
+        "breakpoints": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "reporting_pmf": [
+          0.2,
+          0.5,
+          0.3
+        ],
+        "bp_prior_sd": 0.1
+      },
+      "points": [
+        {
+          "point": "original",
+          "q": [
+            0.13976194237515863,
+            2.302585092994046
+          ],
+          "compiled": {
+            "value": -30.21951145813641,
+            "gradient": [
+              49.94830401286016,
+              19.32429950272387
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "q": [
+            0.17676194237515863,
+            2.221585092994046
+          ],
+          "compiled": {
+            "value": -30.25991152740004,
+            "gradient": [
+              27.049752527780164,
+              16.901895169002216
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "q": [
+            0.08076194237515863,
+            2.415585092994046
+          ],
+          "compiled": {
+            "value": -31.83876640589608,
+            "gradient": [
+              88.04018017407864,
+              24.306016761861414
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "no_reporting_delay",
+      "data": {
+        "n_time": 15,
+        "n_centre": 12,
+        "seeding_time": 3,
+        "cases": [
+          9,
+          12,
+          12,
+          13,
+          13,
+          15,
+          16,
+          16,
+          18,
+          19,
+          20,
+          22
+        ],
+        "case_times": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "generation_pmf": [
+          0,
+          0.2,
+          0.5,
+          0.3
+        ],
+        "rt_meanlog": 0.09531017980432493,
+        "rt_sdlog": 0.4,
+        "initial_sd": 2,
+        "initial_window": 7,
+        "growth_tolerance": 0.001,
+        "growth_max_steps": 100,
+        "obs_weight": 1,
+        "bp_n": 2,
+        "breakpoints": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "reporting_pmf": [],
+        "bp_prior_sd": 0.1
+      },
+      "points": [
+        {
+          "point": "original",
+          "q": [
+            0.13976194237515863,
+            2.302585092994046,
+            -1.8971199848858813,
+            0.12,
+            -0.2
+          ],
+          "compiled": {
+            "value": -30.762968794183806,
+            "gradient": [
+              -20.050917245757805,
+              -5.970070452489859,
+              -0.8322222222222209,
+              -5.783271754610116,
+              16.95931716053624
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "q": [
+            0.17676194237515863,
+            2.221585092994046,
+            -1.8461199848858814,
+            0.13899999999999998,
+            -0.219
+          ],
+          "compiled": {
+            "value": -32.05331615765004,
+            "gradient": [
+              -65.37235967243276,
+              -14.101083663545648,
+              -0.7912735093707219,
+              -10.432209274053093,
+              18.48072137229518
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "q": [
+            0.08076194237515863,
+            2.415585092994046,
+            -1.9401199848858812,
+            0.093,
+            -0.17300000000000001
+          ],
+          "compiled": {
+            "value": -31.082633906264764,
+            "gradient": [
+              49.5103410443809,
+              7.29612864961316,
+              -1.1960293076517727,
+              1.092821822773379,
+              13.281925102433728
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "lag_zero_only",
+      "data": {
+        "n_time": 15,
+        "n_centre": 12,
+        "seeding_time": 3,
+        "cases": [
+          9,
+          12,
+          12,
+          13,
+          13,
+          15,
+          16,
+          16,
+          18,
+          19,
+          20,
+          22
+        ],
+        "case_times": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "generation_pmf": [
+          0,
+          0.2,
+          0.5,
+          0.3
+        ],
+        "rt_meanlog": 0.09531017980432493,
+        "rt_sdlog": 0.4,
+        "initial_sd": 2,
+        "initial_window": 7,
+        "growth_tolerance": 0.001,
+        "growth_max_steps": 100,
+        "obs_weight": 1,
+        "bp_n": 2,
+        "breakpoints": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "reporting_pmf": 1,
+        "bp_prior_sd": 0.1
+      },
+      "points": [
+        {
+          "point": "original",
+          "q": [
+            0.13976194237515863,
+            2.302585092994046,
+            -1.8971199848858813,
+            0.12,
+            -0.2
+          ],
+          "compiled": {
+            "value": -30.762968794183806,
+            "gradient": [
+              -20.050917245757805,
+              -5.970070452489859,
+              -0.8322222222222209,
+              -5.783271754610116,
+              16.95931716053624
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "q": [
+            0.17676194237515863,
+            2.221585092994046,
+            -1.8461199848858814,
+            0.13899999999999998,
+            -0.219
+          ],
+          "compiled": {
+            "value": -32.05331615765004,
+            "gradient": [
+              -65.37235967243276,
+              -14.101083663545648,
+              -0.7912735093707219,
+              -10.432209274053093,
+              18.48072137229518
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "q": [
+            0.08076194237515863,
+            2.415585092994046,
+            -1.9401199848858812,
+            0.093,
+            -0.17300000000000001
+          ],
+          "compiled": {
+            "value": -31.082633906264764,
+            "gradient": [
+              49.5103410443809,
+              7.29612864961316,
+              -1.1960293076517727,
+              1.092821822773379,
+              13.281925102433728
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "one_day",
+      "data": {
+        "n_time": 1,
+        "n_centre": 1,
+        "seeding_time": 1,
+        "cases": 0,
+        "case_times": 1,
+        "generation_pmf": [
+          0,
+          0.2,
+          0.5,
+          0.3
+        ],
+        "rt_meanlog": 0.09531017980432493,
+        "rt_sdlog": 0.4,
+        "initial_sd": 2,
+        "initial_window": 7,
+        "growth_tolerance": 0.001,
+        "growth_max_steps": 100,
+        "obs_weight": 1,
+        "bp_n": 0,
+        "breakpoints": 1,
+        "reporting_pmf": [
+          0.2,
+          0.1,
+          0.3,
+          0.4
+        ],
+        "bp_prior_sd": 0.1
+      },
+      "points": [
+        {
+          "point": "original",
+          "q": [
+            -0.35667494393873245,
+            1.3862943611198906
+          ],
+          "compiled": {
+            "value": -3.0982006019986734,
+            "gradient": [
+              2.9699434405001908,
+              -0.9514061949587005
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "q": [
+            -0.31967494393873247,
+            1.3052943611198906
+          ],
+          "compiled": {
+            "value": -2.9187656835402525,
+            "gradient": [
+              2.7236574780549985,
+              -0.8792170471785397
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "q": [
+            -0.41567494393873244,
+            1.4992943611198906
+          ],
+          "compiled": {
+            "value": -3.3986607000414946,
+            "gradient": [
+              3.363354961952625,
+              -1.0618097129196324
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty_cases",
+      "data": {
+        "n_time": 15,
+        "n_centre": 12,
+        "seeding_time": 3,
+        "cases": [],
+        "case_times": [],
+        "generation_pmf": [
+          0,
+          0.2,
+          0.5,
+          0.3
+        ],
+        "rt_meanlog": 0.09531017980432493,
+        "rt_sdlog": 0.4,
+        "initial_sd": 2,
+        "initial_window": 7,
+        "growth_tolerance": 0.001,
+        "growth_max_steps": 100,
+        "obs_weight": 1,
+        "bp_n": 2,
+        "breakpoints": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "reporting_pmf": [
+          0.2,
+          0.5,
+          0.3
+        ],
+        "bp_prior_sd": 0.1
+      },
+      "points": [
+        {
+          "point": "original",
+          "q": [
+            0.13976194237515863,
+            2.302585092994046,
+            -1.8971199848858813,
+            0.12,
+            -0.2
+          ],
+          "compiled": {
+            "value": -3.1714963040223196,
+            "gradient": [
+              -0.19449018273437724,
+              -0.5756462732485115,
+              -0.8322222222222209,
+              -5.203673211510416,
+              8.95371894980035
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "q": [
+            0.17676194237515863,
+            2.221585092994046,
+            -1.8461199848858814,
+            0.13899999999999998,
+            -0.219
+          ],
+          "compiled": {
+            "value": -3.447679503195533,
+            "gradient": [
+              -0.3861568494010439,
+              -0.5553962732485115,
+              -0.7912735093707219,
+              -5.321277997375921,
+              8.918206586044082
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "q": [
+            0.08076194237515863,
+            2.415585092994046,
+            -1.9401199848858812,
+            0.093,
+            -0.17300000000000001
+          ],
+          "compiled": {
+            "value": -2.8259119262932475,
+            "gradient": [
+              0.11800981726562265,
+              -0.6038962732485115,
+              -1.1960293076517727,
+              -4.583206035171613,
+              8.340063162990893
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "one_breakpoint_short_seed",
+      "data": {
+        "n_time": 5,
+        "n_centre": 3,
+        "seeding_time": 1,
+        "cases": [
+          1,
+          3
+        ],
+        "case_times": [
+          1,
+          3
+        ],
+        "generation_pmf": [
+          0,
+          0.1,
+          0.2,
+          0.3,
+          0.4
+        ],
+        "rt_meanlog": 0.09531017980432493,
+        "rt_sdlog": 0.4,
+        "initial_sd": 2,
+        "initial_window": 7,
+        "growth_tolerance": 0.001,
+        "growth_max_steps": 100,
+        "obs_weight": 1,
+        "bp_n": 1,
+        "breakpoints": [
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "reporting_pmf": [
+          0.1,
+          0.1,
+          0.2,
+          0.2,
+          0.1,
+          0.3
+        ],
+        "bp_prior_sd": 0.1
+      },
+      "points": [
+        {
+          "point": "original",
+          "q": [
+            0.04879016416943205,
+            1.0986122886681098,
+            -1.6094379124341003,
+            0.1
+          ],
+          "compiled": {
+            "value": -7.92263356624029,
+            "gradient": [
+              0.277545328994859,
+              2.734182777537007,
+              -3.75,
+              -2.2961069662055897
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "q": [
+            0.08579016416943205,
+            1.0176122886681098,
+            -1.5584379124341003,
+            0.11900000000000001
+          ],
+          "compiled": {
+            "value": -8.386694754034007,
+            "gradient": [
+              0.09838823711305089,
+              2.8457601312784018,
+              -4.109838849882158,
+              -2.401324116401955
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "q": [
+            -0.010209835830567948,
+            1.2116122886681098,
+            -1.6524379124341002,
+            0.07300000000000001
+          ],
+          "compiled": {
+            "value": -7.434753055996372,
+            "gradient": [
+              0.5738045493086562,
+              2.56387716485855,
+              -3.525187476792154,
+              -1.9149066117110352
+            ],
+            "input_preserved": true,
+            "repeated_value_identical": true
+          }
+        }
+      ]
+    }
+  ]
+}

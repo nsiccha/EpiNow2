@@ -1,0 +1,44 @@
+{
+  "status": "density-coordinate-constant parity passed; gradient difference fully attributed, not exact gradient equality",
+  "sampler_chains": 0,
+  "upstream_commit": "5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c",
+  "reference_model_sha256": "6d7b1b2cff74b905281bac7e9424176c9fbc1e0b8759e5c97b693327c9b925c3",
+  "reference_model": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/reference-model.rds",
+  "fixture_count": 9,
+  "parameter_points": 27,
+  "original_fixture_gradient_max_abs_error": 0.00033547574088288457,
+  "all_point_summary": {
+    "fixtures": 9,
+    "points": 27,
+    "mapping_max_abs_error": 8.326672684688674e-17,
+    "density_difference_max_error": 1.1368683772161603e-13,
+    "omitted_constant_max_error": 1.1368683772161603e-13,
+    "compiled_manual_R_max_error": 2.1316282072803006e-14,
+    "gradient_max_abs_error": 0.0012355375524748524,
+    "gradient_max_scaled_error": 0.00015027377023747173
+  },
+  "gradient_attribution_max_residual": 6.496054449564581e-10,
+  "shape_corrections": [
+    "day_of_week_simplex wrapped as.array(1)",
+    "bp_effects wrapped as.array for the single-breakpoint vector"
+  ],
+  "generated_quantities": "not run; installed rstan cannot request include_gqs=false through constrain_pars",
+  "computations": "Python ctypes evaluates saved native library; rstan sampling(chains=0) initializes evaluator only; fixed unconstrain_pars/log_prob/grad_log_prob; scalar FD diagnostic only",
+  "log_note": "Density and normalization checks passed in the retained combined log; its subsequent scalar diagnostic hit an empty-vector JSON conversion issue. Corrected diagnostic then passed separately (run-growth-diagnostic.log), without rerunning Stan. Initial mapper failures retained separately.",
+  "reproduce": [
+    "python3 prepare_compiled.py",
+    "KB_COMPACT_KEEP_LOG=1 kb-run-compact kb-acquire-compute-token --here=cache --fast 300 --why \"CRAN Rt-delay fixed-point reference comparison, no chains\" -- Rscript --vanilla run.R . /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/reference-model.rds"
+  ],
+  "artifacts": {
+    "prepare_compiled.py": "ff2c4abb4e8211f4f99d48edea9ac5f952bb6cfde9eb797e377ec1a577438447",
+    "compare.R": "3ba58d67bd386c12f162680843fafb1e08b3b194da93ea6025416b874ff4dbc5",
+    "diagnose_growth.R": "448a5ad4c3c1e1e4f7657b2fb555a63b56d2ef6e997a9186eac2c82c2b9a4fe1",
+    "run.R": "74f14fe819fc7341892c55ffb524e0d38e9fdfd297da31ccf6035fa96271aa77",
+    "compiled-points.json": "748d61be14a6627596324f785f050aaa62468f9554df08ea0cb3a3e37e4c378e",
+    "results.json": "9e45aa70a21fc35ef202dd9fb57a72873d77e4374ac38e8681b14b8227040e83",
+    "growth-discrepancy.json": "9601ee9f4e18fc8cd89bf673d1d3ed8fc323ba0ce1d606070da0d27a9a1e0fa4",
+    "upstream-generated.cpp": "120c046dd69a8b217d700507ba57f2d911efa08a221740afc561041323e521f4",
+    "run-density-success-diagnostic-empty-shape-failure.log": "bc9602dc071bf45ccf5080dd1839fb3ce4e316baf7a6a7881a2d9e2472b474a9",
+    "run-growth-diagnostic.log": "2c157138ff3ad872298f94ed6cb95a85fe6a6af7871e96454412b90dc38af589"
+  }
+}

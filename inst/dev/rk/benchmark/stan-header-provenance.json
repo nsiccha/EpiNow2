@@ -1,0 +1,6 @@
+{
+  "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-rt-delay/upstream-comparison/upstream-generated.cpp",
+  "sha256": "120c046dd69a8b217d700507ba57f2d911efa08a221740afc561041323e521f4",
+  "change": "Remove only RStan services umbrella include; model numerical source is unchanged. Thin native harness adds rlist data context and same log_prob_grad<true,true>.",
+  "header_sha256": "788c288bc5e6f7f5fc92773bd1190c821e86114eff907ed9b6a67fed83813038"
+}

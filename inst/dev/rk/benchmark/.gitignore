@@ -1,0 +1,8 @@
+*.o
+*.so
+*.dll
+*.dylib
+*.rds
+stan-native-cache/
+stan_model.hpp
+stan-header-reproduction.json

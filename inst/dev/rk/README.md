@@ -15,6 +15,11 @@ equations. Evaluators are constructed with zero chains. The historical
 `fit_model()` service uses the genuine Stan sampler, but rerun drivers forbid
 calling it. ReactiveKernels core does not depend on Stan.
 
+The [gradient benchmark](benchmark/README.md) preserves comparisons with full
+Stan, including measurements that exclude R overhead per gradient. The
+[Rt and reporting-delay receipt](evidence/rt-delay/README.md) records the
+next model increment's direct upstream comparison.
+
 `predict_model(fit, data)` returns matrices of paired parameter draws, Rt,
 infections and expected reports. Infections include the seeding period first;
 the other trajectories span the observation and forecast grid. Expected
