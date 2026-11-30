@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/niko/.local/state/kb-agents-worktrees/ReactiveKernels-cran/benchmark/cpp_export/export.py", line 86, in <module>
+    main()
+    ~~~~^^
+  File "/home/niko/.local/state/kb-agents-worktrees/ReactiveKernels-cran/benchmark/cpp_export/export.py", line 63, in main
+    run([args.cbe, str(output / "optimized.ll"), "-o", str(output / "kernel.c")],
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "cbe.log")
+        ^^^^^^^^^^
+  File "/home/niko/.local/state/kb-agents-worktrees/ReactiveKernels-cran/benchmark/cpp_export/export.py", line 35, in run
+    subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/r-package-smoke/cbe-compat/build22-diagnostics/tools/llvm-cbe/llvm-cbe', '/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-default/softplus-fixed/export/optimized.ll', '-o', '/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-default/softplus-fixed/export/kernel.c']' returned non-zero exit status 1.

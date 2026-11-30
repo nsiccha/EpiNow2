@@ -17,16 +17,16 @@
 extern double rk_epinow2_nb2_density_raw(
     void *, uint64_t, void *, uint64_t, void *, uint64_t, void *, uint64_t,
     uint64_t, uint64_t, double, double, double, uint64_t, double,
-    uint64_t, double, uint64_t, double);
+    uint64_t, double, uint64_t, double, void *, uint64_t);
 extern void rk_epinow2_nb2_gradient_raw(
     void *, uint64_t, void *, uint64_t, void *, uint64_t, void *, uint64_t,
     uint64_t, uint64_t, double, double, double, uint64_t, double,
-    uint64_t, double, uint64_t, double, void *);
+    uint64_t, double, uint64_t, double, void *, uint64_t, void *);
 
 typedef struct {
     const double *q, *pmf;
     int64_t *storage;
-    const int64_t *cases, *times;
+    const int64_t *cases, *times, *breakpoints;
     int64_t T, observed_T, seed, G, N, window, max_steps, family;
     double tolerance, rt_meanlog, rt_sdlog, initial_sd, weight, dispersion;
 } rk_inputs;
@@ -61,9 +61,11 @@ static int prepare_inputs(const double *q, int64_t nq,
             (uint64_t)PTRDIFF_MAX / sizeof(double)) return 0;
     /* Subtraction checks precede products and pointer arithmetic. */
     const int64_t payload = nd - 14;
+    const size_t max_entries = (size_t)PTRDIFF_MAX / sizeof(int64_t);
     if (in->G > payload || in->N > (payload - in->G) / 2 ||
         payload - in->G != 2 * in->N ||
-        (uint64_t)in->N > SIZE_MAX / sizeof(int64_t) / 2) return 0;
+        (uint64_t)in->T > max_entries ||
+        (uint64_t)in->N > (max_entries - (size_t)in->T) / 2) return 0;
     for (int i = 7; i < 12; ++i) if (!isfinite(data[i])) return 0;
     if (data[7] <= 0.0 || data[9] <= 0.0 || data[10] <= 0.0) return 0;
     if (data[11] < 0.0 ||
@@ -92,21 +94,21 @@ static int prepare_inputs(const double *q, int64_t nq,
             !checked_nonnegative_integer(times[i], 1, &time) ||
             time > in->observed_T) return 0;
     }
-    in->storage = NULL;
-    in->cases = NULL;
-    in->times = NULL;
-    if (in->N != 0) {
-        in->storage = malloc((size_t)in->N * 2 * sizeof(int64_t));
-        if (!in->storage) return 0;
-        int64_t *count_storage = in->storage;
-        int64_t *time_storage = in->storage + in->N;
-        for (int64_t i = 0; i < in->N; ++i) {
-            count_storage[i] = (int64_t)counts[i];
-            time_storage[i] = (int64_t)times[i];
-        }
-        in->cases = count_storage;
-        in->times = time_storage;
+    const size_t entries = (size_t)in->N * 2 + (size_t)in->T;
+    in->storage = malloc(entries * sizeof(int64_t));
+    if (!in->storage) return 0;
+    int64_t *count_storage = in->storage;
+    int64_t *time_storage = in->storage + in->N;
+    int64_t *breakpoints = in->storage + 2 * in->N;
+    for (int64_t i = 0; i < in->N; ++i) {
+        count_storage[i] = (int64_t)counts[i];
+        time_storage[i] = (int64_t)times[i];
     }
+    /* A single level configures the shared graph without breakpoints. */
+    for (int64_t i = 0; i < in->T; ++i) breakpoints[i] = 1;
+    in->cases = count_storage;
+    in->times = time_storage;
+    in->breakpoints = breakpoints;
     in->tolerance = data[7];
     in->rt_meanlog = data[8];
     in->rt_sdlog = data[9];
@@ -124,7 +126,8 @@ static int prepare_inputs(const double *q, int64_t nq,
     (in).rt_meanlog, (in).rt_sdlog, (in).initial_sd, \
     (uint64_t)(in).window, (in).tolerance, \
     (uint64_t)(in).max_steps, (in).weight, \
-    (uint64_t)(in).family, (in).dispersion
+    (uint64_t)(in).family, (in).dispersion, \
+    (void *)(in).breakpoints, (uint64_t)(in).T
 
 double smoke_log_density(const double *q, int64_t nq,
                          const double *data, int64_t nd) {

@@ -21,6 +21,9 @@ Stan, including measurements that exclude R overhead per gradient. The
 next model increment's direct upstream comparison.
 The [NB2 increment](nb2/README.md) extends the shared authored graph; the
 checked-in Poisson package artifacts remain pinned to their earlier source.
+The [GP checkpoint](evidence/gp-default/README.md) preserves verified stationary
+and nonstationary graph evidence. The current source is `generated/primary.jl`;
+GP, Rt, reporting delay and observation family share that one graph.
 
 `predict_model(fit, data)` returns matrices of paired parameter draws, Rt,
 infections and expected reports. Infections include the seeding period first;
@@ -34,6 +37,8 @@ dependencies, rstantools, testthat, jsonlite and ordinary C/C++ compilers.
 No Julia, LLVM, Enzyme plugin or C backend is needed to build the checked-in
 C source. `SystemRequirements: USE_C17` selects C17 through R's build system.
 The checked-in RK prediction C++ uses the ordinary target C++17 compiler.
+The maintainer assembler uses Git to retrieve the matching historical model
+source for the Poisson package's provenance; this is not an end-user dependency.
 
 ```sh
 # Linux: assemble, build, check and compare numerical outputs from the binary.

@@ -1,0 +1,11 @@
+{
+  "source_commit": "b2e09a53f2199d1d6ed032dfa1ca9abd423bc22e",
+  "source_path": "inst/dev/rk/generated/primary_fixed_rt.jl",
+  "source_sha256": "5108346706287c6a2860c09867ff2f2426f6acf57933dd4e596d7bdd90411215",
+  "scope": "Pre-consolidation fixed-Rt runtime Poisson/NB2 graph; native Julia densities and upstream fixed-point reference only. No compiled NB2 gradients.",
+  "files": {
+    "native-comparison.json": "ee31f790dabdd200206a70b18cf9a34cf91b4f845a2b956af99605b9a1134d49",
+    "reference.json": "7ec08a36b12307fa004dff1b9f71c1294cf086eb2c7640e3048006f127856929",
+    "native-values.txt": "47645164cecf755f3958bb45847090c52c76275dbee0fa1d309cfa7db6b17700"
+  }
+}

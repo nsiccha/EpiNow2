@@ -1,0 +1,29 @@
+{
+  "kind": "independent coordinate-change oracle invariants; no backend derivative rule",
+  "checks": [
+    {
+      "bounded": "stationary_bounded",
+      "unbounded": "stationary_matern32",
+      "trajectory_max_error": 0,
+      "density_difference": -0.087011376989622136,
+      "expected_jacobian_difference": -0.087011376989629907,
+      "gradient_fd_chain_error": 4.8226146409646731e-09
+    },
+    {
+      "bounded": "nonstationary_bounded60",
+      "unbounded": "nonstationary_unbounded",
+      "trajectory_max_error": 0,
+      "density_difference": -0.087011376989636346,
+      "expected_jacobian_difference": -0.087011376989629907,
+      "gradient_fd_chain_error": 1.5659606944495863e-09
+    },
+    {
+      "bounded": "changed_bounds",
+      "unbounded": "nonstationary_unbounded",
+      "trajectory_max_error": 2.2204460492503131e-16,
+      "density_difference": -0.60613580357031083,
+      "expected_jacobian_difference": -0.60613580357031549,
+      "gradient_fd_chain_error": 1.0115446258396332e-09
+    }
+  ]
+}

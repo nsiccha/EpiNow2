@@ -52,6 +52,8 @@
 
 ## Documentation
 
+- Consolidated the developer Rt, delay, GP and observation-family graph and
+  preserved the verified GP gradient comparison evidence.
 - Fixed source archive naming in the native macOS developer check and recorded
   its partial platform result.
 - Added developer reference fixtures for fixed-dispersion negative-binomial

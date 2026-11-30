@@ -162,9 +162,16 @@ if (rk_density) {
     "primal.cpp", "enzyme-wrapper.cpp", "generation.json",
     "export-manifest.json", "provenance.json", "llvm-cbe-compat.patch"
   ))
-  stopifnot(
-    all(file.copy(provenance, provenance_dir)),
-    file.copy("inst/dev/rk/generated/primary_fixed_rt.jl", provenance_dir)
+  stopifnot(all(file.copy(provenance, provenance_dir)))
+  # This package uses the historical Poisson C artifact. Its source provenance
+  # must be the matching model snapshot, independently of the working graph.
+  snapshot <- system2(
+    "git", c("show", paste0(
+      "c1c5cae70c304be005f3cac641765a8411d1e47d:",
+      "inst/dev/rk/generated/primary_fixed_rt.jl"
+    )), stdout = TRUE
   )
+  stopifnot(is.null(attr(snapshot, "status")))
+  writeLines(snapshot, file.path(provenance_dir, "primary_fixed_rt.jl"))
 }
 cat("Assembled source package:", normalizePath(destination), "\n")

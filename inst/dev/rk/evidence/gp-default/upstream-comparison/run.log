@@ -1,0 +1,72 @@
+the number of chains is less than 1; sampling not done
+stationary_matern32 : mapping= 8.326673e-17  density-difference= 5.684342e-14  constant-error= 5.684342e-14  gradient= 7.306664e-06 
+the number of chains is less than 1; sampling not done
+changed_hyperparameters : mapping= 8.326673e-17  density-difference= 5.684342e-14  constant-error= 5.684342e-14  gradient= 5.213092e-05 
+the number of chains is less than 1; sampling not done
+more_basis : mapping= 8.326673e-17  density-difference= 5.684342e-14  constant-error= 1.705303e-13  gradient= 0.0001026055 
+the number of chains is less than 1; sampling not done
+gp_off : mapping= 8.326673e-17  density-difference= 1.136868e-13  constant-error= 5.684342e-14  gradient= 3.362665e-07 
+the number of chains is less than 1; sampling not done
+empty_cases : mapping= 8.326673e-17  density-difference= 8.881784e-16  constant-error= 8.881784e-16  gradient= 8.881784e-16 
+the number of chains is less than 1; sampling not done
+no_breakpoints : mapping= 8.326673e-17  density-difference= 5.684342e-14  constant-error= 5.684342e-14  gradient= 2.458901e-05 
+the number of chains is less than 1; sampling not done
+hold_forecast : mapping= 8.326673e-17  density-difference= 5.684342e-14  constant-error= 5.684342e-14  gradient= 6.516417e-06 
+the number of chains is less than 1; sampling not done
+extended_held_forecast : mapping= 8.326673e-17  density-difference= 5.684342e-14  constant-error= 5.684342e-14  gradient= 6.516417e-06 
+the number of chains is less than 1; sampling not done
+one_basis_short_series : mapping= 8.326673e-17  density-difference= 1.776357e-15  constant-error= 2.220446e-15  gradient= 1.473462e-06 
+the number of chains is less than 1; sampling not done
+gp_off_one_day : mapping= 8.326673e-17  density-difference= 8.881784e-16  constant-error= 1.332268e-15  gradient= 1.163662e-06 
+the number of chains is less than 1; sampling not done
+nonstationary_bounded60 : mapping= 8.326673e-17  density-difference= 5.684342e-14  constant-error= 1.705303e-13  gradient= 0.0006110387 
+the number of chains is less than 1; sampling not done
+default_GP_prior_settings : mapping= 1.110223e-16  density-difference= 1.136868e-13  constant-error= 5.684342e-14  gradient= 3.742256e-07 
+the number of chains is less than 1; sampling not done
+stationary_bounded : mapping= 8.326673e-17  density-difference= 2.273737e-13  constant-error= 1.136868e-13  gradient= 7.297186e-06 
+the number of chains is less than 1; sampling not done
+nonstationary_unbounded : mapping= 8.326673e-17  density-difference= 5.684342e-14  constant-error= 1.705303e-13  gradient= 0.0006098225 
+the number of chains is less than 1; sampling not done
+nonstationary_hold : mapping= 8.326673e-17  density-difference= 0  constant-error= 5.684342e-14  gradient= 0.0009765665 
+the number of chains is less than 1; sampling not done
+nonstationary_extended_hold : mapping= 8.326673e-17  density-difference= 0  constant-error= 5.684342e-14  gradient= 0.0009765665 
+the number of chains is less than 1; sampling not done
+changed_bounds : mapping= 4.440892e-16  density-difference= 1.705303e-13  constant-error= 1.136868e-13  gradient= 0.0006165144 
+the number of chains is less than 1; sampling not done
+bounded_upper_tail : mapping= 1.006484e-11  density-difference= 5.684342e-14  constant-error= 5.684342e-14  gradient= 5.990403e-07 
+the number of chains is less than 1; sampling not done
+bounded_lower_tail : mapping= 8.326673e-17  density-difference= 5.684342e-14  constant-error= 5.684342e-14  gradient= 2.589163e-07 
+the number of chains is less than 1; sampling not done
+nonstationary_no_breakpoints : mapping= 8.326673e-17  density-difference= 1.136868e-13  constant-error= 1.136868e-13  gradient= 0.0007690889 
+the number of chains is less than 1; sampling not done
+nonstationary_empty_cases : mapping= 8.326673e-17  density-difference= 8.881784e-16  constant-error= 1.776357e-15  gradient= 8.881784e-16 
+the number of chains is less than 1; sampling not done
+GP_off_nonstationary_bounded : mapping= 8.326673e-17  density-difference= 1.136868e-13  constant-error= 5.684342e-14  gradient= 3.362665e-07 
+the number of chains is less than 1; sampling not done
+bounded_exact_midpoint : mapping= 2.359224e-16  density-difference= 5.684342e-14  constant-error= 5.684342e-14  gradient= 1.290579e-05 
+$fixtures
+[1] 23
+
+$points
+[1] 69
+
+$mapping_max_abs_error
+[1] 1.006484e-11
+
+$density_difference_max_error
+[1] 2.273737e-13
+
+$omitted_constant_max_error
+[1] 1.705303e-13
+
+$compiled_manual_R_max_error
+[1] 4.263256e-14
+
+$gradient_max_abs_error
+[1] 0.0009765665
+
+$gradient_max_scaled_error
+[1] 0.0002577996
+
+PASS fixed-point density differences, normalization constants and coordinates; gradient differences recorded; no chains run
+Attributed all 69 gradient differences to finite-Newton versus implicit growth sensitivity; maximum residual 4.64616e-10 
