@@ -7,7 +7,12 @@
     "sha256": "c2a0d3050cc35c18216a23b7073a76074a53aebcb0b6c926f52f663554544e5b",
     "patches": "six-patch series including the insertvalue-chain repair (snag llvm-cbe-nb2-sta-e9f505ad, decision 1f40fs1, delivered as RK 9880f26a)",
     "source_path": "/home/niko/scratch/kb-agent-tmp/ReactiveKerne-337e29e948/claude-1000/-home-niko--local-state-kb-agents-worktrees-ReactiveKernels-cran-snag-llvm-cbe-nb2-sta-e9f505ad/c283cc9b-5482-4778-8737-23e3f0abc42f/scratchpad/build-six/tools/llvm-cbe/llvm-cbe",
-    "note": "Handler's reference build, copied into the durable copy; the owner's tool worker will publish a durable rebuilt path."
+    "note": "The run used the handler's reference build (source_path). The owner later published the same binary, byte-identical, at durable_path, with source and build verification (all 195 files match upstream plus the six canonical 9880f26a patches; maintained gate 48 checks). Its provenance.json and gate-receipt.json are kept in llvm-cbe-tool/.",
+    "durable_path": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-six-9880f26/llvm-cbe",
+    "provenance_sha256": {
+      "provenance.json": "4b888c1a5a59384f2c9535505c1eebe6d66f0560a349549e85ab249d692b6de2",
+      "gate-receipt.json": "3652eadbfc8a46c63c41f50e1ead4867e0b9e3e68d211d81254e5032eced3aec"
+    }
   },
   "kernel_c_sha256": "3f5798f75fb7eeed630c1be074cd7df596fbb2cd750dd7facf1f85bbf8bb4008",
   "kernel_c_matches_handler_report": true,

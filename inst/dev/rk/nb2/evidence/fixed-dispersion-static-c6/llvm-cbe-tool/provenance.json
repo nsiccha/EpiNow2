@@ -1,0 +1,135 @@
+{
+  "status": "PASS: owner six-patch source/build verified and root compatibility gate passed",
+  "prepared_utc": "2026-11-30T19:37:08.215350+00:00",
+  "RK_commit": "9880f26a21de254cc1b26e62e9663afbbd2a1f2a",
+  "upstream_commit": "a13fcf3b27079f4989902594b7c72f81f75c5357",
+  "owner_source": "/home/niko/scratch/kb-agent-tmp/ReactiveKerne-337e29e948/claude-1000/-home-niko--local-state-kb-agents-worktrees-ReactiveKernels-cran-snag-llvm-cbe-nb2-sta-e9f505ad/c283cc9b-5482-4778-8737-23e3f0abc42f/scratchpad/six",
+  "owner_build": "/home/niko/scratch/kb-agent-tmp/ReactiveKerne-337e29e948/claude-1000/-home-niko--local-state-kb-agents-worktrees-ReactiveKernels-cran-snag-llvm-cbe-nb2-sta-e9f505ad/c283cc9b-5482-4778-8737-23e3f0abc42f/scratchpad/build-six",
+  "owner_binary": "/home/niko/scratch/kb-agent-tmp/ReactiveKerne-337e29e948/claude-1000/-home-niko--local-state-kb-agents-worktrees-ReactiveKernels-cran-snag-llvm-cbe-nb2-sta-e9f505ad/c283cc9b-5482-4778-8737-23e3f0abc42f/scratchpad/build-six/tools/llvm-cbe/llvm-cbe",
+  "binary_path": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-six-9880f26/llvm-cbe",
+  "binary_sha256": "c2a0d3050cc35c18216a23b7073a76074a53aebcb0b6c926f52f663554544e5b",
+  "source_files": 195,
+  "source_manifest_sha256": "4aabf50fecec1cf50a5a4d0143fa54d4efb0b979d26915ca65faae507463f1ef",
+  "source_matches_canonical_six_patch_reconstruction": true,
+  "patch_order": [
+    "llvm-cbe-compat.patch",
+    "llvm-cbe-freeze.patch",
+    "llvm-cbe-bit-counts.patch",
+    "llvm-cbe-int-widths.patch",
+    "llvm-cbe-bool-vectors.patch",
+    "llvm-cbe-aggregate-chains.patch"
+  ],
+  "patch_sha256": {
+    "llvm-cbe-compat.patch": "a930f0b7b8d1c246c889ac7cf520c4dab8d830d625ab4daa97982f0e32181bb3",
+    "llvm-cbe-freeze.patch": "f5de42694c38fd11dfd049061670e003c775b73a7aac99e2b904a899d1dd15c3",
+    "llvm-cbe-bit-counts.patch": "a2f66c7800bd0aba2599c5b3e4de4a9b77ef8bdffd101d47275f16952de5c336",
+    "llvm-cbe-int-widths.patch": "9afae223d51d66f77a6260d5781589769de80876f066b111eafff88f970f4db7",
+    "llvm-cbe-bool-vectors.patch": "961009d2d63026bdf8102d2fd9229b7b53df4dc71b1f05adc32218360bfb9390",
+    "llvm-cbe-aggregate-chains.patch": "87fd4cf695ee10449e612042affef8bbef8885910c2e232e8a4ee46c4b331485"
+  },
+  "build_flags": "Owner CMake Release, LLVM22/Clang22.1.2; exact commands in build-records/commands.txt. No rebuild during root adoption.",
+  "build_records_sha256": {
+    ".ninja_deps": "16e4403dd181ca0e75b88991bf246edfd8a60c32aa30317054360fe2c62507f4",
+    "CMakeCache.txt": "6879fbe0e21187421e5b4a0f450fc16f6ff7fa1a8c252a2e6e0da104a0b73995",
+    ".ninja_log": "955d8d90abf7bf9d3eb5daa81ed7cf0d0bf6e24bc5ca97f616dd73e0e69bb28d",
+    "commands.txt": "99e645ff6fb581e87cc4aa275cc159aa871ed911df47ba4981ba0675a0ac4c06",
+    "verify6.sh": "2d939bcae79238bf03a04fa3367065e026497d6a7e8f04fd1648e41f140290d4",
+    "build.ninja": "c979f5fe883a98d266d956a8a0ea0aef035aea07d964ec6e91246066b1e4f87d",
+    "build-six.cmake.log": "fa3c2cfca97bb1902903483bfdad9b1dac745ece28200014910b8dc91a144a24",
+    "build-six.log": "a9e7d5f7c6f30fe3cc2c99a961d83fbb167ae48a7d9b6022d864cea3efc5003e",
+    "object-hashes.json": "2af8542147ccc8dbdb408cabc1c3a8dd10b0c4f78cff69c4fef274de07cfbef3",
+    "CMakeFiles/rules.ninja": "fc2300eca7cfdd61d6466ea80f700aef1dcf1db3aa84a0f20dadd4b7f98430f7"
+  },
+  "shared_library_sha256": {
+    "/usr/lib/x86_64-linux-gnu/libLLVM.so.22.1": "ec38027999722196fd214aa7648caa5b8e27b20ee253e2ca3114d48d5f376288",
+    "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.35": "5bb0d21308f123b6ad46c6f35b42cedfcb8d6d439a53aa3dae04d880aaffdde3",
+    "/usr/lib/x86_64-linux-gnu/libm.so.6": "37b9e6c977b2a0b02a110d93eb8f01b643c9848653f18bd51682c5279ac88f54",
+    "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1": "9d339ecb409578d6a5d587e6c537a8f9589b8a13fefba30d167433a4b5758bee",
+    "/usr/lib/x86_64-linux-gnu/libc.so.6": "9941dc28e68bc5fd788d9cd024c69e68c791d63799e7538a97b6040dd9f50fb6",
+    "/usr/lib/x86_64-linux-gnu/libffi.so.8.2.0": "1a0dc86f787f73e025a6e521056360afcbe70f2a82cd808132fefc2b4ee95daa",
+    "/usr/lib/x86_64-linux-gnu/libedit.so.2.0.76": "438090e1cd463d9f89c9259ce9e99f229eae56c857b5e525d581e338f61aa1ce",
+    "/usr/lib/x86_64-linux-gnu/libz3.so.4": "eff8f0f91482d0809aae7aa0ed54cb52ff5ee9b5fe1ed1d2bfa9153c4a2fcfaf",
+    "/usr/lib/x86_64-linux-gnu/libz.so.1.3.1": "27fa6c6cb94fb5b099ead61758a300dbc392d1dbf307fff6c16a9b8e57fdc9de",
+    "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.7": "060eeb79531d435306665fd78329d8a9dd579f95876c5960bb67937825362a80",
+    "/usr/lib/x86_64-linux-gnu/libxml2.so.16.1.2": "302dfa1295c6f917758243ef0f118f7144026b51a5f5cd1610fba849c968f73b",
+    "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "c0b20d6e1ced12abfe0b1ef2b5b68017950beaaea3df69eb6949d73e0ecf7b40",
+    "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.6": "085dbbe5dc38619276bdd0af37ae588969b1308baded09a2990ce8824a602912",
+    "/usr/lib/x86_64-linux-gnu/libbsd.so.0.12.2": "c71b8a0d7e94c5e34f6c328c5dd1ba7f325d3300c97a54a7c69ef9a6c2caa8b3",
+    "/usr/lib/x86_64-linux-gnu/libmd.so.0.1.0": "f115fa619f586e47ddfbec21bfd50069fbe5d21f388f8d9a07a984cb075d7efa"
+  },
+  "scope": "Exporter source/build reuse and compatibility gate only. No model or AD compilation, fits or chains. Sixth aggregate-chain patch included; no additional exporter patches.",
+  "upstream_archive_sha256": "427d5124cae8eafbb151b3546dd673679c5a6232dab6526340c800534db0847b",
+  "patched_source_archive_sha256": "3824b7a58681b28c758241ab3a6e9720d5927460aba2d5efc3bd0ba45de0aafb",
+  "applied_source_diff_sha256": "28d8ec96af3d74eb92e0e57fee94305a250766904413044f8323d896f0f74a16",
+  "tools": {
+    "clang22": {
+      "path": "/usr/lib/llvm-22/bin/clang",
+      "sha256": "97b50a720cf5b662ebd3f5e7f64f995dc5f13999132124faaef37d7ddd6afbba",
+      "version": "Ubuntu clang version 22.1.2 (1ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-22/bin"
+    },
+    "clang21": {
+      "path": "/usr/lib/llvm-21/bin/clang",
+      "sha256": "412bbe8c60571a1eb06f48fde89635033621caeb01a9b4ee76d46711bae8e932",
+      "version": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-21/bin"
+    },
+    "gcc": {
+      "path": "/usr/bin/x86_64-linux-gnu-gcc-15",
+      "sha256": "b5f1b773a7c733738352000c92a077dc5852a1a2fc6d836b1e411be1e9ec5f88",
+      "version": "x86_64-linux-gnu-gcc-15 (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+    },
+    "cmake": {
+      "path": "/usr/bin/cmake",
+      "sha256": "6e1dccda39845415d68eabb934c598998949c99ec4668625d571aee1827b05c7",
+      "version": "cmake version 4.2.3\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake)."
+    },
+    "ninja": {
+      "path": "/usr/bin/ninja",
+      "sha256": "91e9548850cda2799facfdaa7abe33f9e978832f85e98212255708a7bbe437f2",
+      "version": "1.13.2"
+    }
+  },
+  "completed_utc": "2026-11-30T19:39:23.843236+00:00",
+  "gate_receipt": {
+    "path": "gate-receipt.json",
+    "sha256": "3652eadbfc8a46c63c41f50e1ead4867e0b9e3e68d211d81254e5032eced3aec"
+  },
+  "gate": {
+    "PASS_lines": 48,
+    "diagnostic_cases": 3,
+    "negative_control_rejections": 4,
+    "seconds": 14.707147106993943,
+    "compilers": [
+      "GCC15.2",
+      "Clang21.1.8",
+      "Clang22.1.2"
+    ],
+    "standards": [
+      "C17",
+      "C23"
+    ],
+    "aggregate_stack_frames_bytes": {
+      "GCC": 560,
+      "Clang21": 0,
+      "Clang22": 0
+    },
+    "aggregate_struct_bytes": 536
+  },
+  "token": {
+    "id": "tok2",
+    "work_limit_seconds": 120,
+    "memory_limit_GiB": 4,
+    "minimum_host_available_GiB": 10,
+    "reported_work_seconds": 14.95,
+    "reported_hold_seconds": 15,
+    "reported_sampled_peak_anonymous_GiB": 0.02,
+    "reported_kernel_peak_total_GiB": 0.03,
+    "note": "Root compatibility gate only; owner build reused, no new exporter/model/AD build."
+  },
+  "archive_replay": {
+    "status": "PASS source preparation only",
+    "source_files": 195,
+    "receipt": "replay-validation/replay-receipt.json",
+    "receipt_sha256": "9f58d53789b53da130a95b718c41a05c25ab0ebd079b3d96195bf9233892c01c"
+  },
+  "replay_script_sha256": "cc8ebffc2149113a7551be85f837d847938161c53bf62842777370b950bf3e27"
+}
