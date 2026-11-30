@@ -148,7 +148,7 @@ covariance-only library timed above.
 
 `compiler-inlining/` keeps the owner's separate six-variant experiment. It
 covers the baseline compiler `7ae4081078` and the closure-inlining compiler
-`6f88903849`, the final candidate `cec2f75896` being documentation-only. For
+`6f8890384f`, the final candidate `cec2f75896` being documentation-only. For
 each compiler it times native LLVM and exported C from the old LLVM-CBE and
 from the landed bit-count fix. All variants use the historical GP-default model
 `65f8fac8` with five small fixtures. This experiment does not measure basis
