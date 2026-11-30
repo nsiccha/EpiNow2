@@ -1,0 +1,4 @@
+TRAJECTORY_HAVE (:q, :generation_pmf, :n_time, :seeding_time, :growth_tolerance, :growth_max_steps, :bp_n, :breakpoints, :n_centre, :reporting_pmf, :gp_on, :gp_M, :gp_L, :gp_future_fixed, :gp_fixed_from, :gp_stationary, :rho_lower, :rho_upper, :gp_squared_exponential)
+Test Summary:                                           | Pass  Total  Time
+Shared graph trajectory WANTs with dependency-only HAVE |  178    178  1.2s
+PASS native trajectories and three public portable cpp_source cuts

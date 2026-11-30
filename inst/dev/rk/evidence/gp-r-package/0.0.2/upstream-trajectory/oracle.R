@@ -1,0 +1,18 @@
+args <- commandArgs(trailingOnly=TRUE)
+stopifnot(length(args)==1L)
+p <- normalizePath(args[[1]])
+source(file.path(p,"historical-reference.R"))
+fixtures <- jsonlite::read_json(file.path(p,"fixtures.json"),simplifyVector=FALSE)$fixtures
+rows <- lapply(fixtures,function(x) {
+ d <- lapply(x$data,function(v)if(is.list(v))unlist(v,use.names=FALSE)else v)
+ for(name in c("cases","case_times","generation_pmf","reporting_pmf","breakpoints"))
+   d[[name]] <- as.numeric(unlist(x$data[[name]],use.names=FALSE))
+ d$rho_upper <- as.numeric(d$rho_upper)
+ q <- as.numeric(unlist(x$q,use.names=FALSE))
+ before <- serialize(list(q,d),NULL)
+ result <- primary_rt_delay_reference(q,d)
+ stopifnot(identical(before,serialize(list(q,d),NULL)))
+ list(name=x$name,R=unname(result$R),infections=unname(result$infections),reports=unname(result$reports))
+})
+jsonlite::write_json(list(status="PASS",kind="Unchanged historical independent manual R oracle; no compiled full-Stan transformed outputs",fixtures=rows),file.path(p,"oracle-results.json"),pretty=TRUE,auto_unbox=TRUE,digits=17)
+cat("PASS unchanged historical manual R oracle:",length(rows),"trajectory points; no fits/chains\n")

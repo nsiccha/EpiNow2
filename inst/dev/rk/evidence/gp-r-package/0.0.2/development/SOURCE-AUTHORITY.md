@@ -1,0 +1,3 @@
+The complete final source tree and source archive are authoritative. All numerical C/C++ sources are preserved byte for byte from the accepted worker outputs. Installation uses ordinary C17 and C++17 compilers only; no model/AD/CBE generator is run. The older gp-r-package-06lomu8 bundle is unchanged.
+
+render_boundary.py is historical scaffolding that authors only typed R marshalling. It is not a reconstruction of the complete final package, documentation or evidence. The final package/archive contains all reviewed changes and needs no scratch-only edits to build. Source and binary validation drivers preserve their exact original paths and commands for audit; see the final receipt for relocated artifact paths.

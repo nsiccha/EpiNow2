@@ -28,8 +28,9 @@ The [covariance increment](evidence/gp-covariance/README.md) adds runtime
 squared-exponential selection alongside Matérn 3/2, with its own verified
 Poisson checkpoint and 102 upstream gradient-comparison points.
 The [standalone GP evaluator](evidence/gp-r-package/README.md) packages the
-accepted static GP portable C as a separate developer R package, with source
-and isolated binary installation evidence.
+accepted static GP portable C, and the model's reproduction number, infection
+and expected-report trajectories, as a separate developer R package with
+source and isolated binary installation evidence.
 
 `predict_model(fit, data)` returns matrices of paired parameter draws, Rt,
 infections and expected reports. Infections include the seeding period first;

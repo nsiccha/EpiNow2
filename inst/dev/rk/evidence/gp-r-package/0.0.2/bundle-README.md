@@ -1,0 +1,15 @@
+# Deterministic trajectories in the developer R evaluator
+
+`rkgpeval`0.0.2 adds `gp_trajectories(q, data)`, returning named `R`, `infections`, and `expected_reports` vectors. The three numerical C++ files are exact public output queries of maintained model8277d46c, generated with pinned compilercec2. The adapter contains only scalar/pointer marshalling and status/allocation handling. It reads the shared19-input dependency set (q and18data fields); likelihood/prior-only fields may be omitted and are not coerced. Existing density/gradient C, CBE header, Rmath binding and evaluate.R remain unchanged.
+
+R and expected reports cover model days1..n_time. Infections contains seeding_time+n_time entries: seed-history days1-seeding_time..0, followed by model days1..n_time. These are deterministic trajectories, not predictive draws or fitted summaries.
+
+The complete `source/rkgpeval` tree and source archive under `acceptance/source-validation` are authoritative, self-contained package sources. Ordinary source installation needs C17/C++17 compilers and base R, with no Julia, LLVM, Enzyme or generator executable. Historical development scripts are retained for audit and are not a reconstruction requirement. The previous0.0.1 artifact bundle remains unchanged.
+
+Source installation and `R CMD check --no-manual --no-vignettes` passed on Linuxx86_64/R4.5.2/GCC15.2. The stripped binary was installed into a fresh private library with a read-only host filesystem, separate network namespace, live-loopback negative control, positive compiler/generator blockers and execution audit. Both installations passed trajectory fixtures and independent boundary checks, including dependency omission, prior-only q[3] NaN, inactive GP settings, recovery after short q/breakpoints, output indexing/ownership and empty-delay identity. Existing evaluator tests also pass. Exact counts/errors, logs, commands and hashes are in receipt.json and its linked acceptance receipts.
+
+To rebuild, create a private library and run `R CMD INSTALL --build --strip --library=PATH acceptance/source-validation/rkgpeval_0.0.2.tar.gz`. Run `R CMD check --no-manual --no-vignettes` on that archive. Set `R_LIBS_USER=PATH` when running the preserved tests. Installed help includes a runnable fixture example. No generated sources need modification.
+
+This establishes a developer evaluator increment only. No sampler/fits/chains, new AD/CBE run, Stan recompilation, CRAN submission or native macOS/Windows check occurred. Existing current-model NB2 gradients remain unaccepted. The model worker's native/direct-C++ oracle evidence is separately pinned in inst/provenance/trajectories; it is not represented as a new full-Stan transformed-output comparison.
+
+manifest.json hashes all preserved payload files except itself and the summary receipt. Historical receipts retain their original paths; the summary maps the final relative paths and hashes. Complete source and binary archives, generated sources, fixtures, licenses, compiler/check warnings and isolation audit are retained.

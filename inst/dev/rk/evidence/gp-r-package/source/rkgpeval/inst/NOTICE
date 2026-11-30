@@ -9,3 +9,7 @@ The Rmath binding is unchanged. No handwritten model derivative is included.
 Poisson/q-active kernels have numerical acceptance. NB2 gradients of this
 current artifact remain unaccepted; no new observation-family policy is added.
 This package is an evaluator, not a released EpiNow2 backend or CRAN submission.
+The three deterministic trajectory outputs are direct portable C++ WANT cuts
+of that same graph. Their source installation uses ordinary C++17 compilation;
+no new AD or LLVM-CBE export is involved. No likelihood/prior-only recipe is
+needed by these trajectory queries.

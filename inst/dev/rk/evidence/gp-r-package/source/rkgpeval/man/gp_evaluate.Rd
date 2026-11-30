@@ -12,7 +12,7 @@ to the parameter vector, using runtime data and optional prepared basis values.}
     Original and full do not evaluate this argument.}}
 \value{A list with numeric scalar \code{value} and numeric vector \code{gradient},
   the ordinary Enzyme derivative with respect to \code{q} only.}
-\details{The source package contains pre-generated C and requires only ordinary C
+\details{The source package contains pre-generated C and requires ordinary C17 and C++17
 compilation. Numerical acceptance covers the Poisson path with \code{q} active;
 NB2 gradients for this artifact remain unaccepted. This evaluator does not fit
 models and makes no inference or whole EpiNow2 package acceptance claim.
@@ -65,7 +65,7 @@ Required data fields:
     \item{\code{reporting_overdispersion}}{Float64 storage.}
     \item{\code{gp_squared_exponential}}{Bool storage.}
 }}
-\seealso{\code{\link{gp_basis}}}
+\seealso{\code{\link{gp_basis}}, \code{\link{gp_trajectories}}}
 \examples{
 fixture_data <- new.env(parent = baseenv())
 sys.source(system.file("test-data", "fixtures.R", package = "rkgpeval"),

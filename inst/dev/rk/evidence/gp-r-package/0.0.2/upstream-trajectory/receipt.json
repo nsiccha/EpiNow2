@@ -1,0 +1,272 @@
+{
+  "status": "PASS",
+  "purpose": "Deterministic R, infections, and reports WANT cuts from the sole maintained EpiNow2 primary graph",
+  "provenance": {
+    "model_path": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/generated/primary.jl",
+    "model_sha256": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+    "snapshot": "primary.jl",
+    "compiler_commit": "cec2f75896841d9ef62f6d68096d7b94f5884537",
+    "environment": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/env",
+    "environment_sha256": {
+      "Project.toml": "384276c3d863ec561e525ed21871e39c58fcd2d4f5b5d592bcfa2f40c5114721",
+      "Manifest.toml": "bc22d18c88405894a3af69d950f85dce7c06081484b937af86630dc8a9777f9f"
+    },
+    "manual_oracle_path": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-covariance/reference.R",
+    "manual_oracle_sha256": "ed578be4055fed84f20a9da597b1520b40f4dbca6b9b2aa9b0b55ed816d4621f",
+    "manual_oracle_historical_graph_sha256": "05f5907a89ca47b36f428987830629724a38df3b959db23a8c97a8f491737b95",
+    "manual_oracle_status": "unchanged equations sourced as independent test oracle; no full-Stan transformed output available for current graph",
+    "fixtures": 22,
+    "fits": 0,
+    "chains": 0,
+    "AD_runs": 0,
+    "CBE_runs": 0
+  },
+  "authoring": {
+    "maintained_source_changed": false,
+    "snapshot_is_byte_identical": true,
+    "public_apis": [
+      "plan",
+      "prepare",
+      "code_expr",
+      "cpp_source"
+    ],
+    "dependency_selection": "Remove each declared HAVE only when public plan can still satisfy the joint WANT tuple; reuse the resulting common union for all three cuts.",
+    "have_count": 19,
+    "schema": "schema.json",
+    "header": "trajectories.h",
+    "runtime": "portable",
+    "sources_frozen": true
+  },
+  "validation": {
+    "native_assertions": 178,
+    "accepted_points": 22,
+    "extra_cases": [
+      "gp_off_poison",
+      "changed_seed_empty_delay"
+    ],
+    "native_exit_code": 0,
+    "native_seconds": 63.27325593307614,
+    "compiled_commands": [
+      {
+        "name": "cpp-build",
+        "exit_code": 0,
+        "seconds": 2.002261727117002
+      },
+      {
+        "name": "manual-R-oracle",
+        "exit_code": 0,
+        "seconds": 0.6791562489233911
+      },
+      {
+        "name": "compiled-check",
+        "exit_code": 0,
+        "seconds": 0.11722548003308475
+      }
+    ],
+    "max_cpp_vs_native_scaled_error": 2.186379385719349e-15,
+    "max_cpp_vs_manual_R_scaled_error": 2.3506376565295807e-15,
+    "scaled_error_definition": "abs(actual-reference)/(1+abs(reference))",
+    "manual_R_points": 22,
+    "same_input_and_output_allocations_repeated_per_cut": 3,
+    "repeat_output_bytes_exact": true,
+    "input_bytes_preserved": true,
+    "native_outputs_do_not_alias_inputs_or_other_calls": true,
+    "output_prefix_suffix_and_surplus_guards_untouched": true,
+    "output_capacity_failures": {
+      "count": 72,
+      "status": 6,
+      "output_and_returned_length_unchanged": true,
+      "same_buffer_recovery": true
+    },
+    "short_q_or_breakpoint_failures": [
+      {
+        "field": "q",
+        "want": "R",
+        "status": 3,
+        "same_buffer_recovery": true
+      },
+      {
+        "field": "q",
+        "want": "infections",
+        "status": 3,
+        "same_buffer_recovery": true
+      },
+      {
+        "field": "q",
+        "want": "reports",
+        "status": 3,
+        "same_buffer_recovery": true
+      },
+      {
+        "field": "breakpoints",
+        "want": "R",
+        "status": 3,
+        "same_buffer_recovery": true
+      },
+      {
+        "field": "breakpoints",
+        "want": "infections",
+        "status": 3,
+        "same_buffer_recovery": true
+      },
+      {
+        "field": "breakpoints",
+        "want": "reports",
+        "status": 3,
+        "same_buffer_recovery": true
+      }
+    ],
+    "observation_and_prior_only_inputs_omitted": true,
+    "gp_off_unused_values_tested": [
+      "gp_M=-7",
+      "gp_L=-2",
+      "rho_lower=NaN",
+      "rho_upper=NaN"
+    ],
+    "source_environment_and_reference_hashes_unchanged": true
+  },
+  "time_indexing": {
+    "R": "length n_time; modeled days1..n_time",
+    "reports": "length n_time; expected report means at modeled days1..n_time",
+    "infections": "length seeding_time+n_time; seed history at relative days1-seeding_time..0, then modeled days1..n_time"
+  },
+  "scope": {
+    "full_current_Stan_trajectory_comparison": "Unavailable: no cached transformed outputs; constrain_pars/GQ path was not invoked. The manual R oracle is independent historical equation code with exact provenance above.",
+    "statistical_sampling": false,
+    "likelihood_or_gradient_acceptance": "Not part of this deterministic-output gate; no AD or active-NB2 evaluation performed.",
+    "invalid_active_GP_first_error_equivalence": "Not established; tested error cases are short active q/breakpoint inputs and output capacity.",
+    "ABI_invalid_descriptors": "Portable C ABI validates its storage descriptors independently of graph-level laziness.",
+    "warnings": "One Clang extraneous-parentheses equality warning retained verbatim in cpp-build.log.",
+    "new_Stan_compilations": 0,
+    "AD_runs": 0,
+    "CBE_runs": 0,
+    "fits": 0,
+    "chains": 0
+  },
+  "artifacts": {
+    "primary.jl": {
+      "sha256": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+      "bytes": 11718
+    },
+    "preparation.json": {
+      "sha256": "fac5b99791da1aa46c1c5efdab8ff7a0404d3dc1c53a915dc496c073e047401f",
+      "bytes": 1156
+    },
+    "fixtures.json": {
+      "sha256": "b63e88a35e5ad1a803b454ef26a4b5688ab2ad46469d7bb3a49779ceeb4dc027",
+      "bytes": 227407
+    },
+    "fixtures.jl": {
+      "sha256": "e354bc4476476de31b46af4c6b68c0ea0151a0e24d54345e54305e0b71d10cf9",
+      "bytes": 95209
+    },
+    "full-schema.json": {
+      "sha256": "b867186ffaf26b1d9b0d971d024a94fa8e25659a7edded41d9a4953b374711cf",
+      "bytes": 1415
+    },
+    "emit_native.jl": {
+      "sha256": "836df66e480d29dca160b02c889383c57c2ac59ed1ca1e29badfba03cec82d97",
+      "bytes": 4510
+    },
+    "run_native.py": {
+      "sha256": "d5442811c700df3b8bad98b579f0efdbc8f6a67314726df214e0894552c9833a",
+      "bytes": 1552
+    },
+    "abi.toml": {
+      "sha256": "5b1435d46de5c0b7a97d825a8a8e3767a60c6db87bd1e2270cea8933dd28d9c7",
+      "bytes": 24256
+    },
+    "prepare_abi.py": {
+      "sha256": "ddcdfbcc77f990932c60cf9b16ec16464ea3877768df22f2b80e443e9ff4ec89",
+      "bytes": 1400
+    },
+    "schema.json": {
+      "sha256": "d678d3f6c7ede0b1ae9d36e83e824272906f03e1ab7f24e9b0eef4b4a61913ce",
+      "bytes": 791
+    },
+    "trajectories.h": {
+      "sha256": "f6ae4871fbdc900331e20a33b281dfb4fbb55e620f7ce7013be7cde6dbf3639a",
+      "bytes": 2220
+    },
+    "native-code.txt": {
+      "sha256": "ee1010a5d4e9121874ab47ea5007f5b5d891368ac1e250f5a7033419bf060eec",
+      "bytes": 33461
+    },
+    "emission.toml": {
+      "sha256": "0cb291431c9778b47122a665471081f31a7fc7e65d78ce9872444f072b74da81",
+      "bytes": 346
+    },
+    "native-results.toml": {
+      "sha256": "8b7340539c214b665c33ab5536f21120d12d3cc88e871952c5481d4e77747f2b",
+      "bytes": 206349
+    },
+    "native-results.json": {
+      "sha256": "94a50cfbf2528337a711de3ec382e9b384b6a1962edee5120fed746f68f32e8d",
+      "bytes": 291023
+    },
+    "native-receipt.json": {
+      "sha256": "720f3afdaee51b3af4df9232b44ba3f027af26b23226000872e66a17ed2acee4",
+      "bytes": 3190
+    },
+    "native.log": {
+      "sha256": "2d0387438a6fba5c076297d08bc361d802098165198d3dee80cca09f93d37c5a",
+      "bytes": 488
+    },
+    "historical-reference.R": {
+      "sha256": "ed578be4055fed84f20a9da597b1520b40f4dbca6b9b2aa9b0b55ed816d4621f",
+      "bytes": 8386
+    },
+    "oracle.R": {
+      "sha256": "16096ce9fe1ca5a0d053d3ad02e97f3b0c6b35073cb5164c51b0a7dd9caeab15",
+      "bytes": 1163
+    },
+    "oracle-results.json": {
+      "sha256": "54c933495b152195143ff950cab682a75b0200d18ed45a1f67b34f493f3c66e4",
+      "bytes": 205879
+    },
+    "manual-R-oracle.log": {
+      "sha256": "872f175f0fe59bb0a325f07b5e4bbb8e3d078097fd9414720310ca02e1ebc483",
+      "bytes": 80
+    },
+    "check_compiled.py": {
+      "sha256": "eda3144c6e5ef53a7e0fe8a3e5b9faedd9cf0f0578aa9244c8cdb5b069b4c6a0",
+      "bytes": 5552
+    },
+    "run_compiled.py": {
+      "sha256": "e3defb47b5db82903848131dff2d629c54dc70616ea143974953acb22bdcf9e7",
+      "bytes": 1942
+    },
+    "compiled-results.json": {
+      "sha256": "d86f0209e9ef5f4b5b4bc1041f79c837b32f23fb5d86415e38f6aeb846af327f",
+      "bytes": 362727
+    },
+    "compiled-receipt.json": {
+      "sha256": "1ae2fdfb56e1bda28dcf3abb23353859b6fe70613ee03b341a2a6d17217de8af",
+      "bytes": 5976
+    },
+    "cpp-build.log": {
+      "sha256": "63a0701b6d9f9b32133a3dd3d78ceb74c5c8ce512bec8d5bf18dc21bfab49c81",
+      "bytes": 913
+    },
+    "compiled-check.log": {
+      "sha256": "ac8fc741884f3882bbb57a1ca18da74b94c7db12b4dd69316d41a97fb16c5b6f",
+      "bytes": 95
+    },
+    "trajectories.so": {
+      "sha256": "17c0bc1e2d37efaea8bd6c82d4733290c2293ccfc4fbada20f26a9751b9807f4",
+      "bytes": 32632
+    },
+    "emitted/epinow2_R.cpp": {
+      "sha256": "98143d79dd37ac7aaee528f0b441aad8d439fc54d62ea4d1215867f83672ca53",
+      "bytes": 59015
+    },
+    "emitted/epinow2_infections.cpp": {
+      "sha256": "69ea0603a22f89262abaefcb9f3080bbb8261b808eb1b935ea1d9c319021d612",
+      "bytes": 81159
+    },
+    "emitted/epinow2_reports.cpp": {
+      "sha256": "a1106b9e6dcc9da049a07f6a62d1b2ce89bd41e3549966d6965557d776ae1413",
+      "bytes": 88537
+    }
+  }
+}

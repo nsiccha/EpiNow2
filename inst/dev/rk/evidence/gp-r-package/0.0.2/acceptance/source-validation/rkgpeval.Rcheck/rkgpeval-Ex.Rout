@@ -1,0 +1,90 @@
+
+R version 4.5.2 (2025-10-31) -- "[Not] Part in a Rumble"
+Copyright (C) 2025 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> pkgname <- "rkgpeval"
+> source(file.path(R.home("share"), "R", "examples-header.R"))
+> options(warn = 1)
+> library('rkgpeval')
+> 
+> base::assign(".oldSearch", base::search(), pos = 'CheckExEnv')
+> base::assign(".old_wd", base::getwd(), pos = 'CheckExEnv')
+> cleanEx()
+> nameEx("gp_evaluate")
+> ### * gp_evaluate
+> 
+> flush(stderr()); flush(stdout())
+> 
+> ### Name: gp_evaluate
+> ### Title: Evaluate the compiled model density and parameter gradient
+> ### Aliases: gp_evaluate
+> 
+> ### ** Examples
+> 
+> fixture_data <- new.env(parent = baseenv())
+> sys.source(system.file("test-data", "fixtures.R", package = "rkgpeval"),
++            envir = fixture_data)
+> fixture <- fixture_data$fixtures[[1L]]
+> basis <- gp_basis(fixture$data)
+> result <- gp_evaluate(fixture$q, fixture$data, mode = "staged", basis = basis)
+> result$value
+[1] -38.56624
+> 
+> 
+> 
+> cleanEx()
+> nameEx("gp_trajectories")
+> ### * gp_trajectories
+> 
+> flush(stderr()); flush(stdout())
+> 
+> ### Name: gp_trajectories
+> ### Title: Return deterministic compiled model trajectories
+> ### Aliases: gp_trajectories
+> 
+> ### ** Examples
+> 
+> fixture_data <- new.env(parent = baseenv())
+> sys.source(system.file("test-data", "fixtures.R", package = "rkgpeval"),
++            envir = fixture_data)
+> fixture <- fixture_data$fixtures[[1L]]
+> paths <- gp_trajectories(fixture$q, fixture$data)
+> length(paths$R)
+[1] 15
+> length(paths$infections)
+[1] 18
+> paths$expected_reports
+ [1]  9.295435  9.937569 10.594764 11.232068 12.126581 13.487377 14.763277
+ [8] 15.906899 16.489851 15.900762 15.475123 15.447097 15.353900 15.548619
+[15] 15.880255
+> 
+> 
+> 
+> ### * <FOOTER>
+> ###
+> cleanEx()
+> options(digits = 7L)
+> base::cat("Time elapsed: ", proc.time() - base::get("ptime", pos = 'CheckExEnv'),"\n")
+Time elapsed:  0.339 0.018 0.411 0 0 
+> grDevices::dev.off()
+null device 
+          1 
+> ###
+> ### Local variables: ***
+> ### mode: outline-minor ***
+> ### outline-regexp: "\\(> \\)?### [*]+" ***
+> ### End: ***
+> quit('no')

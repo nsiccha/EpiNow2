@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "review_scope": "Read-only exact saved density and q-gradient IEEE754 comparison between current-model native LLVM and portable C; no reruns",
+  "values_compared": 126,
+  "native": {
+    "path": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a-404f/comparison-native.json",
+    "sha256": "ee394ce015b9f0cd5991ca1cad57a4c7c2959c11168d2ced9b705d7fdbaa8bdc"
+  },
+  "portable_c": {
+    "path": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a-404f/c/comparison.json",
+    "sha256": "ee394ce015b9f0cd5991ca1cad57a4c7c2959c11168d2ced9b705d7fdbaa8bdc"
+  },
+  "native_summary": {
+    "points": 42,
+    "malformed_inputs_rejected": 12,
+    "density_max_absolute_error": 1.3882868188375141e-09,
+    "gradient_max_scaled_fd_error": 7.236563507129357e-09,
+    "stan_gradient_max_absolute_difference": 0.12384936341550201,
+    "attribution_max_absolute_residual": 2.42583651477446e-06,
+    "attribution_max_scaled_residual": 3.780023396044044e-12
+  },
+  "portable_summary": {
+    "points": 42,
+    "malformed_inputs_rejected": 12,
+    "density_max_absolute_error": 1.3882868188375141e-09,
+    "gradient_max_scaled_fd_error": 7.236563507129357e-09,
+    "stan_gradient_max_absolute_difference": 0.12384936341550201,
+    "attribution_max_absolute_residual": 2.42583651477446e-06,
+    "attribution_max_scaled_residual": 3.780023396044044e-12
+  },
+  "plugin_sha256": "4354bd1a2442ba539a735bcd5eedf63e68682dd330751d9acaa7c8f7a93737d8",
+  "run_terminal": "[kb-run-compact] exit=0 elapsed=16s ended=2026-11-30T22:06:04Z",
+  "sanitizer_log_bytes": 0
+}

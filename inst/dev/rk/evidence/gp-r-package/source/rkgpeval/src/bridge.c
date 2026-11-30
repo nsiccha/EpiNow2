@@ -1,4 +1,4 @@
-/* R-owned marshalling only. Model values/gradients stay in unchanged kernel.c. */
+/* R-owned marshalling only. Numerical work stays in generated C/C++ sources. */
 #define R_NO_REMAP
 #include <R.h>
 #include <Rinternals.h>
@@ -9,6 +9,7 @@
 #include <math.h>
 #include <string.h>
 #include "model_abi.h"
+#include "trajectory_abi.h"
 
 static SEXP field(SEXP data, const char *name) {
     if (TYPEOF(data) != VECSXP) Rf_error("data must be a named list");
@@ -43,11 +44,14 @@ static int64_t i64_element(SEXP x, R_xlen_t j, const char *name) {
         Rf_error("'%s' must contain representable Int64 values", name);
     return (int64_t)v;
 }
-static uint64_t read_i64_scalar(SEXP x, const char *name) {
+static int64_t read_signed_i64_scalar(SEXP x, const char *name) {
     numeric(x, name);
     if (XLENGTH(x) != 1) Rf_error("'%s' must have length one", name);
+    return i64_element(x, 0, name);
+}
+static uint64_t read_i64_scalar(SEXP x, const char *name) {
     /* Signed-to-unsigned conversion preserves the CBE integer bit pattern. */
-    return (uint64_t)i64_element(x, 0, name);
+    return (uint64_t)read_signed_i64_scalar(x, name);
 }
 static unsigned char read_bool_scalar(SEXP x, const char *name) {
     if (XLENGTH(x) != 1) Rf_error("'%s' must have length one", name);
@@ -211,9 +215,103 @@ SEXP rkgp_basis(SEXP data) {
     if (filled != n) Rf_error("basis length changed between query and fill");
     UNPROTECT(1); return result;
 }
+/* Trajectory HAVE marshalling; no likelihood/prior-only inputs are read. */
+static const double *read_trajectory_real_vector(SEXP x, const char *name,
+        int64_t *n, int *protections) {
+    uint64_t size;
+    double *value = read_real_vector(x, name, &size, protections);
+    /* vector_length has already established size <= INT64_MAX. */
+    *n = (int64_t)size;
+    return value;
+}
+static const int64_t *read_trajectory_i64_vector(SEXP x, const char *name,
+        int64_t *n, int *protections) {
+    uint64_t size;
+    int64_t *value = read_i64_vector(x, name, &size, protections);
+    *n = (int64_t)size;
+    return value;
+}
+typedef struct {
+    const double *q;
+    int64_t q_n;
+    const double *generation_pmf;
+    int64_t generation_pmf_n;
+    int64_t n_time;
+    int64_t seeding_time;
+    double growth_tolerance;
+    int64_t growth_max_steps;
+    int64_t bp_n;
+    const int64_t *breakpoints;
+    int64_t breakpoints_n;
+    int64_t n_centre;
+    const double *reporting_pmf;
+    int64_t reporting_pmf_n;
+    bool gp_on;
+    int64_t gp_M;
+    double gp_L;
+    bool gp_future_fixed;
+    int64_t gp_fixed_from;
+    bool gp_stationary;
+    double rho_lower;
+    double rho_upper;
+    bool gp_squared_exponential;
+} trajectory_args;
+static trajectory_args read_trajectory_model(SEXP q, SEXP data, int *protections) {
+    trajectory_args a;
+    a.q = read_trajectory_real_vector(q, "q", &a.q_n, protections);
+    a.generation_pmf = read_trajectory_real_vector(field(data, "generation_pmf"), "generation_pmf", &a.generation_pmf_n, protections);
+    a.n_time = read_signed_i64_scalar(field(data, "n_time"), "n_time");
+    a.seeding_time = read_signed_i64_scalar(field(data, "seeding_time"), "seeding_time");
+    a.growth_tolerance = read_real_scalar(field(data, "growth_tolerance"), "growth_tolerance");
+    a.growth_max_steps = read_signed_i64_scalar(field(data, "growth_max_steps"), "growth_max_steps");
+    a.bp_n = read_signed_i64_scalar(field(data, "bp_n"), "bp_n");
+    a.breakpoints = read_trajectory_i64_vector(field(data, "breakpoints"), "breakpoints", &a.breakpoints_n, protections);
+    a.n_centre = read_signed_i64_scalar(field(data, "n_centre"), "n_centre");
+    a.reporting_pmf = read_trajectory_real_vector(field(data, "reporting_pmf"), "reporting_pmf", &a.reporting_pmf_n, protections);
+    a.gp_on = read_bool_scalar(field(data, "gp_on"), "gp_on");
+    a.gp_M = read_signed_i64_scalar(field(data, "gp_M"), "gp_M");
+    a.gp_L = read_real_scalar(field(data, "gp_L"), "gp_L");
+    a.gp_future_fixed = read_bool_scalar(field(data, "gp_future_fixed"), "gp_future_fixed");
+    a.gp_fixed_from = read_signed_i64_scalar(field(data, "gp_fixed_from"), "gp_fixed_from");
+    a.gp_stationary = read_bool_scalar(field(data, "gp_stationary"), "gp_stationary");
+    a.rho_lower = read_real_scalar(field(data, "rho_lower"), "rho_lower");
+    a.rho_upper = read_real_scalar(field(data, "rho_upper"), "rho_upper");
+    a.gp_squared_exponential = read_bool_scalar(field(data, "gp_squared_exponential"), "gp_squared_exponential");
+    return a;
+}
+typedef int (*trajectory_function)(const double *q, int64_t q_n, const double *generation_pmf, int64_t generation_pmf_n, int64_t n_time, int64_t seeding_time, double growth_tolerance, int64_t growth_max_steps, int64_t bp_n, const int64_t *breakpoints, int64_t breakpoints_n, int64_t n_centre, const double *reporting_pmf, int64_t reporting_pmf_n, bool gp_on, int64_t gp_M, double gp_L, bool gp_future_fixed, int64_t gp_fixed_from, bool gp_stationary, double rho_lower, double rho_upper, bool gp_squared_exponential, double *result,
+        int64_t capacity, int64_t *length);
+SEXP rkgp_trajectories(SEXP q, SEXP data) {
+    int protections = 0;
+    trajectory_args a = read_trajectory_model(q, data, &protections);
+    const trajectory_function functions[] = {
+        epinow2_R, epinow2_infections, epinow2_reports
+    };
+    const char *const labels[] = {"R", "infections", "expected_reports"};
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 3)); ++protections;
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 3)); ++protections;
+    for (int j = 0; j < 3; ++j) {
+        int64_t n = 0;
+        check_status((uint32_t)functions[j](a.q, a.q_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.growth_tolerance, a.growth_max_steps, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.gp_stationary, a.rho_lower, a.rho_upper, a.gp_squared_exponential, NULL, 0, &n));
+        if (n < 0 || (uint64_t)n > (uint64_t)R_XLEN_T_MAX ||
+                (uint64_t)n > SIZE_MAX / sizeof(double))
+            Rf_error("trajectory length exceeds R allocation limits");
+        SEXP values = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n)); ++protections;
+        int64_t filled = n;
+        check_status((uint32_t)functions[j](a.q, a.q_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.growth_tolerance, a.growth_max_steps, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.gp_stationary, a.rho_lower, a.rho_upper, a.gp_squared_exponential, REAL(values), n, &filled));
+        if (filled != n) Rf_error("trajectory length changed between query and fill");
+        SET_VECTOR_ELT(result, j, values);
+        SET_STRING_ELT(names, j, Rf_mkChar(labels[j]));
+    }
+    Rf_setAttrib(result, R_NamesSymbol, names);
+    UNPROTECT(protections);
+    return result;
+}
+
 static const R_CallMethodDef methods[] = {
     {"rkgp_evaluate", (DL_FUNC)&rkgp_evaluate, 4},
     {"rkgp_basis", (DL_FUNC)&rkgp_basis, 1},
+    {"rkgp_trajectories", (DL_FUNC)&rkgp_trajectories, 2},
     {NULL, NULL, 0}
 };
 void attribute_visible R_init_rkgpeval(DllInfo *dll) {
