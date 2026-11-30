@@ -66,12 +66,22 @@ generated vector loop. The evidence, including the stack-usage report, is in
 `evidence/fixed-dispersion-static-952f/`. The runtime-activity repair remains a
 separate, unlanded Enzyme candidate.
 
-Compiled NB2 gradients are not accepted. The owner's active-concentration AD
-probe also found an incorrect gradient and memory corruption. Fixed dispersion
-is a distinct activity case: the wrapper marks only the two model coordinates
-active and keeps dispersion constant. Neither case is claimed safe until its
-actual gradient and memory checks pass. No model maths or input-check
-workaround is substituted downstream.
+Current acceptance status:
+
+- **Fixed dispersion, native LLVM, static activity: accepted** on the emitted
+  source above (`12bdb394`, compiler `7ae4081078`).
+- **Fixed dispersion, portable C: not accepted.** The exported C overflows R's C
+  stack.
+- **Fixed dispersion, runtime activity: not accepted** with the Enzyme builds
+  tested here. A candidate Enzyme repair awaits its decision.
+- **Active dispersion: not accepted.** The owner's active-concentration probe
+  found an incorrect gradient and memory corruption, and no dispersion prior,
+  Jacobian or active-dispersion run of the full model exists here.
+- **Current graph:** the current `primary.jl` (`8277d46c`) has not been
+  re-emitted for NB2. Its only change, the GP basis recipe, is disabled in this
+  driver.
+
+No model maths or input-check workaround is substituted downstream.
 
 To reproduce the full compiled comparison after that support is available,
 set the toolchain variables documented by `run.sh`, then run from the EpiNow2
