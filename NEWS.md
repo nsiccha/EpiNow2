@@ -66,8 +66,8 @@
 - Named the developer graph's GP sine basis as one recipe that can be prepared
   once and supplied to later density evaluations.
 - Recorded developer evidence for the fixed-dispersion negative-binomial
-  gradient memory failure, a fresh GP compiler acceptance and GP covariance
-  timings.
+  gradient memory failure, a fresh GP compiler acceptance, and timings for GP
+  covariance, GP basis staging and compiler inlining.
 
 - The prior choice guide vignette now draws more samples in its `estimate_secondary()` examples to avoid low tail effective sample size warnings in the rendered output.
 - Clarified the Stan documentation for delay-related vectors and their lookup index arrays, naming them explicitly as ragged data structures and linking to the Stan User's Guide section on the topic.

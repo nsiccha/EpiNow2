@@ -1,0 +1,51 @@
+{
+  "emitter_commit": "6f8890384fd00987f0d50b26cf51f510434e2efb",
+  "status": "PASS",
+  "commands": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "/home/niko/.local/state/kb-agents-worktrees/ReactiveKernels-cran-inline/benchmark/cpp_export/export.py",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/enzyme-wrapper.cpp",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/export",
+        "--clang",
+        "/usr/lib/llvm-21/bin/clang++",
+        "--opt",
+        "/usr/lib/llvm-21/bin/opt",
+        "--enzyme",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/enzyme-build21/Enzyme/LLVMEnzyme-21.so",
+        "--cbe",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-landed-freeze/llvm-cbe"
+      ],
+      "exit_code": 0,
+      "log": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/acceptance-0.log"
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-default/check_compiled.py",
+        "--artifacts-dir",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp",
+        "--llvm"
+      ],
+      "exit_code": 0,
+      "log": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/acceptance-1.log"
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-default/check_compiled.py",
+        "--artifacts-dir",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp"
+      ],
+      "exit_code": 0,
+      "log": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/acceptance-2.log"
+    }
+  ],
+  "fits": false,
+  "generated_source_or_IR_edited": false,
+  "fresh_ordinary_Enzyme": true,
+  "basis_staging": false,
+  "ABI_matches_landed_compiler": true,
+  "CBE_sha256": "df6a7efb65eef0486c22aca614c1ae2876bc04c73fd8ab7b0286fe57fce45d5a"
+}

@@ -1,0 +1,108 @@
+[[cases]]
+reference_gradient = 0.0
+native_scan = 0.0
+reference_value = 0.0
+native_finite_difference = 0.0
+x = []
+a = -0.4
+native_recurrence = 0.0
+n = 0
+[[cases]]
+reference_gradient = 0.0
+native_scan = 0.0
+reference_value = 0.0
+native_finite_difference = 0.0
+x = []
+a = 0.0
+native_recurrence = 0.0
+n = 0
+[[cases]]
+reference_gradient = 0.0
+native_scan = 0.0
+reference_value = 0.0
+native_finite_difference = 0.0
+x = []
+a = 0.7
+native_recurrence = 0.0
+n = 0
+[[cases]]
+reference_gradient = 0.0
+native_scan = -0.27
+reference_value = -0.27
+native_finite_difference = 0.0
+x = [-0.27]
+a = -0.4
+native_recurrence = -0.27
+n = 1
+[[cases]]
+reference_gradient = 0.0
+native_scan = -0.27
+reference_value = -0.27
+native_finite_difference = 0.0
+x = [-0.27]
+a = 0.0
+native_recurrence = -0.27
+n = 1
+[[cases]]
+reference_gradient = 0.0
+native_scan = -0.27
+reference_value = -0.27
+native_finite_difference = 0.0
+x = [-0.27]
+a = 0.7
+native_recurrence = -0.27
+n = 1
+[[cases]]
+reference_gradient = 0.28600000000000003
+native_scan = -0.4112
+reference_value = -0.4112
+native_finite_difference = 0.28599999993272895
+x = [-0.27, 0.34, -0.41000000000000003]
+a = -0.4
+native_recurrence = -0.4112
+n = 3
+[[cases]]
+reference_gradient = 0.07
+native_scan = -0.34
+reference_value = -0.34
+native_finite_difference = 0.06999999996315509
+x = [-0.27, 0.34, -0.41000000000000003]
+a = 0.0
+native_recurrence = -0.34
+n = 3
+[[cases]]
+reference_gradient = -0.308
+native_scan = -0.4233
+reference_value = -0.4233
+native_finite_difference = -0.3079999999489047
+x = [-0.27, 0.34, -0.41000000000000003]
+a = 0.7
+native_recurrence = -0.4233
+n = 3
+[[cases]]
+reference_gradient = -3.0761526832890436
+native_scan = 1.823015873015789
+reference_value = 1.8230158730157893
+native_finite_difference = -3.076152683356703
+x = [-0.27, 0.34, -0.41000000000000003, 0.48000000000000004, -0.55, 0.6200000000000001, -0.6900000000000001, 0.76, -0.8300000000000001, 0.9000000000000001, -0.97, 1.04, -1.11, 1.1800000000000002, -1.25, 1.32, -1.3900000000000001, 1.4600000000000002, -1.53, 1.6, -1.6700000000000002, 1.74, -1.81, 1.8800000000000001, -1.9500000000000002, 2.0200000000000005, -2.0900000000000003, 2.16, -2.2300000000000004, 2.3000000000000003]
+a = -0.4
+native_recurrence = 1.823015873015789
+n = 30
+[[cases]]
+reference_gradient = -1.25
+native_scan = 1.0500000000000003
+reference_value = 1.0500000000000003
+native_finite_difference = -1.249999999619611
+x = [-0.27, 0.34, -0.41000000000000003, 0.48000000000000004, -0.55, 0.6200000000000001, -0.6900000000000001, 0.76, -0.8300000000000001, 0.9000000000000001, -0.97, 1.04, -1.11, 1.1800000000000002, -1.25, 1.32, -1.3900000000000001, 1.4600000000000002, -1.53, 1.6, -1.6700000000000002, 1.74, -1.81, 1.8800000000000001, -1.9500000000000002, 2.0200000000000005, -2.0900000000000003, 2.16, -2.2300000000000004, 2.3000000000000003]
+a = 0.0
+native_recurrence = 1.0500000000000003
+n = 30
+[[cases]]
+reference_gradient = -1.7070639284733504
+native_scan = 0.303582626830867
+reference_value = 0.30358262683086634
+native_finite_difference = -1.7070639285465816
+x = [-0.27, 0.34, -0.41000000000000003, 0.48000000000000004, -0.55, 0.6200000000000001, -0.6900000000000001, 0.76, -0.8300000000000001, 0.9000000000000001, -0.97, 1.04, -1.11, 1.1800000000000002, -1.25, 1.32, -1.3900000000000001, 1.4600000000000002, -1.53, 1.6, -1.6700000000000002, 1.74, -1.81, 1.8800000000000001, -1.9500000000000002, 2.0200000000000005, -2.0900000000000003, 2.16, -2.2300000000000004, 2.3000000000000003]
+a = 0.7
+native_recurrence = 0.303582626830867
+n = 30

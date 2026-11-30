@@ -1,0 +1,82 @@
+{
+  "fixture_path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-default/fixtures.json",
+  "model_sha256": "65f8fac82fdb575ab286a752da89aa89d10a054dc5272108f21046b5c08a7fd1",
+  "variants": {
+    "baseline_native": {
+      "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost/baseline-native.so",
+      "original_library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/gp-llvm.so",
+      "sha256": "2095c666aa0f223491b0584a5308d3881d163f8b32c78f681da3b438c19318d1",
+      "existing_compile_command": [
+        "/usr/lib/llvm-21/bin/clang++",
+        "-O2",
+        "-fPIC",
+        "-shared",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/export/optimized.ll",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/gp-llvm.so"
+      ],
+      "existing_compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)"
+    },
+    "baseline_oldCBE": {
+      "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost/baseline-oldCBE.so",
+      "original_library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/gp.so",
+      "sha256": "49bf1308f8f05d8f0bba8a8059b99a1fcd33434dde088f292a0c5049b897e58f",
+      "existing_compile_command": [
+        "cc",
+        "-std=c17",
+        "-O2",
+        "-fPIC",
+        "-shared",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/export/kernel.c",
+        "-lm",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/gp.so"
+      ],
+      "existing_compiler": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+    },
+    "baseline_newCBE": {
+      "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost/baseline-newCBE.so",
+      "optimized_IR": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/export/optimized.ll",
+      "sha256": "e828aa1ca78d0a9dfd140d2ba9782c4d90fffe40a11e015199f3ccf4055014ad",
+      "C_sha256": "7a36f518b1038ca9704505062f6b46e4e9247f7953e6700c459a81e5d069df31"
+    },
+    "inline_native": {
+      "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost/inline-native.so",
+      "original_library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/gp-llvm.so",
+      "sha256": "8ecd4ac1cc8e68b50f8cfe183a2c00e62ac1b13c4a659d2e0ebd3d1087e7b353",
+      "existing_compile_command": [
+        "/usr/lib/llvm-21/bin/clang++",
+        "-O2",
+        "-fPIC",
+        "-shared",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/export/optimized.ll",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/gp-llvm.so"
+      ],
+      "existing_compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)"
+    },
+    "inline_oldCBE": {
+      "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost/inline-oldCBE.so",
+      "original_library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/gp.so",
+      "sha256": "236943cd221dbf4d59dd588ceb94ee80df226e759c1f1865d3d9107e7fc7e382",
+      "existing_compile_command": [
+        "cc",
+        "-std=c17",
+        "-O2",
+        "-fPIC",
+        "-shared",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/export/kernel.c",
+        "-lm",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/gp.so"
+      ],
+      "existing_compiler": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+    },
+    "inline_newCBE": {
+      "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost/inline-newCBE.so",
+      "optimized_IR": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/export/optimized.ll",
+      "sha256": "c0b6de52af251304fc04c4eb0bd5866b584102c8a94cdd4e9f12ead201eb045d",
+      "C_sha256": "5c567aa6ff2c7a5f16e04a736b5abd36eb11d38a08fdc02148c703a5c5e29ec8"
+    }
+  }
+}

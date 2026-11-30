@@ -115,3 +115,50 @@ constructor precomputes the basis matrix once, whereas this RK library
 recomputes the sine basis on every gradient. Both paths are timed as they
 execute. Scripts and receipts are byte-identical to the owner's run; the bridge
 object and library are pinned by hash in `receipt.json` and are not included.
+
+## GP basis staging timing
+
+`gp-basis-staging/` times the current unified graph (`../evidence/gp-preprocessing/`)
+on compiler `7ae4081078`, using Poisson cases. Three ordinary-Enzyme libraries
+from that one graph are compared: the original model `12bdb394`, the factored
+full density and the staged density that takes a prepared basis. These run
+against the cached full native Stan library. The basis preparation call is timed
+separately. The Stan constructor cost is whole-model and one-off, not isolated
+basis timing.
+
+All three RK libraries return exactly equal gradients at the 12 checked points.
+Each backend reproduces its saved reference exactly. Raw Stan and RK gradients
+still differ by up to 3.47e-3, from finite-Newton versus implicit-root
+sensitivities. Measured time was 5.6 seconds, with no recompilation, fits or
+chains.
+
+| Fixture | Original (µs) | Full (µs) | Staged (µs) | Stan (µs) | Basis prep (µs) |
+|---|---:|---:|---:|---:|---:|
+| `gp_off` | 18.8 | 19.2 | 19.0 | 4.4 | 0.0 |
+| `default_GP_prior_settings` | 29.0 | 31.1 | 26.8 | 5.9 | 0.9 |
+| `more_basis` | 40.5 | 43.2 | 33.6 | 6.1 | 2.8 |
+| `SE_length100_basis16` | 241.4 | 257.7 | 178.8 | 11.4 | 23.7 |
+
+Staging removes up to 26% of the original gradient time, at length 100 with 16
+basis functions. It still costs 4.3–15.7 times cached Stan. These absolute times
+use the unified Poisson/NB2 graph and must not be compared with the
+covariance-only library timed above.
+
+## Compiler inlining and C export cost
+
+`compiler-inlining/` keeps the owner's separate six-variant experiment. It
+covers the baseline compiler `7ae4081078` and the closure-inlining compiler
+`6f88903849`, the final candidate `cec2f75896` being documentation-only. For
+each compiler it times native LLVM and exported C from the old LLVM-CBE and
+from the landed bit-count fix. All variants use the historical GP-default model
+`65f8fac8` with five small fixtures. This experiment does not measure basis
+staging and does not compare with Stan; see `compiler-inlining/cost/README.md`
+for the full table.
+
+Inlining made native LLVM 2.48–3.53 times faster. With both changes, exported C
+was 5.29–11.04 times faster than the baseline old-CBE C. The inlined C from the
+new LLVM-CBE took 0.970–1.050 times the native LLVM time, within run
+variability. Gradients from the old and new LLVM-CBE builds were byte-identical
+for each compiler, and inputs were unchanged. `compiler-inlining/gp/` pins the
+inlined compiler's fresh 23-fixture LLVM and C acceptance for that model.
+`compiler-inlining/generic/` pins its 72-check generic recurrence acceptance.

@@ -1,0 +1,9 @@
+baseline-cbe exit 0
+baseline-gcc exit 0
+inline-cbe exit 0
+inline-gcc exit 0
+bridge-gcc exit 0
+benchmark exit 0
+PASS: source hashes unchanged; results and receipt written
+
+exit_code=0

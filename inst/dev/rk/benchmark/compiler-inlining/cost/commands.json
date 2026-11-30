@@ -1,0 +1,87 @@
+[
+  {
+    "argv": [
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-landed-bit-counts/llvm-cbe",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/export/optimized.ll",
+      "-o",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost/baseline-newCBE.c"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.11388773005455732,
+    "log": "baseline-cbe.log"
+  },
+  {
+    "argv": [
+      "gcc",
+      "-std=c17",
+      "-O2",
+      "-fPIC",
+      "-shared",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost/baseline-newCBE.c",
+      "-lm",
+      "-o",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost/baseline-newCBE.so"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.881660590879619,
+    "log": "baseline-gcc.log"
+  },
+  {
+    "argv": [
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-landed-bit-counts/llvm-cbe",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/export/optimized.ll",
+      "-o",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost/inline-newCBE.c"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.06373644014820457,
+    "log": "inline-cbe.log"
+  },
+  {
+    "argv": [
+      "gcc",
+      "-std=c17",
+      "-O2",
+      "-fPIC",
+      "-shared",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost/inline-newCBE.c",
+      "-lm",
+      "-o",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost/inline-newCBE.so"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 2.02604367909953,
+    "log": "inline-gcc.log"
+  },
+  {
+    "argv": [
+      "gcc",
+      "-std=c17",
+      "-O2",
+      "-fPIC",
+      "-shared",
+      "-I/usr/share/R/include",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost/gp_bridge.c",
+      "-L/usr/lib/R/lib",
+      "-lR",
+      "-ldl",
+      "-lm",
+      "-o",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost/gp_bridge.so"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.11640274105593562,
+    "log": "bridge-gcc.log"
+  },
+  {
+    "argv": [
+      "Rscript",
+      "--vanilla",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost/benchmark.R",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/cost"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 11.910072376951575,
+    "log": "benchmark.log"
+  }
+]

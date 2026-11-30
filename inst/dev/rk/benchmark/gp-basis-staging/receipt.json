@@ -1,0 +1,56 @@
+{
+  "status": "PASS matched-preprocessing benchmark",
+  "compiler_commit": "7ae408107889ecb40032862bac8bf0cc025d7ae7",
+  "model_sha256": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+  "commands": [
+    [
+      "R",
+      "CMD",
+      "SHLIB",
+      "gp_bridge.c",
+      "-o",
+      "gp_bridge.so",
+      "-ldl"
+    ],
+    [
+      "Rscript",
+      "--vanilla",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/matched-benchmark/benchmark.R",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/matched-benchmark"
+    ]
+  ],
+  "model_recompiles": 0,
+  "Stan_recompiles": 0,
+  "fits": 0,
+  "chains": 0,
+  "measured_elapsed_seconds": 5.5984769116621464,
+  "input_sha256_before_and_after": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/receipt.json": "b9339708e310ed982077bf126dd191e518c5cdf163d96b6a69a77aa7c39ad02f",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/primary.jl": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/original-primary.jl": "12bdb394acc271d941fcba60cf07285cc4f8212bbfb3dc9b66c39f3fb1afcdf0",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/basis.patch": "64360f2663e0f1f114af043d7c5ab0d10d4f3686005cd4654e4b34f0a18b2c65",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/emitted/compiled-receipt.json": "9b27a116233f4071c631f4b1a56fc5d45e95787967c9314f0954ea51507a4d9b",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/emitted/native-receipt.json": "f5b4a25ca664798d4006e7ee187f9a014e5264702ff6bdb01997c1210801ccbb",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/emitted/export/manifest.json": "1712d3938b020c0cb3dc7d05ef84188586b792d115dfab5d71014e8b6614e682",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/emitted/export/optimized.ll": "8b9c7002b70a0aee6bea82af54458ab03b002ca9c5d2c30e20f94f35290927c9",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/emitted/rmath-link-provenance.json": "d3779e89960b44870f4df2d7387bc8d826b0153f9d1ba33b13f1d46565066e6d",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/emitted/basis-llvm.so": "f760e445d8a2e3583bff3b4104fc57cbb6b32f6895b4fc6e2d8eddcf64098ba9",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-covariance/upstream-comparison/results.json": "ee97eed8a3f98b61b54f69df3b8fafa3e4146b0b015b58dcd2383b3e17531f84",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-covariance/upstream-comparison/compiled-points.json": "f8bcb7a14396ca1c534a9582ea96b939876793a0998cf0416da0840dbaf4d5ba",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-covariance/upstream-comparison/receipt.json": "601a7e0549f1faabc3cff3fed0d8a73101f02a2be60149fdef595efd67d4e0d5",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-covariance/stan_data.R": "07e5bf7123e632af3407a356c8dbe3935ee086986c4674817f7cae73138baf7a",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-native-cache/sourceCpp-x86_64-pc-linux-gnu-1.1.2/sourcecpp_250d827e1e325/sourceCpp_2.so": "6c7cb3649accaef18d659183293dba58bfbed934c4c1fa7680762faf49198ec4",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-native-cache/sourceCpp-x86_64-pc-linux-gnu-1.1.2/sourcecpp_250d827e1e325/stan_native.cpp.R": "123bb518c63b69c8ea38fa3e8228bc79d9d6d7c70f1d472586492f04800fa201",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-native-cache/sourceCpp-x86_64-pc-linux-gnu-1.1.2/sourcecpp_250d827e1e325/stan_native.cpp": "e0527246def89a891122f2550abf3739d4edcc21912b4bcc5921f025749e27ba",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan_model.hpp": "788c288bc5e6f7f5fc92773bd1190c821e86114eff907ed9b6a67fed83813038",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-header-provenance.json": "8ab0cbf522ec01ca65390c844635a184f9f1c529081c3045e95a5a93c1013677",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/matched-benchmark/gp_bridge.c": "47b3dbbe765e4a1cb6501d94ebe89433c1957656088648d50148cf2752c487d2",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/matched-benchmark/benchmark.R": "747df35575388795281a3110634e6794bc4a2593a8b19d5d7b7254076ccc4f7c",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/matched-benchmark/abi-schema.json": "dd22ec57f8e7f73fbb40f60c4d0a49897e81c28387427eaf1390c2f003c9cad3",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/matched-benchmark/make_bridge.py": "baf60774142fa0c66ce58bd8856da091a8a81799d5fa18209db0407922c35606",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/matched-benchmark/run.py": "7d4e69cf9bfe57d7b0dd07cd0fa22a94a7ce19a3a0437c43dfcdba8f3c61900a"
+  },
+  "bridge_sha256": "0032345d84520fef8aa85e254e23a44b32eca30c6316508b6b0deffd003745ff",
+  "results_sha256": "e4252adda5f26f2ed3166205324592ac56a8055ab6873d4686481f1ba76cfbc7",
+  "scope": "Existing original/full/staged ordinary-Enzyme library and cached native full Stan; only C host batching/binding glue compiled. Preparation timed separately; raw gradients retained."
+}

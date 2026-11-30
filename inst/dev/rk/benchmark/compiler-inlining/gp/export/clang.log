@@ -1,0 +1,23 @@
+In file included from /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/enzyme-wrapper.cpp:1:
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/epinow2_gp.cpp:1779:26: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1779 |     if ((rk_argument_346 == rk_argument_347)) {
+      |          ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/epinow2_gp.cpp:1779:26: note: remove extraneous parentheses around the comparison to silence this warning
+ 1779 |     if ((rk_argument_346 == rk_argument_347)) {
+      |         ~                ^                 ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/epinow2_gp.cpp:1779:26: note: use '=' to turn this equality comparison into an assignment
+ 1779 |     if ((rk_argument_346 == rk_argument_347)) {
+      |                          ^~
+      |                          =
+In file included from /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/enzyme-wrapper.cpp:4:
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/epinow2_gp_reports.cpp:1573:26: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1573 |     if ((rk_argument_299 == rk_argument_300)) {
+      |          ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/epinow2_gp_reports.cpp:1573:26: note: remove extraneous parentheses around the comparison to silence this warning
+ 1573 |     if ((rk_argument_299 == rk_argument_300)) {
+      |         ~                ^                 ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/inline-next/gp/epinow2_gp_reports.cpp:1573:26: note: use '=' to turn this equality comparison into an assignment
+ 1573 |     if ((rk_argument_299 == rk_argument_300)) {
+      |                          ^~
+      |                          =
+2 warnings generated.

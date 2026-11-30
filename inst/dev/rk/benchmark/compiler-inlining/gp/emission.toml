@@ -1,0 +1,15 @@
+native_reference = "Existing 599-assertion native receipt for unchanged source65f8fac8; not rerun"
+model_sha256 = "65f8fac82fdb575ab286a752da89aa89d10a054dc5272108f21046b5c08a7fd1"
+model_source = "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-default/primary_rt_delay.jl"
+ordinary_AD_status = "pending fresh compilation and 23-point check"
+emitter_commit = "6f8890384fd00987f0d50b26cf51f510434e2efb"
+emission_script_sha256 = "c6633be0f22a6d667e88104423c06e1e0b591958754e7b1d4cf0d87c4f4328db"
+
+[output_sha256]
+epinow2_gp = "9f80c4add2adb3145c1f48cef4807af3f24eee3dc53ec306d053855c47129036"
+epinow2_gp_rho = "4b1dd0046d7625022d1d14193d2f2ae53bb86a19eb4795310fb14c41ceec986a"
+epinow2_gp_reports = "5f4ee6f0e441fa0452eb1d79ccb7ced19b23a77319f3ba9813f65e0ccf719eeb"
+epinow2_gp_path = "e68b21ebecde1913e5ea32e1f5a1976e79bae2ad5f89449a1e09fd6b2fc879bb"
+epinow2_gp_noise = "dee962dd5eb5a3b188b9acb9137884f6885a45f6c10cd3d50c1d424eb3966f99"
+epinow2_gp_infections = "774e399aca338d685974c3aa3fe420796f09a6a9c9ea8af857a8369ff95114e1"
+epinow2_gp_R = "c24ac31ee8f613f714082a7f3eccd4411dedf3077414d11f062c3b5d16abde1e"
