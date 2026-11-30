@@ -1,0 +1,57 @@
+[
+  {
+    "argv": [
+      "timeout",
+      "--kill-after=20s",
+      "30",
+      "/usr/lib/llvm-21/bin/clang",
+      "-O2",
+      "-fPIC",
+      "-I/usr/share/R/include",
+      "-c",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/rmath-bridge.c",
+      "-o",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/rmath-bridge.o"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.06416554702445865,
+    "log": "native-rmath-build.log"
+  },
+  {
+    "argv": [
+      "timeout",
+      "--kill-after=20s",
+      "90",
+      "/usr/lib/llvm-21/bin/clang++",
+      "-O2",
+      "-fPIC",
+      "-shared",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/rmath-bridge.o",
+      "-L/usr/lib/R/lib",
+      "-lR",
+      "-lm",
+      "-o",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.808819744968787,
+    "log": "native-llvm-build.log"
+  },
+  {
+    "argv": [
+      "timeout",
+      "--kill-after=20s",
+      "60",
+      "python3",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/check_repeated.py",
+      "--library",
+      "basis-llvm.so",
+      "--output",
+      "compiled-llvm-receipt.json"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.10140405618585646,
+    "log": "native-llvm-acceptance.log"
+  }
+]

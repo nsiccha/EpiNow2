@@ -1,0 +1,93 @@
+{
+  "status": "PASS",
+  "scope": "Independent native LLVM path after preserved CBE export failure",
+  "AD_rerun": false,
+  "CBE_rerun": false,
+  "warnings_preserved": true,
+  "commands": [
+    {
+      "argv": [
+        "timeout",
+        "--kill-after=20s",
+        "30",
+        "/usr/lib/llvm-21/bin/clang",
+        "-O2",
+        "-fPIC",
+        "-I/usr/share/R/include",
+        "-c",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/rmath-bridge.c",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/rmath-bridge.o"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.06416554702445865,
+      "log": "native-rmath-build.log"
+    },
+    {
+      "argv": [
+        "timeout",
+        "--kill-after=20s",
+        "90",
+        "/usr/lib/llvm-21/bin/clang++",
+        "-O2",
+        "-fPIC",
+        "-shared",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/rmath-bridge.o",
+        "-L/usr/lib/R/lib",
+        "-lR",
+        "-lm",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 3.808819744968787,
+      "log": "native-llvm-build.log"
+    },
+    {
+      "argv": [
+        "timeout",
+        "--kill-after=20s",
+        "60",
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/check_repeated.py",
+        "--library",
+        "basis-llvm.so",
+        "--output",
+        "compiled-llvm-receipt.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.10140405618585646,
+      "log": "native-llvm-acceptance.log"
+    }
+  ],
+  "fits": 0,
+  "chains": 0,
+  "fixture_count": 16,
+  "repeat_instances": 48,
+  "repeat_primals": 330,
+  "repeat_gradients": 158,
+  "short_basis_recoveries": 14,
+  "max_independent_FD_scaled": 1.812800398081942e-08,
+  "max_original_full_gradient_scaled": 0.0,
+  "max_full_staged_gradient_scaled": 0.0,
+  "input_hashes_before_and_after": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/failure-receipt.json": "170d3efebb4429564e6ff19fe281b2bee5cab3ff1fbf0085ba7db8043f367f7b",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/acceptance-receipt.json": "bb98d72e5f89fbbc7719d445cfecad97698797aee856041407eea399fea4c21e",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/primary.jl": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/check_compiled.py": "2fa3cfd08e29e625b9fd047f62bcef65b82da677872c5ad117c80f5b26e2afa8",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/check_repeated.py": "14b4fca6421c657491807804d015893bb2e82fe092ff5f4d6c0758dac9f07250",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll": "4ba130b420fa7a928b7bbadcfcfe69dd35777c7742314563da3fd2c511ba5ada",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/enzyme.log": "e916270954feaf36abd2b600eb8d7fadd899f836b4fce6033ddad940fa0d30dc",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/cbe.log": "02db12557e0a21583bcad1f455e4a17d1bff4ad35e8f2c37db61690bebfdd617",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/rmath-bridge.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee"
+  },
+  "inputs_unchanged": true,
+  "prior_runtime_unchanged": true,
+  "artifacts": {
+    "emitted/basis-llvm.so": "719eadd4a303de36cf1359a9e7beb5034c8d6f423b7c28048105e810cde68a12",
+    "emitted/rmath-bridge.o": "90107d9c7a6b0d2c553e0731bc081bd54a530506ff1581ef7e2cc66b98888f81",
+    "emitted/compiled-llvm-receipt.json": "e3ffa9cb7c9957588cc7794920a6ebd80233f046a1d4e34ed24ec08eefaa4a78",
+    "emitted/repeat-compiled-llvm-receipt.json": "0cc151b65b13628b82fb4b876ae4fabbf73aa8518c92aabfc85f95146f5df384"
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "status": "Native LLVM accepted; portable C export failed",
+  "scope": "Same shared EpiNow2 GP graph with data-only sine-basis WANT/HAVE staging; q-only Poisson fixed-point checks. No active-NB2 acceptance claimed.",
+  "model_sha256": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+  "compiler_commit": "cec2f75896841d9ef62f6d68096d7b94f5884537",
+  "libEnzyme_commit": "952fea4f5fd736bd1093cd3781d4f393fc1012b6",
+  "plugin_sha256": "0ec4590c0ce6fec45d6e1f3e52f2b91cd1c54e730174ba60ec2116f47e227902",
+  "wrapper_change": "Only removed enzyme_runtime_activity declaration and argument from three ordinary Enzyme requests. q stays enzyme_dup; all data and basis remain enzyme_const.",
+  "native": {
+    "status": "PASS",
+    "fixture_count": 16,
+    "repeat_instances": 48,
+    "repeat_primals": 330,
+    "repeat_gradients": 158,
+    "short_basis_recoveries": 14,
+    "max_independent_FD_scaled": 1.812800398081942e-08,
+    "max_original_full_gradient_scaled": 0.0,
+    "max_full_staged_gradient_scaled": 0.0,
+    "inputs_unchanged": true,
+    "prior_runtime_unchanged": true,
+    "AD_rerun": false,
+    "CBE_rerun": false,
+    "warnings_preserved": true
+  },
+  "native_primal_source_acceptance": "The 306 native Julia assertions are inherited by exact unchanged model/compiler/source identity, not rerun by this static-plugin experiment.",
+  "native_repeat_contract": "Same allocated caller input, basis and dq buffers reused; input bytes checked immediately after every primal and gradient; repeat output bytes exact; status 3 on short basis followed by valid same-instance recovery.",
+  "portable": {
+    "status": "FAILED",
+    "CBE_sha256": "f7ca46116c34a91f532dc01608858791583c442576396a8a565732e34f1d3319",
+    "failure": "Unsupported intrinsic llvm.experimental.cttz.elts.i64.v16i1 while lowering diffegp_original",
+    "signal": "SIGABRT",
+    "child_returncode": -6,
+    "export_driver_returncode": 1,
+    "retries": 0,
+    "workarounds": false
+  },
+  "benchmark": {
+    "status": "PASS",
+    "exit_code": 0,
+    "rounds": 5,
+    "measured_seconds": 3.5301918245386332,
+    "runner_seconds": 6.799567184876651,
+    "fixture_count": 4,
+    "points": 12,
+    "maximum_static_vs_prior_runtime_gradient_scaled": 1.9225405580972807e-15,
+    "maximum_accepted_reference_scaled": 1.9225405580972807e-15,
+    "maximum_within_backend_original_full_staged_gradient_scaled": 1.7950830706727155e-16,
+    "maximum_raw_Stan_gradient_abs": 0.0034653590118978173,
+    "maximum_raw_Stan_gradient_scaled": 1.564051249919373e-05,
+    "maximum_density_constant_offset_residual": 7.275957614183426e-12,
+    "inputs_unchanged": true,
+    "median_microseconds": {
+      "gp_off": {
+        "Static_original": 8.657097203444831,
+        "Static_full": 8.518259683451443,
+        "Static_staged": 9.006405499620831,
+        "Runtime_original": 8.67811888425608,
+        "Runtime_full": 8.8757349270389,
+        "Runtime_staged": 10.067661029832479,
+        "Stan_cached_native": 7.122424259564768,
+        "Static_basis_prepare": 0.013513178384587043,
+        "Runtime_basis_prepare": 0.012993790172488234
+      },
+      "default_GP_prior_settings": {
+        "Static_original": 14.118224117304948,
+        "Static_full": 14.414002130323613,
+        "Static_staged": 11.766325494571895,
+        "Runtime_original": 14.968998584663495,
+        "Runtime_full": 16.07672883431068,
+        "Runtime_staged": 12.15754522623994,
+        "Stan_cached_native": 8.02515787854996,
+        "Static_basis_prepare": 1.1819791353015565,
+        "Runtime_basis_prepare": 1.157976090286802
+      },
+      "more_basis": {
+        "Static_original": 21.748199123709583,
+        "Static_full": 21.029130469909624,
+        "Static_staged": 14.682911377359222,
+        "Runtime_original": 23.230850843891584,
+        "Runtime_full": 22.646305776632232,
+        "Runtime_staged": 15.995612086781115,
+        "Stan_cached_native": 7.825579748234966,
+        "Static_basis_prepare": 3.59964188667764,
+        "Runtime_basis_prepare": 3.6227681121249167
+      },
+      "SE_length100_basis16": {
+        "Static_original": 121.13015529596143,
+        "Static_full": 116.85434587751374,
+        "Static_staged": 73.86072822529356,
+        "Runtime_original": 127.97498841236973,
+        "Runtime_full": 140.65424120358003,
+        "Runtime_staged": 77.88920697445671,
+        "Stan_cached_native": 16.540020331502948,
+        "Static_basis_prepare": 32.906953232191135,
+        "Runtime_basis_prepare": 29.327956300397467
+      }
+    },
+    "interpretation": "Both plugin version and activity setting differ across static and prior runtime libraries; this is not an isolated activity-toggle effect. Short shared-host measurements, not a broad performance claim.",
+    "basis_preparation_scope": "Each separate basis_prepare is the public vector WANT length query, host allocation, fill query, and freeing of its result. Both queries evaluate the basis; no host formula or shape shortcut. Existing staged buffer stays unchanged. Stan constructor measurement is one whole-model construction, not isolated PHI or a precision benchmark.",
+    "gradient_semantics": "RK differentiates finite Newton iterations; upstream Stan applies implicit-root derivative at its approximate primal. Raw gradients and differences retained without attribution/substitution.",
+    "timing_scope": "Gradient batches include per-gradient runtime allocations, common thin host dispatch, and Stan parameter-vector copy. Loading, model construction, validation and calibration excluded. The same frozen cec2 numerical C++ source was accepted with the repaired static plugin before timing; timing itself compiles nothing. Portable static C is not evaluated after its exporter failure."
+  },
+  "limitations": [
+    "Raw Stan gradient discrepancy is retained; finite-Newton versus implicit-root derivatives are not substituted or claimed equal.",
+    "Invalid active gp_L/rho/q first-error ordering is untested.",
+    "Preparation settings are constant; no derivatives through preparation are claimed.",
+    "Static portable C has not passed and must not inherit native acceptance."
+  ],
+  "fits": 0,
+  "chains": 0,
+  "Stan_recompiles": 0,
+  "benchmark_compilations": 0,
+  "evidence": {
+    "preparation.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/preparation.json",
+      "sha256": "deff51bf6b1d78ce4c634af58d053d7d85c450ee31744f5392595a5459e3e180"
+    },
+    "wrapper-static.patch": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/wrapper-static.patch",
+      "sha256": "d4d1b5d4782e99dd552f7445ca439c7fc04177678e2184680d82d7db566428b5"
+    },
+    "acceptance-receipt.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/acceptance-receipt.json",
+      "sha256": "bb98d72e5f89fbbc7719d445cfecad97698797aee856041407eea399fea4c21e"
+    },
+    "failure-receipt.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/failure-receipt.json",
+      "sha256": "170d3efebb4429564e6ff19fe281b2bee5cab3ff1fbf0085ba7db8043f367f7b"
+    },
+    "native-acceptance-receipt.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/native-acceptance-receipt.json",
+      "sha256": "b46f6e0dc96d2a0399c0579d2af628874620d770f621b9e06ddcbb9b409fdb35"
+    },
+    "emitted/compiled-llvm-receipt.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/compiled-llvm-receipt.json",
+      "sha256": "e3ffa9cb7c9957588cc7794920a6ebd80233f046a1d4e34ed24ec08eefaa4a78"
+    },
+    "emitted/repeat-compiled-llvm-receipt.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/repeat-compiled-llvm-receipt.json",
+      "sha256": "0cc151b65b13628b82fb4b876ae4fabbf73aa8518c92aabfc85f95146f5df384"
+    },
+    "benchmark-native/receipt.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/benchmark-native/receipt.json",
+      "sha256": "2c97b8ca0513a22c8ab8f5557c53cdae8ced9ef2b8b6acc05a3adfa08cfd2681"
+    },
+    "benchmark-native/results.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/benchmark-native/results.json",
+      "sha256": "f880f3bf22f9a098fe03ca73121f29287a06f0e5ce1186bf18d2ead72bf08f13"
+    },
+    "emitted/enzyme-wrapper.cpp": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/enzyme-wrapper.cpp",
+      "sha256": "18a400170dc120f3740098cdbc42e983c1d0c8aedb3d2376d4a78afdce016d78"
+    },
+    "emitted/export/optimized.ll": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll",
+      "sha256": "4ba130b420fa7a928b7bbadcfcfe69dd35777c7742314563da3fd2c511ba5ada"
+    },
+    "emitted/export/enzyme.log": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/enzyme.log",
+      "sha256": "e916270954feaf36abd2b600eb8d7fadd899f836b4fce6033ddad940fa0d30dc"
+    },
+    "emitted/export/cbe.log": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/cbe.log",
+      "sha256": "02db12557e0a21583bcad1f455e4a17d1bff4ad35e8f2c37db61690bebfdd617"
+    },
+    "emitted/basis-llvm.so": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so",
+      "sha256": "719eadd4a303de36cf1359a9e7beb5034c8d6f423b7c28048105e810cde68a12"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "native_commit": "952fea4f5fd736bd1093cd3781d4f393fc1012b6",
+  "plugin_sha256": "0ec4590c0ce6fec45d6e1f3e52f2b91cd1c54e730174ba60ec2116f47e227902",
+  "plugin": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/enzyme-static-952fea4f/LLVMEnzyme-21.so",
+  "source_plugin": "/home/niko/scratch/kb-agent-tmp/Enzyme-snag.c-7d376ab12c/build21f/Enzyme/LLVMEnzyme-21.so",
+  "source_tree_clean": true,
+  "build_log_sha256": "c78e51f5e4370f43ee6e2e58b646d4d5db111f875913bbf4cb96a66a3609adb7",
+  "llvm": "21.1.8",
+  "landed_decision": "Enzyme:snag.cran-portable-co-5035d98d/decisions/2026-11-30T18-43-47-630-0et377s",
+  "reuse_existing_owner_build": true
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "argv": [
+      "timeout",
+      "--kill-after=20s",
+      "300",
+      "python3",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/export.py",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/enzyme-wrapper.cpp",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export",
+      "--clang",
+      "/usr/lib/llvm-21/bin/clang++",
+      "--opt",
+      "/usr/lib/llvm-21/bin/opt",
+      "--enzyme",
+      "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/enzyme-static-952fea4f/LLVMEnzyme-21.so",
+      "--cbe",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-landed-bit-counts/llvm-cbe"
+    ],
+    "exit_code": 1,
+    "elapsed_seconds": 11.1615908278618,
+    "log": "export.log"
+  }
+]

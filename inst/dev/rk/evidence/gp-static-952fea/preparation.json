@@ -1,0 +1,43 @@
+{
+  "status": "prepared; static acceptance pending",
+  "model_sha256": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+  "compiler_commit": "cec2f75896841d9ef62f6d68096d7b94f5884537",
+  "libEnzyme_commit": "952fea4f5fd736bd1093cd3781d4f393fc1012b6",
+  "plugin": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/enzyme-static-952fea4f/LLVMEnzyme-21.so",
+  "plugin_sha256": "0ec4590c0ce6fec45d6e1f3e52f2b91cd1c54e730174ba60ec2116f47e227902",
+  "CBE": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-landed-bit-counts/llvm-cbe",
+  "CBE_sha256": "f7ca46116c34a91f532dc01608858791583c442576396a8a565732e34f1d3319",
+  "old_frozen_sha256": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/primary.jl": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/original-primary.jl": "12bdb394acc271d941fcba60cf07285cc4f8212bbfb3dc9b66c39f3fb1afcdf0",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/receipt.json": "01d289a24edcef275311bd57ed4113f6b4d674980b81a1e1087ca628ac18e6c1",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/emitted/gp_original.cpp": "434287340ec025adb7244a83b8956476cd81f760b2f5de3889609b0c6edbce8b",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/emitted/gp_full.cpp": "95fcd2c68e5851fef907a5392075bf9b57bdcfef932a33f9a576aae2ee4872ae",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/emitted/gp_staged.cpp": "ccfb3580ccbfe8ac2c49e4abd1eb3df35ca47daccdb781d41e2277cf1a515bce",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/emitted/gp_basis.cpp": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/emitted/enzyme-wrapper.cpp": "2037d2133d8d2a3a0411d0931d39cb009b294b6f9dc73dfef652af0e746014c9",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/emitted/export/optimized.ll": "6eb1f8203225160c68e13e31aa78dc0b01275a2b8cbdd5d1a972897af1085781",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/emitted/export/kernel.c": "4f51231391bf4fdd5e377701ac6cd042ff4554da575e459444c9c6f2b9e79edb",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/emitted/basis-llvm.so": "0f69ff7b2fa045c2c675a82d8ac2f7d8f25bccaee8e65648c51690c8f76740e1",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/emitted/basis-c.so": "b41058ac6fb72427ed56223380877dfc505b857d2fe36bd959e13debaffd8f2f",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/emitted/compiled-llvm-receipt.json": "5021925e3600b4ddec8635ac705d8da8c0f4a95ab0b4003f8ef4112cf0a102e5",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/emitted/compiled-c-receipt.json": "1e5d0e8fe54641efb650ab5c9bbac9a927785b77825ff4e536f2f788d9609c59",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/matched-benchmark/results.json": "ce18d487b1148bd5fde7ae1943607c8f0407553a3497a838496e9b777a672223",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-staged-inline/matched-benchmark/receipt.json": "973d5c7f60a48ab9e8649d5c8631340ec01cfe381f6d2fbf8b03f61e1a0e43e8"
+  },
+  "numerical_cpp_sources_sha256": {
+    "gp_original.cpp": "434287340ec025adb7244a83b8956476cd81f760b2f5de3889609b0c6edbce8b",
+    "gp_full.cpp": "95fcd2c68e5851fef907a5392075bf9b57bdcfef932a33f9a576aae2ee4872ae",
+    "gp_staged.cpp": "ccfb3580ccbfe8ac2c49e4abd1eb3df35ca47daccdb781d41e2277cf1a515bce",
+    "gp_basis.cpp": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751"
+  },
+  "wrapper_change": "Only removed enzyme_runtime_activity declaration and argument from three ordinary Enzyme requests. q stays enzyme_dup; all data and basis remain enzyme_const.",
+  "skill": {
+    "path": "/home/niko/github/nsiccha/Claude/skills/enzyme-use/SKILL.md",
+    "section": "C and C++ through the clang or opt plugin: an enzyme_const argument kept in a lambda or struct beside active pointers",
+    "lines_read": "10278-10407 and640-680",
+    "instruction": "Static Const-data defect repaired by952fea; proof/error on by default. Stop/report compiler errors, do not enable runtime activity or mixed-activity-error override."
+  },
+  "fits": 0,
+  "chains": 0
+}
