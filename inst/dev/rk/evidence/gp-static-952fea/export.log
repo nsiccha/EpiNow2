@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/export.py", line 86, in <module>
+    main()
+    ~~~~^^
+  File "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/export.py", line 63, in main
+    run([args.cbe, str(output / "optimized.ll"), "-o", str(output / "kernel.c")],
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "cbe.log")
+        ^^^^^^^^^^
+  File "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/export.py", line 35, in run
+    subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-landed-bit-counts/llvm-cbe', '/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll', '-o', '/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/kernel.c']' died with <Signals.SIGABRT: 6>.

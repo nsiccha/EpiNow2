@@ -1,0 +1,64 @@
+{
+  "status": "FAIL",
+  "activity": "static",
+  "plugin_sha256": "0ec4590c0ce6fec45d6e1f3e52f2b91cd1c54e730174ba60ec2116f47e227902",
+  "libEnzyme_commit": "952fea4f5fd736bd1093cd3781d4f393fc1012b6",
+  "commands": [
+    {
+      "argv": [
+        "timeout",
+        "--kill-after=20s",
+        "300",
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/export.py",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/enzyme-wrapper.cpp",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export",
+        "--clang",
+        "/usr/lib/llvm-21/bin/clang++",
+        "--opt",
+        "/usr/lib/llvm-21/bin/opt",
+        "--enzyme",
+        "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/enzyme-static-952fea4f/LLVMEnzyme-21.so",
+        "--cbe",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-landed-bit-counts/llvm-cbe"
+      ],
+      "exit_code": 1,
+      "elapsed_seconds": 11.1615908278618,
+      "log": "export.log"
+    }
+  ],
+  "fits": 0,
+  "chains": 0,
+  "error": "export.log: exit 1; stop without retry or workaround",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/run_acceptance.py\", line 17, in <module>\n    run(['python3',p/'export.py',a/'enzyme-wrapper.cpp',a/'export','--clang','/usr/lib/llvm-21/bin/clang++','--opt','/usr/lib/llvm-21/bin/opt','--enzyme',prep['plugin'],'--cbe',prep['CBE']],'export.log',300)\n    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/run_acceptance.py\", line 15, in run\n    if res.returncode:raise RuntimeError(f'{log}: exit {res.returncode}; stop without retry or workaround')\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: export.log: exit 1; stop without retry or workaround\n",
+  "input_sha256_before_and_after": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/primary.jl": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/original-primary.jl": "12bdb394acc271d941fcba60cf07285cc4f8212bbfb3dc9b66c39f3fb1afcdf0",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/fixtures.json": "2d374731f059fc1f540ab6507df1912cbeffde3634fa6bccb4b63ee512bcdfe0",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/schema.json": "b867186ffaf26b1d9b0d971d024a94fa8e25659a7edded41d9a4953b374711cf",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/export.py": "c18c877695514068fe0e9056ab2b549466ce8b913a8e31defed2326f15ba5e00",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/check_compiled.py": "2fa3cfd08e29e625b9fd047f62bcef65b82da677872c5ad117c80f5b26e2afa8",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/check_repeated.py": "14b4fca6421c657491807804d015893bb2e82fe092ff5f4d6c0758dac9f07250",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/enzyme-wrapper.cpp": "18a400170dc120f3740098cdbc42e983c1d0c8aedb3d2376d4a78afdce016d78",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/rmath-bridge.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/gp_original.cpp": "434287340ec025adb7244a83b8956476cd81f760b2f5de3889609b0c6edbce8b",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/gp_full.cpp": "95fcd2c68e5851fef907a5392075bf9b57bdcfef932a33f9a576aae2ee4872ae",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/gp_staged.cpp": "ccfb3580ccbfe8ac2c49e4abd1eb3df35ca47daccdb781d41e2277cf1a515bce",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/gp_basis.cpp": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751"
+  },
+  "inputs_unchanged": true,
+  "prior_runtime_artifacts_unchanged": true,
+  "artifacts": {
+    "emitted/enzyme-wrapper.cpp": "18a400170dc120f3740098cdbc42e983c1d0c8aedb3d2376d4a78afdce016d78",
+    "emitted/export/commands.json": "5b672bc763fc41ffc3e10c6243d9c23c1a3eaa65487624c5593d51f0d3100b6b",
+    "emitted/export/enzyme.ll": "3a208b6b73a1ad55d92402eb7e787e4521696984d0be3ac0c7c0582c6554bc71",
+    "emitted/export/optimized.ll": "4ba130b420fa7a928b7bbadcfcfe69dd35777c7742314563da3fd2c511ba5ada",
+    "emitted/export/primal.ll": "4646dea8f8c9b937657426a792bd4a5d69b4a4cf6e2529d5a3f3dab75e38f996",
+    "emitted/gp_basis.cpp": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751",
+    "emitted/gp_full.cpp": "95fcd2c68e5851fef907a5392075bf9b57bdcfef932a33f9a576aae2ee4872ae",
+    "emitted/gp_original.cpp": "434287340ec025adb7244a83b8956476cd81f760b2f5de3889609b0c6edbce8b",
+    "emitted/gp_staged.cpp": "ccfb3580ccbfe8ac2c49e4abd1eb3df35ca47daccdb781d41e2277cf1a515bce",
+    "emitted/native-receipt.json": "e291c9b0031079c9f4d571434a1b38f70d76f08b35a5477fae1f8c4c4f4c9407",
+    "emitted/rmath-bridge.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee"
+  }
+}

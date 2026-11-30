@@ -167,3 +167,12 @@ variability. Gradients from the old and new LLVM-CBE builds were byte-identical
 for each compiler, and inputs were unchanged. `compiler-inlining/gp/` pins the
 inlined compiler's fresh 23-fixture LLVM and C acceptance for that model.
 `compiler-inlining/generic/` pins its 72-check generic recurrence acceptance.
+
+## Static Enzyme activity
+
+Timings of the current graph with static Enzyme activity are kept with their
+acceptance evidence in `../evidence/gp-static-952fea/`. There, the staged
+density takes 73.9 µs against 77.9 µs with runtime activity and 16.5 µs for
+cached Stan, at length 100 with 16 basis functions. That run uses the inlining
+compiler and a different Enzyme build, so its times are not comparable with the
+staging table above.

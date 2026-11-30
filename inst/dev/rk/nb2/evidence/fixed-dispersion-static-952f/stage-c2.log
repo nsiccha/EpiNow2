@@ -1,0 +1,42 @@
+[kb-run-compact] pid=2834464 pgid=2834464 argv=bash .cache/rk/nb2-static-952f/stage-c2.sh started=2026-11-30T18:46:30Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.Kfk07J
+[kb-run-compact +21s · 189 bytes · 2 proc · cpu 19s +19s] (no output yet)
+[kb-run-compact +41s · 189 bytes · 2 proc · cpu 38s +19s] (no output yet)
+[kb-run-compact +61s · 189 bytes · 2 proc · cpu 58s +20s] (no output yet)
+[kb-run-compact +81s · 189 bytes · 2 proc · cpu 78s +20s] (no output yet)
+[kb-run-compact +101s · 189 bytes · 2 proc · cpu 98s +20s] (no output yet)
+[kb-run-compact +121s · 189 bytes · 2 proc · cpu 118s +20s] (no output yet)
+[kb-run-compact +141s · 189 bytes · 2 proc · cpu 138s +20s] (no output yet)
+[kb-run-compact +161s · 189 bytes · 2 proc · cpu 158s +20s] (no output yet)
+[kb-run-compact +181s · 189 bytes · 2 proc · cpu 178s +20s] (no output yet)
+[kb-run-compact +201s · 189 bytes · 2 proc · cpu 198s +20s] (no output yet)
+[kb-run-compact +221s · 189 bytes · 2 proc · cpu 218s +20s] (no output yet)
+[kb-run-compact +241s · 189 bytes · 2 proc · cpu 238s +20s] (no output yet)
+[kb-run-compact +261s · 189 bytes · 2 proc · cpu 258s +20s] (no output yet)
+[kb-run-compact +281s · 189 bytes · 2 proc · cpu 277s +19s] (no output yet)
+[kb-run-compact +301s · 189 bytes · 2 proc · cpu 297s +20s] (no output yet)
+[kb-run-compact +321s · 189 bytes · 2 proc · cpu 317s +20s] (no output yet)
+[kb-run-compact +342s · 189 bytes · 2 proc · cpu 337s +20s] (no output yet)
+[kb-run-compact +362s · 189 bytes · 2 proc · cpu 356s +19s] (no output yet)
+[kb-run-compact +382s · 189 bytes · 2 proc · cpu 376s +20s] (no output yet)
+[kb-run-compact +402s · 189 bytes · 2 proc · cpu 396s +20s] (no output yet)
+[kb-run-compact +422s · 189 bytes · 2 proc · cpu 416s +20s] (no output yet)
+[kb-run-compact +442s · 189 bytes · 2 proc · cpu 435s +19s] (no output yet)
+[kb-run-compact +462s · 189 bytes · 2 proc · cpu 455s +20s] (no output yet)
+[kb-run-compact +482s · 189 bytes · 2 proc · cpu 475s +20s] (no output yet)
+[kb-run-compact +502s · 189 bytes · 2 proc · cpu 494s +19s] (no output yet)
+[kb-run-compact +522s · 189 bytes · 2 proc · cpu 513s +19s] (no output yet)
+[kb-run-compact +542s · 189 bytes · 2 proc · cpu 531s +18s] (no output yet)
+[kb-run-compact +562s · 189 bytes · 2 proc · cpu 546s +15s] (no output yet)
+[kb-run-compact] exit=143 elapsed=572s ended=2026-11-30T18:56:00Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.Kfk07J
+[kb-run-compact] attribution: child returned signal-shaped status 143 (SIG15) while this wrapper stayed alive — either the child was signaled directly or its shell propagated a signaled descendant's status.
+[kb-run-compact] earlyoom-hint: earlyoom guard fired in this run's window, but no receipt names child pid=2834464 — a PID-namespace wrapper sees a different pid than the guard recorded, or the sweep took other victims; the lines below are window-scoped suspects, NOT a binding — confirm in /var/log/kb-earlyoom/kills.log.
+[kb-run-compact] earlyoom-hint: 2026-11-30T18:55:54Z kind=pre pid=2834615 uid=1000 name=clang vm_rss_kb=69462912 vm_swap_kb=23752 mem_avail_kb=7126128 swap_free_kb=43580 cmd="/usr/lib/llvm-21/bin/clang -std=gnu17 -O1 -g -fno-omit-frame-pointer -fsanitize=address -c /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-static-952f/c/kernel.c -o /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk"
+[kb-run-compact] earlyoom-hint: 2026-11-30T18:56:00Z pid=2834615 uid=1000 name=clang mem_avail_kb=77511500 swap_free_kb=41352
+[kb-run-compact] host-pressure at child exit: mem_avail_kb=76651952 swap_free_kb=50668 load1=28.91
+--- compact tail (full output is in the log above) ---
+Terminated                 "$clang" -std=gnu17 -O1 -g -fno-omit-frame-pointer -fsanitize=address -c "$c/kernel.c" -o "$c/asan-kernel.o" 2> "$c/asan-kernel-build.log"
+[kb-run-compact] attribution: child returned signal-shaped status 143 (SIG15) while this wrapper stayed alive — either the child was signaled directly or its shell propagated a signaled descendant's status.
+[kb-run-compact] earlyoom-hint: earlyoom guard fired in this run's window, but no receipt names child pid=2834464 — a PID-namespace wrapper sees a different pid than the guard recorded, or the sweep took other victims; the lines below are window-scoped suspects, NOT a binding — confirm in /var/log/kb-earlyoom/kills.log.
+[kb-run-compact] earlyoom-hint: 2026-11-30T18:55:54Z kind=pre pid=2834615 uid=1000 name=clang vm_rss_kb=69462912 vm_swap_kb=23752 mem_avail_kb=7126128 swap_free_kb=43580 cmd="/usr/lib/llvm-21/bin/clang -std=gnu17 -O1 -g -fno-omit-frame-pointer -fsanitize=address -c /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-static-952f/c/kernel.c -o /home/niko/.local/state/kb-agents-wo...
+[kb-run-compact] earlyoom-hint: 2026-11-30T18:56:00Z pid=2834615 uid=1000 name=clang mem_avail_kb=77511500 swap_free_kb=41352
+[kb-run-compact] host-pressure at child exit: mem_avail_kb=76651952 swap_free_kb=50668 load1=28.91

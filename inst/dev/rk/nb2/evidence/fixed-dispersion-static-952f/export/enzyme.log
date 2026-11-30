@@ -1,0 +1,12 @@
+freeing without malloc   %549 = phi ptr [ %551, %548 ], [ %546, %.preheader ] in   call void @free(ptr noundef nonnull %549) #33
+freeing without malloc   %552 = load ptr, ptr %549, align 8, !tbaa !83 in   call void @free(ptr noundef %552) #33
+freeing without malloc   %549 = phi ptr [ %551, %548 ], [ %546, %.preheader ] in   call void @free(ptr noundef nonnull %549) #34
+freeing without malloc   %552 = load ptr, ptr %549, align 8, !tbaa !83 in   call void @free(ptr noundef %552) #34
+warning: <unknown>:0:0: in function preprocess__ZZZZZZ25rk_epinow2_nb2_status_rawENK3$_0clEvENKUlvE37_clEvENKUlvE_clEvENKUlvE1_clEvENKUlvE_clEv.constplaces double (ptr): Enzyme: Mismatched activity for:   store ptr %2, ptr %19, align 8, !tbaa !33 const val:   %2 = tail call noalias nonnull dereferenceable(16) dereferenceable_or_null(16) ptr @malloc(i64 16), !enzyme_fromstack !5. If this value may be active at runtime, enable runtime activity analysis (pass "enzyme_runtime_activity" to __enzyme_autodiff); otherwise its derivative will be assumed zero.
+
+freeing without malloc   %549 = phi ptr [ %551, %548 ], [ %546, %.preheader ] in   call void @free(ptr noundef nonnull %549) #34
+freeing without malloc   %552 = load ptr, ptr %549, align 8, !tbaa !83 in   call void @free(ptr noundef %552) #34
+warning: <unknown>:0:0: in function preprocess__ZZZZZZ25rk_epinow2_nb2_status_rawENK3$_0clEvENKUlvE37_clEvENKUlvE_clEvENKUlvE1_clEvENKUlvE_clEv.constplaces double (ptr): Enzyme: Mismatched activity for:   store ptr %2, ptr %19, align 8, !tbaa !33 const val:   %2 = tail call noalias nonnull dereferenceable(16) dereferenceable_or_null(16) ptr @malloc(i64 16), !enzyme_fromstack !5. If this value may be active at runtime, enable runtime activity analysis (pass "enzyme_runtime_activity" to __enzyme_autodiff); otherwise its derivative will be assumed zero.
+
+freeing without malloc   %549 = phi ptr [ %551, %548 ], [ %546, %.preheader ] in   call void @free(ptr noundef nonnull %549) #34
+freeing without malloc   %552 = load ptr, ptr %549, align 8, !tbaa !83 in   call void @free(ptr noundef %552) #34

@@ -1,0 +1,9 @@
+[kb-run-compact] pid=4077258 pgid=4077258 argv=bash ../stage-c3.sh started=2026-11-30T18:56:22Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.dNgtXD
+[kb-run-compact +20s · 166 bytes · 4 proc · cpu 19s +19s] (no output yet)
+[kb-run-compact +41s · 166 bytes · 4 proc · cpu 39s +20s] (no output yet)
+[kb-run-compact +61s · 166 bytes · 4 proc · cpu 59s +20s] (no output yet)
+[kb-run-compact] exit=2 elapsed=61s ended=2026-11-30T18:57:23Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.dNgtXD
+[kb-run-compact] host-pressure at child exit: mem_avail_kb=74125420 swap_free_kb=176592 load1=24.98
+--- compact tail (full output is in the log above) ---
+sort: cannot read: kernel.su: No such file or directory
+[kb-run-compact] host-pressure at child exit: mem_avail_kb=74125420 swap_free_kb=176592 load1=24.98

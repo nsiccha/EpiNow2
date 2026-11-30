@@ -1,0 +1,15 @@
+kernel.c: In function ‘llvm_fmul_f64x4’:
+kernel.c:1927:47: note: the ABI for passing parameters with 32-byte alignment has changed in GCC 4.6
+ 1927 | static __forceinline struct l_vector_4_double llvm_fmul_f64x4(struct l_vector_4_double a, struct l_vector_4_double b) {
+      |                                               ^~~~~~~~~~~~~~~
+In function ‘_ZZZ25rk_epinow2_nb2_status_rawENK3_EC__0clEvENKUlvE37_clEv’,
+    inlined from ‘rk_epinow2_nb2_status_raw’ at kernel.c:4085:10:
+kernel.c:24:46: warning: iteration 1152921504606846976 invokes undefined behavior [-Waggressive-loop-optimizations]
+   24 | #define __UNALIGNED_LOAD__(type, align, op) ((struct { type data __attribute__((packed, aligned(align))); }*)op)->data
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:19359:27: note: in expansion of macro ‘__UNALIGNED_LOAD__’
+19359 |   llvm_cbe_wide_2e_load = __UNALIGNED_LOAD__(struct l_vector_2_double, 8, (((&((double*)_1770)[((int64_t)llvm_cbe_index)]))));
+      |                           ^~~~~~~~~~~~~~~~~~
+kernel.c:19362:6: note: within this loop
+19362 |   if ((llvm_cbe_index_2e_next == llvm_cbe_n_2e_vec)) {
+      |      ^

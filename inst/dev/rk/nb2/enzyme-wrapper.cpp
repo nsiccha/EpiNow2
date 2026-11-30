@@ -1,7 +1,6 @@
 #include "primal.cpp"
 extern "C" {
 extern int enzyme_dup;
-extern int enzyme_runtime_activity;
 extern int enzyme_const;
 void __enzyme_autodiff(void *, ...);
 
@@ -29,7 +28,7 @@ void epinow2_nb2_gradient(
     double weight, int64_t family, double dispersion,
     const int64_t *breakpoints, int64_t breakpoint_length, double *dq) {
     for (int64_t i = 0; i < qn; ++i) dq[i] = 0;
-    __enzyme_autodiff((void *)epinow2_nb2_logdensity, enzyme_runtime_activity,
+    __enzyme_autodiff((void *)epinow2_nb2_logdensity,
         enzyme_dup, q, dq, enzyme_const, qn,
         enzyme_const, cases, enzyme_const, cn,
         enzyme_const, times, enzyme_const, tn,

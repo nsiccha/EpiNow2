@@ -1,0 +1,2 @@
+PASS 16 fixtures; max staged/full gradient scaled 0.0 max independent FD scaled 1.812800398081942e-08
+PASS repeated same-buffer calls: 48 instances, 330 primals, 158 gradients, 14 short-basis recoveries
