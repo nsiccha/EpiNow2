@@ -49,6 +49,7 @@
 - A bug was fixed where warnings raised while fitting `estimate_secondary()` and `estimate_truncation()` were logged once per chain, duplicating each message when all chains were fitted in a single call.
 - A bug was fixed where `estimate_infections()` errored while generating initial conditions when the model had no variable parameters, such as with `obs_opts(family = "poisson")` and `gp = NULL`.
 - A bug was fixed where the Stan growth rate functions no longer rejected a `seeding_time` too close to the length of the infections vector, instead silently returning a truncated or empty result, because the guard relied on Stan's implicit bounds checking of an out-of-range empty vector slice rather than an explicit check.
+- A bug was fixed where delay prior weights were assigned per delay option rather than per delay component, so with a composite delay (for example `delay_opts(example_incubation_period + example_reporting_delay)`) later components took the weight of the next option, such as the unweighted truncation prior, and adding an uncertain truncation stopped with an error. Combining more than one composite delay, or passing a single composite delay, also no longer errors.
 
 ## Documentation
 

@@ -1022,12 +1022,14 @@ create_stan_delays <- function(..., time_points = 1L) {
   names(delay_ids) <- paste("delay_id", delay_names, sep = "_")
 
   ## create "flat version" of delays, i.e. a list of all the delays (including
-  ## elements of composite delays)
-  if (length(delays) > 1) {
-    flat_delays <- do.call(c, delays)
-  } else {
-    flat_delays <- delays
-  }
+  ## elements of composite delays). This is built element by element rather
+  ## than with `c()`, which convolves its arguments and so cannot combine
+  ## more than one composite delay.
+  flat_delays <- unlist(map(delays, function(x) {
+    if (inherits(x, "multi_dist_spec")) x else list(x)
+  }), recursive = FALSE)
+  ## index of the delay that each element of flat_delays belongs to
+  delay_index <- rep(seq_along(delays), type_n)
   parametric <- unname(
     vapply(flat_delays, get_distribution, character(1)) != "nonparametric"
   )
@@ -1091,9 +1093,10 @@ create_stan_delays <- function(..., time_points = 1L) {
       lower_bounds(x)[names(get_parameters(x))]
     })
   ))))
-  ## assign prior weights
+  ## assign prior weights; each element takes the weight_prior attribute of
+  ## the delay it belongs to
   weight_priors <- vapply(
-    delays[parametric], attr, "weight_prior",
+    delays[delay_index[parametric]], attr, "weight_prior",
     FUN.VALUE = logical(1)
   )
   ret$weight <- array(rep(1, ret$n_p))
