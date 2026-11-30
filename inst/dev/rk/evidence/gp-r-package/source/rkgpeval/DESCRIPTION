@@ -1,0 +1,17 @@
+Package: rkgpeval
+Type: Package
+Title: Precompiled ReactiveKernels Gaussian Process Model Evaluator
+Version: 0.0.1
+Authors@R: person("Package", "Maintainer", role = c("aut", "cre"), email = "maintainer@example.org")
+Description: A developer evaluator for an EpiNow2-derived ReactiveKernels
+    model, with Gaussian process basis preparation, density evaluation and
+    gradients with respect to the parameter vector. The generated C source
+    is assembled before installation. Only ordinary C compilation is needed
+    for a source installation; binary installation runs no model generator.
+    Numerical acceptance covers the Poisson path with only the parameter
+    vector active. This package provides no inference or sampling functions.
+License: MIT + file LICENSE
+Encoding: UTF-8
+NeedsCompilation: yes
+Depends: R (>= 4.3.0)
+SystemRequirements: USE_C17

@@ -1,0 +1,11 @@
+CC = /tmp/work/blocked-tool
+CC17 = /tmp/work/blocked-tool
+CC23 = /tmp/work/blocked-tool
+CXX = /tmp/work/blocked-tool
+CXX11 = /tmp/work/blocked-tool
+CXX14 = /tmp/work/blocked-tool
+CXX17 = /tmp/work/blocked-tool
+CXX20 = /tmp/work/blocked-tool
+CXX23 = /tmp/work/blocked-tool
+FC = /tmp/work/blocked-tool
+F77 = /tmp/work/blocked-tool

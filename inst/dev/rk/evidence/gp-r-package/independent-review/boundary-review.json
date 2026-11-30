@@ -1,0 +1,59 @@
+{
+  "status": "boundary review OK; runtime/package acceptance pending",
+  "at_utc": "2026-11-30T20:41:28.702582+00:00",
+  "files": {
+    "src/bridge.c": "618176b966145edb4ff2c0c5be6d339f205e60184d9d60550e0406ff09ebf8fb",
+    "src/model_abi.h": "c5acb36ca4ec460b638ece7216292f609c69787835a96f97e8186b8a68a8b78b",
+    "src/kernel.c": "9a581015fa4e8affe91097fa9f5226d408fda7a908660c6fbcc54ccfa1b84859",
+    "src/rmath_bridge.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee",
+    "R/evaluate.R": "3101eaca2b475f8be007e6f3d1b0c4d18e9ba07e030652088f289917b3e4cc94",
+    "NAMESPACE": "b89ee7393afdfe8406c68428f399cabd1596aede139f41ca5186812fc1deb71f"
+  },
+  "raw_abi": [
+    {
+      "function": "gp_original",
+      "arguments": 40,
+      "exact_return_and_argument_storage_types": true
+    },
+    {
+      "function": "gp_full",
+      "arguments": 40,
+      "exact_return_and_argument_storage_types": true
+    },
+    {
+      "function": "gp_staged",
+      "arguments": 42,
+      "exact_return_and_argument_storage_types": true
+    },
+    {
+      "function": "gp_original_gradient",
+      "arguments": 40,
+      "exact_return_and_argument_storage_types": true
+    },
+    {
+      "function": "gp_full_gradient",
+      "arguments": 40,
+      "exact_return_and_argument_storage_types": true
+    },
+    {
+      "function": "gp_staged_gradient",
+      "arguments": 42,
+      "exact_return_and_argument_storage_types": true
+    },
+    {
+      "function": "gp_basis",
+      "arguments": 11,
+      "exact_return_and_argument_storage_types": true
+    }
+  ],
+  "review": [
+    "all runtime schema inputs preserved; no observation-family or finite-Float64 policy guard",
+    "R protection and caller-owned data retained; int vectors marshalled through temporary R allocation",
+    "representable int64 conversion including exclusive upper bound; scalar Bool conversion",
+    "primal status checked before raw gradient call",
+    "basis reads only eight HAVE fields and checks R capacity before allocation",
+    "original/full avoid forcing unused basis promise; staged prefix delegated to model guards"
+  ],
+  "remaining": "Package install/check,22 fixture outputs, independent boundary script and compiler-disabled network-isolated binary reinstall remain to run. No numerical results claimed by this review.",
+  "review_note": "Initial diagnostic failed to normalize the private llvm_cbe_bool typedef. Inspected typedef unsigned char and corrected read-only comparison. No source changes."
+}

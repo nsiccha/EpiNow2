@@ -1,0 +1,3 @@
+Error in gp_evaluate(f$q, f$data, mode, basis) : 
+  'rho_upper' must be a numeric vector
+Execution halted
