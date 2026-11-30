@@ -1,0 +1,15 @@
+{
+  "scope": "Thin C timing bridge only; existing numerical LLVM/Stan libraries unchanged",
+  "command": [
+    "R",
+    "CMD",
+    "SHLIB",
+    "gp_bridge.c",
+    "-o",
+    "gp_bridge.so",
+    "-ldl"
+  ],
+  "bridge_source_sha256": "ec5d247bdf30758c0b716d44afa36189010e78bc42c39c10c9c40a6034ae9fdb",
+  "bridge_library_sha256": "8c1181317a3d99ac949e48e14ab7e20944eb91523c33493ec2f82b0ea816c489",
+  "R_version": "R version 4.5.2 (2025-10-31) -- \"[Not] Part in a Rumble\""
+}

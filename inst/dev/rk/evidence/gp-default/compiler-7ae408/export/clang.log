@@ -1,0 +1,23 @@
+In file included from /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/enzyme-wrapper.cpp:1:
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/epinow2_gp.cpp:1771:26: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1771 |     if ((rk_argument_346 == rk_argument_347)) {
+      |          ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/epinow2_gp.cpp:1771:26: note: remove extraneous parentheses around the comparison to silence this warning
+ 1771 |     if ((rk_argument_346 == rk_argument_347)) {
+      |         ~                ^                 ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/epinow2_gp.cpp:1771:26: note: use '=' to turn this equality comparison into an assignment
+ 1771 |     if ((rk_argument_346 == rk_argument_347)) {
+      |                          ^~
+      |                          =
+In file included from /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/enzyme-wrapper.cpp:4:
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/epinow2_gp_reports.cpp:1565:26: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1565 |     if ((rk_argument_299 == rk_argument_300)) {
+      |          ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/epinow2_gp_reports.cpp:1565:26: note: remove extraneous parentheses around the comparison to silence this warning
+ 1565 |     if ((rk_argument_299 == rk_argument_300)) {
+      |         ~                ^                 ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/combined-next/gp-local-7ae408/epinow2_gp_reports.cpp:1565:26: note: use '=' to turn this equality comparison into an assignment
+ 1565 |     if ((rk_argument_299 == rk_argument_300)) {
+      |                          ^~
+      |                          =
+2 warnings generated.

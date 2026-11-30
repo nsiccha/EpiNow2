@@ -1,0 +1,45 @@
+native_fixture_count = 23
+ordinary_ad_inherited = false
+mode = "portable"
+producer_sha256 = "bb8326ba049cbe756f0d528dec5f0c6a7765ed0c21bb629e9cebe58e8097433b"
+model_source = "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-default/primary_rt_delay.jl"
+emitted_cut_count = 7
+status = "PASS 599 native assertions and seven source emissions; ordinary AD pending"
+fresh_ordinary_ad_required = true
+native_status = "passed"
+preparation_receipt_sha256 = "fb317005f484496ac2e363cc3a74392f85aea86500219409f6c5a565a1b54d07"
+model_sha256 = "65f8fac82fdb575ab286a752da89aa89d10a054dc5272108f21046b5c08a7fd1"
+emitter_commit = "7ae408107889ecb40032862bac8bf0cc025d7ae7"
+native_assertions = 599
+git_status = ""
+scope = "Only remaining 599 GP native assertions and seven source emissions. Hash identities are diagnostic. No prior suites, AD compilation, fits, or chains rerun"
+continuation_sha256 = "2d7ab8289bdebcb9abcce8f1142842fc83a5c3dc071a2283f3b516de9b613375"
+reference_emission = "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-default/softplus-fixed/emission.toml"
+typed_fixture_sha256 = "7d4fc89fbf00900fa79f797f8228c56f97969daf3c846904697673288c2c4f7f"
+source_hashes_match_reference = false
+ordinary_ad_status = "not run; fresh ordinary-Enzyme acceptance remains required"
+
+[source_identity]
+epinow2_gp = false
+epinow2_gp_R = true
+epinow2_gp_reports = false
+epinow2_gp_path = true
+epinow2_gp_rho = true
+epinow2_gp_noise = true
+epinow2_gp_infections = false
+
+[historical_sha256_before_and_after]
+"fixtures.json" = "efb0f28c13c7e5cada5405cba60bf8cf645e9af658f9e6d2066478e266e4580f"
+"check_native.jl" = "581cd607195d443a7ff8457676ccc00a1ca1731c0a9718ceca82443aaa7db965"
+"softplus-fixed/emission.toml" = "531010c5091e0a463d960a0ab411ecea4e3fee01294a8c2033fd992c438936d7"
+"primary_rt_delay.jl" = "65f8fac82fdb575ab286a752da89aa89d10a054dc5272108f21046b5c08a7fd1"
+"make_check.py" = "0bfebbc73c0db2323f1ae48a1fc5509b157aa3df4791b27304694c1f760466bc"
+
+[output_sha256]
+epinow2_gp = "963709bd2f807f201d1c5815b67ad040eb7d6d1f48b2a5c27376c96f0282837b"
+epinow2_gp_rho = "f4852f24309c51b03b7d657410fc9efeb5d05d42e33337437ddc53a8362a496e"
+epinow2_gp_reports = "540662550a20e3de01dbf5f227475fb8f16a228f8c029759551ef1000aca6efe"
+epinow2_gp_path = "ceb25e22a54088ad10387338a010828f6a6a808e2139fb71685bada3a51bb141"
+epinow2_gp_noise = "62cb0ac702b37854e10591de9d44039cbabad8fb4034f94665e2849980da73ef"
+epinow2_gp_infections = "6e442dc0c0575fc84728237606b22907920785f07b0efcc294a6322850f4c4c4"
+epinow2_gp_R = "aa84e5e3909218ded10f5f9ec84b47ba872d3f2a742354e9323cede1ed62633a"

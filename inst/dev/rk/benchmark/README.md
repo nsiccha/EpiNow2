@@ -79,3 +79,39 @@ variant remained 1.25–1.30 times the native LLVM time. LTO's benefit varied an
 GCC `-O3` was slower. No default package compiler flags changed. Original
 scripts, receipts and compiler logs are preserved without compiled libraries;
 their replay dependencies are the recorded maintainer workspace and caches.
+
+## GP covariance timing
+
+`gp-covariance/` preserves a bounded warm-gradient benchmark of the shared
+GP/Rt/delay graph with runtime covariance selection. It times the existing
+ordinary-Enzyme LLVM library for the covariance source `05f5907a`, emitted by
+RK `17e63f48` and called through its C ABI, against the cached full native Stan
+library. The run was gated on the fresh `7ae4081078` GP acceptance in
+`../evidence/gp-default/compiler-7ae408/`. The timed RK library is still the
+earlier covariance build. These numbers therefore describe neither the new
+compiler's output nor the portable C export.
+
+Seven fixtures with three matched points each (21 points) were checked first.
+Each backend reproduced its own accepted raw reference exactly, and inputs were
+preserved bit-for-bit. Raw Stan and RK gradients still differ by up to 3.47e-3
+(scaled 1.56e-5). RK differentiates finite Newton iterations, whereas upstream
+uses the implicit-root gradient. No attribution or substitution enters the
+timing or equality checks. Density differences, after the expected omitted
+constant, are within 7.3e-12. Seven randomised rounds measured 8.0 seconds in
+total. Stan was not recompiled, and no fits or chains ran.
+
+| Fixture | RK++ LLVM (µs) | Stan native (µs) | Ratio |
+|---|---:|---:|---:|
+| `gp_off` | 16.5 | 4.8 | 3.41 |
+| `stationary_matern32` | 31.1 | 6.5 | 4.79 |
+| `default_GP_prior_settings` | 30.0 | 6.6 | 4.56 |
+| `more_basis` | 42.1 | 6.4 | 6.56 |
+| `SE_stationary_matern32` | 30.0 | 6.4 | 4.68 |
+| `SE_one_basis_short_series` | 10.7 | 5.0 | 2.15 |
+| `SE_length100_basis16` | 233.0 | 12.0 | 19.42 |
+
+The values are medians per gradient. For an active GP, the cached Stan
+constructor precomputes the basis matrix once, whereas this RK library
+recomputes the sine basis on every gradient. Both paths are timed as they
+execute. Scripts and receipts are byte-identical to the owner's run; the bridge
+object and library are pinned by hash in `receipt.json` and are not included.

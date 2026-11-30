@@ -1,0 +1,7 @@
+gp_off RKpp_LLVM_C_ABI 16.498 us; Stan_cached_native 4.8333 us 
+stationary_matern32 RKpp_LLVM_C_ABI 31.136 us; Stan_cached_native 6.5 us 
+default_GP_prior_settings RKpp_LLVM_C_ABI 29.996 us; Stan_cached_native 6.5833 us 
+more_basis RKpp_LLVM_C_ABI 42.125 us; Stan_cached_native 6.4167 us 
+SE_stationary_matern32 RKpp_LLVM_C_ABI 30 us; Stan_cached_native 6.4167 us 
+SE_one_basis_short_series RKpp_LLVM_C_ABI 10.749 us; Stan_cached_native 4.9988 us 
+SE_length100_basis16 RKpp_LLVM_C_ABI 233.04 us; Stan_cached_native 11.999 us 
