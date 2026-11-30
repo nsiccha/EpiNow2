@@ -1,0 +1,111 @@
+WHY_LONG: the reason is 179 characters; the user reads it at a glance on /compute, so name the result in a short line next time
+queue position: 0 waiter(s) ahead of you
+pool: held=7/32 longest=tok6/17m59s mem_avail_kb=56357796 next_grant_floor_kb=26940859 load=41.33/35.76/31.40 cpus=32 cores=16 runnable=41.25/40.35/31.83 cpu=saturated grants_last_hour=31 last_grant=44s bound=cpu (CPU-bound: the 1- and 15-minute load, 41.25 and 31.40, are at or above 32.00, which is 100% of the 32 logical CPUs; the head starts once either falls below it; the load counts runnable tasks (the load average, which also counts tasks waiting on disk, reads 41.33 and 31.40); 3 CPUs granted in the last 120s count as busy, since the load does not show them yet)
+EXPRESS_HINT a run that finishes within 600s need not wait in this queue: kb-acquire-compute-token --here=cache --fast SECS --why '<what it is for>' -- <cmd> (the fast lane of this host, keeping this run's --here=cache; SECS <= 600 work, enforced; verified external compile-lock waits have a separate allowance; fast pool held=3/32)
+QUEUE_WAIT ahead=0 eta≈1m (at the last hour's rate, 31 grants, counting half an interval to the next grant; an estimate, holds declare no end): end your turn now. You are woken when this command finishes (Claude: the harness task notice; Codex: the KB kb-compute-run notice), each poll of its output re-reads your whole context, and the KB keeps your prompt cache warm while you wait.
+CPU_WAIT load_1m=41.25 load_15m=31.51 limit=32.00 cpus=32 at=2026-11-30T22:04:15Z young=3 source=runnable (CPU saturated — queue head waiting for the 1- or 15-minute load to fall below 100% of the logical CPUs, no token held; the load counts runnable tasks (the load average, which also counts tasks waiting on disk, reads 42.18 and 31.51); 3 CPUs granted in the last 120s count as busy, since the load does not show them yet)
+HANDOVER (/home/niko/github/nsiccha/Claude/hooks/curl-bin/kb-acquire-compute-token was replaced while this run headed the queue; the run continues under the current file, keeping its place, registration and wait, rule v109)
+HANDOVER_TAKEN (this run continues as the queue head with its place, registration and wait, under the current /home/niko/github/nsiccha/Claude/hooks/curl-bin/kb-acquire-compute-token, rule v109)
+WHY_LONG: the reason is 179 characters; the user reads it at a glance on /compute, so name the result in a short line next time
+CPU_WAIT load_1m=28.50 load_15m=31.90 limit=32.00 cpus=32 at=2026-11-30T22:05:21Z young=4 source=runnable (CPU saturated — queue head waiting for the 1- or 15-minute load to fall below 100% of the logical CPUs, no token held; the load counts runnable tasks (the load average, which also counts tasks waiting on disk, reads 37.47 and 31.90); 4 CPUs granted in the last 120s count as busy, since the load does not show them yet)
+MEM_OK mem_avail_kb=58237372 floor_kb=21820859 holders=15 reserve_kb=1024000
+TOKEN_ACQUIRED tok1 (queue)
+HOST_LOAD at=grant load=33.34/35.34/31.73 cpus=32 cores=16 holders=17 (a token reserves no CPU: compare timings only at similar load)
+MEM_CAP figure=8GiB kill_at=9.60GiB throttle_at=8.80GiB (the tree gets TERM when its anonymous memory reaches the figure, exit 82 with MEM_CAP_STOP; file cache is reclaimed from throttle_at, so a large file write is slowed, not killed)
+CPU_CAP cpus=1 (standard lane; the run gets at most 1 CPU of time however many threads it starts; thread pools: OPENBLAS_NUM_THREADS=1 (lane), OMP_NUM_THREADS=1 (lane), PJRT_NPROC=1 (lane))
+[kb-run-compact] pid=637955 pgid=637955 argv=bash .cache/rk/nb2-b20a-404f/stage.sh started=2026-11-30T22:05:48Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.Ber511
+[kb-run-compact] exit=0 elapsed=16s ended=2026-11-30T22:06:04Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.Ber511
+--- compact tail (full output is in the log above) ---
+$attribution_max_scaled_residual
+[1] 3.780023e-12
+== stage C: bounded portable C
+06822e76045b6310ba6e0736dec6c634096a1462817db9e83bd2c726ad7c7deb  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a-404f/c/kernel.c
+largest_frame=2864 total_frames=4608 r_c_stack=7969177
+$points
+[1] 42
+$malformed_inputs_rejected
+[1] 12
+$density_max_absolute_error
+[1] 1.388287e-09
+$gradient_max_scaled_fd_error
+[1] 7.236564e-09
+$stan_gradient_max_absolute_difference
+[1] 0.1238494
+$attribution_max_absolute_residual
+[1] 2.425837e-06
+$attribution_max_scaled_residual
+[1] 3.780023e-12
+STAGES_DONE
+HOST_LOAD at=release load=31.07/34.67/31.58 held=17s
+MEM_PEAK anon=0.11GiB total=0.14GiB figure=8.00GiB (anon: the highest anonymous memory read, every 1s, so a last burst can be missed, and what --memory compares; total: the kernel's peak, with file cache it can reclaim)
+exit=0
+
+--- full run log (kb-run-compact.Ber511) ---
+
+[kb-run-compact] pid=637955 pgid=637955 argv=bash .cache/rk/nb2-b20a-404f/stage.sh started=2026-11-30T22:05:48Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.Ber511
+4354bd1a2442ba539a735bcd5eedf63e68682dd330751d9acaa7c8f7a93737d8  /home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/enzyme-static-404f3acb/LLVMEnzyme-21.so
+0b4fd2e6d3c5ce47aaf73f7e73f2c7ae4a3fc5d0a60c5ccd935289cfa2c53bcf  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a-404f/primal.cpp
+6c9261b9238c2fde36fa951d15fb7b306b73a3926f90f42a24b2b085b69fd0ef  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/nb2/enzyme-wrapper.cpp
+c2a0d3050cc35c18216a23b7073a76074a53aebcb0b6c926f52f663554544e5b  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a-404f/tool/llvm-cbe
+== stage A: Enzyme export and AddressSanitizer
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a-404f/export/manifest.json
+runtime_activity_mentions=0
+492c509f129398c79c764fef4488042217ba6bace43f68eed539633ec98d9347  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a-404f/export/primal.ll
+9c28b7bf725ff9ec78db811309beda341e610614d54df7da6df27b751026260b  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a-404f/export/enzyme.ll
+68ff18de3b5da95214d54c7ce21d6efec9be2e6b9467c7a9963336fce5ad1a2e  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a-404f/export/optimized.ll
+Prepared 42 standalone reference points
+Marked 17 functions in 7 attribute groups
+{"points":42,"repetitions":20,"sampler_chains":0,"inputs_bitwise_preserved":true,"repeats_identical":true}
+== stage B: native LLVM R comparison
+using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+gcc -I"/usr/share/R/include" -DNDEBUG      -std=gnu17 -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c adapter.c -o adapter.o
+gcc -I"/usr/share/R/include" -DNDEBUG      -std=gnu17 -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c bridge.c -o bridge.o
+gcc -I"/usr/share/R/include" -DNDEBUG      -std=gnu17 -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c math_runtime.c -o math_runtime.o
+gcc -shared -L/usr/lib/R/lib -Wl,-Bsymbolic-functions -Wl,--package-metadata=%7B%22type%22:%22deb%22%2C%22os%22:%22ubuntu%22%2C%22name%22:%22r-base%22%2C%22version%22:%224.5.2-1ubuntu2%22%2C%22architecture%22:%22amd64%22%7D -flto=auto -ffat-lto-objects -Wl,-z,relro -o rkcranbridge.so kernel.o adapter.o bridge.o math_runtime.o -lm -L/usr/lib/R/lib -lR
+$points
+[1] 42
+
+$malformed_inputs_rejected
+[1] 12
+
+$density_max_absolute_error
+[1] 1.388287e-09
+
+$gradient_max_scaled_fd_error
+[1] 7.236564e-09
+
+$stan_gradient_max_absolute_difference
+[1] 0.1238494
+
+$attribution_max_absolute_residual
+[1] 2.425837e-06
+
+$attribution_max_scaled_residual
+[1] 3.780023e-12
+
+== stage C: bounded portable C
+06822e76045b6310ba6e0736dec6c634096a1462817db9e83bd2c726ad7c7deb  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a-404f/c/kernel.c
+largest_frame=2864 total_frames=4608 r_c_stack=7969177
+$points
+[1] 42
+
+$malformed_inputs_rejected
+[1] 12
+
+$density_max_absolute_error
+[1] 1.388287e-09
+
+$gradient_max_scaled_fd_error
+[1] 7.236564e-09
+
+$stan_gradient_max_absolute_difference
+[1] 0.1238494
+
+$attribution_max_absolute_residual
+[1] 2.425837e-06
+
+$attribution_max_scaled_residual
+[1] 3.780023e-12
+
+STAGES_DONE
+[kb-run-compact] exit=0 elapsed=16s ended=2026-11-30T22:06:04Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.Ber511
