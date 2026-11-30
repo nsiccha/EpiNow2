@@ -20,12 +20,20 @@ weights, runtime Poisson, and tiny and large means. The largest native/R
 density error is 1.39e-9 near concentration 2^30, almost constant across active
 coordinates; the maximum scaled error is 7.16e-12.
 
-The consolidated graph and configuration adapter are prepared but not yet
-numerically rerun. Compiled NB2 gradients remain pending: primal lowering now
-passes the owner's tests, but ordinary AD checks found an incorrect active
-concentration gradient and memory corruption. No accepted NB2 gradient or
-inferred-dispersion result is claimed. The downstream model retains the owned
-law while the shared implementation is repaired.
+The full-Stan reference now covers 42 points, adding changed time, seed and
+generation lengths, sparse observations and empty observations. The attempted
+consolidated-graph run on compiler revision `3454280245` failed in native Julia
+before emitting C++: the owned NB2 rising-factorial input check rejects its
+integer count. The exact reference, failure log and hashes are retained in
+`evidence/input-check-345428/`. This is separate from the compiler owner's
+input-check lowering repair.
+
+Compiled NB2 gradients remain pending. The owner's active-concentration AD
+probe also found an incorrect gradient and memory corruption. Fixed dispersion
+is a distinct activity case: the wrapper marks only the two model coordinates
+active and keeps dispersion constant. Neither case is claimed safe until its
+actual gradient and memory checks pass. No model maths or input-check
+workaround is substituted downstream.
 
 To reproduce the full compiled comparison after that support is available,
 set the toolchain variables documented by `run.sh`, then run from the EpiNow2
@@ -49,3 +57,11 @@ marshals inputs. The Enzyme wrapper supplies the fixed configuration settings
 to the full emitted graph. Neither contains model equations or derivative
 formulas. R's registered `.Call` interface supplies direct density and gradient
 evaluation without a sampler dependency.
+
+`check_sanitizer.sh` checks the same reference points through the actual packed
+adapter, with 20 repetitions and byte comparisons of every input and repeated
+output. It instruments every defined function in the post-AD LLVM with
+AddressSanitizer. UBSan covers the C adapter and test driver; it does not add
+source-level arithmetic checks to LLVM generated earlier. The original LLVM
+remains unchanged. Syntax checks and a deliberately invalid-read probe verify
+the harness instrumentation; these do not establish model memory safety.

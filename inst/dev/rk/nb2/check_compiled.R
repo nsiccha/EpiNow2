@@ -17,10 +17,12 @@ groups <- lapply(reference$groups, function(group) {
   points <- lapply(group$points, function(point) {
     index <<- index + 1L
     q <- as.double(unlist(point$q))
-    before <- list(q = q, data = packed)
+    before <- serialize(list(q = q, data = packed), NULL, xdr = FALSE)
     actual <- evaluate(q, packed)
     stopifnot(
-      identical(before, list(q = q, data = packed)),
+      identical(before, serialize(
+        list(q = q, data = packed), NULL, xdr = FALSE
+      )),
       identical(actual, evaluate(q, packed))
     )
     expected <- point$expected$log_density
@@ -77,7 +79,9 @@ for (x in bad) {
   stopifnot(inherits(try(evaluate(q, x), silent = TRUE), "try-error"))
 }
 stopifnot(identical(evaluate(q, valid), evaluate(q, valid)))
-points <- unlist(lapply(groups, function(group) group$points), recursive = FALSE)
+points <- unlist(
+  lapply(groups, function(group) group$points), recursive = FALSE
+)
 maximum <- function(fn) max(vapply(points, fn, numeric(1)))
 result <- list(
   sampler_chains = 0L, groups = groups,

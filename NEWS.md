@@ -59,7 +59,8 @@
 - Fixed source archive naming in the native macOS developer check and recorded
   its partial platform result.
 - Added developer reference fixtures for fixed-dispersion negative-binomial
-  observation models.
+  observation models, including changed dimensions, sparse and empty
+  observations, and a standalone memory-safety harness.
 - Added developer gradient benchmarks and direct Stan comparison evidence for
   breakpoint Rt and fixed reporting delays.
 

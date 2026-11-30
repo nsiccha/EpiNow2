@@ -54,6 +54,28 @@ groups[[length(groups) + 1L]] <- list(
   qs = list(c(log(0.9), 20), c(log(1.15), 20), c(log(1.2), 21))
 )
 
+runtime <- jsonlite::read_json(
+  "inst/dev/rk/runtime_stan_fixture.json", simplifyVector = TRUE
+)
+data <- runtime$data
+data$observation_family <- 1L
+data$reporting_overdispersion <- 0.25
+data$obs_weight <- 0.7
+groups[[length(groups) + 1L]] <- list(
+  name = "changed_time_seed_and_generation_lengths", data = data,
+  qs = runtime$points$q
+)
+data$cases <- c(0L, 2L, 0L)
+data$case_times <- c(1L, 3L, 5L)
+groups[[length(groups) + 1L]] <- list(
+  name = "sparse_observations", data = data, qs = runtime$points$q
+)
+data$cases <- integer()
+data$case_times <- integer()
+groups[[length(groups) + 1L]] <- list(
+  name = "empty_observations", data = data, qs = runtime$points$q
+)
+
 julia_number <- function(x) {
   paste(format(x, digits = 17, scientific = TRUE, trim = TRUE), collapse = ",")
 }
@@ -126,4 +148,5 @@ writeLines(
   file.path(args[[2]], "inputs.jl")
 )
 print(vapply(results, function(x) x$density_difference_error, numeric(1)))
-cat("Evaluated", length(results) * length(qs), "points; zero sampler chains\n")
+point_count <- sum(vapply(results, function(x) length(x$points), integer(1)))
+cat("Evaluated", point_count, "points; zero sampler chains\n")

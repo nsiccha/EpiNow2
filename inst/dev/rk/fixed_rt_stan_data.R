@@ -8,8 +8,8 @@ primary_fixed_rt_stan_data <- function(fixture) {
     fixture$initial_window == 7L, fixture$initial_sd == 2,
     fixture$growth_tolerance == 1e-3,
     fixture$growth_max_steps == 100L,
-    length(fixture$cases) == observed,
-    identical(as.integer(fixture$case_times), seq_len(observed))
+    length(fixture$cases) == length(fixture$case_times),
+    all(fixture$case_times %in% seq_len(observed))
   )
   list(
     t = fixture$seeding_time + n, lt = length(fixture$cases), it = n,

@@ -1,0 +1,25 @@
+{
+  "status": "blocked_before_cpp_emission",
+  "compiler_revision": "34542802454449eb4c49c2203762dea6d92616b8",
+  "model_git_blob": "cd6523418ce2a5855daa08ff08ed9f73935988b8",
+  "model_source_revision": "f915e77a71ad3d0baaa3c931da226cd068fbeaa5",
+  "reference_points": 42,
+  "sampler_chains": 0,
+  "native_values_completed": 0,
+  "compiled_gradient_points": 0,
+  "exit_code": 1,
+  "elapsed_seconds": 221,
+  "failure": "Native owned NB2 logrising rejects Int64 count at _AuthoredInputCheck{Float64,:m}. No C++ generated.",
+  "reference_max_absolute_density_difference_error": 9.313225746154785e-10,
+  "activity_scope": "Only log mean Rt and initial log infections active; dispersion remains runtime Const. Not yet compiled.",
+  "source_sha256": {
+    "inst/dev/rk/generated/primary.jl": "12bdb394acc271d941fcba60cf07285cc4f8212bbfb3dc9b66c39f3fb1afcdf0",
+    "inst/dev/rk/nb2/generate.jl": "69e35d4325cf33d429353a368ab96b83c696c8529b7c9e1872346ebe18daf582",
+    "inst/dev/rk/nb2/make_reference.R": "009278041549cf236337545b2dd5f544275ea77f723e98ca7a3129bc282b84bc",
+    "inst/dev/rk/fixed_rt_stan_data.R": "4c814e338c772eddf9582923b47ff748d5a830a9adbf4580fd00f349813add8d"
+  },
+  "artifacts_sha256": {
+    "reference.json": "2cd7fdc99a9d9b1f5a41413d6aeafbc20dd776896039dabd395fa2909bde3e08",
+    "prepare.log": "f4a5ceb857e4877122c48ef10753d63df64bc662e06b6794e957520973732ca1"
+  }
+}
