@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "cut": "gp_original",
+  "counts": {
+    "vector_body": 84,
+    "vector_early_exit": 0
+  },
+  "installed": true,
+  "errors": [],
+  "observer": "Separate hardware-PC observation of two short-q calls plus baseline/recovery calls.",
+  "image_base": 129953035960320,
+  "image_offsets": {
+    "vector_body": 191697,
+    "vector_early_exit": 192808
+  },
+  "exit_code": 0,
+  "expected_counts": {
+    "vector_body": 84,
+    "vector_early_exit": 0
+  }
+}

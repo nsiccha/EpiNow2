@@ -1,0 +1,162 @@
+{
+  "status": "PASS",
+  "scope": "Five-landed-patch CBE on unchanged optimized static-Enzyme IR; GCC/Clang original16 and T512 dense/sparse acceptance",
+  "input_sha256_before": {
+    "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b/llvm-cbe": "9e51b23edd7f9f0745cff6e48dced376d07073abc9fbb990cf0d8fbfdad54551",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll": "4ba130b420fa7a928b7bbadcfcfe69dd35777c7742314563da3fd2c511ba5ada",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so": "719eadd4a303de36cf1359a9e7beb5034c8d6f423b7c28048105e810cde68a12",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/rmath-bridge.o": "90107d9c7a6b0d2c553e0731bc081bd54a530506ff1581ef7e2cc66b98888f81",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/receipt.json": "24ab841bea38c83c6b4ec5905780b40a7ca977b4524745508cc01b0dc1946f34",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/fixtures.json": "b89befca21964303662090776d2eec804aede8cbd063871ad8882502cb42f0ec",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/native-reference.json": "afa2eb3cf65ae135c8ef11cfa83c2b372d7d86482273ab011ae3763995ead347",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/native-receipt.json": "6a160d2d1a9b26e5b739f52f76ef0a24b59225fbbb44d1f76d885187bad9c7a8",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/api.py": "318570a4e131aebb889e5b92dcada77a2c03e5c5221cf51094c59d9f6bbe4621",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check.py": "d20aedb820ae616addd9b8f5bba6063a73e7ebb093f9a8a9d83c319693c6bf68",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/legacy16/check_compiled.py": "2fa3cfd08e29e625b9fd047f62bcef65b82da677872c5ad117c80f5b26e2afa8",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/legacy16/check_repeated.py": "14b4fca6421c657491807804d015893bb2e82fe092ff5f4d6c0758dac9f07250",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/run_c.py": "f8a51e9a20f379a84d7ba6eb88bf32cc5914928d5f1d1abba70ee5ab61947fa3"
+  },
+  "commands": [
+    {
+      "name": "cbe-five-export",
+      "argv": [
+        "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b/llvm-cbe",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1649521340150386
+    },
+    {
+      "name": "build-gcc",
+      "argv": [
+        "gcc",
+        "-std=c17",
+        "-O2",
+        "-fPIC",
+        "-shared",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/rmath-bridge.o",
+        "-L/usr/lib/R/lib",
+        "-lR",
+        "-lm",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-gcc.so"
+      ],
+      "exit_code": 0,
+      "seconds": 7.781163892010227
+    },
+    {
+      "name": "legacy16-gcc",
+      "argv": [
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/legacy16/check_repeated.py",
+        "--library",
+        "basis-gcc.so",
+        "--output",
+        "compiled-gcc-receipt.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.11488453717902303
+    },
+    {
+      "name": "long-gcc",
+      "argv": [
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check.py",
+        "--library",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-gcc.so",
+        "--output",
+        "c-gcc-results.json",
+        "--reference",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/native-reference.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2156422568950802
+    },
+    {
+      "name": "build-clang",
+      "argv": [
+        "/usr/lib/llvm-21/bin/clang",
+        "-std=c17",
+        "-O2",
+        "-fPIC",
+        "-shared",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/rmath-bridge.o",
+        "-L/usr/lib/R/lib",
+        "-lR",
+        "-lm",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-clang.so"
+      ],
+      "exit_code": 0,
+      "seconds": 22.868530401960015
+    },
+    {
+      "name": "legacy16-clang",
+      "argv": [
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/legacy16/check_repeated.py",
+        "--library",
+        "basis-clang.so",
+        "--output",
+        "compiled-clang-receipt.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.11493091797456145
+    },
+    {
+      "name": "long-clang",
+      "argv": [
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check.py",
+        "--library",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-clang.so",
+        "--output",
+        "c-clang-results.json",
+        "--reference",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/native-reference.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.215540706878528
+    }
+  ],
+  "limits": {
+    "wall_per_command_seconds": 90,
+    "cpu_per_command_seconds": 80,
+    "address_space_bytes": 3221225472
+  },
+  "model_emission_runs": 0,
+  "Enzyme_runs": 0,
+  "IR_edits": 0,
+  "fits": 0,
+  "chains": 0,
+  "input_sha256_after": {
+    "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b/llvm-cbe": "9e51b23edd7f9f0745cff6e48dced376d07073abc9fbb990cf0d8fbfdad54551",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll": "4ba130b420fa7a928b7bbadcfcfe69dd35777c7742314563da3fd2c511ba5ada",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so": "719eadd4a303de36cf1359a9e7beb5034c8d6f423b7c28048105e810cde68a12",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/rmath-bridge.o": "90107d9c7a6b0d2c553e0731bc081bd54a530506ff1581ef7e2cc66b98888f81",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/receipt.json": "24ab841bea38c83c6b4ec5905780b40a7ca977b4524745508cc01b0dc1946f34",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/fixtures.json": "b89befca21964303662090776d2eec804aede8cbd063871ad8882502cb42f0ec",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/native-reference.json": "afa2eb3cf65ae135c8ef11cfa83c2b372d7d86482273ab011ae3763995ead347",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/native-receipt.json": "6a160d2d1a9b26e5b739f52f76ef0a24b59225fbbb44d1f76d885187bad9c7a8",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/api.py": "318570a4e131aebb889e5b92dcada77a2c03e5c5221cf51094c59d9f6bbe4621",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check.py": "d20aedb820ae616addd9b8f5bba6063a73e7ebb093f9a8a9d83c319693c6bf68",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/legacy16/check_compiled.py": "2fa3cfd08e29e625b9fd047f62bcef65b82da677872c5ad117c80f5b26e2afa8",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/legacy16/check_repeated.py": "14b4fca6421c657491807804d015893bb2e82fe092ff5f4d6c0758dac9f07250",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/run_c.py": "f8a51e9a20f379a84d7ba6eb88bf32cc5914928d5f1d1abba70ee5ab61947fa3"
+  },
+  "inputs_unchanged": true,
+  "generated_C_sha256": "9a581015fa4e8affe91097fa9f5226d408fda7a908660c6fbcc54ccfa1b84859",
+  "artifacts": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c": "9a581015fa4e8affe91097fa9f5226d408fda7a908660c6fbcc54ccfa1b84859",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-gcc.so": "1769ed09805ed39c3331d568a5dadcd1c8e27cd222f5ddb15b2485b4b3352868",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-clang.so": "13aaa62764fa0234a261cb451e6b8818c41e3ff855c445f4bf06ceec4032c5ae",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-gcc-results.json": "66cb20cff79a1d314fc5cadd0bfe0ed79408406566a9d2da6814bbe34fb937d4",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-clang-results.json": "bc9f987264f36047a891736d4a64f9f26f19d7e58f3dad6af7bedfaaae8e45a2",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/legacy16/emitted/repeat-compiled-gcc-receipt.json": "c83fd80c9e52674d015cb05973c14aad6a8c0033f820d012d6dccdf6509a755a",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/legacy16/emitted/repeat-compiled-clang-receipt.json": "497942e17dae5623d81ad05008459469f9a80b1f79d18718eae63b0c63288edf"
+  }
+}

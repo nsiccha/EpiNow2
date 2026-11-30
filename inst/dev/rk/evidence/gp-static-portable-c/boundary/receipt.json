@@ -1,0 +1,402 @@
+{
+  "status": "PASS",
+  "commands": [
+    {
+      "name": "native",
+      "argv": [
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check_boundaries.py",
+        "--library",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so",
+        "--output",
+        "boundary/native.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.0649577509611845
+    },
+    {
+      "name": "gcc",
+      "argv": [
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check_boundaries.py",
+        "--library",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-gcc.so",
+        "--output",
+        "boundary/gcc.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06554339895956218
+    },
+    {
+      "name": "clang",
+      "argv": [
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check_boundaries.py",
+        "--library",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-clang.so",
+        "--output",
+        "boundary/clang.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06514713005162776
+    },
+    {
+      "name": "coverage-gp_original",
+      "argv": [
+        "gdb",
+        "-q",
+        "-batch",
+        "-x",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/boundary-coverage.gdb",
+        "--args",
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check_boundaries.py",
+        "--cut",
+        "gp_original"
+      ],
+      "exit_code": 0,
+      "seconds": 0.4546726190019399
+    },
+    {
+      "name": "coverage-gp_full",
+      "argv": [
+        "gdb",
+        "-q",
+        "-batch",
+        "-x",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/boundary-coverage.gdb",
+        "--args",
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check_boundaries.py",
+        "--cut",
+        "gp_full"
+      ],
+      "exit_code": 0,
+      "seconds": 0.46652963501401246
+    },
+    {
+      "name": "coverage-gp_staged",
+      "argv": [
+        "gdb",
+        "-q",
+        "-batch",
+        "-x",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/boundary-coverage.gdb",
+        "--args",
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check_boundaries.py",
+        "--cut",
+        "gp_staged"
+      ],
+      "exit_code": 0,
+      "seconds": 0.43275195895694196
+    }
+  ],
+  "input_sha256_before": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so": "719eadd4a303de36cf1359a9e7beb5034c8d6f423b7c28048105e810cde68a12",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll": "4ba130b420fa7a928b7bbadcfcfe69dd35777c7742314563da3fd2c511ba5ada",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c": "9a581015fa4e8affe91097fa9f5226d408fda7a908660c6fbcc54ccfa1b84859",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-gcc.so": "1769ed09805ed39c3331d568a5dadcd1c8e27cd222f5ddb15b2485b4b3352868",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-clang.so": "13aaa62764fa0234a261cb451e6b8818c41e3ff855c445f4bf06ceec4032c5ae",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/fixtures.json": "b89befca21964303662090776d2eec804aede8cbd063871ad8882502cb42f0ec",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/receipt.json": "41f89b2e8d358b4590127cb75b8428462e0583a4b1863d3780f30b300afc0b2b",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/api.py": "318570a4e131aebb889e5b92dcada77a2c03e5c5221cf51094c59d9f6bbe4621",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check_boundaries.py": "9825ba532608f60fae82c931df4d5580332961fc678d953d2923fccffeccd6b0",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/boundary-coverage.gdb": "29b34c3147ee822cdeca907d7fc5aa3953b3fb7f9800e34c0149d556ea69c867",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/run_boundaries.py": "63e6b1744b4cb4c76c2080fc1d9316087e444922a67adb977e10f7ddbf302a92"
+  },
+  "limits": {
+    "wall_per_command_seconds": 30,
+    "cpu_seconds": 20,
+    "address_space_bytes": 3221225472
+  },
+  "model_or_AD_compilations": 0,
+  "C_compilations": 0,
+  "fits": 0,
+  "chains": 0,
+  "results": [
+    {
+      "status": "PASS",
+      "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so",
+      "library_sha256": "719eadd4a303de36cf1359a9e7beb5034c8d6f423b7c28048105e810cde68a12",
+      "rows": [
+        {
+          "cut": "gp_original",
+          "q_length_descriptor": 434,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "86c38c4fc9e00aa1e4bf3a69d9f77bc883a9f396fdd846c298354e6c705a94c5",
+          "same_instance_valid_recovery_exact": true
+        },
+        {
+          "cut": "gp_original",
+          "q_length_descriptor": 450,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "a61b64300ee29bd6071e142d527eedbd0c17db3229741a82c736f7d84714e41c",
+          "same_instance_valid_recovery_exact": true
+        },
+        {
+          "cut": "gp_full",
+          "q_length_descriptor": 434,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "86c38c4fc9e00aa1e4bf3a69d9f77bc883a9f396fdd846c298354e6c705a94c5",
+          "same_instance_valid_recovery_exact": true
+        },
+        {
+          "cut": "gp_full",
+          "q_length_descriptor": 450,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "a61b64300ee29bd6071e142d527eedbd0c17db3229741a82c736f7d84714e41c",
+          "same_instance_valid_recovery_exact": true
+        },
+        {
+          "cut": "gp_staged",
+          "q_length_descriptor": 434,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "86c38c4fc9e00aa1e4bf3a69d9f77bc883a9f396fdd846c298354e6c705a94c5",
+          "same_instance_valid_recovery_exact": true
+        },
+        {
+          "cut": "gp_staged",
+          "q_length_descriptor": 450,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "a61b64300ee29bd6071e142d527eedbd0c17db3229741a82c736f7d84714e41c",
+          "same_instance_valid_recovery_exact": true
+        }
+      ],
+      "scope": "Same allocation; only q length descriptor shortened. First status and output/input preservation plus exact valid recovery. Invalid-gradient bytes are an observer parity check, not a mathematical derivative claim."
+    },
+    {
+      "status": "PASS",
+      "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-gcc.so",
+      "library_sha256": "1769ed09805ed39c3331d568a5dadcd1c8e27cd222f5ddb15b2485b4b3352868",
+      "rows": [
+        {
+          "cut": "gp_original",
+          "q_length_descriptor": 434,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "86c38c4fc9e00aa1e4bf3a69d9f77bc883a9f396fdd846c298354e6c705a94c5",
+          "same_instance_valid_recovery_exact": true
+        },
+        {
+          "cut": "gp_original",
+          "q_length_descriptor": 450,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "a61b64300ee29bd6071e142d527eedbd0c17db3229741a82c736f7d84714e41c",
+          "same_instance_valid_recovery_exact": true
+        },
+        {
+          "cut": "gp_full",
+          "q_length_descriptor": 434,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "86c38c4fc9e00aa1e4bf3a69d9f77bc883a9f396fdd846c298354e6c705a94c5",
+          "same_instance_valid_recovery_exact": true
+        },
+        {
+          "cut": "gp_full",
+          "q_length_descriptor": 450,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "a61b64300ee29bd6071e142d527eedbd0c17db3229741a82c736f7d84714e41c",
+          "same_instance_valid_recovery_exact": true
+        },
+        {
+          "cut": "gp_staged",
+          "q_length_descriptor": 434,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "86c38c4fc9e00aa1e4bf3a69d9f77bc883a9f396fdd846c298354e6c705a94c5",
+          "same_instance_valid_recovery_exact": true
+        },
+        {
+          "cut": "gp_staged",
+          "q_length_descriptor": 450,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "a61b64300ee29bd6071e142d527eedbd0c17db3229741a82c736f7d84714e41c",
+          "same_instance_valid_recovery_exact": true
+        }
+      ],
+      "scope": "Same allocation; only q length descriptor shortened. First status and output/input preservation plus exact valid recovery. Invalid-gradient bytes are an observer parity check, not a mathematical derivative claim."
+    },
+    {
+      "status": "PASS",
+      "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-clang.so",
+      "library_sha256": "13aaa62764fa0234a261cb451e6b8818c41e3ff855c445f4bf06ceec4032c5ae",
+      "rows": [
+        {
+          "cut": "gp_original",
+          "q_length_descriptor": 434,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "86c38c4fc9e00aa1e4bf3a69d9f77bc883a9f396fdd846c298354e6c705a94c5",
+          "same_instance_valid_recovery_exact": true
+        },
+        {
+          "cut": "gp_original",
+          "q_length_descriptor": 450,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "a61b64300ee29bd6071e142d527eedbd0c17db3229741a82c736f7d84714e41c",
+          "same_instance_valid_recovery_exact": true
+        },
+        {
+          "cut": "gp_full",
+          "q_length_descriptor": 434,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "86c38c4fc9e00aa1e4bf3a69d9f77bc883a9f396fdd846c298354e6c705a94c5",
+          "same_instance_valid_recovery_exact": true
+        },
+        {
+          "cut": "gp_full",
+          "q_length_descriptor": 450,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "a61b64300ee29bd6071e142d527eedbd0c17db3229741a82c736f7d84714e41c",
+          "same_instance_valid_recovery_exact": true
+        },
+        {
+          "cut": "gp_staged",
+          "q_length_descriptor": 434,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "86c38c4fc9e00aa1e4bf3a69d9f77bc883a9f396fdd846c298354e6c705a94c5",
+          "same_instance_valid_recovery_exact": true
+        },
+        {
+          "cut": "gp_staged",
+          "q_length_descriptor": 450,
+          "q_allocation_length": 451,
+          "status": 3,
+          "sentinel_untouched": true,
+          "inputs_unchanged": true,
+          "invalid_gradient_bytes_sha256": "a61b64300ee29bd6071e142d527eedbd0c17db3229741a82c736f7d84714e41c",
+          "same_instance_valid_recovery_exact": true
+        }
+      ],
+      "scope": "Same allocation; only q length descriptor shortened. First status and output/input preservation plus exact valid recovery. Invalid-gradient bytes are an observer parity check, not a mathematical derivative claim."
+    }
+  ],
+  "coverage": [
+    {
+      "status": "PASS",
+      "cut": "gp_original",
+      "counts": {
+        "vector_body": 84,
+        "vector_early_exit": 0
+      },
+      "installed": true,
+      "errors": [],
+      "observer": "Separate hardware-PC observation of two short-q calls plus baseline/recovery calls.",
+      "image_base": 129953035960320,
+      "image_offsets": {
+        "vector_body": 191697,
+        "vector_early_exit": 192808
+      },
+      "exit_code": 0,
+      "expected_counts": {
+        "vector_body": 84,
+        "vector_early_exit": 0
+      }
+    },
+    {
+      "status": "PASS",
+      "cut": "gp_full",
+      "counts": {
+        "vector_body": 84,
+        "vector_early_exit": 0
+      },
+      "installed": true,
+      "errors": [],
+      "observer": "Separate hardware-PC observation of two short-q calls plus baseline/recovery calls.",
+      "image_base": 129321563320320,
+      "image_offsets": {
+        "vector_body": 232399,
+        "vector_early_exit": 233516
+      },
+      "exit_code": 0,
+      "expected_counts": {
+        "vector_body": 84,
+        "vector_early_exit": 0
+      }
+    },
+    {
+      "status": "PASS",
+      "cut": "gp_staged",
+      "counts": {
+        "vector_body": 84,
+        "vector_early_exit": 0
+      },
+      "installed": true,
+      "errors": [],
+      "observer": "Separate hardware-PC observation of two short-q calls plus baseline/recovery calls.",
+      "image_base": 130500066926592,
+      "image_offsets": {
+        "vector_body": 270746,
+        "vector_early_exit": 271881
+      },
+      "exit_code": 0,
+      "expected_counts": {
+        "vector_body": 84,
+        "vector_early_exit": 0
+      }
+    }
+  ],
+  "input_sha256_after": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so": "719eadd4a303de36cf1359a9e7beb5034c8d6f423b7c28048105e810cde68a12",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll": "4ba130b420fa7a928b7bbadcfcfe69dd35777c7742314563da3fd2c511ba5ada",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c": "9a581015fa4e8affe91097fa9f5226d408fda7a908660c6fbcc54ccfa1b84859",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-gcc.so": "1769ed09805ed39c3331d568a5dadcd1c8e27cd222f5ddb15b2485b4b3352868",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-clang.so": "13aaa62764fa0234a261cb451e6b8818c41e3ff855c445f4bf06ceec4032c5ae",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/fixtures.json": "b89befca21964303662090776d2eec804aede8cbd063871ad8882502cb42f0ec",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/receipt.json": "41f89b2e8d358b4590127cb75b8428462e0583a4b1863d3780f30b300afc0b2b",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/api.py": "318570a4e131aebb889e5b92dcada77a2c03e5c5221cf51094c59d9f6bbe4621",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check_boundaries.py": "9825ba532608f60fae82c931df4d5580332961fc678d953d2923fccffeccd6b0",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/boundary-coverage.gdb": "29b34c3147ee822cdeca907d7fc5aa3953b3fb7f9800e34c0149d556ea69c867",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/run_boundaries.py": "63e6b1744b4cb4c76c2080fc1d9316087e444922a67adb977e10f7ddbf302a92"
+  },
+  "inputs_unchanged": true
+}

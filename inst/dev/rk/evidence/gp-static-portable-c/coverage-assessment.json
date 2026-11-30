@@ -1,0 +1,145 @@
+{
+  "status": "PASS targeted boundary comparison; consumer early-exit coverage remains explicitly unclaimed",
+  "answer": "The long valid fixtures execute vector.body continuation only. No authored input reaching a late-lane vector.early.exit was found; the two exact descriptor candidates fail earlier in breakpoint-level construction. Do not claim consumer nonzero-mask/cttz execution.",
+  "source_reasoning": [
+    {
+      "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/primary.jl:131",
+      "claim": "breakpoint_levels reads q[j+3] for every j=1:bp_n before log_R and its initial-Rt prior. This is a prerequisite of the density path before breakpoint_log_prior."
+    },
+    {
+      "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/primary.jl:256",
+      "claim": "The later breakpoint prior reads the same coordinates. Negative bp_prior_sd is checked before the vectorized inner-prior loop; other scale/context mask terms are uniform across lanes. A later-lane first active mask requires a per-lane bounds failure, whose same coordinate has already been checked by breakpoint_levels."
+    },
+    {
+      "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll:33178",
+      "claim": "The vector mask combines j+3 bounds with uniform scale/context Boolean broadcasts. Runtime trip estimate is clamped by q length, but an exactly aligned short final coordinate would be lane15 if this stage were reached."
+    }
+  ],
+  "targeted_cases": {
+    "fixture": "dense_GPoff_T512_bp448",
+    "allocated_q_length": 451,
+    "descriptor_lengths": [
+      434,
+      450
+    ],
+    "potential_first_bad_prior_coordinates_1based": [
+      435,
+      451
+    ],
+    "potential_vector_lanes_zero_based": [
+      15,
+      15
+    ],
+    "cuts": [
+      "gp_original",
+      "gp_full",
+      "gp_staged"
+    ],
+    "backends": [
+      "accepted native LLVM",
+      "GCC C",
+      "Clang21 C"
+    ],
+    "first_status": 3,
+    "failure_output_sentinel_unchanged": true,
+    "inputs_unchanged": true,
+    "same_allocation_valid_recovery_exact": true,
+    "invalid_gradient_observer_bytes_match_across_backends": true,
+    "invalid_gradient_caveat": "Only byte parity and coverage observer; no mathematical derivative claim on invalid input."
+  },
+  "hardware_evidence": {
+    "gp_original": {
+      "status": "PASS",
+      "cut": "gp_original",
+      "counts": {
+        "vector_body": 84,
+        "vector_early_exit": 0
+      },
+      "installed": true,
+      "errors": [],
+      "observer": "Separate hardware-PC observation of two short-q calls plus baseline/recovery calls.",
+      "image_base": 129953035960320,
+      "image_offsets": {
+        "vector_body": 191697,
+        "vector_early_exit": 192808
+      },
+      "exit_code": 0,
+      "expected_counts": {
+        "vector_body": 84,
+        "vector_early_exit": 0
+      }
+    },
+    "gp_full": {
+      "status": "PASS",
+      "cut": "gp_full",
+      "counts": {
+        "vector_body": 84,
+        "vector_early_exit": 0
+      },
+      "installed": true,
+      "errors": [],
+      "observer": "Separate hardware-PC observation of two short-q calls plus baseline/recovery calls.",
+      "image_base": 129321563320320,
+      "image_offsets": {
+        "vector_body": 232399,
+        "vector_early_exit": 233516
+      },
+      "exit_code": 0,
+      "expected_counts": {
+        "vector_body": 84,
+        "vector_early_exit": 0
+      }
+    },
+    "gp_staged": {
+      "status": "PASS",
+      "cut": "gp_staged",
+      "counts": {
+        "vector_body": 84,
+        "vector_early_exit": 0
+      },
+      "installed": true,
+      "errors": [],
+      "observer": "Separate hardware-PC observation of two short-q calls plus baseline/recovery calls.",
+      "image_base": 130500066926592,
+      "image_offsets": {
+        "vector_body": 270746,
+        "vector_early_exit": 271881
+      },
+      "exit_code": 0,
+      "expected_counts": {
+        "vector_body": 84,
+        "vector_early_exit": 0
+      }
+    }
+  },
+  "hardware_interpretation": "Each cut records84 vector-body hits from the three valid gradient calls (baseline and two recoveries), and0 vector-early-exit hits. The two invalid descriptor calls contribute no vector-body entry.",
+  "reduced_exporter_regression": {
+    "status": "Existing root-owned exporter gate inspected, not rerun here",
+    "purpose": "Direct nonzero mask, late-lane cttz, bit packing and early-exit semantics not reached by this consumer.",
+    "driver": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b/inputs/cbe_bool_vectors_driver.c",
+    "driver_sha256": "2513bb75e4a2187d9588e8f6ae562221ff2e52c860b98d2dca7534ca44841801",
+    "IR": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b/inputs/cbe_bool_vectors.ll",
+    "IR_sha256": "925fb45a2880ca6f13c5956c274f9e219fd6b2c49edb7a24d74d996187215d66",
+    "evidence": {
+      "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b/compatibility/bool-vectors-reference.out": "2ac68e407990316fd5f647bbd904e5dfa4363bd29357e348ac5ecd91d2bbb12b",
+      "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b/compatibility/gcc-c17-bool-vectors.out": "2ac68e407990316fd5f647bbd904e5dfa4363bd29357e348ac5ecd91d2bbb12b",
+      "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b/compatibility/clang-21-c17-bool-vectors.out": "2ac68e407990316fd5f647bbd904e5dfa4363bd29357e348ac5ecd91d2bbb12b"
+    },
+    "results": "cttz_elts_v16i1 1218; nonzero_v16i1 1064; mask families4872; each16-bit unpack1048576; first_zero1186. Native LLVM, GCC C17 and Clang21 C17 result files identical."
+  },
+  "limits": [
+    "No universal claim about every nonfinite/invalid-domain configuration. The late-lane bounds route is blocked by the earlier same-coordinate reads and confirmed on two exact late-lane descriptor candidates.",
+    "No active NB2, model re-emission, source/IR edits, new C compile, AD rerun, fits or chains."
+  ],
+  "receipts": {
+    "main": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/receipt.json",
+      "sha256": "41f89b2e8d358b4590127cb75b8428462e0583a4b1863d3780f30b300afc0b2b"
+    },
+    "boundary": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/boundary/receipt.json",
+      "sha256": "6cfa1c98de674ac3128e83976fcce659b98d4e3284bef379b92c13353ffb17f2"
+    }
+  },
+  "token_seconds": 1.85
+}

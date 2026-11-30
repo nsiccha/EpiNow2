@@ -1,0 +1,46 @@
+LLVM-CBE five-patch build, 2026-11-30
+
+Executable: llvm-cbe
+SHA256: 9e51b23edd7f9f0745cff6e48dced376d07073abc9fbb990cf0d8fbfdad54551
+Upstream: a13fcf3b27079f4989902594b7c72f81f75c5357
+RK patch/test snapshot: 2d8801bf8cd638c1558d14c702320023e78a58ac
+Order: compat, freeze, bit-counts, int-widths, bool-vectors.
+Complete patched tree: 921e30e8604f7054ffea11d45e159e7146c2fa29 (195 files).
+
+Build: LLVM/Clang 22.1.2, CMake Release, one build job; 23.10 seconds.
+Gate: maintained check_cbe_compat.sh once; 8.35 seconds; exit 0.
+GCC 15.2, Clang 21.1.8 and Clang 22.1.2 each passed C17 and C23:
+compatibility, freeze ordinary/late, bit counts builtin/ISO-C, Boolean vectors.
+The script also checked 3 unsupported exports produce diagnostics, 4 Clang
+plain-copy controls fail, and bit-count intrinsic code shape is retained.
+The separate integer-width gate was not rerun. No model or AD compilation,
+GP acceptance, fits or chains are part of this artifact's acceptance.
+
+The executable dynamically links the installed LLVM22 and system libraries;
+it is a Linux host build, not a standalone cross-platform binary. Their exact
+resolved paths and hashes are in provenance.json. No system tools were changed.
+
+receipt.json and build_and_check.py/run.sh are the unchanged historical build
+and gate records. Initial git add -u omitted the two new IntegerLegalize files
+from the source inventory only; build.log and compile_commands.json show they
+were compiled. provenance.json, complete-source-files.sha256.json and
+complete-applied-source.diff give the complete source inventory. The original
+receipt remains intact so that this correction is explicit.
+
+Replay from the included upstream archive and exact patches, on a host with
+the pinned LLVM22/Clang21/GCC tools installed, into a NEW output directory:
+
+  kb-acquire-compute-token --here=cache --fast 600 --memory 6 --min-host-available 10 --why 'Replay pinned five-patch LLVM-CBE build and compatibility gate' -- python3 /home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b/replay.py /absolute/path/to/new-output
+
+replay.py verifies the archive, patches and complete reconstructed source
+before configuring, building and running the same gate. Its --prepare-only
+mode was executed here and matched all 195 files (archive-reconstruction/).
+The build/gate was not repeated for that source-only reconstruction. Replaying
+at another directory may change binary bytes; this records source/build
+reproducibility, not a claim of bit-for-bit reproducible ELF binaries.
+
+inputs/ retains the exact canonical patch/regression bytes. compatibility/
+retains generated C/LLVM, compiler logs, executables and output comparisons.
+build-records/ retains CMakeCache, build.ninja and compile_commands. Paths in
+these historical records point to the original scratch run. preservation.json
+hashes every preserved file except itself.

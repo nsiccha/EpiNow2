@@ -1,0 +1,4 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+Coverage driver completed dense_GP_T512_bp448
+[Inferior 1 (process 2149678) exited normally]

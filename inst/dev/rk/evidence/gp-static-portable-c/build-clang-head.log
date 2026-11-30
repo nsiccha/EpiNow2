@@ -1,0 +1,34 @@
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c:718:7: warning: incompatible redeclaration of library function 'memset' [-Wincompatible-library-redeclaration]
+  718 | void* memset(void* _9645, uint32_t _9646, uint64_t _9647);
+      |       ^
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c:718:7: note: 'memset' is a builtin with type 'void *(void *, int, unsigned long)'
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c:719:7: warning: incompatible redeclaration of library function 'memcpy' [-Wincompatible-library-redeclaration]
+  719 | void* memcpy(void* _9648, void* _9649, uint64_t _9650);
+      |       ^
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c:719:7: note: 'memcpy' is a builtin with type 'void *(void *, const void *, unsigned long)'
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c:2425:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 2425 |   if ((_40 == ((void*)/*NULL*/0))) {
+      |        ~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c:2425:12: note: remove extraneous parentheses around the comparison to silence this warning
+ 2425 |   if ((_40 == ((void*)/*NULL*/0))) {
+      |       ~    ^                    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c:2425:12: note: use '=' to turn this equality comparison into an assignment
+ 2425 |   if ((_40 == ((void*)/*NULL*/0))) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c:2661:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 2661 |   if ((_73 == 0u)) {
+      |        ~~~~^~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c:2661:12: note: remove extraneous parentheses around the comparison to silence this warning
+ 2661 |   if ((_73 == 0u)) {
+      |       ~    ^    ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c:2661:12: note: use '=' to turn this equality comparison into an assignment
+ 2661 |   if ((_73 == 0u)) {
+      |            ^~
+      |            =
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c:2736:31: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 2736 |   if ((llvm_cbe_index_2e_next == llvm_cbe_n_2e_vec)) {
+      |        ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c:2736:31: note: remove extraneous parentheses around the comparison to silence this warning
+ 2736 |   if ((llv
+[... 865 warnings omitted; the full log is pinned in preservation.json and kept in the durable copy ...]
