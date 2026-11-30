@@ -52,6 +52,8 @@
 
 ## Documentation
 
+- Fixed source archive naming in the native macOS developer check and recorded
+  its partial platform result.
 - Added developer reference fixtures for fixed-dispersion negative-binomial
   observation models.
 - Added developer gradient benchmarks and direct Stan comparison evidence for

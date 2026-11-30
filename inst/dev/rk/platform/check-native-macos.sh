@@ -19,13 +19,15 @@ on_exit() {
   exit "$code"
 }
 trap on_exit EXIT
-mkdir "$work/library-source" "$work/library-binary" "$work/unpacked"
+mkdir "$work/library-source" "$work/library-binary" "$work/unpacked" \
+  "$work/input"
+source_archive="$work/input/rkcranbridge_0.0.2.tar.gz"
 cd "$work"
 R --version
 Rscript --vanilla -e 'print(R.version[c("platform", "arch", "os", "version.string")]); stopifnot(Sys.info()[["sysname"]] == "Darwin")'
 R CMD config CC
 R CMD config CC17
-base64 -D > source.tar.gz <<'RK_SOURCE_ARCHIVE'
+base64 -D > "$source_archive" <<'RK_SOURCE_ARCHIVE'
 H4sIAAAAAAAAA+z9eX/bOLIoDM/f/hTszPv0SI7sEABXu5Nz0om7J3fSSX6JM1tPX11KomydyJJa
 khNn+uS7v1i4EySxkI5mhn3vmVgkgSoUCoVCoZbth+k2WE22i9lV+Oj5xbtnb1+8uXzx+tXvWvzP
 xP85lkX+Ba5tZv8l/wHbNH8HbGQi6Nougr8zAXIt53eG+bt7+O92tw+2GJXV4sO67rum9/+i/70J
@@ -1539,9 +1541,9 @@ fUzQOWz9cN2plB3ZyZgk5mAcQatf++Pw/Weaih/aU8PefuTNpcEydXORt0p54NYydf/6rj/3n4fz
 9t+enQXm/W+PiXrxpP9hz68vb73+3DOiJ95YZX1Mes355dXrzX/+/n/ffJSOvD+7U/wCK4VsZb0y
 fvW851Yf7VrHDKhnCO4fB6PY4c/hz+HPL/5/ijhqYgBaDQA=
 RK_SOURCE_ARCHIVE
-test "$(shasum -a 256 source.tar.gz | awk '{print $1}')" = "daa48adfdde1781b95560440a2bcbe3de98078a08b2cb0fba91dcdc335ee6e9e"
-tar -xzf source.tar.gz -C unpacked
-R CMD INSTALL --build --library="$work/library-source" source.tar.gz > source-install.log 2>&1
+test "$(shasum -a 256 "$source_archive" | awk '{print $1}')" = "daa48adfdde1781b95560440a2bcbe3de98078a08b2cb0fba91dcdc335ee6e9e"
+tar -xzf "$source_archive" -C unpacked
+R CMD INSTALL --build --library="$work/library-source" "$source_archive" > source-install.log 2>&1
 for test in smoke invalid-inputs; do
   R_LIBS_USER="$work/library-source" Rscript --vanilla "unpacked/rkcranbridge/tests/$test.R" > "source-$test.log" 2>&1
 done
@@ -1573,7 +1575,7 @@ for test in smoke invalid-inputs; do
     CC=/usr/bin/false CXX=/usr/bin/false \
     Rscript --vanilla "unpacked/rkcranbridge/tests/$test.R" > "binary-$test.log" 2>&1
 done
-R CMD check --no-manual --no-vignettes source.tar.gz > package-check.log 2>&1
+R CMD check --no-manual --no-vignettes "$source_archive" > package-check.log 2>&1
 grep -qx 'Status: OK' package-check.log
 if command -v otool >/dev/null; then
   for library in "$work/library-binary/rkcranbridge/libs/"*.so; do
@@ -1581,5 +1583,5 @@ if command -v otool >/dev/null; then
   done > binary-dependencies.log
 fi
 cat source-smoke.log source-invalid-inputs.log binary-smoke.log binary-invalid-inputs.log package-check.log
-shasum -a 256 source.tar.gz "$binary"
+shasum -a 256 "$source_archive" "$binary"
 printf 'Native macOS source/check and compiler-disabled binary reinstall: PASS\n'

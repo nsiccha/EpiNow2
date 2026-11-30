@@ -1,8 +1,8 @@
 {
   "exact_c_sha256": "ab85b4af4835b7c52d15f953188f85051e80a4f7ffb65326b5c9a5d3aeaeab6c",
   "source_archive_sha256": "daa48adfdde1781b95560440a2bcbe3de98078a08b2cb0fba91dcdc335ee6e9e",
-  "native_macos_script_sha256": "f958d0c6d5a4ba6c81a31387fbd44918d524cbdd94b98e9231cf57991bfbfb51",
-  "native_macos_status": "NOT RUN: mac-jobs Native macOS runs requires a per-run command-on-GO using committed run_candidates and needs_host=mac; existing task does not provide that approved command.",
+  "native_macos_script_sha256": "c48ba2972c3fc3bcff2c9a7df12d36667e0405bb89a7d0f35d1ced210fa73f3c",
+  "native_macos_status": "PARTIAL: approved native run passed source and compiler-disabled binary five-point and invalid-input checks, then R CMD check failed because source.tar.gz did not match archive top-level rkcranbridge. Naming fixed locally; revised script has not run on macOS.",
   "native_macos_route": "Parent/downstream commits the self-contained script, then desktop streams git show SHA:path through scripts/kb-ssh-exec.py mac. Script reads only existing R/compiler commands and its embedded synthetic/public archive; writes one private temporary directory; installs into two isolated R libraries; runs source tests, compiler-disabled binary reinstall/tests, R CMD check.",
   "local_cross_compile_results": [
     {
@@ -43,13 +43,34 @@
   "no_actions": [
     "No system provisioning",
     "No public CI/win-builder/CRAN submission",
-    "No native Mac command launched",
     "No generated C or adapter modifications"
   ],
-  "evidence_scope": "Only Linux x86_64 R installation evidence remains established; both local cross targets fail before compilation because target headers are absent.",
+  "evidence_scope": "Linux x86_64 source/check/binary evidence is established. Native macOS source and compiler-disabled binary gradient checks passed; complete R CMD check remains unverified. Windows has no native run.",
   "native_macos_script_checks": [
     "Embedded archive SHA-256 matches tested source package",
     "bash -n exit0 on host",
     "Existing bash:3.2 container parser exit0 with network disabled/read-only mount; syntax only, not native execution"
-  ]
+  ],
+  "tested_native_macos_script_sha256": "f958d0c6d5a4ba6c81a31387fbd44918d524cbdd94b98e9231cf57991bfbfb51",
+  "native_macos_run": {
+    "decision": "ReactiveKernels:cran/decisions/2026-11-30T15-31-33-856-16m35za",
+    "tested_commit": "c1c5cae70c304be005f3cac641765a8411d1e47d",
+    "exit_code": 1,
+    "platform": "aarch64-apple-darwin20",
+    "R": "4.4.2",
+    "os": "macOS 26.6.2",
+    "compiler": "Apple clang 14.0.0, C17",
+    "source_install": "passed",
+    "source_density_gradient_cases": 5,
+    "binary_reinstall_compilers_disabled": "passed",
+    "binary_density_gradient_cases": 5,
+    "input_validation_preservation_recovery": "passed for both installs",
+    "package_check": "ERROR before package checks: missing source.Rcheck/00_pkg_src/source",
+    "compiler_warnings": 2410,
+    "warnings_note": "Retained command log includes compiler total and tail; uninitialised PHI-variable diagnostics are present. No warning-free/native full-check claim.",
+    "log": "native-macos-partial.log",
+    "sampler_chains": 0,
+    "retry": "No native rerun performed; a fresh approved run would be required."
+  },
+  "local_driver_repair": "Use input/rkcranbridge_0.0.2.tar.gz matching archive top-level; separate input directory preserves the one-binary discovery rule."
 }

@@ -156,15 +156,21 @@ behaviour. Checks were not `--as-cran` or checks of the whole EpiNow2 package.
 `evidence/final-assembly.json` confirms that adding the RK licence notice
 changed only attribution files from the tested package assembly.
 
-This is not yet a full EpiNow2 backend. There is no coverage of time-varying Rt,
-delays, truncation, negative-binomial observations, weekly effects, scaling or
-population depletion. The checked-in
+This is not yet a full EpiNow2 backend. The package checkpoint covers fixed Rt
+and Poisson observations; the additional graph increments and their receipts
+are linked above. Truncation, weekly effects, scaling and population depletion
+remain outside the checkpoint. The checked-in
 C backend uses the ReactiveKernels maintainer patch for allocation
 attributes, Boolean spelling and inline declarations. It has compiler checks
 with GCC and Clang on Linux. No macOS or Windows claim follows from these tests.
-`platform/check-native-macos.sh` preserves an unrun, standalone density/gradient
+`platform/check-native-macos.sh` preserves a standalone density/gradient
 package gate. It contains no sampler tests and requires its own native-run
 approval; syntax checks are not native platform evidence.
+The approved native run passed five source and compiler-disabled binary
+density/gradient fixtures on macOS arm64, but its overall exit was 1: archive
+naming stopped `R CMD check` before package checks. The log also reports 2,410
+compiler warnings. `platform/assessment.json` retains this partial result.
+The naming repair is checked locally; the revised script has not run on macOS.
 
 The other model entry points (`estimate_secondary`, `estimate_truncation`,
 `estimate_dist`, `dist_fit`, `simulate_infections` and `simulate_secondary`)
