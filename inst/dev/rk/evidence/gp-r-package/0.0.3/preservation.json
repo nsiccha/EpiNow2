@@ -2,7 +2,7 @@
  "description": "Hashes for rkgpeval 0.0.3 validation. Every file the source and binary runs wrote is listed: kept here, identical to a file kept elsewhere in this repository, or omitted from git and kept in the durable copy.",
  "durable_copy": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/gp-r-package-003",
  "durable_manifest": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/gp-r-package-003/manifest.sha256",
- "durable_manifest_sha256": "92aa9b2ac4cbd65bfac29f1238fdc43476cf0f5a4eacc8a3824b5e2f5c3b6fb9",
+ "durable_manifest_sha256": "a885b1e436502f0659f8cac320437e3d677bc463a19c6120b3d9db791d4e7291",
  "source_archive": "a6d4f6b911cd63bd8b1bf4e3afd81d464f7b1007f925b9f7df0abb6a3bc33234",
  "binary_archive": "3278465923779d713cf429aead98ad3bdcf8ee38d88c93f32fcf290cb7ae3e0e",
  "source_built_shared_library": "e2bb99c005648f61d1f77d0c5015deef54dbf6d18bae9ab6e53b2f7a5235ccaa",
@@ -1214,5 +1214,7 @@
    "bytes": 74,
    "reason": "installed package library"
   }
- }
+ },
+ "durable_manifest_entries": 252,
+ "durable_manifest_scope": "Every file in the durable copy except manifest.sha256 itself"
 }
