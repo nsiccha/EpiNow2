@@ -29,12 +29,13 @@ From source, on Linux x86_64 with R 4.5.2 and GCC 15.2:
   are unchanged.
 - A separate review script passes 38 boundary assertions:
   - integer and double storage of integral data give the same result;
-  - malformed inputs are refused before the native call;
+  - invalid ABI representations are rejected by the adapter, and the native
+    model status is checked before the raw gradient is called;
   - the original and full cuts ignore the basis argument;
   - a longer staged basis gives the same result and a shorter one is refused;
   - the basis needs only its eight declared inputs;
   - settings that a disabled GP does not use may be invalid;
-  - each refusal is followed by a correct evaluation.
+  - valid evaluations still succeed after the refusal cases.
 
 From the binary archive (`a3990862`):
 
