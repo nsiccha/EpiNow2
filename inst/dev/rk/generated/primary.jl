@@ -16,7 +16,8 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     gp_fixed_from::Int64, alpha_prior_mean::Float64, alpha_prior_sd::Float64,
     rho_prior_meanlog::Float64, rho_prior_sdlog::Float64,
     gp_stationary::Bool, rho_lower::Float64, rho_upper::Float64,
-    observation_family::Int64, reporting_overdispersion::Float64) = begin
+    observation_family::Int64, reporting_overdispersion::Float64,
+    gp_squared_exponential::Bool) = begin
 
     # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...]
     # The bp_sd/effect coordinates are absent when bp_n == 0.
@@ -61,10 +62,19 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
         weights = zeros(gp_on ? gp_M : 0)
         if gp_on
             rho = 2 * gp_rho / max(gp_dimension - 1, 1)
-            factor = 2 * gp_alpha * (sqrt(3.0) / rho)^1.5
-            for j in 1:gp_M
-                index = pi / (2 * gp_L) * j
-                weights[j] = factor / (3 / (rho * rho) + index * index)
+            if gp_squared_exponential
+                # EpiNow2 diagSPD_EQ: square root of the SE spectrum.
+                factor = gp_alpha * sqrt(sqrt(2 * pi) * rho)
+                exponent = -0.25 * (rho * pi / 2 / gp_L)^2
+                for j in 1:gp_M
+                    weights[j] = factor * exp(exponent * j * j)
+                end
+            else
+                factor = 2 * gp_alpha * (sqrt(3.0) / rho)^1.5
+                for j in 1:gp_M
+                    index = pi / (2 * gp_L) * j
+                    weights[j] = factor / (3 / (rho * rho) + index * index)
+                end
             end
         end
         weights
@@ -288,5 +298,6 @@ function primary_rt_delay_fixture()
        gp_fixed_from = Int64(0), alpha_prior_mean = 0.0, alpha_prior_sd = 0.2,
        rho_prior_meanlog = log(7.0), rho_prior_sdlog = 0.5,
        gp_stationary = true, rho_lower = 0.0, rho_upper = Inf,
-       observation_family = Int64(0), reporting_overdispersion = 0.25)
+       observation_family = Int64(0), reporting_overdispersion = 0.25,
+       gp_squared_exponential = false)
 end

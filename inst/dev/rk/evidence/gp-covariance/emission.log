@@ -1,0 +1,21 @@
+┌ Warning: Runtime invalidation was disabled, but the CPU info is out-of-date.
+│ Will continue with incorrect CPU feature flag: x86_64_avx2.
+└ @ HostCPUFeatures ~/.julia/packages/HostCPUFeatures/ZTXz4/src/cpu_info_x86.jl:49
+┌ Warning: Runtime invalidation was disabled, but the CPU info is out-of-date.
+│ Will continue with incorrect CPU feature flag: x86_64_bmi2.
+└ @ HostCPUFeatures ~/.julia/packages/HostCPUFeatures/ZTXz4/src/cpu_info_x86.jl:49
+┌ Warning: Runtime invalidation was disabled, but the CPU info is out-of-date.
+│ Will continue with incorrect CPU feature flag: x86_64_fma.
+└ @ HostCPUFeatures ~/.julia/packages/HostCPUFeatures/ZTXz4/src/cpu_info_x86.jl:49
+┌ Warning: Runtime invalidation was disabled, but the CPU info is out-of-date.
+│ Will continue with incorrect CPU feature flag: x86_64_avx.
+└ @ HostCPUFeatures ~/.julia/packages/HostCPUFeatures/ZTXz4/src/cpu_info_x86.jl:49
+Test Summary:                                     | Pass  Total  Time
+Shared Matern32 and squared-exponential GP parity |  885    885  1.0s
+EMITTED epinow2_gp bytes=143572
+EMITTED epinow2_gp_R bytes=54871
+EMITTED epinow2_gp_infections bytes=76584
+EMITTED epinow2_gp_reports bytes=83920
+EMITTED epinow2_gp_noise bytes=40882
+EMITTED epinow2_gp_path bytes=45208
+EMITTED epinow2_gp_rho bytes=16687

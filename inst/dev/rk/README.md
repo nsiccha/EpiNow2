@@ -24,6 +24,9 @@ checked-in Poisson package artifacts remain pinned to their earlier source.
 The [GP checkpoint](evidence/gp-default/README.md) preserves verified stationary
 and nonstationary graph evidence. The current source is `generated/primary.jl`;
 GP, Rt, reporting delay and observation family share that one graph.
+The [covariance increment](evidence/gp-covariance/README.md) adds runtime
+squared-exponential selection alongside Matérn 3/2, with its own verified
+Poisson checkpoint and 102 upstream gradient-comparison points.
 
 `predict_model(fit, data)` returns matrices of paired parameter draws, Rt,
 infections and expected reports. Infections include the seeding period first;

@@ -20,10 +20,11 @@ growth sensitivities, leaving a maximum residual of 4.65e-10. The midpoint
 case passes after the shared softplus repair. No sampler chains or generated
 quantities calls ran.
 
-The current authored model is `../../generated/primary.jl`. Its runtime NB2
-branch is the only integration change to the verified source. The integrated
-graph has not yet been numerically rerun; the historical results above apply
-to original model SHA-256
+The current authored model is `../../generated/primary.jl`. At the integration
+blob recorded here, its runtime NB2 branch was the only addition to the
+verified source. Later covariance selection is preserved separately in
+`../gp-covariance/`. The combined graph has not yet been numerically rerun;
+the historical results above apply to original model SHA-256
 `65f8fac82fdb575ab286a752da89aa89d10a054dc5272108f21046b5c08a7fd1`.
 
 `preservation.json` records the integrated source's Git blob and hashes.

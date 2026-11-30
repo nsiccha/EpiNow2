@@ -14,7 +14,7 @@ test_inputs = map(test_inputs) do input
         n_centre = input.n_time, reporting_pmf = Float64[],
         gp_on = false, gp_M = Int64(1), gp_future_fixed = false,
         gp_fixed_from = Int64(0), gp_stationary = true,
-        rho_lower = 0.0, rho_upper = Inf))
+        rho_lower = 0.0, rho_upper = Inf, gp_squared_exponential = false))
 end
 query = prepare(primary_rt_delay)
 open(joinpath(out, "native-values.txt"), "w") do file

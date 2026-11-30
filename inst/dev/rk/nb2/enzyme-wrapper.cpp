@@ -17,7 +17,7 @@ double epinow2_nb2_logdensity(
         n_time, seed, rt_mean, rt_sd, initial_sd, window, tolerance,
         max_steps, weight, 0, breakpoints, breakpoint_length, n_time,
         nullptr, 0, 0.1, false, 1, 1.5, false, 0, 0.0, 0.2,
-        0.0, 0.5, true, 0.0, INFINITY, family, dispersion, &result);
+        0.0, 0.5, true, 0.0, INFINITY, family, dispersion, false, &result);
     return status ? NAN : result;
 }
 

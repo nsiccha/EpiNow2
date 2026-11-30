@@ -52,6 +52,8 @@
 
 ## Documentation
 
+- Added squared-exponential covariance selection to the developer graph and
+  retained its upstream gradient comparisons.
 - Consolidated the developer Rt, delay, GP and observation-family graph and
   preserved the verified GP gradient comparison evidence.
 - Fixed source archive naming in the native macOS developer check and recorded

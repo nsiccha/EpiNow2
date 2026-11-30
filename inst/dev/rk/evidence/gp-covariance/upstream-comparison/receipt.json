@@ -1,0 +1,47 @@
+{
+  "status": "PASS fixed-point density/coordinate parity and complete gradient-discrepancy attribution; no exact Stan gradient equality claimed",
+  "reference_commit": "5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c",
+  "reference_model": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/reference-model.rds",
+  "reference_model_sha256": "6d7b1b2cff74b905281bac7e9424176c9fbc1e0b8759e5c97b693327c9b925c3",
+  "RK_commit": "17e63f4878f6c8503dd06dd712770032e2671c8f",
+  "model_sha256": "05f5907a89ca47b36f428987830629724a38df3b959db23a8c97a8f491737b95",
+  "sampler_chains": 0,
+  "fits": 0,
+  "model_recompiles": 0,
+  "generated_quantities_calls": 0,
+  "summary": {
+    "fixtures": 34,
+    "points": 102,
+    "mapping_max_abs_error": 1.0064837852041819e-11,
+    "density_difference_max_error": 4.547473508864641e-12,
+    "omitted_constant_max_error": 7.275957614183426e-12,
+    "compiled_manual_R_max_error": 2.5011104298755527e-12,
+    "gradient_max_abs_error": 0.0034653590118978173,
+    "gradient_max_scaled_error": 0.000267468037629451
+  },
+  "gradient_attribution_max_abs_residual": 4.819080598710956e-09,
+  "coordinate_mapping": "Finite-bound inverse roundtrip and perturbation residuals must be <1e-8 (conditioning near tails); Stan is evaluated at the original exact RK q under the independently verified permutation. day_of_week_simplex, bp_effects and eta use as.array for singleton vector dimensions; RK-to-Stan coordinate permutation verified independently by coordinate perturbations of unconstrain_pars",
+  "gradient_semantics": "Stan R_to_r uses implicit-root derivative at final iterate; ordinary Enzyme differentiates finite Newton primal. Both gradients reported without substitution.",
+  "run_exit_code": 0,
+  "input_artifacts": {
+    "fixtures.json": "1dfd51af37670355002e36f6823765c95d9fd87825e92231ebbcfdee533af22e",
+    "emitted/compiled-llvm-results.json": "41dd1696ec8bdabe0ef4d620e6a30f9b5520f71bf519a16ce13b0adaec2bf3d8",
+    "emitted/gp-llvm.so": "0ea162c37e8dc81b513a3bc1576c872296b9db0b3fd0930db09b0a1971d6f077",
+    "emitted/emission.toml": "dc00b3a0a759252c21ca20ee0bc5c296e198560ae5ab718d663b163b01b6f5b6",
+    "primary_rt_delay.jl": "05f5907a89ca47b36f428987830629724a38df3b959db23a8c97a8f491737b95",
+    "stan_data.R": "07e5bf7123e632af3407a356c8dbe3935ee086986c4674817f7cae73138baf7a",
+    "reference.R": "ed578be4055fed84f20a9da597b1520b40f4dbca6b9b2aa9b0b55ed816d4621f"
+  },
+  "artifacts": {
+    "compiled-points.json": "f8bcb7a14396ca1c534a9582ea96b939876793a0998cf0416da0840dbaf4d5ba",
+    "growth-discrepancy.json": "9ed8da67847264a5e42b6d8fdb1441433306c95ae4eebce2d4348c79f2414423",
+    "diagnose_growth.R": "416c532fbef46a16d427f51fa6fa61cf11375b8edbdeeff26423d394f61d9910",
+    "run.R": "74f14fe819fc7341892c55ffb524e0d38e9fdfd297da31ccf6035fa96271aa77",
+    "upstream-generated.cpp": "120c046dd69a8b217d700507ba57f2d911efa08a221740afc561041323e521f4",
+    "prepare_compiled.py": "9421a685a6a13589c04b978d4d785b39aef014223155acbb64ff37c0bd28dda5",
+    "run-check.sh": "14c787f9fb3d320067b5aaf17f41e3980773f6491e90ff04eb2e00016b7c64d1",
+    "results.json": "ee97eed8a3f98b61b54f69df3b8fafa3e4146b0b015b58dcd2383b3e17531f84",
+    "run.log": "d1e21163b1189557ab08ffdd19542620f9feb0115e2eb44d8b3eefc423ad95f6",
+    "compare.R": "9e6f46477381aac68b8371b89fd67cfc492595faca848c630dc09cdd3ff69f35"
+  }
+}
