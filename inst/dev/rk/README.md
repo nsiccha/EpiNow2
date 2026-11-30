@@ -177,6 +177,10 @@ The other model entry points (`estimate_secondary`, `estimate_truncation`,
 are not ported. Production integration still needs the existing option/data
 builders, initialisation, fit extraction and prediction interfaces to work
 across those configurations, with reference comparisons for each branch.
+The separate GP graph increment takes basis count `M` and boundary `L` as
+runtime inputs. Automatic selection of these values and the associated prior
+quantile preprocessing remain unported; graph parity does not establish full
+default-option preprocessing coverage.
 
 The skeleton maintainer identity is a placeholder. The model transcription
 inherits EpiNow2's MIT attribution; the Newton iteration carries the upstream

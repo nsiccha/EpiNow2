@@ -69,3 +69,13 @@ and the LLVM comparison; shared-host timings must not be mixed across runs.
 `profile-summary.json` preserves the owner's allocation/inlining diagnosis.
 Inlining was faster in that experiment, but C export encountered an unsupported
 LLVM `freeze` instruction. It is not a delivered optimisation.
+
+`optimization-check/` preserves a further strict-maths compiler experiment:
+unchanged C and adapter built with GCC/Clang `-O3`, with and without LTO.
+Sixteen fixed points and 224 randomised native batches retain scaled gradient
+agreement within 1.15e-16, unchanged input bytes and full checksums. Clang `-O3`
+improved by 1.09–1.25 times over its interleaved `-O2` control. The fastest C
+variant remained 1.25–1.30 times the native LLVM time. LTO's benefit varied and
+GCC `-O3` was slower. No default package compiler flags changed. Original
+scripts, receipts and compiler logs are preserved without compiled libraries;
+their replay dependencies are the recorded maintainer workspace and caches.

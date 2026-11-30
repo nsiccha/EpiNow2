@@ -1,0 +1,17 @@
+{
+  "source_directory": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/optimization-check",
+  "changes": "None. Scripts, README, JSON and compiler logs are byte-identical. Compiled libraries excluded.",
+  "sha256": {
+    "builds.json": "cc0c355f95ac787ef8bd490746ec07ae0ed59d02e1bbe9e303f464f73ee97b96",
+    "clang_O3.log": "a82b90f9934420b3a208e6c4d1342567adc9d238131de6b9a1fe6498b49b658c",
+    "clang_O3_lto.log": "a82b90f9934420b3a208e6c4d1342567adc9d238131de6b9a1fe6498b49b658c",
+    "build.py": "2534bb514d8da204d30ff1b72f4a9004d2aeb1395c24881851bb02cd0292d4aa",
+    "gcc_O3.log": "de028e3a98128ad08e28ec142d2dcf648cc26c2f93282d70d346c2b2ee8db72e",
+    "README.md": "100d4264571fa9dc54504a7c24f886988008932f4a3674e787ddb11d1483dc27",
+    "results-optimization.json": "07ebf52d0d6ac04abd8dee881655424e3803a68df2b93c32d867485d5bb4006c",
+    "verify.py": "e61037cec6d09a8c832f3bd49b44e21270a9482d7f34ed0c10b7b1b8e82b3c0f",
+    "receipt.json": "aa1f8bd6de6f1767b8eabab107eb218844ac5002adf7f7ac5610451f8ed203f3",
+    "gcc_O3_lto.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compare.R": "f332c4e11b607fee9cbcf3d965cc90f6b51ded6194e33e0d43142d34e9fa52c3"
+  }
+}
