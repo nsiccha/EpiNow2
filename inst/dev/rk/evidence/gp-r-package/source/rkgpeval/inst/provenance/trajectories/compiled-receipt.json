@@ -1,0 +1,86 @@
+{
+  "status": "PASS",
+  "commands": [
+    {
+      "name": "cpp-build",
+      "argv": [
+        "/usr/lib/llvm-21/bin/clang++",
+        "-std=c++17",
+        "-O2",
+        "-fPIC",
+        "-shared",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/emitted/epinow2_R.cpp",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/emitted/epinow2_infections.cpp",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/emitted/epinow2_reports.cpp",
+        "-lm",
+        "-o",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/trajectories.so"
+      ],
+      "exit_code": 0,
+      "seconds": 2.002261727117002
+    },
+    {
+      "name": "manual-R-oracle",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/oracle.R",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6791562489233911
+    },
+    {
+      "name": "compiled-check",
+      "argv": [
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/check_compiled.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.11722548003308475
+    }
+  ],
+  "input_sha256_before": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/schema.json": "d678d3f6c7ede0b1ae9d36e83e824272906f03e1ab7f24e9b0eef4b4a61913ce",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/trajectories.h": "f6ae4871fbdc900331e20a33b281dfb4fbb55e620f7ce7013be7cde6dbf3639a",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/native-results.json": "94a50cfbf2528337a711de3ec382e9b384b6a1962edee5120fed746f68f32e8d",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/fixtures.json": "b63e88a35e5ad1a803b454ef26a4b5688ab2ad46469d7bb3a49779ceeb4dc027",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/historical-reference.R": "ed578be4055fed84f20a9da597b1520b40f4dbca6b9b2aa9b0b55ed816d4621f",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/oracle.R": "16096ce9fe1ca5a0d053d3ad02e97f3b0c6b35073cb5164c51b0a7dd9caeab15",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/check_compiled.py": "eda3144c6e5ef53a7e0fe8a3e5b9faedd9cf0f0578aa9244c8cdb5b069b4c6a0",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/run_compiled.py": "e3defb47b5db82903848131dff2d629c54dc70616ea143974953acb22bdcf9e7",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/emitted/epinow2_R.cpp": "98143d79dd37ac7aaee528f0b441aad8d439fc54d62ea4d1215867f83672ca53",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/emitted/epinow2_infections.cpp": "69ea0603a22f89262abaefcb9f3080bbb8261b808eb1b935ea1d9c319021d612",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/emitted/epinow2_reports.cpp": "a1106b9e6dcc9da049a07f6a62d1b2ce89bd41e3549966d6965557d776ae1413"
+  },
+  "limits": {
+    "wall_per_command_seconds": 90,
+    "cpu_seconds": 80,
+    "address_space_bytes": 3221225472
+  },
+  "AD_runs": 0,
+  "CBE_runs": 0,
+  "fits": 0,
+  "chains": 0,
+  "input_sha256_after": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/schema.json": "d678d3f6c7ede0b1ae9d36e83e824272906f03e1ab7f24e9b0eef4b4a61913ce",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/trajectories.h": "f6ae4871fbdc900331e20a33b281dfb4fbb55e620f7ce7013be7cde6dbf3639a",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/native-results.json": "94a50cfbf2528337a711de3ec382e9b384b6a1962edee5120fed746f68f32e8d",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/fixtures.json": "b63e88a35e5ad1a803b454ef26a4b5688ab2ad46469d7bb3a49779ceeb4dc027",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/historical-reference.R": "ed578be4055fed84f20a9da597b1520b40f4dbca6b9b2aa9b0b55ed816d4621f",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/oracle.R": "16096ce9fe1ca5a0d053d3ad02e97f3b0c6b35073cb5164c51b0a7dd9caeab15",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/check_compiled.py": "eda3144c6e5ef53a7e0fe8a3e5b9faedd9cf0f0578aa9244c8cdb5b069b4c6a0",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/run_compiled.py": "e3defb47b5db82903848131dff2d629c54dc70616ea143974953acb22bdcf9e7",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/emitted/epinow2_R.cpp": "98143d79dd37ac7aaee528f0b441aad8d439fc54d62ea4d1215867f83672ca53",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/emitted/epinow2_infections.cpp": "69ea0603a22f89262abaefcb9f3080bbb8261b808eb1b935ea1d9c319021d612",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/emitted/epinow2_reports.cpp": "a1106b9e6dcc9da049a07f6a62d1b2ce89bd41e3549966d6965557d776ae1413"
+  },
+  "inputs_unchanged": true,
+  "artifacts": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/trajectories.so": "17c0bc1e2d37efaea8bd6c82d4733290c2293ccfc4fbada20f26a9751b9807f4",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/compiled-results.json": "d86f0209e9ef5f4b5b4bc1041f79c837b32f23fb5d86415e38f6aeb846af327f",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/oracle-results.json": "54c933495b152195143ff950cab682a75b0200d18ed45a1f67b34f493f3c66e4"
+  }
+}

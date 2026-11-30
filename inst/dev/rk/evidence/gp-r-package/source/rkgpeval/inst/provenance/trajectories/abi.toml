@@ -1,0 +1,185 @@
+abi = "int status; vector inputs const pointer plus int64_t length; vector output double* data, int64_t capacity, int64_t* length"
+have = ["q", "generation_pmf", "n_time", "seeding_time", "growth_tolerance", "growth_max_steps", "bp_n", "breakpoints", "n_centre", "reporting_pmf", "gp_on", "gp_M", "gp_L", "gp_future_fixed", "gp_fixed_from", "gp_stationary", "rho_lower", "rho_upper", "gp_squared_exponential"]
+wants = ["R", "infections", "reports"]
+
+[symbols]
+reports = "epinow2_reports"
+R = "epinow2_R"
+infections = "epinow2_infections"
+
+[[planning_trials]]
+port = "q"
+reason = """PlanningError: Cannot produce R, infections, reports from available values {alpha_prior_mean, alpha_prior_sd, bp_n, bp_prior_sd, breakpoints, case_times, cases, generation_pmf, gp_L, gp_M, gp_fixed_from, gp_future_fixed, gp_on, gp_squared_exponential, gp_stationary, growth_max_steps, growth_tolerance, initial_sd, initial_window, n_centre, n_time, obs_weight, observation_family, reporting_overdispersion, reporting_pmf, rho_lower, rho_prior_meanlog, rho_prior_sdlog, rho_upper, rt_meanlog, rt_sdlog, seeding_time}.\nMissing frontier:\n  q has no producer and is not in HAVE\n  gp_alpha can only be produced from unavailable inputs\n  gp_rho can only be produced from unavailable inputs\n  gp_spectral can only be produced from unavailable inputs\n  gp_noise can only be produced from unavailable inputs\n  gp_path can only be produced from unavailable inputs\n  breakpoint_levels can only be produced from unavailable inputs\n  log_R can only be produced from unavailable inputs\n  R can only be produced from unavailable inputs\n  reproduction_number can only be produced from unavailable inputs\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "cases"
+needed = false
+[[planning_trials]]
+port = "case_times"
+needed = false
+[[planning_trials]]
+port = "generation_pmf"
+reason = """PlanningError: Cannot produce infections, reports from available values {alpha_prior_mean, alpha_prior_sd, bp_n, bp_prior_sd, breakpoints, gp_L, gp_M, gp_fixed_from, gp_future_fixed, gp_on, gp_squared_exponential, gp_stationary, growth_max_steps, growth_tolerance, initial_sd, initial_window, n_centre, n_time, obs_weight, observation_family, q, reporting_overdispersion, reporting_pmf, rho_lower, rho_prior_meanlog, rho_prior_sdlog, rho_upper, rt_meanlog, rt_sdlog, seeding_time}.\nMissing frontier:\n  generation_pmf has no producer and is not in HAVE\n  gt_rev_pmf can only be produced from unavailable inputs\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "n_time"
+reason = """PlanningError: Cannot produce R, infections, reports from available values {alpha_prior_mean, alpha_prior_sd, bp_n, bp_prior_sd, breakpoints, generation_pmf, gp_L, gp_M, gp_fixed_from, gp_future_fixed, gp_on, gp_squared_exponential, gp_stationary, growth_max_steps, growth_tolerance, initial_sd, initial_window, n_centre, obs_weight, observation_family, q, reporting_overdispersion, reporting_pmf, rho_lower, rho_prior_meanlog, rho_prior_sdlog, rho_upper, rt_meanlog, rt_sdlog, seeding_time}.\nMissing frontier:\n  n_time has no producer and is not in HAVE\n  gp_noise_time can only be produced from unavailable inputs\n  gp_dimension can only be produced from unavailable inputs\n  gp_x can only be produced from unavailable inputs\n  gp_spectral can only be produced from unavailable inputs\n  gp_basis can only be produced from unavailable inputs\n  gp_noise can only be produced from unavailable inputs\n  gp_path can only be produced from unavailable inputs\n  log_R can only be produced from unavailable inputs\n  R can only be produced from unavailable inputs\n  reproduction_number can only be produced from unavailable inputs\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000008 can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "seeding_time"
+reason = """PlanningError: Cannot produce infections, reports from available values {alpha_prior_mean, alpha_prior_sd, bp_n, bp_prior_sd, breakpoints, generation_pmf, gp_L, gp_M, gp_fixed_from, gp_future_fixed, gp_on, gp_squared_exponential, gp_stationary, growth_max_steps, growth_tolerance, initial_sd, initial_window, n_centre, n_time, obs_weight, observation_family, q, reporting_overdispersion, reporting_pmf, rho_lower, rho_prior_meanlog, rho_prior_sdlog, rho_upper, rt_meanlog, rt_sdlog}.\nMissing frontier:\n  seeding_time has no producer and is not in HAVE\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000008 can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "rt_meanlog"
+needed = false
+[[planning_trials]]
+port = "rt_sdlog"
+needed = false
+[[planning_trials]]
+port = "initial_sd"
+needed = false
+[[planning_trials]]
+port = "initial_window"
+needed = false
+[[planning_trials]]
+port = "growth_tolerance"
+reason = """PlanningError: Cannot produce infections, reports from available values {alpha_prior_mean, alpha_prior_sd, bp_n, bp_prior_sd, breakpoints, generation_pmf, gp_L, gp_M, gp_fixed_from, gp_future_fixed, gp_on, gp_squared_exponential, gp_stationary, growth_max_steps, n_centre, n_time, obs_weight, observation_family, q, reporting_overdispersion, reporting_pmf, rho_lower, rho_prior_meanlog, rho_prior_sdlog, rho_upper, seeding_time}.\nMissing frontier:\n  growth_tolerance has no producer and is not in HAVE\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "growth_max_steps"
+reason = """PlanningError: Cannot produce infections, reports from available values {alpha_prior_mean, alpha_prior_sd, bp_n, bp_prior_sd, breakpoints, generation_pmf, gp_L, gp_M, gp_fixed_from, gp_future_fixed, gp_on, gp_squared_exponential, gp_stationary, growth_tolerance, n_centre, n_time, obs_weight, observation_family, q, reporting_overdispersion, reporting_pmf, rho_lower, rho_prior_meanlog, rho_prior_sdlog, rho_upper, seeding_time}.\nMissing frontier:\n  growth_max_steps has no producer and is not in HAVE\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "obs_weight"
+needed = false
+[[planning_trials]]
+port = "bp_n"
+reason = """PlanningError: Cannot produce R, infections, reports from available values {alpha_prior_mean, alpha_prior_sd, bp_prior_sd, breakpoints, generation_pmf, gp_L, gp_M, gp_fixed_from, gp_future_fixed, gp_on, gp_squared_exponential, gp_stationary, growth_max_steps, growth_tolerance, n_centre, n_time, observation_family, q, reporting_overdispersion, reporting_pmf, rho_lower, rho_prior_meanlog, rho_prior_sdlog, rho_upper, seeding_time}.\nMissing frontier:\n  bp_n has no producer and is not in HAVE\n  gp_offset can only be produced from unavailable inputs\n  gp_alpha can only be produced from unavailable inputs\n  gp_rho can only be produced from unavailable inputs\n  gp_spectral can only be produced from unavailable inputs\n  gp_noise can only be produced from unavailable inputs\n  gp_path can only be produced from unavailable inputs\n  breakpoint_levels can only be produced from unavailable inputs\n  log_R can only be produced from unavailable inputs\n  R can only be produced from unavailable inputs\n  reproduction_number can only be produced from unavailable inputs\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "breakpoints"
+reason = """PlanningError: Cannot produce R, infections, reports from available values {alpha_prior_mean, alpha_prior_sd, bp_n, bp_prior_sd, generation_pmf, gp_L, gp_M, gp_fixed_from, gp_future_fixed, gp_on, gp_squared_exponential, gp_stationary, growth_max_steps, growth_tolerance, n_centre, n_time, observation_family, q, reporting_overdispersion, reporting_pmf, rho_lower, rho_prior_meanlog, rho_prior_sdlog, rho_upper, seeding_time}.\nMissing frontier:\n  breakpoints has no producer and is not in HAVE\n  log_R can only be produced from unavailable inputs\n  R can only be produced from unavailable inputs\n  reproduction_number can only be produced from unavailable inputs\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "n_centre"
+reason = """PlanningError: Cannot produce R, infections, reports from available values {alpha_prior_mean, alpha_prior_sd, bp_n, bp_prior_sd, breakpoints, generation_pmf, gp_L, gp_M, gp_fixed_from, gp_future_fixed, gp_on, gp_squared_exponential, gp_stationary, growth_max_steps, growth_tolerance, n_time, observation_family, q, reporting_overdispersion, reporting_pmf, rho_lower, rho_prior_meanlog, rho_prior_sdlog, rho_upper, seeding_time}.\nMissing frontier:\n  n_centre has no producer and is not in HAVE\n  gp_dimension can only be produced from unavailable inputs\n  gp_x can only be produced from unavailable inputs\n  gp_spectral can only be produced from unavailable inputs\n  gp_basis can only be produced from unavailable inputs\n  gp_noise can only be produced from unavailable inputs\n  gp_path can only be produced from unavailable inputs\n  log_R can only be produced from unavailable inputs\n  R can only be produced from unavailable inputs\n  reproduction_number can only be produced from unavailable inputs\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "reporting_pmf"
+reason = """PlanningError: Cannot produce reports from available values {alpha_prior_mean, alpha_prior_sd, bp_n, bp_prior_sd, breakpoints, generation_pmf, gp_L, gp_M, gp_fixed_from, gp_future_fixed, gp_on, gp_squared_exponential, gp_stationary, growth_max_steps, growth_tolerance, n_centre, n_time, observation_family, q, reporting_overdispersion, rho_lower, rho_prior_meanlog, rho_prior_sdlog, rho_upper, seeding_time}.\nMissing frontier:\n  reporting_pmf has no producer and is not in HAVE\n  reporting_rev_pmf can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "bp_prior_sd"
+needed = false
+[[planning_trials]]
+port = "gp_on"
+reason = """PlanningError: Cannot produce R, infections, reports from available values {alpha_prior_mean, alpha_prior_sd, bp_n, breakpoints, generation_pmf, gp_L, gp_M, gp_fixed_from, gp_future_fixed, gp_squared_exponential, gp_stationary, growth_max_steps, growth_tolerance, n_centre, n_time, observation_family, q, reporting_overdispersion, reporting_pmf, rho_lower, rho_prior_meanlog, rho_prior_sdlog, rho_upper, seeding_time}.\nMissing frontier:\n  gp_on has no producer and is not in HAVE\n  gp_dimension can only be produced from unavailable inputs\n  gp_alpha can only be produced from unavailable inputs\n  gp_rho can only be produced from unavailable inputs\n  gp_x can only be produced from unavailable inputs\n  gp_spectral can only be produced from unavailable inputs\n  gp_basis can only be produced from unavailable inputs\n  gp_noise can only be produced from unavailable inputs\n  gp_path can only be produced from unavailable inputs\n  log_R can only be produced from unavailable inputs\n  R can only be produced from unavailable inputs\n  reproduction_number can only be produced from unavailable inputs\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "gp_M"
+reason = """PlanningError: Cannot produce R, infections, reports from available values {alpha_prior_mean, alpha_prior_sd, bp_n, breakpoints, generation_pmf, gp_L, gp_fixed_from, gp_future_fixed, gp_on, gp_squared_exponential, gp_stationary, growth_max_steps, growth_tolerance, n_centre, n_time, observation_family, q, reporting_overdispersion, reporting_pmf, rho_lower, rho_prior_meanlog, rho_prior_sdlog, rho_upper, seeding_time}.\nMissing frontier:\n  gp_M has no producer and is not in HAVE\n  gp_spectral can only be produced from unavailable inputs\n  gp_basis can only be produced from unavailable inputs\n  gp_noise can only be produced from unavailable inputs\n  gp_path can only be produced from unavailable inputs\n  log_R can only be produced from unavailable inputs\n  R can only be produced from unavailable inputs\n  reproduction_number can only be produced from unavailable inputs\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "gp_L"
+reason = """PlanningError: Cannot produce R, infections, reports from available values {alpha_prior_mean, alpha_prior_sd, bp_n, breakpoints, generation_pmf, gp_M, gp_fixed_from, gp_future_fixed, gp_on, gp_squared_exponential, gp_stationary, growth_max_steps, growth_tolerance, n_centre, n_time, observation_family, q, reporting_overdispersion, reporting_pmf, rho_lower, rho_prior_meanlog, rho_prior_sdlog, rho_upper, seeding_time}.\nMissing frontier:\n  gp_L has no producer and is not in HAVE\n  gp_spectral can only be produced from unavailable inputs\n  gp_basis can only be produced from unavailable inputs\n  gp_noise can only be produced from unavailable inputs\n  gp_path can only be produced from unavailable inputs\n  log_R can only be produced from unavailable inputs\n  R can only be produced from unavailable inputs\n  reproduction_number can only be produced from unavailable inputs\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "gp_future_fixed"
+reason = """PlanningError: Cannot produce R, infections, reports from available values {alpha_prior_mean, alpha_prior_sd, bp_n, breakpoints, generation_pmf, gp_L, gp_M, gp_fixed_from, gp_on, gp_squared_exponential, gp_stationary, growth_max_steps, growth_tolerance, n_centre, n_time, observation_family, q, reporting_overdispersion, reporting_pmf, rho_lower, rho_prior_meanlog, rho_prior_sdlog, rho_upper, seeding_time}.\nMissing frontier:\n  gp_future_fixed has no producer and is not in HAVE\n  gp_dimension can only be produced from unavailable inputs\n  gp_x can only be produced from unavailable inputs\n  gp_spectral can only be produced from unavailable inputs\n  gp_basis can only be produced from unavailable inputs\n  gp_noise can only be produced from unavailable inputs\n  gp_path can only be produced from unavailable inputs\n  log_R can only be produced from unavailable inputs\n  R can only be produced from unavailable inputs\n  reproduction_number can only be produced from unavailable inputs\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "gp_fixed_from"
+reason = """PlanningError: Cannot produce R, infections, reports from available values {alpha_prior_mean, alpha_prior_sd, bp_n, breakpoints, generation_pmf, gp_L, gp_M, gp_future_fixed, gp_on, gp_squared_exponential, gp_stationary, growth_max_steps, growth_tolerance, n_centre, n_time, observation_family, q, reporting_overdispersion, reporting_pmf, rho_lower, rho_prior_meanlog, rho_prior_sdlog, rho_upper, seeding_time}.\nMissing frontier:\n  gp_fixed_from has no producer and is not in HAVE\n  gp_dimension can only be produced from unavailable inputs\n  gp_x can only be produced from unavailable inputs\n  gp_spectral can only be produced from unavailable inputs\n  gp_basis can only be produced from unavailable inputs\n  gp_noise can only be produced from unavailable inputs\n  gp_path can only be produced from unavailable inputs\n  log_R can only be produced from unavailable inputs\n  R can only be produced from unavailable inputs\n  reproduction_number can only be produced from unavailable inputs\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "alpha_prior_mean"
+needed = false
+[[planning_trials]]
+port = "alpha_prior_sd"
+needed = false
+[[planning_trials]]
+port = "rho_prior_meanlog"
+needed = false
+[[planning_trials]]
+port = "rho_prior_sdlog"
+needed = false
+[[planning_trials]]
+port = "gp_stationary"
+reason = """PlanningError: Cannot produce R, infections, reports from available values {bp_n, breakpoints, generation_pmf, gp_L, gp_M, gp_fixed_from, gp_future_fixed, gp_on, gp_squared_exponential, growth_max_steps, growth_tolerance, n_centre, n_time, observation_family, q, reporting_overdispersion, reporting_pmf, rho_lower, rho_upper, seeding_time}.\nMissing frontier:\n  gp_stationary has no producer and is not in HAVE\n  gp_noise_time can only be produced from unavailable inputs\n  gp_dimension can only be produced from unavailable inputs\n  gp_x can only be produced from unavailable inputs\n  gp_spectral can only be produced from unavailable inputs\n  gp_basis can only be produced from unavailable inputs\n  gp_noise can only be produced from unavailable inputs\n  gp_path can only be produced from unavailable inputs\n  log_R can only be produced from unavailable inputs\n  R can only be produced from unavailable inputs\n  reproduction_number can only be produced from unavailable inputs\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "rho_lower"
+reason = """PlanningError: Cannot produce R, infections, reports from available values {bp_n, breakpoints, generation_pmf, gp_L, gp_M, gp_fixed_from, gp_future_fixed, gp_on, gp_squared_exponential, gp_stationary, growth_max_steps, growth_tolerance, n_centre, n_time, observation_family, q, reporting_overdispersion, reporting_pmf, rho_upper, seeding_time}.\nMissing frontier:\n  rho_lower has no producer and is not in HAVE\n  gp_rho can only be produced from unavailable inputs\n  gp_spectral can only be produced from unavailable inputs\n  gp_noise can only be produced from unavailable inputs\n  gp_path can only be produced from unavailable inputs\n  log_R can only be produced from unavailable inputs\n  R can only be produced from unavailable inputs\n  reproduction_number can only be produced from unavailable inputs\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "rho_upper"
+reason = """PlanningError: Cannot produce R, infections, reports from available values {bp_n, breakpoints, generation_pmf, gp_L, gp_M, gp_fixed_from, gp_future_fixed, gp_on, gp_squared_exponential, gp_stationary, growth_max_steps, growth_tolerance, n_centre, n_time, observation_family, q, reporting_overdispersion, reporting_pmf, rho_lower, seeding_time}.\nMissing frontier:\n  rho_upper has no producer and is not in HAVE\n  gp_rho can only be produced from unavailable inputs\n  gp_spectral can only be produced from unavailable inputs\n  gp_noise can only be produced from unavailable inputs\n  gp_path can only be produced from unavailable inputs\n  log_R can only be produced from unavailable inputs\n  R can only be produced from unavailable inputs\n  reproduction_number can only be produced from unavailable inputs\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+[[planning_trials]]
+port = "observation_family"
+needed = false
+[[planning_trials]]
+port = "reporting_overdispersion"
+needed = false
+[[planning_trials]]
+port = "gp_squared_exponential"
+reason = """PlanningError: Cannot produce R, infections, reports from available values {bp_n, breakpoints, generation_pmf, gp_L, gp_M, gp_fixed_from, gp_future_fixed, gp_on, gp_stationary, growth_max_steps, growth_tolerance, n_centre, n_time, q, reporting_pmf, rho_lower, rho_upper, seeding_time}.\nMissing frontier:\n  gp_squared_exponential has no producer and is not in HAVE\n  gp_spectral can only be produced from unavailable inputs\n  gp_noise can only be produced from unavailable inputs\n  gp_path can only be produced from unavailable inputs\n  log_R can only be produced from unavailable inputs\n  R can only be produced from unavailable inputs\n  reproduction_number can only be produced from unavailable inputs\n  growth can only be produced from unavailable inputs\n  infections can only be produced from unavailable inputs\n  ##scan_argument#069251562940000009 can only be produced from unavailable inputs\n  reports can only be produced from unavailable inputs\n"""
+needed = true
+
+[[schema]]
+name = "q"
+type = "Vector{Float64}"
+[[schema]]
+name = "generation_pmf"
+type = "Vector{Float64}"
+[[schema]]
+name = "n_time"
+type = "Int64"
+[[schema]]
+name = "seeding_time"
+type = "Int64"
+[[schema]]
+name = "growth_tolerance"
+type = "Float64"
+[[schema]]
+name = "growth_max_steps"
+type = "Int64"
+[[schema]]
+name = "bp_n"
+type = "Int64"
+[[schema]]
+name = "breakpoints"
+type = "Vector{Int64}"
+[[schema]]
+name = "n_centre"
+type = "Int64"
+[[schema]]
+name = "reporting_pmf"
+type = "Vector{Float64}"
+[[schema]]
+name = "gp_on"
+type = "Bool"
+[[schema]]
+name = "gp_M"
+type = "Int64"
+[[schema]]
+name = "gp_L"
+type = "Float64"
+[[schema]]
+name = "gp_future_fixed"
+type = "Bool"
+[[schema]]
+name = "gp_fixed_from"
+type = "Int64"
+[[schema]]
+name = "gp_stationary"
+type = "Bool"
+[[schema]]
+name = "rho_lower"
+type = "Float64"
+[[schema]]
+name = "rho_upper"
+type = "Float64"
+[[schema]]
+name = "gp_squared_exponential"
+type = "Bool"

@@ -1,0 +1,300 @@
+{
+  "status": "PASS",
+  "preserved_utc": "2026-11-30T22:04:39.108091+00:00",
+  "scope": "Standalone developer rkgpeval0.0.2 adds deterministic R, infections, expected_reports outputs from unchanged model8277d46c. No sampler, fits, chains, CRAN submission or whole EpiNow2 acceptance.",
+  "baseline_preserved": {
+    "baseline_artifact": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/gp-r-package-06lomu8",
+    "baseline_source_commit": "f63cabecfd3f174b1fd665f70f28e42148748623",
+    "baseline_landed_commit": "8b62a802d502853254c73152d63a72751c611c8f",
+    "baseline_files": {
+      "LICENSE": "6765482d5503e040a93e66f11245d2a7a3b6209b36a1c203e964236b07e3f556",
+      "DESCRIPTION": "81bda5924817d5b9185d89faeed65319715dbc03c115e9f4d1adb281abce251a",
+      "NAMESPACE": "b89ee7393afdfe8406c68428f399cabd1596aede139f41ca5186812fc1deb71f",
+      "src/kernel.c": "9a581015fa4e8affe91097fa9f5226d408fda7a908660c6fbcc54ccfa1b84859",
+      "src/model_abi.h": "c5acb36ca4ec460b638ece7216292f609c69787835a96f97e8186b8a68a8b78b",
+      "src/rmath_bridge.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee",
+      "src/bridge.c": "618176b966145edb4ff2c0c5be6d339f205e60184d9d60550e0406ff09ebf8fb",
+      "man/gp_basis.Rd": "bdad7b5fec9dd645278d48f76b552b47ce88d884926f9ec2346d9c42b278e943",
+      "man/gp_evaluate.Rd": "dd845289c6c3e3ad96eb40a2a61c951f97c08da299b07cf65fc50c5c24f667c9",
+      "tests/evaluator.R": "ae3b6b95065f151fc4890e30e70a8dfac84177dd76d39a1183e48ab32817fe6d",
+      "inst/NOTICE": "ebc725fc8d693618f53354fbaa1fe734a64da9fe60dc23692dbb858cd5e368a6",
+      "R/evaluate.R": "3101eaca2b475f8be007e6f3d1b0c4d18e9ba07e030652088f289917b3e4cc94",
+      "inst/test-data/fixtures.R": "656ec4bc0802bb150a7ca3fb7be359a5876d3b73c74baede8fa04868daf99fc0",
+      "inst/provenance/package-inputs.json": "63dffff63470ca746eb969498b25a52f37890372f8db295f3e1dc09525aa95ee",
+      "inst/provenance/gp_full.cpp": "95fcd2c68e5851fef907a5392075bf9b57bdcfef932a33f9a576aae2ee4872ae",
+      "inst/provenance/enzyme-wrapper.cpp": "18a400170dc120f3740098cdbc42e983c1d0c8aedb3d2376d4a78afdce016d78",
+      "inst/provenance/primary.jl": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+      "inst/provenance/accepted-c-receipt.json": "41f89b2e8d358b4590127cb75b8428462e0583a4b1863d3780f30b300afc0b2b",
+      "inst/provenance/schema.json": "b867186ffaf26b1d9b0d971d024a94fa8e25659a7edded41d9a4953b374711cf",
+      "inst/provenance/gp_staged.cpp": "ccfb3580ccbfe8ac2c49e4abd1eb3df35ca47daccdb781d41e2277cf1a515bce",
+      "inst/provenance/gp_original.cpp": "434287340ec025adb7244a83b8956476cd81f760b2f5de3889609b0c6edbce8b",
+      "inst/provenance/gp_basis.cpp": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751",
+      "inst/licenses/EpiNow2-MIT-LICENSE.txt": "c4ec29d68fbd4d6e5c47bfd1cfeda454165400f17e4d1183389bb2a199db919c",
+      "inst/licenses/ReactiveKernels-LICENSE.txt": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
+      "inst/licenses/LLVM-CBE-LICENSE.txt": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
+      "inst/licenses/Apache-2.0-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "baseline_receipt_sha256": "70e0d33b5b1d7f0f902e37e864fb2c8cb8054a59b1b82ac629b7edc8430e1252"
+  },
+  "model_sha256": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+  "trajectory_compiler_commit": "cec2f75896841d9ef62f6d68096d7b94f5884537",
+  "upstream_trajectory_receipt": {
+    "path": "upstream-trajectory/receipt.json",
+    "sha256": "90158b64bb7ef2f78f3d50df01eec121c313cca3c0b8bffcf5d299a644ed99cf"
+  },
+  "generation": "Exact worker-generated portable C++ trajectories and prior accepted C density/gradient are compiled by ordinary R C17/C++17 toolchains. This package run does not regenerate Julia/model source, run Enzyme/CBE, or recompile Stan.",
+  "trajectory_inputs": [
+    [
+      "q",
+      "Vector{Float64}"
+    ],
+    [
+      "generation_pmf",
+      "Vector{Float64}"
+    ],
+    [
+      "n_time",
+      "Int64"
+    ],
+    [
+      "seeding_time",
+      "Int64"
+    ],
+    [
+      "growth_tolerance",
+      "Float64"
+    ],
+    [
+      "growth_max_steps",
+      "Int64"
+    ],
+    [
+      "bp_n",
+      "Int64"
+    ],
+    [
+      "breakpoints",
+      "Vector{Int64}"
+    ],
+    [
+      "n_centre",
+      "Int64"
+    ],
+    [
+      "reporting_pmf",
+      "Vector{Float64}"
+    ],
+    [
+      "gp_on",
+      "Bool"
+    ],
+    [
+      "gp_M",
+      "Int64"
+    ],
+    [
+      "gp_L",
+      "Float64"
+    ],
+    [
+      "gp_future_fixed",
+      "Bool"
+    ],
+    [
+      "gp_fixed_from",
+      "Int64"
+    ],
+    [
+      "gp_stationary",
+      "Bool"
+    ],
+    [
+      "rho_lower",
+      "Float64"
+    ],
+    [
+      "rho_upper",
+      "Float64"
+    ],
+    [
+      "gp_squared_exponential",
+      "Bool"
+    ]
+  ],
+  "output_indexing": {
+    "R": "Model days1..n_time",
+    "infections": "Length seeding_time+n_time; first seeding_time entries cover relative days1-seeding_time..0, remainder model days1..n_time",
+    "expected_reports": "Model days1..n_time; deterministic reporting-delay transformation"
+  },
+  "source_receipt": {
+    "path": "acceptance/source-validation/receipt.json",
+    "sha256": "ae3313d9b02c0f8b97ee2395542c83b1d409ae274d45f6b68921c149db625970"
+  },
+  "binary_receipt": {
+    "path": "acceptance/binary-validation/receipt.json",
+    "sha256": "b82a58cdc5553e0960bcdd9c6d11ff082c17a4169ccbca6e5d9c0d37c7c1dfde"
+  },
+  "source_archive": {
+    "path": "acceptance/source-validation/rkgpeval_0.0.2.tar.gz",
+    "sha256": "2fdb720cccda4ef99e01e223b5f03e938465a08f7739f85c5d03f48d3749906e"
+  },
+  "binary_archive": {
+    "path": "acceptance/source-validation/rkgpeval_0.0.2_R_x86_64-pc-linux-gnu.tar.gz",
+    "sha256": "f61759e0984dc905ab15f1a3a9dff01f7e96af6a5545edeac7cf0696311980f6"
+  },
+  "source_files": {
+    "LICENSE": "6765482d5503e040a93e66f11245d2a7a3b6209b36a1c203e964236b07e3f556",
+    "DESCRIPTION": "d77495dc2b82cae30394ca76e93af07acd4007bf8e88917d86a1569f667b7e50",
+    "NAMESPACE": "bfeffb479806bab36fd314ed074c382e10f8ba8a65e372b6627017c7813680f9",
+    "src/epinow2_reports.cpp": "a1106b9e6dcc9da049a07f6a62d1b2ce89bd41e3549966d6965557d776ae1413",
+    "src/Makevars": "0b735f7f879d2d8bc9b418edfc6355c469a83e7f4f88459d72d4bdcd9dd2c7b6",
+    "src/epinow2_R.cpp": "98143d79dd37ac7aaee528f0b441aad8d439fc54d62ea4d1215867f83672ca53",
+    "src/kernel.c": "9a581015fa4e8affe91097fa9f5226d408fda7a908660c6fbcc54ccfa1b84859",
+    "src/model_abi.h": "c5acb36ca4ec460b638ece7216292f609c69787835a96f97e8186b8a68a8b78b",
+    "src/trajectory_abi.h": "f6ae4871fbdc900331e20a33b281dfb4fbb55e620f7ce7013be7cde6dbf3639a",
+    "src/rmath_bridge.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee",
+    "src/epinow2_infections.cpp": "69ea0603a22f89262abaefcb9f3080bbb8261b808eb1b935ea1d9c319021d612",
+    "src/bridge.c": "8f405228c1260e095cba144a313e14bff8593217d707770569dc488530d627a1",
+    "man/gp_basis.Rd": "bdad7b5fec9dd645278d48f76b552b47ce88d884926f9ec2346d9c42b278e943",
+    "man/gp_trajectories.Rd": "8d9d406124966081b76432f6b75889242caf443ce2e9b2236a1db4c3b04041c0",
+    "man/gp_evaluate.Rd": "153016382d212fe71eca75237ea76a3a4fdb86308677d6d7f20f1edbd690f0f8",
+    "tests/evaluator.R": "ae3b6b95065f151fc4890e30e70a8dfac84177dd76d39a1183e48ab32817fe6d",
+    "tests/trajectories.R": "15fefc5ae6726897a9fa23d10485c62cbacf5f98b717715a9adc25adf09f7212",
+    "inst/NOTICE": "fac5214a7af70d27945a97ea0a977b459128f5192595a0b83bda817e0c4433c9",
+    "R/evaluate.R": "3101eaca2b475f8be007e6f3d1b0c4d18e9ba07e030652088f289917b3e4cc94",
+    "R/trajectories.R": "3433d722433b60df990fa7300b651387075260669041d3a15e264719407cef1d",
+    "inst/test-data/fixtures.R": "656ec4bc0802bb150a7ca3fb7be359a5876d3b73c74baede8fa04868daf99fc0",
+    "inst/test-data/trajectories.R": "18b92a89382f6a410bc26357aa6e2add2580b426c6782ba64339e00b09ecfcdd",
+    "inst/provenance/package-inputs.json": "1aae60f2c442873731fbae2218dbebe3bacbfad0583aab7721cb554013620bc7",
+    "inst/provenance/gp_full.cpp": "95fcd2c68e5851fef907a5392075bf9b57bdcfef932a33f9a576aae2ee4872ae",
+    "inst/provenance/enzyme-wrapper.cpp": "18a400170dc120f3740098cdbc42e983c1d0c8aedb3d2376d4a78afdce016d78",
+    "inst/provenance/primary.jl": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+    "inst/provenance/accepted-c-receipt.json": "41f89b2e8d358b4590127cb75b8428462e0583a4b1863d3780f30b300afc0b2b",
+    "inst/provenance/schema.json": "b867186ffaf26b1d9b0d971d024a94fa8e25659a7edded41d9a4953b374711cf",
+    "inst/provenance/gp_staged.cpp": "ccfb3580ccbfe8ac2c49e4abd1eb3df35ca47daccdb781d41e2277cf1a515bce",
+    "inst/provenance/gp_original.cpp": "434287340ec025adb7244a83b8956476cd81f760b2f5de3889609b0c6edbce8b",
+    "inst/provenance/gp_basis.cpp": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751",
+    "inst/licenses/EpiNow2-MIT-LICENSE.txt": "c4ec29d68fbd4d6e5c47bfd1cfeda454165400f17e4d1183389bb2a199db919c",
+    "inst/licenses/ReactiveKernels-LICENSE.txt": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
+    "inst/licenses/LLVM-CBE-LICENSE.txt": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
+    "inst/licenses/Apache-2.0-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "inst/provenance/trajectories/trajectories.h": "f6ae4871fbdc900331e20a33b281dfb4fbb55e620f7ce7013be7cde6dbf3639a",
+    "inst/provenance/trajectories/emission.toml": "0cb291431c9778b47122a665471081f31a7fc7e65d78ce9872444f072b74da81",
+    "inst/provenance/trajectories/compiled-receipt.json": "1ae2fdfb56e1bda28dcf3abb23353859b6fe70613ee03b341a2a6d17217de8af",
+    "inst/provenance/trajectories/abi.toml": "5b1435d46de5c0b7a97d825a8a8e3767a60c6db87bd1e2270cea8933dd28d9c7",
+    "inst/provenance/trajectories/cpp-build.log": "63a0701b6d9f9b32133a3dd3d78ceb74c5c8ce512bec8d5bf18dc21bfab49c81",
+    "inst/provenance/trajectories/preparation.json": "fac5b99791da1aa46c1c5efdab8ff7a0404d3dc1c53a915dc496c073e047401f",
+    "inst/provenance/trajectories/native-receipt.json": "720f3afdaee51b3af4df9232b44ba3f027af26b23226000872e66a17ed2acee4",
+    "inst/provenance/trajectories/fixtures.json": "b63e88a35e5ad1a803b454ef26a4b5688ab2ad46469d7bb3a49779ceeb4dc027",
+    "inst/provenance/trajectories/schema.json": "d678d3f6c7ede0b1ae9d36e83e824272906f03e1ab7f24e9b0eef4b4a61913ce",
+    "inst/provenance/trajectories/native-results.json": "94a50cfbf2528337a711de3ec382e9b384b6a1962edee5120fed746f68f32e8d"
+  },
+  "source_archive_files": {
+    "LICENSE": "6765482d5503e040a93e66f11245d2a7a3b6209b36a1c203e964236b07e3f556",
+    "DESCRIPTION": "ce29e3d8d25e1ae7de55f6f43dba2f78778c4066bc4ec06f190cb29a17f3db5a",
+    "NAMESPACE": "bfeffb479806bab36fd314ed074c382e10f8ba8a65e372b6627017c7813680f9",
+    "src/epinow2_reports.cpp": "a1106b9e6dcc9da049a07f6a62d1b2ce89bd41e3549966d6965557d776ae1413",
+    "src/Makevars": "0b735f7f879d2d8bc9b418edfc6355c469a83e7f4f88459d72d4bdcd9dd2c7b6",
+    "src/epinow2_R.cpp": "98143d79dd37ac7aaee528f0b441aad8d439fc54d62ea4d1215867f83672ca53",
+    "src/kernel.c": "9a581015fa4e8affe91097fa9f5226d408fda7a908660c6fbcc54ccfa1b84859",
+    "src/model_abi.h": "c5acb36ca4ec460b638ece7216292f609c69787835a96f97e8186b8a68a8b78b",
+    "src/trajectory_abi.h": "f6ae4871fbdc900331e20a33b281dfb4fbb55e620f7ce7013be7cde6dbf3639a",
+    "src/rmath_bridge.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee",
+    "src/epinow2_infections.cpp": "69ea0603a22f89262abaefcb9f3080bbb8261b808eb1b935ea1d9c319021d612",
+    "src/bridge.c": "8f405228c1260e095cba144a313e14bff8593217d707770569dc488530d627a1",
+    "man/gp_basis.Rd": "bdad7b5fec9dd645278d48f76b552b47ce88d884926f9ec2346d9c42b278e943",
+    "man/gp_trajectories.Rd": "8d9d406124966081b76432f6b75889242caf443ce2e9b2236a1db4c3b04041c0",
+    "man/gp_evaluate.Rd": "153016382d212fe71eca75237ea76a3a4fdb86308677d6d7f20f1edbd690f0f8",
+    "tests/evaluator.R": "ae3b6b95065f151fc4890e30e70a8dfac84177dd76d39a1183e48ab32817fe6d",
+    "tests/trajectories.R": "15fefc5ae6726897a9fa23d10485c62cbacf5f98b717715a9adc25adf09f7212",
+    "inst/NOTICE": "fac5214a7af70d27945a97ea0a977b459128f5192595a0b83bda817e0c4433c9",
+    "R/evaluate.R": "3101eaca2b475f8be007e6f3d1b0c4d18e9ba07e030652088f289917b3e4cc94",
+    "R/trajectories.R": "3433d722433b60df990fa7300b651387075260669041d3a15e264719407cef1d",
+    "inst/test-data/fixtures.R": "656ec4bc0802bb150a7ca3fb7be359a5876d3b73c74baede8fa04868daf99fc0",
+    "inst/test-data/trajectories.R": "18b92a89382f6a410bc26357aa6e2add2580b426c6782ba64339e00b09ecfcdd",
+    "inst/provenance/package-inputs.json": "1aae60f2c442873731fbae2218dbebe3bacbfad0583aab7721cb554013620bc7",
+    "inst/provenance/gp_full.cpp": "95fcd2c68e5851fef907a5392075bf9b57bdcfef932a33f9a576aae2ee4872ae",
+    "inst/provenance/enzyme-wrapper.cpp": "18a400170dc120f3740098cdbc42e983c1d0c8aedb3d2376d4a78afdce016d78",
+    "inst/provenance/primary.jl": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+    "inst/provenance/accepted-c-receipt.json": "41f89b2e8d358b4590127cb75b8428462e0583a4b1863d3780f30b300afc0b2b",
+    "inst/provenance/schema.json": "b867186ffaf26b1d9b0d971d024a94fa8e25659a7edded41d9a4953b374711cf",
+    "inst/provenance/gp_staged.cpp": "ccfb3580ccbfe8ac2c49e4abd1eb3df35ca47daccdb781d41e2277cf1a515bce",
+    "inst/provenance/gp_original.cpp": "434287340ec025adb7244a83b8956476cd81f760b2f5de3889609b0c6edbce8b",
+    "inst/provenance/gp_basis.cpp": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751",
+    "inst/licenses/EpiNow2-MIT-LICENSE.txt": "c4ec29d68fbd4d6e5c47bfd1cfeda454165400f17e4d1183389bb2a199db919c",
+    "inst/licenses/ReactiveKernels-LICENSE.txt": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
+    "inst/licenses/LLVM-CBE-LICENSE.txt": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
+    "inst/licenses/Apache-2.0-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "inst/provenance/trajectories/trajectories.h": "f6ae4871fbdc900331e20a33b281dfb4fbb55e620f7ce7013be7cde6dbf3639a",
+    "inst/provenance/trajectories/emission.toml": "0cb291431c9778b47122a665471081f31a7fc7e65d78ce9872444f072b74da81",
+    "inst/provenance/trajectories/compiled-receipt.json": "1ae2fdfb56e1bda28dcf3abb23353859b6fe70613ee03b341a2a6d17217de8af",
+    "inst/provenance/trajectories/abi.toml": "5b1435d46de5c0b7a97d825a8a8e3767a60c6db87bd1e2270cea8933dd28d9c7",
+    "inst/provenance/trajectories/cpp-build.log": "63a0701b6d9f9b32133a3dd3d78ceb74c5c8ce512bec8d5bf18dc21bfab49c81",
+    "inst/provenance/trajectories/preparation.json": "fac5b99791da1aa46c1c5efdab8ff7a0404d3dc1c53a915dc496c073e047401f",
+    "inst/provenance/trajectories/native-receipt.json": "720f3afdaee51b3af4df9232b44ba3f027af26b23226000872e66a17ed2acee4",
+    "inst/provenance/trajectories/fixtures.json": "b63e88a35e5ad1a803b454ef26a4b5688ab2ad46469d7bb3a49779ceeb4dc027",
+    "inst/provenance/trajectories/schema.json": "d678d3f6c7ede0b1ae9d36e83e824272906f03e1ab7f24e9b0eef4b4a61913ce",
+    "inst/provenance/trajectories/native-results.json": "94a50cfbf2528337a711de3ec382e9b384b6a1962edee5120fed746f68f32e8d"
+  },
+  "source_archive_difference": "Only DESCRIPTION differs: ordinary R CMD build appended Packaged/Author/Maintainer metadata.",
+  "check_status": "Status: OK (zero R CMD check errors, warnings and notes)",
+  "validation_logs": {
+    "trajectory_fixtures": "PASS 22 trajectory fixtures, 66 same-buffer repeats; max scaled error 2.1863793857193492e-15 ; input bytes and minimal dependencies preserved; no fits or chains",
+    "trajectory_boundary": "PASS independent trajectory R ownership, dependency, indexing and recovery checks: 40 assertions; no fits or chains",
+    "existing_evaluator_boundary": "PASS independent R ABI, inactive-input, prefix and recovery checks: 38 assertions; no fits or chains",
+    "binary_trajectory_fixtures": "PASS 22 trajectory fixtures, 66 same-buffer repeats; max scaled error 2.1863793857193492e-15 ; input bytes and minimal dependencies preserved; no fits or chains",
+    "binary_existing_evaluator": "PASS 22 fixtures (original16 plus long6), 198 repeated evaluations; input/basis bytes preserved; no fits or chains"
+  },
+  "binary_isolation": {
+    "separate_network_namespace": true,
+    "live_host_loopback_rejected": true,
+    "resolved_blocked_tools": 14,
+    "blocker_control_exit": 97,
+    "execve_events": 79,
+    "unique_programs": [
+      "/bin/sed",
+      "/bin/sh",
+      "/usr/bin/R",
+      "/usr/bin/Rscript",
+      "/usr/bin/cp",
+      "/usr/bin/rm",
+      "/usr/bin/sed",
+      "/usr/bin/sh",
+      "/usr/bin/uname",
+      "/usr/bin/which",
+      "/usr/lib/R/bin/INSTALL",
+      "/usr/lib/R/bin/R",
+      "/usr/lib/R/bin/exec/R"
+    ],
+    "compiler_generator_attempts": [],
+    "installed_shared_library_sha256": "6de460b32d00a65f3b672be350ba2222a4c9b3e81702ce33f8582bcfcb1ec837",
+    "matches_source_built_stripped_library": true
+  },
+  "acceptance_limits": "Linux x86_64/R4.5.2/GCC15.2 only. Existing density/gradient numerical acceptance remains Poisson/q-active; current NB2 gradients remain unaccepted. Trajectory WANTs do not depend on observation-family or prior-only recipes. No native macOS/Windows, sampler, or whole EpiNow2 acceptance.",
+  "compute_bounds": {
+    "source": {
+      "token": "tok4",
+      "work_budget_seconds": 600,
+      "memory_gib": 6,
+      "min_host_available_gib": 10,
+      "reported_elapsed_seconds": 123.51,
+      "reported_peak_anon_gib": 0.53,
+      "reported_peak_total_gib": 0.58
+    },
+    "binary": {
+      "token": "tok4",
+      "work_budget_seconds": 300,
+      "memory_gib": 4,
+      "min_host_available_gib": 10,
+      "reported_elapsed_seconds": 3.9,
+      "reported_peak_anon_gib": 0.04,
+      "reported_peak_total_gib": 0.09
+    }
+  },
+  "warnings": "Full compiler/check logs retained without suppression. Source compilation emits the existing generated-C vector ABI note; see logs for exact diagnostics.",
+  "preservation": {
+    "files": 171,
+    "manifest_sha256": "7e58098eb8ca9fb46122038160ff6f22d1190da819cc75edff61fd6bcfbac6c2",
+    "all_copies_verified": true
+  }
+}

@@ -1,0 +1,11 @@
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/emitted/epinow2_reports.cpp:1717:26: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1717 |     if ((rk_argument_344 == rk_argument_345)) {
+      |          ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/emitted/epinow2_reports.cpp:1717:26: note: remove extraneous parentheses around the comparison to silence this warning
+ 1717 |     if ((rk_argument_344 == rk_argument_345)) {
+      |         ~                ^                 ~
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/emitted/epinow2_reports.cpp:1717:26: note: use '=' to turn this equality comparison into an assignment
+ 1717 |     if ((rk_argument_344 == rk_argument_345)) {
+      |                          ^~
+      |                          =
+1 warning generated.

@@ -1,0 +1,104 @@
+{
+  "status": "PASS",
+  "started_utc": "2026-11-30T22:01:27.775329+00:00",
+  "commands": [
+    {
+      "name": "source-build",
+      "argv": [
+        "R",
+        "CMD",
+        "build",
+        "--no-build-vignettes",
+        "--no-manual",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package-trajectories/rkgpeval"
+      ],
+      "exit_code": 0,
+      "seconds": 2.066218872088939,
+      "log_sha256": "e2b0f2fff5063a9db2ab181b2d8f834439f7967783893162cf8dce0330642adf"
+    },
+    {
+      "name": "source-install",
+      "argv": [
+        "R",
+        "CMD",
+        "INSTALL",
+        "--build",
+        "--strip",
+        "--library=/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package-trajectories/source-validation/library",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package-trajectories/source-validation/rkgpeval_0.0.2.tar.gz"
+      ],
+      "exit_code": 0,
+      "seconds": 56.24682907783426,
+      "log_sha256": "66b90d4228886edffb5e761f25db9417400bbf7ab349a1207ed2484fad9bd666"
+    },
+    {
+      "name": "trajectories",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package-trajectories/rkgpeval/tests/trajectories.R"
+      ],
+      "exit_code": 0,
+      "seconds": 0.46881768107414246,
+      "log_sha256": "56b6de31bd1b2bd4f2a8be46ce972031a3745f73103af470fc850a0c20ad388e"
+    },
+    {
+      "name": "independent-boundary",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package-review/review.R",
+        "rkgpeval",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package-review"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3725856328383088,
+      "log_sha256": "92ae36ec4e6a3b24dfa4bb9ce704ed0255eb3f97413ba344e71e71e211460d2b"
+    },
+    {
+      "name": "independent-trajectories",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories-review/review.R",
+        "rkgpeval",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package-review"
+      ],
+      "exit_code": 0,
+      "seconds": 0.38193194894120097,
+      "log_sha256": "a8d7bf8147ce6a0d35c3150879fa9122ce5bdc25fd717275335fe49a600730b7"
+    },
+    {
+      "name": "package-check",
+      "argv": [
+        "R",
+        "CMD",
+        "check",
+        "--no-manual",
+        "--no-vignettes",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package-trajectories/source-validation/rkgpeval_0.0.2.tar.gz"
+      ],
+      "exit_code": 0,
+      "seconds": 63.32619435386732,
+      "log_sha256": "f5eb931eb057b71db16caf3ab8140fe68363bd8b7d86aca3a4c9b6a683b664f2"
+    }
+  ],
+  "model_or_AD_compilations": 0,
+  "fits": 0,
+  "chains": 0,
+  "check_status_lines": [
+    "Status: OK"
+  ],
+  "source_archive": {
+    "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package-trajectories/source-validation/rkgpeval_0.0.2.tar.gz",
+    "sha256": "2fdb720cccda4ef99e01e223b5f03e938465a08f7739f85c5d03f48d3749906e"
+  },
+  "binary_archive": {
+    "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package-trajectories/source-validation/rkgpeval_0.0.2_R_x86_64-pc-linux-gnu.tar.gz",
+    "sha256": "f61759e0984dc905ab15f1a3a9dff01f7e96af6a5545edeac7cf0696311980f6"
+  },
+  "source_unchanged": true,
+  "finished_utc": "2026-11-30T22:03:30.740691+00:00"
+}
+
+exit_code=0

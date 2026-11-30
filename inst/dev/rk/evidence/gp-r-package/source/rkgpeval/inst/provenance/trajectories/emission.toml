@@ -1,0 +1,7 @@
+status = "PASS"
+compiler_commit = "cec2f75896841d9ef62f6d68096d7b94f5884537"
+
+[source_sha256]
+epinow2_R = "98143d79dd37ac7aaee528f0b441aad8d439fc54d62ea4d1215867f83672ca53"
+epinow2_infections = "69ea0603a22f89262abaefcb9f3080bbb8261b808eb1b935ea1d9c319021d612"
+epinow2_reports = "a1106b9e6dcc9da049a07f6a62d1b2ce89bd41e3549966d6965557d776ae1413"

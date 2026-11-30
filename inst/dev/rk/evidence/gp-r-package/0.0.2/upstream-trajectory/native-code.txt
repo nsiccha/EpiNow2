@@ -1,0 +1,394 @@
+:(function (__constants__, __callables__, q::Vector{Float64}, generation_pmf::Vector{Float64}, n_time::Int64, seeding_time::Int64, growth_tolerance::Float64, growth_max_steps::Int64, bp_n::Int64, breakpoints::Vector{Int64}, n_centre::Int64, reporting_pmf::Vector{Float64}, gp_on::Bool, gp_M::Int64, gp_L::Float64, gp_future_fixed::Bool, gp_fixed_from::Int64, gp_stationary::Bool, rho_lower::Float64, rho_upper::Float64, gp_squared_exponential::Bool)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :q::Vector{Float64})), q)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :generation_pmf::Vector{Float64})), generation_pmf)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :n_time::Int64)), n_time)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :seeding_time::Int64)), seeding_time)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :growth_tolerance::Float64)), growth_tolerance)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :growth_max_steps::Int64)), growth_max_steps)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :bp_n::Int64)), bp_n)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :breakpoints::Vector{Int64})), breakpoints)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :n_centre::Int64)), n_centre)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :reporting_pmf::Vector{Float64})), reporting_pmf)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :gp_on::Bool)), gp_on)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :gp_M::Int64)), gp_M)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :gp_L::Float64)), gp_L)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :gp_future_fixed::Bool)), gp_future_fixed)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :gp_fixed_from::Int64)), gp_fixed_from)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :gp_stationary::Bool)), gp_stationary)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :rho_lower::Float64)), rho_lower)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :rho_upper::Float64)), rho_upper)
+      ReactiveKernels._input_check($(QuoteNode(@kernel argument :gp_squared_exponential::Bool)), gp_squared_exponential)
+      gp_offset = let var"#bp_n#op1" = bp_n
+              if var"#bp_n#op1" > 0
+                  var"#bp_n#op1" + 3
+              else
+                  2
+              end
+          end
+      gp_noise_time = let var"#gp_stationary#op2" = gp_stationary, var"#n_time#op2" = n_time
+              if var"#gp_stationary#op2"
+                  var"#n_time#op2"
+              else
+                  var"#n_time#op2" - 1
+              end
+          end
+      gp_dimension = let var"#gp_on#op3" = gp_on, var"#gp_future_fixed#op3" = gp_future_fixed, var"#gp_noise_time#op3" = gp_noise_time, var"#n_time#op3" = n_time, var"#n_centre#op3" = n_centre, var"#gp_fixed_from#op3" = gp_fixed_from
+              if var"#gp_on#op3"
+                  if var"#gp_future_fixed#op3"
+                      (var"#gp_noise_time#op3" - (var"#n_time#op3" - var"#n_centre#op3")) + var"#gp_fixed_from#op3"
+                  else
+                      var"#gp_noise_time#op3"
+                  end
+              else
+                  0
+              end
+          end
+      gp_alpha = let var"#gp_on#op4" = gp_on, var"#q#op4" = q, var"#gp_offset#op4" = gp_offset
+              if var"#gp_on#op4"
+                  ReactiveKernels._native_exp(var"#q#op4"[var"#gp_offset#op4" + 1])
+              else
+                  0.0
+              end
+          end
+      gp_rho = let var"#gp_on#op5" = gp_on, var"#rho_upper#op5" = rho_upper, var"#rho_lower#op5" = rho_lower, var"#q#op5" = q, var"#gp_offset#op5" = gp_offset
+              if var"#gp_on#op5"
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:31 =#
+                  if Main.GPTrajectoryQueries.isfinite(var"#rho_upper#op5")
+                      Main.GPTrajectoryQueries.rk_affine_logistic(var"#rho_lower#op5", var"#rho_upper#op5", var"#q#op5"[var"#gp_offset#op5" + 2])
+                  else
+                      var"#rho_lower#op5" + ReactiveKernels._native_exp(var"#q#op5"[var"#gp_offset#op5" + 2])
+                  end
+              else
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:34 =#
+                  1.0
+              end
+          end
+      gp_x = let var"#gp_dimension#op6" = gp_dimension, var"#gp_on#op6" = gp_on
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:47 =#
+              var"#x#op6" = Main.GPTrajectoryQueries.zeros(var"#gp_dimension#op6")
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:48 =#
+              if var"#gp_on#op6"
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:49 =#
+                  var"#centre#op6" = 0.0
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:50 =#
+                  for var"#t#op6" = 1:var"#gp_dimension#op6"
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:51 =#
+                      var"#x#op6"[var"#t#op6"] = var"#t#op6"
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:52 =#
+                      var"#centre#op6" += var"#x#op6"[var"#t#op6"]
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:53 =#
+                  end
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:54 =#
+                  var"#centre#op6" /= var"#gp_dimension#op6"
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:55 =#
+                  for var"#t#op6" = 1:var"#gp_dimension#op6"
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:56 =#
+                      var"#x#op6"[var"#t#op6"] = ReactiveKernels._native_mul(2, var"#x#op6"[var"#t#op6"] - var"#centre#op6") / (var"#gp_dimension#op6" - 1)
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:57 =#
+                  end
+              end
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:59 =#
+              var"#x#op6"
+          end
+      gp_spectral = let var"#gp_on#op7" = gp_on, var"#gp_M#op7" = gp_M, var"#gp_rho#op7" = gp_rho, var"#gp_dimension#op7" = gp_dimension, var"#gp_squared_exponential#op7" = gp_squared_exponential, var"#gp_alpha#op7" = gp_alpha, var"#gp_L#op7" = gp_L
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:62 =#
+              var"#weights#op7" = Main.GPTrajectoryQueries.zeros(if var"#gp_on#op7"
+                          var"#gp_M#op7"
+                      else
+                          0
+                      end)
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:63 =#
+              if var"#gp_on#op7"
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:64 =#
+                  var"#rho#op7" = ReactiveKernels._native_mul(2, var"#gp_rho#op7") / Main.GPTrajectoryQueries.max(var"#gp_dimension#op7" - 1, 1)
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:65 =#
+                  if var"#gp_squared_exponential#op7"
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:67 =#
+                      var"#factor#op7" = ReactiveKernels._native_mul(var"#gp_alpha#op7", Main.GPTrajectoryQueries.sqrt(ReactiveKernels._native_mul(Main.GPTrajectoryQueries.sqrt(ReactiveKernels._native_mul(2, Main.GPTrajectoryQueries.pi)), var"#rho#op7")))
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:68 =#
+                      var"#exponent#op7" = ReactiveKernels._native_mul(-0.25, ((ReactiveKernels._native_mul(var"#rho#op7", Main.GPTrajectoryQueries.pi) / 2) / var"#gp_L#op7") ^ 2)
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:69 =#
+                      for var"#j#op7" = 1:var"#gp_M#op7"
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:70 =#
+                          var"#weights#op7"[var"#j#op7"] = ReactiveKernels._native_mul(var"#factor#op7", ReactiveKernels._native_exp(ReactiveKernels._native_mul(var"#exponent#op7", var"#j#op7", var"#j#op7")))
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:71 =#
+                      end
+                  else
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:73 =#
+                      var"#factor#op7" = ReactiveKernels._native_mul(2, var"#gp_alpha#op7", (Main.GPTrajectoryQueries.sqrt(3.0) / var"#rho#op7") ^ 1.5)
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:74 =#
+                      for var"#j#op7" = 1:var"#gp_M#op7"
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:75 =#
+                          var"#index#op7" = ReactiveKernels._native_mul(Main.GPTrajectoryQueries.pi / ReactiveKernels._native_mul(2, var"#gp_L#op7"), var"#j#op7")
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:76 =#
+                          var"#weights#op7"[var"#j#op7"] = var"#factor#op7" / (3 / ReactiveKernels._native_mul(var"#rho#op7", var"#rho#op7") + ReactiveKernels._native_mul(var"#index#op7", var"#index#op7"))
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:77 =#
+                      end
+                  end
+              end
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:80 =#
+              var"#weights#op7"
+          end
+      local gp_basis::Vector{Float64}
+      gp_basis = let var"#gp_on#op8" = gp_on, var"#gp_dimension#op8" = gp_dimension, var"#gp_M#op8" = gp_M, var"#gp_L#op8" = gp_L, var"#gp_x#op8" = gp_x
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:85 =#
+              var"#table#op8" = Main.GPTrajectoryQueries.zeros(if var"#gp_on#op8"
+                          ReactiveKernels._native_mul(var"#gp_dimension#op8", var"#gp_M#op8")
+                      else
+                          0
+                      end)
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:86 =#
+              if var"#gp_on#op8"
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:87 =#
+                  for var"#t#op8" = 1:var"#gp_dimension#op8"
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:88 =#
+                      for var"#j#op8" = 1:var"#gp_M#op8"
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:89 =#
+                          var"#table#op8"[ReactiveKernels._native_mul(var"#t#op8" - 1, var"#gp_M#op8") + var"#j#op8"] = Main.GPTrajectoryQueries.sin(ReactiveKernels._native_mul(Main.GPTrajectoryQueries.pi / ReactiveKernels._native_mul(2, var"#gp_L#op8"), var"#gp_x#op8"[var"#t#op8"] + var"#gp_L#op8", var"#j#op8")) / Main.GPTrajectoryQueries.sqrt(var"#gp_L#op8")
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:90 =#
+                      end
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:91 =#
+                  end
+              end
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:93 =#
+              var"#table#op8"
+          end
+      gp_noise = (__callables__[9])(gp_dimension, gp_on, gp_M, gp_basis, gp_spectral, q, gp_offset)
+      gp_path = let var"#n_time#op10" = n_time, var"#gp_on#op10" = gp_on, var"#gp_stationary#op10" = gp_stationary, var"#gp_noise#op10" = gp_noise, var"#gp_dimension#op10" = gp_dimension
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:110 =#
+              var"#path#op10" = Main.GPTrajectoryQueries.zeros(var"#n_time#op10")
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:111 =#
+              if var"#gp_on#op10"
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:112 =#
+                  if var"#gp_stationary#op10"
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:113 =#
+                      for var"#t#op10" = 1:var"#n_time#op10"
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:114 =#
+                          var"#path#op10"[var"#t#op10"] = var"#gp_noise#op10"[Main.GPTrajectoryQueries.min(var"#t#op10", var"#gp_dimension#op10")]
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:115 =#
+                      end
+                  else
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:119 =#
+                      var"#level#op10" = 0.0
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:120 =#
+                      for var"#t#op10" = 2:var"#n_time#op10"
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:121 =#
+                          if var"#t#op10" - 1 <= var"#gp_dimension#op10"
+                              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:122 =#
+                              var"#level#op10" += var"#gp_noise#op10"[var"#t#op10" - 1]
+                          end
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:124 =#
+                          var"#path#op10"[var"#t#op10"] = var"#level#op10"
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:125 =#
+                      end
+                  end
+              end
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:128 =#
+              var"#path#op10"
+          end
+      breakpoint_levels = let var"#bp_n#op11" = bp_n, var"#q#op11" = q
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:131 =#
+              var"#levels#op11" = Main.GPTrajectoryQueries.zeros(var"#bp_n#op11" + 1)
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:132 =#
+              for var"#j#op11" = 1:var"#bp_n#op11"
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:133 =#
+                  var"#levels#op11"[var"#j#op11" + 1] = var"#levels#op11"[var"#j#op11"] + var"#q#op11"[var"#j#op11" + 3]
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:134 =#
+              end
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:135 =#
+              var"#levels#op11"
+          end
+      log_R = let var"#bp_n#op12" = bp_n, var"#n_centre#op12" = n_centre, var"#breakpoint_levels#op12" = breakpoint_levels, var"#breakpoints#op12" = breakpoints, var"#gp_stationary#op12" = gp_stationary, var"#gp_path#op12" = gp_path, var"#n_time#op12" = n_time, var"#q#op12" = q
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:138 =#
+              var"#centre#op12" = 0.0
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:139 =#
+              if var"#bp_n#op12" > 0
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:140 =#
+                  for var"#t#op12" = 1:var"#n_centre#op12"
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:141 =#
+                      var"#centre#op12" += var"#breakpoint_levels#op12"[var"#breakpoints#op12"[var"#t#op12"]]
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:142 =#
+                  end
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:143 =#
+                  var"#centre#op12" /= var"#n_centre#op12"
+              end
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:145 =#
+              if !var"#gp_stationary#op12"
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:146 =#
+                  var"#gp_total#op12" = 0.0
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:147 =#
+                  for var"#t#op12" = 1:var"#n_centre#op12"
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:148 =#
+                      var"#gp_total#op12" += var"#gp_path#op12"[var"#t#op12"]
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:149 =#
+                  end
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:150 =#
+                  var"#centre#op12" += var"#gp_total#op12" / var"#n_centre#op12"
+              end
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:152 =#
+              var"#path#op12" = Main.GPTrajectoryQueries.zeros(var"#n_time#op12")
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:153 =#
+              for var"#t#op12" = 1:var"#n_time#op12"
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:154 =#
+                  var"#path#op12"[var"#t#op12"] = (var"#q#op12"[1] - var"#centre#op12") + var"#breakpoint_levels#op12"[var"#breakpoints#op12"[var"#t#op12"]] + var"#gp_path#op12"[var"#t#op12"]
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:155 =#
+              end
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:156 =#
+              var"#path#op12"
+          end
+      R = let var"#n_time#op13" = n_time, var"#log_R#op13" = log_R
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:159 =#
+              var"#path#op13" = Main.GPTrajectoryQueries.zeros(var"#n_time#op13")
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:160 =#
+              for var"#t#op13" = 1:var"#n_time#op13"
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:161 =#
+                  var"#path#op13"[var"#t#op13"] = ReactiveKernels._native_exp(var"#log_R#op13"[var"#t#op13"])
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:162 =#
+              end
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:163 =#
+              var"#path#op13"
+          end
+      reproduction_number = let var"#R#op14" = R
+              var"#R#op14"[1]
+          end
+      gt_rev_pmf = let var"#generation_pmf#op15" = generation_pmf
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:167 =#
+              var"#mass#op15" = 0.0
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:168 =#
+              for var"#k#op15" = 2:Main.GPTrajectoryQueries.length(var"#generation_pmf#op15")
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:169 =#
+                  var"#mass#op15" += var"#generation_pmf#op15"[var"#k#op15"]
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:170 =#
+              end
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:171 =#
+              var"#g#op15" = Main.GPTrajectoryQueries.zeros(Main.GPTrajectoryQueries.length(var"#generation_pmf#op15"))
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:172 =#
+              for var"#k#op15" = 2:Main.GPTrajectoryQueries.length(var"#generation_pmf#op15")
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:173 =#
+                  var"#g#op15"[(Main.GPTrajectoryQueries.length(var"#generation_pmf#op15") - var"#k#op15") + 1] = var"#generation_pmf#op15"[var"#k#op15"] / var"#mass#op15"
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:174 =#
+              end
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:175 =#
+              var"#g#op15"
+          end
+      growth = (__callables__[16])(gt_rev_pmf, reproduction_number, growth_tolerance, growth_max_steps)
+      var"#scan_argument#069251562940000007" = 0.0
+      var"#scan_argument#069251562940000008" = let var"#seeding_time#op18" = seeding_time, var"#n_time#op18" = n_time
+              2:var"#seeding_time#op18" + var"#n_time#op18"
+          end
+      var"#scan_argument#069251562940000009" = let var"#q#op19" = q, var"#growth#op19" = growth, var"#seeding_time#op19" = seeding_time
+              [ReactiveKernels._native_exp(var"#q#op19"[2] - ReactiveKernels._native_mul(var"#growth#op19", var"#seeding_time#op19"))]
+          end
+      var"##scan_indices#1130" = Base.eachindex(var"#scan_argument#069251562940000008")
+      infections = ReactiveKernels._scan_history_buffer(var"#scan_argument#069251562940000008", var"#scan_argument#069251562940000009")
+      var"##scan_history_offset#1137" = ReactiveKernels._scan_history_offset(var"#scan_argument#069251562940000009")
+      var"##scan_history#1134" = ReactiveKernels._scan_history_views(infections)
+      var"##native_type#1138" = Base.typeof(var"#scan_argument#069251562940000007")
+      if !(Base.isempty(var"##scan_indices#1130"))
+          if var"##native_type#1138" === Base.typeof(var"#scan_argument#069251562940000007")
+              var"##scan_carry#1132" = var"#scan_argument#069251562940000007"
+              for var"##scan_index#1131" = var"##scan_indices#1130"
+                  var"##embedded_argument_t#1135" = var"#scan_argument#069251562940000008"[var"##scan_index#1131"]
+                  var"##embedded_next#1136" = let var"#t#op21" = var"##embedded_argument_t#1135", var"#seeding_time#op21" = seeding_time, var"#earlier#op21" = var"##scan_history#1134", var"#growth#op21" = growth, var"#R#op21" = R, var"#gt_rev_pmf#op21" = gt_rev_pmf
+                          if var"#t#op21" <= var"#seeding_time#op21"
+                              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:215 =#
+                              ReactiveKernels._native_mul(var"#earlier#op21"[var"#t#op21" - 1], ReactiveKernels._native_exp(var"#growth#op21"))
+                          else
+                              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:220 =#
+                              ReactiveKernels._native_mul(var"#R#op21"[var"#t#op21" - var"#seeding_time#op21"], let var"###native_sum_iterator#1030#op21" = 1:Main.GPTrajectoryQueries.min(Main.GPTrajectoryQueries.length(var"#gt_rev_pmf#op21") - 1, var"#t#op21" - 1), var"###native_sum#1031#op21" = 0.0
+                                      for var"#k#op21" = var"###native_sum_iterator#1030#op21"
+                                          var"###native_sum#1031#op21" = Base.add_sum(var"###native_sum#1031#op21", ReactiveKernels._native_mul(var"#earlier#op21"[var"#t#op21" - var"#k#op21"], var"#gt_rev_pmf#op21"[Main.GPTrajectoryQueries.length(var"#gt_rev_pmf#op21") - var"#k#op21"]))
+                                      end
+                                      var"###native_sum#1031#op21"
+                                  end)
+                          end
+                      end
+                  (var"##scan_carry#1132", var"##scan_output#1133") = (var"##scan_carry#1132", var"##embedded_next#1136")
+                  var"##scan_carry#1132" = ReactiveKernels._scan_history_carry(var"##scan_carry#1132")
+                  ReactiveKernels._scan_history_record!(infections, var"##scan_history_offset#1137", var"##scan_index#1131", var"##scan_output#1133")
+              end
+          else
+              var"##scan_carry#1132" = var"#scan_argument#069251562940000007"
+              var"##scan_index#1131" = Base.first(var"##scan_indices#1130")
+              var"##embedded_argument_t#1135" = var"#scan_argument#069251562940000008"[var"##scan_index#1131"]
+              var"##embedded_next#1136" = let var"#t#op21" = var"##embedded_argument_t#1135", var"#seeding_time#op21" = seeding_time, var"#earlier#op21" = var"##scan_history#1134", var"#growth#op21" = growth, var"#R#op21" = R, var"#gt_rev_pmf#op21" = gt_rev_pmf
+                      if var"#t#op21" <= var"#seeding_time#op21"
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:215 =#
+                          ReactiveKernels._native_mul(var"#earlier#op21"[var"#t#op21" - 1], ReactiveKernels._native_exp(var"#growth#op21"))
+                      else
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:220 =#
+                          ReactiveKernels._native_mul(var"#R#op21"[var"#t#op21" - var"#seeding_time#op21"], let var"###native_sum_iterator#1030#op21" = 1:Main.GPTrajectoryQueries.min(Main.GPTrajectoryQueries.length(var"#gt_rev_pmf#op21") - 1, var"#t#op21" - 1), var"###native_sum#1031#op21" = 0.0
+                                  for var"#k#op21" = var"###native_sum_iterator#1030#op21"
+                                      var"###native_sum#1031#op21" = Base.add_sum(var"###native_sum#1031#op21", ReactiveKernels._native_mul(var"#earlier#op21"[var"#t#op21" - var"#k#op21"], var"#gt_rev_pmf#op21"[Main.GPTrajectoryQueries.length(var"#gt_rev_pmf#op21") - var"#k#op21"]))
+                                  end
+                                  var"###native_sum#1031#op21"
+                              end)
+                      end
+                  end
+              (var"##scan_carry#1132", var"##scan_output#1133") = (var"##scan_carry#1132", var"##embedded_next#1136")
+              var"##scan_carry#1132" = ReactiveKernels._scan_history_carry(var"##scan_carry#1132")
+              ReactiveKernels._scan_history_record!(infections, var"##scan_history_offset#1137", var"##scan_index#1131", var"##scan_output#1133")
+              for var"##scan_index#1131" = ReactiveKernels._scan_rest(var"##scan_indices#1130")
+                  var"##embedded_argument_t#1135" = var"#scan_argument#069251562940000008"[var"##scan_index#1131"]
+                  var"##embedded_next#1136" = let var"#t#op21" = var"##embedded_argument_t#1135", var"#seeding_time#op21" = seeding_time, var"#earlier#op21" = var"##scan_history#1134", var"#growth#op21" = growth, var"#R#op21" = R, var"#gt_rev_pmf#op21" = gt_rev_pmf
+                          if var"#t#op21" <= var"#seeding_time#op21"
+                              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:215 =#
+                              ReactiveKernels._native_mul(var"#earlier#op21"[var"#t#op21" - 1], ReactiveKernels._native_exp(var"#growth#op21"))
+                          else
+                              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:220 =#
+                              ReactiveKernels._native_mul(var"#R#op21"[var"#t#op21" - var"#seeding_time#op21"], let var"###native_sum_iterator#1030#op21" = 1:Main.GPTrajectoryQueries.min(Main.GPTrajectoryQueries.length(var"#gt_rev_pmf#op21") - 1, var"#t#op21" - 1), var"###native_sum#1031#op21" = 0.0
+                                      for var"#k#op21" = var"###native_sum_iterator#1030#op21"
+                                          var"###native_sum#1031#op21" = Base.add_sum(var"###native_sum#1031#op21", ReactiveKernels._native_mul(var"#earlier#op21"[var"#t#op21" - var"#k#op21"], var"#gt_rev_pmf#op21"[Main.GPTrajectoryQueries.length(var"#gt_rev_pmf#op21") - var"#k#op21"]))
+                                      end
+                                      var"###native_sum#1031#op21"
+                                  end)
+                          end
+                      end
+                  (var"##scan_carry#1132", var"##scan_output#1133") = (var"##scan_carry#1132", var"##embedded_next#1136")
+                  var"##scan_carry#1132" = ReactiveKernels._scan_history_carry(var"##scan_carry#1132")
+                  ReactiveKernels._scan_history_record!(infections, var"##scan_history_offset#1137", var"##scan_index#1131", var"##scan_output#1133")
+              end
+          end
+      end
+      reporting_rev_pmf = let var"#reporting_pmf#op22" = reporting_pmf
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:227 =#
+              var"#pmf#op22" = Main.GPTrajectoryQueries.zeros(Main.GPTrajectoryQueries.length(var"#reporting_pmf#op22"))
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:228 =#
+              for var"#k#op22" = Main.GPTrajectoryQueries.eachindex(var"#reporting_pmf#op22")
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:229 =#
+                  var"#pmf#op22"[(Main.GPTrajectoryQueries.length(var"#reporting_pmf#op22") - var"#k#op22") + 1] = var"#reporting_pmf#op22"[var"#k#op22"]
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:230 =#
+              end
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:231 =#
+              var"#pmf#op22"
+          end
+      reports = let var"#n_time#op23" = n_time, var"#seeding_time#op23" = seeding_time, var"#reporting_rev_pmf#op23" = reporting_rev_pmf, var"#infections#op23" = infections
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:234 =#
+              var"#out#op23" = Main.GPTrajectoryQueries.zeros(var"#n_time#op23")
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:235 =#
+              for var"#day#op23" = 1:var"#n_time#op23"
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:236 =#
+                  var"#t#op23" = var"#seeding_time#op23" + var"#day#op23"
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:237 =#
+                  if Main.GPTrajectoryQueries.length(var"#reporting_rev_pmf#op23") == 0
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:238 =#
+                      var"#out#op23"[var"#day#op23"] = var"#infections#op23"[var"#t#op23"]
+                  else
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:240 =#
+                      var"#total#op23" = 0.0
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:241 =#
+                      for var"#lag#op23" = 0:Main.GPTrajectoryQueries.min(Main.GPTrajectoryQueries.length(var"#reporting_rev_pmf#op23") - 1, var"#t#op23" - 1)
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:242 =#
+                          var"#total#op23" += ReactiveKernels._native_mul(var"#infections#op23"[var"#t#op23" - var"#lag#op23"], var"#reporting_rev_pmf#op23"[Main.GPTrajectoryQueries.length(var"#reporting_rev_pmf#op23") - var"#lag#op23"])
+                          #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:244 =#
+                      end
+                      #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:245 =#
+                      var"#out#op23"[var"#day#op23"] = var"#total#op23"
+                  end
+                  #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:247 =#
+              end
+              #= /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-trajectories/primary.jl:248 =#
+              var"#out#op23"
+          end
+      return (R, infections, reports)
+  end)

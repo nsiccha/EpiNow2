@@ -1,0 +1,20 @@
+{
+  "source": {
+    "token": "tok4",
+    "work_budget_seconds": 600,
+    "memory_gib": 6,
+    "min_host_available_gib": 10,
+    "reported_elapsed_seconds": 123.51,
+    "reported_peak_anon_gib": 0.53,
+    "reported_peak_total_gib": 0.58
+  },
+  "binary": {
+    "token": "tok4",
+    "work_budget_seconds": 300,
+    "memory_gib": 4,
+    "min_host_available_gib": 10,
+    "reported_elapsed_seconds": 3.9,
+    "reported_peak_anon_gib": 0.04,
+    "reported_peak_total_gib": 0.09
+  }
+}

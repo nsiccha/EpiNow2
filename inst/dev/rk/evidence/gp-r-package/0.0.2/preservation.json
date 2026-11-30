@@ -1,0 +1,316 @@
+{
+  "description": "Hashes for rkgpeval 0.0.2. This directory mirrors the compiler owner's durable bundle without its source tree, which is ../source/rkgpeval, and without the files listed under omitted_from_git. Every other file in manifest.json is kept here byte for byte.",
+  "durable_copy": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/gp-r-package-trajectories-0oxum7g",
+  "original_bundle": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/gp-r-package-trajectories-0oxum7g",
+  "bundle_receipt_sha256": "d3a134b0461869553e90401adf885fe9e2107d3d23b90d5318a11f79e4138f4b",
+  "bundle_manifest_sha256": "7e58098eb8ca9fb46122038160ff6f22d1190da819cc75edff61fd6bcfbac6c2",
+  "bundle_files": 171,
+  "source_files_at_source_rkgpeval": 45,
+  "kept_here": 69,
+  "renamed_here": {
+    "README.md": "bundle-README.md"
+  },
+  "omitted_from_git": {
+    "acceptance/binary-validation/rkgpeval_0.0.2_R_x86_64-pc-linux-gnu.tar.gz": {
+      "sha256": "f61759e0984dc905ab15f1a3a9dff01f7e96af6a5545edeac7cf0696311980f6",
+      "bytes": 746229,
+      "reason": "binary package archive"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/DESCRIPTION": {
+      "sha256": "ce29e3d8d25e1ae7de55f6f43dba2f78778c4066bc4ec06f190cb29a17f3db5a",
+      "bytes": 1091,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/LICENSE": {
+      "sha256": "6765482d5503e040a93e66f11245d2a7a3b6209b36a1c203e964236b07e3f556",
+      "bytes": 58,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/NAMESPACE": {
+      "sha256": "bfeffb479806bab36fd314ed074c382e10f8ba8a65e372b6627017c7813680f9",
+      "bytes": 118,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/R/evaluate.R": {
+      "sha256": "3101eaca2b475f8be007e6f3d1b0c4d18e9ba07e030652088f289917b3e4cc94",
+      "bytes": 272,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/R/trajectories.R": {
+      "sha256": "3433d722433b60df990fa7300b651387075260669041d3a15e264719407cef1d",
+      "bytes": 81,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/NOTICE": {
+      "sha256": "fac5214a7af70d27945a97ea0a977b459128f5192595a0b83bda817e0c4433c9",
+      "bytes": 1101,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/licenses/Apache-2.0-LICENSE.txt": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/licenses/EpiNow2-MIT-LICENSE.txt": {
+      "sha256": "c4ec29d68fbd4d6e5c47bfd1cfeda454165400f17e4d1183389bb2a199db919c",
+      "bytes": 1071,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/licenses/LLVM-CBE-LICENSE.txt": {
+      "sha256": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
+      "bytes": 3355,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/licenses/ReactiveKernels-LICENSE.txt": {
+      "sha256": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
+      "bytes": 1111,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/accepted-c-receipt.json": {
+      "sha256": "41f89b2e8d358b4590127cb75b8428462e0583a4b1863d3780f30b300afc0b2b",
+      "bytes": 16130,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/enzyme-wrapper.cpp": {
+      "sha256": "18a400170dc120f3740098cdbc42e983c1d0c8aedb3d2376d4a78afdce016d78",
+      "bytes": 12312,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/gp_basis.cpp": {
+      "sha256": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751",
+      "bytes": 22138,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/gp_full.cpp": {
+      "sha256": "95fcd2c68e5851fef907a5392075bf9b57bdcfef932a33f9a576aae2ee4872ae",
+      "bytes": 772021,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/gp_original.cpp": {
+      "sha256": "434287340ec025adb7244a83b8956476cd81f760b2f5de3889609b0c6edbce8b",
+      "bytes": 767736,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/gp_staged.cpp": {
+      "sha256": "ccfb3580ccbfe8ac2c49e4abd1eb3df35ca47daccdb781d41e2277cf1a515bce",
+      "bytes": 763235,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/package-inputs.json": {
+      "sha256": "1aae60f2c442873731fbae2218dbebe3bacbfad0583aab7721cb554013620bc7",
+      "bytes": 6024,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/primary.jl": {
+      "sha256": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+      "bytes": 11718,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/schema.json": {
+      "sha256": "b867186ffaf26b1d9b0d971d024a94fa8e25659a7edded41d9a4953b374711cf",
+      "bytes": 1415,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/trajectories/abi.toml": {
+      "sha256": "5b1435d46de5c0b7a97d825a8a8e3767a60c6db87bd1e2270cea8933dd28d9c7",
+      "bytes": 24256,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/trajectories/compiled-receipt.json": {
+      "sha256": "1ae2fdfb56e1bda28dcf3abb23353859b6fe70613ee03b341a2a6d17217de8af",
+      "bytes": 5976,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/trajectories/cpp-build.log": {
+      "sha256": "63a0701b6d9f9b32133a3dd3d78ceb74c5c8ce512bec8d5bf18dc21bfab49c81",
+      "bytes": 913,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/trajectories/emission.toml": {
+      "sha256": "0cb291431c9778b47122a665471081f31a7fc7e65d78ce9872444f072b74da81",
+      "bytes": 346,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/trajectories/fixtures.json": {
+      "sha256": "b63e88a35e5ad1a803b454ef26a4b5688ab2ad46469d7bb3a49779ceeb4dc027",
+      "bytes": 227407,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/trajectories/native-receipt.json": {
+      "sha256": "720f3afdaee51b3af4df9232b44ba3f027af26b23226000872e66a17ed2acee4",
+      "bytes": 3190,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/trajectories/native-results.json": {
+      "sha256": "94a50cfbf2528337a711de3ec382e9b384b6a1962edee5120fed746f68f32e8d",
+      "bytes": 291023,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/trajectories/preparation.json": {
+      "sha256": "fac5b99791da1aa46c1c5efdab8ff7a0404d3dc1c53a915dc496c073e047401f",
+      "bytes": 1156,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/trajectories/schema.json": {
+      "sha256": "d678d3f6c7ede0b1ae9d36e83e824272906f03e1ab7f24e9b0eef4b4a61913ce",
+      "bytes": 791,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/trajectories/trajectories.h": {
+      "sha256": "f6ae4871fbdc900331e20a33b281dfb4fbb55e620f7ce7013be7cde6dbf3639a",
+      "bytes": 2220,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/test-data/fixtures.R": {
+      "sha256": "656ec4bc0802bb150a7ca3fb7be359a5876d3b73c74baede8fa04868daf99fc0",
+      "bytes": 819290,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/test-data/trajectories.R": {
+      "sha256": "18b92a89382f6a410bc26357aa6e2add2580b426c6782ba64339e00b09ecfcdd",
+      "bytes": 192191,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/man/gp_basis.Rd": {
+      "sha256": "bdad7b5fec9dd645278d48f76b552b47ce88d884926f9ec2346d9c42b278e943",
+      "bytes": 952,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/man/gp_evaluate.Rd": {
+      "sha256": "153016382d212fe71eca75237ea76a3a4fdb86308677d6d7f20f1edbd690f0f8",
+      "bytes": 4047,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/man/gp_trajectories.Rd": {
+      "sha256": "8d9d406124966081b76432f6b75889242caf443ce2e9b2236a1db4c3b04041c0",
+      "bytes": 3954,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/Makevars": {
+      "sha256": "0b735f7f879d2d8bc9b418edfc6355c469a83e7f4f88459d72d4bdcd9dd2c7b6",
+      "bytes": 16,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/bridge.c": {
+      "sha256": "8f405228c1260e095cba144a313e14bff8593217d707770569dc488530d627a1",
+      "bytes": 20391,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/bridge.o": {
+      "sha256": "81a77625c92faa87e64dde3086f14448431af1990f3e382832b4c61970a0df45",
+      "bytes": 80768,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/epinow2_R.cpp": {
+      "sha256": "98143d79dd37ac7aaee528f0b441aad8d439fc54d62ea4d1215867f83672ca53",
+      "bytes": 59015,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/epinow2_R.o": {
+      "sha256": "7dca206f4142d6575e578fd92be684e4952f39402a0587cf4aa1cd59978f7ee1",
+      "bytes": 160944,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/epinow2_infections.cpp": {
+      "sha256": "69ea0603a22f89262abaefcb9f3080bbb8261b808eb1b935ea1d9c319021d612",
+      "bytes": 81159,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/epinow2_infections.o": {
+      "sha256": "0237b2f1474fbd8b82eb3a1f52ef9e6f21b6847f7a5478f4a591bf33706b094c",
+      "bytes": 245832,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/epinow2_reports.cpp": {
+      "sha256": "a1106b9e6dcc9da049a07f6a62d1b2ce89bd41e3549966d6965557d776ae1413",
+      "bytes": 88537,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/epinow2_reports.o": {
+      "sha256": "9b745521d79bf60e8df8afb434e4b159b2bfce511ea252d5273bd4159fdfd791",
+      "bytes": 266056,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/kernel.c": {
+      "sha256": "9a581015fa4e8affe91097fa9f5226d408fda7a908660c6fbcc54ccfa1b84859",
+      "bytes": 8562802,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/kernel.o": {
+      "sha256": "e62e0a59040d5b045e7d06e829f3c444b36cc9ac72e9c63889fe63c2e5974e90",
+      "bytes": 5145456,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/model_abi.h": {
+      "sha256": "c5acb36ca4ec460b638ece7216292f609c69787835a96f97e8186b8a68a8b78b",
+      "bytes": 5754,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/rkgpeval.so": {
+      "sha256": "df1018a9237a071946a3b58a3eb99b7c75c57c72f436f2b5a8f293fe75ccb481",
+      "bytes": 3128520,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/rmath_bridge.c": {
+      "sha256": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee",
+      "bytes": 153,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/rmath_bridge.o": {
+      "sha256": "34f7cdcee9b6abb32bcecbf7af595796db429453d0589d4ecfbaf26d4dfb5c4b",
+      "bytes": 3968,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/symbols.rds": {
+      "sha256": "280c387c559242131fc66db3e4a6ae27ee43bdbc59bd2c77b6d7ca7ea554ee41",
+      "bytes": 1166,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/trajectory_abi.h": {
+      "sha256": "f6ae4871fbdc900331e20a33b281dfb4fbb55e620f7ce7013be7cde6dbf3639a",
+      "bytes": 2220,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/tests/evaluator.R": {
+      "sha256": "ae3b6b95065f151fc4890e30e70a8dfac84177dd76d39a1183e48ab32817fe6d",
+      "bytes": 1613,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/tests/trajectories.R": {
+      "sha256": "15fefc5ae6726897a9fa23d10485c62cbacf5f98b717715a9adc25adf09f7212",
+      "bytes": 1869,
+      "reason": "R CMD check copy of the package source with its compiled objects"
+    },
+    "acceptance/source-validation/rkgpeval.Rcheck/rkgpeval-Ex.pdf": {
+      "sha256": "866a8dfa8321f981e9861a814726a455ce6abd2695d70ad3f1275507a1dd16a8",
+      "bytes": 3611,
+      "reason": "R CMD check example graphics device output"
+    },
+    "acceptance/source-validation/rkgpeval_0.0.2.tar.gz": {
+      "sha256": "2fdb720cccda4ef99e01e223b5f03e938465a08f7739f85c5d03f48d3749906e",
+      "bytes": 1071968,
+      "reason": "source archive; built from the tree under ../source/rkgpeval"
+    },
+    "acceptance/source-validation/rkgpeval_0.0.2_R_x86_64-pc-linux-gnu.tar.gz": {
+      "sha256": "f61759e0984dc905ab15f1a3a9dff01f7e96af6a5545edeac7cf0696311980f6",
+      "bytes": 746229,
+      "reason": "binary package archive"
+    }
+  },
+  "source_tree": {
+    "path": "../source/rkgpeval",
+    "matches_source_archive": "All 45 files are byte-identical to the archive members except DESCRIPTION, to which R CMD build appended the fields below.",
+    "source_archive_sha256": "2fdb720cccda4ef99e01e223b5f03e938465a08f7739f85c5d03f48d3749906e",
+    "description_fields_added_by_build": [
+      "Packaged: 2026-11-30 22:01:28 UTC; niko",
+      "Author: Package Maintainer [aut, cre]",
+      "Maintainer: Package Maintainer <maintainer@example.org>"
+    ],
+    "unchanged_from_0_0_1": "kernel.c (9a581015), model_abi.h, rmath_bridge.c, R/evaluate.R, the density and gradient provenance and fixtures, licences and LICENSE are unchanged from 0.0.1; see ../0.0.1/."
+  },
+  "binary": {
+    "binary_archive_sha256": "f61759e0984dc905ab15f1a3a9dff01f7e96af6a5545edeac7cf0696311980f6",
+    "installed_shared_library_sha256": "6de460b32d00a65f3b672be350ba2222a4c9b3e81702ce33f8582bcfcb1ec837"
+  },
+  "previous_version": "0.0.1 evidence is in ../0.0.1/. Its source tree is ../source/rkgpeval at commit 8b62a802; git archive of that path reproduces all 26 files listed in ../0.0.1/manifest.json."
+}
