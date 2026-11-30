@@ -1022,9 +1022,7 @@ create_stan_delays <- function(..., time_points = 1L) {
   names(delay_ids) <- paste("delay_id", delay_names, sep = "_")
 
   ## create "flat version" of delays, i.e. a list of all the delays (including
-  ## elements of composite delays). This is built element by element rather
-  ## than with `c()`, which convolves its arguments and so cannot combine
-  ## more than one composite delay.
+  ## elements of composite delays); `c()` would convolve them instead
   flat_delays <- unlist(map(delays, function(x) {
     if (inherits(x, "multi_dist_spec")) x else list(x)
   }), recursive = FALSE)
