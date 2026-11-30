@@ -79,6 +79,9 @@
   exported with a repaired LLVM-CBE and built with GCC and Clang.
 - Recorded that the developer fixed-dispersion negative-binomial gradient
   passes as portable C with the repaired LLVM-CBE, bit-identical to native code.
+- Preserved a standalone developer R package that evaluates the static GP
+  density and gradient from the generated C, with its source and isolated
+  binary installation evidence.
 
 - The prior choice guide vignette now draws more samples in its `estimate_secondary()` examples to avoid low tail effective sample size warnings in the rendered output.
 - Clarified the Stan documentation for delay-related vectors and their lookup index arrays, naming them explicitly as ragged data structures and linking to the Stan User's Guide section on the topic.

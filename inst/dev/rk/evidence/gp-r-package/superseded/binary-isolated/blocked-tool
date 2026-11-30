@@ -1,0 +1,3 @@
+#!/bin/sh
+printf "blocked %s\n" "$0" >> /work/blocked-tools.log
+exit 97

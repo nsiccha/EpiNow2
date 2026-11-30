@@ -1,0 +1,234 @@
+{
+  "status": "PASS",
+  "started_utc": "2026-11-30T20:52:28.947937+00:00",
+  "source_receipt_sha256": "62beca6f5f328008e9789b1e2ba0a33bf79115a55856f71bd0a786ae6f0c4001",
+  "binary_archive_sha256": "a39908621f122ba295e95f8bc35737a155d68c3fae8424a233793c255068e0c2",
+  "host_network_control": "PASS reachable synthetic loopback HTTP server before namespace isolation",
+  "bwrap_argv": [
+    "bwrap",
+    "--die-with-parent",
+    "--unshare-net",
+    "--ro-bind",
+    "/",
+    "/",
+    "--proc",
+    "/proc",
+    "--dev-bind",
+    "/dev",
+    "/dev",
+    "--tmpfs",
+    "/tmp",
+    "--bind",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/binary-isolated-final",
+    "/tmp/work",
+    "--chdir",
+    "/tmp/work",
+    "--ro-bind",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/binary-isolated-final/blocked-tool",
+    "/home/niko/github/nsiccha/Claude/hooks/kb-julia-launcher",
+    "--ro-bind",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/binary-isolated-final/blocked-tool",
+    "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b/llvm-cbe",
+    "--ro-bind",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/binary-isolated-final/blocked-tool",
+    "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-six-9880f26/llvm-cbe",
+    "--ro-bind",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/binary-isolated-final/blocked-tool",
+    "/usr/bin/cmake",
+    "--ro-bind",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/binary-isolated-final/blocked-tool",
+    "/usr/bin/make",
+    "--ro-bind",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/binary-isolated-final/blocked-tool",
+    "/usr/bin/ninja",
+    "--ro-bind",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/binary-isolated-final/blocked-tool",
+    "/usr/bin/x86_64-linux-gnu-g++-15",
+    "--ro-bind",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/binary-isolated-final/blocked-tool",
+    "/usr/bin/x86_64-linux-gnu-gcc-15",
+    "--ro-bind",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/binary-isolated-final/blocked-tool",
+    "/usr/lib/llvm-21/bin/clang",
+    "--ro-bind",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/binary-isolated-final/blocked-tool",
+    "/usr/lib/llvm-21/bin/llc",
+    "--ro-bind",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/binary-isolated-final/blocked-tool",
+    "/usr/lib/llvm-21/bin/opt",
+    "--ro-bind",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/binary-isolated-final/blocked-tool",
+    "/usr/lib/llvm-22/bin/clang",
+    "--ro-bind",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/binary-isolated-final/blocked-tool",
+    "/usr/lib/llvm-22/bin/llc",
+    "--ro-bind",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/binary-isolated-final/blocked-tool",
+    "/usr/lib/llvm-22/bin/opt",
+    "--setenv",
+    "R_LIBS_USER",
+    "/tmp/work/library",
+    "--setenv",
+    "R_LIBS_SITE",
+    "/nonexistent",
+    "--setenv",
+    "R_PROFILE_USER",
+    "/dev/null",
+    "--setenv",
+    "R_ENVIRON_USER",
+    "/dev/null",
+    "--setenv",
+    "R_MAKEVARS_USER",
+    "/tmp/work/compiler-disabled.Makevars",
+    "--setenv",
+    "CC",
+    "/tmp/work/blocked-tool",
+    "--setenv",
+    "CXX",
+    "/tmp/work/blocked-tool",
+    "--setenv",
+    "MAKE",
+    "/tmp/work/blocked-tool",
+    "--setenv",
+    "GP_HOST_NETNS",
+    "net:[4026531833]",
+    "--setenv",
+    "GP_HOST_PORT",
+    "47339",
+    "--setenv",
+    "PATH",
+    "/usr/bin:/bin",
+    "/bin/sh",
+    "/tmp/work/isolation.sh"
+  ],
+  "blocked_executables": [
+    "/home/niko/github/nsiccha/Claude/hooks/kb-julia-launcher",
+    "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b/llvm-cbe",
+    "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-six-9880f26/llvm-cbe",
+    "/usr/bin/cmake",
+    "/usr/bin/make",
+    "/usr/bin/ninja",
+    "/usr/bin/x86_64-linux-gnu-g++-15",
+    "/usr/bin/x86_64-linux-gnu-gcc-15",
+    "/usr/lib/llvm-21/bin/clang",
+    "/usr/lib/llvm-21/bin/llc",
+    "/usr/lib/llvm-21/bin/opt",
+    "/usr/lib/llvm-22/bin/clang",
+    "/usr/lib/llvm-22/bin/llc",
+    "/usr/lib/llvm-22/bin/opt"
+  ],
+  "model_or_AD_compilations": 0,
+  "fits": 0,
+  "chains": 0,
+  "exit_code": 0,
+  "seconds": 1.5231783671770245,
+  "controls": {
+    "status": "PASS",
+    "blocked_tools": [
+      {
+        "path": "/home/niko/github/nsiccha/Claude/hooks/kb-julia-launcher",
+        "exit_code": 97
+      },
+      {
+        "path": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b/llvm-cbe",
+        "exit_code": 97
+      },
+      {
+        "path": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-six-9880f26/llvm-cbe",
+        "exit_code": 97
+      },
+      {
+        "path": "/usr/bin/cmake",
+        "exit_code": 97
+      },
+      {
+        "path": "/usr/bin/make",
+        "exit_code": 97
+      },
+      {
+        "path": "/usr/bin/ninja",
+        "exit_code": 97
+      },
+      {
+        "path": "/usr/bin/x86_64-linux-gnu-g++-15",
+        "exit_code": 97
+      },
+      {
+        "path": "/usr/bin/x86_64-linux-gnu-gcc-15",
+        "exit_code": 97
+      },
+      {
+        "path": "/usr/lib/llvm-21/bin/clang",
+        "exit_code": 97
+      },
+      {
+        "path": "/usr/lib/llvm-21/bin/llc",
+        "exit_code": 97
+      },
+      {
+        "path": "/usr/lib/llvm-21/bin/opt",
+        "exit_code": 97
+      },
+      {
+        "path": "/usr/lib/llvm-22/bin/clang",
+        "exit_code": 97
+      },
+      {
+        "path": "/usr/lib/llvm-22/bin/llc",
+        "exit_code": 97
+      },
+      {
+        "path": "/usr/lib/llvm-22/bin/opt",
+        "exit_code": 97
+      }
+    ],
+    "network_namespace": "net:[4026533109]",
+    "host_network_namespace": "net:[4026531833]",
+    "host_loopback_connection_rejected": {
+      "type": "ConnectionRefusedError",
+      "errno": 111,
+      "message": "[Errno 111] Connection refused"
+    }
+  },
+  "exec_audit": {
+    "events": 55,
+    "unique_programs": [
+      "/bin/sed",
+      "/bin/sh",
+      "/usr/bin/R",
+      "/usr/bin/Rscript",
+      "/usr/bin/cp",
+      "/usr/bin/rm",
+      "/usr/bin/sed",
+      "/usr/bin/sh",
+      "/usr/bin/uname",
+      "/usr/bin/which",
+      "/usr/lib/R/bin/INSTALL",
+      "/usr/lib/R/bin/R",
+      "/usr/lib/R/bin/exec/R"
+    ],
+    "compiler_generator_attempts": [],
+    "sha256": "0c9c2493674c13867b240aab287f28fcbf650d3926b5bedf6462c9919487d0ae"
+  },
+  "installed_shared_library_sha256": "29494398d0911f1463af689b178c5af6484d300a1449f59da7442f426a57bfda",
+  "source_shared_library_sha256": "29494398d0911f1463af689b178c5af6484d300a1449f59da7442f426a57bfda",
+  "finished_utc": "2026-11-30T20:52:30.952421+00:00",
+  "output_hashes": {
+    "blocked-tool": "f2f388978aa4c5b4bee59a8e66e9fce6335724bd77f50d51271ff968a96cbd3e",
+    "evaluator.R": "ae3b6b95065f151fc4890e30e70a8dfac84177dd76d39a1183e48ab32817fe6d",
+    "isolation.sh": "52f0e3e730829575196225e2de6bc459f1c4ed52b7b1b1c23444157bae56b149",
+    "blocked-tools.log": "29644b134f5a626297f36bc9308b09e2874a7107c8d00c89137e8f8313772728",
+    "compiler-disabled.Makevars": "574bba4699d133e15fa75e5eee3087249314a854eeddda6167931f0cecca7650",
+    "controls.json": "d80f882a8cc7eaaad7a1d2ad486fec726a76310a69936ecae2845986281e2c81",
+    "binary-install.log": "3876e993478d94a7f226e6fd14e9448db2754b1e3754de39b3e4799496ab5e72",
+    "isolation.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "install_and_check.sh": "127ad7aa91d7defdeff4770496b94c3df6aa79b35b1c36253f7235ec7f1fca87",
+    "rkgpeval_0.0.1_R_x86_64-pc-linux-gnu.tar.gz": "a39908621f122ba295e95f8bc35737a155d68c3fae8424a233793c255068e0c2",
+    "package-exec.log": "0c9c2493674c13867b240aab287f28fcbf650d3926b5bedf6462c9919487d0ae",
+    "controls.py": "728927e8ae760ffd722fed3c3f633bc5095ae1d65b348b896caec85369ec1227",
+    "runtime-scope.log": "0d0307f5b327c5952fd6915ac29751fac94fc2f19fd3fe95ce7622b208c547a9",
+    "blocked-paths.json": "95f29b40b80feb6fa43a946abf999c5a1f941812c22c81b09b35da67a7d2091b",
+    "independent-boundary.log": "92ae36ec4e6a3b24dfa4bb9ce704ed0255eb3f97413ba344e71e71e211460d2b",
+    "fixtures.log": "f01b90869bb6f3ab43f427787cc188d3796fa88158250a41e246efe546d7120d"
+  }
+}

@@ -33,6 +33,8 @@ CRAN-RELEASE
 inst/include/*.o
 # avoid rstantools generated files
 src
+# keep the C sources of the preserved developer evaluator
+!inst/dev/rk/evidence/gp-r-package/source/rkgpeval/src
 
 .DS_Store
 .vscode

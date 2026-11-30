@@ -1,0 +1,3 @@
+useDynLib(rkgpeval, .registration = TRUE, .fixes = "C_")
+export(gp_evaluate)
+export(gp_basis)

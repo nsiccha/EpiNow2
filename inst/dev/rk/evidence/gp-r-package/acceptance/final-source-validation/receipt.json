@@ -1,0 +1,117 @@
+{
+  "status": "PASS",
+  "started_utc": "2026-11-30T20:50:36.027855+00:00",
+  "source_sha256": {
+    "LICENSE": "6765482d5503e040a93e66f11245d2a7a3b6209b36a1c203e964236b07e3f556",
+    "DESCRIPTION": "81bda5924817d5b9185d89faeed65319715dbc03c115e9f4d1adb281abce251a",
+    "NAMESPACE": "b89ee7393afdfe8406c68428f399cabd1596aede139f41ca5186812fc1deb71f",
+    "src/kernel.c": "9a581015fa4e8affe91097fa9f5226d408fda7a908660c6fbcc54ccfa1b84859",
+    "src/model_abi.h": "c5acb36ca4ec460b638ece7216292f609c69787835a96f97e8186b8a68a8b78b",
+    "src/rmath_bridge.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee",
+    "src/bridge.c": "618176b966145edb4ff2c0c5be6d339f205e60184d9d60550e0406ff09ebf8fb",
+    "man/gp_basis.Rd": "bdad7b5fec9dd645278d48f76b552b47ce88d884926f9ec2346d9c42b278e943",
+    "man/gp_evaluate.Rd": "dd845289c6c3e3ad96eb40a2a61c951f97c08da299b07cf65fc50c5c24f667c9",
+    "tests/evaluator.R": "ae3b6b95065f151fc4890e30e70a8dfac84177dd76d39a1183e48ab32817fe6d",
+    "inst/NOTICE": "ebc725fc8d693618f53354fbaa1fe734a64da9fe60dc23692dbb858cd5e368a6",
+    "R/evaluate.R": "3101eaca2b475f8be007e6f3d1b0c4d18e9ba07e030652088f289917b3e4cc94",
+    "inst/test-data/fixtures.R": "656ec4bc0802bb150a7ca3fb7be359a5876d3b73c74baede8fa04868daf99fc0",
+    "inst/provenance/package-inputs.json": "63dffff63470ca746eb969498b25a52f37890372f8db295f3e1dc09525aa95ee",
+    "inst/provenance/gp_full.cpp": "95fcd2c68e5851fef907a5392075bf9b57bdcfef932a33f9a576aae2ee4872ae",
+    "inst/provenance/enzyme-wrapper.cpp": "18a400170dc120f3740098cdbc42e983c1d0c8aedb3d2376d4a78afdce016d78",
+    "inst/provenance/primary.jl": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+    "inst/provenance/accepted-c-receipt.json": "41f89b2e8d358b4590127cb75b8428462e0583a4b1863d3780f30b300afc0b2b",
+    "inst/provenance/schema.json": "b867186ffaf26b1d9b0d971d024a94fa8e25659a7edded41d9a4953b374711cf",
+    "inst/provenance/gp_staged.cpp": "ccfb3580ccbfe8ac2c49e4abd1eb3df35ca47daccdb781d41e2277cf1a515bce",
+    "inst/provenance/gp_original.cpp": "434287340ec025adb7244a83b8956476cd81f760b2f5de3889609b0c6edbce8b",
+    "inst/provenance/gp_basis.cpp": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751",
+    "inst/licenses/EpiNow2-MIT-LICENSE.txt": "c4ec29d68fbd4d6e5c47bfd1cfeda454165400f17e4d1183389bb2a199db919c",
+    "inst/licenses/ReactiveKernels-LICENSE.txt": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
+    "inst/licenses/LLVM-CBE-LICENSE.txt": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
+    "inst/licenses/Apache-2.0-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "commands": [
+    {
+      "name": "source-build",
+      "argv": [
+        "R",
+        "CMD",
+        "build",
+        "--no-build-vignettes",
+        "--no-manual",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/rkgpeval"
+      ],
+      "exit_code": 0,
+      "seconds": 1.2698797120247036,
+      "log_sha256": "58b2fb208dfe41b2d752ee6ce3e38d44b33fe58701595852beb35ed735a0df70"
+    },
+    {
+      "name": "source-install",
+      "argv": [
+        "R",
+        "CMD",
+        "INSTALL",
+        "--build",
+        "--strip",
+        "--library=/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/final-source-validation/library",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/final-source-validation/rkgpeval_0.0.1.tar.gz"
+      ],
+      "exit_code": 0,
+      "seconds": 31.55769440997392,
+      "log_sha256": "9d37e9c809ab09785b9f30df3b9ddc277d821e91c4bccbe30f60368d0f3a587b"
+    },
+    {
+      "name": "fixtures",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/rkgpeval/tests/evaluator.R"
+      ],
+      "exit_code": 0,
+      "seconds": 0.4219585119280964,
+      "log_sha256": "f01b90869bb6f3ab43f427787cc188d3796fa88158250a41e246efe546d7120d"
+    },
+    {
+      "name": "independent-boundary",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package-review/review.R",
+        "rkgpeval",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package-review"
+      ],
+      "exit_code": 0,
+      "seconds": 0.26488240202888846,
+      "log_sha256": "92ae36ec4e6a3b24dfa4bb9ce704ed0255eb3f97413ba344e71e71e211460d2b"
+    },
+    {
+      "name": "package-check",
+      "argv": [
+        "R",
+        "CMD",
+        "check",
+        "--no-manual",
+        "--no-vignettes",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/final-source-validation/rkgpeval_0.0.1.tar.gz"
+      ],
+      "exit_code": 0,
+      "seconds": 32.92014456097968,
+      "log_sha256": "1adf5013d49b09d4443835e49ea37005b5f4f760278c6faca7038c392c1dbf34"
+    }
+  ],
+  "model_or_AD_compilations": 0,
+  "fits": 0,
+  "chains": 0,
+  "check_status_lines": [
+    "Status: OK"
+  ],
+  "source_archive": {
+    "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/final-source-validation/rkgpeval_0.0.1.tar.gz",
+    "sha256": "accaa0b474aae87785f0653a9b1fc8c748bf3a46990138549f3b85be5947817c"
+  },
+  "binary_archive": {
+    "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gp-r-package/final-source-validation/rkgpeval_0.0.1_R_x86_64-pc-linux-gnu.tar.gz",
+    "sha256": "a39908621f122ba295e95f8bc35737a155d68c3fae8424a233793c255068e0c2"
+  },
+  "source_unchanged": true,
+  "finished_utc": "2026-11-30T20:51:42.530372+00:00"
+}

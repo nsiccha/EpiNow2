@@ -1,0 +1,11 @@
+Developer evaluator; maintainer metadata is a placeholder for this isolated package.
+The current graph is derived from EpiNow2 main5f089a4d (MIT, EpiForecasts).
+The growth-rate Newton iteration follows R_to_r.hpp and CDCgov/Rt-without-renewal
+code under Apache2.0; license texts are in licenses/.
+ReactiveKernels generated the primal C++; ordinary Enzyme static activity
+created q gradients; LLVM-CBE exported the unchanged C source before packaging.
+The ReactiveKernels runtime/helper license is preserved in licenses/.
+The Rmath binding is unchanged. No handwritten model derivative is included.
+Poisson/q-active kernels have numerical acceptance. NB2 gradients of this
+current artifact remain unaccepted; no new observation-family policy is added.
+This package is an evaluator, not a released EpiNow2 backend or CRAN submission.

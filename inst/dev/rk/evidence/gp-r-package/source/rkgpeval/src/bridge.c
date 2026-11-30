@@ -1,0 +1,223 @@
+/* R-owned marshalling only. Model values/gradients stay in unchanged kernel.c. */
+#define R_NO_REMAP
+#include <R.h>
+#include <Rinternals.h>
+#include <R_ext/Rdynload.h>
+#include <R_ext/Visibility.h>
+#include <stdint.h>
+#include <stddef.h>
+#include <math.h>
+#include <string.h>
+#include "model_abi.h"
+
+static SEXP field(SEXP data, const char *name) {
+    if (TYPEOF(data) != VECSXP) Rf_error("data must be a named list");
+    SEXP names = Rf_getAttrib(data, R_NamesSymbol);
+    if (TYPEOF(names) == STRSXP && XLENGTH(names) == XLENGTH(data))
+        for (R_xlen_t j = 0; j < XLENGTH(data); ++j)
+            if (STRING_ELT(names, j) != NA_STRING &&
+                strcmp(CHAR(STRING_ELT(names, j)), name) == 0)
+                return VECTOR_ELT(data, j);
+    Rf_error("missing data field '%s'", name);
+    return R_NilValue;
+}
+static void numeric(SEXP x, const char *name) {
+    if (TYPEOF(x) != REALSXP && TYPEOF(x) != INTSXP)
+        Rf_error("'%s' must be a numeric vector", name);
+}
+static double read_real_scalar(SEXP x, const char *name) {
+    numeric(x, name);
+    if (XLENGTH(x) != 1) Rf_error("'%s' must have length one", name);
+    /* Float64 NaN/Inf and inactive settings are passed to the model unchanged. */
+    return TYPEOF(x) == REALSXP ? REAL(x)[0] : Rf_asReal(x);
+}
+static int64_t i64_element(SEXP x, R_xlen_t j, const char *name) {
+    if (TYPEOF(x) == INTSXP) {
+        int v = INTEGER(x)[j];
+        if (v == NA_INTEGER) Rf_error("'%s' cannot represent NA as Int64", name);
+        return (int64_t)v;
+    }
+    double v = REAL(x)[j];
+    /* Upper bound is exclusive: double(INT64_MAX) rounds to 2^63. */
+    if (!R_FINITE(v) || v < -0x1p63 || v >= 0x1p63 || trunc(v) != v)
+        Rf_error("'%s' must contain representable Int64 values", name);
+    return (int64_t)v;
+}
+static uint64_t read_i64_scalar(SEXP x, const char *name) {
+    numeric(x, name);
+    if (XLENGTH(x) != 1) Rf_error("'%s' must have length one", name);
+    /* Signed-to-unsigned conversion preserves the CBE integer bit pattern. */
+    return (uint64_t)i64_element(x, 0, name);
+}
+static unsigned char read_bool_scalar(SEXP x, const char *name) {
+    if (XLENGTH(x) != 1) Rf_error("'%s' must have length one", name);
+    double v;
+    if (TYPEOF(x) == LGLSXP) {
+        int b = LOGICAL(x)[0];
+        if (b == NA_LOGICAL) Rf_error("'%s' cannot represent NA as Bool", name);
+        v = (double)b;
+    } else v = read_real_scalar(x, name);
+    if (v != 0.0 && v != 1.0) Rf_error("'%s' must be TRUE, FALSE, zero or one", name);
+    return (unsigned char)v;
+}
+static uint64_t vector_length(SEXP x, const char *name) {
+    R_xlen_t n = XLENGTH(x);
+    if ((uint64_t)n > (uint64_t)INT64_MAX || (uint64_t)n > SIZE_MAX / sizeof(double))
+        Rf_error("'%s' is too long for the native ABI", name);
+    return (uint64_t)n;
+}
+static double *read_real_vector(SEXP x, const char *name, uint64_t *n, int *protections) {
+    numeric(x, name); *n = vector_length(x, name);
+    SEXP value = PROTECT(Rf_coerceVector(x, REALSXP)); ++*protections;
+    return REAL(value);
+}
+static int64_t *read_i64_vector(SEXP x, const char *name, uint64_t *n, int *protections) {
+    (void)protections; numeric(x, name); *n = vector_length(x, name);
+    int64_t *out = (int64_t *)R_alloc(*n ? (size_t)*n : 1, sizeof(int64_t));
+    for (R_xlen_t j = 0; j < XLENGTH(x); ++j) out[j] = i64_element(x, j, name);
+    return out;
+}
+static void check_status(uint32_t status) {
+    static const char *const text[] = {"success", "shape/input", "length", "bounds", "domain", "allocation", "capacity", "inexact conversion", "overflow"};
+    if (status) Rf_error("GP kernel status %u (%s)", (unsigned)status,
+        status < sizeof(text) / sizeof(*text) ? text[status] : "unknown");
+}
+
+typedef struct {
+    double *q;
+    uint64_t q_n;
+    int64_t *cases;
+    uint64_t cases_n;
+    int64_t *case_times;
+    uint64_t case_times_n;
+    double *generation_pmf;
+    uint64_t generation_pmf_n;
+    uint64_t n_time;
+    uint64_t seeding_time;
+    double rt_meanlog;
+    double rt_sdlog;
+    double initial_sd;
+    uint64_t initial_window;
+    double growth_tolerance;
+    uint64_t growth_max_steps;
+    double obs_weight;
+    uint64_t bp_n;
+    int64_t *breakpoints;
+    uint64_t breakpoints_n;
+    uint64_t n_centre;
+    double *reporting_pmf;
+    uint64_t reporting_pmf_n;
+    double bp_prior_sd;
+    unsigned char gp_on;
+    uint64_t gp_M;
+    double gp_L;
+    unsigned char gp_future_fixed;
+    uint64_t gp_fixed_from;
+    double alpha_prior_mean;
+    double alpha_prior_sd;
+    double rho_prior_meanlog;
+    double rho_prior_sdlog;
+    unsigned char gp_stationary;
+    double rho_lower;
+    double rho_upper;
+    uint64_t observation_family;
+    double reporting_overdispersion;
+    unsigned char gp_squared_exponential;
+} model_args;
+static model_args read_model(SEXP q, SEXP data, int *protections) {
+    model_args a;
+    a.q = read_real_vector(q, "q", &a.q_n, protections);
+    a.cases = read_i64_vector(field(data, "cases"), "cases", &a.cases_n, protections);
+    a.case_times = read_i64_vector(field(data, "case_times"), "case_times", &a.case_times_n, protections);
+    a.generation_pmf = read_real_vector(field(data, "generation_pmf"), "generation_pmf", &a.generation_pmf_n, protections);
+    a.n_time = read_i64_scalar(field(data, "n_time"), "n_time");
+    a.seeding_time = read_i64_scalar(field(data, "seeding_time"), "seeding_time");
+    a.rt_meanlog = read_real_scalar(field(data, "rt_meanlog"), "rt_meanlog");
+    a.rt_sdlog = read_real_scalar(field(data, "rt_sdlog"), "rt_sdlog");
+    a.initial_sd = read_real_scalar(field(data, "initial_sd"), "initial_sd");
+    a.initial_window = read_i64_scalar(field(data, "initial_window"), "initial_window");
+    a.growth_tolerance = read_real_scalar(field(data, "growth_tolerance"), "growth_tolerance");
+    a.growth_max_steps = read_i64_scalar(field(data, "growth_max_steps"), "growth_max_steps");
+    a.obs_weight = read_real_scalar(field(data, "obs_weight"), "obs_weight");
+    a.bp_n = read_i64_scalar(field(data, "bp_n"), "bp_n");
+    a.breakpoints = read_i64_vector(field(data, "breakpoints"), "breakpoints", &a.breakpoints_n, protections);
+    a.n_centre = read_i64_scalar(field(data, "n_centre"), "n_centre");
+    a.reporting_pmf = read_real_vector(field(data, "reporting_pmf"), "reporting_pmf", &a.reporting_pmf_n, protections);
+    a.bp_prior_sd = read_real_scalar(field(data, "bp_prior_sd"), "bp_prior_sd");
+    a.gp_on = read_bool_scalar(field(data, "gp_on"), "gp_on");
+    a.gp_M = read_i64_scalar(field(data, "gp_M"), "gp_M");
+    a.gp_L = read_real_scalar(field(data, "gp_L"), "gp_L");
+    a.gp_future_fixed = read_bool_scalar(field(data, "gp_future_fixed"), "gp_future_fixed");
+    a.gp_fixed_from = read_i64_scalar(field(data, "gp_fixed_from"), "gp_fixed_from");
+    a.alpha_prior_mean = read_real_scalar(field(data, "alpha_prior_mean"), "alpha_prior_mean");
+    a.alpha_prior_sd = read_real_scalar(field(data, "alpha_prior_sd"), "alpha_prior_sd");
+    a.rho_prior_meanlog = read_real_scalar(field(data, "rho_prior_meanlog"), "rho_prior_meanlog");
+    a.rho_prior_sdlog = read_real_scalar(field(data, "rho_prior_sdlog"), "rho_prior_sdlog");
+    a.gp_stationary = read_bool_scalar(field(data, "gp_stationary"), "gp_stationary");
+    a.rho_lower = read_real_scalar(field(data, "rho_lower"), "rho_lower");
+    a.rho_upper = read_real_scalar(field(data, "rho_upper"), "rho_upper");
+    a.observation_family = read_i64_scalar(field(data, "observation_family"), "observation_family");
+    a.reporting_overdispersion = read_real_scalar(field(data, "reporting_overdispersion"), "reporting_overdispersion");
+    a.gp_squared_exponential = read_bool_scalar(field(data, "gp_squared_exponential"), "gp_squared_exponential");
+    return a;
+}
+
+SEXP rkgp_evaluate(SEXP q, SEXP data, SEXP mode, SEXP basis) {
+    if (TYPEOF(mode) != STRSXP || XLENGTH(mode) != 1 || STRING_ELT(mode, 0) == NA_STRING)
+        Rf_error("mode must be original, full or staged");
+    const char *name = CHAR(STRING_ELT(mode, 0));
+    int selected = strcmp(name, "original") == 0 ? 0 : strcmp(name, "full") == 0 ? 1 : strcmp(name, "staged") == 0 ? 2 : -1;
+    if (selected < 0) Rf_error("mode must be original, full or staged");
+    int protections = 0;
+    model_args a = read_model(q, data, &protections);
+    double *bp = NULL; uint64_t bn = 0;
+    if (selected == 2 && basis != R_NilValue)
+        bp = read_real_vector(basis, "basis", &bn, &protections);
+    double value = 0.0;
+    uint32_t status;
+    if (selected == 0) status = gp_original(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, &value);
+    else if (selected == 1) status = gp_full(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, &value);
+    else status = gp_staged(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, bp, bn, &value);
+    /* Raw gradient has no status ABI; propagate the primal's error first. */
+    check_status(status);
+    SEXP gradient = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)a.q_n)); ++protections;
+    if (selected == 0) gp_original_gradient(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, REAL(gradient));
+    else if (selected == 1) gp_full_gradient(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, REAL(gradient));
+    else gp_staged_gradient(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, bp, bn, REAL(gradient));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2)); ++protections;
+    SEXP labels = PROTECT(Rf_allocVector(STRSXP, 2)); ++protections;
+    SET_VECTOR_ELT(result, 0, Rf_ScalarReal(value));
+    SET_VECTOR_ELT(result, 1, gradient);
+    SET_STRING_ELT(labels, 0, Rf_mkChar("value")); SET_STRING_ELT(labels, 1, Rf_mkChar("gradient"));
+    Rf_setAttrib(result, R_NamesSymbol, labels);
+    UNPROTECT(protections); return result;
+}
+SEXP rkgp_basis(SEXP data) {
+    unsigned char gp_on = read_bool_scalar(field(data, "gp_on"), "gp_on");
+    uint64_t gp_M = read_i64_scalar(field(data, "gp_M"), "gp_M");
+    double gp_L = read_real_scalar(field(data, "gp_L"), "gp_L");
+    uint64_t n_time = read_i64_scalar(field(data, "n_time"), "n_time");
+    uint64_t n_centre = read_i64_scalar(field(data, "n_centre"), "n_centre");
+    unsigned char gp_stationary = read_bool_scalar(field(data, "gp_stationary"), "gp_stationary");
+    unsigned char gp_future_fixed = read_bool_scalar(field(data, "gp_future_fixed"), "gp_future_fixed");
+    uint64_t gp_fixed_from = read_i64_scalar(field(data, "gp_fixed_from"), "gp_fixed_from");
+    uint64_t n = 0;
+    check_status(gp_basis(gp_on, gp_M, gp_L, n_time, n_centre, gp_stationary, gp_future_fixed, gp_fixed_from, NULL, 0, &n));
+    if (n > (uint64_t)R_XLEN_T_MAX || n > SIZE_MAX / sizeof(double))
+        Rf_error("basis length exceeds R allocation limits");
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n));
+    uint64_t filled = n;
+    check_status(gp_basis(gp_on, gp_M, gp_L, n_time, n_centre, gp_stationary, gp_future_fixed, gp_fixed_from, REAL(result), n, &filled));
+    if (filled != n) Rf_error("basis length changed between query and fill");
+    UNPROTECT(1); return result;
+}
+static const R_CallMethodDef methods[] = {
+    {"rkgp_evaluate", (DL_FUNC)&rkgp_evaluate, 4},
+    {"rkgp_basis", (DL_FUNC)&rkgp_basis, 1},
+    {NULL, NULL, 0}
+};
+void attribute_visible R_init_rkgpeval(DllInfo *dll) {
+    R_registerRoutines(dll, NULL, methods, NULL, NULL);
+    R_useDynamicSymbols(dll, FALSE);
+    R_forceSymbols(dll, TRUE);
+}
