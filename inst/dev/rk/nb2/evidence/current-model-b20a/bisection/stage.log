@@ -1,0 +1,36 @@
+queue position: 1 waiter(s) ahead of you
+pool: held=5/32 longest=tok3/17m45s mem_avail_kb=73281132 next_grant_floor_kb=15676859 load=22.51/23.58/24.90 cpus=32 cores=16 runnable=22.91/25.42/23.55 grants_last_hour=34 last_grant=40s bound=cpu (CPU-bound: the 1- and 15-minute load, 22.51 and 23.55, are at or above 32.00, which is 100% of the 32 logical CPUs; the head starts once either falls below it; the load counts runnable tasks (the load average, which also counts tasks waiting on disk, reads 22.51 and 24.90); 10 CPUs granted in the last 120s count as busy, since the load does not show them yet)
+EXPRESS_HINT a run that finishes within 600s need not wait in this queue: kb-acquire-compute-token --here=cache --fast SECS --why '<what it is for>' -- <cmd> (the fast lane of this host, keeping this run's --here=cache; SECS <= 600 work, enforced; verified external compile-lock waits have a separate allowance; fast pool held=2/32)
+QUEUE_WAIT ahead=1 eta≈2m (1m until the CPUs granted in the last 2m stop counting as busy, then an interval for each run ahead at the last hour's rate, 34 grants; an estimate): end your turn now. You are woken when this command finishes (Claude: the harness task notice; Codex: the KB kb-compute-run notice), each poll of its output re-reads your whole context, and the KB keeps your prompt cache warm while you wait.
+MEM_OK mem_avail_kb=74747160 floor_kb=16700859 holders=10 reserve_kb=1024000
+TOKEN_ACQUIRED tok7 (queue)
+HOST_LOAD at=grant load=22.79/23.62/24.90 cpus=32 cores=16 holders=15 (a token reserves no CPU: compare timings only at similar load)
+MEM_CAP figure=16GiB kill_at=19.20GiB throttle_at=17.60GiB (the tree gets TERM when its anonymous memory reaches the figure, exit 82 with MEM_CAP_STOP; file cache is reclaimed from throttle_at, so a large file write is slowed, not killed)
+CPU_CAP cpus=1 (standard lane; the run gets at most 1 CPU of time however many threads it starts; thread pools: OPENBLAS_NUM_THREADS=1 (lane), OMP_NUM_THREADS=1 (lane), PJRT_NPROC=1 (lane))
+[kb-run-compact] pid=1246639 pgid=1246639 argv=bash .cache/rk/nb2-b20a-old/stage.sh started=2026-11-30T19:11:28Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.qFcXfh
+[kb-run-compact +20s · 183 bytes · 2 proc · cpu 19s +19s] (no output yet)
+[kb-run-compact +40s · 183 bytes · 2 proc · cpu 38s +19s] (no output yet)
+[kb-run-compact] exit=1 elapsed=44s ended=2026-11-30T19:12:12Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.qFcXfh
+[kb-run-compact] host-pressure at child exit: mem_avail_kb=71240880 swap_free_kb=518440 load1=34.45
+--- compact tail (full output is in the log above) ---
+Emitted shared Poisson/NB2 density from owned laws
+8d87d944cda7acbf972e72d6e7faeba3c97565cd9e791d8f81f715d57b91de11  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a-old/out/primal.cpp
+Traceback (most recent call last):
+  File "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-covariance/native_export.py", line 84, in <module>
+    main()
+    ~~~~^^
+  File "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-covariance/native_export.py", line 58, in main
+    run([args.opt, "-load-pass-plugin=" + str(enzyme), "-passes=enzyme", "-S",
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         str(output / "primal.ll"), "-o", str(output / "enzyme.ll")], "enzyme.log")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-covariance/native_export.py", line 34, in run
+    subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/lib/llvm-21/bin/opt', '-load-pass-plugin=/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/enzyme-static-952fea4f/LLVMEnzyme-21.so', '-passes=enzyme', '-S', '/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a-old/out/export/primal.ll', '-o', '/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a-o...
+[kb-run-compact] host-pressure at child exit: mem_avail_kb=71240880 swap_free_kb=518440 load1=34.45
+HOST_LOAD at=release load=34.45/26.51/25.82 held=46s
+MEM_PEAK anon=0.45GiB total=0.46GiB figure=16.00GiB (anon: the highest anonymous memory read, every 1s, so a last burst can be missed, and what --memory compares; total: the kernel's peak, with file cache it can reclaim)

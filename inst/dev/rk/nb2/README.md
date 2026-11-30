@@ -83,6 +83,15 @@ Current acceptance status:
 
 No model maths or input-check workaround is substituted downstream.
 
+Re-emitting the current `primary.jl` (`8277d46c`) with the landed inlining
+compiler `b20a54ee` reproduces all 42 native densities. The static Enzyme pass
+then aborts in the inlined status function on an integer subtraction it cannot
+differentiate ("cannot handle unknown binary operator"). The historical model
+`12bdb394` emitted by the same compiler fails identically, while its
+`7ae4081078` emission passes. So the trigger is the compiler change, not the GP
+basis recipe. No gradient, sanitizer or C stage could run. The evidence and
+bisection are in `evidence/current-model-b20a/`.
+
 To reproduce the full compiled comparison after that support is available,
 set the toolchain variables documented by `run.sh`, then run from the EpiNow2
 repository root:

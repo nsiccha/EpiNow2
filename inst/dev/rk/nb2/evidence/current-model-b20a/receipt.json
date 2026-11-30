@@ -1,0 +1,54 @@
+{
+  "status": "native_density_passed; static_enzyme_pass_failed_before_any_compiled_gradient",
+  "todo": "EpiNow2:rk/todos/2026-11-30T20-03-02-124-1a1e93x",
+  "branch": "kb-impl/EpiNow2-rk-nb2-current (separate from the landed reviewed candidate 089d4423)",
+  "compiler_revision": "b20a54eee6bd21089e799efb2a2708bfb2b03af4",
+  "compiler_checkout": "isolated git clone --shared of the gordito ReactiveKernels mirror, detached at b20a54ee, clean (resolver overlay checks passed)",
+  "environment": "env/Project.toml and env/Manifest.toml from the KB resolver (setup.sh, then resolve.jl): ReactiveKernels and ReactiveKernelsDistributionKernels developed from that clone; OutputSignatures pinned at f971381f76. Precompile acceptance complete.",
+  "model_source_sha256": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+  "reference_sha256": "2cd7fdc99a9d9b1f5a41413d6aeafbc20dd776896039dabd395fa2909bde3e08",
+  "inputs_sha256": "823580f4e5b07a87a1581d8d362e8c75969b06b0127a7a082c5ba76fde7c5232",
+  "emitted_cpp_sha256": "0b4fd2e6d3c5ce47aaf73f7e73f2c7ae4a3fc5d0a60c5ccd935289cfa2c53bcf",
+  "enzyme_wrapper_sha256": "6c9261b9238c2fde36fa951d15fb7b306b73a3926f90f42a24b2b085b69fd0ef",
+  "activity": "Static; only q is enzyme_dup, all other arguments enzyme_const (authored wrapper from 5044d86d, unchanged).",
+  "enzyme_plugin": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/enzyme-static-952fea4f/LLVMEnzyme-21.so",
+  "enzyme_plugin_sha256": "0ec4590c0ce6fec45d6e1f3e52f2b91cd1c54e730174ba60ec2116f47e227902",
+  "llvm": "Ubuntu clang/opt 21.1.8",
+  "sampler_chains": 0,
+  "fits": 0,
+  "native_density": {
+    "result": "PASS",
+    "points": 42,
+    "density_max_absolute_error": 1.3882583971280837e-09,
+    "density_max_scaled_error": 7.15542546209162e-12,
+    "native_values_sha256": "5098ead0dd043b0b9eeea62b0ff327cb3bf9240aafb56fe33b2f5518967e983a",
+    "note": "Native values are byte-identical to the earlier b3990c5a run (typed-local-b399/native-values.txt)."
+  },
+  "static_enzyme_pass": {
+    "result": "FAILED",
+    "command": "opt -load-pass-plugin=<plugin> -passes=enzyme on export/primal.ll (from native_export.py; see export/commands.json)",
+    "error": "error in function preprocess_rk_epinow2_nb2_status_raw: Enzyme: cannot handle unknown binary operator:   %1004 = sub i64 %937, %iv103",
+    "primal_ll_sha256": "f1c55f8b38c5ad88ab0314d1e16bda7427dd2e5e17fb81da6a7ee2a6bcf46ff4",
+    "enzyme_log_sha256": "b2182cc56faf8279140083e6873a273df857369fb6c4be29fe2b1ab37712a618",
+    "consequence": "No enzyme.ll or optimized.ll was produced, so no native gradient, AddressSanitizer, R comparison or C export ran."
+  },
+  "bisection": {
+    "purpose": "Separate the compiler change from the model change.",
+    "model_source_sha256": "12bdb394acc271d941fcba60cf07285cc4f8212bbfb3dc9b66c39f3fb1afcdf0",
+    "model_note": "Historical 12bdb394, reconstructed by reversing ../../../evidence/gp-preprocessing/basis.patch on the current primary.jl.",
+    "compiler_revision": "b20a54eee6bd21089e799efb2a2708bfb2b03af4 (same environment)",
+    "emitted_cpp_sha256": "8d87d944cda7acbf972e72d6e7faeba3c97565cd9e791d8f81f715d57b91de11",
+    "primal_ll_sha256": "5868220538cdeadce7bf525a7fecbed75530b89f21073ec41f094635c693fa79",
+    "result": "FAILED identically: error in function preprocess_rk_epinow2_nb2_status_raw: cannot handle unknown binary operator:   %937 = sub i64 %875, %iv108",
+    "enzyme_log_sha256": "ed4116fad8891602347ada6fbca4f77d991adbe9c025944bd28283645cb5bffb",
+    "comparison": "The same model emitted by compiler 7ae40810 (C++ e907741d) passes the same static Enzyme pass, plugin and wrapper (../fixed-dispersion-static-952f/). The trigger is therefore the compiler change between 7ae40810 and b20a54ee, which includes the closure-inlining change, not the GP basis recipe. Which part of that range triggers it was not isolated further."
+  },
+  "not_done": "No retry of the failing IR, no runtime-activity attempt, no option or error overrides, and no C compilation.",
+  "durable_copy": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/nb2-current-model-b20a (both run directories, excluding the compiler clone, which is reproducible from the mirror at b20a54ee)",
+  "large_artefacts_sha256": {
+    "primal.cpp": "0b4fd2e6d3c5ce47aaf73f7e73f2c7ae4a3fc5d0a60c5ccd935289cfa2c53bcf",
+    "export/translation-unit.ii": "b913a89834e30b575cf268dbf4e962761313a8979b536b5af175cfb7aeb2c9cb",
+    "bisection/primal.cpp": "8d87d944cda7acbf972e72d6e7faeba3c97565cd9e791d8f81f715d57b91de11",
+    "bisection/translation-unit.ii": "305594bcb7c56bc30cda319bd23e01ee3611b720401d315915717168e92a218a"
+  }
+}

@@ -1,0 +1,44 @@
+freeing without malloc   %1746 = phi ptr [ %1748, %1745 ], [ %1743, %.preheader ] in   call void @free(ptr noundef nonnull %1746) #21
+freeing without malloc   %1749 = load ptr, ptr %1746, align 8, !tbaa !77 in   call void @free(ptr noundef %1749) #21
+error: <unknown>:0:0: in function preprocess_rk_epinow2_nb2_status_raw i32 (ptr, i64, ptr, i64, ptr, i64, ptr, i64, i64, i64, double, double, double, i64, double, i64, double, i64, ptr, i64, i64, ptr, i64, double, i1, i64, double, i1, i64, double, double, double, double, i1, double, double, i64, double, i1, ptr): Enzyme: ; Function Attrs: mustprogress nounwind willreturn uwtable
+[... IR dump and activity listing omitted; the full log is pinned in receipt.json and kept in the durable copy ...]
+ constantinst[  br label %1734] = 1 val:1 type: {}
+ constantinst[  br label %1734] = 1 val:1 type: {}
+ constantinst[  br label %1734] = 1 val:1 type: {}
+ constantinst[  br label %1734] = 1 val:1 type: {}
+ constantinst[  %1735 = phi double [ 0.000000e+00, %802 ], [ 0.000000e+00, %1032 ], [ 0.000000e+00, %1037 ], [ 0.000000e+00, %1036 ], [ 0.000000e+00, %1060 ], [ 0.000000e+00, %1218 ], [ 0.000000e+00, %1224 ], [ 0.000000e+00, %1223 ], [ %1733, %1731 ], [ 0.000000e+00, %792 ], [ 0.000000e+00, %793 ], [ 0.000000e+00, %930 ], [ 0.000000e+00, %931 ], [ 0.000000e+00, %826 ], [ 0.000000e+00, %813 ], [ 0.
+ constantinst[  call void @llvm.lifetime.end.p0(i64 16, ptr nonnull %43) #20] = 1 val:1 type: {}
+ constantinst[  br label %1736] = 1 val:1 type: {}
+ constantinst[  br label %1736] = 1 val:1 type: {}
+ constantinst[  %1737 = phi double [ %1735, %1734 ], [ 0.000000e+00, %.loopexit40 ]] = 0 val:0 type: {[-1]:Float@double}
+ constantinst[  %1738 = load i32, ptr %45, align 8, !tbaa !9] = 1 val:1 type: {[-1]:Integer}
+ constantinst[  %1739 = icmp eq i32 %1738, 0] = 1 val:1 type: {[-1]:Integer}
+ constantinst[  br i1 %1739, label %1740, label %1741] = 1 val:1 type: {}
+ constantinst[  store double %1737, ptr %39, align 8, !tbaa !16] = 0 val:1 type: {}
+ constantinst[  br label %1741] = 1 val:1 type: {}
+ constantinst[  br label %1741] = 1 val:1 type: {}
+ constantinst[  br label %1741] = 1 val:1 type: {}
+ constantinst[  br label %1741] = 1 val:1 type: {}
+ constantinst[  br label %1741] = 1 val:1 type: {}
+ constantinst[  %1742 = getelementptr inbounds nuw i8, ptr %45, i64 8] = 1 val:0 type: {[-1]:Pointer, [-1,0]:Pointer, [-1,0,0]:Pointer, [-1,0,0,0]:Float@double, [-1,0,0,8]:Float@double, [-1,0,8]:Pointer, [-1,0,8,0]:Pointer, [-1,0,8,0,0]:Float@double, [-1,0,8,0,8]:Float@double, [-1,0,8,8]:Pointer, [-1,0,8,8,0]:Pointer, [-1,0,8,8,0,0]:Float@double, [-1,0,8,8,0,8]:Float@double, [-1,0,8,8,8]:Pointer, 
+ constantinst[  %1743 = load ptr, ptr %1742, align 8, !tbaa !74] = 1 val:0 type: {[-1]:Pointer, [-1,0]:Pointer, [-1,0,0]:Float@double, [-1,0,8]:Float@double, [-1,8]:Pointer, [-1,8,0]:Pointer, [-1,8,0,0]:Float@double, [-1,8,0,8]:Float@double, [-1,8,8]:Pointer, [-1,8,8,0]:Pointer, [-1,8,8,0,0]:Float@double, [-1,8,8,0,8]:Float@double, [-1,8,8,8]:Pointer, [-1,8,8,8,0]:Pointer, [-1,8,8,8,8]:Pointer}
+ constantinst[  %1744 = icmp eq ptr %1743, null] = 1 val:1 type: {[-1]:Integer}
+ constantinst[  br i1 %1744, label %1751, label %.preheader] = 1 val:1 type: {}
+ constantinst[  br label %1745] = 1 val:1 type: {}
+ constantinst[  %iv113 = phi i64 [ 0, %.preheader ], [ %iv.next114, %1745 ]] = 1 val:1 type: {[-1]:Integer}
+ constantinst[  %1746 = phi ptr [ %1748, %1745 ], [ %1743, %.preheader ]] = 1 val:0 type: {[-1]:Pointer, [-1,0]:Pointer, [-1,8]:Pointer}
+ constantinst[  %iv.next114 = add nuw nsw i64 %iv113, 1] = 1 val:1 type: {[-1]:Integer}
+ constantinst[  %1747 = getelementptr inbounds nuw i8, ptr %1746, i64 8] = 1 val:0 type: {[-1]:Pointer, [-1,0]:Pointer}
+ constantinst[  %1748 = load ptr, ptr %1747, align 8, !tbaa !75] = 1 val:0 type: {[-1]:Pointer}
+ constantinst[  %1749 = load ptr, ptr %1746, align 8, !tbaa !77] = 1 val:0 type: {[-1]:Pointer}
+ constantinst[  call void @free(ptr noundef %1749) #22] = 1 val:1 type: {}
+ constantinst[  call void @free(ptr noundef nonnull %1746) #22] = 1 val:1 type: {}
+ constantinst[  %1750 = icmp eq ptr %1748, null] = 1 val:1 type: {[-1]:Integer}
+ constantinst[  br i1 %1750, label %.loopexit, label %1745, !llvm.loop !78] = 1 val:1 type: {}
+ constantinst[  br label %1751] = 1 val:1 type: {}
+ constantinst[  %1752 = load i32, ptr %45, align 8, !tbaa !9] = 1 val:1 type: {[-1]:Integer}
+ constantinst[  call void @llvm.lifetime.end.p0(i64 16, ptr nonnull %45) #20] = 1 val:1 type: {}
+ constantinst[  br label %1753] = 1 val:1 type: {}
+ constantinst[  %1754 = phi i32 [ %1752, %1751 ], [ 1, %40 ]] = 1 val:1 type: {[-1]:Integer}
+ constantinst[  ret i32 %1754] = 1 val:1 type: {}
+cannot handle unknown binary operator:   %1004 = sub i64 %937, %iv103

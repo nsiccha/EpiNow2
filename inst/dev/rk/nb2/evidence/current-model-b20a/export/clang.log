@@ -1,0 +1,12 @@
+In file included from /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a/enzyme-wrapper.cpp:1:
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a/primal.cpp:1931:26: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 1931 |     if ((rk_argument_391 == rk_argument_392)) {
+      |          ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a/primal.cpp:1931:26: note: remove extraneous parentheses around the comparison to silence this warning
+ 1931 |     if ((rk_argument_391 == rk_argument_392)) {
+      |         ~                ^                 ~
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a/primal.cpp:1931:26: note: use '=' to turn this equality comparison into an assignment
+ 1931 |     if ((rk_argument_391 == rk_argument_392)) {
+      |                          ^~
+      |                          =
+1 warning generated.

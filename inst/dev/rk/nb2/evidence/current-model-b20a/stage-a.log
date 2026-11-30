@@ -1,0 +1,21 @@
+[kb-run-compact] pid=1184117 pgid=1184117 argv=bash .cache/rk/nb2-b20a/stage-a.sh started=2026-11-30T19:10:33Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.bOFNB7
+[kb-run-compact] exit=1 elapsed=3s ended=2026-11-30T19:10:36Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.bOFNB7
+[kb-run-compact] host-pressure at child exit: mem_avail_kb=72703692 swap_free_kb=328416 load1=19.53
+--- compact tail (full output is in the log above) ---
+Traceback (most recent call last):
+  File "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/nb2/../evidence/gp-covariance/native_export.py", line 84, in <module>
+    main()
+    ~~~~^^
+  File "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/nb2/../evidence/gp-covariance/native_export.py", line 58, in main
+    run([args.opt, "-load-pass-plugin=" + str(enzyme), "-passes=enzyme", "-S",
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         str(output / "primal.ll"), "-o", str(output / "enzyme.ll")], "enzyme.log")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/nb2/../evidence/gp-covariance/native_export.py", line 34, in run
+    subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/lib/llvm-21/bin/opt', '-load-pass-plugin=/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/enzyme-static-952fea4f/LLVMEnzyme-21.so', '-passes=enzyme', '-S', '/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a/export/primal.ll', '-o', '/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-b20a/export/en...
+[kb-run-compact] host-pressure at child exit: mem_avail_kb=72703692 swap_free_kb=328416 load1=19.53
