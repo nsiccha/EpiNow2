@@ -1,0 +1,186 @@
+{
+  "status": "PASS",
+  "scope": "T512 dense/sparse breakpoint native fixed-point and debugger-only coverage extension",
+  "commands": [
+    {
+      "name": "make-fixtures",
+      "argv": [
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/make_fixtures.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.033209556015208364
+    },
+    {
+      "name": "native-numerical",
+      "argv": [
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.21540524903684855
+    },
+    {
+      "name": "coverage-sparse_GP_T512",
+      "argv": [
+        "gdb",
+        "-q",
+        "-batch",
+        "-x",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/coverage.gdb",
+        "--args",
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/coverage_driver.py",
+        "sparse_GP_T512"
+      ],
+      "exit_code": 0,
+      "seconds": 0.467867769068107
+    },
+    {
+      "name": "coverage-dense_GPoff_T512_bp448",
+      "argv": [
+        "gdb",
+        "-q",
+        "-batch",
+        "-x",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/coverage.gdb",
+        "--args",
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/coverage_driver.py",
+        "dense_GPoff_T512_bp448"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3655006899498403
+    },
+    {
+      "name": "coverage-dense_GP_T512_bp448",
+      "argv": [
+        "gdb",
+        "-q",
+        "-batch",
+        "-x",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/coverage.gdb",
+        "--args",
+        "python3",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/coverage_driver.py",
+        "dense_GP_T512_bp448"
+      ],
+      "exit_code": 0,
+      "seconds": 0.365337120834738
+    }
+  ],
+  "input_sha256_before": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so": "719eadd4a303de36cf1359a9e7beb5034c8d6f423b7c28048105e810cde68a12",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll": "4ba130b420fa7a928b7bbadcfcfe69dd35777c7742314563da3fd2c511ba5ada",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/gp_staged.cpp": "ccfb3580ccbfe8ac2c49e4abd1eb3df35ca47daccdb781d41e2277cf1a515bce",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/primary.jl": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/fixtures.json": "2d374731f059fc1f540ab6507df1912cbeffde3634fa6bccb4b63ee512bcdfe0",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/api.py": "318570a4e131aebb889e5b92dcada77a2c03e5c5221cf51094c59d9f6bbe4621",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/make_fixtures.py": "2a480a57b78c941446577c3d6fff3f21ede55268e656ab49c70ee747863a474f",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check.py": "d20aedb820ae616addd9b8f5bba6063a73e7ebb093f9a8a9d83c319693c6bf68",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/coverage_driver.py": "c85b59506da70ff64c6c1dbc16388d8b6a20e58abfc9e38662c4fa0abbdb3453",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/coverage.gdb": "e824bfe219ac020065a405938d242021a95f131eb5f34f2f3b58e80e3852a91c",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/run_native.py": "fa82dc06769aaa603e75175401f25640ce149fa1ac099020ccf493418f2c3e8d"
+  },
+  "limits": {
+    "wall_per_command_seconds": 60,
+    "cpu_seconds": 40,
+    "address_space_bytes": 3221225472
+  },
+  "model_or_AD_compilations": 0,
+  "fits": 0,
+  "chains": 0,
+  "numerical_status": "PASS",
+  "max_FD_scaled": 4.3094326521636287e-07,
+  "coverage": [
+    {
+      "status": "PASS",
+      "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so",
+      "fixture": "sparse_GP_T512",
+      "observer": "Hardware breakpoints at existing native vector.body PCs; no source/IR/binary edits",
+      "offsets": {
+        "original": 191697,
+        "full": 232399,
+        "staged": 270746
+      },
+      "counts": {
+        "original": 0,
+        "full": 0,
+        "staged": 0
+      },
+      "installed": true,
+      "errors": [],
+      "image_base": 129765967589376,
+      "exit_code": 0,
+      "expected_counts": {
+        "original": 0,
+        "full": 0,
+        "staged": 0
+      }
+    },
+    {
+      "status": "PASS",
+      "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so",
+      "fixture": "dense_GPoff_T512_bp448",
+      "observer": "Hardware breakpoints at existing native vector.body PCs; no source/IR/binary edits",
+      "offsets": {
+        "original": 191697,
+        "full": 232399,
+        "staged": 270746
+      },
+      "counts": {
+        "original": 28,
+        "full": 28,
+        "staged": 28
+      },
+      "installed": true,
+      "errors": [],
+      "image_base": 135825277464576,
+      "exit_code": 0,
+      "expected_counts": {
+        "original": 28,
+        "full": 28,
+        "staged": 28
+      }
+    },
+    {
+      "status": "PASS",
+      "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so",
+      "fixture": "dense_GP_T512_bp448",
+      "observer": "Hardware breakpoints at existing native vector.body PCs; no source/IR/binary edits",
+      "offsets": {
+        "original": 191697,
+        "full": 232399,
+        "staged": 270746
+      },
+      "counts": {
+        "original": 28,
+        "full": 28,
+        "staged": 28
+      },
+      "installed": true,
+      "errors": [],
+      "image_base": 136429481631744,
+      "exit_code": 0,
+      "expected_counts": {
+        "original": 28,
+        "full": 28,
+        "staged": 28
+      }
+    }
+  ],
+  "input_sha256_after": {
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so": "719eadd4a303de36cf1359a9e7beb5034c8d6f423b7c28048105e810cde68a12",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll": "4ba130b420fa7a928b7bbadcfcfe69dd35777c7742314563da3fd2c511ba5ada",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/gp_staged.cpp": "ccfb3580ccbfe8ac2c49e4abd1eb3df35ca47daccdb781d41e2277cf1a515bce",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/primary.jl": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/fixtures.json": "2d374731f059fc1f540ab6507df1912cbeffde3634fa6bccb4b63ee512bcdfe0",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/api.py": "318570a4e131aebb889e5b92dcada77a2c03e5c5221cf51094c59d9f6bbe4621",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/make_fixtures.py": "2a480a57b78c941446577c3d6fff3f21ede55268e656ab49c70ee747863a474f",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check.py": "d20aedb820ae616addd9b8f5bba6063a73e7ebb093f9a8a9d83c319693c6bf68",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/coverage_driver.py": "c85b59506da70ff64c6c1dbc16388d8b6a20e58abfc9e38662c4fa0abbdb3453",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/coverage.gdb": "e824bfe219ac020065a405938d242021a95f131eb5f34f2f3b58e80e3852a91c",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/run_native.py": "fa82dc06769aaa603e75175401f25640ce149fa1ac099020ccf493418f2c3e8d"
+  },
+  "inputs_unchanged": true
+}

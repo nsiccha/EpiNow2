@@ -1,0 +1,116 @@
+
+.preheader42.preheader.i.i:                       ; preds = %207
+  %smax1284.i.i = tail call i64 @llvm.smax.i64(i64 %.fca.1.extract.i.i, i64 0)
+  %smax1286.i.i = tail call i64 @llvm.smax.i64(i64 %204, i64 0)
+  br label %.preheader42.i.i
+
+.preheader42.i.i:                                 ; preds = %280, %.preheader42.preheader.i.i
+  %_cache154.0.i.i = phi ptr [ %227, %280 ], [ null, %.preheader42.preheader.i.i ]
+  %_cache161.0.i.i = phi ptr [ %225, %280 ], [ null, %.preheader42.preheader.i.i ]
+  %_cache168.0.i.i = phi ptr [ %226, %280 ], [ null, %.preheader42.preheader.i.i ]
+  %iv50.i.i = phi i64 [ %iv.next51.i.i, %280 ], [ 0, %.preheader42.preheader.i.i ]
+  %iv.next51.i.i = add nuw nsw i64 %iv50.i.i, 1
+  %214 = and i64 %iv50.i.i, 1
+  %215 = icmp eq i64 %214, 0
+  %216 = tail call range(i64 1, 64) i64 @llvm.ctpop.i64(i64 %iv.next51.i.i)
+  %217 = icmp samesign ult i64 %216, 3
+  %218 = and i1 %215, %217
+  br i1 %218, label %grow.i3.i.i, label %__enzyme_exponentialallocation.exit4.i.i
+
+grow.i3.i.i:                                      ; preds = %.preheader42.i.i
+  %219 = tail call range(i64 1, 64) i64 @llvm.ctlz.i64(i64 %iv.next51.i.i, i1 true)
+  %220 = sub nuw nsw i64 64, %219
+  %221 = shl i64 8, %220
+  %222 = tail call ptr @realloc(ptr %_cache168.0.i.i, i64 %221) #20
+  %223 = tail call ptr @realloc(ptr %_cache161.0.i.i, i64 %221) #20
+  %224 = tail call ptr @realloc(ptr %_cache154.0.i.i, i64 %221) #20
+  br label %__enzyme_exponentialallocation.exit4.i.i
+
+__enzyme_exponentialallocation.exit4.i.i:         ; preds = %grow.i3.i.i, %.preheader42.i.i
+  %225 = phi ptr [ %223, %grow.i3.i.i ], [ %_cache161.0.i.i, %.preheader42.i.i ]
+  %226 = phi ptr [ %222, %grow.i3.i.i ], [ %_cache168.0.i.i, %.preheader42.i.i ]
+  %227 = phi ptr [ %224, %grow.i3.i.i ], [ %_cache154.0.i.i, %.preheader42.i.i ]
+  br i1 %211, label %228, label %.loopexit41.i.i
+
+228:                                              ; preds = %__enzyme_exponentialallocation.exit4.i.i
+  %229 = mul i64 %iv50.i.i, %25
+  %230 = load i32, ptr %calloc1353.i.i, align 8, !alias.scope !734, !noalias !737
+  %231 = icmp eq i32 %230, 0
+  %232 = getelementptr inbounds nuw ptr, ptr %227, i64 %iv50.i.i
+  store ptr null, ptr %232, align 8
+  %233 = getelementptr inbounds nuw ptr, ptr %225, i64 %iv50.i.i
+  store ptr null, ptr %233, align 8
+  %234 = getelementptr inbounds nuw ptr, ptr %226, i64 %iv50.i.i
+  store ptr null, ptr %234, align 8
+  br label %235
+
+235:                                              ; preds = %267, %228
+  %iv52.i.i = phi i64 [ %iv.next53.i.i, %267 ], [ 0, %228 ]
+  %236 = phi double [ %278, %267 ], [ 0.000000e+00, %228 ]
+  %iv.next53.i.i = add nuw nsw i64 %iv52.i.i, 1
+  %237 = and i64 %iv52.i.i, 1
+  %238 = icmp eq i64 %237, 0
+  %239 = tail call range(i64 1, 64) i64 @llvm.ctpop.i64(i64 %iv.next53.i.i)
+  %240 = icmp samesign ult i64 %239, 3
+  %241 = and i1 %238, %240
+  br i1 %241, label %grow.i9.i.i, label %__enzyme_exponentialallocation.exit8.i.i
+
+__enzyme_exponentialallocation.exit8.i.i:         ; preds = %235
+  %242 = load ptr, ptr %232, align 8
+  br label %__enzyme_exponentialallocation.exit10.i.i
+
+grow.i9.i.i:                                      ; preds = %235
+  %243 = load ptr, ptr %234, align 8
+  %244 = tail call range(i64 1, 64) i64 @llvm.ctlz.i64(i64 %iv.next53.i.i, i1 true)
+  %245 = sub nuw nsw i64 64, %244
+  %246 = shl i64 8, %245
+  %247 = tail call ptr @realloc(ptr %243, i64 %246) #20
+  store ptr %247, ptr %234, align 8
+  %248 = load ptr, ptr %233, align 8
+  %249 = tail call ptr @realloc(ptr %248, i64 %246) #20
+  store ptr %249, ptr %233, align 8
+  %250 = load ptr, ptr %232, align 8
+  %251 = tail call ptr @realloc(ptr %250, i64 %246) #20
+  br label %__enzyme_exponentialallocation.exit10.i.i
+
+__enzyme_exponentialallocation.exit10.i.i:        ; preds = %grow.i9.i.i, %__enzyme_exponentialallocation.exit8.i.i
+  %252 = phi ptr [ %251, %grow.i9.i.i ], [ %242, %__enzyme_exponentialallocation.exit8.i.i ]
+  store ptr %252, ptr %232, align 8
+  %253 = add i64 %iv.next53.i.i, %229
+  %254 = icmp slt i64 %253, 1
+  %255 = icmp sgt i64 %253, %40
+  %256 = or i1 %254, %255
+  br i1 %256, label %.loopexit19.i.sink.split.i, label %257
+
+257:                                              ; preds = %__enzyme_exponentialallocation.exit10.i.i
+  %258 = getelementptr double, ptr %212, i64 %253
+  %259 = load double, ptr %258, align 8, !tbaa !12, !alias.scope !747, !noalias !750
+  %260 = getelementptr inbounds nuw double, ptr %252, i64 %iv52.i.i
+  store double %259, ptr %260, align 8, !tbaa !12, !invariant.group !752
+  br i1 %231, label %261, label %.loopexit5.i.i
+
+261:                                              ; preds = %257
+  %exitcond1285.not.i.i = icmp eq i64 %iv52.i.i, %smax1284.i.i
+  br i1 %exitcond1285.not.i.i, label %.loopexit19.i.sink.split.i, label %262
+
+262:                                              ; preds = %261
+  %263 = add i64 %iv.next53.i.i, %105
+  %264 = icmp slt i64 %263, 1
+  %265 = icmp sgt i64 %263, %1
+  %266 = or i1 %264, %265
+  br i1 %266, label %.loopexit19.i.sink.split.i, label %267
+
+267:                                              ; preds = %262
+  %268 = getelementptr double, ptr %.fca.0.extract.i.i, i64 %iv52.i.i
+  %269 = load double, ptr %268, align 8, !tbaa !12, !alias.scope !739, !noalias !742
+  %270 = fmul double %259, %269
+  %271 = load ptr, ptr %233, align 8, !dereferenceable !216, !invariant.group !753
+  %272 = getelementptr inbounds nuw double, ptr %271, i64 %iv52.i.i
+  store double %270, ptr %272, align 8, !invariant.group !754
+  %273 = getelementptr double, ptr %213, i64 %263
+  %274 = load double, ptr %273, align 8, !tbaa !12, !alias.scope !729, !noalias !732
+  %275 = load ptr, ptr %234, align 8, !dereferenceable !216, !invariant.group !755
+  %276 = getelementptr inbounds nuw double, ptr %275, i64 %iv52.i.i
+  store double %274, ptr %276, align 8, !tbaa !12, !invariant.group !756
+  %277 = fmul double %270, %274
+  %278 = fadd double %236, %277

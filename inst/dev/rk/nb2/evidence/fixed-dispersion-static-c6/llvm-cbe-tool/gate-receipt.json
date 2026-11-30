@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "started_utc": "2026-11-30T19:37:40.786801+00:00",
+  "argv": [
+    "bash",
+    "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-six-9880f26/inputs/check_cbe_compat.sh",
+    "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-six-9880f26/llvm-cbe",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-six-adoption-9880f26/compatibility",
+    "gcc",
+    "clang-21",
+    "clang-22"
+  ],
+  "binary_sha256": "c2a0d3050cc35c18216a23b7073a76074a53aebcb0b6c926f52f663554544e5b",
+  "script_sha256": "ca9f13958e0394a60678127dccb9f87b5d7407fa03bb0be7c25fb9fa8dfb6d4a",
+  "RK_commit": "9880f26a21de254cc1b26e62e9663afbbd2a1f2a",
+  "scope": "One maintained compatibility gate using verified owner-built six-patch exporter; no tool/model/AD rebuild.",
+  "exit_code": 0,
+  "seconds": 14.707147106993943,
+  "finished_utc": "2026-11-30T19:37:55.494527+00:00",
+  "log_sha256": "8bd6b4c655dd324bd9509b26bfea7206ff132cdd38d9f9edf7c6296449824413",
+  "PASS_lines": 48,
+  "diagnostic_lines": 3,
+  "negative_control_rejections": 4,
+  "binary_and_inputs_unchanged": true
+}

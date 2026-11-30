@@ -1,0 +1,34 @@
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-static-952f-c6/c/kernel.c:1811:7: warning: incompatible redeclaration of library function 'memset' [-Wincompatible-library-redeclaration]
+ 1811 | void* memset(void* _8642, uint32_t _8643, uint64_t _8644);
+      |       ^
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-static-952f-c6/c/kernel.c:1811:7: note: 'memset' is a builtin with type 'void *(void *, int, unsigned long)'
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-static-952f-c6/c/kernel.c:1812:7: warning: incompatible redeclaration of library function 'memcpy' [-Wincompatible-library-redeclaration]
+ 1812 | void* memcpy(void* _8645, void* _8646, uint64_t _8647);
+      |       ^
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-static-952f-c6/c/kernel.c:1812:7: note: 'memcpy' is a builtin with type 'void *(void *, const void *, unsigned long)'
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-static-952f-c6/c/kernel.c:1813:7: warning: incompatible redeclaration of library function 'memmove' [-Wincompatible-library-redeclaration]
+ 1813 | void* memmove(void* _8648, void* _8649, uint64_t _8650);
+      |       ^
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-static-952f-c6/c/kernel.c:1813:7: note: 'memmove' is a builtin with type 'void *(void *, const void *, unsigned long)'
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-static-952f-c6/c/kernel.c:3565:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 3565 |   if ((_40 == ((void*)/*NULL*/0))) {
+      |        ~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-static-952f-c6/c/kernel.c:3565:12: note: remove extraneous parentheses around the comparison to silence this warning
+ 3565 |   if ((_40 == ((void*)/*NULL*/0))) {
+      |       ~    ^                    ~
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-static-952f-c6/c/kernel.c:3565:12: note: use '=' to turn this equality comparison into an assignment
+ 3565 |   if ((_40 == ((void*)/*NULL*/0))) {
+      |            ^~
+      |            =
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-static-952f-c6/c/kernel.c:3716:13: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 3716 |   if ((_120 == 0u)) {
+      |        ~~~~~^~~~~
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-static-952f-c6/c/kernel.c:3716:13: note: remove extraneous parentheses around the comparison to silence this warning
+ 3716 |   if ((_120 == 0u)) {
+      |       ~     ^    ~
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-static-952f-c6/c/kernel.c:3716:13: note: use '=' to turn this equality comparison into an assignment
+ 3716 |   if ((_120 == 0u)) {
+      |             ^~
+      |             =
+/home/niko/.local/state/kb-agents-worktrees/EpiN
+[... remaining Clang warnings omitted; the full log is pinned in receipt.json and kept in the durable copy ...]

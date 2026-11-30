@@ -59,29 +59,50 @@ the full-Stan attribution residual within 3.8e-12 (scaled). Enzyme warns that
 one constant buffer is assumed to have zero derivative; the finite-difference
 agreement shows no effect at these points.
 
-The portable C export of that IR fails. Built by R with gcc, it aborts with a C
-stack overflow: CBE output gives the gradient path multi-megabyte stack frames,
-above R's 7.97 MB C stack. gcc also warns of undefined behaviour in one
-generated vector loop. The evidence, including the stack-usage report, is in
-`evidence/fixed-dispersion-static-952f/`. The runtime-activity repair remains a
-separate, unlanded Enzyme candidate.
+With the landed CBE `f7ca4611`, the portable C export of that IR failed. Built
+by R with gcc, it aborted with a C stack overflow: CBE output gave the gradient
+path multi-megabyte stack frames, above R's 7.97 MB C stack. gcc also warns of
+undefined behaviour in one generated vector loop. The evidence, including the
+stack-usage report, is in `evidence/fixed-dispersion-static-952f/`.
+
+A repaired six-patch LLVM-CBE no longer copies the whole Enzyme tape structure
+for every field it sets. Re-exporting the same IR with it passes. The largest
+stack frame is 75 KB (162 KB over all functions). The gcc-built library passes
+the full R comparison under R's normal C stack. Its densities and gradients
+are bit-identical to the native LLVM build. The exported C also passes the
+AddressSanitizer harness at 42 points and 20 repetitions each. Every build ran
+under explicit time and memory limits. The gcc loop warning remains. The
+evidence is in `evidence/fixed-dispersion-static-c6/`.
+
+The runtime-activity repair is a separate Enzyme change, later landed as
+libEnzyme `94b786e4`, and is not validated here.
 
 Current acceptance status:
 
 - **Fixed dispersion, native LLVM, static activity: accepted** on the emitted
   source above (`12bdb394`, compiler `7ae4081078`).
-- **Fixed dispersion, portable C: not accepted.** The exported C overflows R's C
-  stack.
+- **Fixed dispersion, portable C, static activity: accepted** with the
+  six-patch exporter, on the same emitted source. The earlier export with CBE
+  `f7ca4611` overflowed R's C stack.
 - **Fixed dispersion, runtime activity: not accepted** with the Enzyme builds
   tested here. The separate runtime-activity repair is not yet validated here.
 - **Active dispersion: not accepted.** The owner's active-concentration probe
   found an incorrect gradient and memory corruption, and no dispersion prior,
   Jacobian or active-dispersion run of the full model exists here.
-- **Current graph:** the current `primary.jl` (`8277d46c`) has not been
-  re-emitted for NB2. Its only change, the GP basis recipe, is disabled in this
-  driver.
+- **Current graph: not accepted.** The current `primary.jl` (`8277d46c`)
+  emitted by the inlining compiler fails Enzyme gradient generation (below).
+  Acceptance above applies to the `12bdb394` emission only.
 
 No model maths or input-check workaround is substituted downstream.
+
+Re-emitting the current `primary.jl` (`8277d46c`) with the landed inlining
+compiler `b20a54ee` reproduces all 42 native densities. The static Enzyme pass
+then aborts in the inlined status function on an integer subtraction it cannot
+differentiate ("cannot handle unknown binary operator"). The historical model
+`12bdb394` emitted by the same compiler fails identically, while its
+`7ae4081078` emission passes. So the trigger is the compiler change, not the GP
+basis recipe. No gradient, sanitizer or C stage could run. The evidence and
+bisection are in `evidence/current-model-b20a/`.
 
 To reproduce the full compiled comparison after that support is available,
 set the toolchain variables documented by `run.sh`, then run from the EpiNow2

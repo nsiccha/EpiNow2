@@ -1,0 +1,3677 @@
+{
+  "artifact": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll",
+  "sha256": "4ba130b420fa7a928b7bbadcfcfe69dd35777c7742314563da3fd2c511ba5ada",
+  "functions": {
+    "gp_original": {
+      "line": 18,
+      "calls": {
+        "llvm.lifetime.start.p0": 4,
+        "llvm.memset.p0.i64": 1,
+        "exp": 10,
+        "llvm.fabs.f64": 5,
+        "log": 15,
+        "log1p": 4,
+        "_ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_": 15,
+        "llvm.umin.i64": 3,
+        "llvm.smax.i64": 5,
+        "sqrt": 2,
+        "pow": 1,
+        "sin": 1,
+        "llvm.smin.i64": 5,
+        "_ZN6rk_cpp3maxIdEET_St16initializer_listIS1_E": 2,
+        "llvm.lifetime.end.p0": 4,
+        "_ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E": 1,
+        "llvm.log.f64": 1,
+        "_ZN6rk_cpp8loggammaIdEEDaRNS_7contextET_": 4,
+        "free": 2
+      },
+      "allocations": [
+        {
+          "line": 2397,
+          "callee": "free",
+          "ir": "call void @free(ptr noundef %1569) #21"
+        },
+        {
+          "line": 2398,
+          "callee": "free",
+          "ir": "call void @free(ptr noundef nonnull %1566) #21"
+        }
+      ]
+    },
+    "gp_full": {
+      "line": 2422,
+      "calls": {
+        "llvm.lifetime.start.p0": 4,
+        "llvm.memset.p0.i64": 1,
+        "exp": 10,
+        "llvm.fabs.f64": 5,
+        "log": 15,
+        "log1p": 4,
+        "_ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_": 16,
+        "llvm.umin.i64": 3,
+        "llvm.smax.i64": 5,
+        "sqrt": 2,
+        "pow": 1,
+        "sin": 1,
+        "llvm.smin.i64": 5,
+        "_ZN6rk_cpp3maxIdEET_St16initializer_listIS1_E": 2,
+        "llvm.lifetime.end.p0": 4,
+        "_ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E": 1,
+        "llvm.log.f64": 1,
+        "_ZN6rk_cpp8loggammaIdEEDaRNS_7contextET_": 4,
+        "free": 2
+      },
+      "allocations": [
+        {
+          "line": 5011,
+          "callee": "free",
+          "ir": "call void @free(ptr noundef %1646) #21"
+        },
+        {
+          "line": 5012,
+          "callee": "free",
+          "ir": "call void @free(ptr noundef nonnull %1643) #21"
+        }
+      ]
+    },
+    "gp_staged": {
+      "line": 5027,
+      "calls": {
+        "llvm.lifetime.start.p0": 4,
+        "llvm.memset.p0.i64": 1,
+        "exp": 10,
+        "llvm.fabs.f64": 4,
+        "log": 15,
+        "log1p": 4,
+        "_ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_": 14,
+        "llvm.smax.i64": 5,
+        "sqrt": 1,
+        "pow": 1,
+        "llvm.umin.i64": 2,
+        "llvm.smin.i64": 5,
+        "_ZN6rk_cpp3maxIdEET_St16initializer_listIS1_E": 2,
+        "llvm.lifetime.end.p0": 4,
+        "_ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E": 1,
+        "llvm.log.f64": 1,
+        "_ZN6rk_cpp8loggammaIdEEDaRNS_7contextET_": 4,
+        "free": 2
+      },
+      "allocations": [
+        {
+          "line": 7450,
+          "callee": "free",
+          "ir": "call void @free(ptr noundef %1559) #21"
+        },
+        {
+          "line": 7451,
+          "callee": "free",
+          "ir": "call void @free(ptr noundef nonnull %1556) #21"
+        }
+      ]
+    },
+    "gp_basis": {
+      "line": 7466,
+      "calls": {
+        "malloc": 2,
+        "calloc": 2,
+        "free": 4,
+        "llvm.umin.i64": 1,
+        "llvm.fabs.f64": 1,
+        "sin": 1,
+        "sqrt": 1
+      },
+      "allocations": [
+        {
+          "line": 7489,
+          "callee": "malloc",
+          "ir": "%26 = tail call noalias dereferenceable_or_null(16) ptr @malloc(i64 noundef 16) #23"
+        },
+        {
+          "line": 7495,
+          "callee": "calloc",
+          "ir": "%calloc62 = tail call ptr @calloc(i64 1, i64 %29)"
+        },
+        {
+          "line": 7500,
+          "callee": "free",
+          "ir": "tail call void @free(ptr noundef nonnull %26) #21"
+        },
+        {
+          "line": 7590,
+          "callee": "malloc",
+          "ir": "%75 = tail call noalias dereferenceable_or_null(16) ptr @malloc(i64 noundef 16) #23"
+        },
+        {
+          "line": 7596,
+          "callee": "calloc",
+          "ir": "%calloc = tail call ptr @calloc(i64 1, i64 %78)"
+        },
+        {
+          "line": 7601,
+          "callee": "free",
+          "ir": "tail call void @free(ptr noundef nonnull %75) #21"
+        },
+        {
+          "line": 7749,
+          "callee": "free",
+          "ir": "tail call void @free(ptr noundef %147) #21"
+        },
+        {
+          "line": 7750,
+          "callee": "free",
+          "ir": "tail call void @free(ptr noundef nonnull %144) #21"
+        }
+      ]
+    },
+    "gp_original_value": {
+      "line": 7760,
+      "calls": {
+        "llvm.lifetime.start.p0": 1,
+        "gp_original": 1,
+        "llvm.lifetime.end.p0": 1
+      },
+      "allocations": []
+    },
+    "gp_original_gradient": {
+      "line": 7773,
+      "calls": {
+        "llvm.memset.p0.i64": 1,
+        "llvm.lifetime.start.p0": 3,
+        "calloc": 4,
+        "malloc": 2,
+        "exp": 10,
+        "llvm.fabs.f64": 5,
+        "log": 15,
+        "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_": 9,
+        "llvm.smax.i64": 15,
+        "llvm.umin.i64": 3,
+        "sqrt": 2,
+        "pow": 1,
+        "llvm.ctpop.i64": 15,
+        "llvm.ctlz.i64": 15,
+        "realloc": 56,
+        "sin": 1,
+        "llvm.smin.i64": 5,
+        "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.2": 1,
+        "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.3": 4,
+        "augmented__ZN6rk_cpp3maxIdEET_St16initializer_listIS1_E": 2,
+        "augmented__ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E": 1,
+        "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.4": 1,
+        "augmented__ZN6rk_cpp3getERNS_7contextERKNS_5rangeEl": 2,
+        "llvm.log.f64": 1,
+        "augmented__ZN6rk_cpp8loggammaIdEEDaRNS_7contextET_": 4,
+        "log1p": 3,
+        "llvm.lifetime.end.p0": 3,
+        "diffegp_original": 1
+      },
+      "allocations": [
+        {
+          "line": 7790,
+          "callee": "calloc",
+          "ir": "%calloc.i.i = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 7791,
+          "callee": "malloc",
+          "ir": "%47 = tail call noalias nonnull dereferenceable(16) dereferenceable_or_null(16) ptr @malloc(i64 16), !enzyme_cache_alloc !183, !enzyme_fromstack !185"
+        },
+        {
+          "line": 7792,
+          "callee": "calloc",
+          "ir": "%calloc945.i.i = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 7793,
+          "callee": "malloc",
+          "ir": "%48 = tail call noalias nonnull dereferenceable(16) dereferenceable_or_null(16) ptr @malloc(i64 16), !enzyme_cache_alloc !186, !enzyme_fromstack !185"
+        },
+        {
+          "line": 7794,
+          "callee": "calloc",
+          "ir": "%calloc946.i.i = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 7795,
+          "callee": "calloc",
+          "ir": "%calloc947.i.i = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 8305,
+          "callee": "realloc",
+          "ir": "%269 = tail call ptr @realloc(ptr %_cache180.0.i.i, i64 %268) #20"
+        },
+        {
+          "line": 8306,
+          "callee": "realloc",
+          "ir": "%270 = tail call ptr @realloc(ptr %_cache173.0.i.i, i64 %268) #20"
+        },
+        {
+          "line": 8307,
+          "callee": "realloc",
+          "ir": "%271 = tail call ptr @realloc(ptr %_cache166.0.i.i, i64 %268) #20"
+        },
+        {
+          "line": 8347,
+          "callee": "realloc",
+          "ir": "%292 = tail call ptr @realloc(ptr %288, i64 %291) #20"
+        },
+        {
+          "line": 8350,
+          "callee": "realloc",
+          "ir": "%294 = tail call ptr @realloc(ptr %293, i64 %291) #20"
+        },
+        {
+          "line": 8353,
+          "callee": "realloc",
+          "ir": "%296 = tail call ptr @realloc(ptr %295, i64 %291) #20"
+        },
+        {
+          "line": 8720,
+          "callee": "realloc",
+          "ir": "%420 = tail call ptr @realloc(ptr %_cache185.0.i.i, i64 %419) #20"
+        },
+        {
+          "line": 8846,
+          "callee": "realloc",
+          "ir": "%469 = tail call ptr @realloc(ptr %_cache187.0.i.i, i64 %468) #20"
+        },
+        {
+          "line": 8966,
+          "callee": "realloc",
+          "ir": "%510 = tail call ptr @realloc(ptr %_cache189.0.i.i, i64 %509) #20"
+        },
+        {
+          "line": 9268,
+          "callee": "realloc",
+          "ir": "%615 = tail call ptr @realloc(ptr %_cache199.0.i.i, i64 %614) #20"
+        },
+        {
+          "line": 9269,
+          "callee": "realloc",
+          "ir": "%616 = tail call ptr @realloc(ptr %_cache195.0.i.i, i64 %614) #20"
+        },
+        {
+          "line": 9272,
+          "callee": "realloc",
+          "ir": "%618 = tail call ptr @realloc(ptr %_cache193.0.i.i, i64 %614) #20"
+        },
+        {
+          "line": 9273,
+          "callee": "realloc",
+          "ir": "%619 = tail call ptr @realloc(ptr %_cache191.0.i.i, i64 %614) #20"
+        },
+        {
+          "line": 9306,
+          "callee": "realloc",
+          "ir": "%639 = tail call ptr @realloc(ptr %630, i64 %638) #20"
+        },
+        {
+          "line": 9578,
+          "callee": "realloc",
+          "ir": "%751 = tail call ptr @realloc(ptr %_cache230.0.i.i, i64 %750) #20"
+        },
+        {
+          "line": 9580,
+          "callee": "realloc",
+          "ir": "%753 = tail call ptr @realloc(ptr %_cache228.0.i.i, i64 %752) #20"
+        },
+        {
+          "line": 9581,
+          "callee": "realloc",
+          "ir": "%754 = tail call ptr @realloc(ptr %_cache226.0.i.i, i64 %752) #20"
+        },
+        {
+          "line": 9582,
+          "callee": "realloc",
+          "ir": "%755 = tail call ptr @realloc(ptr %_cache221.0.i.i, i64 %752) #20"
+        },
+        {
+          "line": 9583,
+          "callee": "realloc",
+          "ir": "%756 = tail call ptr @realloc(ptr %_cache214.0.i.i, i64 %752) #20"
+        },
+        {
+          "line": 9584,
+          "callee": "realloc",
+          "ir": "%757 = tail call ptr @realloc(ptr %_cache210.0.i.i, i64 %752) #20"
+        },
+        {
+          "line": 9586,
+          "callee": "realloc",
+          "ir": "%759 = tail call ptr @realloc(ptr %_cache208.0.i.i, i64 %758) #20"
+        },
+        {
+          "line": 9587,
+          "callee": "realloc",
+          "ir": "%760 = tail call ptr @realloc(ptr %_cache206.0.i.i, i64 %758) #20"
+        },
+        {
+          "line": 9588,
+          "callee": "realloc",
+          "ir": "%761 = tail call ptr @realloc(ptr %_cache204.0.i.i, i64 %758) #20"
+        },
+        {
+          "line": 9589,
+          "callee": "realloc",
+          "ir": "%762 = tail call ptr @realloc(ptr %_cache.0.i.i, i64 %752) #20"
+        },
+        {
+          "line": 9590,
+          "callee": "realloc",
+          "ir": "%763 = tail call ptr @realloc(ptr %subcache131_cache.0.i.i, i64 %758) #20"
+        },
+        {
+          "line": 9591,
+          "callee": "realloc",
+          "ir": "%764 = tail call ptr @realloc(ptr %subcache129_cache.0.i.i, i64 %758) #20"
+        },
+        {
+          "line": 9698,
+          "callee": "realloc",
+          "ir": "%826 = tail call ptr @realloc(ptr %822, i64 %825) #20"
+        },
+        {
+          "line": 9701,
+          "callee": "realloc",
+          "ir": "%828 = tail call ptr @realloc(ptr %827, i64 %825) #20"
+        },
+        {
+          "line": 9864,
+          "callee": "realloc",
+          "ir": "%897 = tail call ptr @realloc(ptr %_cache241.0.i.i, i64 %896) #20"
+        },
+        {
+          "line": 9865,
+          "callee": "realloc",
+          "ir": "%898 = tail call ptr @realloc(ptr %_cache234.0.i.i, i64 %896) #20"
+        },
+        {
+          "line": 9921,
+          "callee": "realloc",
+          "ir": "%930 = tail call ptr @realloc(ptr %926, i64 %929) #20"
+        },
+        {
+          "line": 9924,
+          "callee": "realloc",
+          "ir": "%932 = tail call ptr @realloc(ptr %931, i64 %929) #20"
+        },
+        {
+          "line": 10048,
+          "callee": "realloc",
+          "ir": "%992 = tail call ptr @realloc(ptr %_cache246.0.i.i, i64 %991) #20"
+        },
+        {
+          "line": 10168,
+          "callee": "realloc",
+          "ir": "%1042 = tail call ptr @realloc(ptr %_cache248.0.i.i, i64 %1041) #20"
+        },
+        {
+          "line": 10360,
+          "callee": "realloc",
+          "ir": "%1164 = tail call ptr @realloc(ptr %_cache282.0.i.i, i64 %1163) #20"
+        },
+        {
+          "line": 10362,
+          "callee": "realloc",
+          "ir": "%1166 = tail call ptr @realloc(ptr %_cache280.0.i.i, i64 %1165) #20"
+        },
+        {
+          "line": 10364,
+          "callee": "realloc",
+          "ir": "%1168 = tail call ptr @realloc(ptr %_cache278.0.i.i, i64 %1167) #20"
+        },
+        {
+          "line": 10365,
+          "callee": "realloc",
+          "ir": "%1169 = tail call ptr @realloc(ptr %_cache276.0.i.i, i64 %1163) #20"
+        },
+        {
+          "line": 10366,
+          "callee": "realloc",
+          "ir": "%1170 = tail call ptr @realloc(ptr %_cache274.0.i.i, i64 %1165) #20"
+        },
+        {
+          "line": 10367,
+          "callee": "realloc",
+          "ir": "%1171 = tail call ptr @realloc(ptr %_cache272.0.i.i, i64 %1163) #20"
+        },
+        {
+          "line": 10368,
+          "callee": "realloc",
+          "ir": "%1172 = tail call ptr @realloc(ptr %_cache270.0.i.i, i64 %1165) #20"
+        },
+        {
+          "line": 10369,
+          "callee": "realloc",
+          "ir": "%1173 = tail call ptr @realloc(ptr %_cache268.0.i.i, i64 %1165) #20"
+        },
+        {
+          "line": 10370,
+          "callee": "realloc",
+          "ir": "%1174 = tail call ptr @realloc(ptr %_cache266.0.i.i, i64 %1165) #20"
+        },
+        {
+          "line": 10371,
+          "callee": "realloc",
+          "ir": "%1175 = tail call ptr @realloc(ptr %_cache264.0.i.i, i64 %1165) #20"
+        },
+        {
+          "line": 10372,
+          "callee": "realloc",
+          "ir": "%1176 = tail call ptr @realloc(ptr %_cache262.0.i.i, i64 %1165) #20"
+        },
+        {
+          "line": 10373,
+          "callee": "realloc",
+          "ir": "%1177 = tail call ptr @realloc(ptr %_cache260.0.i.i, i64 %1165) #20"
+        },
+        {
+          "line": 10374,
+          "callee": "realloc",
+          "ir": "%1178 = tail call ptr @realloc(ptr %_cache258.0.i.i, i64 %1165) #20"
+        },
+        {
+          "line": 10375,
+          "callee": "realloc",
+          "ir": "%1179 = tail call ptr @realloc(ptr %_cache256.0.i.i, i64 %1167) #20"
+        },
+        {
+          "line": 10376,
+          "callee": "realloc",
+          "ir": "%1180 = tail call ptr @realloc(ptr %_cache254.0.i.i, i64 %1167) #20"
+        },
+        {
+          "line": 10377,
+          "callee": "realloc",
+          "ir": "%1181 = tail call ptr @realloc(ptr %_cache252.0.i.i, i64 %1167) #20"
+        },
+        {
+          "line": 10378,
+          "callee": "realloc",
+          "ir": "%1182 = tail call ptr @realloc(ptr %_cache250.0.i.i, i64 %1163) #20"
+        },
+        {
+          "line": 10381,
+          "callee": "realloc",
+          "ir": "%1184 = tail call ptr @realloc(ptr %subcache160_cache.0.i.i, i64 %1165) #20"
+        },
+        {
+          "line": 10382,
+          "callee": "realloc",
+          "ir": "%1185 = tail call ptr @realloc(ptr %subcache158_cache.0.i.i, i64 %1165) #20"
+        },
+        {
+          "line": 10383,
+          "callee": "realloc",
+          "ir": "%1186 = tail call ptr @realloc(ptr %subcache156_cache.0.i.i, i64 %1165) #20"
+        },
+        {
+          "line": 10384,
+          "callee": "realloc",
+          "ir": "%1187 = tail call ptr @realloc(ptr %subcache154_cache.0.i.i, i64 %1165) #20"
+        },
+        {
+          "line": 11371,
+          "callee": "realloc",
+          "ir": "%1586 = tail call ptr @realloc(ptr %_cache284.0.i.i, i64 %1585) #20"
+        }
+      ]
+    },
+    "gp_full_value": {
+      "line": 11660,
+      "calls": {
+        "llvm.lifetime.start.p0": 1,
+        "gp_full": 1,
+        "llvm.lifetime.end.p0": 1
+      },
+      "allocations": []
+    },
+    "gp_full_gradient": {
+      "line": 11673,
+      "calls": {
+        "llvm.memset.p0.i64": 1,
+        "llvm.lifetime.start.p0": 3,
+        "calloc": 4,
+        "malloc": 2,
+        "exp": 10,
+        "llvm.fabs.f64": 5,
+        "log": 15,
+        "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_": 10,
+        "llvm.smax.i64": 15,
+        "llvm.umin.i64": 3,
+        "sqrt": 2,
+        "pow": 1,
+        "llvm.ctpop.i64": 17,
+        "llvm.ctlz.i64": 17,
+        "realloc": 58,
+        "sin": 1,
+        "llvm.smin.i64": 5,
+        "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.2": 1,
+        "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.3": 4,
+        "augmented__ZN6rk_cpp3maxIdEET_St16initializer_listIS1_E": 2,
+        "augmented__ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E": 1,
+        "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.4": 1,
+        "augmented__ZN6rk_cpp3getERNS_7contextERKNS_5rangeEl": 2,
+        "llvm.log.f64": 1,
+        "augmented__ZN6rk_cpp8loggammaIdEEDaRNS_7contextET_": 4,
+        "log1p": 3,
+        "llvm.lifetime.end.p0": 3,
+        "diffegp_full": 1
+      },
+      "allocations": [
+        {
+          "line": 11690,
+          "callee": "calloc",
+          "ir": "%calloc.i.i = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 11691,
+          "callee": "malloc",
+          "ir": "%47 = tail call noalias nonnull dereferenceable(16) dereferenceable_or_null(16) ptr @malloc(i64 16), !enzyme_cache_alloc !442, !enzyme_fromstack !185"
+        },
+        {
+          "line": 11692,
+          "callee": "calloc",
+          "ir": "%calloc1403.i.i = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 11693,
+          "callee": "malloc",
+          "ir": "%48 = tail call noalias nonnull dereferenceable(16) dereferenceable_or_null(16) ptr @malloc(i64 16), !enzyme_cache_alloc !444, !enzyme_fromstack !185"
+        },
+        {
+          "line": 11694,
+          "callee": "calloc",
+          "ir": "%calloc1404.i.i = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 11695,
+          "callee": "calloc",
+          "ir": "%calloc1405.i.i = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 12200,
+          "callee": "realloc",
+          "ir": "%266 = tail call ptr @realloc(ptr %_cache178.0.i.i, i64 %265) #20"
+        },
+        {
+          "line": 12230,
+          "callee": "realloc",
+          "ir": "%282 = tail call ptr @realloc(ptr %273, i64 %281) #20"
+        },
+        {
+          "line": 12351,
+          "callee": "realloc",
+          "ir": "%332 = tail call ptr @realloc(ptr %_cache199.0.i.i, i64 %331) #20"
+        },
+        {
+          "line": 12352,
+          "callee": "realloc",
+          "ir": "%333 = tail call ptr @realloc(ptr %_cache192.0.i.i, i64 %331) #20"
+        },
+        {
+          "line": 12353,
+          "callee": "realloc",
+          "ir": "%334 = tail call ptr @realloc(ptr %_cache185.0.i.i, i64 %331) #20"
+        },
+        {
+          "line": 12394,
+          "callee": "realloc",
+          "ir": "%357 = tail call ptr @realloc(ptr %353, i64 %356) #20"
+        },
+        {
+          "line": 12397,
+          "callee": "realloc",
+          "ir": "%359 = tail call ptr @realloc(ptr %358, i64 %356) #20"
+        },
+        {
+          "line": 12400,
+          "callee": "realloc",
+          "ir": "%361 = tail call ptr @realloc(ptr %360, i64 %356) #20"
+        },
+        {
+          "line": 12756,
+          "callee": "realloc",
+          "ir": "%474 = tail call ptr @realloc(ptr %_cache204.0.i.i, i64 %473) #20"
+        },
+        {
+          "line": 12882,
+          "callee": "realloc",
+          "ir": "%523 = tail call ptr @realloc(ptr %_cache206.0.i.i, i64 %522) #20"
+        },
+        {
+          "line": 13002,
+          "callee": "realloc",
+          "ir": "%564 = tail call ptr @realloc(ptr %_cache208.0.i.i, i64 %563) #20"
+        },
+        {
+          "line": 13304,
+          "callee": "realloc",
+          "ir": "%669 = tail call ptr @realloc(ptr %_cache218.0.i.i, i64 %668) #20"
+        },
+        {
+          "line": 13305,
+          "callee": "realloc",
+          "ir": "%670 = tail call ptr @realloc(ptr %_cache214.0.i.i, i64 %668) #20"
+        },
+        {
+          "line": 13308,
+          "callee": "realloc",
+          "ir": "%672 = tail call ptr @realloc(ptr %_cache212.0.i.i, i64 %668) #20"
+        },
+        {
+          "line": 13309,
+          "callee": "realloc",
+          "ir": "%673 = tail call ptr @realloc(ptr %_cache210.0.i.i, i64 %668) #20"
+        },
+        {
+          "line": 13342,
+          "callee": "realloc",
+          "ir": "%693 = tail call ptr @realloc(ptr %684, i64 %692) #20"
+        },
+        {
+          "line": 13624,
+          "callee": "realloc",
+          "ir": "%807 = tail call ptr @realloc(ptr %_cache249.0.i.i, i64 %806) #20"
+        },
+        {
+          "line": 13626,
+          "callee": "realloc",
+          "ir": "%809 = tail call ptr @realloc(ptr %_cache247.0.i.i, i64 %808) #20"
+        },
+        {
+          "line": 13627,
+          "callee": "realloc",
+          "ir": "%810 = tail call ptr @realloc(ptr %_cache245.0.i.i, i64 %808) #20"
+        },
+        {
+          "line": 13628,
+          "callee": "realloc",
+          "ir": "%811 = tail call ptr @realloc(ptr %_cache240.0.i.i, i64 %808) #20"
+        },
+        {
+          "line": 13629,
+          "callee": "realloc",
+          "ir": "%812 = tail call ptr @realloc(ptr %_cache233.0.i.i, i64 %808) #20"
+        },
+        {
+          "line": 13630,
+          "callee": "realloc",
+          "ir": "%813 = tail call ptr @realloc(ptr %_cache229.0.i.i, i64 %808) #20"
+        },
+        {
+          "line": 13632,
+          "callee": "realloc",
+          "ir": "%815 = tail call ptr @realloc(ptr %_cache227.0.i.i, i64 %814) #20"
+        },
+        {
+          "line": 13633,
+          "callee": "realloc",
+          "ir": "%816 = tail call ptr @realloc(ptr %_cache225.0.i.i, i64 %814) #20"
+        },
+        {
+          "line": 13634,
+          "callee": "realloc",
+          "ir": "%817 = tail call ptr @realloc(ptr %_cache223.0.i.i, i64 %814) #20"
+        },
+        {
+          "line": 13635,
+          "callee": "realloc",
+          "ir": "%818 = tail call ptr @realloc(ptr %_cache.0.i.i, i64 %808) #20"
+        },
+        {
+          "line": 13636,
+          "callee": "realloc",
+          "ir": "%819 = tail call ptr @realloc(ptr %subcache143_cache.0.i.i, i64 %814) #20"
+        },
+        {
+          "line": 13637,
+          "callee": "realloc",
+          "ir": "%820 = tail call ptr @realloc(ptr %subcache141_cache.0.i.i, i64 %814) #20"
+        },
+        {
+          "line": 13764,
+          "callee": "realloc",
+          "ir": "%886 = tail call ptr @realloc(ptr %882, i64 %885) #20"
+        },
+        {
+          "line": 13767,
+          "callee": "realloc",
+          "ir": "%888 = tail call ptr @realloc(ptr %887, i64 %885) #20"
+        },
+        {
+          "line": 13940,
+          "callee": "realloc",
+          "ir": "%959 = tail call ptr @realloc(ptr %_cache260.0.i.i, i64 %958) #20"
+        },
+        {
+          "line": 13941,
+          "callee": "realloc",
+          "ir": "%960 = tail call ptr @realloc(ptr %_cache253.0.i.i, i64 %958) #20"
+        },
+        {
+          "line": 14007,
+          "callee": "realloc",
+          "ir": "%994 = tail call ptr @realloc(ptr %990, i64 %993) #20"
+        },
+        {
+          "line": 14010,
+          "callee": "realloc",
+          "ir": "%996 = tail call ptr @realloc(ptr %995, i64 %993) #20"
+        },
+        {
+          "line": 14169,
+          "callee": "realloc",
+          "ir": "%1063 = tail call ptr @realloc(ptr %_cache265.0.i.i, i64 %1062) #20"
+        },
+        {
+          "line": 14319,
+          "callee": "realloc",
+          "ir": "%1119 = tail call ptr @realloc(ptr %_cache267.0.i.i, i64 %1118) #20"
+        },
+        {
+          "line": 14521,
+          "callee": "realloc",
+          "ir": "%1243 = tail call ptr @realloc(ptr %_cache301.0.i.i, i64 %1242) #20"
+        },
+        {
+          "line": 14523,
+          "callee": "realloc",
+          "ir": "%1245 = tail call ptr @realloc(ptr %_cache299.0.i.i, i64 %1244) #20"
+        },
+        {
+          "line": 14525,
+          "callee": "realloc",
+          "ir": "%1247 = tail call ptr @realloc(ptr %_cache297.0.i.i, i64 %1246) #20"
+        },
+        {
+          "line": 14526,
+          "callee": "realloc",
+          "ir": "%1248 = tail call ptr @realloc(ptr %_cache295.0.i.i, i64 %1242) #20"
+        },
+        {
+          "line": 14527,
+          "callee": "realloc",
+          "ir": "%1249 = tail call ptr @realloc(ptr %_cache293.0.i.i, i64 %1244) #20"
+        },
+        {
+          "line": 14528,
+          "callee": "realloc",
+          "ir": "%1250 = tail call ptr @realloc(ptr %_cache291.0.i.i, i64 %1242) #20"
+        },
+        {
+          "line": 14529,
+          "callee": "realloc",
+          "ir": "%1251 = tail call ptr @realloc(ptr %_cache289.0.i.i, i64 %1244) #20"
+        },
+        {
+          "line": 14530,
+          "callee": "realloc",
+          "ir": "%1252 = tail call ptr @realloc(ptr %_cache287.0.i.i, i64 %1244) #20"
+        },
+        {
+          "line": 14531,
+          "callee": "realloc",
+          "ir": "%1253 = tail call ptr @realloc(ptr %_cache285.0.i.i, i64 %1244) #20"
+        },
+        {
+          "line": 14532,
+          "callee": "realloc",
+          "ir": "%1254 = tail call ptr @realloc(ptr %_cache283.0.i.i, i64 %1244) #20"
+        },
+        {
+          "line": 14533,
+          "callee": "realloc",
+          "ir": "%1255 = tail call ptr @realloc(ptr %_cache281.0.i.i, i64 %1244) #20"
+        },
+        {
+          "line": 14534,
+          "callee": "realloc",
+          "ir": "%1256 = tail call ptr @realloc(ptr %_cache279.0.i.i, i64 %1244) #20"
+        },
+        {
+          "line": 14535,
+          "callee": "realloc",
+          "ir": "%1257 = tail call ptr @realloc(ptr %_cache277.0.i.i, i64 %1244) #20"
+        },
+        {
+          "line": 14536,
+          "callee": "realloc",
+          "ir": "%1258 = tail call ptr @realloc(ptr %_cache275.0.i.i, i64 %1246) #20"
+        },
+        {
+          "line": 14537,
+          "callee": "realloc",
+          "ir": "%1259 = tail call ptr @realloc(ptr %_cache273.0.i.i, i64 %1246) #20"
+        },
+        {
+          "line": 14538,
+          "callee": "realloc",
+          "ir": "%1260 = tail call ptr @realloc(ptr %_cache271.0.i.i, i64 %1246) #20"
+        },
+        {
+          "line": 14539,
+          "callee": "realloc",
+          "ir": "%1261 = tail call ptr @realloc(ptr %_cache269.0.i.i, i64 %1242) #20"
+        },
+        {
+          "line": 14542,
+          "callee": "realloc",
+          "ir": "%1263 = tail call ptr @realloc(ptr %subcache172_cache.0.i.i, i64 %1244) #20"
+        },
+        {
+          "line": 14543,
+          "callee": "realloc",
+          "ir": "%1264 = tail call ptr @realloc(ptr %subcache170_cache.0.i.i, i64 %1244) #20"
+        },
+        {
+          "line": 14544,
+          "callee": "realloc",
+          "ir": "%1265 = tail call ptr @realloc(ptr %subcache168_cache.0.i.i, i64 %1244) #20"
+        },
+        {
+          "line": 14545,
+          "callee": "realloc",
+          "ir": "%1266 = tail call ptr @realloc(ptr %subcache166_cache.0.i.i, i64 %1244) #20"
+        },
+        {
+          "line": 15630,
+          "callee": "realloc",
+          "ir": "%1675 = tail call ptr @realloc(ptr %_cache303.0.i.i, i64 %1674) #20"
+        }
+      ]
+    },
+    "gp_staged_value": {
+      "line": 15939,
+      "calls": {
+        "llvm.lifetime.start.p0": 1,
+        "gp_staged": 1,
+        "llvm.lifetime.end.p0": 1
+      },
+      "allocations": []
+    },
+    "gp_staged_gradient": {
+      "line": 15952,
+      "calls": {
+        "llvm.memset.p0.i64": 1,
+        "llvm.lifetime.start.p0": 3,
+        "calloc": 4,
+        "malloc": 2,
+        "exp": 10,
+        "llvm.fabs.f64": 4,
+        "log": 15,
+        "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_": 8,
+        "llvm.smax.i64": 14,
+        "sqrt": 1,
+        "pow": 1,
+        "llvm.umin.i64": 3,
+        "llvm.ctpop.i64": 15,
+        "llvm.ctlz.i64": 15,
+        "realloc": 56,
+        "llvm.smin.i64": 5,
+        "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.2": 1,
+        "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.3": 4,
+        "augmented__ZN6rk_cpp3maxIdEET_St16initializer_listIS1_E": 2,
+        "augmented__ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E": 1,
+        "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.4": 1,
+        "augmented__ZN6rk_cpp3getERNS_7contextERKNS_5rangeEl": 2,
+        "llvm.log.f64": 1,
+        "augmented__ZN6rk_cpp8loggammaIdEEDaRNS_7contextET_": 4,
+        "log1p": 3,
+        "llvm.lifetime.end.p0": 3,
+        "diffegp_staged": 1
+      },
+      "allocations": [
+        {
+          "line": 15969,
+          "callee": "calloc",
+          "ir": "%calloc.i.i = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 15970,
+          "callee": "malloc",
+          "ir": "%49 = tail call noalias nonnull dereferenceable(16) dereferenceable_or_null(16) ptr @malloc(i64 16), !enzyme_cache_alloc !725, !enzyme_fromstack !185"
+        },
+        {
+          "line": 15971,
+          "callee": "calloc",
+          "ir": "%calloc1351.i.i = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 15972,
+          "callee": "malloc",
+          "ir": "%50 = tail call noalias nonnull dereferenceable(16) dereferenceable_or_null(16) ptr @malloc(i64 16), !enzyme_cache_alloc !727, !enzyme_fromstack !185"
+        },
+        {
+          "line": 15973,
+          "callee": "calloc",
+          "ir": "%calloc1352.i.i = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 15974,
+          "callee": "calloc",
+          "ir": "%calloc1353.i.i = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 16303,
+          "callee": "realloc",
+          "ir": "%222 = tail call ptr @realloc(ptr %_cache168.0.i.i, i64 %221) #20"
+        },
+        {
+          "line": 16304,
+          "callee": "realloc",
+          "ir": "%223 = tail call ptr @realloc(ptr %_cache161.0.i.i, i64 %221) #20"
+        },
+        {
+          "line": 16305,
+          "callee": "realloc",
+          "ir": "%224 = tail call ptr @realloc(ptr %_cache154.0.i.i, i64 %221) #20"
+        },
+        {
+          "line": 16346,
+          "callee": "realloc",
+          "ir": "%247 = tail call ptr @realloc(ptr %243, i64 %246) #20"
+        },
+        {
+          "line": 16349,
+          "callee": "realloc",
+          "ir": "%249 = tail call ptr @realloc(ptr %248, i64 %246) #20"
+        },
+        {
+          "line": 16352,
+          "callee": "realloc",
+          "ir": "%251 = tail call ptr @realloc(ptr %250, i64 %246) #20"
+        },
+        {
+          "line": 16637,
+          "callee": "realloc",
+          "ir": "%354 = tail call ptr @realloc(ptr %_cache173.0.i.i, i64 %353) #20"
+        },
+        {
+          "line": 16750,
+          "callee": "realloc",
+          "ir": "%400 = tail call ptr @realloc(ptr %_cache175.0.i.i, i64 %399) #20"
+        },
+        {
+          "line": 16839,
+          "callee": "realloc",
+          "ir": "%434 = tail call ptr @realloc(ptr %_cache177.0.i.i, i64 %433) #20"
+        },
+        {
+          "line": 17116,
+          "callee": "realloc",
+          "ir": "%534 = tail call ptr @realloc(ptr %_cache187.0.i.i, i64 %533) #20"
+        },
+        {
+          "line": 17117,
+          "callee": "realloc",
+          "ir": "%535 = tail call ptr @realloc(ptr %_cache183.0.i.i, i64 %533) #20"
+        },
+        {
+          "line": 17120,
+          "callee": "realloc",
+          "ir": "%537 = tail call ptr @realloc(ptr %_cache181.0.i.i, i64 %533) #20"
+        },
+        {
+          "line": 17121,
+          "callee": "realloc",
+          "ir": "%538 = tail call ptr @realloc(ptr %_cache179.0.i.i, i64 %533) #20"
+        },
+        {
+          "line": 17154,
+          "callee": "realloc",
+          "ir": "%558 = tail call ptr @realloc(ptr %549, i64 %557) #20"
+        },
+        {
+          "line": 17421,
+          "callee": "realloc",
+          "ir": "%669 = tail call ptr @realloc(ptr %_cache218.0.i.i, i64 %668) #20"
+        },
+        {
+          "line": 17423,
+          "callee": "realloc",
+          "ir": "%671 = tail call ptr @realloc(ptr %_cache216.0.i.i, i64 %670) #20"
+        },
+        {
+          "line": 17424,
+          "callee": "realloc",
+          "ir": "%672 = tail call ptr @realloc(ptr %_cache214.0.i.i, i64 %670) #20"
+        },
+        {
+          "line": 17425,
+          "callee": "realloc",
+          "ir": "%673 = tail call ptr @realloc(ptr %_cache209.0.i.i, i64 %670) #20"
+        },
+        {
+          "line": 17426,
+          "callee": "realloc",
+          "ir": "%674 = tail call ptr @realloc(ptr %_cache202.0.i.i, i64 %670) #20"
+        },
+        {
+          "line": 17427,
+          "callee": "realloc",
+          "ir": "%675 = tail call ptr @realloc(ptr %_cache198.0.i.i, i64 %670) #20"
+        },
+        {
+          "line": 17429,
+          "callee": "realloc",
+          "ir": "%677 = tail call ptr @realloc(ptr %_cache196.0.i.i, i64 %676) #20"
+        },
+        {
+          "line": 17430,
+          "callee": "realloc",
+          "ir": "%678 = tail call ptr @realloc(ptr %_cache194.0.i.i, i64 %676) #20"
+        },
+        {
+          "line": 17431,
+          "callee": "realloc",
+          "ir": "%679 = tail call ptr @realloc(ptr %_cache192.0.i.i, i64 %676) #20"
+        },
+        {
+          "line": 17432,
+          "callee": "realloc",
+          "ir": "%680 = tail call ptr @realloc(ptr %_cache.0.i.i, i64 %670) #20"
+        },
+        {
+          "line": 17433,
+          "callee": "realloc",
+          "ir": "%681 = tail call ptr @realloc(ptr %subcache119_cache.0.i.i, i64 %676) #20"
+        },
+        {
+          "line": 17434,
+          "callee": "realloc",
+          "ir": "%682 = tail call ptr @realloc(ptr %subcache117_cache.0.i.i, i64 %676) #20"
+        },
+        {
+          "line": 17561,
+          "callee": "realloc",
+          "ir": "%748 = tail call ptr @realloc(ptr %744, i64 %747) #20"
+        },
+        {
+          "line": 17564,
+          "callee": "realloc",
+          "ir": "%750 = tail call ptr @realloc(ptr %749, i64 %747) #20"
+        },
+        {
+          "line": 17737,
+          "callee": "realloc",
+          "ir": "%821 = tail call ptr @realloc(ptr %_cache229.0.i.i, i64 %820) #20"
+        },
+        {
+          "line": 17738,
+          "callee": "realloc",
+          "ir": "%822 = tail call ptr @realloc(ptr %_cache222.0.i.i, i64 %820) #20"
+        },
+        {
+          "line": 17804,
+          "callee": "realloc",
+          "ir": "%856 = tail call ptr @realloc(ptr %852, i64 %855) #20"
+        },
+        {
+          "line": 17807,
+          "callee": "realloc",
+          "ir": "%858 = tail call ptr @realloc(ptr %857, i64 %855) #20"
+        },
+        {
+          "line": 17966,
+          "callee": "realloc",
+          "ir": "%925 = tail call ptr @realloc(ptr %_cache234.0.i.i, i64 %924) #20"
+        },
+        {
+          "line": 18116,
+          "callee": "realloc",
+          "ir": "%981 = tail call ptr @realloc(ptr %_cache236.0.i.i, i64 %980) #20"
+        },
+        {
+          "line": 18318,
+          "callee": "realloc",
+          "ir": "%1105 = tail call ptr @realloc(ptr %_cache270.0.i.i, i64 %1104) #20"
+        },
+        {
+          "line": 18320,
+          "callee": "realloc",
+          "ir": "%1107 = tail call ptr @realloc(ptr %_cache268.0.i.i, i64 %1106) #20"
+        },
+        {
+          "line": 18322,
+          "callee": "realloc",
+          "ir": "%1109 = tail call ptr @realloc(ptr %_cache266.0.i.i, i64 %1108) #20"
+        },
+        {
+          "line": 18323,
+          "callee": "realloc",
+          "ir": "%1110 = tail call ptr @realloc(ptr %_cache264.0.i.i, i64 %1104) #20"
+        },
+        {
+          "line": 18324,
+          "callee": "realloc",
+          "ir": "%1111 = tail call ptr @realloc(ptr %_cache262.0.i.i, i64 %1106) #20"
+        },
+        {
+          "line": 18325,
+          "callee": "realloc",
+          "ir": "%1112 = tail call ptr @realloc(ptr %_cache260.0.i.i, i64 %1104) #20"
+        },
+        {
+          "line": 18326,
+          "callee": "realloc",
+          "ir": "%1113 = tail call ptr @realloc(ptr %_cache258.0.i.i, i64 %1106) #20"
+        },
+        {
+          "line": 18327,
+          "callee": "realloc",
+          "ir": "%1114 = tail call ptr @realloc(ptr %_cache256.0.i.i, i64 %1106) #20"
+        },
+        {
+          "line": 18328,
+          "callee": "realloc",
+          "ir": "%1115 = tail call ptr @realloc(ptr %_cache254.0.i.i, i64 %1106) #20"
+        },
+        {
+          "line": 18329,
+          "callee": "realloc",
+          "ir": "%1116 = tail call ptr @realloc(ptr %_cache252.0.i.i, i64 %1106) #20"
+        },
+        {
+          "line": 18330,
+          "callee": "realloc",
+          "ir": "%1117 = tail call ptr @realloc(ptr %_cache250.0.i.i, i64 %1106) #20"
+        },
+        {
+          "line": 18331,
+          "callee": "realloc",
+          "ir": "%1118 = tail call ptr @realloc(ptr %_cache248.0.i.i, i64 %1106) #20"
+        },
+        {
+          "line": 18332,
+          "callee": "realloc",
+          "ir": "%1119 = tail call ptr @realloc(ptr %_cache246.0.i.i, i64 %1106) #20"
+        },
+        {
+          "line": 18333,
+          "callee": "realloc",
+          "ir": "%1120 = tail call ptr @realloc(ptr %_cache244.0.i.i, i64 %1108) #20"
+        },
+        {
+          "line": 18334,
+          "callee": "realloc",
+          "ir": "%1121 = tail call ptr @realloc(ptr %_cache242.0.i.i, i64 %1108) #20"
+        },
+        {
+          "line": 18335,
+          "callee": "realloc",
+          "ir": "%1122 = tail call ptr @realloc(ptr %_cache240.0.i.i, i64 %1108) #20"
+        },
+        {
+          "line": 18336,
+          "callee": "realloc",
+          "ir": "%1123 = tail call ptr @realloc(ptr %_cache238.0.i.i, i64 %1104) #20"
+        },
+        {
+          "line": 18339,
+          "callee": "realloc",
+          "ir": "%1125 = tail call ptr @realloc(ptr %subcache148_cache.0.i.i, i64 %1106) #20"
+        },
+        {
+          "line": 18340,
+          "callee": "realloc",
+          "ir": "%1126 = tail call ptr @realloc(ptr %subcache146_cache.0.i.i, i64 %1106) #20"
+        },
+        {
+          "line": 18341,
+          "callee": "realloc",
+          "ir": "%1127 = tail call ptr @realloc(ptr %subcache144_cache.0.i.i, i64 %1106) #20"
+        },
+        {
+          "line": 18342,
+          "callee": "realloc",
+          "ir": "%1128 = tail call ptr @realloc(ptr %subcache142_cache.0.i.i, i64 %1106) #20"
+        },
+        {
+          "line": 19486,
+          "callee": "realloc",
+          "ir": "%1537 = tail call ptr @realloc(ptr %_cache272.0.i.i, i64 %1536) #20"
+        }
+      ]
+    },
+    "_ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_": {
+      "line": 19769,
+      "calls": {
+        "malloc": 2,
+        "free": 1
+      },
+      "allocations": [
+        {
+          "line": 19783,
+          "callee": "malloc",
+          "ir": "%11 = tail call noalias dereferenceable_or_null(16) ptr @malloc(i64 noundef 16) #23"
+        },
+        {
+          "line": 19789,
+          "callee": "malloc",
+          "ir": "%15 = tail call noalias ptr @malloc(i64 noundef %14) #23"
+        },
+        {
+          "line": 19794,
+          "callee": "free",
+          "ir": "tail call void @free(ptr noundef nonnull %11) #21"
+        }
+      ]
+    },
+    "_ZN6rk_cpp3maxIdEET_St16initializer_listIS1_E": {
+      "line": 19869,
+      "calls": {},
+      "allocations": []
+    },
+    "_ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E": {
+      "line": 19911,
+      "calls": {
+        "malloc": 2,
+        "free": 1,
+        "llvm.memcpy.p0.p0.i64": 1
+      },
+      "allocations": [
+        {
+          "line": 19925,
+          "callee": "malloc",
+          "ir": "%11 = tail call noalias dereferenceable_or_null(16) ptr @malloc(i64 noundef 16) #23"
+        },
+        {
+          "line": 19931,
+          "callee": "malloc",
+          "ir": "%15 = tail call noalias ptr @malloc(i64 noundef %14) #23"
+        },
+        {
+          "line": 19936,
+          "callee": "free",
+          "ir": "tail call void @free(ptr noundef nonnull %11) #21"
+        }
+      ]
+    },
+    "_ZN6rk_cpp8loggammaIdEEDaRNS_7contextET_": {
+      "line": 19967,
+      "calls": {
+        "llvm.floor.f64": 1,
+        "tgamma": 1,
+        "lgamma": 1
+      },
+      "allocations": []
+    },
+    "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_": {
+      "line": 20017,
+      "calls": {
+        "calloc": 3,
+        "malloc": 1
+      },
+      "allocations": [
+        {
+          "line": 20031,
+          "callee": "calloc",
+          "ir": "%calloc = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 20032,
+          "callee": "malloc",
+          "ir": "%9 = tail call noalias nonnull dereferenceable(16) dereferenceable_or_null(16) ptr @malloc(i64 noundef 16) #26, !enzyme_cache_alloc !1005"
+        },
+        {
+          "line": 20034,
+          "callee": "calloc",
+          "ir": "%calloc1 = tail call ptr @calloc(i64 1, i64 %10)"
+        },
+        {
+          "line": 20035,
+          "callee": "calloc",
+          "ir": "%calloc2 = tail call ptr @calloc(i64 1, i64 %10)"
+        }
+      ]
+    },
+    "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.2": {
+      "line": 20076,
+      "calls": {
+        "calloc": 3,
+        "malloc": 1
+      },
+      "allocations": [
+        {
+          "line": 20090,
+          "callee": "calloc",
+          "ir": "%calloc = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 20091,
+          "callee": "malloc",
+          "ir": "%9 = tail call noalias nonnull dereferenceable(16) dereferenceable_or_null(16) ptr @malloc(i64 noundef 16) #26, !enzyme_cache_alloc !1017"
+        },
+        {
+          "line": 20093,
+          "callee": "calloc",
+          "ir": "%calloc1 = tail call ptr @calloc(i64 1, i64 %10)"
+        },
+        {
+          "line": 20094,
+          "callee": "calloc",
+          "ir": "%calloc2 = tail call ptr @calloc(i64 1, i64 %10)"
+        }
+      ]
+    },
+    "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.3": {
+      "line": 20135,
+      "calls": {
+        "calloc": 3,
+        "malloc": 1
+      },
+      "allocations": [
+        {
+          "line": 20149,
+          "callee": "calloc",
+          "ir": "%calloc = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 20150,
+          "callee": "malloc",
+          "ir": "%9 = tail call noalias nonnull dereferenceable(16) dereferenceable_or_null(16) ptr @malloc(i64 noundef 16) #26, !enzyme_cache_alloc !1029"
+        },
+        {
+          "line": 20152,
+          "callee": "calloc",
+          "ir": "%calloc1 = tail call ptr @calloc(i64 1, i64 %10)"
+        },
+        {
+          "line": 20153,
+          "callee": "calloc",
+          "ir": "%calloc2 = tail call ptr @calloc(i64 1, i64 %10)"
+        }
+      ]
+    },
+    "augmented__ZN6rk_cpp3maxIdEET_St16initializer_listIS1_E": {
+      "line": 20203,
+      "calls": {
+        "malloc": 2
+      },
+      "allocations": [
+        {
+          "line": 20210,
+          "callee": "malloc",
+          "ir": "%malloc = tail call dereferenceable_or_null(16) ptr @malloc(i64 16)"
+        },
+        {
+          "line": 20211,
+          "callee": "malloc",
+          "ir": "%malloc7 = tail call dereferenceable_or_null(16) ptr @malloc(i64 16)"
+        }
+      ]
+    },
+    "augmented__ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E": {
+      "line": 20242,
+      "calls": {
+        "calloc": 1,
+        "malloc": 3
+      },
+      "allocations": [
+        {
+          "line": 20248,
+          "callee": "calloc",
+          "ir": "%calloc = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 20249,
+          "callee": "malloc",
+          "ir": "%6 = tail call noalias nonnull dereferenceable(16) dereferenceable_or_null(16) ptr @malloc(i64 noundef 16) #26, !enzyme_cache_alloc !1048"
+        },
+        {
+          "line": 20250,
+          "callee": "malloc",
+          "ir": "%\"'mi4\" = tail call noalias nonnull dereferenceable(8) ptr @malloc(i64 noundef 8) #26"
+        },
+        {
+          "line": 20252,
+          "callee": "malloc",
+          "ir": "%7 = tail call noalias dereferenceable_or_null(8) ptr @malloc(i64 noundef 8) #26, !enzyme_cache_alloc !1050"
+        }
+      ]
+    },
+    "augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.4": {
+      "line": 20297,
+      "calls": {
+        "calloc": 3,
+        "malloc": 1
+      },
+      "allocations": [
+        {
+          "line": 20311,
+          "callee": "calloc",
+          "ir": "%calloc = tail call dereferenceable_or_null(16) ptr @calloc(i64 1, i64 16)"
+        },
+        {
+          "line": 20312,
+          "callee": "malloc",
+          "ir": "%9 = tail call noalias nonnull dereferenceable(16) dereferenceable_or_null(16) ptr @malloc(i64 noundef 16) #26, !enzyme_cache_alloc !1062"
+        },
+        {
+          "line": 20314,
+          "callee": "calloc",
+          "ir": "%calloc1 = tail call ptr @calloc(i64 1, i64 %10)"
+        },
+        {
+          "line": 20315,
+          "callee": "calloc",
+          "ir": "%calloc2 = tail call ptr @calloc(i64 1, i64 %10)"
+        }
+      ]
+    },
+    "augmented__ZN6rk_cpp3getERNS_7contextERKNS_5rangeEl": {
+      "line": 20356,
+      "calls": {},
+      "allocations": []
+    },
+    "augmented__ZN6rk_cpp8loggammaIdEEDaRNS_7contextET_": {
+      "line": 20407,
+      "calls": {
+        "llvm.floor.f64": 1,
+        "tgamma": 1,
+        "lgamma": 1
+      },
+      "allocations": []
+    },
+    "diffegp_original": {
+      "line": 20442,
+      "calls": {
+        "exp": 49,
+        "llvm.fabs.f64": 18,
+        "llvm.smax.i64": 25,
+        "pow": 4,
+        "llvm.ctpop.i64": 5,
+        "llvm.ctlz.i64": 5,
+        "realloc": 12,
+        "llvm.smin.i64": 9,
+        "llvm.smax.i128": 2,
+        "llvm.umin.i128": 2,
+        "llvm.experimental.cttz.elts.i64.v16i1": 2,
+        "log": 3,
+        "free": 134,
+        "sqrt": 5,
+        "llvm.cos.f64": 1,
+        "sin": 1,
+        "llvm.memset.p0.i64": 2
+      },
+      "allocations": [
+        {
+          "line": 20790,
+          "callee": "realloc",
+          "ir": "%239 = tail call ptr @realloc(ptr %loopLimit_cache348.2, i64 %238) #20"
+        },
+        {
+          "line": 21237,
+          "callee": "realloc",
+          "ir": "%406 = tail call ptr @realloc(ptr %loopLimit_cache359.2, i64 %405) #20"
+        },
+        {
+          "line": 21399,
+          "callee": "realloc",
+          "ir": "%483 = tail call ptr @realloc(ptr %loopLimit_cache364.4, i64 %482) #20"
+        },
+        {
+          "line": 21571,
+          "callee": "realloc",
+          "ir": "%563 = tail call ptr @realloc(ptr %loopLimit_cache369.5, i64 %562) #20"
+        },
+        {
+          "line": 21960,
+          "callee": "realloc",
+          "ir": "%775 = tail call ptr @realloc(ptr %_cache2011.7, i64 %774) #20"
+        },
+        {
+          "line": 21961,
+          "callee": "realloc",
+          "ir": "%776 = tail call ptr @realloc(ptr %_cache2008.7, i64 %774) #20"
+        },
+        {
+          "line": 21962,
+          "callee": "realloc",
+          "ir": "%777 = tail call ptr @realloc(ptr %_cache2001.7, i64 %774) #20"
+        },
+        {
+          "line": 21963,
+          "callee": "realloc",
+          "ir": "%778 = tail call ptr @realloc(ptr %_cache1998.7, i64 %774) #20"
+        },
+        {
+          "line": 21964,
+          "callee": "realloc",
+          "ir": "%779 = tail call ptr @realloc(ptr %_cache1956.7, i64 %774) #20"
+        },
+        {
+          "line": 21965,
+          "callee": "realloc",
+          "ir": "%780 = tail call ptr @realloc(ptr %_cache1953.7, i64 %774) #20"
+        },
+        {
+          "line": 21966,
+          "callee": "realloc",
+          "ir": "%781 = tail call ptr @realloc(ptr %_cache1910.7, i64 %774) #20"
+        },
+        {
+          "line": 21967,
+          "callee": "realloc",
+          "ir": "%782 = tail call ptr @realloc(ptr %_cache1850.7, i64 %774) #20"
+        },
+        {
+          "line": 22604,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %86), !enzyme_cache_free !1172"
+        },
+        {
+          "line": 22611,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi394\"), !enzyme_cache_free !1174"
+        },
+        {
+          "line": 22612,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %88), !enzyme_cache_free !1178"
+        },
+        {
+          "line": 22613,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi395\"), !enzyme_cache_free !1089"
+        },
+        {
+          "line": 22614,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %1100), !enzyme_cache_free !1180"
+        },
+        {
+          "line": 22615,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi\"), !enzyme_cache_free !1087"
+        },
+        {
+          "line": 22616,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %1101), !enzyme_cache_free !1182"
+        },
+        {
+          "line": 22730,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 22732,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 22734,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 22736,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 22813,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1007\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 22815,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1008), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 22817,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1009\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 22819,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1010), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 23375,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1014\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 23377,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1015), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 23379,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1016\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 23381,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1017), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 23400,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %loopLimit_cache348.0), !enzyme_cache_free !1207"
+        },
+        {
+          "line": 23401,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %47), !enzyme_cache_free !1209"
+        },
+        {
+          "line": 23402,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %48), !enzyme_cache_free !1211"
+        },
+        {
+          "line": 23403,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %49), !enzyme_cache_free !1213"
+        },
+        {
+          "line": 23421,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2212), !enzyme_cache_free !1215"
+        },
+        {
+          "line": 23424,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2221), !enzyme_cache_free !1218"
+        },
+        {
+          "line": 23427,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2230), !enzyme_cache_free !1221"
+        },
+        {
+          "line": 23611,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1021\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 23613,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1022), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 23615,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1023\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 23617,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1024), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 23638,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1028\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 23640,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1029), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 23642,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1030\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 23644,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1031), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 23748,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1035\"), !enzyme_cache_free !1239"
+        },
+        {
+          "line": 23750,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1036), !enzyme_cache_free !1241"
+        },
+        {
+          "line": 23752,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1037\"), !enzyme_cache_free !1243"
+        },
+        {
+          "line": 23754,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1038), !enzyme_cache_free !1245"
+        },
+        {
+          "line": 23829,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %50), !enzyme_cache_free !1252"
+        },
+        {
+          "line": 23925,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1041\"), !enzyme_cache_free !1265"
+        },
+        {
+          "line": 23927,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1042), !enzyme_cache_free !1267"
+        },
+        {
+          "line": 23929,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1043\"), !enzyme_cache_free !1269"
+        },
+        {
+          "line": 23931,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1044), !enzyme_cache_free !1271"
+        },
+        {
+          "line": 23944,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %51), !enzyme_cache_free !1273"
+        },
+        {
+          "line": 24013,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1047\"), !enzyme_cache_free !1265"
+        },
+        {
+          "line": 24015,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1048), !enzyme_cache_free !1267"
+        },
+        {
+          "line": 24017,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1049\"), !enzyme_cache_free !1269"
+        },
+        {
+          "line": 24019,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1050), !enzyme_cache_free !1271"
+        },
+        {
+          "line": 24027,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %52), !enzyme_cache_free !1281"
+        },
+        {
+          "line": 24088,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1061\")"
+        },
+        {
+          "line": 24090,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1062)"
+        },
+        {
+          "line": 24092,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1063\")"
+        },
+        {
+          "line": 24094,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1064)"
+        },
+        {
+          "line": 24235,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %1472), !enzyme_cache_free !1305"
+        },
+        {
+          "line": 24236,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %1473), !enzyme_cache_free !1307"
+        },
+        {
+          "line": 24280,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %loopLimit_cache359.0), !enzyme_cache_free !1310"
+        },
+        {
+          "line": 24284,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %53), !enzyme_cache_free !1312"
+        },
+        {
+          "line": 24285,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %54), !enzyme_cache_free !1314"
+        },
+        {
+          "line": 24286,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %55), !enzyme_cache_free !1316"
+        },
+        {
+          "line": 24287,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %56), !enzyme_cache_free !1318"
+        },
+        {
+          "line": 24351,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2254), !enzyme_cache_free !1323"
+        },
+        {
+          "line": 24481,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %1563), !enzyme_cache_free !1305"
+        },
+        {
+          "line": 24482,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %1564), !enzyme_cache_free !1307"
+        },
+        {
+          "line": 24549,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %1586), !enzyme_cache_free !1333"
+        },
+        {
+          "line": 24551,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap16.i1083), !enzyme_cache_free !1335"
+        },
+        {
+          "line": 24553,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1084\"), !enzyme_cache_free !1337"
+        },
+        {
+          "line": 24555,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap17.i1085), !enzyme_cache_free !1339"
+        },
+        {
+          "line": 24573,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1088\"), !enzyme_cache_free !1341"
+        },
+        {
+          "line": 24575,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1089), !enzyme_cache_free !1343"
+        },
+        {
+          "line": 24577,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1090\"), !enzyme_cache_free !1345"
+        },
+        {
+          "line": 24579,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1091), !enzyme_cache_free !1347"
+        },
+        {
+          "line": 24627,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %loopLimit_cache364.0), !enzyme_cache_free !1359"
+        },
+        {
+          "line": 24628,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %40), !enzyme_cache_free !1361"
+        },
+        {
+          "line": 24629,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %41), !enzyme_cache_free !1363"
+        },
+        {
+          "line": 24630,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %42), !enzyme_cache_free !1365"
+        },
+        {
+          "line": 24631,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %57), !enzyme_cache_free !1367"
+        },
+        {
+          "line": 24632,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %58), !enzyme_cache_free !1369"
+        },
+        {
+          "line": 24633,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %59), !enzyme_cache_free !1371"
+        },
+        {
+          "line": 24634,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %60), !enzyme_cache_free !1373"
+        },
+        {
+          "line": 24635,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %61), !enzyme_cache_free !1375"
+        },
+        {
+          "line": 24636,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %62), !enzyme_cache_free !1377"
+        },
+        {
+          "line": 24637,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %63), !enzyme_cache_free !1379"
+        },
+        {
+          "line": 24638,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %64), !enzyme_cache_free !1381"
+        },
+        {
+          "line": 24639,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %65), !enzyme_cache_free !1383"
+        },
+        {
+          "line": 24694,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2277), !enzyme_cache_free !1389"
+        },
+        {
+          "line": 24697,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2286), !enzyme_cache_free !1392"
+        },
+        {
+          "line": 24862,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1094\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 24864,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1095), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 24866,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1096\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 24868,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1097), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 24912,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1101\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 24914,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1102), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 24916,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1103\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 24918,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1104), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 24930,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %loopLimit_cache369.0), !enzyme_cache_free !1411"
+        },
+        {
+          "line": 24931,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %66), !enzyme_cache_free !1413"
+        },
+        {
+          "line": 24932,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %67), !enzyme_cache_free !1415"
+        },
+        {
+          "line": 24967,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2301), !enzyme_cache_free !1418"
+        },
+        {
+          "line": 24970,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2310), !enzyme_cache_free !1421"
+        },
+        {
+          "line": 25155,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %87), !enzyme_cache_free !1432"
+        },
+        {
+          "line": 25366,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %68), !enzyme_cache_free !1436"
+        },
+        {
+          "line": 25436,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1108\"), !enzyme_cache_free !1265"
+        },
+        {
+          "line": 25438,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1109), !enzyme_cache_free !1267"
+        },
+        {
+          "line": 25440,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1110\"), !enzyme_cache_free !1269"
+        },
+        {
+          "line": 25442,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1111), !enzyme_cache_free !1271"
+        },
+        {
+          "line": 25467,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %43), !enzyme_cache_free !1439"
+        },
+        {
+          "line": 25468,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache1850.0), !enzyme_cache_free !1441"
+        },
+        {
+          "line": 25469,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %44), !enzyme_cache_free !1443"
+        },
+        {
+          "line": 25470,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %45), !enzyme_cache_free !1445"
+        },
+        {
+          "line": 25471,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache1910.0), !enzyme_cache_free !1447"
+        },
+        {
+          "line": 25472,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache1953.0), !enzyme_cache_free !1449"
+        },
+        {
+          "line": 25473,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache1956.0), !enzyme_cache_free !1451"
+        },
+        {
+          "line": 25474,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %46), !enzyme_cache_free !1453"
+        },
+        {
+          "line": 25475,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache1998.0), !enzyme_cache_free !1455"
+        },
+        {
+          "line": 25476,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache2001.0), !enzyme_cache_free !1457"
+        },
+        {
+          "line": 25477,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache2008.0), !enzyme_cache_free !1459"
+        },
+        {
+          "line": 25478,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache2011.0), !enzyme_cache_free !1461"
+        },
+        {
+          "line": 25479,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %69), !enzyme_cache_free !1463"
+        },
+        {
+          "line": 25480,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %70), !enzyme_cache_free !1465"
+        },
+        {
+          "line": 25481,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %71), !enzyme_cache_free !1467"
+        },
+        {
+          "line": 25482,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %72), !enzyme_cache_free !1469"
+        },
+        {
+          "line": 25483,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %73), !enzyme_cache_free !1471"
+        },
+        {
+          "line": 25484,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %74), !enzyme_cache_free !1473"
+        },
+        {
+          "line": 25485,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %75), !enzyme_cache_free !1475"
+        },
+        {
+          "line": 25486,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %76), !enzyme_cache_free !1477"
+        },
+        {
+          "line": 25487,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %77), !enzyme_cache_free !1479"
+        },
+        {
+          "line": 25488,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %78), !enzyme_cache_free !1481"
+        },
+        {
+          "line": 25489,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %79), !enzyme_cache_free !1483"
+        },
+        {
+          "line": 25490,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %80), !enzyme_cache_free !1485"
+        },
+        {
+          "line": 25491,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %81), !enzyme_cache_free !1487"
+        },
+        {
+          "line": 25492,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %82), !enzyme_cache_free !1489"
+        },
+        {
+          "line": 25493,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %83), !enzyme_cache_free !1491"
+        },
+        {
+          "line": 25494,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %84), !enzyme_cache_free !1493"
+        },
+        {
+          "line": 25495,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %85), !enzyme_cache_free !1495"
+        }
+      ]
+    },
+    "diffe_ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_": {
+      "line": 26081,
+      "calls": {
+        "free": 4
+      },
+      "allocations": [
+        {
+          "line": 26090,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 26092,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 26094,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 26096,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12), !enzyme_cache_free !1195"
+        }
+      ]
+    },
+    "diffe_ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.7": {
+      "line": 26107,
+      "calls": {
+        "free": 4
+      },
+      "allocations": [
+        {
+          "line": 26116,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13\"), !enzyme_cache_free !1265"
+        },
+        {
+          "line": 26118,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap), !enzyme_cache_free !1267"
+        },
+        {
+          "line": 26120,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap\"), !enzyme_cache_free !1269"
+        },
+        {
+          "line": 26122,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12), !enzyme_cache_free !1271"
+        }
+      ]
+    },
+    "diffe_ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E": {
+      "line": 26130,
+      "calls": {
+        "free": 4
+      },
+      "allocations": [
+        {
+          "line": 26145,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %1), !enzyme_cache_free !1333"
+        },
+        {
+          "line": 26147,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap16), !enzyme_cache_free !1335"
+        },
+        {
+          "line": 26149,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap\"), !enzyme_cache_free !1337"
+        },
+        {
+          "line": 26151,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap17), !enzyme_cache_free !1339"
+        }
+      ]
+    },
+    "diffe_ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.8": {
+      "line": 26156,
+      "calls": {
+        "free": 4
+      },
+      "allocations": [
+        {
+          "line": 26165,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13\"), !enzyme_cache_free !1341"
+        },
+        {
+          "line": 26167,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap), !enzyme_cache_free !1343"
+        },
+        {
+          "line": 26169,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap\"), !enzyme_cache_free !1345"
+        },
+        {
+          "line": 26171,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12), !enzyme_cache_free !1347"
+        }
+      ]
+    },
+    "diffegp_full": {
+      "line": 26179,
+      "calls": {
+        "exp": 49,
+        "llvm.fabs.f64": 18,
+        "llvm.smax.i64": 25,
+        "pow": 4,
+        "llvm.ctpop.i64": 6,
+        "llvm.ctlz.i64": 6,
+        "realloc": 13,
+        "llvm.smin.i64": 9,
+        "llvm.smax.i128": 2,
+        "llvm.umin.i128": 2,
+        "llvm.experimental.cttz.elts.i64.v16i1": 2,
+        "log": 3,
+        "free": 121,
+        "sqrt": 4,
+        "llvm.cos.f64": 1,
+        "llvm.memset.p0.i64": 2,
+        "diffe_ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E": 1,
+        "diffe_ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.8": 1,
+        "diffe_ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_": 2,
+        "diffe_ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.7": 1
+      },
+      "allocations": [
+        {
+          "line": 26528,
+          "callee": "realloc",
+          "ir": "%240 = tail call ptr @realloc(ptr %loopLimit_cache398.2, i64 %239) #20"
+        },
+        {
+          "line": 26638,
+          "callee": "realloc",
+          "ir": "%286 = tail call ptr @realloc(ptr %loopLimit_cache400.2, i64 %285) #20"
+        },
+        {
+          "line": 27078,
+          "callee": "realloc",
+          "ir": "%453 = tail call ptr @realloc(ptr %loopLimit_cache413.2, i64 %452) #20"
+        },
+        {
+          "line": 27230,
+          "callee": "realloc",
+          "ir": "%527 = tail call ptr @realloc(ptr %loopLimit_cache418.3, i64 %526) #20"
+        },
+        {
+          "line": 27404,
+          "callee": "realloc",
+          "ir": "%608 = tail call ptr @realloc(ptr %loopLimit_cache423.3, i64 %607) #20"
+        },
+        {
+          "line": 27803,
+          "callee": "realloc",
+          "ir": "%824 = tail call ptr @realloc(ptr %_cache2142.3, i64 %823) #20"
+        },
+        {
+          "line": 27804,
+          "callee": "realloc",
+          "ir": "%825 = tail call ptr @realloc(ptr %_cache2139.3, i64 %823) #20"
+        },
+        {
+          "line": 27805,
+          "callee": "realloc",
+          "ir": "%826 = tail call ptr @realloc(ptr %_cache2132.3, i64 %823) #20"
+        },
+        {
+          "line": 27806,
+          "callee": "realloc",
+          "ir": "%827 = tail call ptr @realloc(ptr %_cache2129.3, i64 %823) #20"
+        },
+        {
+          "line": 27807,
+          "callee": "realloc",
+          "ir": "%828 = tail call ptr @realloc(ptr %_cache2085.3, i64 %823) #20"
+        },
+        {
+          "line": 27808,
+          "callee": "realloc",
+          "ir": "%829 = tail call ptr @realloc(ptr %_cache2082.3, i64 %823) #20"
+        },
+        {
+          "line": 27809,
+          "callee": "realloc",
+          "ir": "%830 = tail call ptr @realloc(ptr %_cache2037.3, i64 %823) #20"
+        },
+        {
+          "line": 27810,
+          "callee": "realloc",
+          "ir": "%831 = tail call ptr @realloc(ptr %_cache1977.3, i64 %823) #20"
+        },
+        {
+          "line": 28447,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %49), !enzyme_cache_free !1598"
+        },
+        {
+          "line": 28454,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi449\"), !enzyme_cache_free !1600"
+        },
+        {
+          "line": 28455,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %89), !enzyme_cache_free !1602"
+        },
+        {
+          "line": 28456,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi450\"), !enzyme_cache_free !1525"
+        },
+        {
+          "line": 28457,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %1151), !enzyme_cache_free !1604"
+        },
+        {
+          "line": 28458,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi\"), !enzyme_cache_free !1523"
+        },
+        {
+          "line": 28459,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %1152), !enzyme_cache_free !1606"
+        },
+        {
+          "line": 28573,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 28575,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 28577,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 28579,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 28656,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1002\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 28658,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1003), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 28660,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1004\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 28662,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1005), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 29220,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1009\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 29222,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1010), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 29224,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1011\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 29226,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1012), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 29245,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %loopLimit_cache398.0), !enzyme_cache_free !1623"
+        },
+        {
+          "line": 29246,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %48), !enzyme_cache_free !1625"
+        },
+        {
+          "line": 29264,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2224), !enzyme_cache_free !1627"
+        },
+        {
+          "line": 29390,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1016\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 29392,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1017), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 29394,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1018\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 29396,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1019), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 29404,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %loopLimit_cache400.0), !enzyme_cache_free !1636"
+        },
+        {
+          "line": 29405,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %59), !enzyme_cache_free !1638"
+        },
+        {
+          "line": 29406,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %60), !enzyme_cache_free !1640"
+        },
+        {
+          "line": 29407,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %61), !enzyme_cache_free !1642"
+        },
+        {
+          "line": 29425,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2267), !enzyme_cache_free !1645"
+        },
+        {
+          "line": 29428,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2276), !enzyme_cache_free !1648"
+        },
+        {
+          "line": 29431,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2285), !enzyme_cache_free !1651"
+        },
+        {
+          "line": 29573,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1023\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 29575,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1024), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 29577,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1025\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 29579,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1026), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 29592,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1030\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 29594,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1031), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 29596,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1032\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 29598,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1033), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 29702,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1037\"), !enzyme_cache_free !1239"
+        },
+        {
+          "line": 29704,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1038), !enzyme_cache_free !1241"
+        },
+        {
+          "line": 29706,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1039\"), !enzyme_cache_free !1243"
+        },
+        {
+          "line": 29708,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1040), !enzyme_cache_free !1245"
+        },
+        {
+          "line": 29782,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %88), !enzyme_cache_free !1674"
+        },
+        {
+          "line": 29878,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1043\"), !enzyme_cache_free !1265"
+        },
+        {
+          "line": 29880,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1044), !enzyme_cache_free !1267"
+        },
+        {
+          "line": 29882,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1045\"), !enzyme_cache_free !1269"
+        },
+        {
+          "line": 29884,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1046), !enzyme_cache_free !1271"
+        },
+        {
+          "line": 29897,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %87), !enzyme_cache_free !1687"
+        },
+        {
+          "line": 29966,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1049\"), !enzyme_cache_free !1265"
+        },
+        {
+          "line": 29968,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1050), !enzyme_cache_free !1267"
+        },
+        {
+          "line": 29970,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1051\"), !enzyme_cache_free !1269"
+        },
+        {
+          "line": 29972,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1052), !enzyme_cache_free !1271"
+        },
+        {
+          "line": 29980,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %47), !enzyme_cache_free !1695"
+        },
+        {
+          "line": 30041,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i1063\")"
+        },
+        {
+          "line": 30043,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i1064)"
+        },
+        {
+          "line": 30045,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i1065\")"
+        },
+        {
+          "line": 30047,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i1066)"
+        },
+        {
+          "line": 30188,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %1536), !enzyme_cache_free !1305"
+        },
+        {
+          "line": 30189,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %1537), !enzyme_cache_free !1307"
+        },
+        {
+          "line": 30233,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %loopLimit_cache413.0), !enzyme_cache_free !1718"
+        },
+        {
+          "line": 30237,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %69), !enzyme_cache_free !1720"
+        },
+        {
+          "line": 30238,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %70), !enzyme_cache_free !1722"
+        },
+        {
+          "line": 30239,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %71), !enzyme_cache_free !1724"
+        },
+        {
+          "line": 30240,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %72), !enzyme_cache_free !1726"
+        },
+        {
+          "line": 30304,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2315), !enzyme_cache_free !1731"
+        },
+        {
+          "line": 30434,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %1627), !enzyme_cache_free !1305"
+        },
+        {
+          "line": 30435,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %1628), !enzyme_cache_free !1307"
+        },
+        {
+          "line": 30556,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %loopLimit_cache418.0), !enzyme_cache_free !1756"
+        },
+        {
+          "line": 30557,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %40), !enzyme_cache_free !1758"
+        },
+        {
+          "line": 30558,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %41), !enzyme_cache_free !1760"
+        },
+        {
+          "line": 30559,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %42), !enzyme_cache_free !1762"
+        },
+        {
+          "line": 30560,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %50), !enzyme_cache_free !1764"
+        },
+        {
+          "line": 30561,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %51), !enzyme_cache_free !1766"
+        },
+        {
+          "line": 30562,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %52), !enzyme_cache_free !1768"
+        },
+        {
+          "line": 30563,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %53), !enzyme_cache_free !1770"
+        },
+        {
+          "line": 30564,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %54), !enzyme_cache_free !1772"
+        },
+        {
+          "line": 30565,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %55), !enzyme_cache_free !1774"
+        },
+        {
+          "line": 30566,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %56), !enzyme_cache_free !1776"
+        },
+        {
+          "line": 30567,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %79), !enzyme_cache_free !1778"
+        },
+        {
+          "line": 30568,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %80), !enzyme_cache_free !1780"
+        },
+        {
+          "line": 30623,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2243), !enzyme_cache_free !1786"
+        },
+        {
+          "line": 30626,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2252), !enzyme_cache_free !1789"
+        },
+        {
+          "line": 30824,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %loopLimit_cache423.0), !enzyme_cache_free !1808"
+        },
+        {
+          "line": 30825,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %73), !enzyme_cache_free !1810"
+        },
+        {
+          "line": 30826,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %74), !enzyme_cache_free !1812"
+        },
+        {
+          "line": 30861,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2329), !enzyme_cache_free !1815"
+        },
+        {
+          "line": 30864,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2338), !enzyme_cache_free !1818"
+        },
+        {
+          "line": 31059,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %68), !enzyme_cache_free !1829"
+        },
+        {
+          "line": 31270,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %67), !enzyme_cache_free !1832"
+        },
+        {
+          "line": 31353,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %43), !enzyme_cache_free !1835"
+        },
+        {
+          "line": 31354,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache1977.0), !enzyme_cache_free !1837"
+        },
+        {
+          "line": 31355,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %44), !enzyme_cache_free !1839"
+        },
+        {
+          "line": 31356,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %45), !enzyme_cache_free !1841"
+        },
+        {
+          "line": 31357,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache2037.0), !enzyme_cache_free !1843"
+        },
+        {
+          "line": 31358,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache2082.0), !enzyme_cache_free !1845"
+        },
+        {
+          "line": 31359,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache2085.0), !enzyme_cache_free !1847"
+        },
+        {
+          "line": 31360,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %46), !enzyme_cache_free !1849"
+        },
+        {
+          "line": 31361,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache2129.0), !enzyme_cache_free !1851"
+        },
+        {
+          "line": 31362,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache2132.0), !enzyme_cache_free !1853"
+        },
+        {
+          "line": 31363,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache2139.0), !enzyme_cache_free !1855"
+        },
+        {
+          "line": 31364,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache2142.0), !enzyme_cache_free !1857"
+        },
+        {
+          "line": 31365,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %57), !enzyme_cache_free !1859"
+        },
+        {
+          "line": 31366,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %58), !enzyme_cache_free !1861"
+        },
+        {
+          "line": 31367,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %62), !enzyme_cache_free !1863"
+        },
+        {
+          "line": 31368,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %63), !enzyme_cache_free !1865"
+        },
+        {
+          "line": 31369,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %64), !enzyme_cache_free !1867"
+        },
+        {
+          "line": 31370,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %65), !enzyme_cache_free !1869"
+        },
+        {
+          "line": 31371,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %66), !enzyme_cache_free !1871"
+        },
+        {
+          "line": 31372,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %75), !enzyme_cache_free !1873"
+        },
+        {
+          "line": 31373,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %76), !enzyme_cache_free !1875"
+        },
+        {
+          "line": 31374,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %77), !enzyme_cache_free !1877"
+        },
+        {
+          "line": 31375,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %78), !enzyme_cache_free !1879"
+        },
+        {
+          "line": 31376,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %81), !enzyme_cache_free !1881"
+        },
+        {
+          "line": 31377,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %82), !enzyme_cache_free !1883"
+        },
+        {
+          "line": 31378,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %83), !enzyme_cache_free !1885"
+        },
+        {
+          "line": 31379,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %84), !enzyme_cache_free !1887"
+        },
+        {
+          "line": 31380,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %85), !enzyme_cache_free !1889"
+        },
+        {
+          "line": 31381,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %86), !enzyme_cache_free !1891"
+        }
+      ]
+    },
+    "diffegp_staged": {
+      "line": 31941,
+      "calls": {
+        "exp": 49,
+        "llvm.fabs.f64": 17,
+        "llvm.smax.i64": 24,
+        "pow": 4,
+        "llvm.ctpop.i64": 5,
+        "llvm.ctlz.i64": 5,
+        "realloc": 12,
+        "llvm.smin.i64": 9,
+        "llvm.smax.i128": 2,
+        "llvm.umin.i128": 2,
+        "llvm.experimental.cttz.elts.i64.v16i1": 2,
+        "log": 3,
+        "free": 110,
+        "sqrt": 3,
+        "llvm.memset.p0.i64": 2,
+        "diffe_ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E": 1,
+        "diffe_ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.8": 1,
+        "diffe_ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_": 2,
+        "diffe_ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.7": 1
+      },
+      "allocations": [
+        {
+          "line": 32259,
+          "callee": "realloc",
+          "ir": "%234 = tail call ptr @realloc(ptr %loopLimit_cache371.2, i64 %233) #20"
+        },
+        {
+          "line": 32692,
+          "callee": "realloc",
+          "ir": "%400 = tail call ptr @realloc(ptr %loopLimit_cache382.2, i64 %399) #20"
+        },
+        {
+          "line": 32844,
+          "callee": "realloc",
+          "ir": "%474 = tail call ptr @realloc(ptr %loopLimit_cache387.3, i64 %473) #20"
+        },
+        {
+          "line": 33018,
+          "callee": "realloc",
+          "ir": "%555 = tail call ptr @realloc(ptr %loopLimit_cache392.3, i64 %554) #20"
+        },
+        {
+          "line": 33417,
+          "callee": "realloc",
+          "ir": "%771 = tail call ptr @realloc(ptr %_cache1981.3, i64 %770) #20"
+        },
+        {
+          "line": 33418,
+          "callee": "realloc",
+          "ir": "%772 = tail call ptr @realloc(ptr %_cache1978.3, i64 %770) #20"
+        },
+        {
+          "line": 33419,
+          "callee": "realloc",
+          "ir": "%773 = tail call ptr @realloc(ptr %_cache1971.3, i64 %770) #20"
+        },
+        {
+          "line": 33420,
+          "callee": "realloc",
+          "ir": "%774 = tail call ptr @realloc(ptr %_cache1968.3, i64 %770) #20"
+        },
+        {
+          "line": 33421,
+          "callee": "realloc",
+          "ir": "%775 = tail call ptr @realloc(ptr %_cache1924.3, i64 %770) #20"
+        },
+        {
+          "line": 33422,
+          "callee": "realloc",
+          "ir": "%776 = tail call ptr @realloc(ptr %_cache1921.3, i64 %770) #20"
+        },
+        {
+          "line": 33423,
+          "callee": "realloc",
+          "ir": "%777 = tail call ptr @realloc(ptr %_cache1876.3, i64 %770) #20"
+        },
+        {
+          "line": 33424,
+          "callee": "realloc",
+          "ir": "%778 = tail call ptr @realloc(ptr %_cache1816.3, i64 %770) #20"
+        },
+        {
+          "line": 34048,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %85), !enzyme_cache_free !1987"
+        },
+        {
+          "line": 34055,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi416\"), !enzyme_cache_free !1989"
+        },
+        {
+          "line": 34056,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %90), !enzyme_cache_free !1991"
+        },
+        {
+          "line": 34057,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi417\"), !enzyme_cache_free !1921"
+        },
+        {
+          "line": 34058,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %1097), !enzyme_cache_free !1993"
+        },
+        {
+          "line": 34059,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi\"), !enzyme_cache_free !1919"
+        },
+        {
+          "line": 34060,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %1098), !enzyme_cache_free !1995"
+        },
+        {
+          "line": 34170,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 34172,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 34174,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 34176,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 34729,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i931\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 34731,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i932), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 34733,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i933\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 34735,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i934), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 34754,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %loopLimit_cache371.0), !enzyme_cache_free !2007"
+        },
+        {
+          "line": 34755,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %61), !enzyme_cache_free !2009"
+        },
+        {
+          "line": 34756,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %62), !enzyme_cache_free !2011"
+        },
+        {
+          "line": 34757,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %63), !enzyme_cache_free !2013"
+        },
+        {
+          "line": 34775,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2096), !enzyme_cache_free !2016"
+        },
+        {
+          "line": 34778,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2105), !enzyme_cache_free !2019"
+        },
+        {
+          "line": 34781,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2114), !enzyme_cache_free !2022"
+        },
+        {
+          "line": 34903,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i938\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 34905,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i939), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 34907,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i940\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 34909,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i941), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 34922,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i945\"), !enzyme_cache_free !1189"
+        },
+        {
+          "line": 34924,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i946), !enzyme_cache_free !1191"
+        },
+        {
+          "line": 34926,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i947\"), !enzyme_cache_free !1193"
+        },
+        {
+          "line": 34928,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i948), !enzyme_cache_free !1195"
+        },
+        {
+          "line": 35032,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i952\"), !enzyme_cache_free !1239"
+        },
+        {
+          "line": 35034,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i953), !enzyme_cache_free !1241"
+        },
+        {
+          "line": 35036,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i954\"), !enzyme_cache_free !1243"
+        },
+        {
+          "line": 35038,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i955), !enzyme_cache_free !1245"
+        },
+        {
+          "line": 35100,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %67), !enzyme_cache_free !2050"
+        },
+        {
+          "line": 35196,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i958\"), !enzyme_cache_free !1265"
+        },
+        {
+          "line": 35198,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i959), !enzyme_cache_free !1267"
+        },
+        {
+          "line": 35200,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i960\"), !enzyme_cache_free !1269"
+        },
+        {
+          "line": 35202,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i961), !enzyme_cache_free !1271"
+        },
+        {
+          "line": 35215,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %68), !enzyme_cache_free !2063"
+        },
+        {
+          "line": 35284,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i964\"), !enzyme_cache_free !1265"
+        },
+        {
+          "line": 35286,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i965), !enzyme_cache_free !1267"
+        },
+        {
+          "line": 35288,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i966\"), !enzyme_cache_free !1269"
+        },
+        {
+          "line": 35290,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i967), !enzyme_cache_free !1271"
+        },
+        {
+          "line": 35298,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %87), !enzyme_cache_free !2071"
+        },
+        {
+          "line": 35359,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi11_unwrap13.i978\")"
+        },
+        {
+          "line": 35361,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap.i979)"
+        },
+        {
+          "line": 35363,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %\"'mi_unwrap.i980\")"
+        },
+        {
+          "line": 35365,
+          "callee": "free",
+          "ir": "tail call void @free(ptr %_unwrap12.i981)"
+        },
+        {
+          "line": 35506,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %1416), !enzyme_cache_free !1305"
+        },
+        {
+          "line": 35507,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %1417), !enzyme_cache_free !1307"
+        },
+        {
+          "line": 35551,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %loopLimit_cache382.0), !enzyme_cache_free !2094"
+        },
+        {
+          "line": 35555,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %73), !enzyme_cache_free !2096"
+        },
+        {
+          "line": 35556,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %74), !enzyme_cache_free !2098"
+        },
+        {
+          "line": 35557,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %77), !enzyme_cache_free !2100"
+        },
+        {
+          "line": 35558,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %89), !enzyme_cache_free !2102"
+        },
+        {
+          "line": 35622,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2171), !enzyme_cache_free !2107"
+        },
+        {
+          "line": 35752,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %1507), !enzyme_cache_free !1305"
+        },
+        {
+          "line": 35753,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %1508), !enzyme_cache_free !1307"
+        },
+        {
+          "line": 35874,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %loopLimit_cache387.0), !enzyme_cache_free !2132"
+        },
+        {
+          "line": 35875,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %42), !enzyme_cache_free !2134"
+        },
+        {
+          "line": 35876,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %43), !enzyme_cache_free !2136"
+        },
+        {
+          "line": 35877,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %44), !enzyme_cache_free !2138"
+        },
+        {
+          "line": 35878,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %49), !enzyme_cache_free !2140"
+        },
+        {
+          "line": 35879,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %50), !enzyme_cache_free !2142"
+        },
+        {
+          "line": 35880,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %51), !enzyme_cache_free !2144"
+        },
+        {
+          "line": 35881,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %52), !enzyme_cache_free !2146"
+        },
+        {
+          "line": 35882,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %53), !enzyme_cache_free !2148"
+        },
+        {
+          "line": 35883,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %75), !enzyme_cache_free !2150"
+        },
+        {
+          "line": 35884,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %78), !enzyme_cache_free !2152"
+        },
+        {
+          "line": 35885,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %79), !enzyme_cache_free !2154"
+        },
+        {
+          "line": 35886,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %80), !enzyme_cache_free !2156"
+        },
+        {
+          "line": 35941,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2053), !enzyme_cache_free !2162"
+        },
+        {
+          "line": 35944,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2062), !enzyme_cache_free !2165"
+        },
+        {
+          "line": 36142,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %loopLimit_cache392.0), !enzyme_cache_free !2184"
+        },
+        {
+          "line": 36143,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %64), !enzyme_cache_free !2186"
+        },
+        {
+          "line": 36144,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %71), !enzyme_cache_free !2188"
+        },
+        {
+          "line": 36179,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2123), !enzyme_cache_free !2191"
+        },
+        {
+          "line": 36182,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %forfree2145), !enzyme_cache_free !2194"
+        },
+        {
+          "line": 36377,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %86), !enzyme_cache_free !2205"
+        },
+        {
+          "line": 36588,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %54), !enzyme_cache_free !2208"
+        },
+        {
+          "line": 36671,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %45), !enzyme_cache_free !2211"
+        },
+        {
+          "line": 36672,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache1816.0), !enzyme_cache_free !2213"
+        },
+        {
+          "line": 36673,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %46), !enzyme_cache_free !2215"
+        },
+        {
+          "line": 36674,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %47), !enzyme_cache_free !2217"
+        },
+        {
+          "line": 36675,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache1876.0), !enzyme_cache_free !2219"
+        },
+        {
+          "line": 36676,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache1921.0), !enzyme_cache_free !2221"
+        },
+        {
+          "line": 36677,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache1924.0), !enzyme_cache_free !2223"
+        },
+        {
+          "line": 36678,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %48), !enzyme_cache_free !2225"
+        },
+        {
+          "line": 36679,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache1968.0), !enzyme_cache_free !2227"
+        },
+        {
+          "line": 36680,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache1971.0), !enzyme_cache_free !2229"
+        },
+        {
+          "line": 36681,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache1978.0), !enzyme_cache_free !2231"
+        },
+        {
+          "line": 36682,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %_cache1981.0), !enzyme_cache_free !2233"
+        },
+        {
+          "line": 36683,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %55), !enzyme_cache_free !2235"
+        },
+        {
+          "line": 36684,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %56), !enzyme_cache_free !2237"
+        },
+        {
+          "line": 36685,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %57), !enzyme_cache_free !2239"
+        },
+        {
+          "line": 36686,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %58), !enzyme_cache_free !2241"
+        },
+        {
+          "line": 36687,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %59), !enzyme_cache_free !2243"
+        },
+        {
+          "line": 36688,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %60), !enzyme_cache_free !2245"
+        },
+        {
+          "line": 36689,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %65), !enzyme_cache_free !2247"
+        },
+        {
+          "line": 36690,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %66), !enzyme_cache_free !2249"
+        },
+        {
+          "line": 36691,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %69), !enzyme_cache_free !2251"
+        },
+        {
+          "line": 36692,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %70), !enzyme_cache_free !2253"
+        },
+        {
+          "line": 36693,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %72), !enzyme_cache_free !2255"
+        },
+        {
+          "line": 36694,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %76), !enzyme_cache_free !2257"
+        },
+        {
+          "line": 36695,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %81), !enzyme_cache_free !2259"
+        },
+        {
+          "line": 36696,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %82), !enzyme_cache_free !2261"
+        },
+        {
+          "line": 36697,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %83), !enzyme_cache_free !2263"
+        },
+        {
+          "line": 36698,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %84), !enzyme_cache_free !2265"
+        },
+        {
+          "line": 36699,
+          "callee": "free",
+          "ir": "tail call void @free(ptr nonnull %88), !enzyme_cache_free !2267"
+        }
+      ]
+    }
+  }
+}

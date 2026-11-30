@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so",
+  "fixture": "dense_GPoff_T512_bp448",
+  "observer": "Hardware breakpoints at existing native vector.body PCs; no source/IR/binary edits",
+  "offsets": {
+    "original": 191697,
+    "full": 232399,
+    "staged": 270746
+  },
+  "counts": {
+    "original": 28,
+    "full": 28,
+    "staged": 28
+  },
+  "installed": true,
+  "errors": [],
+  "image_base": 135825277464576,
+  "exit_code": 0,
+  "expected_counts": {
+    "original": 28,
+    "full": 28,
+    "staged": 28
+  }
+}

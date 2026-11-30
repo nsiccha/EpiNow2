@@ -1,0 +1,64 @@
+{
+  "status": "portable_c_passed",
+  "request": "ReactiveKernels:cran 2026-11-30T20:35:39: bounded consumer re-export of the frozen static NB2 optimized.ll with the repaired six-patch LLVM-CBE; GCC R build and check first, then AddressSanitizer only within explicit bounds.",
+  "input_ir_sha256": "fb507bdadb5624d8b4d92ed32e2735ba9afffb4a2e7414b5919e82fb7cce2470",
+  "input_ir_source": "../fixed-dispersion-static-952f/ (static activity, libEnzyme 952fea4f, emitted C++ e907741d, model 12bdb394, compiler 7ae40810); unchanged",
+  "llvm_cbe": {
+    "sha256": "c2a0d3050cc35c18216a23b7073a76074a53aebcb0b6c926f52f663554544e5b",
+    "patches": "six-patch series including the insertvalue-chain repair (snag llvm-cbe-nb2-sta-e9f505ad, decision 1f40fs1, delivered as RK 9880f26a)",
+    "source_path": "/home/niko/scratch/kb-agent-tmp/ReactiveKerne-337e29e948/claude-1000/-home-niko--local-state-kb-agents-worktrees-ReactiveKernels-cran-snag-llvm-cbe-nb2-sta-e9f505ad/c283cc9b-5482-4778-8737-23e3f0abc42f/scratchpad/build-six/tools/llvm-cbe/llvm-cbe",
+    "note": "The run used the handler's reference build (source_path). The owner later published the same binary, byte-identical, at durable_path, with source and build verification (all 195 files match upstream plus the six canonical 9880f26a patches; maintained gate 48 checks). Its provenance.json and gate-receipt.json are kept in llvm-cbe-tool/.",
+    "durable_path": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-six-9880f26/llvm-cbe",
+    "provenance_sha256": {
+      "provenance.json": "4b888c1a5a59384f2c9535505c1eebe6d66f0560a349549e85ab249d692b6de2",
+      "gate-receipt.json": "3652eadbfc8a46c63c41f50e1ead4867e0b9e3e68d211d81254e5032eced3aec"
+    }
+  },
+  "kernel_c_sha256": "3f5798f75fb7eeed630c1be074cd7df596fbb2cd750dd7facf1f85bbf8bb4008",
+  "kernel_c_matches_handler_report": true,
+  "limits": "llvm-cbe and gcc under ulimit -v 8 GB and 300 s; R CMD SHLIB 8 GB and 600 s; check_compiled.R 600 s; Clang ASan compile 6 GB and 300 s; ASan harness 300 s; whole run under one compute token (--memory 10). Peak anonymous memory 1.61 GiB; elapsed 146 s.",
+  "stack_frames": {
+    "largest_bytes": 75312,
+    "total_bytes": 162000,
+    "r_c_stack_bytes": 7969177,
+    "previous_export_with_f7ca4611": "largest 7,171,872; total 11,041,616 (../fixed-dispersion-static-952f/)"
+  },
+  "gcc_warning": "One -Waggressive-loop-optimizations warning remains at the CBE wide-load macro (kernel.c:24), as in the previous export.",
+  "r_check": {
+    "result": "PASS",
+    "summary": {
+      "points": 42,
+      "malformed_inputs_rejected": 12,
+      "density_max_absolute_error": 1.3882868188375141e-09,
+      "gradient_max_scaled_fd_error": 7.236563507129357e-09,
+      "stan_gradient_max_absolute_difference": 0.12384936341550201,
+      "attribution_max_absolute_residual": 2.42583651477446e-06,
+      "attribution_max_scaled_residual": 3.780023396044044e-12
+    },
+    "bit_identical_to_native_llvm_run": true,
+    "compared_value_and_gradient_entries": 126,
+    "detail": "check_compiled.R on the gcc-built library under R's normal C stack: all assertions pass. Every density and gradient entry matches the native LLVM run in ../fixed-dispersion-static-952f/comparison.json bit for bit."
+  },
+  "c_address_sanitizer": {
+    "result": "PASS",
+    "summary": {
+      "points": 42,
+      "repetitions": 20,
+      "sampler_chains": 0,
+      "inputs_bitwise_preserved": true,
+      "repeats_identical": true
+    },
+    "detail": "Clang 21 -O1 -fsanitize=address on kernel.c, UBSan on the adapter and driver; 42 points x 20 repetitions; sanitizer.log is empty."
+  },
+  "sampler_chains": 0,
+  "fits": 0,
+  "new_enzyme_or_stan_generation": 0,
+  "durable_copy": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/nb2-fixed-static-c6 (complete run directory, including the exporter, kernel.c and libraries)",
+  "large_artefacts_sha256": {
+    "c/kernel.c": "3f5798f75fb7eeed630c1be074cd7df596fbb2cd750dd7facf1f85bbf8bb4008",
+    "c/rkcranbridge.so": "534096d39c7ae2f5c92794badba8699632bb4b3c7db357d38f2aa99a00cea5ed",
+    "c/check-sanitizer-c": "6a57f1d4aa70391f204a24717e4e6fe40509339a2b9ef065542d08b141481e0a",
+    "c/asan-kernel-build.log": "a0a6ac992b04a5ce73cb4c8965e3432de67eaaf53334a3be85452304a4a40399",
+    "tool/llvm-cbe": "c2a0d3050cc35c18216a23b7073a76074a53aebcb0b6c926f52f663554544e5b"
+  }
+}

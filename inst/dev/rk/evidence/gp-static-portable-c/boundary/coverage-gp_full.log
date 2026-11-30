@@ -1,0 +1,4 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+PASS targeted short-q boundaries 2
+[Inferior 1 (process 2733307) exited normally]

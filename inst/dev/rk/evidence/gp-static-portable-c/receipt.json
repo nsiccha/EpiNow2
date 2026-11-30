@@ -1,0 +1,363 @@
+{
+  "status": "PASS: repaired C export and GCC/Clang numerical acceptance on frozen static-Enzyme IR",
+  "model_sha256": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+  "numeric_emitter_commit": "cec2f75896841d9ef62f6d68096d7b94f5884537",
+  "libEnzyme_commit": "952fea4f5fd736bd1093cd3781d4f393fc1012b6",
+  "optimized_IR": {
+    "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll",
+    "sha256": "4ba130b420fa7a928b7bbadcfcfe69dd35777c7742314563da3fd2c511ba5ada"
+  },
+  "native_library": {
+    "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so",
+    "sha256": "719eadd4a303de36cf1359a9e7beb5034c8d6f423b7c28048105e810cde68a12"
+  },
+  "CBE": {
+    "path": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b/llvm-cbe",
+    "sha256": "9e51b23edd7f9f0745cff6e48dced376d07073abc9fbb990cf0d8fbfdad54551",
+    "RK_patch_commit": "2d8801bf8cd638c1558d14c702320023e78a58ac",
+    "complete_patched_git_tree": "921e30e8604f7054ffea11d45e159e7146c2fa29",
+    "provenance_path": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b/provenance.json",
+    "provenance_sha256": "10693befe5b8a6054d82fe18875e9b2b9fc1d298f66fad532ddf23d9473b5cb5"
+  },
+  "prior_failure": {
+    "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/failure-receipt.json",
+    "sha256": "170d3efebb4429564e6ff19fe281b2bee5cab3ff1fbf0085ba7db8043f367f7b",
+    "status": "Historical CBEf7ca failure preserved; superseded for this exact frozen GP artifact by the new five-patch exporter, without changing IR or AD."
+  },
+  "backends": {
+    "gcc": {
+      "status": "PASS",
+      "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-gcc.so",
+      "library_sha256": "1769ed09805ed39c3331d568a5dadcd1c8e27cd222f5ddb15b2485b4b3352868",
+      "original_fixture_count": 16,
+      "long_fixture_count": 3,
+      "long_points": 6,
+      "long_FD_coordinates": 50,
+      "max_long_FD_scaled": 4.3094326521636287e-07,
+      "max_long_native_value_scaled": 0.0,
+      "max_long_native_full_gradient_scaled": 0.0,
+      "max_original16_native_staged_gradient_scaled": 0.0,
+      "same_buffer_gate": {
+        "original16_instances": 48,
+        "long_instances": 18,
+        "primal_calls": 468,
+        "gradient_calls": 234,
+        "status3_recoveries": 18,
+        "exact_repeat_value_and_gradient_bytes": true,
+        "input_and_basis_bytes_preserved": true,
+        "scope": "Counts cover repeat/recovery gates only; separate fixture checks and FD evaluations are additional."
+      }
+    },
+    "clang": {
+      "status": "PASS",
+      "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-clang.so",
+      "library_sha256": "13aaa62764fa0234a261cb451e6b8818c41e3ff855c445f4bf06ceec4032c5ae",
+      "original_fixture_count": 16,
+      "long_fixture_count": 3,
+      "long_points": 6,
+      "long_FD_coordinates": 50,
+      "max_long_FD_scaled": 4.3094326521636287e-07,
+      "max_long_native_value_scaled": 0.0,
+      "max_long_native_full_gradient_scaled": 0.0,
+      "max_original16_native_staged_gradient_scaled": 0.0,
+      "same_buffer_gate": {
+        "original16_instances": 48,
+        "long_instances": 18,
+        "primal_calls": 468,
+        "gradient_calls": 234,
+        "status3_recoveries": 18,
+        "exact_repeat_value_and_gradient_bytes": true,
+        "input_and_basis_bytes_preserved": true,
+        "scope": "Counts cover repeat/recovery gates only; separate fixture checks and FD evaluations are additional."
+      }
+    }
+  },
+  "long_fixtures": [
+    {
+      "fixture": "sparse_GP_T512",
+      "point": "baseline",
+      "n_time": 512,
+      "bp_n": 2,
+      "gp_on": true,
+      "parameters": 23
+    },
+    {
+      "fixture": "sparse_GP_T512",
+      "point": "perturbed",
+      "n_time": 512,
+      "bp_n": 2,
+      "gp_on": true,
+      "parameters": 23
+    },
+    {
+      "fixture": "dense_GPoff_T512_bp448",
+      "point": "baseline",
+      "n_time": 512,
+      "bp_n": 448,
+      "gp_on": false,
+      "parameters": 451
+    },
+    {
+      "fixture": "dense_GPoff_T512_bp448",
+      "point": "perturbed",
+      "n_time": 512,
+      "bp_n": 448,
+      "gp_on": false,
+      "parameters": 451
+    },
+    {
+      "fixture": "dense_GP_T512_bp448",
+      "point": "baseline",
+      "n_time": 512,
+      "bp_n": 448,
+      "gp_on": true,
+      "parameters": 469
+    },
+    {
+      "fixture": "dense_GP_T512_bp448",
+      "point": "perturbed",
+      "n_time": 512,
+      "bp_n": 448,
+      "gp_on": true,
+      "parameters": 469
+    }
+  ],
+  "FD_scope": "Selected initial Rt/seed/scale, early/middle/late breakpoint effects and alpha/rho/first/last eta coordinates; two point vectors, central differences at h and h/2. All gradient components compared across original/full/staged, and against saved native reference for C.",
+  "coverage": {
+    "method": "Separate debugger processes with hardware breakpoints at vector.body instruction PCs in unchanged accepted native library. Numerical executions ran without debugger.",
+    "driver_runs": [
+      {
+        "status": "PASS",
+        "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so",
+        "fixture": "sparse_GP_T512",
+        "observer": "Hardware breakpoints at existing native vector.body PCs; no source/IR/binary edits",
+        "offsets": {
+          "original": 191697,
+          "full": 232399,
+          "staged": 270746
+        },
+        "counts": {
+          "original": 0,
+          "full": 0,
+          "staged": 0
+        },
+        "installed": true,
+        "errors": [],
+        "image_base": 129765967589376,
+        "exit_code": 0,
+        "expected_counts": {
+          "original": 0,
+          "full": 0,
+          "staged": 0
+        }
+      },
+      {
+        "status": "PASS",
+        "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so",
+        "fixture": "dense_GPoff_T512_bp448",
+        "observer": "Hardware breakpoints at existing native vector.body PCs; no source/IR/binary edits",
+        "offsets": {
+          "original": 191697,
+          "full": 232399,
+          "staged": 270746
+        },
+        "counts": {
+          "original": 28,
+          "full": 28,
+          "staged": 28
+        },
+        "installed": true,
+        "errors": [],
+        "image_base": 135825277464576,
+        "exit_code": 0,
+        "expected_counts": {
+          "original": 28,
+          "full": 28,
+          "staged": 28
+        }
+      },
+      {
+        "status": "PASS",
+        "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so",
+        "fixture": "dense_GP_T512_bp448",
+        "observer": "Hardware breakpoints at existing native vector.body PCs; no source/IR/binary edits",
+        "offsets": {
+          "original": 191697,
+          "full": 232399,
+          "staged": 270746
+        },
+        "counts": {
+          "original": 28,
+          "full": 28,
+          "staged": 28
+        },
+        "installed": true,
+        "errors": [],
+        "image_base": 136429481631744,
+        "exit_code": 0,
+        "expected_counts": {
+          "original": 28,
+          "full": 28,
+          "staged": 28
+        }
+      }
+    ],
+    "interpretation": "bp_n448 produces28 iterations of the16-lane vector body in each original/full/staged cut; bp_n2 control produces0. T512 alone does not establish entry.",
+    "IR_entry_thresholds": {
+      "original": "min(bp_n-1,q_length-3)>=431",
+      "full_and_staged": "min(bp_n-1,q_length-3)>=95"
+    },
+    "native_image_offsets": {
+      "original": "0x2ecd1",
+      "full": "0x38bcf",
+      "staged": "0x4219a"
+    },
+    "scope_limit": "This records native vector-body coverage, not C machine-PC coverage or vector.early.exit/cttz execution. Valid-input loop-body and result parity are tested; the separate CBE handler gate owns individual intrinsic edge cases."
+  },
+  "warnings": {
+    "suppressed": false,
+    "GCC": "One ABI alignment note retained",
+    "Clang": {
+      "parentheses_equality": 863,
+      "incompatible_library_redeclaration": {
+        "memset": "generated uint32_t argument versus builtin int",
+        "memcpy": "generated nonconst source pointer versus builtin const"
+      },
+      "total": 865
+    }
+  },
+  "resource_limits": {
+    "wall_per_command_seconds": 90,
+    "cpu_per_command_seconds": 80,
+    "address_space_bytes": 3221225472
+  },
+  "observed_C_stage_token_seconds": 31.75,
+  "observed_C_stage_peak_anonymous_GiB": 0.32,
+  "scope": "q-only Poisson path, runtime GP on/off and dense/sparse breakpoints, active nonstationary SE GP and bounded-rho midpoint. No claim of active NB2 validation or whole-package adoption.",
+  "constraints": {
+    "model_reemission": 0,
+    "new_Enzyme_passes": 0,
+    "IR_edits": 0,
+    "generated_C_edits": 0,
+    "extra_compiler_workarounds": 0,
+    "Stan_compiles": 0,
+    "fits": 0,
+    "chains": 0,
+    "inputs_and_historical_evidence_unchanged": true
+  },
+  "known_limits": [
+    "Raw upstream Stan gradient gap remains finite-Newton versus implicit-root; this compiler gate does not change it.",
+    "Selected-coordinate FD is not a full~450-coordinate FD sweep; native-to-C comparison covers every gradient component.",
+    "Dense daily breakpoints are explicit valid stress fixtures, not a claim about package defaults."
+  ],
+  "evidence": {
+    "native-receipt.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/native-receipt.json",
+      "sha256": "6a160d2d1a9b26e5b739f52f76ef0a24b59225fbbb44d1f76d885187bad9c7a8"
+    },
+    "native-reference.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/native-reference.json",
+      "sha256": "afa2eb3cf65ae135c8ef11cfa83c2b372d7d86482273ab011ae3763995ead347"
+    },
+    "c-receipt.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-receipt.json",
+      "sha256": "3f413e533ecc8e246a5e4c2b520289822be2eb99567a3d5455ca24fdb0f63440"
+    },
+    "fixtures.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/fixtures.json",
+      "sha256": "b89befca21964303662090776d2eec804aede8cbd063871ad8882502cb42f0ec"
+    },
+    "make_fixtures.py": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/make_fixtures.py",
+      "sha256": "2a480a57b78c941446577c3d6fff3f21ede55268e656ab49c70ee747863a474f"
+    },
+    "api.py": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/api.py",
+      "sha256": "318570a4e131aebb889e5b92dcada77a2c03e5c5221cf51094c59d9f6bbe4621"
+    },
+    "check.py": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/check.py",
+      "sha256": "d20aedb820ae616addd9b8f5bba6063a73e7ebb093f9a8a9d83c319693c6bf68"
+    },
+    "coverage_driver.py": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/coverage_driver.py",
+      "sha256": "c85b59506da70ff64c6c1dbc16388d8b6a20e58abfc9e38662c4fa0abbdb3453"
+    },
+    "coverage.gdb": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/coverage.gdb",
+      "sha256": "e824bfe219ac020065a405938d242021a95f131eb5f34f2f3b58e80e3852a91c"
+    },
+    "run_native.py": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/run_native.py",
+      "sha256": "fa82dc06769aaa603e75175401f25640ce149fa1ac099020ccf493418f2c3e8d"
+    },
+    "run_c.py": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/run_c.py",
+      "sha256": "f8a51e9a20f379a84d7ba6eb88bf32cc5914928d5f1d1abba70ee5ab61947fa3"
+    },
+    "native-disassembly.txt": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/native-disassembly.txt",
+      "sha256": "82872b8b2ae51d8c5b49b864c146e84c1f188aeebb10f55d9bed7bf48da79497"
+    },
+    "c-export/kernel.c": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c",
+      "sha256": "9a581015fa4e8affe91097fa9f5226d408fda7a908660c6fbcc54ccfa1b84859"
+    },
+    "c-export/basis-gcc.so": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-gcc.so",
+      "sha256": "1769ed09805ed39c3331d568a5dadcd1c8e27cd222f5ddb15b2485b4b3352868"
+    },
+    "c-export/basis-clang.so": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-clang.so",
+      "sha256": "13aaa62764fa0234a261cb451e6b8818c41e3ff855c445f4bf06ceec4032c5ae"
+    },
+    "build-gcc.log": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/build-gcc.log",
+      "sha256": "d74cb81d26284853864050bf172aa1016cfb7b9b08458eb00e18d66acb1ec3da"
+    },
+    "build-clang.log": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/build-clang.log",
+      "sha256": "addf00b0916515c2753a28083e894e0da74db11245d0c183c472259cb12ec7bd"
+    },
+    "cbe-five-export.log": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/cbe-five-export.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "c-gcc-results.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-gcc-results.json",
+      "sha256": "66cb20cff79a1d314fc5cadd0bfe0ed79408406566a9d2da6814bbe34fb937d4"
+    },
+    "c-clang-results.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-clang-results.json",
+      "sha256": "bc9f987264f36047a891736d4a64f9f26f19d7e58f3dad6af7bedfaaae8e45a2"
+    },
+    "coverage-dense_GPoff_T512_bp448.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/coverage-dense_GPoff_T512_bp448.json",
+      "sha256": "f5328d7670e1323863ac2b17a4df9f97ee4bfd1d97bb17c8f3cd4f9af8ea4210"
+    },
+    "coverage-dense_GP_T512_bp448.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/coverage-dense_GP_T512_bp448.json",
+      "sha256": "02880ded1d559eb4d8372a45899187f8f7da08a99467f4d97b8bccd84fa56ea1"
+    },
+    "coverage-sparse_GP_T512.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/coverage-sparse_GP_T512.json",
+      "sha256": "fdede448282461f3a5bd2ff4b446efd021de484f4105690d59530a84880807bf"
+    },
+    "legacy16/emitted/repeat-compiled-clang-receipt.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/legacy16/emitted/repeat-compiled-clang-receipt.json",
+      "sha256": "497942e17dae5623d81ad05008459469f9a80b1f79d18718eae63b0c63288edf"
+    },
+    "legacy16/emitted/compiled-clang-receipt.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/legacy16/emitted/compiled-clang-receipt.json",
+      "sha256": "6794ad1a0bfa4a1ec369d85761576b451744d6afd4389aca1c793224ffe8691a"
+    },
+    "legacy16/emitted/repeat-compiled-gcc-receipt.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/legacy16/emitted/repeat-compiled-gcc-receipt.json",
+      "sha256": "c83fd80c9e52674d015cb05973c14aad6a8c0033f820d012d6dccdf6509a755a"
+    },
+    "legacy16/emitted/compiled-gcc-receipt.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/legacy16/emitted/compiled-gcc-receipt.json",
+      "sha256": "8653202c65fe8ed0ca711fa0eeb409e6f7b6574529f77101747c2ad2dcbbb638"
+    }
+  }
+}

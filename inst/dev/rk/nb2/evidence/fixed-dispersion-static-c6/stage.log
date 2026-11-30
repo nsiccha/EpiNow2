@@ -1,0 +1,28 @@
+
+[kb-run-compact] pid=3383312 pgid=3383312 argv=bash .cache/rk/nb2-static-952f-c6/stage.sh started=2026-11-30T19:36:28Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.mx03oW
+3f5798f75fb7eeed630c1be074cd7df596fbb2cd750dd7facf1f85bbf8bb4008  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/nb2-static-952f-c6/c/kernel.c
+largest_frame=75312 total_frames=162000 r_c_stack=7969177
+$points
+[1] 42
+
+$malformed_inputs_rejected
+[1] 12
+
+$density_max_absolute_error
+[1] 1.388287e-09
+
+$gradient_max_scaled_fd_error
+[1] 7.236564e-09
+
+$stan_gradient_max_absolute_difference
+[1] 0.1238494
+
+$attribution_max_absolute_residual
+[1] 2.425837e-06
+
+$attribution_max_scaled_residual
+[1] 3.780023e-12
+
+GCC R check passed; starting bounded AddressSanitizer build
+{"points":42,"repetitions":20,"sampler_chains":0,"inputs_bitwise_preserved":true,"repeats_identical":true}
+[kb-run-compact] exit=0 elapsed=146s ended=2026-11-30T19:38:54Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.mx03oW

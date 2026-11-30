@@ -29,7 +29,8 @@ and the supplied basis are constant.
 LLVM-CBE (`f7ca4611`) aborts while lowering `diffegp_original`, on the
 unsupported intrinsic `llvm.experimental.cttz.elts`. The compiler owner tracks
 this in snag `llvm-cbe-cttz-el-810b5534`. Native acceptance does not carry over
-to portable C.
+to portable C. This failure record is kept unchanged. A later export of the
+same IR with a repaired LLVM-CBE passes; see `../gp-static-portable-c/`.
 
 ## Timing (`benchmark-native/`)
 

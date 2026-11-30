@@ -1,0 +1,4 @@
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c: In function ‘llvm_icmp_sle_i64x16’:
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/kernel.c:821:55: note: the ABI for passing parameters with 128-byte alignment has changed in GCC 4.6
+  821 | static __forceinline struct l_vector_16_llvm_cbe_bool llvm_icmp_sle_i64x16(struct l_vector_16_uint64_t l, struct l_vector_16_uint64_t r) {
+      |                                                       ^~~~~~~~~~~~~~~~~~~~

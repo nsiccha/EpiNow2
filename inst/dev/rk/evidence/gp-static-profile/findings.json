@@ -1,0 +1,634 @@
+{
+  "status": "PASS bounded allocation diagnostic; no optimization implemented",
+  "artifact": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/basis-llvm.so",
+  "artifact_sha256": "719eadd4a303de36cf1359a9e7beb5034c8d6f423b7c28048105e810cde68a12",
+  "compiler_commit": "cec2f75896841d9ef62f6d68096d7b94f5884537",
+  "libEnzyme_commit": "952fea4f5fd736bd1093cd3781d4f393fc1012b6",
+  "model_sha256": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+  "summary": [
+    {
+      "fixture": "gp_off",
+      "n_time": 15,
+      "M": 4,
+      "parameters": 5,
+      "basis_length": 0,
+      "cuts": [
+        {
+          "cut": "gp_original",
+          "caller_output_bytes_excluded": {
+            "scalar_value": 8,
+            "gradient": 40
+          },
+          "borrowed_basis_bytes_excluded": 0,
+          "primal": {
+            "malloc_calls": 20,
+            "calloc_calls": 0,
+            "realloc_calls": 0,
+            "free_calls": 20,
+            "requested": 968,
+            "peak": 968,
+            "peak_count": 20,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 20
+          },
+          "gradient": {
+            "malloc_calls": 18,
+            "calloc_calls": 32,
+            "realloc_calls": 339,
+            "free_calls": 167,
+            "requested": 12948,
+            "peak": 8256,
+            "peak_count": 167,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 389
+          }
+        },
+        {
+          "cut": "gp_full",
+          "caller_output_bytes_excluded": {
+            "scalar_value": 8,
+            "gradient": 40
+          },
+          "borrowed_basis_bytes_excluded": 0,
+          "primal": {
+            "malloc_calls": 20,
+            "calloc_calls": 0,
+            "realloc_calls": 0,
+            "free_calls": 20,
+            "requested": 968,
+            "peak": 968,
+            "peak_count": 20,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 20
+          },
+          "gradient": {
+            "malloc_calls": 18,
+            "calloc_calls": 32,
+            "realloc_calls": 339,
+            "free_calls": 167,
+            "requested": 12948,
+            "peak": 8256,
+            "peak_count": 167,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 389
+          }
+        },
+        {
+          "cut": "gp_staged",
+          "caller_output_bytes_excluded": {
+            "scalar_value": 8,
+            "gradient": 40
+          },
+          "borrowed_basis_bytes_excluded": 0,
+          "primal": {
+            "malloc_calls": 20,
+            "calloc_calls": 0,
+            "realloc_calls": 0,
+            "free_calls": 20,
+            "requested": 968,
+            "peak": 968,
+            "peak_count": 20,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 20
+          },
+          "gradient": {
+            "malloc_calls": 18,
+            "calloc_calls": 32,
+            "realloc_calls": 339,
+            "free_calls": 167,
+            "requested": 12948,
+            "peak": 8256,
+            "peak_count": 167,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 389
+          }
+        }
+      ],
+      "basis_one_query_internal_requests": 0,
+      "basis_one_query_requested_bytes": 0,
+      "basis_public_query_plus_fill_internal_bytes": 0,
+      "caller_basis_output_bytes_excluded": 0
+    },
+    {
+      "fixture": "default_GP_prior_settings",
+      "n_time": 15,
+      "M": 4,
+      "parameters": 11,
+      "basis_length": 56,
+      "cuts": [
+        {
+          "cut": "gp_original",
+          "caller_output_bytes_excluded": {
+            "scalar_value": 8,
+            "gradient": 88
+          },
+          "borrowed_basis_bytes_excluded": 0,
+          "primal": {
+            "malloc_calls": 26,
+            "calloc_calls": 0,
+            "realloc_calls": 0,
+            "free_calls": 26,
+            "requested": 1272,
+            "peak": 1272,
+            "peak_count": 26,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 26
+          },
+          "gradient": {
+            "malloc_calls": 21,
+            "calloc_calls": 41,
+            "realloc_calls": 441,
+            "free_calls": 226,
+            "requested": 16580,
+            "peak": 10752,
+            "peak_count": 226,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 503
+          }
+        },
+        {
+          "cut": "gp_full",
+          "caller_output_bytes_excluded": {
+            "scalar_value": 8,
+            "gradient": 88
+          },
+          "borrowed_basis_bytes_excluded": 0,
+          "primal": {
+            "malloc_calls": 28,
+            "calloc_calls": 0,
+            "realloc_calls": 0,
+            "free_calls": 28,
+            "requested": 1736,
+            "peak": 1736,
+            "peak_count": 28,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 28
+          },
+          "gradient": {
+            "malloc_calls": 22,
+            "calloc_calls": 44,
+            "realloc_calls": 477,
+            "free_calls": 246,
+            "requested": 18660,
+            "peak": 12384,
+            "peak_count": 246,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 543
+          }
+        },
+        {
+          "cut": "gp_staged",
+          "caller_output_bytes_excluded": {
+            "scalar_value": 8,
+            "gradient": 88
+          },
+          "borrowed_basis_bytes_excluded": 448,
+          "primal": {
+            "malloc_calls": 24,
+            "calloc_calls": 0,
+            "realloc_calls": 0,
+            "free_calls": 24,
+            "requested": 1144,
+            "peak": 1144,
+            "peak_count": 24,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 24
+          },
+          "gradient": {
+            "malloc_calls": 20,
+            "calloc_calls": 38,
+            "realloc_calls": 441,
+            "free_calls": 222,
+            "requested": 16324,
+            "peak": 10496,
+            "peak_count": 222,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 499
+          }
+        }
+      ],
+      "basis_one_query_internal_requests": 4,
+      "basis_one_query_requested_bytes": 592,
+      "basis_public_query_plus_fill_internal_bytes": 1184,
+      "caller_basis_output_bytes_excluded": 448
+    },
+    {
+      "fixture": "more_basis",
+      "n_time": 15,
+      "M": 12,
+      "parameters": 19,
+      "basis_length": 180,
+      "cuts": [
+        {
+          "cut": "gp_original",
+          "caller_output_bytes_excluded": {
+            "scalar_value": 8,
+            "gradient": 152
+          },
+          "borrowed_basis_bytes_excluded": 0,
+          "primal": {
+            "malloc_calls": 26,
+            "calloc_calls": 0,
+            "realloc_calls": 0,
+            "free_calls": 26,
+            "requested": 1352,
+            "peak": 1352,
+            "peak_count": 26,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 26
+          },
+          "gradient": {
+            "malloc_calls": 21,
+            "calloc_calls": 41,
+            "realloc_calls": 539,
+            "free_calls": 229,
+            "requested": 25716,
+            "peak": 15424,
+            "peak_count": 229,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 601
+          }
+        },
+        {
+          "cut": "gp_full",
+          "caller_output_bytes_excluded": {
+            "scalar_value": 8,
+            "gradient": 152
+          },
+          "borrowed_basis_bytes_excluded": 0,
+          "primal": {
+            "malloc_calls": 28,
+            "calloc_calls": 0,
+            "realloc_calls": 0,
+            "free_calls": 28,
+            "requested": 2808,
+            "peak": 2808,
+            "peak_count": 28,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 28
+          },
+          "gradient": {
+            "malloc_calls": 22,
+            "calloc_calls": 44,
+            "realloc_calls": 607,
+            "free_calls": 250,
+            "requested": 32708,
+            "peak": 20512,
+            "peak_count": 250,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 673
+          }
+        },
+        {
+          "cut": "gp_staged",
+          "caller_output_bytes_excluded": {
+            "scalar_value": 8,
+            "gradient": 152
+          },
+          "borrowed_basis_bytes_excluded": 1440,
+          "primal": {
+            "malloc_calls": 24,
+            "calloc_calls": 0,
+            "realloc_calls": 0,
+            "free_calls": 24,
+            "requested": 1216,
+            "peak": 1216,
+            "peak_count": 24,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 24
+          },
+          "gradient": {
+            "malloc_calls": 20,
+            "calloc_calls": 38,
+            "realloc_calls": 539,
+            "free_calls": 225,
+            "requested": 25444,
+            "peak": 15152,
+            "peak_count": 225,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 597
+          }
+        }
+      ],
+      "basis_one_query_internal_requests": 4,
+      "basis_one_query_requested_bytes": 1592,
+      "basis_public_query_plus_fill_internal_bytes": 3184,
+      "caller_basis_output_bytes_excluded": 1440
+    },
+    {
+      "fixture": "SE_length100_basis16",
+      "n_time": 100,
+      "M": 16,
+      "parameters": 23,
+      "basis_length": 1584,
+      "cuts": [
+        {
+          "cut": "gp_original",
+          "caller_output_bytes_excluded": {
+            "scalar_value": 8,
+            "gradient": 184
+          },
+          "borrowed_basis_bytes_excluded": 0,
+          "primal": {
+            "malloc_calls": 26,
+            "calloc_calls": 0,
+            "realloc_calls": 0,
+            "free_calls": 26,
+            "requested": 6672,
+            "peak": 6672,
+            "peak_count": 26,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 26
+          },
+          "gradient": {
+            "malloc_calls": 21,
+            "calloc_calls": 41,
+            "realloc_calls": 2370,
+            "free_calls": 821,
+            "requested": 159012,
+            "peak": 92128,
+            "peak_count": 821,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 2432
+          }
+        },
+        {
+          "cut": "gp_full",
+          "caller_output_bytes_excluded": {
+            "scalar_value": 8,
+            "gradient": 184
+          },
+          "borrowed_basis_bytes_excluded": 0,
+          "primal": {
+            "malloc_calls": 28,
+            "calloc_calls": 0,
+            "realloc_calls": 0,
+            "free_calls": 28,
+            "requested": 19360,
+            "peak": 19360,
+            "peak_count": 28,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 28
+          },
+          "gradient": {
+            "malloc_calls": 22,
+            "calloc_calls": 44,
+            "realloc_calls": 2780,
+            "free_calls": 926,
+            "requested": 212212,
+            "peak": 132224,
+            "peak_count": 926,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 2846
+          }
+        },
+        {
+          "cut": "gp_staged",
+          "caller_output_bytes_excluded": {
+            "scalar_value": 8,
+            "gradient": 184
+          },
+          "borrowed_basis_bytes_excluded": 12672,
+          "primal": {
+            "malloc_calls": 24,
+            "calloc_calls": 0,
+            "realloc_calls": 0,
+            "free_calls": 24,
+            "requested": 5864,
+            "peak": 5864,
+            "peak_count": 24,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 24
+          },
+          "gradient": {
+            "malloc_calls": 20,
+            "calloc_calls": 38,
+            "realloc_calls": 2370,
+            "free_calls": 817,
+            "requested": 157396,
+            "peak": 90512,
+            "peak_count": 817,
+            "live": 0,
+            "live_count": 0,
+            "allocator_requests": 2428
+          }
+        }
+      ],
+      "basis_one_query_internal_requests": 4,
+      "basis_one_query_requested_bytes": 13496,
+      "basis_public_query_plus_fill_internal_bytes": 26992,
+      "caller_basis_output_bytes_excluded": 12672
+    }
+  ],
+  "measured_findings": [
+    {
+      "finding": "AD allocation requests dominate allocation count for the largest staged case",
+      "allocator_requests": 2428,
+      "realloc_requests": 2370,
+      "cumulative_requested_bytes": 157396,
+      "peak_live_requested_bytes": 90512,
+      "primal_allocator_requests": 24,
+      "primal_requested_bytes": 5864,
+      "all_tracked_allocations_freed": true
+    },
+    {
+      "finding": "Three nested GP tape buffers each grow four times for each of 99 rows",
+      "callsites": [
+        {
+          "caller": 146858,
+          "kind": 2,
+          "calls": 396,
+          "requested": 23760,
+          "minimum": 16,
+          "maximum": 128,
+          "symbol": "gp_staged_gradient",
+          "symbol_offset": 12890
+        },
+        {
+          "caller": 146890,
+          "kind": 2,
+          "calls": 396,
+          "requested": 23760,
+          "minimum": 16,
+          "maximum": 128,
+          "symbol": "gp_staged_gradient",
+          "symbol_offset": 12922
+        },
+        {
+          "caller": 146922,
+          "kind": 2,
+          "calls": 396,
+          "requested": 23760,
+          "minimum": 16,
+          "maximum": 128,
+          "symbol": "gp_staged_gradient",
+          "symbol_offset": 12954
+        }
+      ],
+      "combined_realloc_calls": 1188,
+      "combined_cumulative_requested_bytes": 71280,
+      "IR_lines": [
+        16346,
+        16349,
+        16352
+      ],
+      "identity_evidence": "Observed return offsets 0x23daa, 0x23dca, 0x23dea match the disassembled three consecutive inner-loop realloc calls. IR lines16332\u201316352 match their pointer-array indexing and exponential growth."
+    },
+    {
+      "finding": "Public basis length query computes and discards the basis, then fill computes it again",
+      "largest_internal_allocator_requests_per_query": 4,
+      "largest_internal_requested_bytes_per_query": 13496,
+      "two_query_total_internal_requested_bytes": 26992,
+      "caller_output_bytes": 12672,
+      "scope": "Preparation only, excluded from staged gradient calls."
+    },
+    {
+      "finding": "Generic primal filled<T> uses distinct owner-node and data allocations",
+      "source_file": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/gp_staged.cpp",
+      "source_lines": [
+        95,
+        101,
+        103
+      ],
+      "largest_staged_primal_arrays": 12,
+      "owner_nodes_total_requested_bytes": 192,
+      "array_data_total_requested_bytes": 5672
+    }
+  ],
+  "IR_observations": [
+    {
+      "location": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll:16332",
+      "observation": "For each outer row, three inner tape pointers reset to null and grow at runtime with __enzyme_exponentialallocation control."
+    },
+    {
+      "location": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll:16373",
+      "observation": "Reverse tape caches a value loaded from borrowed gp_basis; subsequent tape stores cache basis*weight and eta. The gp_basis argument is readonly in the optimized function signature."
+    },
+    {
+      "observation": "This is AD-generated nested storage, not a model heap allocation loop in the emitted primal. Runtime row and M loop structure remains retained."
+    }
+  ],
+  "next_step": {
+    "primary_owner": "libEnzyme generic cache/loop-tape analysis",
+    "proposal": "Use the exact GP inner-loop case as a generic dynamic rectangular-loop reproducer. Investigate eliminating legally recomputable readonly loads/products and allocating required tape using runtime-known extents instead of separately growing three buffers per outer iteration. Preserve checked-prefix/error behavior, input aliasing contract, runtime sizes and ordinary AD; no hand derivative or activity override.",
+    "secondary_owner": "ReactiveKernels generic C++ ownership/storage lowering",
+    "secondary_proposal": "Evaluate owner-node and temporary array storage only after the AD tape cause; source already measures two allocations per primal array. Any region-storage change needs ordinary AD and failure/ownership acceptance.",
+    "not_authorized_or_implemented_here": "No optimization code, altered alias guarantees, model-specific allocation cache, derivative rule, or new constraint."
+  },
+  "hypotheses_and_limits": [
+    "Thousands of small allocations are a concrete candidate overhead. Their share of the 73.86us gradient time is unmeasured; the instrumented run has no timing claim.",
+    "No allocation measurement of Stan was performed, so no claimed Stan/RK allocation ratio.",
+    "Readonly inputs do not alone license every cache-removal or noalias transformation; proof must include all reachable writes, aliasing and checked error behavior.",
+    "Cumulative requested bytes include every realloc capacity request and are not unique allocated bytes, RSS, or actual bytes copied.",
+    "Peak live bytes exclude allocator metadata, observer storage, caller-owned outputs and transient internal realloc copy peaks.",
+    "Static native acceptance remains scoped to q-only Poisson. Portable static C remains FAILED at unsupported cttz.elts; no CBE retry.",
+    "Raw Stan derivative mismatch from finite-Newton versus implicit-root differentiation remains unchanged; no timing, Stan compile, fits, or chains repeated."
+  ],
+  "validation": {
+    "model_or_AD_compilations": 0,
+    "timing_repetitions": 0,
+    "fits": 0,
+    "chains": 0,
+    "instrumented_calls_per_case": {
+      "density_primal": 3,
+      "gradient": 3,
+      "basis_length_query": 1,
+      "basis_fill": 1
+    },
+    "warm_calls": "One uninstrumented primal and gradient per cut before observed calls, plus basis preparation, to resolve symbols and verify reference.",
+    "original_full_staged_input_and_output_bytes": "all unchanged / exact repeat",
+    "all_final_live_bytes": 0,
+    "observer_selftest_failure": "Archived separately under observer-selftest-failure; compiler tail-called the final test free, fixed ownership attribution before any model profiling."
+  },
+  "evidence": {
+    "receipt.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/receipt.json",
+      "sha256": "034cd26c2bd84f4d0736349e2867cbe85459c8bfe0adc1ea267e1c12639f0d04"
+    },
+    "allocations.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/allocations.json",
+      "sha256": "0cf5481bf0187a5e9d84e3208161552bfcdc8ae0ca59e2f44aa4b9b777c0b830"
+    },
+    "ir-inventory.json": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/ir-inventory.json",
+      "sha256": "59521f191bc08c0f4a0fbbc874fcfc8528dbd7c45b5c1235ad008c1020de1a08"
+    },
+    "symbols.txt": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/symbols.txt",
+      "sha256": "2d13319ba00c596dc9cf506e18c4bcb8927cc6b10cf34e1ff509db01b2a760d6"
+    },
+    "observe.c": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/observe.c",
+      "sha256": "7409197c71dc0d3f0af7dabe3076eed1d0216976a5fd3addaf465538fddb074a"
+    },
+    "observe.so": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/observe.so",
+      "sha256": "b94af35e901dc427dc7ff8a7067ed7aafd927b6809a43431640b6595c671f521"
+    },
+    "profile.py": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/profile.py",
+      "sha256": "20b705e62f7f9dae99eea2014d32a0f1ec6704c372ffa5ff0e73a01c37ae22cb"
+    },
+    "run.py": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/run.py",
+      "sha256": "001913c8f36a7450c03db880c057c921c5536ab7259617e5118dbb9de5576cc3"
+    },
+    "profile.log": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/profile.log",
+      "sha256": "1cf0da9e4674772e7d7fe866571c64bf704938c9720fda37660fbc97595cadb9"
+    },
+    "build-observer.log": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/build-observer.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gp-inner-tape.ll.txt": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/gp-inner-tape.ll.txt",
+      "sha256": "14e55d5c944a9b8546363c16667b58578ef9aeab3bddca1189c883caf404b9b0"
+    },
+    "gp-inner-primal.cpp.txt": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/gp-inner-primal.cpp.txt",
+      "sha256": "d45960a668d8e54b8b8b74da9f411bf5dec9880c02d1b117a3c5eface106c289"
+    },
+    "gp-inner-disassembly.txt": {
+      "path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-profile/gp-inner-disassembly.txt",
+      "sha256": "6b802fa2d5f3d280d490b72ca8857e856efdd05d4d42074c09cce0c055accddd"
+    }
+  },
+  "excerpt_provenance": {
+    "gp-inner-tape.ll.txt": {
+      "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/export/optimized.ll",
+      "source_sha256": "4ba130b420fa7a928b7bbadcfcfe69dd35777c7742314563da3fd2c511ba5ada",
+      "first_line": 16280,
+      "last_line": 16395
+    },
+    "gp-inner-primal.cpp.txt": {
+      "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-952fea/emitted/gp_staged.cpp",
+      "source_sha256": "ccfb3580ccbfe8ac2c49e4abd1eb3df35ca47daccdb781d41e2277cf1a515bce",
+      "first_line": 845,
+      "last_line": 926
+    }
+  }
+}

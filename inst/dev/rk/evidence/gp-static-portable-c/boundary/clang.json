@@ -1,0 +1,68 @@
+{
+  "status": "PASS",
+  "library": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/static-gp-long-acceptance/c-export/basis-clang.so",
+  "library_sha256": "13aaa62764fa0234a261cb451e6b8818c41e3ff855c445f4bf06ceec4032c5ae",
+  "rows": [
+    {
+      "cut": "gp_original",
+      "q_length_descriptor": 434,
+      "q_allocation_length": 451,
+      "status": 3,
+      "sentinel_untouched": true,
+      "inputs_unchanged": true,
+      "invalid_gradient_bytes_sha256": "86c38c4fc9e00aa1e4bf3a69d9f77bc883a9f396fdd846c298354e6c705a94c5",
+      "same_instance_valid_recovery_exact": true
+    },
+    {
+      "cut": "gp_original",
+      "q_length_descriptor": 450,
+      "q_allocation_length": 451,
+      "status": 3,
+      "sentinel_untouched": true,
+      "inputs_unchanged": true,
+      "invalid_gradient_bytes_sha256": "a61b64300ee29bd6071e142d527eedbd0c17db3229741a82c736f7d84714e41c",
+      "same_instance_valid_recovery_exact": true
+    },
+    {
+      "cut": "gp_full",
+      "q_length_descriptor": 434,
+      "q_allocation_length": 451,
+      "status": 3,
+      "sentinel_untouched": true,
+      "inputs_unchanged": true,
+      "invalid_gradient_bytes_sha256": "86c38c4fc9e00aa1e4bf3a69d9f77bc883a9f396fdd846c298354e6c705a94c5",
+      "same_instance_valid_recovery_exact": true
+    },
+    {
+      "cut": "gp_full",
+      "q_length_descriptor": 450,
+      "q_allocation_length": 451,
+      "status": 3,
+      "sentinel_untouched": true,
+      "inputs_unchanged": true,
+      "invalid_gradient_bytes_sha256": "a61b64300ee29bd6071e142d527eedbd0c17db3229741a82c736f7d84714e41c",
+      "same_instance_valid_recovery_exact": true
+    },
+    {
+      "cut": "gp_staged",
+      "q_length_descriptor": 434,
+      "q_allocation_length": 451,
+      "status": 3,
+      "sentinel_untouched": true,
+      "inputs_unchanged": true,
+      "invalid_gradient_bytes_sha256": "86c38c4fc9e00aa1e4bf3a69d9f77bc883a9f396fdd846c298354e6c705a94c5",
+      "same_instance_valid_recovery_exact": true
+    },
+    {
+      "cut": "gp_staged",
+      "q_length_descriptor": 450,
+      "q_allocation_length": 451,
+      "status": 3,
+      "sentinel_untouched": true,
+      "inputs_unchanged": true,
+      "invalid_gradient_bytes_sha256": "a61b64300ee29bd6071e142d527eedbd0c17db3229741a82c736f7d84714e41c",
+      "same_instance_valid_recovery_exact": true
+    }
+  ],
+  "scope": "Same allocation; only q length descriptor shortened. First status and output/input preservation plus exact valid recovery. Invalid-gradient bytes are an observer parity check, not a mathematical derivative claim."
+}

@@ -1,0 +1,98 @@
+{
+  "status": "PASS",
+  "assembled_utc": "2026-11-30T19:21:52.325178+00:00",
+  "artifact_directory": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b",
+  "binary": {
+    "path": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-five-2d8801b/llvm-cbe",
+    "sha256": "9e51b23edd7f9f0745cff6e48dced376d07073abc9fbb990cf0d8fbfdad54551"
+  },
+  "build_receipt": {
+    "path": "receipt.json",
+    "sha256": "ff5ed755bce3aa7bc0a505fcec2ab13015b8ab3c4a9d74298e109cac3fd6e446"
+  },
+  "RK_input_commit": "2d8801bf8cd638c1558d14c702320023e78a58ac",
+  "upstream_commit": "a13fcf3b27079f4989902594b7c72f81f75c5357",
+  "upstream_tree": "ff62e6700f9ea01273679cd1b46ecdf118cea5e2",
+  "complete_patched_git_tree": "921e30e8604f7054ffea11d45e159e7146c2fa29",
+  "patch_order": [
+    "llvm-cbe-compat.patch",
+    "llvm-cbe-freeze.patch",
+    "llvm-cbe-bit-counts.patch",
+    "llvm-cbe-int-widths.patch",
+    "llvm-cbe-bool-vectors.patch"
+  ],
+  "patch_sha256": {
+    "llvm-cbe-compat.patch": "a930f0b7b8d1c246c889ac7cf520c4dab8d830d625ab4daa97982f0e32181bb3",
+    "llvm-cbe-freeze.patch": "f5de42694c38fd11dfd049061670e003c775b73a7aac99e2b904a899d1dd15c3",
+    "llvm-cbe-bit-counts.patch": "a2f66c7800bd0aba2599c5b3e4de4a9b77ef8bdffd101d47275f16952de5c336",
+    "llvm-cbe-int-widths.patch": "9afae223d51d66f77a6260d5781589769de80876f066b111eafff88f970f4db7",
+    "llvm-cbe-bool-vectors.patch": "961009d2d63026bdf8102d2fd9229b7b53df4dc71b1f05adc32218360bfb9390"
+  },
+  "complete_source_files": 195,
+  "complete_source_manifest_sha256": "a6e997c28c02b9a9f7a73f575fe25638d973c03328414e248940038957e8bd85",
+  "complete_applied_diff_sha256": "944a83accf53e212e46f35137be696875b1aa2fb648f45a7310080c20c66d5b6",
+  "historical_receipt_correction": "The initial receipt used git add -u and tracked-file enumeration, so its patched_git_tree/source_files/source_manifest/applied_diff omit the two files added by the int-widths patch. Both files were present during the successful build, and their patch application and compilation are logged. This provenance records the complete 195-file tree and manifest without rerunning or altering the original receipt.",
+  "new_files_added_to_complete_manifest": [
+    "lib/Target/CBackend/IntegerLegalize.cpp",
+    "lib/Target/CBackend/IntegerLegalize.h"
+  ],
+  "compute_command": [
+    "kb-acquire-compute-token",
+    "--here=cache",
+    "--fast",
+    "600",
+    "--memory",
+    "6",
+    "--min-host-available",
+    "10",
+    "--why",
+    "Rebuild pinned LLVM-CBE with five landed patches and run GCC/Clang21/22 compatibility gate",
+    "--",
+    "bash",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/run.sh"
+  ],
+  "compute_limits": {
+    "seconds": 600,
+    "memory_GiB": 6,
+    "minimum_host_available_GiB": 10,
+    "build_parallelism": 1
+  },
+  "run_exit_code": 0,
+  "build_seconds": 23.09971193317324,
+  "gate_seconds": 8.347110246075317,
+  "compatibility": {
+    "status": "PASS",
+    "exit_code": 0,
+    "script_sha256": "781f3a4e63d1222ea1672ee0e62cf3e97b321233113f93fc684754c9cf3739dd",
+    "compiler_standard_pass_lines": 36,
+    "diagnosed_failure_lines": 3,
+    "plain_copy_controls_rejected": 4,
+    "output_directory": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/compatibility"
+  },
+  "shared_library_sha256": {
+    "/usr/lib/x86_64-linux-gnu/libLLVM.so.22.1": "ec38027999722196fd214aa7648caa5b8e27b20ee253e2ca3114d48d5f376288",
+    "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.35": "5bb0d21308f123b6ad46c6f35b42cedfcb8d6d439a53aa3dae04d880aaffdde3",
+    "/usr/lib/x86_64-linux-gnu/libm.so.6": "37b9e6c977b2a0b02a110d93eb8f01b643c9848653f18bd51682c5279ac88f54",
+    "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1": "9d339ecb409578d6a5d587e6c537a8f9589b8a13fefba30d167433a4b5758bee",
+    "/usr/lib/x86_64-linux-gnu/libc.so.6": "9941dc28e68bc5fd788d9cd024c69e68c791d63799e7538a97b6040dd9f50fb6",
+    "/usr/lib/x86_64-linux-gnu/libffi.so.8.2.0": "1a0dc86f787f73e025a6e521056360afcbe70f2a82cd808132fefc2b4ee95daa",
+    "/usr/lib/x86_64-linux-gnu/libedit.so.2.0.76": "438090e1cd463d9f89c9259ce9e99f229eae56c857b5e525d581e338f61aa1ce",
+    "/usr/lib/x86_64-linux-gnu/libz3.so.4": "eff8f0f91482d0809aae7aa0ed54cb52ff5ee9b5fe1ed1d2bfa9153c4a2fcfaf",
+    "/usr/lib/x86_64-linux-gnu/libz.so.1.3.1": "27fa6c6cb94fb5b099ead61758a300dbc392d1dbf307fff6c16a9b8e57fdc9de",
+    "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.7": "060eeb79531d435306665fd78329d8a9dd579f95876c5960bb67937825362a80",
+    "/usr/lib/x86_64-linux-gnu/libxml2.so.16.1.2": "302dfa1295c6f917758243ef0f118f7144026b51a5f5cd1610fba849c968f73b",
+    "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "c0b20d6e1ced12abfe0b1ef2b5b68017950beaaea3df69eb6949d73e0ecf7b40",
+    "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.6": "085dbbe5dc38619276bdd0af37ae588969b1308baded09a2990ce8824a602912",
+    "/usr/lib/x86_64-linux-gnu/libbsd.so.0.12.2": "c71b8a0d7e94c5e34f6c328c5dd1ba7f325d3300c97a54a7c69ef9a6c2caa8b3",
+    "/usr/lib/x86_64-linux-gnu/libmd.so.0.1.0": "f115fa619f586e47ddfbec21bfd50069fbe5d21f388f8d9a07a984cb075d7efa"
+  },
+  "scope": "Fresh toolchain build and maintained compatibility gate once, GCC15.2/Clang21.1.8/Clang22.1.2, C17 and C23. No GP/model/AD compilation or fits. Integer-width patch included; separate check_cbe_int_widths.sh not rerun.",
+  "archive_reconstruction": {
+    "status": "PASS",
+    "receipt": "archive-reconstruction/replay-receipt.json",
+    "receipt_sha256": "ac9894f2feab5f3c190fcd374b1f5b271ac0e1a502dab103c19a9f774016e49b",
+    "source_files": 195,
+    "description": "Archive extracted and five exact patches applied afresh; all 195 resulting files match the complete accepted source manifest. No build or compatibility rerun."
+  },
+  "replay_script_sha256": "9bdd5dc5c180aef2ad680639cbd12dd193fbd3de6a8979c80d914dc1043129c8"
+}

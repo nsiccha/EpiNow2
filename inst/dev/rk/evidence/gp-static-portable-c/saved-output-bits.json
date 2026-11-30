@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "scope": "Read-only IEEE754 comparison reconstructed from round-trippable JSON finiteFloat64 outputs; no kernel rerun",
+  "native_sha256": "afa2eb3cf65ae135c8ef11cfa83c2b372d7d86482273ab011ae3763995ead347",
+  "backends": [
+    {
+      "file": "c-clang-results.json",
+      "sha256": "bc9f987264f36047a891736d4a64f9f26f19d7e58f3dad6af7bedfaaae8e45a2",
+      "compared_finite_float64_values": 5676,
+      "bit_mismatches": []
+    },
+    {
+      "file": "c-gcc-results.json",
+      "sha256": "66cb20cff79a1d314fc5cadd0bfe0ed79408406566a9d2da6814bbe34fb937d4",
+      "compared_finite_float64_values": 5676,
+      "bit_mismatches": []
+    }
+  ]
+}

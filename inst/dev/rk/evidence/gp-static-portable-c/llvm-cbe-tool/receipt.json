@@ -1,0 +1,373 @@
+{
+  "status": "PASS",
+  "preparation": {
+    "RK_commit": "2d8801bf8cd638c1558d14c702320023e78a58ac",
+    "upstream_repository": "https://github.com/JuliaHubOSS/llvm-cbe.git",
+    "upstream_commit": "a13fcf3b27079f4989902594b7c72f81f75c5357",
+    "patch_order": [
+      "llvm-cbe-compat.patch",
+      "llvm-cbe-freeze.patch",
+      "llvm-cbe-bit-counts.patch",
+      "llvm-cbe-int-widths.patch",
+      "llvm-cbe-bool-vectors.patch"
+    ],
+    "input_sha256": {
+      "README.md": "7b733dbb828ca403ab07549ebe3ac0a1e23fc4f93e5d507cc3035126be83cab8",
+      "cbe_bit_counts.ll": "0e24402daf612323b98d5540c858d884d4ff7e6af4088dca9f3102fd46d072e1",
+      "cbe_bit_counts_driver.c": "a5a7317d700fb8b51b916c55bc4008a1fe745caf46cbe1aa2388db2d76fad330",
+      "cbe_bool_vectors.ll": "925fb45a2880ca6f13c5956c274f9e219fd6b2c49edb7a24d74d996187215d66",
+      "cbe_bool_vectors_driver.c": "2513bb75e4a2187d9588e8f6ae562221ff2e52c860b98d2dca7534ca44841801",
+      "cbe_compat.ll": "38e2e40d9d6d616a9898797cec1223901e831401ad1c5d1c1b8ba7bee3b865ef",
+      "cbe_compat_driver.c": "a1c047ada6bf2434e69c9abdaa6b2e275fbf783dc9d8e41fd64822172d76a569",
+      "cbe_freeze.ll": "394e5e0f575ba76233af1a8a306db523157978ea2886e8d1e01573cb677ad63b",
+      "cbe_freeze_driver.c": "075fed0768e582daa7e9266cc9a3689ca1ec7e0c02045bc5ba2dc8dfa58d54ac",
+      "cbe_int_widths.py": "546ca0ba97ad1a6314156e04838a6213d95e1cccf889d6d7af8d571972ab3f85",
+      "cbe_unsupported_bool_bitcast.ll": "37c1ce6e533024e33653b06afe09b28924f5b42ad5fd266e2311257386d5ee27",
+      "cbe_unsupported_cttz_elts.ll": "a6fea4b35cd0c502fc70b752edebfd050f9aae81facc6027d2b1f5b68d8cbe9f",
+      "cbe_unsupported_freeze.ll": "31d4b509656ea856339d630f28f33d1f86793d3491fd7e4cd4b3c0c70122362b",
+      "check_cbe_compat.sh": "781f3a4e63d1222ea1672ee0e62cf3e97b321233113f93fc684754c9cf3739dd",
+      "check_cbe_int_widths.sh": "984548d3729dbd71d838c6d7d69a74c956058063a3f7a03c3be43d4f873230dd",
+      "llvm-cbe-bit-counts.patch": "a2f66c7800bd0aba2599c5b3e4de4a9b77ef8bdffd101d47275f16952de5c336",
+      "llvm-cbe-bool-vectors.patch": "961009d2d63026bdf8102d2fd9229b7b53df4dc71b1f05adc32218360bfb9390",
+      "llvm-cbe-compat.patch": "a930f0b7b8d1c246c889ac7cf520c4dab8d830d625ab4daa97982f0e32181bb3",
+      "llvm-cbe-compat.txt": "4e87247eddaf81dd0f64fdd78fdb587f578d6e7fcb3789418fb435a4bbbc8a8d",
+      "llvm-cbe-freeze.patch": "f5de42694c38fd11dfd049061670e003c775b73a7aac99e2b904a899d1dd15c3",
+      "llvm-cbe-int-widths.patch": "9afae223d51d66f77a6260d5781589769de80876f066b111eafff88f970f4db7",
+      "llvm-cbe-int-widths.txt": "74127f676da519dd5d3a8765e9236f7fd6c3e32bf339762a06d694a848fc40cd"
+    },
+    "LLVM_DIR": "/usr/lib/llvm-22/lib/cmake/llvm",
+    "build_compilers": [
+      "/usr/lib/llvm-22/bin/clang",
+      "/usr/lib/llvm-22/bin/clang++"
+    ],
+    "gate_compilers": [
+      "gcc",
+      "clang-21",
+      "clang-22"
+    ],
+    "scope": "Fresh root-owned five-patch toolchain build and maintained compatibility gate only; no model/AD compilation or fits/chains"
+  },
+  "started_utc": "2026-11-30T19:18:47.828370+00:00",
+  "host": "gordito",
+  "load_start": "23.26 27.21 26.65 21/3586 1819969",
+  "scope": "Fresh root-owned five-patch toolchain build and maintained compatibility gate only; no model/AD compilation or fits/chains",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "clone",
+        "--no-hardlinks",
+        "--no-checkout",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/llvm-cbe",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/source"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b",
+      "log": "clone.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.03234779997728765
+    },
+    {
+      "argv": [
+        "git",
+        "checkout",
+        "--detach",
+        "a13fcf3b27079f4989902594b7c72f81f75c5357"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/source",
+      "log": "upstream-checkout.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.01825314317829907
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/inputs/llvm-cbe-compat.patch"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/source",
+      "log": "patch-1-check.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.007926809834316373
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/inputs/llvm-cbe-compat.patch"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/source",
+      "log": "patch-1-apply.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.008115270175039768
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/inputs/llvm-cbe-freeze.patch"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/source",
+      "log": "patch-2-check.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.00798266101628542
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/inputs/llvm-cbe-freeze.patch"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/source",
+      "log": "patch-2-apply.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.005055140936747193
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/inputs/llvm-cbe-bit-counts.patch"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/source",
+      "log": "patch-3-check.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.01704130694270134
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/inputs/llvm-cbe-bit-counts.patch"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/source",
+      "log": "patch-3-apply.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.008587307995185256
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/inputs/llvm-cbe-int-widths.patch"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/source",
+      "log": "patch-4-check.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.016462778905406594
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/inputs/llvm-cbe-int-widths.patch"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/source",
+      "log": "patch-4-apply.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.019884226145222783
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/inputs/llvm-cbe-bool-vectors.patch"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/source",
+      "log": "patch-5-check.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.010121002094820142
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/inputs/llvm-cbe-bool-vectors.patch"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/source",
+      "log": "patch-5-apply.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.008710537105798721
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/source",
+      "log": "applied-diff-check.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.016076349886134267
+    },
+    {
+      "argv": [
+        "git",
+        "add",
+        "-u"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/source",
+      "log": "stage-source-for-tree-hash.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.01650116895325482
+    },
+    {
+      "argv": [
+        "cmake",
+        "-S",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/source",
+        "-B",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/build",
+        "-G",
+        "Ninja",
+        "-DLLVM_DIR=/usr/lib/llvm-22/lib/cmake/llvm",
+        "-DCMAKE_C_COMPILER=/usr/lib/llvm-22/bin/clang",
+        "-DCMAKE_CXX_COMPILER=/usr/lib/llvm-22/bin/clang++",
+        "-DLLVM_INCLUDE_TESTS=OFF",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b",
+      "log": "configure.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.9157848020549864
+    },
+    {
+      "argv": [
+        "cmake",
+        "--build",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/build",
+        "--target",
+        "llvm-cbe",
+        "--parallel",
+        "1"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b",
+      "log": "build.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 23.09971193317324
+    },
+    {
+      "argv": [
+        "bash",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/inputs/check_cbe_compat.sh",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/build/tools/llvm-cbe/llvm-cbe",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/compatibility",
+        "gcc",
+        "clang-21",
+        "clang-22"
+      ],
+      "cwd": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b",
+      "log": "compatibility.log",
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 8.347110246075317
+    }
+  ],
+  "upstream_git_tree": "ff62e6700f9ea01273679cd1b46ecdf118cea5e2",
+  "patched_git_tree": "7dbca7acbdda297059ee0950282265dd47cdb50c",
+  "source_files": 193,
+  "source_manifest_sha256": "96974c391b3e441fe36270ea8f202a4fc50a0cae88a980827613acb93c873de9",
+  "upstream_archive_sha256": "427d5124cae8eafbb151b3546dd673679c5a6232dab6526340c800534db0847b",
+  "applied_diff_sha256": "b6ffa5827139df09d07abc1a3ac0e74634e9d4e5404722eb29b2b958754e1a8a",
+  "binary_path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/build/tools/llvm-cbe/llvm-cbe",
+  "binary_sha256": "9e51b23edd7f9f0745cff6e48dced376d07073abc9fbb990cf0d8fbfdad54551",
+  "compatibility": {
+    "status": "PASS",
+    "exit_code": 0,
+    "script_sha256": "781f3a4e63d1222ea1672ee0e62cf3e97b321233113f93fc684754c9cf3739dd",
+    "compiler_standard_pass_lines": 36,
+    "diagnosed_failure_lines": 3,
+    "plain_copy_controls_rejected": 4,
+    "output_directory": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/cbe-five-replay-2d8801b/compatibility"
+  },
+  "toolchain": {
+    "clang22": {
+      "path": "/usr/lib/llvm-22/bin/clang",
+      "sha256": "97b50a720cf5b662ebd3f5e7f64f995dc5f13999132124faaef37d7ddd6afbba",
+      "version": "Ubuntu clang version 22.1.2 (1ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-22/bin"
+    },
+    "clang21": {
+      "path": "/usr/lib/llvm-21/bin/clang",
+      "sha256": "412bbe8c60571a1eb06f48fde89635033621caeb01a9b4ee76d46711bae8e932",
+      "version": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-21/bin"
+    },
+    "gcc": {
+      "path": "/usr/bin/x86_64-linux-gnu-gcc-15",
+      "sha256": "b5f1b773a7c733738352000c92a077dc5852a1a2fc6d836b1e411be1e9ec5f88",
+      "version": "x86_64-linux-gnu-gcc-15 (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+    },
+    "cmake": {
+      "path": "/usr/bin/cmake",
+      "sha256": "6e1dccda39845415d68eabb934c598998949c99ec4668625d571aee1827b05c7",
+      "version": "cmake version 4.2.3\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake)."
+    },
+    "ninja": {
+      "path": "/usr/bin/ninja",
+      "sha256": "91e9548850cda2799facfdaa7abe33f9e978832f85e98212255708a7bbe437f2",
+      "version": "1.13.2"
+    },
+    "llvm-config": {
+      "path": "/usr/lib/llvm-22/bin/llvm-config",
+      "sha256": "1dd643ce2a6a2fb065dbd5dce65f03d054318c32fcc67178fc405e1987d11c71",
+      "version": "22.1.2"
+    }
+  },
+  "binary_version": [
+    "Ubuntu LLVM version 22.1.2",
+    "  Optimized build.",
+    ""
+  ],
+  "source_and_patch_hashes_unchanged_after_build_and_gate": true,
+  "build_hashes": {
+    "CMakeCache.txt": "fdc5beefcf018cb647e271919ead99bafb433d3eeae6fa77795713457e83867b",
+    "build.ninja": "8fe87a69f7072ccbcba654b4b7b74a2368a0de9ea12b4145e7009c4a92992f2d",
+    "compile_commands.json": "a7e54993d853f8c21686e2540a8e04d4023bf22e072ba09a9c52385fc7f37da7"
+  },
+  "driver_hashes": {
+    "build_and_check.py": "d9bf43d77cf8f65f881cbf50cef528cb26f6f36db2c95df222a54f70ae77a5a4",
+    "run.sh": "4d6ce06c54e05a82a5f34d5ff2ebb79f1d1702b281cc7897ed78c3d702940f66",
+    "preparation.json": "daf0bec4c7604ab5fd08b68bf6d985ebf64bd79e28cca52d9e50109dd8180490"
+  },
+  "finished_utc": "2026-11-30T19:19:20.601656+00:00",
+  "load_end": "23.36 26.89 26.57 19/3476 1868448",
+  "logs_sha256": {
+    "patch-4-apply.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "patch-5-apply.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "applied-diff-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "patch-1-apply.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stage-source-for-tree-hash.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "patch-3-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "patch-4-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "upstream-checkout.log": "f0cd3e1a760169f870713562bb9536b2c297eb3620c1da9cb615d68ca4a333ca",
+    "patch-2-apply.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.log": "0e5b5e4fae4d112c34cfb8e0998293094d07e9c3c43eb60b475867939b5fa9db",
+    "configure.log": "d733df2ede4b4f924fad6736fee69ab7c1d52b5f23158db0d3f82ebc55c08ae8",
+    "compatibility.log": "006bf3de413424b44754cea21c4e73f12d8dc82fcdf3b8848dc79816331217d8",
+    "clone.log": "438bc826a32ae8e21630a775454ac0003104ebd721e4994a1e9217b2f3260770",
+    "patch-5-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "patch-2-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "patch-3-apply.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "patch-1-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
