@@ -153,7 +153,12 @@ each compiler it times native LLVM and exported C from the old LLVM-CBE and
 from the landed bit-count fix. All variants use the historical GP-default model
 `65f8fac8` with five small fixtures. This experiment does not measure basis
 staging and does not compare with Stan; see `compiler-inlining/cost/README.md`
-for the full table.
+for the full table. That README and the scripts beside it are preserved verbatim
+from the original run. Where they say files are retained "here", or give
+absolute paths, they refer to the owner's original workspace. This checkout
+omits the compiled libraries and the generated C and LLVM IR.
+`compiler-inlining/preservation.json` records their hashes and the durable
+copy's location.
 
 Inlining made native LLVM 2.48–3.53 times faster. With both changes, exported C
 was 5.29–11.04 times faster than the baseline old-CBE C. The inlined C from the
