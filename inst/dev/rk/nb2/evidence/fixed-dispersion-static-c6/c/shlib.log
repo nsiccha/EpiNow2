@@ -1,0 +1,21 @@
+using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+gcc -I"/usr/share/R/include" -DNDEBUG      -std=gnu17 -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c kernel.c -o kernel.o
+kernel.c: In function ‘llvm_fmul_f64x4’:
+kernel.c:1927:47: note: the ABI for passing parameters with 32-byte alignment has changed in GCC 4.6
+ 1927 | static __forceinline struct l_vector_4_double llvm_fmul_f64x4(struct l_vector_4_double a, struct l_vector_4_double b) {
+      |                                               ^~~~~~~~~~~~~~~
+In function ‘_ZZZ25rk_epinow2_nb2_status_rawENK3_EC__0clEvENKUlvE37_clEv’,
+    inlined from ‘rk_epinow2_nb2_status_raw’ at kernel.c:4085:10:
+kernel.c:24:46: warning: iteration 1152921504606846976 invokes undefined behavior [-Waggressive-loop-optimizations]
+   24 | #define __UNALIGNED_LOAD__(type, align, op) ((struct { type data __attribute__((packed, aligned(align))); }*)op)->data
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:18240:27: note: in expansion of macro ‘__UNALIGNED_LOAD__’
+18240 |   llvm_cbe_wide_2e_load = __UNALIGNED_LOAD__(struct l_vector_2_double, 8, (((&((double*)_1212)[((int64_t)llvm_cbe_index)]))));
+      |                           ^~~~~~~~~~~~~~~~~~
+kernel.c:18243:6: note: within this loop
+18243 |   if ((llvm_cbe_index_2e_next == llvm_cbe_n_2e_vec)) {
+      |      ^
+gcc -I"/usr/share/R/include" -DNDEBUG      -std=gnu17 -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c adapter.c -o adapter.o
+gcc -I"/usr/share/R/include" -DNDEBUG      -std=gnu17 -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c bridge.c -o bridge.o
+gcc -I"/usr/share/R/include" -DNDEBUG      -std=gnu17 -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c math_runtime.c -o math_runtime.o
+gcc -shared -L/usr/lib/R/lib -Wl,-Bsymbolic-functions -Wl,--package-metadata=%7B%22type%22:%22deb%22%2C%22os%22:%22ubuntu%22%2C%22name%22:%22r-base%22%2C%22version%22:%224.5.2-1ubuntu2%22%2C%22architecture%22:%22amd64%22%7D -flto=auto -ffat-lto-objects -Wl,-z,relro -o rkcranbridge.so kernel.o adapter.o bridge.o math_runtime.o -lm -L/usr/lib/R/lib -lR
