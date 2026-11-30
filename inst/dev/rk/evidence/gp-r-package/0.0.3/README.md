@@ -33,8 +33,8 @@ From source, on Linux x86_64 with R 4.5.2 and GCC 15.2
 
 - `R CMD check --no-manual --no-vignettes` reports Status OK.
 - The 30 combined points pass through the R API:
-  - values within 2e-12 and gradients within 2e-11 (scaled) of the saved
-    compiled results;
+  - values within 2e-12 and gradients within 2e-11 of the saved compiled
+    results, both scaled as |a - b| / (1 + |b|);
   - within 1e-9 of the oracle density and 2e-7 (scaled) of its finite
     differences;
   - original, full and staged cuts consistent, with a reused basis;
