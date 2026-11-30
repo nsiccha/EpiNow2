@@ -40,11 +40,13 @@ else
   "$CLANG" -O2 -fPIC -c "$out/export/optimized.ll" -o "$out/kernel.o"
   kernel=kernel.o
 fi
-cp "$domain/adapter.c" "$domain/bridge.c" "$domain/model_api.h" "$out/"
+cp "$domain/adapter.c" "$domain/bridge.c" "$domain/model_api.h" \
+  "$domain/math_runtime.c" "$out/"
 (
   cd "$out"
   PKG_CFLAGS=-std=gnu17 PKG_LIBS=-lm \
-    R CMD SHLIB "$kernel" adapter.c bridge.c -o rkcranbridge.so
+    R CMD SHLIB "$kernel" adapter.c bridge.c math_runtime.c \
+      -o rkcranbridge.so
 )
 Rscript "$domain/check_compiled.R" "$out"
 bash "$domain/check_sanitizer.sh" "$out"

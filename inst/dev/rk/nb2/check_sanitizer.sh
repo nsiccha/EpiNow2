@@ -18,9 +18,15 @@ python3 "$domain/instrument_asan.py" "$out/export/optimized.ll" \
   -fsanitize=address,undefined -fno-sanitize-recover=all \
   -I"$domain" -I"$out" -c "$domain/check_sanitizer.c" \
   -o "$out/asan-driver.o"
+read -r -a r_cppflags <<< "$(R CMD config --cppflags)"
+"$CLANG" -x c -std=c17 -O1 -g -fsanitize=address,undefined \
+  -fno-sanitize-recover=all "${r_cppflags[@]}" \
+  -c "$domain/math_runtime.c" -o "$out/asan-math.o"
+r_home=$(R RHOME)
 "$CLANG" -fsanitize=address,undefined -fno-sanitize-recover=all \
   "$out/asan-kernel.o" "$out/asan-adapter.o" "$out/asan-driver.o" \
-  -lm -o "$out/check-sanitizer"
+  "$out/asan-math.o" -L"$r_home/lib" -Wl,-rpath,"$r_home/lib" \
+  -lR -lm -o "$out/check-sanitizer"
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 \
   UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
   "$out/check-sanitizer" > "$out/sanitizer.json" \
