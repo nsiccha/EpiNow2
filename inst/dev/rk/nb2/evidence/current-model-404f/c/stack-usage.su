@@ -1,0 +1,12 @@
+kernel.c:18864:27:augmented__ZN6rk_cpp3getERNS_7contextERKNS_5rangeEl	8	static
+kernel.c:18606:27:augmented__ZN6rk_cpp3maxIdEET_St16initializer_listIS1_E	48	static
+kernel.c:18304:27:augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_	96	static
+kernel.c:18942:27:augmented__ZN6rk_cpp8loggammaIdEEDaRNS_7contextET_	64	static
+kernel.c:4702:13:differk_epinow2_nb2_density_raw	2864	static
+kernel.c:4332:6:rk_epinow2_nb2_gradient_raw	192	static
+kernel.c:4350:20:_ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_	64	static
+kernel.c:4504:8:_ZN6rk_cpp3maxIdEET_St16initializer_listIS1_E	8	static
+kernel.c:4567:20:_ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E	64	static
+kernel.c:4653:8:_ZN6rk_cpp8loggammaIdEEDaRNS_7contextET_	32	static
+kernel.c:391:10:rk_epinow2_nb2_status_raw	928	static
+kernel.c:4320:8:rk_epinow2_nb2_density_raw	240	dynamic,bounded

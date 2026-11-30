@@ -1,0 +1,68 @@
+{
+ "status": "passed",
+ "request": "EpiNow2:rk todo 1a1e93x, resumed after Enzyme snag rk-cpp-inline-st-0d8a1741 delivered (user GO on decision Enzyme:snag.rk-cpp-inline-st-0d8a1741/1efs3tn; dogfood 404f3acb). ReactiveKernels:cran confirmed the handler-built plugin at 2026-11-30T23:04.",
+ "model": {
+  "primary_jl_sha256": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+  "compiler": "RK b20a54ee (inlining)",
+  "emitted_cpp_sha256": "0b4fd2e6d3c5ce47aaf73f7e73f2c7ae4a3fc5d0a60c5ccd935289cfa2c53bcf",
+  "emission": "unchanged; the frozen emission of ../current-model-b20a/, not regenerated"
+ },
+ "primal_ll": {
+  "sha256": "492c509f129398c79c764fef4488042217ba6bace43f68eed539633ec98d9347",
+  "matches_failing_input": "Identical to ../current-model-b20a/export/primal.ll (f1c55f8b) after replacing the run directory name, which the IR embeds."
+ },
+ "wrapper": {
+  "path": "inst/dev/rk/nb2/enzyme-wrapper.cpp",
+  "sha256": "6c9261b9238c2fde36fa951d15fb7b306b73a3926f90f42a24b2b085b69fd0ef",
+  "activity": "static: q enzyme_dup, data and dispersion enzyme_const; translation unit contains no enzyme_runtime_activity"
+ },
+ "enzyme_plugin": {
+  "sha256": "4354bd1a2442ba539a735bcd5eedf63e68682dd330751d9acaa7c8f7a93737d8",
+  "source_commit": "404f3acb158e7febd665a1cd18534e9d4bfcbe9c",
+  "llvm": "21.1.8",
+  "provenance": "enzyme-plugin/provenance.json",
+  "durable_path": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/enzyme-static-404f3acb/LLVMEnzyme-21.so"
+ },
+ "enzyme_warnings": "Five 'Mismatched activity' warnings for the constant length, or { null, 0 }, put into the active { data, length } that rk_cpp::filled and rk_cpp::array_values return (export/enzyme.log). Upstream prints the same five before failing; an integer carries no derivative. Tracked as Enzyme todo 0rcdcjo.",
+ "outputs_sha256": {
+  "export/enzyme.ll": "9c28b7bf725ff9ec78db811309beda341e610614d54df7da6df27b751026260b",
+  "export/optimized.ll": "68ff18de3b5da95214d54c7ce21d6efec9be2e6b9467c7a9963336fce5ad1a2e",
+  "c/kernel.c": "06822e76045b6310ba6e0736dec6c634096a1462817db9e83bd2c726ad7c7deb",
+  "rkcranbridge.so (native LLVM)": "88e7b7e734c77aaf57d1050bc3cfb43c7e214299a275371a9e841efe38527ef9",
+  "c/rkcranbridge.so (portable C)": "d752684a17c3d485326baf44f4c746a9f008f7326f9eabc8fb001f827cd88918"
+ },
+ "stage_a_sanitizer": {
+  "points": 42,
+  "repetitions": 20,
+  "sampler_chains": 0,
+  "inputs_bitwise_preserved": true,
+  "repeats_identical": true
+ },
+ "stage_b_native_r": {
+  "points": 42,
+  "malformed_inputs_rejected": 12,
+  "density_max_absolute_error": 1.3882868188375141e-09,
+  "gradient_max_scaled_fd_error": 7.236563507129357e-09,
+  "stan_gradient_max_absolute_difference": 0.12384936341550201,
+  "attribution_max_absolute_residual": 2.42583651477446e-06,
+  "attribution_max_scaled_residual": 3.780023396044044e-12
+ },
+ "stage_c_portable_c": {
+  "llvm_cbe_sha256": "c2a0d3050cc35c18216a23b7073a76074a53aebcb0b6c926f52f663554544e5b",
+  "llvm_cbe_provenance": "../fixed-dispersion-static-c6/llvm-cbe-tool/",
+  "cbe_and_gcc_warnings": "none (c/cbe.log and c/stack-usage-build.log are empty)",
+  "stack_frames": {
+   "largest_bytes": 2864,
+   "total_bytes": 4608,
+   "r_c_stack_bytes": 7969177
+  },
+  "r_check": "PASS; comparison.json byte-identical to the native LLVM one (digits = 17), so all 126 densities and gradient entries match native bit for bit",
+  "c_address_sanitizer": "not run (todo 1a1e93x: do not repeat C+ASan); stage A covers the post-AD LLVM"
+ },
+ "comparison_sha256": "ee394ce015b9f0cd5991ca1cad57a4c7c2959c11168d2ced9b705d7fdbaa8bdc",
+ "comparison_matches_handler": "The first 16 hex digits (ee394ce015b9f0cd) equal the comparison the Enzyme handler reported for the same IR in enzyme-plugin/handler-recut-acceptance.log.",
+ "versus_accepted_12bdb394_emission": "All 42 densities and 38 of 42 gradient pairs are bit-identical to ../fixed-dispersion-static-c6/c/comparison.json; the other four gradients differ by at most 1.1e-16 (weight_0, tiny_mean_no_density_clamp twice, empty_observations).",
+ "limits": "Whole run under one compute token (standard lane, --memory 8, 1 CPU). llvm-cbe and gcc under ulimit -v 8 GB and 300 s; R CMD SHLIB 8 GB and 600 s; check_compiled.R 600 s. Elapsed 16 s; peak anonymous memory 0.11 GiB.",
+ "not_run": "No fits or chains, no runtime activity, no active dispersion, no new emission, no C AddressSanitizer.",
+ "durable_copy": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/nb2-current-model-404f (run directory with IR, generated C, libraries and full log)"
+}

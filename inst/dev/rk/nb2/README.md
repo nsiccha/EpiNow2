@@ -89,9 +89,10 @@ Current acceptance status:
 - **Active dispersion: not accepted.** The owner's active-concentration probe
   found an incorrect gradient and memory corruption, and no dispersion prior,
   Jacobian or active-dispersion run of the full model exists here.
-- **Current graph: not accepted.** The current `primary.jl` (`8277d46c`)
-  emitted by the inlining compiler fails Enzyme gradient generation (below).
-  Acceptance above applies to the `12bdb394` emission only.
+- **Current graph, fixed dispersion, static activity: accepted** as native
+  LLVM and portable C with libEnzyme `404f3acb`. The current `primary.jl`
+  (`8277d46c`) emitted by the inlining compiler failed Enzyme gradient
+  generation with libEnzyme `952fea4f` (below).
 
 No model maths or input-check workaround is substituted downstream.
 
@@ -103,6 +104,26 @@ differentiate ("cannot handle unknown binary operator"). The historical model
 `7ae4081078` emission passes. So the trigger is the compiler change, not the GP
 basis recipe. No gradient, sanitizer or C stage could run. The evidence and
 bisection are in `evidence/current-model-b20a/`.
+
+The cause was in libEnzyme's type analysis. The Enzyme owner's repair,
+published as libEnzyme `404f3acb`, makes an integer field of an aggregate that
+a call returns an integer when every value taken from it stays one. With an
+LLVM 21 build of it, the same emitted source passes with static activity:
+
+- AddressSanitizer passes at 42 points and 20 repetitions each.
+- The R comparison passes: density within 1.39e-9 of the oracle, gradients
+  within 7.2e-9 (scaled) of finite differences, and the full-Stan attribution
+  residual within 3.8e-12 (scaled).
+- Exported with the six-patch LLVM-CBE, the largest C stack frame is 2.9 KB.
+  The gcc-built library passes the same R comparison, bit-identical to native
+  code.
+- The densities equal those of the accepted `12bdb394` emission at all 42
+  points; the gradients at four points differ by at most 1.1e-16.
+
+Enzyme still warns five times about mismatched activity, for constant array
+lengths placed in an active array value; an integer has no derivative, so the
+gradient is unaffected. C was not rerun under AddressSanitizer. The evidence is
+in `evidence/current-model-404f/`.
 
 To reproduce the full compiled comparison after that support is available,
 set the toolchain variables documented by `run.sh`, then run from the EpiNow2
