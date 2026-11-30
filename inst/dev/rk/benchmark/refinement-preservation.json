@@ -1,0 +1,22 @@
+{
+  "source_directory": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark",
+  "changes": "None. Scripts and numerical receipts retained byte-for-byte; binaries, objects and caches excluded. Original scripts require the recorded maintainer workspace and caches.",
+  "sha256": {
+    "compiler-comparison-rpackage/results-compiler-comparison.json": "6d3946f5ac04b3e2f78b7a81b29a48985fca700cc16cfbbb0b27d7be451b788f",
+    "compiler-comparison-rpackage/stan_data.R": "eaadc11d4e371ed0d211be7d1b51d25beebc4a6630147c514d98317f19e786ab",
+    "compiler-comparison-rpackage/builds.json": "7829b5413058fe934eeb32c8911c356887c12fac500be10683c9eeece516718a",
+    "compiler-comparison-rpackage/build.py": "a3a11c02a10f462f08f689bc6a721324ba58800d0c53050d816e38d34bde33fb",
+    "compiler-comparison-rpackage/fixture.json": "fd8f72b8bb277efd8c01a443f66d896aab5bb339089012e80a75f0ade9827a6f",
+    "compiler-comparison-rpackage/reference-results.json": "59e254202a08b066e2579d672569467eca941805648cc1ceb97a994be60c6f5e",
+    "compiler-comparison-rpackage/receipt.json": "f889ef5493c27dd6016d574368a6d9daf57a00af5acbb757f5a89dc12ba81a48",
+    "compiler-comparison-rpackage/run.sh": "592076fb527a473dad21d7af8032604bc7633e6ffccdd7d8fe84731453cc3b6a",
+    "compiler-comparison-rpackage/compare.R": "4c00c5ca41f14a65ab58881694a76bb3bac02084622c2eacb6949f66dd16876f",
+    "native-llvm-sameabi/builds.json": "9d1d6bb0ec225a4ac6bb6af0a43e8100b8ed3ce8f402b82ee93d017e2fdb7a24",
+    "native-llvm-sameabi/build.py": "c0c9b06e016ce721963569587a60b8b80eca42d611270d54f061a777c9c0f035",
+    "native-llvm-sameabi/results-native-llvm-sameabi.json": "a22ed6ae504af9d29af040a07b47b4f85548f7eca0e57eddaad71c71c9e26e3b",
+    "native-llvm-sameabi/verify.py": "b9d9d6027445e1fdc83661d532c9c840abbd45445c938c9d901477718c333794",
+    "native-llvm-sameabi/receipt.json": "6894e80e75b6aaade9473df0df440223d1925dd7f5e99ae55d9f3f3b73b53de0",
+    "native-llvm-sameabi/run.sh": "592076fb527a473dad21d7af8032604bc7633e6ffccdd7d8fe84731453cc3b6a",
+    "native-llvm-sameabi/compare.R": "95c822fbc71072757260b96218d50e68b488b722ef0f74244695adf449436bbe"
+  }
+}

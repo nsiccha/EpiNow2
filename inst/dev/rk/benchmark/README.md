@@ -44,3 +44,28 @@ where those paths differ.
 The original measurements came from ReactiveKernels:cran. Preservation changed
 only host paths and the optional cached-model argument in the benchmark drivers;
 the numerical C bridge and recorded results are unchanged.
+
+## Compiler and C-export attribution
+
+Two subsequent runs are preserved separately in `compiler-comparison-rpackage/`
+and `native-llvm-sameabi/`. Their scripts and JSON receipts are unchanged and
+refer to the original maintainer workspace, optimised LLVM IR and cached Stan
+library. Binaries and caches are not included. These are archival measurements,
+not additional self-contained replay commands for this checkout.
+
+The latter run uses the same bounded adapter and exact optimised LLVM IR for
+direct native compilation and the C-export path. At 1,000 time points it
+measured 210.98 microseconds for native LLVM, 318.18 for Clang-built exported C,
+341.52 for GCC-built exported C and 39.18 for cached native Stan. Thus the
+C roundtrip cost 1.508 times the native LLVM time with Clang, while native LLVM
+still cost 5.385 times Stan. All sixteen densities agreed exactly; the maximum
+scaled native/C gradient difference was 1.15e-16. Inputs were preserved
+bit-for-bit. Seven randomised batches ran with no fits, chains or Stan rebuilds.
+
+The compiler-only comparison found a smaller GCC/Clang difference. Its own
+receipts and timing distribution remain separate from both the earlier table
+and the LLVM comparison; shared-host timings must not be mixed across runs.
+
+`profile-summary.json` preserves the owner's allocation/inlining diagnosis.
+Inlining was faster in that experiment, but C export encountered an unsupported
+LLVM `freeze` instruction. It is not a delivered optimisation.

@@ -1,0 +1,1492 @@
+{
+  "sampler_chains": 0,
+  "fits": 0,
+  "stan_recompiles": 0,
+  "seed": 20261130,
+  "method": "Exact committed post-AD optimized LLVM IR compiled by Clang21 -O2 -fPIC, plus separately Clang21 C17 compiled exact bounded adapter. Unchanged previous GCC15/Clang21 exported-C libraries and cached native Stan loaded, with same existing bridge and same 16 fixed points. Seven randomized interleaved native batches per backend/length, full four-point cycles. Inputs verified per point and after every batch.",
+  "timing_scope": "Warm gradient-only native batches. Construction/compilation/per-gradient R interface excluded; identical packed adapters/native allocations included. Shared host; CPU times and all raw batches retained.",
+  "builds": {
+    "inputs": {
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/smoke/rk-committed-c-export/optimized.ll": "1f2585b4bb31952db5f52750fb78065a3b4ea00468e9f0ed5b8ce0a55bff901a",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/r-package-smoke/rk-packed-adapter/epinow2_rk_adapter.c": "0b196447894cf2c58797bc03eeeadf24e7c1ec3afadd069335958eefc547613b",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/model_api.h": "6e9c3a002f6268cb2de8c05af498a1e1d6cf9b9a424ce39310c5a319e977bd12",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/smoke/rk-committed-c-export/manifest.json": "166b76500d8de23bc91c8bc245d4779be462f09681c53f2f2dee1a1d24e365da",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/smoke/rk-committed-c-export/kernel.c": "ab85b4af4835b7c52d15f953188f85051e80a4f7ffb65326b5c9a5d3aeaeab6c",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/fixture.json": "fd8f72b8bb277efd8c01a443f66d896aab5bb339089012e80a75f0ade9827a6f",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/stan_data.R": "eaadc11d4e371ed0d211be7d1b51d25beebc4a6630147c514d98317f19e786ab",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/reference-results.json": "59e254202a08b066e2579d672569467eca941805648cc1ceb97a994be60c6f5e",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk-gcc.so": "bb54a9a07efaaf3b8446c78507c593692c7f1fc2c7d46d5f91b86a6601888170",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk-clang-21.so": "0b750c28f2b0d1fedc260e4eeb58ddd1e0bbee85a6e7fda965c387b8d40f9eb7",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/builds.json": "7829b5413058fe934eeb32c8911c356887c12fac500be10683c9eeece516718a",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/bridge.so": "1840090422bd9778f3c3920ba0d7986986119130d1a178a2abffbbbeb3400075",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/bridge.c": "6e08cbab7d4f8bf9d3116a39209c7e02051e096432b28b6288b4f7ba5cbe440d",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-native-cache/sourceCpp-x86_64-pc-linux-gnu-1.1.2/sourcecpp_250d827e1e325/sourceCpp_2.so": "6c7cb3649accaef18d659183293dba58bfbed934c4c1fa7680762faf49198ec4",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-native-cache/sourceCpp-x86_64-pc-linux-gnu-1.1.2/sourcecpp_250d827e1e325/stan_native.cpp.R": "123bb518c63b69c8ea38fa3e8228bc79d9d6d7c70f1d472586492f04800fa201"
+    },
+    "compiler_version": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-21/bin\n",
+    "commands": [
+      {
+        "command": [
+          "clang-21",
+          "-O2",
+          "-fPIC",
+          "-c",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/smoke/rk-committed-c-export/optimized.ll",
+          "-o",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm-sameabi/kernel.o"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.27240846492350101,
+        "log": "compile-ir.log"
+      },
+      {
+        "command": [
+          "clang-21",
+          "-O2",
+          "-std=c17",
+          "-fPIC",
+          "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+          "-c",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/r-package-smoke/rk-packed-adapter/epinow2_rk_adapter.c",
+          "-o",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm-sameabi/adapter.o"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.074722238117828965,
+        "log": "compile-adapter.log"
+      },
+      {
+        "command": [
+          "clang-21",
+          "-shared",
+          "-Wl,-z,defs",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm-sameabi/kernel.o",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm-sameabi/adapter.o",
+          "-lm",
+          "-o",
+          "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm.so"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.031741789076477289,
+        "log": "link-libc-libm.log"
+      }
+    ],
+    "existing_c_builds": {
+      "input_sources": {
+        "manual_raw.c": {
+          "source": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/manual/epinow2_raw.c",
+          "sha256": "fccac5cf2dcacd5de6ef385e457a1a5ce4b649c4d2baa85d0206547c3b570a30"
+        },
+        "manual_adapter.c": {
+          "source": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/manual/epinow2_adapter.c",
+          "sha256": "9ffd23429e36b3550a5688a44e48e78612948710d1d0509f280dfe200ae87b3d"
+        },
+        "rk_raw.c": {
+          "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cran-toolchain/smoke/rk-committed-c-export/kernel.c",
+          "sha256": "ab85b4af4835b7c52d15f953188f85051e80a4f7ffb65326b5c9a5d3aeaeab6c"
+        },
+        "rk_adapter.c": {
+          "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/r-package-smoke/rk-packed-adapter/epinow2_rk_adapter.c",
+          "sha256": "0b196447894cf2c58797bc03eeeadf24e7c1ec3afadd069335958eefc547613b"
+        },
+        "model_api.h": {
+          "source": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/generated/density/model_api.h",
+          "sha256": "6e9c3a002f6268cb2de8c05af498a1e1d6cf9b9a424ce39310c5a319e977bd12"
+        },
+        "fixture.json": {
+          "source": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/fixed_rt_fixture.json",
+          "sha256": "fd8f72b8bb277efd8c01a443f66d896aab5bb339089012e80a75f0ade9827a6f"
+        },
+        "stan_data.R": {
+          "source": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/fixed_rt_stan_data.R",
+          "sha256": "eaadc11d4e371ed0d211be7d1b51d25beebc4a6630147c514d98317f19e786ab"
+        },
+        "reference-results.json": {
+          "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/results.json",
+          "sha256": "59e254202a08b066e2579d672569467eca941805648cc1ceb97a994be60c6f5e"
+        }
+      },
+      "builds": [
+        {
+          "compiler": "gcc",
+          "compiler_version": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+          "model": "manual",
+          "command": [
+            "gcc",
+            "-O2",
+            "-std=c17",
+            "-fPIC",
+            "-shared",
+            "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+            "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/manual_raw.c",
+            "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/manual_adapter.c",
+            "-lm",
+            "-o",
+            "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/manual-gcc.so"
+          ],
+          "exit_code": 0,
+          "build_seconds": 0.20384433609433472,
+          "library": "manual-gcc.so",
+          "library_sha256": "049e9a12f57bdfc6f7bd33c161794b1f5f3553f7e7074159dc0fb6c8c3a1849c"
+        },
+        {
+          "compiler": "gcc",
+          "compiler_version": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+          "model": "rk",
+          "command": [
+            "gcc",
+            "-O2",
+            "-std=c17",
+            "-fPIC",
+            "-shared",
+            "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+            "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c",
+            "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_adapter.c",
+            "-lm",
+            "-o",
+            "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk-gcc.so"
+          ],
+          "exit_code": 0,
+          "build_seconds": 0.77919700904749334,
+          "library": "rk-gcc.so",
+          "library_sha256": "bb54a9a07efaaf3b8446c78507c593692c7f1fc2c7d46d5f91b86a6601888170"
+        },
+        {
+          "compiler": "clang-21",
+          "compiler_version": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+          "model": "manual",
+          "command": [
+            "clang-21",
+            "-O2",
+            "-std=c17",
+            "-fPIC",
+            "-shared",
+            "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+            "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/manual_raw.c",
+            "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/manual_adapter.c",
+            "-lm",
+            "-o",
+            "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/manual-clang-21.so"
+          ],
+          "exit_code": 0,
+          "build_seconds": 0.23143554897978902,
+          "library": "manual-clang-21.so",
+          "library_sha256": "87fd3793f1bafb3eb526e2add45be76369a36cd64aedad0321ae82e543bdc9c3"
+        },
+        {
+          "compiler": "clang-21",
+          "compiler_version": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+          "model": "rk",
+          "command": [
+            "clang-21",
+            "-O2",
+            "-std=c17",
+            "-fPIC",
+            "-shared",
+            "-I/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage",
+            "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_raw.c",
+            "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk_adapter.c",
+            "-lm",
+            "-o",
+            "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/compiler-comparison-rpackage/rk-clang-21.so"
+          ],
+          "exit_code": 0,
+          "build_seconds": 0.59896453004330397,
+          "library": "rk-clang-21.so",
+          "library_sha256": "0b750c28f2b0d1fedc260e4eeb58ddd1e0bbee85a6e7fda965c387b8d40f9eb7"
+        }
+      ],
+      "loaded_baseline": {
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/bridge.so": "1840090422bd9778f3c3920ba0d7986986119130d1a178a2abffbbbeb3400075",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/bridge.c": "6e08cbab7d4f8bf9d3116a39209c7e02051e096432b28b6288b4f7ba5cbe440d",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-native-cache/sourceCpp-x86_64-pc-linux-gnu-1.1.2/sourcecpp_250d827e1e325/sourceCpp_2.so": "6c7cb3649accaef18d659183293dba58bfbed934c4c1fa7680762faf49198ec4",
+        "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/stan-native-cache/sourceCpp-x86_64-pc-linux-gnu-1.1.2/sourcecpp_250d827e1e325/stan_native.cpp.R": "123bb518c63b69c8ea38fa3e8228bc79d9d6d7c70f1d472586492f04800fa201"
+      }
+    },
+    "native_llvm_sha256": "2760f0de97dd972e4e5e8e190e6875f4d47e144f88e6c6ba5177cea18fa9e436",
+    "native_llvm_path": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm.so",
+    "objects": {
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm-sameabi/kernel.o": "b1b6d4ef0ce2084783c75ea19ca8ed1baf37898637132743627538ab84d73b9e",
+      "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/gradient-benchmark/native-llvm-sameabi/adapter.o": "57507d3f3b967a08b667f3c14721112f265a5b4af700d0378e60b605634bd165"
+    }
+  },
+  "cases": [
+    {
+      "n_time": 15,
+      "parameters": 2,
+      "parity": [
+        {
+          "q": [-0.02, 2.3025850929940459],
+          "gradients": {
+            "rk_gcc": [187.32960333269278, 52.610601564870997],
+            "rk_clang": [187.32960333269278, 52.610601564870997],
+            "rk_native_llvm": [187.32960333269278, 52.610601564870997]
+          },
+          "stan_gradient": [187.32983687432463, 52.610601564870997],
+          "values": [-45.892568756354585, -45.892568756354585, -45.892568756354585],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [-0.0050000000000000001, 2.9957322735539909],
+          "gradients": {
+            "rk_gcc": [-333.13962454014683, -102.166099282392],
+            "rk_clang": [-333.13962454014683, -102.166099282392],
+            "rk_native_llvm": [-333.13962454014683, -102.166099282392]
+          },
+          "stan_gradient": [-333.13963163147059, -102.16609928239197],
+          "values": [-57.086433599477793, -57.086433599477793, -57.086433599477793],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.0050000000000000001, 2.4849066497880004],
+          "gradients": {
+            "rk_gcc": [29.920400314304171, 9.9843338625199838],
+            "rk_clang": [29.920400314304171, 9.9843338625199838],
+            "rk_native_llvm": [29.920400314304175, 9.9843338625199838]
+          },
+          "stan_gradient": [29.920399655147609, 9.984333862519982],
+          "values": [-37.191365010441395, -37.191365010441395, -37.191365010441395],
+          "scaled_gradient_errors": [0, 1.1489869609343223e-16, 1.1489869609343223e-16, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.02, 2.0794415416798357],
+          "gradients": {
+            "rk_gcc": [205.41267329095274, 64.730287008779584],
+            "rk_clang": [205.41267329095274, 64.730287008779584],
+            "rk_native_llvm": [205.41267329095274, 64.730287008779584]
+          },
+          "stan_gradient": [205.41239493251365, 64.730287008779584],
+          "values": [-51.159001770960209, -51.159001770960209, -51.159001770960209],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        }
+      ],
+      "input_preservation": true,
+      "timings": [
+        {
+          "backend": "stan_cached",
+          "batch": 1,
+          "iterations": 37500,
+          "elapsed": 0.129,
+          "cpu": 0.12800000000000011,
+          "checksum": 1685760.227397549
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 1,
+          "iterations": 17648,
+          "elapsed": 0.14999999999999991,
+          "cpu": 0.14999999999999991,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 1,
+          "iterations": 25004,
+          "elapsed": 0.15300000000000002,
+          "cpu": 0.15300000000000002,
+          "checksum": 1124018.5102747823
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 1,
+          "iterations": 18752,
+          "elapsed": 0.14599999999999991,
+          "cpu": 0.14500000000000002,
+          "checksum": 842968.92915831774
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 2,
+          "iterations": 17648,
+          "elapsed": 0.14600000000000035,
+          "cpu": 0.14700000000000024,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 2,
+          "iterations": 25004,
+          "elapsed": 0.13999999999999968,
+          "cpu": 0.14000000000000012,
+          "checksum": 1124018.5102747823
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 2,
+          "iterations": 37500,
+          "elapsed": 0.12300000000000022,
+          "cpu": 0.12300000000000022,
+          "checksum": 1685760.227397549
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 2,
+          "iterations": 18752,
+          "elapsed": 0.15399999999999991,
+          "cpu": 0.15399999999999991,
+          "checksum": 842968.92915831774
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 3,
+          "iterations": 37500,
+          "elapsed": 0.125,
+          "cpu": 0.12500000000000033,
+          "checksum": 1685760.227397549
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 3,
+          "iterations": 17648,
+          "elapsed": 0.15300000000000047,
+          "cpu": 0.15300000000000047,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 3,
+          "iterations": 18752,
+          "elapsed": 0.14599999999999991,
+          "cpu": 0.1460000000000008,
+          "checksum": 842968.92915831774
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 3,
+          "iterations": 25004,
+          "elapsed": 0.14199999999999946,
+          "cpu": 0.14199999999999946,
+          "checksum": 1124018.5102747823
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 4,
+          "iterations": 18752,
+          "elapsed": 0.16000000000000014,
+          "cpu": 0.16000000000000014,
+          "checksum": 842968.92915831774
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 4,
+          "iterations": 25004,
+          "elapsed": 0.14299999999999979,
+          "cpu": 0.14299999999999979,
+          "checksum": 1124018.5102747823
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 4,
+          "iterations": 37500,
+          "elapsed": 0.12300000000000022,
+          "cpu": 0.12300000000000022,
+          "checksum": 1685760.227397549
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 4,
+          "iterations": 17648,
+          "elapsed": 0.14599999999999991,
+          "cpu": 0.14599999999999991,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 5,
+          "iterations": 37500,
+          "elapsed": 0.12199999999999989,
+          "cpu": 0.12199999999999989,
+          "checksum": 1685760.227397549
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 5,
+          "iterations": 17648,
+          "elapsed": 0.14800000000000058,
+          "cpu": 0.14800000000000058,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 5,
+          "iterations": 25004,
+          "elapsed": 0.15800000000000036,
+          "cpu": 0.15300000000000047,
+          "checksum": 1124018.5102747823
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 5,
+          "iterations": 18752,
+          "elapsed": 0.15700000000000003,
+          "cpu": 0.15700000000000058,
+          "checksum": 842968.92915831774
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 6,
+          "iterations": 37500,
+          "elapsed": 0.13499999999999979,
+          "cpu": 0.13499999999999979,
+          "checksum": 1685760.227397549
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 6,
+          "iterations": 25004,
+          "elapsed": 0.14500000000000046,
+          "cpu": 0.14599999999999991,
+          "checksum": 1124018.5102747823
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 6,
+          "iterations": 18752,
+          "elapsed": 0.15399999999999991,
+          "cpu": 0.15500000000000025,
+          "checksum": 842968.92915831774
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 6,
+          "iterations": 17648,
+          "elapsed": 0.1509999999999998,
+          "cpu": 0.15200000000000014,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 7,
+          "iterations": 37500,
+          "elapsed": 0.13000000000000078,
+          "cpu": 0.12999999999999901,
+          "checksum": 1685760.227397549
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 7,
+          "iterations": 17648,
+          "elapsed": 0.15399999999999991,
+          "cpu": 0.15399999999999991,
+          "checksum": 793340.21233928751
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 7,
+          "iterations": 18752,
+          "elapsed": 0.1590000000000007,
+          "cpu": 0.15700000000000003,
+          "checksum": 842968.92915831774
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 7,
+          "iterations": 25004,
+          "elapsed": 0.14500000000000135,
+          "cpu": 0.14400000000000013,
+          "checksum": 1124018.5102747823
+        }
+      ],
+      "summary": [
+        {
+          "backend": "rk_gcc",
+          "median_us": 8.4995466908431503,
+          "median_cpu_us": 8.4995466908431503,
+          "elapsed_us_range": [8.2728921124206654, 8.7262012692656334],
+          "elapsed_us_iqr": [8.3295557570263181, 8.6128739800544043]
+        },
+        {
+          "backend": "rk_clang",
+          "median_us": 8.2124573378839543,
+          "median_cpu_us": 8.2657849829351679,
+          "elapsed_us_range": [7.7858361774743985, 8.5324232081911333],
+          "elapsed_us_iqr": [7.9991467576791759, 8.4257679180887557]
+        },
+        {
+          "backend": "rk_native_llvm",
+          "median_us": 5.7990721484562657,
+          "median_cpu_us": 5.7590785474324155,
+          "elapsed_us_range": [5.599104143337053, 6.3189889617661317],
+          "elapsed_us_iqr": [5.6990881458966411, 5.9590465525516194]
+        },
+        {
+          "backend": "stan_cached",
+          "median_us": 3.3333333333333335,
+          "median_cpu_us": 3.3333333333333424,
+          "elapsed_us_range": [3.2533333333333303, 3.5999999999999948],
+          "elapsed_us_iqr": [3.280000000000006, 3.4533333333333438]
+        }
+      ]
+    },
+    {
+      "n_time": 100,
+      "parameters": 2,
+      "parity": [
+        {
+          "q": [-0.02, 2.3025850929940459],
+          "gradients": {
+            "rk_gcc": [17641.305068813988, 648.81701081424205],
+            "rk_clang": [17641.305068813988, 648.81701081424205],
+            "rk_native_llvm": [17641.305068813988, 648.81701081424205]
+          },
+          "stan_gradient": [17641.307946154047, 648.81701081424205],
+          "values": [-535.97221913238604, -535.97221913238604, -535.97221913238604],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [-0.0050000000000000001, 2.9957322735539909],
+          "gradients": {
+            "rk_gcc": [-9765.5525706488679, -485.01115155790143],
+            "rk_clang": [-9765.5525706488679, -485.01115155790143],
+            "rk_native_llvm": [-9765.5525706488679, -485.01115155790143]
+          },
+          "stan_gradient": [-9765.5526039087035, -485.01115155790086],
+          "values": [-313.01874956516383, -313.01874956516383, -313.01874956516383],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.0050000000000000001, 2.4849066497880004],
+          "gradients": {
+            "rk_gcc": [-2629.6219511901941, -56.317098993957806],
+            "rk_clang": [-2629.6219511901941, -56.317098993957806],
+            "rk_native_llvm": [-2629.6219511901941, -56.317098993957806]
+          },
+          "stan_gradient": [-2629.6219473585406, -56.317098993958055],
+          "values": [-241.47435472906895, -241.47435472906895, -241.47435472906895],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.02, 2.0794415416798357],
+          "gradients": {
+            "rk_gcc": [-5814.7335424607445, -34.504510283913433],
+            "rk_clang": [-5814.7335424607445, -34.504510283913433],
+            "rk_native_llvm": [-5814.7335424607445, -34.504510283913433]
+          },
+          "stan_gradient": [-5814.7333965103771, -34.504510283913241],
+          "values": [-286.79840161025754, -286.79840161025754, -286.79840161025754],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        }
+      ],
+      "input_preservation": true,
+      "timings": [
+        {
+          "backend": "stan_cached",
+          "batch": 1,
+          "iterations": 25000,
+          "elapsed": 0.16600000000000037,
+          "cpu": 0.16499999999999915,
+          "checksum": 90576064.605971947
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 1,
+          "iterations": 6000,
+          "elapsed": 0.13000000000000078,
+          "cpu": 0.12999999999999901,
+          "checksum": 21738251.183672652
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 1,
+          "iterations": 4000,
+          "elapsed": 0.13000000000000078,
+          "cpu": 0.13000000000000078,
+          "checksum": 14492167.455782026
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 1,
+          "iterations": 3800,
+          "elapsed": 0.13599999999999923,
+          "cpu": 0.13499999999999979,
+          "checksum": 13767559.082992963
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 2,
+          "iterations": 3800,
+          "elapsed": 0.14199999999999946,
+          "cpu": 0.14199999999999946,
+          "checksum": 13767559.082992963
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 2,
+          "iterations": 6000,
+          "elapsed": 0.13299999999999912,
+          "cpu": 0.1330000000000009,
+          "checksum": 21738251.183672652
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 2,
+          "iterations": 25000,
+          "elapsed": 0.16199999999999903,
+          "cpu": 0.16100000000000136,
+          "checksum": 90576064.605971947
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 2,
+          "iterations": 4000,
+          "elapsed": 0.13899999999999935,
+          "cpu": 0.13899999999999935,
+          "checksum": 14492167.455782026
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 3,
+          "iterations": 4000,
+          "elapsed": 0.13899999999999935,
+          "cpu": 0.13900000000000112,
+          "checksum": 14492167.455782026
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 3,
+          "iterations": 25000,
+          "elapsed": 0.17600000000000016,
+          "cpu": 0.17600000000000071,
+          "checksum": 90576064.605971947
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 3,
+          "iterations": 3800,
+          "elapsed": 0.14000000000000057,
+          "cpu": 0.13999999999999879,
+          "checksum": 13767559.082992963
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 3,
+          "iterations": 6000,
+          "elapsed": 0.13399999999999856,
+          "cpu": 0.13299999999999912,
+          "checksum": 21738251.183672652
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 4,
+          "iterations": 3800,
+          "elapsed": 0.13999999999999879,
+          "cpu": 0.14000000000000057,
+          "checksum": 13767559.082992963
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 4,
+          "iterations": 6000,
+          "elapsed": 0.1379999999999999,
+          "cpu": 0.1379999999999999,
+          "checksum": 21738251.183672652
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 4,
+          "iterations": 25000,
+          "elapsed": 0.16000000000000014,
+          "cpu": 0.16000000000000014,
+          "checksum": 90576064.605971947
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 4,
+          "iterations": 4000,
+          "elapsed": 0.1330000000000009,
+          "cpu": 0.13399999999999856,
+          "checksum": 14492167.455782026
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 5,
+          "iterations": 4000,
+          "elapsed": 0.14699999999999847,
+          "cpu": 0.14700000000000024,
+          "checksum": 14492167.455782026
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 5,
+          "iterations": 3800,
+          "elapsed": 0.14299999999999891,
+          "cpu": 0.14300000000000068,
+          "checksum": 13767559.082992963
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 5,
+          "iterations": 25000,
+          "elapsed": 0.1769999999999996,
+          "cpu": 0.1769999999999996,
+          "checksum": 90576064.605971947
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 5,
+          "iterations": 6000,
+          "elapsed": 0.13500000000000156,
+          "cpu": 0.13499999999999979,
+          "checksum": 21738251.183672652
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 6,
+          "iterations": 25000,
+          "elapsed": 0.17800000000000082,
+          "cpu": 0.17900000000000027,
+          "checksum": 90576064.605971947
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 6,
+          "iterations": 4000,
+          "elapsed": 0.14100000000000001,
+          "cpu": 0.14100000000000001,
+          "checksum": 14492167.455782026
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 6,
+          "iterations": 6000,
+          "elapsed": 0.13800000000000168,
+          "cpu": 0.13800000000000168,
+          "checksum": 21738251.183672652
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 6,
+          "iterations": 3800,
+          "elapsed": 0.1390000000000029,
+          "cpu": 0.13800000000000168,
+          "checksum": 13767559.082992963
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 7,
+          "iterations": 25000,
+          "elapsed": 0.1839999999999975,
+          "cpu": 0.18200000000000216,
+          "checksum": 90576064.605971947
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 7,
+          "iterations": 4000,
+          "elapsed": 0.13500000000000156,
+          "cpu": 0.13499999999999801,
+          "checksum": 14492167.455782026
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 7,
+          "iterations": 3800,
+          "elapsed": 0.14000000000000057,
+          "cpu": 0.14000000000000057,
+          "checksum": 13767559.082992963
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 7,
+          "iterations": 6000,
+          "elapsed": 0.13400000000000034,
+          "cpu": 0.13299999999999912,
+          "checksum": 21738251.183672652
+        }
+      ],
+      "summary": [
+        {
+          "backend": "rk_gcc",
+          "median_us": 36.842105263158047,
+          "median_cpu_us": 36.842105263158047,
+          "elapsed_us_range": [35.789473684210328, 37.631578947368133],
+          "elapsed_us_iqr": [36.710526315789693, 37.10526315789474]
+        },
+        {
+          "backend": "rk_clang",
+          "median_us": 34.749999999999837,
+          "median_cpu_us": 34.749999999999837,
+          "elapsed_us_range": [32.500000000000199, 36.749999999999616],
+          "elapsed_us_iqr": [33.500000000000313, 34.999999999999915]
+        },
+        {
+          "backend": "rk_native_llvm",
+          "median_us": 22.333333333333393,
+          "median_cpu_us": 22.166666666666817,
+          "elapsed_us_range": [21.666666666666799, 23.000000000000281],
+          "elapsed_us_iqr": [22.249999999999808, 22.750000000000124]
+        },
+        {
+          "backend": "stan_cached",
+          "median_us": 7.0400000000000063,
+          "median_cpu_us": 7.0400000000000276,
+          "elapsed_us_range": [6.4000000000000057, 7.3599999999999],
+          "elapsed_us_iqr": [6.5599999999999881, 7.1000000000000085]
+        }
+      ]
+    },
+    {
+      "n_time": 365,
+      "parameters": 2,
+      "parity": [
+        {
+          "q": [-0.02, 2.3025850929940459],
+          "gradients": {
+            "rk_gcc": [364967.12154354627, 3719.6808565206693],
+            "rk_clang": [364967.12154354627, 3719.6808565206693],
+            "rk_native_llvm": [364967.12154354627, 3719.6808565206693]
+          },
+          "stan_gradient": [364967.13803822553, 3719.6808565206693],
+          "values": [-6596.7186393176171, -6596.7186393176171, -6596.7186393176171],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [-0.0050000000000000001, 2.9957322735539909],
+          "gradients": {
+            "rk_gcc": [48470.86227367643, -140.87347372216249],
+            "rk_clang": [48470.86227367643, -140.87347372216249],
+            "rk_native_llvm": [48470.86227367643, -140.87347372216249]
+          },
+          "stan_gradient": [48470.862263939409, -140.8734737221607],
+          "values": [-1012.1482060266029, -1012.1482060266029, -1012.1482060266029],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.0050000000000000001, 2.4849066497880004],
+          "gradients": {
+            "rk_gcc": [-279956.16619913559, -2228.2144931275543],
+            "rk_clang": [-279956.16619913559, -2228.2144931275543],
+            "rk_native_llvm": [-279956.16619913559, -2228.2144931275543]
+          },
+          "stan_gradient": [-279956.16604819446, -2228.2144931275566],
+          "values": [-1411.8337894668705, -1411.8337894668705, -1411.8337894668705],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.02, 2.0794415416798357],
+          "gradients": {
+            "rk_gcc": [-2988757.3013237827, -21529.702561625178],
+            "rk_clang": [-2988757.3013237827, -21529.702561625178],
+            "rk_native_llvm": [-2988757.3013237827, -21529.702561625178]
+          },
+          "stan_gradient": [-2988757.2092685211, -21529.702561625178],
+          "values": [-16462.07846304417, -16462.07846304417, -16462.07846304417],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        }
+      ],
+      "input_preservation": true,
+      "timings": [
+        {
+          "backend": "rk_gcc",
+          "batch": 1,
+          "iterations": 1116,
+          "elapsed": 0.14000000000000057,
+          "cpu": 0.14000000000000057,
+          "checksum": 17671965.827228904
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 1,
+          "iterations": 1172,
+          "elapsed": 0.14099999999999824,
+          "cpu": 0.14199999999999946,
+          "checksum": 18558731.137555771
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 1,
+          "iterations": 1832,
+          "elapsed": 0.14999999999999858,
+          "cpu": 0.15000000000000213,
+          "checksum": 29009893.723550986
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 1,
+          "iterations": 8824,
+          "elapsed": 0.15500000000000114,
+          "cpu": 0.15399999999999991,
+          "checksum": 139728913.47603431
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 2,
+          "iterations": 8824,
+          "elapsed": 0.16699999999999804,
+          "cpu": 0.16799999999999926,
+          "checksum": 139728913.47603431
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 2,
+          "iterations": 1172,
+          "elapsed": 0.15399999999999991,
+          "cpu": 0.15399999999999991,
+          "checksum": 18558731.137555771
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 2,
+          "iterations": 1832,
+          "elapsed": 0.15600000000000236,
+          "cpu": 0.15599999999999881,
+          "checksum": 29009893.723550986
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 2,
+          "iterations": 1116,
+          "elapsed": 0.14999999999999858,
+          "cpu": 0.14999999999999858,
+          "checksum": 17671965.827228904
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 3,
+          "iterations": 1116,
+          "elapsed": 0.14000000000000057,
+          "cpu": 0.14099999999999824,
+          "checksum": 17671965.827228904
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 3,
+          "iterations": 1832,
+          "elapsed": 0.1509999999999998,
+          "cpu": 0.1509999999999998,
+          "checksum": 29009893.723550986
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 3,
+          "iterations": 1172,
+          "elapsed": 0.13899999999999935,
+          "cpu": 0.13899999999999935,
+          "checksum": 18558731.137555771
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 3,
+          "iterations": 8824,
+          "elapsed": 0.15399999999999991,
+          "cpu": 0.15299999999999869,
+          "checksum": 139728913.47603431
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 4,
+          "iterations": 1832,
+          "elapsed": 0.14300000000000068,
+          "cpu": 0.1440000000000019,
+          "checksum": 29009893.723550986
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 4,
+          "iterations": 8824,
+          "elapsed": 0.15599999999999881,
+          "cpu": 0.15500000000000114,
+          "checksum": 139728913.47603431
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 4,
+          "iterations": 1116,
+          "elapsed": 0.14199999999999946,
+          "cpu": 0.14199999999999946,
+          "checksum": 17671965.827228904
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 4,
+          "iterations": 1172,
+          "elapsed": 0.1509999999999998,
+          "cpu": 0.1509999999999998,
+          "checksum": 18558731.137555771
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 5,
+          "iterations": 1172,
+          "elapsed": 0.14199999999999946,
+          "cpu": 0.14100000000000179,
+          "checksum": 18558731.137555771
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 5,
+          "iterations": 1116,
+          "elapsed": 0.1390000000000029,
+          "cpu": 0.13899999999999935,
+          "checksum": 17671965.827228904
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 5,
+          "iterations": 8824,
+          "elapsed": 0.14100000000000179,
+          "cpu": 0.14099999999999824,
+          "checksum": 139728913.47603431
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 5,
+          "iterations": 1832,
+          "elapsed": 0.13800000000000168,
+          "cpu": 0.13799999999999812,
+          "checksum": 29009893.723550986
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 6,
+          "iterations": 8824,
+          "elapsed": 0.15499999999999758,
+          "cpu": 0.15500000000000114,
+          "checksum": 139728913.47603431
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 6,
+          "iterations": 1116,
+          "elapsed": 0.15299999999999869,
+          "cpu": 0.15299999999999869,
+          "checksum": 17671965.827228904
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 6,
+          "iterations": 1832,
+          "elapsed": 0.13899999999999935,
+          "cpu": 0.13899999999999935,
+          "checksum": 29009893.723550986
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 6,
+          "iterations": 1172,
+          "elapsed": 0.14399999999999835,
+          "cpu": 0.1440000000000019,
+          "checksum": 18558731.137555771
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 7,
+          "iterations": 1832,
+          "elapsed": 0.1509999999999998,
+          "cpu": 0.1509999999999998,
+          "checksum": 29009893.723550986
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 7,
+          "iterations": 1172,
+          "elapsed": 0.14399999999999835,
+          "cpu": 0.14399999999999835,
+          "checksum": 18558731.137555771
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 7,
+          "iterations": 8824,
+          "elapsed": 0.17199999999999704,
+          "cpu": 0.1720000000000006,
+          "checksum": 139728913.47603431
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 7,
+          "iterations": 1116,
+          "elapsed": 0.13799999999999812,
+          "cpu": 0.13799999999999812,
+          "checksum": 17671965.827228904
+        }
+      ],
+      "summary": [
+        {
+          "backend": "rk_gcc",
+          "median_us": 125.44802867383565,
+          "median_cpu_us": 126.34408602150378,
+          "elapsed_us_range": [123.65591397849296, 137.09677419354722],
+          "elapsed_us_iqr": [125.00000000000156, 130.82437275985575]
+        },
+        {
+          "backend": "rk_clang",
+          "median_us": 122.8668941979508,
+          "median_cpu_us": 122.8668941979508,
+          "elapsed_us_range": [118.60068259385611, 131.39931740614327],
+          "elapsed_us_iqr": [120.73378839590345, 125.85324232081831]
+        },
+        {
+          "backend": "rk_native_llvm",
+          "median_us": 81.87772925764115,
+          "median_cpu_us": 81.877729257643082,
+          "elapsed_us_range": [75.327510917031489, 85.152838427948879],
+          "elapsed_us_iqr": [76.965065502183421, 82.423580786026093]
+        },
+        {
+          "backend": "stan_cached",
+          "median_us": 17.565729827742651,
+          "median_cpu_us": 17.565729827742651,
+          "elapsed_us_range": [15.979147778785336, 19.492293744333299],
+          "elapsed_us_iqr": [17.509066183136756, 18.302357207615415]
+        }
+      ]
+    },
+    {
+      "n_time": 1000,
+      "parameters": 2,
+      "parity": [
+        {
+          "q": [-0.02, 2.3025850929940459],
+          "gradients": {
+            "rk_gcc": [3034740.4248078112, 11946.970648046417],
+            "rk_clang": [3034740.4248078112, 11946.970648046417],
+            "rk_native_llvm": [3034740.4248078112, 11946.970648046417]
+          },
+          "stan_gradient": [3034740.4777853168, 11946.970648046417],
+          "values": [-55638.428880648731, -55638.428880648731, -55638.428880648731],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [-0.0050000000000000001, 2.9957322735539909],
+          "gradients": {
+            "rk_gcc": [1938203.9284001249, 5368.895571385824],
+            "rk_clang": [1938203.9284001249, 5368.895571385824],
+            "rk_native_llvm": [1938203.9284001249, 5368.895571385824]
+          },
+          "stan_gradient": [1938203.9287669933, 5368.895571385824],
+          "values": [-6856.9094040541659, -6856.9094040541659, -6856.9094040541659],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.0050000000000000001, 2.4849066497880004],
+          "gradients": {
+            "rk_gcc": [-12953252.881021244, -36428.997162003892],
+            "rk_clang": [-12953252.881021244, -36428.997162003892],
+            "rk_native_llvm": [-12953252.881021244, -36428.997162003892]
+          },
+          "stan_gradient": [-12953252.878553774, -36428.997162003892],
+          "values": [-24356.680681579808, -24356.680681579808, -24356.680681579808],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        },
+        {
+          "q": [0.02, 2.0794415416798357],
+          "gradients": {
+            "rk_gcc": [-4927023146.7461681, -11533159.169192076],
+            "rk_clang": [-4927023146.7461681, -11533159.169192076],
+            "rk_native_llvm": [-4927023146.7461681, -11533159.169192076]
+          },
+          "stan_gradient": [-4927023097.43262, -11533159.169192076],
+          "values": [-11479883.884986553, -11479883.884986553, -11479883.884986553],
+          "scaled_gradient_errors": [0, 0, 0, 0],
+          "scaled_value_errors": [0, 0],
+          "repeated_gradients_identical": true,
+          "input_bytes_preserved": true
+        }
+      ],
+      "input_preservation": true,
+      "timings": [
+        {
+          "backend": "rk_native_llvm",
+          "batch": 1,
+          "iterations": 692,
+          "elapsed": 0.1460000000000008,
+          "cpu": 0.1460000000000008,
+          "checksum": -3710210372.2612658
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 1,
+          "iterations": 3752,
+          "elapsed": 0.14900000000000091,
+          "cpu": 0.14900000000000091,
+          "checksum": -20116631908.576897
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 1,
+          "iterations": 448,
+          "elapsed": 0.15499999999999758,
+          "cpu": 0.15499999999999758,
+          "checksum": -2401985905.741416
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 1,
+          "iterations": 440,
+          "elapsed": 0.13799999999999812,
+          "cpu": 0.13800000000000046,
+          "checksum": -2359093300.2817488
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 2,
+          "iterations": 440,
+          "elapsed": 0.13899999999999935,
+          "cpu": 0.13899999999999924,
+          "checksum": -2359093300.2817488
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 2,
+          "iterations": 692,
+          "elapsed": 0.1460000000000008,
+          "cpu": 0.1460000000000008,
+          "checksum": -3710210372.2612658
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 2,
+          "iterations": 448,
+          "elapsed": 0.1509999999999998,
+          "cpu": 0.14999999999999858,
+          "checksum": -2401985905.741416
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 2,
+          "iterations": 3752,
+          "elapsed": 0.14300000000000068,
+          "cpu": 0.1440000000000019,
+          "checksum": -20116631908.576897
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 3,
+          "iterations": 692,
+          "elapsed": 0.15800000000000125,
+          "cpu": 0.15700000000000003,
+          "checksum": -3710210372.2612658
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 3,
+          "iterations": 448,
+          "elapsed": 0.15200000000000102,
+          "cpu": 0.1509999999999998,
+          "checksum": -2401985905.741416
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 3,
+          "iterations": 3752,
+          "elapsed": 0.14200000000000301,
+          "cpu": 0.14199999999999946,
+          "checksum": -20116631908.576897
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 3,
+          "iterations": 440,
+          "elapsed": 0.13799999999999812,
+          "cpu": 0.13700000000000045,
+          "checksum": -2359093300.2817488
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 4,
+          "iterations": 440,
+          "elapsed": 0.14000000000000057,
+          "cpu": 0.13999999999999346,
+          "checksum": -2359093300.2817488
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 4,
+          "iterations": 692,
+          "elapsed": 0.14300000000000068,
+          "cpu": 0.14300000000000068,
+          "checksum": -3710210372.2612658
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 4,
+          "iterations": 448,
+          "elapsed": 0.15700000000000358,
+          "cpu": 0.15700000000000358,
+          "checksum": -2401985905.741416
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 4,
+          "iterations": 3752,
+          "elapsed": 0.14699999999999847,
+          "cpu": 0.14699999999999847,
+          "checksum": -20116631908.576897
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 5,
+          "iterations": 692,
+          "elapsed": 0.14199999999999591,
+          "cpu": 0.14200000000000301,
+          "checksum": -3710210372.2612658
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 5,
+          "iterations": 448,
+          "elapsed": 0.1489999999999938,
+          "cpu": 0.14799999999999613,
+          "checksum": -2401985905.741416
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 5,
+          "iterations": 440,
+          "elapsed": 0.14000000000000057,
+          "cpu": 0.13999999999999346,
+          "checksum": -2359093300.2817488
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 5,
+          "iterations": 3752,
+          "elapsed": 0.1530000000000058,
+          "cpu": 0.15299999999999869,
+          "checksum": -20116631908.576897
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 6,
+          "iterations": 440,
+          "elapsed": 0.13999999999999346,
+          "cpu": 0.14000000000000057,
+          "checksum": -2359093300.2817488
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 6,
+          "iterations": 3752,
+          "elapsed": 0.14000000000000057,
+          "cpu": 0.13999999999999346,
+          "checksum": -20116631908.576897
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 6,
+          "iterations": 448,
+          "elapsed": 0.15299999999999869,
+          "cpu": 0.15299999999999869,
+          "checksum": -2401985905.741416
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 6,
+          "iterations": 692,
+          "elapsed": 0.15299999999999869,
+          "cpu": 0.15299999999999869,
+          "checksum": -3710210372.2612658
+        },
+        {
+          "backend": "rk_clang",
+          "batch": 7,
+          "iterations": 440,
+          "elapsed": 0.15400000000000347,
+          "cpu": 0.15399999999999869,
+          "checksum": -2359093300.2817488
+        },
+        {
+          "backend": "stan_cached",
+          "batch": 7,
+          "iterations": 3752,
+          "elapsed": 0.14699999999999847,
+          "cpu": 0.14699999999999847,
+          "checksum": -20116631908.576897
+        },
+        {
+          "backend": "rk_gcc",
+          "batch": 7,
+          "iterations": 448,
+          "elapsed": 0.16100000000000136,
+          "cpu": 0.16100000000000136,
+          "checksum": -2401985905.741416
+        },
+        {
+          "backend": "rk_native_llvm",
+          "batch": 7,
+          "iterations": 692,
+          "elapsed": 0.14800000000000324,
+          "cpu": 0.1470000000000008,
+          "checksum": -3710210372.2612658
+        }
+      ],
+      "summary": [
+        {
+          "backend": "rk_gcc",
+          "median_us": 341.51785714285421,
+          "median_cpu_us": 341.51785714285421,
+          "elapsed_us_range": [332.58928571427185, 359.37500000000307],
+          "elapsed_us_iqr": [338.1696428571438, 348.21428571428703]
+        },
+        {
+          "backend": "rk_clang",
+          "median_us": 318.18181818180329,
+          "median_cpu_us": 318.18181818180329,
+          "elapsed_us_range": [313.63636363635942, 350.00000000000784],
+          "elapsed_us_iqr": [314.77272727272441, 318.18181818181949]
+        },
+        {
+          "backend": "rk_native_llvm",
+          "median_us": 210.9826589595387,
+          "median_cpu_us": 210.9826589595387,
+          "elapsed_us_range": [205.20231213872239, 228.32369942196712],
+          "elapsed_us_iqr": [208.81502890173516, 217.48554913294936]
+        },
+        {
+          "backend": "stan_cached",
+          "median_us": 39.179104477611531,
+          "median_cpu_us": 39.179104477611531,
+          "elapsed_us_range": [37.313432835821054, 40.778251599148668],
+          "elapsed_us_iqr": [37.979744136461051, 39.445628997867715]
+        }
+      ]
+    }
+  ],
+  "session": ["R version 4.5.2 (2025-10-31)", "Platform: x86_64-pc-linux-gnu", "Running under: Ubuntu 26.04.1 LTS", "", "Matrix products: default", "BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.1 ", "LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.1;  LAPACK version 3.12.0", "", "locale:", " [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       ", " [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   ", " [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          ", "[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   ", "", "time zone: Europe/Berlin", "tzcode source: system (glibc)", "", "attached base packages:", "[1] stats     graphics  grDevices utils     datasets  methods   base     ", "", "other attached packages:", "[1] jsonlite_2.0.0     rstan_2.32.7       StanHeaders_2.39.1 Rcpp_1.1.2        ", "", "loaded via a namespace (and not attached):", " [1] vctrs_0.7.3        cli_3.6.6          rlang_1.3.0        generics_0.1.4    ", " [5] S7_0.2.2           RcppParallel_6.2.1 glue_1.8.1         gridExtra_2.3.1   ", " [9] pkgbuild_1.4.8     stats4_4.5.2       scales_1.4.0       grid_4.5.2        ", "[13] tibble_3.3.1       lifecycle_1.0.5    QuickJSR_1.11.0    inline_0.3.21     ", "[17] compiler_4.5.2     codetools_0.2-20   dplyr_1.2.1        RColorBrewer_1.1-3", "[21] pkgconfig_2.0.3    farver_2.1.2       R6_2.6.1           tidyselect_1.2.1  ", "[25] parallel_4.5.2     pillar_1.11.1      magrittr_2.0.5     loo_2.10.1        ", "[29] tools_4.5.2        gtable_0.3.6       matrixStats_1.5.0  ggplot2_4.0.3     "]
+}

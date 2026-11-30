@@ -1,0 +1,233 @@
+{
+  "run_exit_code": 0,
+  "sampler_chains": 0,
+  "fits": 0,
+  "stan_recompiles": 0,
+  "points": 16,
+  "time_lengths": [
+    15,
+    100,
+    365,
+    1000
+  ],
+  "batches_per_backend_per_length": 7,
+  "backend_count": 5,
+  "timing_cpu_limit": 1,
+  "host_load_at_grant": [
+    28.86,
+    27.89,
+    30.87
+  ],
+  "host_load_at_release": [
+    24.56,
+    26.79,
+    30.32
+  ],
+  "token_elapsed_seconds": 51.13,
+  "parity_error_order": [
+    "manual GCC vs Clang",
+    "RK GCC vs Clang",
+    "manual vs RK",
+    "native Stan vs saved RStan"
+  ],
+  "max_scaled_gradient_error_by_comparison": [
+    0,
+    0,
+    1.2620877230524631e-14,
+    0
+  ],
+  "all_input_bytes_preserved": true,
+  "unchanged_sources_verified_after_run": true,
+  "summaries": [
+    {
+      "n_time": 15,
+      "median_us": {
+        "manual_gcc": 0.6066666666666665,
+        "manual_clang": 0.5766666666666668,
+        "rk_gcc": 9.406165004533062,
+        "rk_clang": 8.896192203082505,
+        "stan_cached": 3.6533333333333458
+      },
+      "median_cpu_us": {
+        "manual_gcc": 0.6066666666666679,
+        "manual_clang": 0.5666666666666664,
+        "rk_gcc": 9.292837715321832,
+        "rk_clang": 8.896192203082485,
+        "stan_cached": 3.6533333333333458
+      },
+      "elapsed_us_iqr": {
+        "manual_gcc": [
+          0.5833333333333328,
+          0.6266666666666658
+        ],
+        "manual_clang": [
+          0.5683333333333322,
+          0.6049999999999992
+        ],
+        "rk_gcc": [
+          9.20784224841346,
+          9.519492293744342
+        ],
+        "rk_clang": [
+          8.641205802357199,
+          9.066183136899348
+        ],
+        "stan_cached": [
+          3.6133333333333444,
+          3.853333333333341
+        ]
+      },
+      "rk_gcc_over_clang": 1.0573248407643276,
+      "manual_gcc_over_clang": 1.0520231213872826
+    },
+    {
+      "n_time": 100,
+      "median_us": {
+        "manual_gcc": 3.120000000000047,
+        "manual_clang": 3.226666666666631,
+        "rk_gcc": 43.44349680170583,
+        "rk_clang": 37.234042553191095,
+        "stan_cached": 7.3254945875326625
+      },
+      "median_cpu_us": {
+        "manual_gcc": 3.1000000000000227,
+        "manual_clang": 3.2000000000000264,
+        "rk_gcc": 41.31130063965915,
+        "rk_clang": 36.980749746707396,
+        "stan_cached": 7.18551698394923
+      },
+      "elapsed_us_iqr": {
+        "manual_gcc": [
+          3.1000000000000227,
+          3.2599999999999696
+        ],
+        "manual_clang": [
+          3.119999999999976,
+          3.346666666666683
+        ],
+        "rk_gcc": [
+          38.379530916844615,
+          43.57675906183345
+        ],
+        "rk_clang": [
+          36.347517730496335,
+          39.133738601823396
+        ],
+        "stan_cached": [
+          7.138857782754781,
+          7.348824188129929
+        ]
+      },
+      "rk_gcc_over_clang": 1.1667681998172545,
+      "manual_gcc_over_clang": 0.9669421487603559
+    },
+    {
+      "n_time": 365,
+      "median_us": {
+        "manual_gcc": 11.746084638453999,
+        "manual_clang": 11.88285801901266,
+        "rk_gcc": 138.0308880308887,
+        "rk_clang": 136.02941176470233,
+        "stan_cached": 18.14637072585516
+      },
+      "median_cpu_us": {
+        "manual_gcc": 11.412862379206674,
+        "manual_clang": 11.652867218644657,
+        "rk_gcc": 136.10038610038785,
+        "rk_clang": 128.67647058823582,
+        "stan_cached": 17.846430713857195
+      },
+      "elapsed_us_iqr": {
+        "manual_gcc": [
+          11.412862379206821,
+          12.162612462512413
+        ],
+        "manual_clang": [
+          11.767862618828527,
+          12.151180619441895
+        ],
+        "rk_gcc": [
+          132.23938223938268,
+          143.8223938223947
+        ],
+        "rk_clang": [
+          128.67647058823582,
+          139.24632352940725
+        ],
+        "stan_cached": [
+          17.396520695860776,
+          19.421115776844392
+        ]
+      },
+      "rk_gcc_over_clang": 1.014713555254127,
+      "manual_gcc_over_clang": 0.9884898582193086
+    },
+    {
+      "n_time": 1000,
+      "median_us": {
+        "manual_gcc": 31.696428571429248,
+        "manual_clang": 32.88246268656675,
+        "rk_gcc": 381.06796116504,
+        "rk_clang": 350.4464285714207,
+        "stan_cached": 42.584009269987966
+      },
+      "median_cpu_us": {
+        "manual_gcc": 31.473214285714416,
+        "manual_clang": 33.11567164179175,
+        "rk_gcc": 371.3592233009561,
+        "rk_clang": 345.9821428571454,
+        "stan_cached": 41.714947856315376
+      },
+      "elapsed_us_iqr": {
+        "manual_gcc": [
+          30.80357142857101,
+          32.36607142857133
+        ],
+        "manual_clang": [
+          32.29944029850758,
+          33.93190298507425
+        ],
+        "rk_gcc": [
+          360.43689320388853,
+          398.05825242718805
+        ],
+        "rk_clang": [
+          345.9821428571454,
+          358.25892857143424
+        ],
+        "stan_cached": [
+          40.266512166860636,
+          43.59791425260747
+        ]
+      },
+      "rk_gcc_over_clang": 1.087378640776699,
+      "manual_gcc_over_clang": 0.9639311043566691
+    }
+  ],
+  "conclusion": "Clang21 explains a modest portion of current RK C time (1.09x at T1000); these same-C measurements do not reproduce a 2x speedup. They cannot alone attribute remaining difference from another direct-LLVM run without identical source, runtime ABI, checks and timing wrapper. Manual C performance is broadly similar across compilers.",
+  "artifacts": {
+    "results-compiler-comparison.json": "6d3946f5ac04b3e2f78b7a81b29a48985fca700cc16cfbbb0b27d7be451b788f",
+    "manual-clang-21.so.build.log": "6e4e6b30a2969efaf6b31a30eafe916c60a8f97d851cf741f65ba47de995cfba",
+    "stan_data.R": "eaadc11d4e371ed0d211be7d1b51d25beebc4a6630147c514d98317f19e786ab",
+    "builds.json": "7829b5413058fe934eeb32c8911c356887c12fac500be10683c9eeece516718a",
+    "manual_adapter.c": "9ffd23429e36b3550a5688a44e48e78612948710d1d0509f280dfe200ae87b3d",
+    "manual-gcc.so.build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.py": "a3a11c02a10f462f08f689bc6a721324ba58800d0c53050d816e38d34bde33fb",
+    "rk-clang-21.so": "0b750c28f2b0d1fedc260e4eeb58ddd1e0bbee85a6e7fda965c387b8d40f9eb7",
+    "rk-gcc.so": "bb54a9a07efaaf3b8446c78507c593692c7f1fc2c7d46d5f91b86a6601888170",
+    "rk_raw.c": "ab85b4af4835b7c52d15f953188f85051e80a4f7ffb65326b5c9a5d3aeaeab6c",
+    "model_api.h": "6e9c3a002f6268cb2de8c05af498a1e1d6cf9b9a424ce39310c5a319e977bd12",
+    "build.log": "2c1a22c7aeb4c9e0143cd2b1323656a37494e9e2b3ae01c7db94b8a314b203c7",
+    "fixture.json": "fd8f72b8bb277efd8c01a443f66d896aab5bb339089012e80a75f0ade9827a6f",
+    "manual_raw.c": "fccac5cf2dcacd5de6ef385e457a1a5ce4b649c4d2baa85d0206547c3b570a30",
+    "rk_adapter.c": "0b196447894cf2c58797bc03eeeadf24e7c1ec3afadd069335958eefc547613b",
+    "manual-clang-21.so": "87fd3793f1bafb3eb526e2add45be76369a36cd64aedad0321ae82e543bdc9c3",
+    "rk-clang-21.so.build.log": "a82b90f9934420b3a208e6c4d1342567adc9d238131de6b9a1fe6498b49b658c",
+    "rk-gcc.so.build.log": "de028e3a98128ad08e28ec142d2dcf648cc26c2f93282d70d346c2b2ee8db72e",
+    "reference-results.json": "59e254202a08b066e2579d672569467eca941805648cc1ceb97a994be60c6f5e",
+    "run.log": "3e07b649b40e5ea1af8cb657ae60886d175af806054a0edc11c61e948fff5ca8",
+    "manual-gcc.so": "049e9a12f57bdfc6f7bd33c161794b1f5f3553f7e7074159dc0fb6c8c3a1849c",
+    "run.sh": "592076fb527a473dad21d7af8032604bc7633e6ffccdd7d8fe84731453cc3b6a",
+    "compare.R": "4c00c5ca41f14a65ab58881694a76bb3bac02084622c2eacb6949f66dd16876f"
+  }
+}
