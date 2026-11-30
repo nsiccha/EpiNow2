@@ -1,0 +1,36 @@
+{
+  "source": "/home/niko/.local/state/kb-agents-worktrees/ReactiveKernels-cran-v2/benchmark/cpp_export/nb2_reverse_rmath.c",
+  "sha256": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee",
+  "reason": "Resolve ordinary-Enzyme generated external digamma through existing Rmath binding; no derivative formula added. Initial unlinked library preserved.",
+  "ad_recompiled": false,
+  "active_dispersion_tested": false,
+  "libR": "/usr/lib/R/lib/libR.so",
+  "libR_sha256": "d061cbcd9cb902753eea10c1d77619c6805ca275af4035927634ee2819fc3c6d",
+  "R_version": "R version 4.5.2 (2025-10-31) -- \"[Not] Part in a Rumble\"",
+  "commands": [
+    [
+      "/usr/lib/llvm-21/bin/clang",
+      "-O2",
+      "-fPIC",
+      "-I/usr/share/R/include",
+      "-c",
+      "emitted/rmath-bridge.c",
+      "-o",
+      "emitted/rmath-bridge.o"
+    ],
+    [
+      "/usr/lib/llvm-21/bin/clang++",
+      "-O2",
+      "-fPIC",
+      "-shared",
+      "emitted/export/optimized.ll",
+      "emitted/rmath-bridge.o",
+      "-L/usr/lib/R/lib",
+      "-lR",
+      "-lm",
+      "-o",
+      "emitted/basis-llvm.so"
+    ]
+  ],
+  "status": "Link and16 pointwise q-gradient comparisons passed; no Enzyme regeneration"
+}

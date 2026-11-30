@@ -1,0 +1,25 @@
+{
+  "verdict": "No source-semantic blocker found in revised prefix-semantics GP basis staging patch; numerical/gradient/ownership execution acceptance belongs to model worker.",
+  "base_sha256": "12bdb394acc271d941fcba60cf07285cc4f8212bbfb3dc9b66c39f3fb1afcdf0",
+  "reviewed": {
+    "primary.jl": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
+    "basis.patch": "64360f2663e0f1f114af043d7c5ab0d10d4f3686005cd4654e4b34f0a18b2c65",
+    "preparation.json": "4ef21a9f2d09c020bbdcf5966ee0f31754ee12a62979ecf9054a7a767364cc14",
+    "check_native.jl": "fe4eef3078ff7dea5d6fcef50ea41cd2deef34d7fdf79775227561761069f645",
+    "make_wrapper.py": "5d0eeaa7953177efffd807c0075fe852ea88c7faaa6426f56c5383c7616bb511",
+    "check_compiled.py": "b908970f4c25efad3b23e08e66bbb6c299268620004f55d99c6dcc3c069db235"
+  },
+  "public_contracts": [
+    "ReactiveKernels docs/src/graphs.md",
+    "ReactiveKernels docs/src/bound-data.md",
+    "ReactiveKernels docs/src/position-batching.md",
+    "ReactiveKernels docs/src/cpp.md"
+  ],
+  "reviewer_model_or_compiler_edits": false,
+  "reviewer_builds": 0,
+  "reviewer_tests": 0,
+  "reviewer_fits": 0,
+  "active_NB2_new_evidence_claimed": false,
+  "exact_length_guard": "Initial endorsement withdrawn; no source/upstream/user requirement or technical necessity to reject surplus basis entries. Revised patch uses existing checked prefix accesses.",
+  "checklist": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/r-package-smoke/gp-basis-review/checklist.md"
+}

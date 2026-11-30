@@ -1,0 +1,41 @@
+{
+  "gp_original": {
+    "source_sha256": "783733108efcedf23bd093644d53af29e5cd757f588ec7c2ac9319a90d4bf782",
+    "bytes": 761552,
+    "body_sine_calls": 1,
+    "body_for_regions": 27,
+    "body_while_regions": 1
+  },
+  "gp_full": {
+    "source_sha256": "a834e6079fe452ec9c1a221ac9261cdf5bb224587beb4f13d6d8e8ca0f3dfbac",
+    "bytes": 765774,
+    "body_sine_calls": 1,
+    "body_for_regions": 29,
+    "body_while_regions": 1
+  },
+  "gp_staged": {
+    "source_sha256": "37945180f38a3f74d6edeee811e06546bda977c68498a5bdf1918c57455c91b1",
+    "bytes": 757072,
+    "body_sine_calls": 0,
+    "body_for_regions": 25,
+    "body_while_regions": 1
+  },
+  "gp_basis": {
+    "source_sha256": "c19a8b5c80e202c902754c82b8905cc0f5b7cecc18862a282fcebbc428aab630",
+    "bytes": 21624,
+    "body_sine_calls": 1,
+    "body_for_regions": 5,
+    "body_while_regions": 0
+  }
+}
+/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/emitted/export/manifest.json
+Traceback (most recent call last):
+  File "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/check_compiled.py", line 3, in <module>
+    p=Path(__file__).resolve().parent;a=p/'emitted';lib=C.CDLL(str(a/'basis-llvm.so'))
+                                                        ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ctypes/__init__.py", line 433, in __init__
+    self._handle = self._load_library(name, mode, handle, winmode)
+                   ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ctypes/__init__.py", line 475, in _load_library
+    return _dlopen(name, mode)
+OSError: /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-gp-preprocessing/emitted/basis-llvm.so: undefined symbol: digamma

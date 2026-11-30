@@ -1,0 +1,3 @@
+native_fixture_count = 16
+basis_cache_contract = "caller regenerates when any basis-have dependency changes; same-length stale values are not authenticated"
+compiler_commit = "7ae408107889ecb40032862bac8bf0cc025d7ae7"
