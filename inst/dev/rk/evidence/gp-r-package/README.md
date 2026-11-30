@@ -1,6 +1,6 @@
 # Standalone GP evaluator package
 
-`source/rkgpeval/` is `rkgpeval` 0.0.2, a developer R package compiled from
+`source/rkgpeval/` is `rkgpeval` 0.0.3, a developer R package compiled from
 the one authored model (`../../generated/primary.jl`, `8277d46c`). EpiNow2's
 own source package excludes it, and it changes no EpiNow2 function. It has no
 fitting or sampling functions. A source installation needs only R's C17 and
@@ -12,8 +12,8 @@ C++17 compilers; no Julia, Enzyme, LLVM or LLVM-CBE runs.
 | `gp_evaluate(q, data, mode, basis)` | The density and its ordinary Enzyme gradient with respect to `q`, for the original, full or staged cut. |
 | `gp_trajectories(q, data)` | `R` and `expected_reports` for model days 1 to `n_time`, and `infections` for `seeding_time + n_time` days, seeding history first. |
 
-The density and gradient come from the accepted static GP portable C
-(`kernel.c`, `9a581015`). The trajectories come from three portable C++ output
+The density and gradient come from the portable C accepted by the combined
+check (`kernel.c`, `53c5b329`; `../combined-nb2-gp/`). The trajectories come from three portable C++ output
 queries of the same model. They read only the 19 inputs those outputs depend
 on, so observation and prior settings may be left out.
 
@@ -36,23 +36,22 @@ gp_trajectories(f$q, f$data)
 
 | Version | Adds | Evidence | Source |
 |---|---|---|---|
-| 0.0.2 | `gp_trajectories()` | `0.0.2/` | `source/rkgpeval/` |
+| 0.0.3 | Kernel with accepted fixed-dispersion NB2 gradients | `0.0.3/` | `source/rkgpeval/` |
+| 0.0.2 | `gp_trajectories()` | `0.0.2/` | `source/rkgpeval/` at commit `33213a7a` |
 | 0.0.1 | `gp_basis()`, `gp_evaluate()` | `0.0.1/` | `source/rkgpeval/` at commit `8b62a802` |
 
-Each evidence directory mirrors the compiler owner's durable bundle for that
-version. Archives, compiled objects and duplicate source copies are left out
-and pinned by hash in its `preservation.json`. There is one maintained package
-tree; 0.0.1's source is recovered from `8b62a802`, as `0.0.1/README.md`
-explains.
+The 0.0.1 and 0.0.2 evidence directories mirror the compiler owner's durable
+bundles; 0.0.3's evidence was produced here. In each, archives, compiled
+objects and duplicate copies are left out and pinned by hash in
+`preservation.json`. There is one maintained package tree. Earlier sources are
+recovered from the commits in the table, as `0.0.1/README.md` explains.
 
 ## Limits
 
 Acceptance is for Linux x86_64 with R 4.5.2 only. Gradients are accepted for
-Poisson observations with only `q` active; the NB2 gradients of this package's
-`kernel.c` are not accepted. The current graph's fixed-dispersion NB2 gradient
-is accepted separately, from its own build
-(`../../nb2/evidence/current-model-404f/`); this package was not rebuilt with
-it. The trajectories are checked against RK's native
+Poisson and fixed-dispersion NB2 observations with only `q` active; the
+dispersion is data, and no derivative with respect to it is returned. The
+trajectories are checked against RK's native
 outputs and an independent manual R oracle. They are not checked against
 Stan's own trajectory outputs, which were never cached. No binary release is
 published.

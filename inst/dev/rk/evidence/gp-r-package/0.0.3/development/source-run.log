@@ -1,0 +1,185 @@
+queue position: 1 waiter(s) ahead of you
+pool: held=9/32 longest=tok9/13m23s mem_avail_kb=43563172 next_grant_floor_kb=24892859 load=30.73/33.49/34.76 cpus=32 cores=16 runnable=34.83/38.32/35.43 grants_last_hour=47 last_grant=1m47s bound=cpu (CPU-bound: the 1- and 15-minute load, 30.73 and 34.76, are at or above 32.00, which is 100% of the 32 logical CPUs; the head starts once either falls below it; 5 CPUs granted in the last 120s count as busy, since the load does not show them yet)
+EXPRESS_HINT a run that finishes within 600s need not wait in this queue: kb-acquire-compute-token --here=cache --fast SECS --why '<what it is for>' -- <cmd> (the fast lane of this host, keeping this run's --here=cache; SECS <= 600 work, enforced; verified external compile-lock waits have a separate allowance; fast pool held=1/32)
+QUEUE_WAIT ahead=1 eta≈2m (1m until the CPUs granted in the last 2m stop counting as busy, then an interval for each run ahead at the last hour's rate, 47 grants; an estimate): end your turn now. You are woken when this command finishes (Claude: the harness task notice; Codex: the KB kb-compute-run notice), each poll of its output re-reads your whole context, and the KB keeps your prompt cache warm while you wait.
+CPU_WAIT load_1m=30.83 load_15m=34.48 limit=32.00 cpus=32 at=2026-11-30T22:46:21Z young=2 source=runnable (CPU saturated — queue head waiting for the 1- or 15-minute load to fall below 100% of the logical CPUs, no token held; the load counts runnable tasks (the load average, which also counts tasks waiting on disk, reads 39.94 and 35.14); 2 CPUs granted in the last 120s count as busy, since the load does not show them yet)
+MEM_WAIT mem_avail_kb=22714012 floor_kb=24892859 holders=18 reserve_kb=1024000 (box squeezed — queue head waiting for RAM, no token held; nest timeouts: outer bounds admission, inner bounds the run)
+RAM_HOLDERS used=103.1G tokened=83.7G untokened=0.4G services=4.8G agent_cli=9.3G | BatchedNUTS:initialization 39.9G tokened 39.5G + agent_cli 0.4G (6 procs) | ReactiveKernels:snag.rkppl-bind-data-c8dac791 11.7G tokened 11.4G + agent_cli 0.3G (10 procs) | Enzyme:snag.a-shared-callee-1f816049 7.1G tokened 6.7G + agent_cli 0.3G (10 procs) | ReactiveKernels:snag.traced-one-batch-bd4eb2bf 6.0G tokened 5.6G + agent_cli 0.4G (6 procs) | WarmupHMC:wren 5.2G tokened (1 procs) (PSS by lane; the gate prices token holders only — quote this upward, never signal another lane)
+queue progress: waited=8m31s queue HEAD waiting=cpu (joined with 1 ahead) eta=? (no grant for 5m01s, longer than the last hour's rate of 42 grants implies, so that rate does not estimate this wait) starve_in=54m59s force_in=1h09m (rule v115, counted from the lane's last grant: new fast runs on this host wait for this lane in 54m59s while ending the running ones could open the CPU gate, and this head starts past the CPU gate in 1h09m unless the load falls first; a grant from this lane's queue before then restarts both; the RAM and disk gates still apply)
+pool: held=8/32 longest=tok9/21m54s mem_avail_kb=32182624 next_grant_floor_kb=22844859 load=37.83/36.97/35.95 cpus=32 cores=16 runnable=32.75/34.71/34.65 cpu=saturated grants_last_hour=42 last_grant=5m01s bound=cpu (CPU-bound: the 1- and 15-minute load, 32.75 and 34.65, are at or above 32.00, which is 100% of the 32 logical CPUs; the head starts once either falls below it; the load counts runnable tasks (the load average, which also counts tasks waiting on disk, reads 37.83 and 35.95); 3 CPUs granted in the last 120s count as busy, since the load does not show them yet)
+EXPRESS_HINT a run that finishes within 600s need not wait in this queue: kb-acquire-compute-token --here=cache --fast SECS --why '<what it is for>' -- <cmd> (the fast lane of this host, keeping this run's --here=cache; SECS <= 600 work, enforced; verified external compile-lock waits have a separate allowance; fast pool held=1/32)
+AUTO_MOVE skipped: it was started with --here=cache, so it keeps its place here (start it with --anywhere to send it, naming its files in the worktree)
+RAM_HOLDERS used=102.2G tokened=78.5G untokened=0.3G services=4.2G agent_cli=9.0G | BatchedNUTS:initialization 34.9G tokened 34.5G + agent_cli 0.4G (6 procs) | ReactiveKernels:snag.rk-prepare-rebin-ce03e635 9.9G tokened 9.7G + agent_cli 0.3G (5 procs) | ReactiveKernels:snag.traced-one-batch-bd4eb2bf 6.9G tokened 6.6G + agent_cli 0.3G (5 procs) | ReactiveKernels:snag.rkppl-bind-data-c8dac791 5.3G tokened 4.9G + agent_cli 0.3G (7 procs) | WarmupHMC:wren 5.2G tokened (1 procs) (PSS by lane; the gate prices token holders only — quote this upward, never signal another lane)
+MEM_OK mem_avail_kb=29671888 floor_kb=21820859 holders=15 reserve_kb=1024000
+TOKEN_ACQUIRED tok1 (queue)
+HOST_LOAD at=grant load=47.43/43.17/38.59 cpus=32 cores=16 holders=22 (a token reserves no CPU: compare timings only at similar load)
+MEM_CAP figure=6GiB kill_at=7.20GiB throttle_at=6.60GiB (the tree gets TERM when its anonymous memory reaches the figure, exit 82 with MEM_CAP_STOP; file cache is reclaimed from throttle_at, so a large file write is slowed, not killed)
+CPU_CAP cpus=1 (standard lane; the run gets at most 1 CPU of time however many threads it starts; thread pools: OPENBLAS_NUM_THREADS=1 (lane), OMP_NUM_THREADS=1 (lane), PJRT_NPROC=1 (lane))
+[kb-run-compact] pid=2851186 pgid=2851186 argv=python3 inst/dev/rk/evidence/gp-r-package/0.0.3/development/run_source.py inst/dev/rk/evidence/gp-r-package/source/rkgpeval .cache/rk/gp-package-003/source-validation inst/dev/rk/evidence/gp-r-package/0.0.2/independent-review started=2026-11-30T22:55:41Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.sWI4Yc
+[kb-run-compact +21s · 372 bytes · 7 proc · cpu 17s +17s] (no output yet)
+[kb-run-compact +41s · 372 bytes · 3 proc · cpu 36s +19s] (no output yet)
+[kb-run-compact +61s · 372 bytes · 10 proc · cpu 54s +18s] (no output yet)
+[kb-run-compact +81s · 372 bytes · 5 proc · cpu 72s +18s] (no output yet)
+[kb-run-compact] exit=0 elapsed=87s ended=2026-11-30T22:57:08Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.sWI4Yc
+--- compact tail (full output is in the log above) ---
+  ],
+  "source_archive": {
+    "path": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-package-003/source-validation/rkgpeval_0.0.3.tar.gz",
+    "sha256": "a6d4f6b911cd63bd8b1bf4e3afd81d464f7b1007f925b9f7df0abb6a3bc33234"
+  },
+  "binary_archive": {
+    "path": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-package-003/source-validation/rkgpeval_0.0.3_R_x86_64-pc-linux-gnu.tar.gz",
+    "sha256": "3278465923779d713cf429aead98ad3bdcf8ee38d88c93f32fcf290cb7ae3e0e"
+  },
+  "source_shared_library_sha256": "e2bb99c005648f61d1f77d0c5015deef54dbf6d18bae9ab6e53b2f7a5235ccaa",
+  "test_logs": {
+    "evaluator": "PASS 22 fixtures (original16 plus long6), 198 repeated evaluations; input/basis bytes preserved; no fits or chains",
+    "trajectories": "PASS 22 trajectory fixtures, 66 same-buffer repeats; max scaled error 2.1863793857193492e-15 ; input bytes and minimal dependencies preserved; no fits or chains",
+    "combined": "PASS 30 combined NB2/GP points in 10 groups, 270 repeated evaluations, 10 malformed-input recoveries; no fits or chains",
+    "independent-boundary": "PASS independent R ABI, inactive-input, prefix and recovery checks: 38 assertions; no fits or chains",
+    "independent-trajectories": "PASS independent trajectory R ownership, dependency, indexing and recovery checks: 40 assertions; no fits or chains"
+  },
+  "source_unchanged": true,
+  "finished_utc": "2026-11-30T22:57:08.589438+00:00"
+}
+HOST_LOAD at=release load=37.02/41.00/38.23 held=88s
+MEM_PEAK anon=0.52GiB total=0.65GiB figure=6.00GiB (anon: the highest anonymous memory read, every 1s, so a last burst can be missed, and what --memory compares; total: the kernel's peak, with file cache it can reclaim)
+exit=0
+
+--- full run log ---
+
+[kb-run-compact] pid=2851186 pgid=2851186 argv=python3 inst/dev/rk/evidence/gp-r-package/0.0.3/development/run_source.py inst/dev/rk/evidence/gp-r-package/source/rkgpeval .cache/rk/gp-package-003/source-validation inst/dev/rk/evidence/gp-r-package/0.0.2/independent-review started=2026-11-30T22:55:41Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.sWI4Yc
+{
+  "status": "PASS",
+  "started_utc": "2026-11-30T22:55:41.990313+00:00",
+  "package": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/source/rkgpeval",
+  "commands": [
+    {
+      "name": "source-build",
+      "argv": [
+        "R",
+        "CMD",
+        "build",
+        "--no-build-vignettes",
+        "--no-manual",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/source/rkgpeval"
+      ],
+      "exit_code": 0,
+      "seconds": 1.5959645109251142,
+      "log_sha256": "ee131d4cefc3dd14b0ce0bc5b565444649d96dc10d81c1755f1d6b3e2804b318"
+    },
+    {
+      "name": "source-install",
+      "argv": [
+        "R",
+        "CMD",
+        "INSTALL",
+        "--build",
+        "--strip",
+        "--library=/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-package-003/source-validation/library",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-package-003/source-validation/rkgpeval_0.0.3.tar.gz"
+      ],
+      "exit_code": 0,
+      "seconds": 36.53282402502373,
+      "log_sha256": "f368651bd8dd2b36f05a66d4f9b716b59b378441c72c798b6a48a44cdaa82558"
+    },
+    {
+      "name": "evaluator",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/source/rkgpeval/tests/evaluator.R"
+      ],
+      "exit_code": 0,
+      "seconds": 0.5341759650036693,
+      "log_sha256": "f01b90869bb6f3ab43f427787cc188d3796fa88158250a41e246efe546d7120d"
+    },
+    {
+      "name": "trajectories",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/source/rkgpeval/tests/trajectories.R"
+      ],
+      "exit_code": 0,
+      "seconds": 0.33095090789720416,
+      "log_sha256": "56b6de31bd1b2bd4f2a8be46ce972031a3745f73103af470fc850a0c20ad388e"
+    },
+    {
+      "name": "combined",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/source/rkgpeval/tests/combined.R"
+      ],
+      "exit_code": 0,
+      "seconds": 0.370054021012038,
+      "log_sha256": "eff1efbe2af74a0bebbf7dd730100d7a48aa689ce48316c5dc9c8b68cac38384"
+    },
+    {
+      "name": "independent-boundary",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/0.0.2/independent-review/evaluator/review.R",
+        "rkgpeval",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/0.0.2/independent-review/evaluator"
+      ],
+      "exit_code": 0,
+      "seconds": 0.32367992610670626,
+      "log_sha256": "92ae36ec4e6a3b24dfa4bb9ce704ed0255eb3f97413ba344e71e71e211460d2b"
+    },
+    {
+      "name": "independent-trajectories",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/0.0.2/independent-review/trajectories/review.R",
+        "rkgpeval",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/0.0.2/independent-review/evaluator"
+      ],
+      "exit_code": 0,
+      "seconds": 0.31731373886577785,
+      "log_sha256": "a8d7bf8147ce6a0d35c3150879fa9122ce5bdc25fd717275335fe49a600730b7"
+    },
+    {
+      "name": "package-check",
+      "argv": [
+        "R",
+        "CMD",
+        "check",
+        "--no-manual",
+        "--no-vignettes",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-package-003/source-validation/rkgpeval_0.0.3.tar.gz"
+      ],
+      "exit_code": 0,
+      "seconds": 46.50588174699806,
+      "log_sha256": "2215acb1f32f3adeaa0292da83f2d093363246c9213338503419c09286854d3f"
+    }
+  ],
+  "model_or_AD_compilations": 0,
+  "fits": 0,
+  "chains": 0,
+  "check_status_lines": [
+    "Status: OK"
+  ],
+  "source_archive": {
+    "path": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-package-003/source-validation/rkgpeval_0.0.3.tar.gz",
+    "sha256": "a6d4f6b911cd63bd8b1bf4e3afd81d464f7b1007f925b9f7df0abb6a3bc33234"
+  },
+  "binary_archive": {
+    "path": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-package-003/source-validation/rkgpeval_0.0.3_R_x86_64-pc-linux-gnu.tar.gz",
+    "sha256": "3278465923779d713cf429aead98ad3bdcf8ee38d88c93f32fcf290cb7ae3e0e"
+  },
+  "source_shared_library_sha256": "e2bb99c005648f61d1f77d0c5015deef54dbf6d18bae9ab6e53b2f7a5235ccaa",
+  "test_logs": {
+    "evaluator": "PASS 22 fixtures (original16 plus long6), 198 repeated evaluations; input/basis bytes preserved; no fits or chains",
+    "trajectories": "PASS 22 trajectory fixtures, 66 same-buffer repeats; max scaled error 2.1863793857193492e-15 ; input bytes and minimal dependencies preserved; no fits or chains",
+    "combined": "PASS 30 combined NB2/GP points in 10 groups, 270 repeated evaluations, 10 malformed-input recoveries; no fits or chains",
+    "independent-boundary": "PASS independent R ABI, inactive-input, prefix and recovery checks: 38 assertions; no fits or chains",
+    "independent-trajectories": "PASS independent trajectory R ownership, dependency, indexing and recovery checks: 40 assertions; no fits or chains"
+  },
+  "source_unchanged": true,
+  "finished_utc": "2026-11-30T22:57:08.589438+00:00"
+}
+[kb-run-compact] exit=0 elapsed=87s ended=2026-11-30T22:57:08Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.sWI4Yc

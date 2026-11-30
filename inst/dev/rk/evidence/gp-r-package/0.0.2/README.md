@@ -1,7 +1,8 @@
 # Standalone GP evaluator package 0.0.2
 
 `rkgpeval` 0.0.2 adds `gp_trajectories(q, data)` to the 0.0.1 evaluator
-(`../0.0.1/`). The package source is `../source/rkgpeval/`.
+(`../0.0.1/`). Its source is `../source/rkgpeval/` as of commit `33213a7a`;
+the package has since moved to 0.0.3 (`../0.0.3/`).
 
 The three new C++ files are portable output queries for `R`, infections and
 expected reports. They come from the unchanged model `8277d46c` and compiler
