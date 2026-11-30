@@ -35,7 +35,21 @@ in the breakpoint prior; no C++ or Enzyme artefact was produced. The exact
 isolated source pin, native values and failed emission log are retained in
 `evidence/typed-local-b399/`. `check_native.py` reproduces the density check.
 
-Compiled NB2 gradients remain pending. The owner's active-concentration AD
+Compiler revision `7ae4081078` (landed as `a0ac1d2b11`) emits the unchanged
+graph, and ordinary Enzyme generates its reverse LLVM. The generated code calls
+`digamma`, which `math_runtime.c` binds to R's `Rf_digamma`. The fixed-dispersion
+gradient check then fails. The R comparison aborts with an invalid free before
+writing any gradient comparison. AddressSanitizer reports a heap use-after-free
+inside the generated reverse function, on memory allocated by its augmented
+forward pass. The first failing call is the second evaluation at point 4
+(dispersion 0.5, so phi 4). The three earlier points, at 20 repetitions each,
+and the first call at point 4 passed every driver check. That is not an
+acceptance claim. No portable C export, active-dispersion rerun or fit was
+attempted. The exact source, LLVM, wrapper, ABI, first failing fixture and
+sanitizer stacks are in `evidence/fixed-dispersion-7ae/`. The issue is reported
+to the Enzyme owner, and its root cause is not established here.
+
+Compiled NB2 gradients are not accepted. The owner's active-concentration AD
 probe also found an incorrect gradient and memory corruption. Fixed dispersion
 is a distinct activity case: the wrapper marks only the two model coordinates
 active and keeps dispersion constant. Neither case is claimed safe until its

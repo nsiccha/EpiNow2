@@ -1,0 +1,6 @@
+
+[kb-run-compact] pid=992487 pgid=992487 argv=bash inst/dev/rk/nb2/check_sanitizer.sh .cache/rk/nb2-7ae started=2026-11-30T16:20:28Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.i3FRyG
+Prepared 42 standalone reference points
+Marked 69 functions in 14 attribute groups
+[kb-run-compact] exit=1 elapsed=12s ended=2026-11-30T16:20:39Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.i3FRyG
+[kb-run-compact] host-pressure at child exit: mem_avail_kb=70843124 swap_free_kb=2766404 load1=30.72

@@ -1,0 +1,14 @@
+{
+  "emitter_commit": "7ae408107889ecb40032862bac8bf0cc025d7ae7",
+  "model_sha256": "12bdb394acc271d941fcba60cf07285cc4f8212bbfb3dc9b66c39f3fb1afcdf0",
+  "cpp_sha256": "e907741d67356d4ccc4c636c1d6e8948a7785584791ab64e98fe015e505aa4b3",
+  "native_value_compiler_revision": "b3990c5ae486af43576b2766e71269a3b6c4a68c",
+  "native_value_basis": "Same authored graph and unchanged native primitive implementation; retained 42-point native values, not rerun Julia here.",
+  "activity": "q=(log mean Rt, initial log infections) active; every other argument enzyme_const",
+  "sampler_chains": 0,
+  "files_sha256": {
+    "reference.json": "2cd7fdc99a9d9b1f5a41413d6aeafbc20dd776896039dabd395fa2909bde3e08",
+    "native-values.txt": "5098ead0dd043b0b9eeea62b0ff327cb3bf9240aafb56fe33b2f5518967e983a",
+    "primal.cpp": "e907741d67356d4ccc4c636c1d6e8948a7785584791ab64e98fe015e505aa4b3"
+  }
+}
