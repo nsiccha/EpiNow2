@@ -16,7 +16,9 @@ explicit time and memory limits. Each build:
 - passes the original 16 fixtures and 6 long points over three long fixtures
   (length 512, sparse breakpoints with the GP on, and 448 daily breakpoints
   with the GP on and off);
-- reproduces the native values and gradients exactly (scaled difference 0);
+- reproduces the native values and gradients exactly: all 5,676 saved values
+  and gradient entries match the native IEEE 754 bits, signed zeros included
+  (`saved-output-bits.json`, a read-only comparison of the saved outputs);
 - passes 468 repeated densities, 234 repeated gradients and 18 short-basis
   recoveries on reused buffers, with inputs, basis and outputs byte-checked;
 - agrees with central finite differences on 50 selected coordinates of the

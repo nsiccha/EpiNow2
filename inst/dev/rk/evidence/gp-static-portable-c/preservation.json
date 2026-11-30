@@ -72,7 +72,8 @@
     "receipt.json",
     "run_boundaries.py",
     "run_c.py",
-    "run_native.py"
+    "run_native.py",
+    "saved-output-bits.json"
   ],
   "original_sha256": {
     "api.py": "318570a4e131aebb889e5b92dcada77a2c03e5c5221cf51094c59d9f6bbe4621",
@@ -149,5 +150,10 @@
   },
   "fits": 0,
   "chains": 0,
-  "numerical_reruns_for_preservation": 0
+  "numerical_reruns_for_preservation": 0,
+  "saved_output_bits": {
+    "source": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/static-gp-saved-output-bits.json",
+    "sha256": "4708cc7267631265e93d02b51af146e44fb1fdeb3e22e6685cf4acf0434efaf9",
+    "note": "Added after the bundle: the owner's read-only IEEE 754 comparison of the saved C and native outputs. Its input hashes match the pinned result files."
+  }
 }
