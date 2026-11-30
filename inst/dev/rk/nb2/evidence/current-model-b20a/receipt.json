@@ -30,7 +30,7 @@
     "error": "error in function preprocess_rk_epinow2_nb2_status_raw: Enzyme: cannot handle unknown binary operator:   %1004 = sub i64 %937, %iv103",
     "primal_ll_sha256": "f1c55f8b38c5ad88ab0314d1e16bda7427dd2e5e17fb81da6a7ee2a6bcf46ff4",
     "enzyme_log_sha256": "b2182cc56faf8279140083e6873a273df857369fb6c4be29fe2b1ab37712a618",
-    "consequence": "No enzyme.ll or optimized.ll was produced, so no native gradient, AddressSanitizer, R comparison or C export ran."
+    "consequence": "No valid derivative IR was produced: the failed opt run left an empty, 0-byte enzyme.ll (sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855), and optimized.ll is absent. So no native gradient, AddressSanitizer, R comparison or C export ran."
   },
   "bisection": {
     "purpose": "Separate the compiler change from the model change.",
@@ -41,7 +41,8 @@
     "primal_ll_sha256": "5868220538cdeadce7bf525a7fecbed75530b89f21073ec41f094635c693fa79",
     "result": "FAILED identically: error in function preprocess_rk_epinow2_nb2_status_raw: cannot handle unknown binary operator:   %937 = sub i64 %875, %iv108",
     "enzyme_log_sha256": "ed4116fad8891602347ada6fbca4f77d991adbe9c025944bd28283645cb5bffb",
-    "comparison": "The same model emitted by compiler 7ae40810 (C++ e907741d) passes the same static Enzyme pass, plugin and wrapper (../fixed-dispersion-static-952f/). The trigger is therefore the compiler change between 7ae40810 and b20a54ee, which includes the closure-inlining change, not the GP basis recipe. Which part of that range triggers it was not isolated further."
+    "comparison": "The same model emitted by compiler 7ae40810 (C++ e907741d) passes the same static Enzyme pass, plugin and wrapper (../fixed-dispersion-static-952f/). The trigger is therefore the compiler change between 7ae40810 and b20a54ee, which includes the closure-inlining change, not the GP basis recipe. Which part of that range triggers it was not isolated further.",
+    "outputs": "As in the main run: an empty, 0-byte enzyme.ll and no optimized.ll."
   },
   "not_done": "No retry of the failing IR, no runtime-activity attempt, no option or error overrides, and no C compilation.",
   "durable_copy": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/nb2-current-model-b20a (both run directories, excluding the compiler clone, which is reproducible from the mirror at b20a54ee)",
