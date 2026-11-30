@@ -1,0 +1,27 @@
+
+[kb-run-compact] pid=2676940 pgid=2676940 argv=bash .cache/rk/nb2-static-952f/stage-c.sh started=2026-11-30T18:45:02Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.63RxCf
+using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+gcc -I"/usr/share/R/include" -DNDEBUG      -std=gnu17 -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c kernel.c -o kernel.o
+kernel.c: In function ‘llvm_fmul_f64x4’:
+kernel.c:1927:47: note: the ABI for passing parameters with 32-byte alignment has changed in GCC 4.6
+ 1927 | static __forceinline struct l_vector_4_double llvm_fmul_f64x4(struct l_vector_4_double a, struct l_vector_4_double b) {
+      |                                               ^~~~~~~~~~~~~~~
+In function ‘_ZZZ25rk_epinow2_nb2_status_rawENK3_EC__0clEvENKUlvE37_clEv’,
+    inlined from ‘rk_epinow2_nb2_status_raw’ at kernel.c:4085:10:
+kernel.c:24:46: warning: iteration 1152921504606846976 invokes undefined behavior [-Waggressive-loop-optimizations]
+   24 | #define __UNALIGNED_LOAD__(type, align, op) ((struct { type data __attribute__((packed, aligned(align))); }*)op)->data
+      |                                             ~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:19359:27: note: in expansion of macro ‘__UNALIGNED_LOAD__’
+19359 |   llvm_cbe_wide_2e_load = __UNALIGNED_LOAD__(struct l_vector_2_double, 8, (((&((double*)_1770)[((int64_t)llvm_cbe_index)]))));
+      |                           ^~~~~~~~~~~~~~~~~~
+kernel.c:19362:6: note: within this loop
+19362 |   if ((llvm_cbe_index_2e_next == llvm_cbe_n_2e_vec)) {
+      |      ^
+gcc -I"/usr/share/R/include" -DNDEBUG      -std=gnu17 -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c adapter.c -o adapter.o
+gcc -I"/usr/share/R/include" -DNDEBUG      -std=gnu17 -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c bridge.c -o bridge.o
+gcc -I"/usr/share/R/include" -DNDEBUG      -std=gnu17 -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c math_runtime.c -o math_runtime.o
+gcc -shared -L/usr/lib/R/lib -Wl,-Bsymbolic-functions -Wl,--package-metadata=%7B%22type%22:%22deb%22%2C%22os%22:%22ubuntu%22%2C%22name%22:%22r-base%22%2C%22version%22:%224.5.2-1ubuntu2%22%2C%22architecture%22:%22amd64%22%7D -flto=auto -ffat-lto-objects -Wl,-z,relro -o rkcranbridge.so kernel.o adapter.o bridge.o math_runtime.o -lm -L/usr/lib/R/lib -lR
+Error: segfault from C stack overflow
+Execution halted
+[kb-run-compact] exit=1 elapsed=61s ended=2026-11-30T18:46:03Z log=/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/kb-run-compact.63RxCf
+[kb-run-compact] host-pressure at child exit: mem_avail_kb=60973440 swap_free_kb=3252196 load1=30.73

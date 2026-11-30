@@ -49,6 +49,23 @@ attempted. The exact source, LLVM, wrapper, ABI, first failing fixture and
 sanitizer stacks are in `evidence/fixed-dispersion-7ae/`. The issue is reported
 to the Enzyme owner, and its root cause is not established here.
 
+The authored wrapper now requests ordinary static activity: it no longer passes
+`enzyme_runtime_activity`. With libEnzyme `952fea4f`, which contains the
+landed static repair for constant data, the same emitted source passes as
+native LLVM. All 42 points pass the AddressSanitizer harness at 20 repetitions
+each. The numerical comparison in R also passes: density within 1.39e-9 of the
+oracle, gradients within 7.2e-9 (scaled) of independent finite differences, and
+the full-Stan attribution residual within 3.8e-12 (scaled). Enzyme warns that
+one constant buffer is assumed to have zero derivative; the finite-difference
+agreement shows no effect at these points.
+
+The portable C export of that IR fails. Built by R with gcc, it aborts with a C
+stack overflow: CBE output gives the gradient path multi-megabyte stack frames,
+above R's 7.97 MB C stack. gcc also warns of undefined behaviour in one
+generated vector loop. The evidence, including the stack-usage report, is in
+`evidence/fixed-dispersion-static-952f/`. The runtime-activity repair remains a
+separate, unlanded Enzyme candidate.
+
 Compiled NB2 gradients are not accepted. The owner's active-concentration AD
 probe also found an incorrect gradient and memory corruption. Fixed dispersion
 is a distinct activity case: the wrapper marks only the two model coordinates
