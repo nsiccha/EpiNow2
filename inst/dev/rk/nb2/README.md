@@ -49,6 +49,9 @@ The reference RDS is the compiled full upstream model from
 zero chains. It records ordinary Enzyme gradients, independent R and compiled
 finite differences, and a diagnostic attribution of upstream's implicit-root
 gradient difference. No diagnostic derivative replaces the emitted gradient.
+Set `RK_EXPORT_FORMAT=llvm` to use the preserved ordinary-Enzyme LLVM driver
+without invoking CBE; this route does not establish portable C acceptance.
+Both routes run the standalone safety check after the numerical comparison.
 
 The probe ABI adds family and fixed dispersion after the previous packed data
 payload. It is internal evaluation scaffolding, not a public backend API.
