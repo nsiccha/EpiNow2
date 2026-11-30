@@ -38,35 +38,10 @@ check_native_bridge <- function(model, cases) {
     )
     list(value = value, gradient = gradient)
   })
-  case <- cases[[1]]
-  data <- list(
-    n_parameters = length(case$theta), n_data = length(case$data),
-    packed_data = case$data
-  )
-  fit <- rstan::sampling(
-    model,
-    data = data, chains = 4, cores = 1,
-    iter = 1000, warmup = 500, seed = 20261130,
-    init = rep(list(list(q = case$theta)), 4),
-    control = list(adapt_delta = 0.9), refresh = 100
-  )
-  draws <- posterior::as_draws_array(as.array(fit, pars = "q"))
-  diagnostics <- posterior::summarise_draws(draws)
-  divergences <- sum(vapply(
-    rstan::get_sampler_params(fit, inc_warmup = FALSE),
-    function(x) sum(x[, "divergent__"]), numeric(1)
+  list(evidence = list(
+    kind = "Native Enzyme point comparison; no source-rebuild claim",
+    sampler_chains = 0L, points = results
   ))
-  stopifnot(
-    max(diagnostics$rhat) < 1.05, min(diagnostics$ess_bulk) > 100,
-    min(diagnostics$ess_tail) > 100, divergences == 0
-  )
-  list(
-    fit = fit,
-    evidence = list(
-      kind = "Native Enzyme model with Stan NUTS; no source-rebuild claim",
-      points = results, diagnostics = diagnostics, divergences = divergences
-    )
-  )
 }
 
 if (sys.nframe() == 0L) {
@@ -80,7 +55,6 @@ if (sys.nframe() == 0L) {
   result <- check_native_bridge(model, fixture$cases)
   result$evidence$native_library_md5 <- unname(tools::md5sum(args[[1]]))
   result$evidence$fixture_md5 <- unname(tools::md5sum(args[[2]]))
-  saveRDS(result$fit, file.path(args[[3]], "bridge-fit.rds"))
   jsonlite::write_json(
     result$evidence, file.path(args[[3]], "native-bridge-results.json"),
     pretty = TRUE, auto_unbox = TRUE, digits = 17

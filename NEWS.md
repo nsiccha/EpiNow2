@@ -60,9 +60,8 @@
 
 ## Internal
 
-- Added a developer experiment for source and binary R packages containing an
-  Enzyme gradient for a fixed-Rt model, RK prediction kernels and a precompiled
-  Stan sampler.
+- Added developer checks for RK/Enzyme densities and gradients in source and
+  binary R packages.
 - Pinned the `stan-model-benchmark` workflow to Ubuntu 24.04, as already done for the touchstone workflow. The benchmark chains failed on the newer `ubuntu-latest` image.
 - Removed redundant namespace qualification (`pkg::fn`) on imported functions across the package, and excluded `data-raw` from linting, so `lintr` passes cleanly.
 - Shortened verbose inline comments across the package, moving rationale worth keeping into roxygen documentation instead.

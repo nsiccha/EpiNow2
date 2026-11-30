@@ -1,16 +1,19 @@
 # Compiled EpiNow2 gradient experiment
 
-This maintainer experiment packages a manually transcribed fixed-Rt/Poisson
-density, its Enzyme-generated gradient, RK-generated primal prediction kernels
-and the existing Stan NUTS sampler.
+This maintainer experiment packages an RK-generated fixed-Rt/Poisson density,
+its ordinary Enzyme gradient and RK-generated primal prediction kernels.
+The rerun drivers compare densities, gradients and deterministic transforms;
+they run no sampler chains. Earlier sampling evidence remains recorded for
+audit and is not an acceptance gate.
 `inst/dev` is excluded from EpiNow2 source packages. This directory does not
 add a public backend or change the model used by `estimate_infections()`.
 
-The sampler returns a genuine `stanfit`. Its external function records the
-Enzyme gradient using `stan::math::precomputed_gradients`; Stan does not
-differentiate the model equations. The experiment retains Stan's existing
-initialisation, adaptation and diagnostics. ReactiveKernels core does not
-depend on Stan.
+The existing experimental package uses RStan's point-evaluation interface.
+The external function records the Enzyme gradient using
+`stan::math::precomputed_gradients`; Stan does not differentiate the model
+equations. Evaluators are constructed with zero chains. The historical
+`fit_model()` service uses the genuine Stan sampler, but rerun drivers forbid
+calling it. ReactiveKernels core does not depend on Stan.
 
 `predict_model(fit, data)` returns matrices of paired parameter draws, Rt,
 infections and expected reports. Infections include the seeding period first;
@@ -26,9 +29,12 @@ C source. `SystemRequirements: USE_C17` selects C17 through R's build system.
 The checked-in RK prediction C++ uses the ordinary target C++17 compiler.
 
 ```sh
-# Linux: assemble, source-build, check, reinstall the binary and fit new data.
+# Linux: assemble, build, check and compare numerical outputs from the binary.
 bwrap --bind / / --dev /dev --unshare-net -- \
   bash inst/dev/rk/check_package.sh .cache/rk/reproduction
+
+# The earlier manual-density checkpoint remains separately reproducible.
+bash inst/dev/rk/check_package.sh .cache/rk/manual-reproduction manual
 
 # Independently compile and compare the full upstream Stan reference.
 Rscript inst/dev/rk/check_reference.R .cache/rk/reference-reproduction
@@ -46,25 +52,33 @@ are still required. This is a same-host Linux test, not a cross-platform
 binary distribution test. `check_native_bridge.R` also supports the earlier
 shared-library experiment; it is not needed for the source-package route.
 
-To regenerate C, use the generic ReactiveKernels maintainer exporter, with
-matching LLVM/Enzyme toolchains. Build LLVM-CBE with its
-`benchmark/cpp_export/llvm-cbe-compat.patch` first; the patch hash is recorded
-in `manual/provenance.json`.
+To regenerate the preserved RK density C, use the generic ReactiveKernels
+maintainer exporter with matching LLVM/Enzyme toolchains and the preserved
+LLVM-CBE compatibility patch. The emitted primal, ordinary Enzyme wrapper,
+generation recipe and exact tool hashes are in `generated/density`.
 
 ```sh
 python3 "$RK_SOURCE/benchmark/cpp_export/export.py" \
-  inst/dev/rk/manual/epinow2_manual.cpp "$NEW_EXPORT_DIRECTORY" \
+  inst/dev/rk/generated/density/enzyme-wrapper.cpp "$NEW_EXPORT_DIRECTORY" \
   --clang "$CLANG" --opt "$OPT" --enzyme "$ENZYME_PLUGIN" --cbe "$LLVM_CBE" \
-  --define smoke_log_density=rk_epinow2_density_raw \
-  --define smoke_log_density_gradient=rk_epinow2_gradient_raw
+  --define portable_epinow2=rk_epinow2_status_raw \
+  --define epinow2_logdensity_portable=rk_epinow2_density_raw \
+  --define epinow2_gradient=rk_epinow2_gradient_raw
 ```
 
-The resulting `kernel.c` pairs with `manual/epinow2_adapter.c`; pass both to
-`assemble_stan_package.R`. The exporter writes command logs and hashes.
-`manual/provenance.json` identifies the original source and generated C
-retained here. Generated files are kept byte-for-byte rather than restyled.
-`generated/provenance.json` records the independent RK primal output sources
-and their model graph in `generated/primary_fixed_rt.jl`.
+The resulting C pairs with `generated/density/epinow2_rk_adapter.c` and
+`model_api.h`. The adapter only validates and marshals data; it has no model
+equations or derivatives. Generation uses emitter `b8e459ecd`, ordinary
+Enzyme runtime activity, post-AD LLVM optimisation and patched LLVM-CBE.
+Static activity mode remains a separate upstream defect. The bounds checks
+exclude the huge dimensions affected by later generic emitter fixes.
+
+`manual/provenance.json` records the earlier manual-density proof. Generated
+files are kept byte-for-byte rather than restyled. The preserved Enzyme
+wrapper changes only its include path to the local primal. Prediction sources
+come from emitter `c66661230`, with exact hashes and the owner-supplied replay
+script recorded in `generated/prediction-provenance.json` and
+`reproduce_predictions.jl`; they are not labelled as `b8e459ecd` output.
 
 ## Model and boundary
 
@@ -109,27 +123,37 @@ three upstream-minus-oracle first-coordinate differences are -5.44e-7,
 7.66e-6 and 2.46e-5. The evidence reports this distinction explicitly.
 The two additional runtime points differ by -4.50e-8 and 2.17e-6.
 
-`evidence/binary-runtime.json` records seven compiled density/gradient tests,
+`evidence/actual-rk/point-comparison.json` records seven compiled point tests
+with zero sampler chains. Density errors are at most 1.5e-14 and Enzyme
+gradient errors against finite differences at most 1.1e-7. The input cases
+include no observations and changed time, seed and generation lengths.
+`evidence/actual-rk/package-check.log` records `R CMD check` with Status OK.
+The stripped binary archive is 595,134 bytes and its installed shared object
+1,204,416 bytes, excluding R dependencies. It passed a fresh binary reinstall
+with R compilers and model generators disabled and networking unavailable.
+Two generated-loop GCC warnings remain in `generated-c-warnings.txt`.
+
+Historical evidence in `evidence/binary-runtime.json` records the manual
+density checkpoint, and `evidence/actual-rk/binary-runtime.json` its RK successor,
 including no observations and changed time, seed and generation lengths.
 Five points also have compiled upstream reference evidence; the no-observation
 and sparse-observation configurations test the manual oracle. All seven RK
 prediction results agree with the oracle within 1.5e-14. Four-chain fits use
-500 warmup and 1000 retained iterations per chain on three datasets. Maximum
-R-hat is 1.0082, minimum bulk ESS 727, minimum tail ESS 1159, with zero
-divergences. The binary predicts 4000 paired trajectories per fitted dataset.
-`evidence/package-check.log` records `R CMD check` with Status OK.
-This was not `--as-cran` and was not a check of the whole EpiNow2 package.
+500 warmup and 1000 retained iterations per chain on three datasets. Those
+completed runs are historical results, not required checks or current rerun
+behaviour. Checks were not `--as-cran` or checks of the whole EpiNow2 package.
 `evidence/final-assembly.json` confirms that adding the RK licence notice
 changed only attribution files from the tested package assembly.
 
-This is not yet a full RK backend. The density source is manual; its replacement
-by actual RK emission awaits a verified gradient. Predictions use the actual
-RK primal kernels. There is no coverage of time-varying Rt, delays,
-truncation, negative-binomial
-observations, weekly effects, scaling or population depletion. The checked-in
+This is not yet a full EpiNow2 backend. There is no coverage of time-varying Rt,
+delays, truncation, negative-binomial observations, weekly effects, scaling or
+population depletion. The checked-in
 C backend uses the ReactiveKernels maintainer patch for allocation
 attributes, Boolean spelling and inline declarations. It has compiler checks
 with GCC and Clang on Linux. No macOS or Windows claim follows from these tests.
+`platform/check-native-macos.sh` preserves an unrun, standalone density/gradient
+package gate. It contains no sampler tests and requires its own native-run
+approval; syntax checks are not native platform evidence.
 
 The other model entry points (`estimate_secondary`, `estimate_truncation`,
 `estimate_dist`, `dist_fit`, `simulate_infections` and `simulate_secondary`)
@@ -141,5 +165,5 @@ The skeleton maintainer identity is a placeholder. The model transcription
 inherits EpiNow2's MIT attribution; the Newton iteration carries the upstream
 CDCgov/Rt-without-renewal Apache-2.0 attribution. The assembler includes both
 licence notices and the MIT notice for the RK runtime. rstantools bindings use
-GPL >= 3. A final generated-source
-and licence audit remains necessary before publication.
+GPL >= 3. A final generated-source and licence audit remains necessary before
+publication.

@@ -16,6 +16,7 @@ prediction_sources <- paste0(
   "epinow2_", c("R", "infections", "reports"), ".cpp"
 )
 has_predictions <- all(prediction_sources %in% basename(sources))
+rk_density <- "epinow2_rk_adapter.c" %in% basename(sources)
 stopifnot(has_predictions || !any(prediction_sources %in% basename(sources)))
 for (directory in c("R", "src", "inst/stan", "inst/include", "man")) {
   dir.create(file.path(destination, directory), recursive = TRUE)
@@ -23,7 +24,7 @@ for (directory in c("R", "src", "inst/stan", "inst/include", "man")) {
 description <- c(
   "Package: epinow2rkbridge",
   "Title: Experimental Compiled EpiNow2 Gradient Bridge",
-  "Version: 0.0.1",
+  if (rk_density) "Version: 0.0.2" else "Version: 0.0.1",
   "Authors@R: person(\"Bridge\", \"Experiment\", role = c(\"aut\", \"cre\"),",
   "    email = \"maintainer@example.org\")",
   "Description: Maintainer proof of ahead-of-time model and Enzyme gradient",
@@ -31,7 +32,11 @@ description <- c(
   "    fixed reproduction number and Poisson observation model experiment.",
   "License: GPL (>= 3)",
   "Encoding: UTF-8",
-  "Depends: R (>= 4.3.0)"
+  "Depends: R (>= 4.3.0)",
+  paste0(
+    "Config/EpiNow2/DensitySource: ",
+    if (rk_density) "ReactiveKernels" else "manual"
+  )
 )
 writeLines(description, file.path(destination, "DESCRIPTION"))
 writeLines(c(
@@ -120,16 +125,26 @@ if (has_predictions) {
 }
 writeLines(c(
   "Experimental source assembly; not a submission or publication candidate.",
-  "Model transcription: EpiNow2 5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c.",
+  "Model reference: EpiNow2 5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c.",
+  if (rk_density) {
+    paste(
+      "Density: ReactiveKernels portable C++ plus ordinary Enzyme with runtime",
+      "activity, optimised LLVM and LLVM-CBE; see rk-provenance."
+    )
+  } else {
+    "Density: manual C++ transcription plus ordinary Enzyme and LLVM-CBE."
+  },
   "EpiNow2: copyright 2020 EpiForecasts, MIT; see EpiNow2-LICENSE.md.",
   "R_to_r attribution: CDCgov/Rt-without-renewal, Apache-2.0,",
   "d6344cc6e451e3e6c4188e4984247f890ae60795,",
   "EpiAware/test/predictive_checking/fast_approx_for_r.jl.",
   "rstantools-generated bindings: GPL >= 3.",
-  if (has_predictions) paste(
-    "RK primal runtime: MIT, copyright 2026 Niko Siccha and contributors;",
-    "see ReactiveKernels-LICENSE.txt."
-  ),
+  if (has_predictions) {
+    paste(
+      "RK primal runtime: MIT, copyright 2026 Niko Siccha and contributors;",
+      "see ReactiveKernels-LICENSE.txt."
+    )
+  },
   "Generated input MD5 checksums:",
   paste(basename(sources), unname(tools::md5sum(sources)))
 ), file.path(destination, "inst/PROVENANCE"))
@@ -140,4 +155,16 @@ stopifnot(
     file.path(destination, "inst")
   )
 )
+if (rk_density) {
+  provenance_dir <- file.path(destination, "inst/rk-provenance")
+  dir.create(provenance_dir)
+  provenance <- file.path("inst/dev/rk/generated/density", c(
+    "primal.cpp", "enzyme-wrapper.cpp", "generation.json",
+    "export-manifest.json", "provenance.json", "llvm-cbe-compat.patch"
+  ))
+  stopifnot(
+    all(file.copy(provenance, provenance_dir)),
+    file.copy("inst/dev/rk/generated/primary_fixed_rt.jl", provenance_dir)
+  )
+}
 cat("Assembled source package:", normalizePath(destination), "\n")

@@ -1,0 +1,26 @@
+{
+  "generator_commit": "b8e459ecd9680f6e770d137032fed167471d685d",
+  "upstream_epinow2_commit": "5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c",
+  "runtime": "portable",
+  "function": "portable_epinow2",
+  "project": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-model-audit/env",
+  "generation_julia": "using ReactiveKernels\ninclude(\"/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-model-audit/primary_fixed_rt.jl\")\nwrite(\"/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cpp-emitter/portable-epinow2-b8e459ecd.cpp\", cpp_source(primary_fixed_rt; name=:portable_epinow2, runtime=:portable))\n",
+  "integration_note": "Parent-owned root include/export and SpecialFunctions loggamma hook pending parent integration commit; their loaded semantics match recorded file hash. Generator source files exactly match recorded commit.",
+  "sha256": {
+    "/home/niko/.local/state/kb-agents-worktrees/ReactiveKernels-cran/src/cpp.jl": "3c47a4a65fa137a182e5ce802e3f054862345e918f97d13b9a17f83c5ea63d96",
+    "/home/niko/.local/state/kb-agents-worktrees/ReactiveKernels-cran/src/cpp_loops.jl": "5d306bde9f3eb172147caf499a30dfcde643246a08cf4ee16b80872b50d2afdf",
+    "/home/niko/.local/state/kb-agents-worktrees/ReactiveKernels-cran/src/cpp_portable.jl": "71a413d56e52f0a474f980346346cfb734949bbf2d793a18f4eca9e00ec9f064",
+    "/home/niko/.local/state/kb-agents-worktrees/ReactiveKernels-cran/ext/ReactiveKernelsSpecialFunctionsExt.jl": "de1b9258383603fcb96e562298131b9d7cbf10ead48bde8213cd144477bb5ae1",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-model-audit/primary_fixed_rt.jl": "84eacae95269f49cf21cfb540a7d9aff3a25e869e00e0f33a96c645ec725d421",
+    "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cpp-emitter/portable-epinow2-b8e459ecd.cpp": "0d881b6d103f44d2cf4fee0de13b61e3f40c2a97c4ee36afbb4889d00e56d6fe"
+  },
+  "validation": {
+    "compiled_exact_artifact": true,
+    "compile_command": "c++ -std=c++17 -O1 -fno-exceptions -fPIC -shared /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cpp-emitter/portable-epinow2-b8e459ecd.cpp -o /home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cpp-emitter/portable-epinow2-b8e459ecd.so",
+    "byte_identical_primal_evidence": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/cpp-emitter/portable-six-fixture-parity.json",
+    "six_primal_fixtures_pass": true,
+    "input_preservation": true,
+    "maximum_density_error": 2.4868995751603507e-14,
+    "portable_tests_pass": 83
+  }
+}

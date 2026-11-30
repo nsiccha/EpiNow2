@@ -17,5 +17,7 @@
       "source": "/home/niko/scratch/kb-agent-tmp/ReactiveKernels-cran/epinow2-model-audit/primary_fixed_rt.jl",
       "sha256": "84eacae95269f49cf21cfb540a7d9aff3a25e869e00e0f33a96c645ec725d421"
     }
-  }
+  },
+  "generator_commit": "c6666123016035390a052cfb1501a82a528cd03e",
+  "generation_record": "prediction-provenance.json"
 }

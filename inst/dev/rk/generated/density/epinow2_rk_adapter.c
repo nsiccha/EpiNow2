@@ -1,0 +1,131 @@
+/* Packed R inputs -> exact LLVM-CBE scalar/pointer ABI. No model or AD math.
+ * Generated kernel provenance is recorded separately in inst/provenance.
+ * Packed layout: T, observed_T, seed_T, G, N, initial_window, max_newton,
+ * tolerance, rt_meanlog, rt_sdlog, initial_sd, obs_weight; then G PMF values,
+ * N case counts and N one-based observation times, all represented as doubles.
+ */
+#include <stdint.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <limits.h>
+#include <math.h>
+#include "model_api.h"
+
+/* These declarations match the emitted C's erased pointers and integer types. */
+extern double rk_epinow2_density_raw(
+    void *, uint64_t, void *, uint64_t, void *, uint64_t, void *, uint64_t,
+    uint64_t, uint64_t, double, double, double, uint64_t, double, uint64_t, double);
+extern void rk_epinow2_gradient_raw(
+    void *, uint64_t, void *, uint64_t, void *, uint64_t, void *, uint64_t,
+    uint64_t, uint64_t, double, double, double, uint64_t, double, uint64_t, double,
+    void *);
+
+typedef struct {
+    const double *q, *pmf;
+    int64_t *storage;
+    const int64_t *cases, *times;
+    int64_t T, observed_T, seed, G, N, window, max_steps;
+    double tolerance, rt_meanlog, rt_sdlog, initial_sd, weight;
+} rk_inputs;
+
+static int checked_nonnegative_integer(double value, int64_t minimum, int64_t *out) {
+    /* (double)INT64_MAX rounds to 2^63, so a <=INT64_MAX double comparison
+     * would admit an undefined float-to-int conversion. Use a strict bound. */
+    if (!isfinite(value) || value < 0.0 || value >= 0x1p63 || trunc(value) != value)
+        return 0;
+    const int64_t converted = (int64_t)value;
+    if (converted < minimum) return 0;
+    *out = converted;
+    return 1;
+}
+
+static int prepare_inputs(const double *q, int64_t nq,
+                          const double *data, int64_t nd, rk_inputs *in) {
+    if (!q || nq != 2 || !data || nd < 12 ||
+        (uint64_t)nd > (uint64_t)PTRDIFF_MAX / sizeof(double)) return 0;
+    if (!isfinite(q[0]) || !isfinite(q[1])) return 0;
+    if (!checked_nonnegative_integer(data[0], 1, &in->T) ||
+        !checked_nonnegative_integer(data[1], 0, &in->observed_T) ||
+        !checked_nonnegative_integer(data[2], 1, &in->seed) ||
+        !checked_nonnegative_integer(data[3], 2, &in->G) ||
+        !checked_nonnegative_integer(data[4], 0, &in->N) ||
+        !checked_nonnegative_integer(data[5], 1, &in->window) ||
+        !checked_nonnegative_integer(data[6], 1, &in->max_steps)) return 0;
+    if (in->observed_T > in->T || in->T > INT64_MAX - in->seed ||
+        (uint64_t)(in->T + in->seed) > (uint64_t)PTRDIFF_MAX / sizeof(double)) return 0;
+    /* Subtraction checks precede products and pointer arithmetic. */
+    const int64_t payload = nd - 12;
+    if (in->G > payload || in->N > (payload - in->G) / 2 ||
+        payload - in->G != 2 * in->N ||
+        (uint64_t)in->N > SIZE_MAX / sizeof(int64_t) / 2) return 0;
+    for (int i = 7; i < 12; ++i) if (!isfinite(data[i])) return 0;
+    if (data[7] <= 0.0 || data[9] <= 0.0 || data[10] <= 0.0) return 0;
+    in->q = q;
+    in->pmf = data + 12;
+    if (in->pmf[0] != 0.0) return 0;
+    double pmf_mass = 0.0;
+    for (int64_t k = 1; k < in->G; ++k) {
+        if (!isfinite(in->pmf[k]) || in->pmf[k] < 0.0) return 0;
+        pmf_mass += in->pmf[k];
+    }
+    if (!isfinite(pmf_mass) || pmf_mass <= 0.0) return 0;
+    const double *counts = in->pmf + in->G;
+    const double *times = counts + in->N;
+    for (int64_t i = 0; i < in->N; ++i) {
+        int64_t count, time;
+        if (!checked_nonnegative_integer(counts[i], 0, &count) ||
+            !checked_nonnegative_integer(times[i], 1, &time) ||
+            time > in->observed_T) return 0;
+    }
+    in->storage = NULL;
+    in->cases = NULL;
+    in->times = NULL;
+    if (in->N != 0) {
+        in->storage = malloc((size_t)in->N * 2 * sizeof(int64_t));
+        if (!in->storage) return 0;
+        int64_t *count_storage = in->storage;
+        int64_t *time_storage = in->storage + in->N;
+        for (int64_t i = 0; i < in->N; ++i) {
+            count_storage[i] = (int64_t)counts[i];
+            time_storage[i] = (int64_t)times[i];
+        }
+        in->cases = count_storage;
+        in->times = time_storage;
+    }
+    in->tolerance = data[7];
+    in->rt_meanlog = data[8];
+    in->rt_sdlog = data[9];
+    in->initial_sd = data[10];
+    in->weight = data[11];
+    return 1;
+}
+
+#define RK_INPUT_ARGUMENTS(in) \
+    (void *)(in).q, (uint64_t)2, \
+    (void *)(in).cases, (uint64_t)(in).N, \
+    (void *)(in).times, (uint64_t)(in).N, \
+    (void *)(in).pmf, (uint64_t)(in).G, \
+    (uint64_t)(in).T, (uint64_t)(in).seed, \
+    (in).rt_meanlog, (in).rt_sdlog, (in).initial_sd, \
+    (uint64_t)(in).window, (in).tolerance, (uint64_t)(in).max_steps, (in).weight
+
+double smoke_log_density(const double *q, int64_t nq,
+                         const double *data, int64_t nd) {
+    rk_inputs in;
+    if (!prepare_inputs(q, nq, data, nd, &in)) return NAN;
+    const double result = rk_epinow2_density_raw(RK_INPUT_ARGUMENTS(in));
+    free(in.storage);
+    return result;
+}
+
+void smoke_log_density_gradient(const double *q, int64_t nq,
+                                const double *data, int64_t nd, double *gradient) {
+    if (!gradient) return;
+    if (nq == 2) gradient[0] = gradient[1] = NAN;
+    rk_inputs in;
+    if (!prepare_inputs(q, nq, data, nd, &in)) return;
+    gradient[0] = gradient[1] = 0.0;
+    rk_epinow2_gradient_raw(RK_INPUT_ARGUMENTS(in), (void *)gradient);
+    free(in.storage);
+}
+#undef RK_INPUT_ARGUMENTS

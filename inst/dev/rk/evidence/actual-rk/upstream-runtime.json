@@ -1,0 +1,28 @@
+{
+  "reference_commit": "5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c",
+  "sampler_chains": 0,
+  "rstan": "2.32.7",
+  "StanHeaders": "2.39.1",
+  "density_difference_max_error": 3.5527136788005009e-15,
+  "gradient_comparison": "Reported separately: upstream uses an implicit-root derivative; the oracle differentiates the finite Newton iteration.",
+  "points": [
+    {
+      "q": [-0.10536051565782628, 1.0986122886681098],
+      "unconstrained": [-0.10536051565782628, 1.0986122886681098],
+      "log_density": -6.2763418558601094,
+      "oracle_log_density": -12.452775761092566,
+      "gradient": [-4.7400081563565974, -4.4424521665285326],
+      "oracle_fd_gradient": [-4.7400081113480041, -4.4424521652430826],
+      "gradient_difference": [-4.5008593296813615e-08, -1.2854499686909548e-09]
+    },
+    {
+      "q": [0.18232155679395459, 0.69314718055994529],
+      "unconstrained": [0.18232155679395459, 0.69314718055994529],
+      "log_density": -7.3696996733655427,
+      "oracle_log_density": -13.546133578597995,
+      "gradient": [-19.660621367089195, -6.9389859984048741],
+      "oracle_fd_gradient": [-19.660623539863309, -6.9389860000157455],
+      "gradient_difference": [2.1727741135180167e-06, 1.6108714362417231e-09]
+    }
+  ]
+}

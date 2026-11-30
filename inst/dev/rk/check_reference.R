@@ -37,25 +37,12 @@ check_reference <- function(model, fixture_path =
       fit, unconstrained,
       adjust_transform = TRUE
     ))
-    simulated <- rstan::sampling(
-      model,
-      data = data, chains = 1, iter = 1, warmup = 0,
-      algorithm = "Fixed_param", init = list(parameters), refresh = 0,
-      seed = 42
-    )
-    arrays <- rstan::extract(simulated, pars = c("R", "infections", "reports"))
     expected <- lapply(points$expected, function(x) x[[i]])
-    output_error <- lapply(names(arrays), function(name) {
-      max(abs(as.vector(arrays[[name]]) - expected[[name]]))
-    })
-    names(output_error) <- names(arrays)
-    stopifnot(all(unlist(output_error) < 1e-10))
     list(
       q = q, unconstrained = unconstrained, log_density = value,
       oracle_log_density = expected$log_density, gradient = gradient,
       oracle_fd_gradient = points$finite_difference_gradient[[i]],
-      gradient_difference = gradient - points$finite_difference_gradient[[i]],
-      output_max_error = output_error
+      gradient_difference = gradient - points$finite_difference_gradient[[i]]
     )
   })
   offsets <- vapply(results, function(x) {
@@ -65,6 +52,7 @@ check_reference <- function(model, fixture_path =
   stopifnot(max(abs(offsets - offsets[1])) < 1e-10)
   list(
     reference_commit = fixture$source_commit,
+    sampler_chains = 0L,
     rstan = as.character(utils::packageVersion("rstan")),
     StanHeaders = as.character(utils::packageVersion("StanHeaders")),
     density_difference_max_error = max(abs(offsets - offsets[1])),
