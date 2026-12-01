@@ -1,0 +1,888 @@
+{
+  "status": "PASS",
+  "seed": 20261201,
+  "sampler_chains": 0,
+  "fits": 0,
+  "compilations": 0,
+  "method": "Five randomized rounds of calibrated ~20 ms batches per fixture and backend; median warm microseconds per gradient. Both backends run in compiled loops over the fixture's three accepted points; data are bound once.",
+  "scope": "RK: the emitted original log-density cut, which recomputes the GP basis on every gradient (no staged basis cut is emitted in this increment), with static Enzyme and native LLVM. Stan: the cached upstream estimate_infections model, log_prob_grad<true,true>, which builds the GP basis once in transformed data.",
+  "library": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/llvm/observation-llvm.so",
+  "library_md5": "d245e27370522758a05434f8edab5a3c",
+  "load_before": "55.54 42.87 31.29 23/2885 3124924",
+  "load_after": "56.13 43.21 31.46 33/2944 3126819",
+  "parity": {
+    "od_upper_only_gp_off": {
+      "name": "od_upper_only_gp_off",
+      "n_time": 15,
+      "parameters": 6,
+      "gp_on": false,
+      "gp_M": 4,
+      "week_effect": 1,
+      "estimated_params": 1,
+      "observation_family": 1,
+      "obs_scale": false,
+      "max_errors": {
+        "rk_vs_accepted": 0,
+        "stan_vs_rstan_gradient": 0,
+        "stan_vs_rstan_value": 0
+      }
+    },
+    "week3_poisson_gp_off": {
+      "name": "week3_poisson_gp_off",
+      "n_time": 15,
+      "parameters": 7,
+      "gp_on": false,
+      "gp_M": 4,
+      "week_effect": 3,
+      "estimated_params": 0,
+      "observation_family": 0,
+      "obs_scale": false,
+      "max_errors": {
+        "rk_vs_accepted": 0,
+        "stan_vs_rstan_gradient": 0,
+        "stan_vs_rstan_value": 0
+      }
+    },
+    "od_halfnormal_matern32": {
+      "name": "od_halfnormal_matern32",
+      "n_time": 15,
+      "parameters": 12,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 1,
+      "estimated_params": 1,
+      "observation_family": 1,
+      "obs_scale": false,
+      "max_errors": {
+        "rk_vs_accepted": 0,
+        "stan_vs_rstan_gradient": 0,
+        "stan_vs_rstan_value": 0
+      }
+    },
+    "week7_nb2_matern32": {
+      "name": "week7_nb2_matern32",
+      "n_time": 15,
+      "parameters": 17,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 7,
+      "estimated_params": 0,
+      "observation_family": 1,
+      "obs_scale": false,
+      "max_errors": {
+        "rk_vs_accepted": 0,
+        "stan_vs_rstan_gradient": 0,
+        "stan_vs_rstan_value": 0
+      }
+    },
+    "scale_estimated_nb2_SE": {
+      "name": "scale_estimated_nb2_SE",
+      "n_time": 15,
+      "parameters": 12,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 1,
+      "estimated_params": 1,
+      "observation_family": 1,
+      "obs_scale": true,
+      "max_errors": {
+        "rk_vs_accepted": 0,
+        "stan_vs_rstan_gradient": 0,
+        "stan_vs_rstan_value": 0
+      }
+    },
+    "all_matern32": {
+      "name": "all_matern32",
+      "n_time": 15,
+      "parameters": 19,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 7,
+      "estimated_params": 2,
+      "observation_family": 1,
+      "obs_scale": true,
+      "max_errors": {
+        "rk_vs_accepted": 0,
+        "stan_vs_rstan_gradient": 0,
+        "stan_vs_rstan_value": 0
+      }
+    },
+    "all_SE_length100_basis16": {
+      "name": "all_SE_length100_basis16",
+      "n_time": 100,
+      "parameters": 31,
+      "gp_on": true,
+      "gp_M": 16,
+      "week_effect": 7,
+      "estimated_params": 2,
+      "observation_family": 1,
+      "obs_scale": true,
+      "max_errors": {
+        "rk_vs_accepted": 0,
+        "stan_vs_rstan_gradient": 0,
+        "stan_vs_rstan_value": 0
+      }
+    }
+  },
+  "summaries": [
+    {
+      "fixture": "od_upper_only_gp_off",
+      "rk_over_stan": 1.7900208451462796,
+      "RK_native_static": {
+        "median_us": 13.1086056907883,
+        "range_us": [9.6378467528016447, 18.515503186444263]
+      },
+      "Stan_cached_native": {
+        "median_us": 7.3231581220592279,
+        "range_us": [6.3180567620614143, 7.7004888621361358]
+      },
+      "n_time": 15,
+      "parameters": 6,
+      "gp_on": false,
+      "gp_M": 4,
+      "week_effect": 1,
+      "estimated_params": 1
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "rk_over_stan": 1.4474702615426249,
+      "RK_native_static": {
+        "median_us": 11.273552398850784,
+        "range_us": [9.2224554383683213, 12.02187531015092]
+      },
+      "Stan_cached_native": {
+        "median_us": 7.788451824105957,
+        "range_us": [5.8159795199588809, 8.4723972430819838]
+      },
+      "n_time": 15,
+      "parameters": 7,
+      "gp_on": false,
+      "gp_M": 4,
+      "week_effect": 3,
+      "estimated_params": 0
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "rk_over_stan": 2.1775442912234424,
+      "RK_native_static": {
+        "median_us": 17.476355802122647,
+        "range_us": [16.166527371203141, 18.567845701074702]
+      },
+      "Stan_cached_native": {
+        "median_us": 8.02571771906584,
+        "range_us": [6.769505452073405, 9.1713028531955914]
+      },
+      "n_time": 15,
+      "parameters": 12,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 1,
+      "estimated_params": 1
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "rk_over_stan": 1.9280739933663158,
+      "RK_native_static": {
+        "median_us": 19.31619684286343,
+        "range_us": [16.936255332089772, 21.677902449452507]
+      },
+      "Stan_cached_native": {
+        "median_us": 10.018389807301102,
+        "range_us": [6.7260237274465089, 10.168691909206496]
+      },
+      "n_time": 15,
+      "parameters": 17,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 7,
+      "estimated_params": 0
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "rk_over_stan": 2.1495510678525243,
+      "RK_native_static": {
+        "median_us": 19.239023639147749,
+        "range_us": [15.618716655923468, 21.912100152363184]
+      },
+      "Stan_cached_native": {
+        "median_us": 8.9502519511519196,
+        "range_us": [8.7213961587858169, 10.06317208753434]
+      },
+      "n_time": 15,
+      "parameters": 12,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 1,
+      "estimated_params": 1
+    },
+    {
+      "fixture": "all_matern32",
+      "rk_over_stan": 2.0804758919086632,
+      "RK_native_static": {
+        "median_us": 18.329831073060632,
+        "range_us": [17.96522822890741, 19.416231225477532]
+      },
+      "Stan_cached_native": {
+        "median_us": 8.8104030161313425,
+        "range_us": [7.9783482730612238, 10.114593759762066]
+      },
+      "n_time": 15,
+      "parameters": 19,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 7,
+      "estimated_params": 2
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "rk_over_stan": 5.5194476615937136,
+      "RK_native_static": {
+        "median_us": 147.7965666656045,
+        "range_us": [120.95623811625916, 189.99855830401614]
+      },
+      "Stan_cached_native": {
+        "median_us": 26.777419721546732,
+        "range_us": [19.20819265285024, 29.493235971456691]
+      },
+      "n_time": 100,
+      "parameters": 31,
+      "gp_on": true,
+      "gp_M": 16,
+      "week_effect": 7,
+      "estimated_params": 2
+    }
+  ],
+  "timings": [
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "RK_native_static",
+      "round": 1,
+      "iterations": 672,
+      "elapsed": 0.0089257429353892803,
+      "cpu": 0.0090000000000003411,
+      "checksum": 7480.4012711679834
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "RK_native_static",
+      "round": 1,
+      "iterations": 1026,
+      "elapsed": 0.02224152791313827,
+      "cpu": 0.020000000000000018,
+      "checksum": 3088.5003985032636
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "Stan_cached_native",
+      "round": 1,
+      "iterations": 1983,
+      "elapsed": 0.020164516055956483,
+      "cpu": 0.020000000000000018,
+      "checksum": 5945.5463875240857
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "RK_native_static",
+      "round": 1,
+      "iterations": 1059,
+      "elapsed": 0.020374126033857465,
+      "cpu": 0.020999999999999908,
+      "checksum": 5184.6388921470907
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 1,
+      "iterations": 3318,
+      "elapsed": 0.028111414052546024,
+      "cpu": 0.024000000000000021,
+      "checksum": 22531.248800806719
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "RK_native_static",
+      "round": 1,
+      "iterations": 1917,
+      "elapsed": 0.019790268037468195,
+      "cpu": 0.017999999999999794,
+      "checksum": 13035.724983735514
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "Stan_cached_native",
+      "round": 1,
+      "iterations": 810,
+      "elapsed": 0.015558636048808694,
+      "cpu": 0.01499999999999968,
+      "checksum": -491521.61542950274
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "Stan_cached_native",
+      "round": 1,
+      "iterations": 1866,
+      "elapsed": 0.014887597877532244,
+      "cpu": 0.015000000000000124,
+      "checksum": 4663.5927780606016
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "Stan_cached_native",
+      "round": 1,
+      "iterations": 2916,
+      "elapsed": 0.01973987789824605,
+      "cpu": 0.019000000000000128,
+      "checksum": 9447.612498442928
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "RK_native_static",
+      "round": 1,
+      "iterations": 138,
+      "elapsed": 0.021098983008414507,
+      "cpu": 0.017999999999999794,
+      "checksum": -141778.93742120767
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 1,
+      "iterations": 1518,
+      "elapsed": 0.011689342092722654,
+      "cpu": 0.010999999999999677,
+      "checksum": 13773.180563524102
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "RK_native_static",
+      "round": 1,
+      "iterations": 960,
+      "elapsed": 0.01863958197645843,
+      "cpu": 0.016999999999999904,
+      "checksum": 2423.6162020705988
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "RK_native_static",
+      "round": 1,
+      "iterations": 1386,
+      "elapsed": 0.022750245872884989,
+      "cpu": 0.023000000000000131,
+      "checksum": 5931.4299141574847
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "Stan_cached_native",
+      "round": 1,
+      "iterations": 2004,
+      "elapsed": 0.017936304910108447,
+      "cpu": 0.018000000000000238,
+      "checksum": 7750.6662342653708
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "RK_native_static",
+      "round": 2,
+      "iterations": 138,
+      "elapsed": 0.016691960860043764,
+      "cpu": 0.016999999999999904,
+      "checksum": -141778.93742120767
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "Stan_cached_native",
+      "round": 2,
+      "iterations": 810,
+      "elapsed": 0.023889521136879921,
+      "cpu": 0.019000000000000128,
+      "checksum": -491521.61542950274
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "RK_native_static",
+      "round": 2,
+      "iterations": 1917,
+      "elapsed": 0.021611399948596954,
+      "cpu": 0.021000000000000352,
+      "checksum": 13035.724983735514
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "Stan_cached_native",
+      "round": 2,
+      "iterations": 1983,
+      "elapsed": 0.020014597102999687,
+      "cpu": 0.019999999999999574,
+      "checksum": 5945.5463875240857
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "RK_native_static",
+      "round": 2,
+      "iterations": 1386,
+      "elapsed": 0.025392333976924419,
+      "cpu": 0.024000000000000021,
+      "checksum": 5931.4299141574847
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "RK_native_static",
+      "round": 2,
+      "iterations": 1026,
+      "elapsed": 0.019555169157683849,
+      "cpu": 0.017999999999999794,
+      "checksum": 3088.5003985032636
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "Stan_cached_native",
+      "round": 2,
+      "iterations": 1866,
+      "elapsed": 0.018873831955716014,
+      "cpu": 0.018000000000000238,
+      "checksum": 4663.5927780606016
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "RK_native_static",
+      "round": 2,
+      "iterations": 1059,
+      "elapsed": 0.023204914061352611,
+      "cpu": 0.019000000000000128,
+      "checksum": 5184.6388921470907
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "Stan_cached_native",
+      "round": 2,
+      "iterations": 2004,
+      "elapsed": 0.01972969900816679,
+      "cpu": 0.020000000000000018,
+      "checksum": 7750.6662342653708
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "RK_native_static",
+      "round": 2,
+      "iterations": 960,
+      "elapsed": 0.017596637830138206,
+      "cpu": 0.016999999999999904,
+      "checksum": 2423.6162020705988
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 2,
+      "iterations": 1518,
+      "elapsed": 0.009590810164809227,
+      "cpu": 0.008999999999999897,
+      "checksum": 13773.180563524102
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "Stan_cached_native",
+      "round": 2,
+      "iterations": 2916,
+      "elapsed": 0.023402992868795991,
+      "cpu": 0.024000000000000021,
+      "checksum": 9447.612498442928
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 2,
+      "iterations": 3318,
+      "elapsed": 0.020320195937529206,
+      "cpu": 0.019000000000000128,
+      "checksum": 22531.248800806719
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "RK_native_static",
+      "round": 2,
+      "iterations": 672,
+      "elapsed": 0.0088089830242097378,
+      "cpu": 0.008999999999999897,
+      "checksum": 7480.4012711679834
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "Stan_cached_native",
+      "round": 3,
+      "iterations": 2916,
+      "elapsed": 0.026743519119918346,
+      "cpu": 0.026000000000000245,
+      "checksum": 9447.612498442928
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "Stan_cached_native",
+      "round": 3,
+      "iterations": 810,
+      "elapsed": 0.021689709974452853,
+      "cpu": 0.019000000000000128,
+      "checksum": -491521.61542950274
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "Stan_cached_native",
+      "round": 3,
+      "iterations": 1866,
+      "elapsed": 0.018739832099527121,
+      "cpu": 0.016999999999999904,
+      "checksum": 4663.5927780606016
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 3,
+      "iterations": 3318,
+      "elapsed": 0.026614130008965731,
+      "cpu": 0.023000000000000131,
+      "checksum": 22531.248800806719
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "RK_native_static",
+      "round": 3,
+      "iterations": 960,
+      "elapsed": 0.017717625945806503,
+      "cpu": 0.017999999999999794,
+      "checksum": 2423.6162020705988
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "RK_native_static",
+      "round": 3,
+      "iterations": 1386,
+      "elapsed": 0.022406806936487556,
+      "cpu": 0.022000000000000242,
+      "checksum": 5931.4299141574847
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 3,
+      "iterations": 1518,
+      "elapsed": 0.011273364070802927,
+      "cpu": 0.010000000000000231,
+      "checksum": 13773.180563524102
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "RK_native_static",
+      "round": 3,
+      "iterations": 672,
+      "elapsed": 0.0064766330178827047,
+      "cpu": 0.0069999999999996732,
+      "checksum": 7480.4012711679834
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "Stan_cached_native",
+      "round": 3,
+      "iterations": 2004,
+      "elapsed": 0.020166596863418818,
+      "cpu": 0.019000000000000128,
+      "checksum": 7750.6662342653708
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "RK_native_static",
+      "round": 3,
+      "iterations": 138,
+      "elapsed": 0.02039592619985342,
+      "cpu": 0.018000000000000238,
+      "checksum": -141778.93742120767
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "Stan_cached_native",
+      "round": 3,
+      "iterations": 1983,
+      "elapsed": 0.013337705051526427,
+      "cpu": 0.012999999999999901,
+      "checksum": 5945.5463875240857
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "RK_native_static",
+      "round": 3,
+      "iterations": 1917,
+      "elapsed": 0.02246563695371151,
+      "cpu": 0.018000000000000238,
+      "checksum": 13035.724983735514
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "RK_native_static",
+      "round": 3,
+      "iterations": 1026,
+      "elapsed": 0.020085616037249565,
+      "cpu": 0.018999999999999684,
+      "checksum": 3088.5003985032636
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "RK_native_static",
+      "round": 3,
+      "iterations": 1059,
+      "elapsed": 0.020865503931418061,
+      "cpu": 0.018999999999999684,
+      "checksum": 5184.6388921470907
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 4,
+      "iterations": 1518,
+      "elapsed": 0.011116554029285908,
+      "cpu": 0.011000000000000121,
+      "checksum": 13773.180563524102
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "RK_native_static",
+      "round": 4,
+      "iterations": 138,
+      "elapsed": 0.018697072984650731,
+      "cpu": 0.019000000000000128,
+      "checksum": -141778.93742120767
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "RK_native_static",
+      "round": 4,
+      "iterations": 1059,
+      "elapsed": 0.016540220938622952,
+      "cpu": 0.016999999999999904,
+      "checksum": 5184.6388921470907
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "Stan_cached_native",
+      "round": 4,
+      "iterations": 1866,
+      "elapsed": 0.01536955707706511,
+      "cpu": 0.015000000000000124,
+      "checksum": 4663.5927780606016
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "Stan_cached_native",
+      "round": 4,
+      "iterations": 1983,
+      "elapsed": 0.018846631981432438,
+      "cpu": 0.016999999999999904,
+      "checksum": 5945.5463875240857
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "RK_native_static",
+      "round": 4,
+      "iterations": 1386,
+      "elapsed": 0.025735034141689539,
+      "cpu": 0.024999999999999911,
+      "checksum": 5931.4299141574847
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "RK_native_static",
+      "round": 4,
+      "iterations": 960,
+      "elapsed": 0.017246619099751115,
+      "cpu": 0.016000000000000014,
+      "checksum": 2423.6162020705988
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "Stan_cached_native",
+      "round": 4,
+      "iterations": 2916,
+      "elapsed": 0.021660719998180866,
+      "cpu": 0.020999999999999908,
+      "checksum": 9447.612498442928
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "RK_native_static",
+      "round": 4,
+      "iterations": 1026,
+      "elapsed": 0.019818417960777879,
+      "cpu": 0.020000000000000018,
+      "checksum": 3088.5003985032636
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "RK_native_static",
+      "round": 4,
+      "iterations": 672,
+      "elapsed": 0.012442418141290545,
+      "cpu": 0.008999999999999897,
+      "checksum": 7480.4012711679834
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "Stan_cached_native",
+      "round": 4,
+      "iterations": 2004,
+      "elapsed": 0.017477677902206779,
+      "cpu": 0.016999999999999904,
+      "checksum": 7750.6662342653708
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "Stan_cached_native",
+      "round": 4,
+      "iterations": 810,
+      "elapsed": 0.022726865950971842,
+      "cpu": 0.022000000000000242,
+      "checksum": -491521.61542950274
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 4,
+      "iterations": 3318,
+      "elapsed": 0.019297420047223568,
+      "cpu": 0.020000000000000018,
+      "checksum": 22531.248800806719
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "RK_native_static",
+      "round": 4,
+      "iterations": 1917,
+      "elapsed": 0.017679447075352073,
+      "cpu": 0.016999999999999904,
+      "checksum": 13035.724983735514
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "RK_native_static",
+      "round": 5,
+      "iterations": 1059,
+      "elapsed": 0.018373223952949047,
+      "cpu": 0.016999999999999904,
+      "checksum": 5184.6388921470907
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "RK_native_static",
+      "round": 5,
+      "iterations": 672,
+      "elapsed": 0.0078495079651474953,
+      "cpu": 0.0080000000000000071,
+      "checksum": 7480.4012711679834
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "RK_native_static",
+      "round": 5,
+      "iterations": 960,
+      "elapsed": 0.017589906929060817,
+      "cpu": 0.016999999999999904,
+      "checksum": 2423.6162020705988
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "RK_native_static",
+      "round": 5,
+      "iterations": 1386,
+      "elapsed": 0.024222229141741991,
+      "cpu": 0.024000000000000021,
+      "checksum": 5931.4299141574847
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "RK_native_static",
+      "round": 5,
+      "iterations": 1026,
+      "elapsed": 0.017376597970724106,
+      "cpu": 0.017999999999999905,
+      "checksum": 3088.5003985032636
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "Stan_cached_native",
+      "round": 5,
+      "iterations": 810,
+      "elapsed": 0.020215536002069712,
+      "cpu": 0.019000000000000128,
+      "checksum": -491521.61542950274
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "RK_native_static",
+      "round": 5,
+      "iterations": 138,
+      "elapsed": 0.026219801045954227,
+      "cpu": 0.020999999999999908,
+      "checksum": -141778.93742120767
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 5,
+      "iterations": 3318,
+      "elapsed": 0.025842083152383566,
+      "cpu": 0.024000000000000021,
+      "checksum": 22531.248800806719
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "Stan_cached_native",
+      "round": 5,
+      "iterations": 1983,
+      "elapsed": 0.019866466987878084,
+      "cpu": 0.016999999999999904,
+      "checksum": 5945.5463875240857
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 5,
+      "iterations": 1518,
+      "elapsed": 0.010083987843245268,
+      "cpu": 0.010000000000000231,
+      "checksum": 13773.180563524102
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "Stan_cached_native",
+      "round": 5,
+      "iterations": 1866,
+      "elapsed": 0.016440212028101087,
+      "cpu": 0.016999999999999904,
+      "checksum": 4663.5927780606016
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "RK_native_static",
+      "round": 5,
+      "iterations": 1917,
+      "elapsed": 0.023045934969559312,
+      "cpu": 0.020000000000000018,
+      "checksum": 13035.724983735514
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "Stan_cached_native",
+      "round": 5,
+      "iterations": 2004,
+      "elapsed": 0.017747807083651423,
+      "cpu": 0.016999999999999904,
+      "checksum": 7750.6662342653708
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "Stan_cached_native",
+      "round": 5,
+      "iterations": 2916,
+      "elapsed": 0.024411658989265561,
+      "cpu": 0.024000000000000021,
+      "checksum": 9447.612498442928
+    }
+  ],
+  "session": ["R version 4.5.2 (2025-10-31)", "Platform: x86_64-pc-linux-gnu", "Running under: Ubuntu 26.04.1 LTS", "", "Matrix products: default", "BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.1 ", "LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.1;  LAPACK version 3.12.0", "", "locale:", " [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              ", " [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    ", " [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   ", " [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 ", " [9] LC_ADDRESS=C               LC_TELEPHONE=C            ", "[11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       ", "", "time zone: Europe/Berlin", "tzcode source: system (glibc)", "", "attached base packages:", "[1] stats     graphics  grDevices utils     datasets  methods   base     ", "", "other attached packages:", "[1] jsonlite_2.0.0     rstan_2.32.7       StanHeaders_2.39.1 Rcpp_1.1.2        ", "", "loaded via a namespace (and not attached):", " [1] vctrs_0.7.3        cli_3.6.6          rlang_1.3.0        generics_0.1.4    ", " [5] S7_0.2.2           RcppParallel_6.2.1 glue_1.8.1         gridExtra_2.3.1   ", " [9] pkgbuild_1.4.8     stats4_4.5.2       scales_1.4.0       grid_4.5.2        ", "[13] tibble_3.3.1       lifecycle_1.0.5    QuickJSR_1.11.0    inline_0.3.21     ", "[17] compiler_4.5.2     codetools_0.2-20   dplyr_1.2.1        RColorBrewer_1.1-3", "[21] pkgconfig_2.0.3    farver_2.1.2       R6_2.6.1           tidyselect_1.2.1  ", "[25] parallel_4.5.2     pillar_1.11.1      magrittr_2.0.5     loo_2.10.1        ", "[29] tools_4.5.2        gtable_0.3.6       matrixStats_1.5.0  ggplot2_4.0.3     "]
+}

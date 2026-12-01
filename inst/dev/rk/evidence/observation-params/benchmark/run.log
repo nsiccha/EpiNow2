@@ -1,0 +1,13 @@
+HOST_LOAD at=grant load=54.36/42.43/31.09 cpus=32 cores=16 holders=15 (a token reserves no CPU: compare timings only at similar load)
+od_upper_only_gp_off         RK    13.11 us  Stan     7.32 us  RK/Stan  1.79  (T=15, params=6, GP=FALSE M=4, week=1, est=1)
+week3_poisson_gp_off         RK    11.27 us  Stan     7.79 us  RK/Stan  1.45  (T=15, params=7, GP=FALSE M=4, week=3, est=0)
+od_halfnormal_matern32       RK    17.48 us  Stan     8.03 us  RK/Stan  2.18  (T=15, params=12, GP=TRUE M=4, week=1, est=1)
+week7_nb2_matern32           RK    19.32 us  Stan    10.02 us  RK/Stan  1.93  (T=15, params=17, GP=TRUE M=4, week=7, est=0)
+scale_estimated_nb2_SE       RK    19.24 us  Stan     8.95 us  RK/Stan  2.15  (T=15, params=12, GP=TRUE M=4, week=1, est=1)
+all_matern32                 RK    18.33 us  Stan     8.81 us  RK/Stan  2.08  (T=15, params=19, GP=TRUE M=4, week=7, est=2)
+all_SE_length100_basis16     RK   147.80 us  Stan    26.78 us  RK/Stan  5.52  (T=100, params=31, GP=TRUE M=16, week=7, est=2)
+load before: 55.54 42.87 31.29 23/2885 3124924 
+load after: 56.13 43.21 31.46 33/2944 3126819 
+HOST_LOAD at=release load=56.13/43.21/31.46 held=5s
+MEM_PEAK anon=0.21GiB total=0.24GiB figure=none (anon: the highest anonymous memory read, every 1s, so a last burst can be missed, and what --memory compares; total: the kernel's peak, with file cache it can reclaim)
+FAST_ACCOUNTING elapsed=5.39s work=5.39s lock_wait=0.00s wait_budget=3600s observations=3 failed=0
