@@ -10,8 +10,8 @@ followed in four further stages, all accepted: lognormal, gamma, Weibull,
 then mixed with everything else ("Parametric stage 1" to "Parametric stage
 4"). Population adjustment (upstream's `use_pop`, susceptible depletion in the
 renewal equation) came next ("Population stage 1"), then back-calculation
-(upstream's `estimate_r = 0`, "Back-calculation stage"), with the same
-drivers.
+(upstream's `estimate_r = 0`, "Back-calculation stage"), then both with every
+earlier component ("Combined stage"), with the same drivers.
 
 All checks are fixed-point evaluations. No fits, chains or sampler runs were
 involved, and the cached upstream model (`.cache/rk/reference-model.rds`,
@@ -801,6 +801,58 @@ method on its generation time.
 prints no warnings; Clang prints 1311 `-Wparentheses-equality` and 2
 `-Wincompatible-library-redeclaration` (`backcalc1/clang-build-summary.txt`).
 
+## Combined stage: population adjustment and back-calculation with everything
+
+No model change: the model and its C++ (`7fcc94d3`) are the back-calculation
+stage's. Five configurations, three points each (`combined1/reference.json`,
+174 points in 58 configurations), each with nonparametric and parametric
+components mixed in its delay types, an estimated nonparametric component,
+truncation and accumulated reporting:
+
+- population adjustment (`use_pop = 2`, population 500) with the three
+  families of parametric stage 4 (generation time nonparametric plus
+  lognormal, reporting gamma plus nonparametric with its estimated segment,
+  Weibull truncation), NB2, a Matérn GP and accumulation every 3 days;
+- `use_pop = 1` with `future_time = 8`, one gamma delay shared by the
+  reporting and truncation types, Poisson, GP off, accumulation every 2 days;
+- an estimated population (around 40000) with parametric stage 4's 100-day
+  configuration: three families, the Weibull shared by reporting and
+  truncation, estimated overdispersion and fraction, a 7-day week and weekly
+  accumulation;
+- back-calculation with the shifted cases times the noise and the first
+  configuration's delays, a 3-day `gen_R` window, the infectiousness growth
+  rate, and drawn values for all six delay parameters;
+- back-calculation as a random walk with the 100-day configuration's delays
+  and observation components, a 7-day `gen_R` window.
+
+**Native LLVM: pass** (`combined1/llvm-results.json`,
+`combined1/receipt.json`). No runtime activity.
+
+- References: Stan minus oracle is constant within each configuration (spread
+  at most 4.8e-11, in the 100-day population one), and Stan's transform
+  Jacobian equals the oracle's within 3.2e-14.
+- The new points: density within 3.6e-11 of the oracle and gradient within
+  2.7e-9 (scaled) of finite differences. Against Stan, the population
+  configurations are explained by the growth attribution to 4.0e-9 absolute
+  (raw differences up to 1.3e-4); the back-calculation ones agree directly,
+  within 2.0e-11.
+- The closest a depleting day comes to the floor's tie is 0.36 of the
+  population.
+- `check_cuts.jl` (`combined1/cuts-check.log`): `R_adj`, `r`, `gen_R` and the
+  infections within 3.5e-15 of the oracle at every point that records them.
+- Repeats, input preservation, malformed-input refusal and recovery pass in
+  every configuration. An unknown family for the first parametric delay
+  makes the density non-finite where it reaches it, and leaves it finite in
+  the back-calculation configurations, where that delay is only in the
+  generation time.
+- Native Julia agrees exactly (`===`) with the back-calculation stage
+  (`3669744a`) at all 246 earlier points, and the 159 back-calculation-stage
+  points reproduce their saved outputs bit for bit, gradients included.
+
+**Portable C: pass**, bit-identical to native LLVM at all 174 points. GCC
+prints no warnings; Clang prints 1311 `-Wparentheses-equality` and 2
+`-Wincompatible-library-redeclaration` (`combined1/clang-build-summary.txt`).
+
 ## Reproduce
 
 From the repository root, under a compute token:
@@ -814,15 +866,17 @@ python3 inst/dev/rk/evidence/observation-params/write_receipt.py \
 `stage1` to `stage3` reproduce the earlier stages with the models of
 `18931e90`, `cbc90c46` and `713a75a8`. `parametric1` to `parametric4` reproduce
 the lognormal, gamma, Weibull and mixed stages, `population1` the population
-stage and `backcalc1` the back-calculation stage; they need the RK 0.1.469
-environment `.cache/rk/rk0469/env` (ReactiveKernels `06c4172c` and its RKDK,
-resolved by the repository resolver).
+stage, `backcalc1` the back-calculation stage and `combined1` the combined
+stage; they need the RK 0.1.469 environment `.cache/rk/rk0469/env`
+(ReactiveKernels `06c4172c` and its RKDK, resolved by the repository
+resolver).
 
 Enzyme's output text varies between runs (snag `enzyme-plugin-de-611083fc`),
 so compare a rebuild by its outputs, not by library hashes. The full stage
 output, including the emitted C++, IR, `kernel.c` and libraries, is in the
 durable copies `~/scratch/kb-agent-artifacts/EpiNow2-rk/delays/stage1` to
-`stage4`, `parametric1` to `parametric4`, `population1` and `backcalc1`.
+`stage4`, `parametric1` to `parametric4`, `population1`, `backcalc1` and
+`combined1`.
 
 The earlier increments' drivers (`../observation-params/` and before) take
 the previous inputs. Run them against the model of their own commit

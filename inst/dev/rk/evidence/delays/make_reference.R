@@ -2,8 +2,9 @@
 # nonparametric delays (stage 1), estimated nonparametric delays (stage 2),
 # truncation (stage 3), accumulated reporting (stage 4), parametric delays
 # (parametric1 to parametric4: lognormal, gamma, Weibull, mixed) and
-# susceptible depletion (population1) and back-calculation (backcalc1), alone
-# and together with the GP, breakpoints, NB2 and the observation components.
+# susceptible depletion (population1), back-calculation (backcalc1), and both
+# with every earlier component (combined1), alone and together with the GP,
+# breakpoints, NB2 and the observation components.
 #
 # Rscript inst/dev/rk/evidence/delays/make_reference.R \
 #   CACHED_STAN_MODEL OUTPUT_DIRECTORY STAGE...
@@ -90,6 +91,24 @@ week_days <- function(n, week, shift = 0L) ((seq_len(n) - 1L + shift) %% week) +
 # Composed delays: components (np), each delay type's component list (types),
 # and the type ids of the generation time and the reporting delay (0 = none).
 gt_a <- c(0, 0.3, 0.7); gt_b <- c(0.6, 0.4)
+# The mixed parametric delays of parametric stage 4, reused by combined 1.
+mixed_three <- list(
+  list(dist = 1L, max = 6L, lower = c(-Inf, 0), mean = c(0.6, 0.4),
+    sd = c(0.1, 0.05), weight = 1L, u = c(0.55, log(0.45))),
+  list(dist = 2L, max = 8L, lower = c(0, 0), mean = c(2, 0.9),
+    sd = c(0.2, 0.1), weight = 1L, u = log(c(2.1, 0.95))),
+  list(dist = 3L, max = 5L, lower = c(0, 0), mean = c(1.5, 2),
+    sd = c(0.1, 0.2), weight = 1L, u = log(c(1.4, 2.2))))
+mixed_all_delays <- list(np = list(gt_a, gt_b, c(0.3, 0.3, 0.2, 0.1, 0.1)),
+  types = list(c(1L, 2L, -1L), c(-2L, -3L), c(3L, -3L)), gt = 1L, rep = 2L, trunc = 3L)
+mixed_all_estimated <- list(list(pos = 2:3, alpha = c(3, 7), u = log(c(3.1, 6.8))))
+mixed_all_parametric <- list(
+  list(dist = 1L, max = 6L, lower = c(-Inf, 0), mean = c(0.7, 0.5),
+    sd = c(0.1, 0.1), weight = 1L, u = c(0.65, log(0.55))),
+  list(dist = 2L, max = 10L, lower = c(0, 0), mean = c(4, 1.5),
+    sd = c(0.4, 0.15), weight = 1L, u = log(c(3.8, 1.4))),
+  list(dist = 3L, max = 5L, lower = c(0, 0), mean = c(1.8, 2.5),
+    sd = c(0.2, 0.2), weight = 2L, u = log(c(1.9, 2.4))))
 plan <- list(
   list(stage = "stage1", name = "gt2_rep2_nb2_matern32", from = "stationary_matern32", od = 0.25,
     delays = list(np = list(gt_a, gt_b, c(0.2, 0.5, 0.3), c(0.5, 0.5)),
@@ -300,13 +319,7 @@ plan <- list(
     from = "stationary_matern32", od = 0.25,
     delays = list(np = list(gt_a, c(0.2, 0.5, 0.3)),
       types = list(c(1L, -1L), c(-2L, 2L), -3L), gt = 1L, rep = 2L, trunc = 3L),
-    parametric = list(
-      list(dist = 1L, max = 6L, lower = c(-Inf, 0), mean = c(0.6, 0.4),
-        sd = c(0.1, 0.05), weight = 1L, u = c(0.55, log(0.45))),
-      list(dist = 2L, max = 8L, lower = c(0, 0), mean = c(2, 0.9),
-        sd = c(0.2, 0.1), weight = 1L, u = log(c(2.1, 0.95))),
-      list(dist = 3L, max = 5L, lower = c(0, 0), mean = c(1.5, 2),
-        sd = c(0.1, 0.2), weight = 1L, u = log(c(1.4, 2.2))))),
+    parametric = mixed_three),
   list(stage = "parametric4", name = "mixed_shared_parametric_poisson_gp_off", from = "gp_off",
     family = 0L,
     delays = list(np = list(c(0, 0.2, 0.5, 0.3)),
@@ -340,16 +353,8 @@ plan <- list(
     week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
     params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
       param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
-    delays = list(np = list(gt_a, gt_b, c(0.3, 0.3, 0.2, 0.1, 0.1)),
-      types = list(c(1L, 2L, -1L), c(-2L, -3L), c(3L, -3L)), gt = 1L, rep = 2L, trunc = 3L),
-    estimated = list(list(pos = 2:3, alpha = c(3, 7), u = log(c(3.1, 6.8)))),
-    parametric = list(
-      list(dist = 1L, max = 6L, lower = c(-Inf, 0), mean = c(0.7, 0.5),
-        sd = c(0.1, 0.1), weight = 1L, u = c(0.65, log(0.55))),
-      list(dist = 2L, max = 10L, lower = c(0, 0), mean = c(4, 1.5),
-        sd = c(0.4, 0.15), weight = 1L, u = log(c(3.8, 1.4))),
-      list(dist = 3L, max = 5L, lower = c(0, 0), mean = c(1.8, 2.5),
-        sd = c(0.2, 0.2), weight = 2L, u = log(c(1.9, 2.4)))),
+    delays = mixed_all_delays, estimated = mixed_all_estimated,
+    parametric = mixed_all_parametric,
     accumulate = list(every = 7L, shift = 3L)),
   # Population 1: susceptible depletion in the renewal (use_pop 1 or 2),
   # with pop fixed (value) or estimated (index into params), its floor and,
@@ -401,7 +406,54 @@ plan <- list(
     backcalc = list(prior = 1L, window = 3L, growth = 1L, sample = c(3.2, 1.15))),
   # The growth-rate cut on the Rt path, with the infectiousness method.
   list(stage = "backcalc1", name = "renewal_growth_infectiousness_nb2_matern32",
-    from = "stationary_matern32", od = 0.25, growth = 1L)
+    from = "stationary_matern32", od = 0.25, growth = 1L),
+  # Combined 1: population adjustment and back-calculation each with every
+  # landed component: nonparametric and parametric delays mixed in a type,
+  # estimated nonparametric components, truncation, accumulation and, in the
+  # 100-day configurations, the observation components.
+  list(stage = "combined1", name = "population_mixed_three_families_nb2_matern32",
+    from = "stationary_matern32", od = 0.25,
+    delays = list(np = list(gt_a, c(0.2, 0.5, 0.3)),
+      types = list(c(1L, -1L), c(-2L, 2L), -3L), gt = 1L, rep = 2L, trunc = 3L),
+    estimated = list(list(pos = 4:6, alpha = c(2, 5, 3), u = log(c(1.9, 5.3, 2.8)))),
+    parametric = mixed_three,
+    accumulate = list(every = 3L),
+    pop = list(use = 2L, value = 500, floor = 1)),
+  list(stage = "combined1", name = "population_forecast_shared_parametric_poisson_gp_off",
+    from = "gp_off", family = 0L,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3)),
+      types = list(1L, c(-1L, -1L), -1L), gt = 1L, rep = 2L, trunc = 3L),
+    parametric = list(list(dist = 2L, max = 5L, lower = c(0, 0), mean = c(1.5, 1.2),
+      sd = c(0.2, 0.1), weight = 1L, u = log(c(1.4, 1.3)))),
+    accumulate = list(every = 2L, shift = 1L),
+    pop = list(use = 1L, value = 400, floor = 1, future = 8L)),
+  list(stage = "combined1", name = "population_mixed_all_SE_length100_basis16",
+    from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45)),
+      param(0, Inf, 0L, log(40000), 0.1, log(38000))),
+    delays = mixed_all_delays, estimated = mixed_all_estimated,
+    parametric = mixed_all_parametric, accumulate = list(every = 7L, shift = 3L),
+    pop = list(use = 2L, value = 0, floor = 1, index = 3L)),
+  list(stage = "combined1", name = "backcalc_mixed_three_families_nb2_matern32",
+    from = "stationary_matern32", od = 0.25,
+    delays = list(np = list(gt_a, c(0.2, 0.5, 0.3)),
+      types = list(c(1L, -1L), c(-2L, 2L), -3L), gt = 1L, rep = 2L, trunc = 3L),
+    estimated = list(list(pos = 4:6, alpha = c(2, 5, 3), u = log(c(1.9, 5.3, 2.8)))),
+    parametric = mixed_three,
+    accumulate = list(every = 3L),
+    backcalc = list(prior = 1L, window = 1L, growth = 1L,
+      sample = c(0.62, 0.42, 2.05, 0.92, 1.45, 2.1))),
+  list(stage = "combined1", name = "backcalc_random_walk_mixed_all_SE_length100_basis16",
+    from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
+    delays = mixed_all_delays, estimated = mixed_all_estimated,
+    parametric = mixed_all_parametric, accumulate = list(every = 7L, shift = 3L),
+    backcalc = list(prior = 2L, window = 3L, growth = 0L,
+      sample = c(0.68, 0.52, 4.1, 1.45, 1.75, 2.45)))
 )
 
 offsets_for <- function(n) {
@@ -568,7 +620,7 @@ groups <- lapply(selected, function(item) {
       if (d$use_pop > 0L) list(
         oracle_infections = oracle$infections, oracle_R_adj = oracle$R_adj,
         susceptible_margin = oracle$susceptible_margin),
-      if (item$stage == "backcalc1") list(
+      if (item$stage %in% c("backcalc1", "combined1")) list(
         oracle_infections = oracle$infections, oracle_r = oracle$r),
       if (d$estimate_r == 0L) list(oracle_gen_R = oracle$gen_R))
     cuts <- cuts[!duplicated(names(cuts))]
