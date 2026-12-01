@@ -21,6 +21,7 @@ prior parameters included, are run-time inputs.
 | `prior_dist`, `prior_dist_params` | `params_lp`: 0 lognormal, 1 gamma (shape, rate), 2 normal; two values per parameter. Any other code gives an undefined (NaN) density, where upstream rejects. |
 | `overdispersion_index` | 0 uses the fixed `reporting_overdispersion`; `k` uses estimated parameter `k`. |
 | `week_effect`, `day_of_week` | Upstream's week length (1 turns the effect off) and each model day's position in the week, `1..week_effect`. |
+| `obs_scale`, `fraction_observed`, `fraction_index` | Upstream's reporting-fraction switch, the fixed fraction, and 0 to use it or `k` to use estimated parameter `k`. |
 
 The estimated parameters' unconstrained coordinates follow the GP block in
 `q`, and the week coordinates follow them: `[log R_mean, initial infections,
@@ -39,7 +40,15 @@ simplex no explicit prior, so only the transform's Jacobian,
 delay, each day's expected reports are multiplied by
 `week_effect * simplex[day_of_week[day]]`, as in upstream
 `day_of_week_effect`; the model's `reports` include the effect, as upstream's
-do. Only `q` is active.
+do.
+
+With `obs_scale`, the seed infection is divided by the fraction, as in
+upstream `generate_infections`, and the expected reports are multiplied by it
+after the week effect, as in `scale_obs`. Renewal and the delay convolution
+are linear in the seed, so the expected reports do not depend on the fraction;
+with the fraction estimated, it enters the density only through its prior and
+Jacobian. The infections trajectory is on the unscaled (all infections)
+scale, as upstream's is. Only `q` is active.
 
 ## How it is checked (`stage.sh`)
 
@@ -131,6 +140,45 @@ days with 16 basis functions) and off; and empty observations.
   saved native outputs, and native Julia is identical to the previous model.
 
 **Portable C: blocked** by the same LLVM-CBE gap as stage 1 (`stage2/cbe.log`).
+
+## Stage 3: reporting fraction, and all three together
+
+Six configurations, three points each, added to the earlier ones
+(`stage3/reference.json`, 57 points in 19 configurations):
+
+- a fixed fraction of 0.4 with Poisson observations and the GP on;
+- an estimated fraction on (0, 1) with a normal prior (NB2, squared
+  exponential GP) and with a lognormal prior (GP off);
+- all three components together with the GP, breakpoints, reporting delay and
+  NB2: estimated dispersion and fraction plus a 7-day week, in both orders of
+  the two estimated parameters (one with gamma and lognormal priors and a
+  shifted week), and over 100 days with 16 basis functions.
+
+**Native LLVM: pass** (`stage3/llvm-results.json`, `stage3/receipt.json`).
+
+- References: Stan minus oracle has a spread of at most 3.2e-12 in the new
+  configurations, and the transform Jacobians agree within 7.8e-14.
+- All 57 points: density within 1.4e-12 of the oracle, gradient within 1.6e-8
+  (scaled) of finite differences, Stan attribution residual at most 2.9e-9
+  absolute (9.1e-11 scaled); stages 1 and 2 are re-accepted on the final model.
+- Malformed inputs now also include a fraction index past the parameters;
+  each returns a nonzero status without writing, and the next call recovers.
+- With every new input off, the 30 combined points stay bit-identical to their
+  saved native outputs, and native Julia is identical to the previous model.
+
+**Portable C: blocked** by the same LLVM-CBE gap (`stage3/cbe.log`). Once
+the CBE can lower `llvm.is.fpclass`, `stage.sh stage3` builds the C with GCC
+and Clang and requires every value and gradient to equal native LLVM bit for
+bit.
+
+Final model: `primary.jl` `cdb0adb9`, emitted C++ `a4c19e4f`.
+
+## Not covered
+
+Uncertain delays, truncation, accumulated reporting, population adjustment,
+back-calculation, further GP kernels and the `rkgpeval` package update are
+outside this increment. An estimated dispersion has a derivative only through
+`q`, which now includes it; no other data input is active.
 
 ## Files
 
