@@ -1,0 +1,42 @@
+ unknown tbaa call instruction user inst:   %1156 = call double @llvm.log.f64(double %1141), !tbaa !14 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1468 = call double @llvm.log.f64(double %1431), !tbaa !14, !noalias !46 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1524 = call double @llvm.log.f64(double %1431), !tbaa !14, !noalias !46 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1566 = call double @llvm.log.f64(double %1431), !tbaa !14 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1777 = call double @llvm.log.f64(double %1733), !tbaa !14, !noalias !53 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1832 = call double @llvm.log.f64(double %1733), !tbaa !14, !noalias !53 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1869 = call double @llvm.log.f64(double %1733), !tbaa !14 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1156 = call double @llvm.log.f64(double %1141), !tbaa !14 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1468 = call double @llvm.log.f64(double %1431), !tbaa !14, !noalias !46 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1524 = call double @llvm.log.f64(double %1431), !tbaa !14, !noalias !46 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1566 = call double @llvm.log.f64(double %1431), !tbaa !14 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1777 = call double @llvm.log.f64(double %1733), !tbaa !14, !noalias !53 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1832 = call double @llvm.log.f64(double %1733), !tbaa !14, !noalias !53 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1869 = call double @llvm.log.f64(double %1733), !tbaa !14 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1135 = call double @llvm.log.f64(double %1120) #17, !tbaa !18 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1441 = call double @llvm.log.f64(double %1406) #17, !tbaa !18, !noalias !50 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1495 = call double @llvm.log.f64(double %1406) #17, !tbaa !18, !noalias !50 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1535 = call double @llvm.log.f64(double %1406) #17, !tbaa !18 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1744 = call double @llvm.log.f64(double %1702) #17, !tbaa !18, !noalias !57 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1797 = call double @llvm.log.f64(double %1702) #17, !tbaa !18, !noalias !57 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1832 = call double @llvm.log.f64(double %1702) #17, !tbaa !18 vdptr: {[]:Pointer, [-1]:Integer}
+freeing without malloc   %4816 = phi ptr [ %4818, %4815 ], [ %4813, %.preheader ] in   call void @free(ptr noundef nonnull %4816) #22
+freeing without malloc   %4819 = load ptr, ptr %4816, align 8, !tbaa !144 in   call void @free(ptr noundef %4819) #22
+freeing without malloc   %4816 = phi ptr [ %4818, %4815 ], [ %4813, %.preheader ] in   call void @free(ptr noundef nonnull %4816) #23
+freeing without malloc   %4819 = load ptr, ptr %4816, align 8, !tbaa !144 in   call void @free(ptr noundef %4819) #23
+warning: <unknown>:0:0: in function preprocess__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_ { ptr, i64 } (ptr, i64, double): Enzyme: Mismatched activity for:   %25 = insertvalue { ptr, i64 } %24, i64 %23, 1 const val:   %23 = phi i64 [ 0, %3 ], [ 0, %8 ], [ 0, %20 ], [ %1, %.loopexit ]. If this value may be active at runtime, enable runtime activity analysis (pass "enzyme_runtime_activity" to __enzyme_autodiff); otherwise its derivative will be assumed zero.
+
+warning: <unknown>:0:0: in function preprocess__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_ { ptr, i64 } (ptr, i64, double): Enzyme: Mismatched activity for:   %25 = insertvalue { ptr, i64 } %24, i64 %23, 1 const val:   %23 = phi i64 [ 0, %3 ], [ 0, %8 ], [ 0, %20 ], [ %1, %.loopexit ]. If this value may be active at runtime, enable runtime activity analysis (pass "enzyme_runtime_activity" to __enzyme_autodiff); otherwise its derivative will be assumed zero.
+
+warning: <unknown>:0:0: in function preprocess__ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E { ptr, i64 } (ptr, ptr, i64): Enzyme: Mismatched activity for:   %24 = phi { ptr, i64 } [ zeroinitializer, %3 ], [ zeroinitializer, %22 ], [ %20, %12 ], [ %11, %10 ] const val: { ptr, i64 } zeroinitializer. If this value may be active at runtime, enable runtime activity analysis (pass "enzyme_runtime_activity" to __enzyme_autodiff); otherwise its derivative will be assumed zero.
+
+warning: <unknown>:0:0: in function preprocess__ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E { ptr, i64 } (ptr, ptr, i64): Enzyme: Mismatched activity for:   %24 = phi { ptr, i64 } [ zeroinitializer, %3 ], [ zeroinitializer, %22 ], [ %20, %12 ], [ %11, %10 ] const val: { ptr, i64 } zeroinitializer. If this value may be active at runtime, enable runtime activity analysis (pass "enzyme_runtime_activity" to __enzyme_autodiff); otherwise its derivative will be assumed zero.
+
+warning: <unknown>:0:0: in function preprocess__ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E { ptr, i64 } (ptr, ptr, i64): Enzyme: Mismatched activity for:   %24 = phi { ptr, i64 } [ zeroinitializer, %3 ], [ zeroinitializer, %22 ], [ %20, %12 ], [ %11, %10 ] const val:   %11 = insertvalue { ptr, i64 } { ptr null, i64 poison }, i64 %2, 1. If this value may be active at runtime, enable runtime activity analysis (pass "enzyme_runtime_activity" to __enzyme_autodiff); otherwise its derivative will be assumed zero.
+
+ unknown tbaa call instruction user inst:   %1156 = call double @llvm.log.f64(double %1141), !tbaa !14 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1468 = call double @llvm.log.f64(double %1431), !tbaa !14, !noalias !46 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1524 = call double @llvm.log.f64(double %1431), !tbaa !14, !noalias !46 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1566 = call double @llvm.log.f64(double %1431), !tbaa !14 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1777 = call double @llvm.log.f64(double %1733), !tbaa !14, !noalias !53 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1832 = call double @llvm.log.f64(double %1733), !tbaa !14, !noalias !53 vdptr: {[]:Pointer, [-1]:Integer}
+ unknown tbaa call instruction user inst:   %1869 = call double @llvm.log.f64(double %1733), !tbaa !14 vdptr: {[]:Pointer, [-1]:Integer}

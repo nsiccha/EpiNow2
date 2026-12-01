@@ -112,7 +112,7 @@
 - Formed the developer model graph's GP coefficients once per evaluation, as
   upstream's `update_gp()` does, which leaves one gradient term per basis
   product.
-- Added lognormal and gamma delays with estimated parameters to the
+- Added lognormal, gamma and Weibull delays with estimated parameters to the
   developer model graph, following upstream's discretised PMF and weighted
   delay priors, with gradients checked against upstream Stan at fixed points.
 

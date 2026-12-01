@@ -318,13 +318,19 @@ for group in reference["groups"]:
         assert math.isfinite(value) and all(map(math.isfinite, gradient))
         assert oracle_error < 1e-9, (group["name"], point["point"], "oracle", oracle_error)
         assert fd_error < 2e-7, (group["name"], point["point"], "finite differences", fd_error)
-        assert residual_abs < 5e-7 and residual_scaled < 2e-7, (
-            group["name"], point["point"], "attribution", residual_abs)
         track("oracle_abs_error", oracle_error)
         track("fd_scaled_error", fd_error)
-        track("stan_raw_gradient_abs_difference", max(abs(x) for x in stan_difference))
-        track("attribution_abs_residual", residual_abs)
-        track("attribution_scaled_residual", residual_scaled)
+        # A configuration whose reference model marks Stan's gradient as
+        # wrong is held to the oracle and finite differences only; its Stan
+        # residual is recorded, not asserted.
+        if group.get("stan_gradient_exception"):
+            track("excepted_attribution_abs_residual", residual_abs)
+        else:
+            assert residual_abs < 5e-7 and residual_scaled < 2e-7, (
+                group["name"], point["point"], "attribution", residual_abs)
+            track("stan_raw_gradient_abs_difference", max(abs(x) for x in stan_difference))
+            track("attribution_abs_residual", residual_abs)
+            track("attribution_scaled_residual", residual_scaled)
         offsets.append(point["stan_value"] - value)
         points.append({"point": point["point"], "value": value, "gradient": gradient,
                        "value_bits": bits(value), "gradient_bits": bits(gradient),
@@ -350,6 +356,7 @@ for group in reference["groups"]:
             group["name"], name, status, value)
     assert evaluate(d, repeats=1) == expected, (group["name"], "recovery")
     groups.append({"name": group["name"], "stage": group.get("stage"),
+                   "stan_gradient_exception": group.get("stan_gradient_exception"),
                    "q_length": len(as_list(d["q"])), "malformed_statuses": statuses,
                    "undefined_inputs": {name: {"status": status, "value": repr(value)}
                                         for name, (status, value) in undefined.items()},

@@ -3,7 +3,7 @@
 # Domain-specific source; intended owner is the downstream EpiNow2 RK port.
 using ReactiveKernels
 using ReactiveKernelsDistributionKernels.DistributionKernelSources:
-    normal, lognormal, gamma, poisson, negative_binomial2, loggamma
+    normal, lognormal, gamma, weibull, poisson, negative_binomial2, loggamma
 
 # Upstream get_delay_rev_pmf's composition of one delay type, before its
 # truncation and reversal: the type's components convolved in order. Type d
@@ -335,8 +335,8 @@ end
     # censored log CDF at day d comes from the closed-form terms at d and d - 1
     # (primarycensored_uniform_lcdf_from_terms); the PMF is its increments
     # divided by the CDF at delay_max + 1. delay_dist 1 is the lognormal
-    # (meanlog, sdlog) and 2 the gamma (shape, rate). Any other code gives an
-    # undefined (NaN) PMF.
+    # (meanlog, sdlog), 2 the gamma (shape, rate) and 3 the Weibull (shape,
+    # scale). Any other code gives an undefined (NaN) PMF.
     delay_p_pmf = begin
         len = 0
         for d in eachindex(delay_max)
@@ -374,6 +374,13 @@ end
                         (log_f == log_g && log_f < Inf ? -Inf : NaN) :
                         log_f + (gap > log_half ? log(-expm1(gap)) :
                             log1p(-exp(gap))))
+                elseif delay_dist[d] == 3
+                    # Upstream's log_weibull_g: log P(1 + 1/a, (x/b)^a) +
+                    # lgamma(1 + 1/a), here as the rate-one gamma log CDF.
+                    k = 1 + 1 / a
+                    terms1[t + 1] = log(x) + weibull(a, b).logcdf(x)
+                    terms2[t + 1] = log(b) + gamma(k, 1.0).logcdf((x / b)^a) +
+                        loggamma(k)
                 else
                     terms1[t + 1] = NaN
                     terms2[t + 1] = NaN

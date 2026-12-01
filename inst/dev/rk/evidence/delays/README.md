@@ -7,8 +7,8 @@ delay type by `get_delay_rev_pmf`. The model is the one authored graph,
 `../../generated/primary.jl`. Each stage is accepted on its own; this file
 records the stages accepted so far. Parametric delays (`delay_types_p`) follow
 in four further stages: lognormal, gamma, Weibull, then mixed with
-everything else. The lognormal and gamma stages are accepted (see
-"Parametric stage 1" and "Parametric stage 2").
+everything else. The lognormal, gamma and Weibull stages are accepted (see
+"Parametric stage 1" to "Parametric stage 3").
 
 All checks are fixed-point evaluations. No fits, chains or sampler runs were
 involved, and the cached upstream model (`.cache/rk/reference-model.rds`,
@@ -30,7 +30,7 @@ and meanings. Sizes are run-time inputs.
 | `any_accumulate`, `accumulate` | Accumulated reporting (stage 4), upstream's names: with `any_accumulate`, a nonzero `accumulate[i]` adds day `i`'s observed reports to day `i + 1`. |
 | `delay_np_est_groups`, `delay_np_est_alpha`, `delay_np_est_pos` | Estimated nonparametric delays (stage 2). Estimated delay `i` has the raw values `groups[i]:(groups[i + 1] - 1)`, each with gamma shape `alpha[j]`, written to `delay_np_pmf` at position `pos[j]`. `[1]`, empty and empty switch them off. |
 | `delay_types_p` | Per component: nonzero makes `delay_types_id[c]` a parametric delay instead of a segment. All zeros switch parametric delays off. |
-| `delay_max`, `delay_dist` | Per parametric delay: its maximum (the PMF has `delay_max + 1` entries) and family (1 lognormal, 2 gamma). |
+| `delay_max`, `delay_dist` | Per parametric delay: its maximum (the PMF has `delay_max + 1` entries) and family (1 lognormal, 2 gamma, 3 Weibull). |
 | `delay_params_lower`, `delay_params_mean`, `delay_params_sd`, `delay_params_groups`, `delay_weight` | Parametric delay `d` owns parameters `groups[d]:(groups[d + 1] - 1)`, each with a lower bound and a normal prior (mean, sd; sd 0 leaves it out), weighted by `delay_weight[d]`, as upstream's `delays_lp`. Empty, empty, empty, `[1]` and empty switch them off. |
 
 A child kernel, `composed_delay_pmf`, convolves one type's components in
@@ -74,7 +74,10 @@ renormalised at `delay_max + 1`. The lognormal terms keep upstream's
 and, as upstream, `log P(shape + 1, rate t)` as the `log_diff_exp` of
 `log P(shape, rate t)` and the log of `(rate t)^shape e^(-rate t) /
 Gamma(shape + 1)`, with RKDK's `loggamma` (its derivative binds `digamma` to
-R's through `rmath-bridge.c`). An unknown family gives a NaN PMF. Each
+R's through `rmath-bridge.c`). The Weibull terms use the Weibull law's log
+CDF and upstream's `log_weibull_g`, `log P(1 + 1/shape, (t/scale)^shape) +
+lgamma(1 + 1/shape)`, with that `log P` as the rate-one gamma law's log CDF.
+An unknown family gives a NaN PMF. Each
 parameter has one coordinate appended to `q` after the estimated-delay
 coordinates: `delay_params = lower + exp(q[k])` with its log Jacobian, or the
 coordinate itself when the lower bound is `-Inf`, as Stan's lower-bound
@@ -100,7 +103,8 @@ exactly the same numbers from that layout as before.
    the 51 stage-3 points. Parametric stage 1 compares with `f02c6489` (the
    GP coefficients formed once, `../gp-coefficients/`) at those and the 63
    stage-4 points; parametric stage 2 compares with `75a6fc1d` (stage 1) at
-   those and the 15 lognormal points (165 in all).
+   those and the 15 lognormal points (165 in all); parametric stage 3 compares
+   with `20c99af4` (stage 2) at those and the 15 gamma points (180 in all).
 2. Emission, the static Enzyme wrapper and the builds reuse
    `../observation-params/` (`emit.jl`, `make_wrapper.py`, `build.sh`):
    ReactiveKernels `b20a54ee` (0.1.444, RKDK 0.1.20), libEnzyme `6290f193`
@@ -117,7 +121,10 @@ exactly the same numbers from that layout as before.
    before.
 4. `check_compiled.py`: density against the oracle, gradient against
    fourth-order finite differences and against Stan after attributing Stan's
-   implicit-root growth derivative; three repeats with unchanged input bytes;
+   implicit-root growth derivative (except in a configuration the reference
+   marks with `stan_gradient_exception`, where Stan's gradient is known to be
+   wrong; there the Stan residual is recorded, not asserted); three repeats
+   with unchanged input bytes;
    malformed inputs; recovery; and every earlier accepted point against its
    saved native outputs bit for bit.
 
@@ -450,6 +457,68 @@ prints no warnings; Clang prints 1150 `-Wparentheses-equality` and 2
 `-Wincompatible-library-redeclaration`
 (`parametric2/clang-build-summary.txt`).
 
+## Parametric stage 3: Weibull
+
+Five configurations, three points each (`parametric3/reference.json`, 108
+points in 36 configurations), with one Weibull delay (shape and scale, both
+`> 0`):
+
+- the reporting delay, NB2 and a Matérn GP;
+- the generation time with shape 2 (so `1 + 1/shape` is a half-integer),
+  Poisson, GP off;
+- the truncation delay, NB2 and a squared-exponential GP;
+- shape 0.5 (`1 + 1/shape` = 3) with the scale fixed and prior weight 2, NB2
+  and a non-stationary GP with a held forecast;
+- shape 5.8 for the reporting delay, with everything else of the last
+  lognormal configuration.
+
+**Native LLVM: pass** (`parametric3/llvm-results.json`,
+`parametric3/receipt.json`). C++ `63dee06f`, 1111221 bytes; no runtime
+activity.
+
+- References: Stan minus oracle is constant within each Weibull configuration
+  (spread at most 2.8e-12), and Stan's transform Jacobian equals the oracle's
+  within 8.6e-14.
+- The new points: density within 1.5e-12 of the oracle and gradient within
+  4.9e-9 (scaled) of finite differences, in all five configurations.
+- Against Stan, the first four are explained by the growth attribution to
+  7.2e-10 absolute (raw differences up to 1.6e-2 for the generation time).
+- **Shape 5.8: Stan's gradient is wrong, RK's is right.** Stan's value agrees
+  with the oracle, but its gradient differs from RK's and from the finite
+  differences by up to 2.4e-3. Stan Math's reverse-mode `gamma_p`
+  (`stan/math/rev/fun/gamma_p.hpp`, StanHeaders 2.39.1) returns a zero
+  derivative for both arguments whenever `x / a > 10`, on the stated premise
+  that `gamma_p` is flat to machine precision there. Upstream's
+  `log_weibull_g` calls `gamma_p(1 + 1/shape, (t/scale)^shape)`. At t = 12,
+  `a` = 1.17 and `x` = 19.4 (x / a = 16.6) while `1 - P` = 6.7e-9, so Stan
+  drops a derivative of about 4e-7. The tail's PMF increments are tiny (day
+  12 has mass 1.3e-6), which amplifies that into a gradient error of 4.3 in
+  `log pmf[12]`. The probes are in `parametric3/stan-gamma-p/`:
+  - `terms.R`: each term alone at t = 1, 4, 7, 10, 13;
+  - `lcdf.R`: the censored log CDF and its terms at days 10 to 13, which shows
+    the zero derivative at d = 12;
+  - `pmf.R`: upstream's own `discretised_pmf`, entry by entry;
+  - `fd-stability.R`: finite differences over four steps, from the closed form
+    and from numerical integration.
+
+  The reference marks this configuration (`stan_gradient_exception`). Its
+  points are held to the oracle and finite differences, and the Stan residual
+  (2.4e-3) is recorded, not asserted.
+- Repeats, input preservation, malformed-input refusal and recovery pass in
+  every configuration; an unknown `delay_dist` is never finite.
+- With the Weibull unused, native Julia agrees exactly (`===`) with stage 2
+  (`20c99af4`) at all 180 earlier points, and the two native LLVM libraries
+  are bit-identical in value and gradient at all 180
+  (`parametric3/comparison-with-parametric2.txt`). Against the saved outputs,
+  the 93 stage-2 points are bit-identical.
+- The first run of this stage stopped at the shape-5.8 Stan comparison; its
+  log is in the durable copy (`earlier-runs/`).
+
+**Portable C: pass**, bit-identical to native LLVM at all 108 points. GCC
+prints no warnings; Clang prints 1293 `-Wparentheses-equality` and 2
+`-Wincompatible-library-redeclaration`
+(`parametric3/clang-build-summary.txt`).
+
 ## Reproduce
 
 From the repository root, under a compute token:
@@ -461,8 +530,8 @@ python3 inst/dev/rk/evidence/observation-params/write_receipt.py \
 ```
 
 `stage1` to `stage3` reproduce the earlier stages with the models of
-`18931e90`, `cbc90c46` and `713a75a8`. `parametric1` and `parametric2`
-reproduce the lognormal and gamma stages; they need the RK 0.1.469
+`18931e90`, `cbc90c46` and `713a75a8`. `parametric1` to `parametric3`
+reproduce the lognormal, gamma and Weibull stages; they need the RK 0.1.469
 environment `.cache/rk/rk0469/env` (ReactiveKernels `06c4172c` and its RKDK,
 resolved by the repository resolver).
 
@@ -470,7 +539,7 @@ Enzyme's output text varies between runs (snag `enzyme-plugin-de-611083fc`),
 so compare a rebuild by its outputs, not by library hashes. The full stage
 output, including the emitted C++, IR, `kernel.c` and libraries, is in the
 durable copies `~/scratch/kb-agent-artifacts/EpiNow2-rk/delays/stage1` to
-`stage4`, `parametric1` and `parametric2`.
+`stage4` and `parametric1` to `parametric3`.
 
 The earlier increments' drivers (`../observation-params/` and before) take
 the previous inputs. Run them against the model of their own commit

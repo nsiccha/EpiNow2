@@ -1,0 +1,5 @@
+Native LLVM library of parametric stage 2 (20c99af4, sha256 313149c7fbc1946f) against parametric stage 3 (sha256 ba145423a719e806), Weibull unused:
+python3 inst/dev/rk/evidence/delays/compare_libraries.py OLD.so OLD-schema.json NEW.so NEW-schema.json REFERENCE...
+inst/dev/rk/evidence/combined-nb2-gp/reference.json: 30 of 30 points bit-identical (values 30); max gradient difference 0 scaled
+inst/dev/rk/evidence/observation-params/stage3/reference.json: 57 of 57 points bit-identical (values 57); max gradient difference 0 scaled
+inst/dev/rk/evidence/delays/parametric2/reference.json: 93 of 93 points bit-identical (values 93); max gradient difference 0 scaled

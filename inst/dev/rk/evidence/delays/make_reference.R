@@ -248,6 +248,46 @@ plan <- list(
     estimated = list(list(pos = 2:3, alpha = c(3, 7), u = log(c(3.1, 6.8)))),
     parametric = list(list(dist = 2L, max = 12L, lower = c(0, 0), mean = c(20, 5),
       sd = c(2, 0.5), weight = 1L, u = log(c(19.5, 4.8)))),
+    accumulate = list(every = 7L, shift = 3L)),
+  # Parametric 3: Weibull delays (shape > 0, scale > 0). Shapes 0.5 and 2 make
+  # 1 + 1/shape an integer and a half-integer.
+  list(stage = "parametric3", name = "weibull_reporting_nb2_matern32", from = "stationary_matern32",
+    od = 0.25,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3)), types = list(1L, -1L), gt = 1L, rep = 2L),
+    parametric = list(list(dist = 3L, max = 10L, lower = c(0, 0), mean = c(1.8, 4),
+      sd = c(0.2, 0.3), weight = 1L, u = log(c(1.7, 4.2))))),
+  list(stage = "parametric3", name = "weibull_generation_poisson_gp_off", from = "gp_off",
+    family = 0L,
+    delays = list(np = list(c(0.2, 0.5, 0.3)), types = list(-1L, 1L), gt = 1L, rep = 2L),
+    parametric = list(list(dist = 3L, max = 10L, lower = c(0, 0), mean = c(2.3, 5),
+      sd = c(0.2, 0.3), weight = 1L, u = log(c(2, 5.3))))),
+  list(stage = "parametric3", name = "weibull_truncation_nb2_SE", from = "SE_stationary_matern32",
+    od = 0.25,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.2, 0.5, 0.3)),
+      types = list(1L, 2L, -1L), gt = 1L, rep = 2L, trunc = 3L),
+    parametric = list(list(dist = 3L, max = 6L, lower = c(0, 0), mean = c(1.2, 2),
+      sd = c(0.1, 0.2), weight = 1L, u = log(c(1.3, 2.1))))),
+  list(stage = "parametric3", name = "weibull_small_shape_fixed_scale_weight2_nb2_hold",
+    from = "nonstationary_hold", od = 0.25,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3)), types = list(1L, -1L), gt = 1L, rep = 2L),
+    parametric = list(list(dist = 3L, max = 7L, lower = c(0, 0), mean = c(0.6, 3),
+      sd = c(0.1, 0), weight = 2L, u = log(c(0.5, 3))))),
+  # Stan's gradient is not a reference here: reverse-mode gamma_p returns a
+  # zero derivative whenever x / a > 10 (stan/math/rev/fun/gamma_p.hpp), and
+  # at shape 5.8 and scale 7.2 the Weibull's last days reach x / a = 16.6
+  # with 1 - P = 6.7e-9. The tail's tiny PMF increments amplify the dropped
+  # derivative. The gradient is checked against finite differences instead.
+  list(stage = "parametric3", name = "weibull_large_shape_all_SE_length100_basis16",
+    from = "SE_length100_basis16",
+    stan_gradient_exception = "Stan Math gamma_p: zero reverse-mode derivative for x / a > 10",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
+    delays = list(np = list(gt_a, gt_b, c(0.3, 0.3, 0.2, 0.1, 0.1)),
+      types = list(c(1L, 2L), -1L, 3L), gt = 1L, rep = 2L, trunc = 3L),
+    estimated = list(list(pos = 2:3, alpha = c(3, 7), u = log(c(3.1, 6.8)))),
+    parametric = list(list(dist = 3L, max = 12L, lower = c(0, 0), mean = c(6, 7),
+      sd = c(0.5, 0.5), weight = 1L, u = log(c(5.8, 7.2)))),
     accumulate = list(every = 7L, shift = 3L))
 )
 
@@ -401,12 +441,14 @@ groups <- lapply(selected, function(item) {
   spread <- max(abs(stan_minus_oracle - stan_minus_oracle[1]))
   cat(item$name, ": Stan-minus-oracle spread ", spread,
     ", transform Jacobian error ", jacobian_error, "\n", sep = "")
-  list(
+  group <- list(
     stage = item$stage, name = item$name, source_fixture = item$from, data = d,
     rk_to_stan = rk_to_stan, stan_minus_oracle = stan_minus_oracle,
     stan_minus_oracle_spread = spread, transform_jacobian_abs_error = jacobian_error,
     points = points
   )
+  group$stan_gradient_exception <- item$stan_gradient_exception
+  group
 })
 spread <- max(vapply(groups, `[[`, 0, "stan_minus_oracle_spread"))
 jacobian <- max(vapply(groups, `[[`, 0, "transform_jacobian_abs_error"))
