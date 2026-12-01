@@ -1,21 +1,44 @@
 #!/usr/bin/env python3
-"""Collect the rkgpeval 0.0.4 runs into the evidence tree and a durable copy.
+"""Collect rkgpeval's runs into the evidence tree and a durable copy.
 
-Usage: collect.py RUN_DIRECTORY EVIDENCE_DIRECTORY DURABLE_DIRECTORY
+Usage: collect.py RUN_DIRECTORY EVIDENCE_DIRECTORY DURABLE_DIRECTORY [options]
 
 RUN_DIRECTORY holds emit/, build/, check/, source-validation/ and
 binary-validation/ and their logs. Logs, receipts and R CMD check's own records
-go into EVIDENCE_DIRECTORY (acceptance/ and development/); everything is
-copied to DURABLE_DIRECTORY with a sha256 manifest; preservation.json lists
-every file the runs wrote, with its hash and where it is kept.
+go into EVIDENCE_DIRECTORY (acceptance/ and the kernel records directory,
+development/kernel/ by default, as for 0.0.4); everything is copied to
+DURABLE_DIRECTORY with a sha256 manifest; preservation.json lists every file the
+runs wrote, with its hash and where it is kept.
+
+With --emission-records, the emission record and schema are not copied: they
+must equal, byte for byte, the files of that name in the given directory (an
+earlier version's kernel records), which preservation.json then names.
 """
+import argparse
 import hashlib
 import json
+import os
 import shutil
-import sys
 from pathlib import Path
 
-run, evidence, durable = (Path(p) for p in sys.argv[1:4])
+parser = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+parser.add_argument("run", type=Path)
+parser.add_argument("evidence", type=Path)
+parser.add_argument("durable", type=Path)
+parser.add_argument("--kernel-records", type=Path, default=Path("development/kernel"),
+                    help="where, under EVIDENCE_DIRECTORY, the kernel build and check records go")
+parser.add_argument("--emission-records", type=Path,
+                    help="EVIDENCE_DIRECTORY-relative directory already holding this emission's records")
+parser.add_argument("--gate", action="append", default=[],
+                    help="a further file of RUN_DIRECTORY to keep with the kernel records (repeatable)")
+options = parser.parse_args()
+run, evidence, durable, records = options.run, options.evidence, options.durable, options.kernel_records
+emission = ("emit/emission.txt", "emit/schema.json")
+if options.emission_records:
+    for name in emission:
+        earlier = Path(os.path.normpath(evidence / options.emission_records / Path(name).name))
+        assert (run / name).read_bytes() == earlier.read_bytes(), f"{name} differs from {earlier}"
 assert not durable.exists(), f"preserve existing {durable}"
 shutil.copytree(run, durable, symlinks=True)
 
@@ -34,15 +57,20 @@ def keep(source, target):
     kept[str(source.relative_to(run))] = str(target.relative_to(evidence))
 
 
-for name in ("emit/emission.txt", "emit/schema.json", "build.log", "build/c/gcc-build.log",
-             "build/export/manifest.json", "build/export/enzyme.log", "build/c/cbe.log"):
-    keep(run / name, Path("development/kernel") / Path(name).name)
+for name in emission:
+    if options.emission_records:
+        kept[name] = f"{(options.emission_records / Path(name).name).as_posix()} (identical)"
+    else:
+        keep(run / name, records / Path(name).name)
+for name in ("build.log", "build/c/gcc-build.log", "build/export/manifest.json",
+             "build/export/enzyme.log", "build/c/cbe.log", *options.gate):
+    keep(run / name, records / Path(name).name)
 for tag in ("package-llvm", "package-c-gcc", "package-c-clang"):
     for result in ("full-results.json", "staged-results.json"):
-        keep(run / "check" / tag / result, Path("development/kernel") / f"{tag}-{result}")
+        keep(run / "check" / tag / result, records / f"{tag}-{result}")
 clang = (run / "build/c/clang-build.log").read_text()
-(evidence / "development/kernel").mkdir(parents=True, exist_ok=True)
-summary = evidence / "development/kernel/clang-build-summary.txt"
+(evidence / records).mkdir(parents=True, exist_ok=True)
+summary = evidence / records / "clang-build-summary.txt"
 classes = {}
 for line in clang.splitlines():
     if "warning:" in line and "[-W" in line:

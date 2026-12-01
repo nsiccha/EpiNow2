@@ -1,0 +1,100 @@
+{
+ "status": "PASS",
+ "fits": 0,
+ "chains": 0,
+ "libraries": {
+  "package-llvm": {
+   "library_sha256": "995c7c00ba8f26274e1d79d84b9b60c6f6e10485298e617864beb3cc9bb588d2",
+   "observation_gate": "PASS",
+   "regression": {
+    "points": 30,
+    "bit_identical_points": 30,
+    "max_scaled_value_difference": 0.0,
+    "max_scaled_gradient_difference": 0.0,
+    "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+   },
+   "staged_equals_full": "87 of 87",
+   "full_vs_0.0.4": {
+    "points": 57,
+    "bit_identical": 57,
+    "max_scaled_value_difference": 0.0,
+    "max_scaled_gradient_difference": 0.0
+   },
+   "staged_vs_0.0.4": {
+    "points": 87,
+    "bit_identical": 87,
+    "max_scaled_value_difference": 0.0,
+    "max_scaled_gradient_difference": 0.0
+   },
+   "full_vs_accepted_stage3_6290f193": {
+    "points": 57,
+    "bit_identical": 57,
+    "max_scaled_value_difference": 0.0,
+    "max_scaled_gradient_difference": 0.0
+   },
+   "bit_identical_everywhere": true
+  },
+  "package-c-gcc": {
+   "library_sha256": "8e8c009f4e6bf7b27e56d8141983e6f6e6340a79ab2c0479af4e759b0e6f3261",
+   "observation_gate": "PASS",
+   "regression": {
+    "points": 30,
+    "bit_identical_points": 30,
+    "max_scaled_value_difference": 0.0,
+    "max_scaled_gradient_difference": 0.0,
+    "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+   },
+   "staged_equals_full": "87 of 87",
+   "full_vs_0.0.4": {
+    "points": 57,
+    "bit_identical": 57,
+    "max_scaled_value_difference": 0.0,
+    "max_scaled_gradient_difference": 0.0
+   },
+   "staged_vs_0.0.4": {
+    "points": 87,
+    "bit_identical": 87,
+    "max_scaled_value_difference": 0.0,
+    "max_scaled_gradient_difference": 0.0
+   },
+   "full_vs_accepted_stage3_6290f193": {
+    "points": 57,
+    "bit_identical": 57,
+    "max_scaled_value_difference": 0.0,
+    "max_scaled_gradient_difference": 0.0
+   },
+   "bit_identical_everywhere": true
+  },
+  "package-c-clang": {
+   "library_sha256": "33bc17e1f7f90a4b6382a983103d969669c3a2c17fe833c32be86f79840cab39",
+   "observation_gate": "PASS",
+   "regression": {
+    "points": 30,
+    "bit_identical_points": 30,
+    "max_scaled_value_difference": 0.0,
+    "max_scaled_gradient_difference": 0.0,
+    "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+   },
+   "staged_equals_full": "87 of 87",
+   "full_vs_0.0.4": {
+    "points": 57,
+    "bit_identical": 57,
+    "max_scaled_value_difference": 0.0,
+    "max_scaled_gradient_difference": 0.0
+   },
+   "staged_vs_0.0.4": {
+    "points": 87,
+    "bit_identical": 87,
+    "max_scaled_value_difference": 0.0,
+    "max_scaled_gradient_difference": 0.0
+   },
+   "full_vs_accepted_stage3_6290f193": {
+    "points": 57,
+    "bit_identical": 57,
+    "max_scaled_value_difference": 0.0,
+    "max_scaled_gradient_difference": 0.0
+   },
+   "bit_identical_everywhere": true
+  }
+ }
+}

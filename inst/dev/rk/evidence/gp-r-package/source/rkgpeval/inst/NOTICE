@@ -8,9 +8,10 @@ The ReactiveKernels runtime/helper license is preserved in licenses/.
 The Rmath binding is unchanged. No handwritten model derivative is included.
 q gradients have numerical acceptance for Poisson and NB2 observations with a
 fixed or estimated dispersion, the day-of-week effect and reporting-fraction
-scaling, with static libEnzyme 6290f193 and the eight-patch LLVM-CBE. A fixed
-dispersion is data; no derivative with respect to it is supplied. No
-observation-family policy is added.
+scaling, with static libEnzyme 71799732 (LLVM 21 plugin sha256
+c455823b3786d4915aff37e6a906b2c3b1034216f2245013cd934a7635b8f02b) and the
+eight-patch LLVM-CBE. A fixed dispersion is data; no derivative with respect to
+it is supplied. No observation-family policy is added.
 This package is an evaluator, not a released EpiNow2 backend or CRAN submission.
 The three deterministic trajectory outputs are direct portable C++ WANT cuts
 of that same graph. Their source installation uses ordinary C++17 compilation;
