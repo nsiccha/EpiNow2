@@ -1,4 +1,4 @@
-# Delays and population adjustment
+# Later increments: delays, population, back-calculation, priors
 
 This increment replaces the shared model's two fixed PMFs
 (`generation_pmf`, `reporting_pmf`) with upstream `estimate_infections`'s
@@ -11,7 +11,8 @@ then mixed with everything else ("Parametric stage 1" to "Parametric stage
 4"). Population adjustment (upstream's `use_pop`, susceptible depletion in the
 renewal equation) came next ("Population stage 1"), then back-calculation
 (upstream's `estimate_r = 0`, "Back-calculation stage"), then both with every
-earlier component ("Combined stage"), with the same drivers.
+earlier component ("Combined stage"), then the GP's alpha and rho through
+upstream's generic parameters ("GP prior stage 1"), with the same drivers.
 
 All checks are fixed-point evaluations. No fits, chains or sampler runs were
 involved, and the cached upstream model (`.cache/rk/reference-model.rds`,
@@ -41,6 +42,8 @@ and meanings. Sizes are run-time inputs.
 | `estimate_r` | Upstream's name: 1 estimates Rt and runs the renewal equation, 0 back-calculates the infections. 1 switches back-calculation off. |
 | `backcalc_prior`, `shifted_cases` | Back-calculation, upstream's names: 0 the noise alone, 1 the shifted cases times the noise, 2 a random walk from the first shifted case; `shifted_cases` has one entry per day, seeding included. |
 | `rt_half_window`, `growth_method`, `delay_params_sample` | Generated quantities only: `gen_R`'s smoothing half-window, the growth rate's method (0 infections, 1 infectiousness), and the delay parameters upstream draws for `gen_R`'s generation time. |
+| `alpha_estimated`, `alpha_value`, `alpha_lower`, `alpha_upper`, `alpha_prior_dist` | The GP magnitude as upstream's `get_param`: estimated, with Stan's bound transform and a prior family (0 lognormal, 1 gamma, 2 normal) whose two parameters are `alpha_prior_mean` and `alpha_prior_sd` in upstream's order, or fixed at `alpha_value` with no coordinate and no prior. `true`, -, 0, `Inf` and 2 (half-normal) are the earlier behaviour. |
+| `rho_estimated`, `rho_value`, `rho_prior_dist` | The same for the length scale, with the existing `rho_lower`, `rho_upper` and `rho_prior_meanlog`, `rho_prior_sdlog` as bounds and prior parameters. `true`, - and 0 (lognormal) are the earlier behaviour. |
 
 A child kernel, `composed_delay_pmf`, convolves one type's components in
 order, starting from the first, as upstream `get_delay_rev_pmf` does. The
@@ -160,7 +163,9 @@ exactly the same numbers from that layout as before.
    Weibull points (195 in all); population stage 1 compares with `b897c62d`
    (parametric stage 4) at those and the 15 mixed points (210 in all); the
    back-calculation stage compares with `60fa919f` (population stage 1) at
-   those and the 15 population points (225 in all).
+   those and the 15 population points (225 in all); GP prior stage 1 compares
+   with `284ef909` (the combined stage, landed as `7e697fa3`) at those and the
+   36 back-calculation and combined points (261 in all).
 2. Emission, the static Enzyme wrapper and the builds reuse
    `../observation-params/` (`emit.jl`, `make_wrapper.py`, `build.sh`):
    ReactiveKernels `b20a54ee` (0.1.444, RKDK 0.1.20), libEnzyme `6290f193`
@@ -853,6 +858,64 @@ truncation and accumulated reporting:
 prints no warnings; Clang prints 1311 `-Wparentheses-equality` and 2
 `-Wincompatible-library-redeclaration` (`combined1/clang-build-summary.txt`).
 
+## GP prior stage 1: alpha and rho through upstream's generic parameters
+
+Model `a566f79c`, C++ `332feaeb` (1204680 bytes). The GP magnitude and length
+scale now take their value the way upstream's `get_param` does: estimated,
+with their bounds and one of upstream's prior families, or fixed. Three child
+kernels hold the shared pieces, and the observation parameters use the same
+ones: `bounded_parameter` and `bounded_log_jacobian` (Stan's bound transform
+and its Jacobian), and `prior_log_density` (upstream's three families). With
+the new inputs at their earlier settings the model is unchanged.
+RKDK's lognormal `logpdf` equals the earlier `normal` of the log minus the log
+bit for bit (2000 of 2000 probed points), so the length scale's lognormal
+prior moved to the shared family without changing a value.
+
+Six configurations, three points each (`gpprior1/reference.json`, 192 points
+in 64 configurations):
+
+- alpha with a gamma prior (shape 2, rate 10) and rho with a normal prior
+  bounded to [1, 20], NB2, a Matérn GP;
+- alpha with a lognormal prior bounded to [0, 0.5] and rho with a gamma prior
+  above 0, NB2, a squared-exponential GP;
+- alpha fixed at 0.12, rho lognormal as before, NB2, the increment form of the
+  GP with a held forecast;
+- rho fixed at 6, alpha half-normal as before, Poisson, more basis functions;
+- both fixed (alpha 0.15, rho 5), so the GP has only its coefficients;
+- 100 days with 16 basis functions, alpha gamma (shape 3, rate 150), rho
+  lognormal bounded to [2, 60], estimated overdispersion and fraction and a
+  7-day week.
+
+In upstream's data the fixed ones go to `params_value` and the estimated ones
+are entries of `params` with their bounds, families and prior parameters. The
+mapping from RK's coordinates is again checked by perturbation.
+
+**Native LLVM: pass** (`gpprior1/llvm-results.json`,
+`gpprior1/receipt.json`). No runtime activity.
+
+- References: Stan minus oracle is constant within each configuration (spread
+  at most 7.3e-12), and Stan's transform Jacobian equals the oracle's within
+  1.1e-13.
+- The new points: density within 3.2e-12 of the oracle and gradient within
+  1.8e-8 (scaled) of finite differences. Against Stan they are explained by
+  the growth attribution to 3.3e-8 absolute (raw differences up to 5.2e-3).
+- `check_cuts.jl`: the earlier stages' cuts are unchanged.
+- Repeats, input preservation, malformed-input refusal and recovery pass in
+  every configuration.
+- With the new inputs at their earlier settings, native Julia agrees exactly
+  (`===`) with `284ef909` at all 261 earlier points, and every value
+  reproduces its saved output bit for bit. Gradients are bit-identical at 152
+  of the combined stage's 174 points; the other 22 moved by at most 3.7e-16
+  (scaled), as the shared child kernels reorder some of the gradient's sums.
+- My first references disagreed with Stan wherever alpha was fixed. The cause
+  was the Stan data mapping, not the model: the observation parameters' ids
+  continued from the number of estimated GP parameters, so a fixed alpha gave
+  the overdispersion rho's id. They now continue from the GP's registered ids.
+
+**Portable C: pass**, bit-identical to native LLVM at all 192 points. GCC
+prints no warnings; Clang prints 1320 `-Wparentheses-equality` and 2
+`-Wincompatible-library-redeclaration` (`gpprior1/clang-build-summary.txt`).
+
 ## Reproduce
 
 From the repository root, under a compute token:
@@ -866,17 +929,17 @@ python3 inst/dev/rk/evidence/observation-params/write_receipt.py \
 `stage1` to `stage3` reproduce the earlier stages with the models of
 `18931e90`, `cbc90c46` and `713a75a8`. `parametric1` to `parametric4` reproduce
 the lognormal, gamma, Weibull and mixed stages, `population1` the population
-stage, `backcalc1` the back-calculation stage and `combined1` the combined
-stage; they need the RK 0.1.469 environment `.cache/rk/rk0469/env`
-(ReactiveKernels `06c4172c` and its RKDK, resolved by the repository
-resolver).
+stage, `backcalc1` the back-calculation stage, `combined1` the combined stage
+and `gpprior1` the first GP prior stage; they need the RK 0.1.469 environment
+`.cache/rk/rk0469/env` (ReactiveKernels `06c4172c` and its RKDK, resolved by
+the repository resolver).
 
 Enzyme's output text varies between runs (snag `enzyme-plugin-de-611083fc`),
 so compare a rebuild by its outputs, not by library hashes. The full stage
 output, including the emitted C++, IR, `kernel.c` and libraries, is in the
 durable copies `~/scratch/kb-agent-artifacts/EpiNow2-rk/delays/stage1` to
-`stage4`, `parametric1` to `parametric4`, `population1`, `backcalc1` and
-`combined1`.
+`stage4`, `parametric1` to `parametric4`, `population1`, `backcalc1`,
+`combined1` and `gpprior1`.
 
 The earlier increments' drivers (`../observation-params/` and before) take
 the previous inputs. Run them against the model of their own commit

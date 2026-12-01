@@ -7,7 +7,7 @@
 #   bash inst/dev/rk/evidence/delays/stage.sh STAGE OUTPUT_DIRECTORY
 #
 # STAGE is stage1 to stage4, parametric1 to parametric4, population1,
-# backcalc1 or combined1; the reference points of every stage up to STAGE are checked, and
+# backcalc1, combined1 or gpprior1; the reference points of every stage up to STAGE are checked, and
 # the previous stage's accepted points are the regression. The parametric,
 # population and back-calculation stages use ReactiveKernels 0.1.469 and
 # libEnzyme 71799732, and start from the model with the GP coefficients formed
@@ -57,10 +57,13 @@ case $stage in
   combined1) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4 population1 backcalc1 combined1"
     previous=3669744a20748837b8a7952c2c6065986d1c6de1 # back-calculation model 0548e5f4
     earlier=(backcalc1) ;; # its points include every earlier point
+  gpprior1) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4 population1 backcalc1 combined1 gpprior1"
+    previous=284ef909d9ea9c1b1a4a5ddb5005673577a9cce6 # combined-stage model 0548e5f4
+    earlier=(combined1) ;; # its points include every earlier point
   *) echo "unknown stage $stage"; exit 64 ;;
 esac
 case $stage in
-  parametric*|population*|backcalc*|combined*)
+  parametric*|population*|backcalc*|combined*|gpprior*)
     env=.cache/rk/rk0469/env # ReactiveKernels 06c4172c (0.1.469), RKDK 0.1.23, Julia 1.10
     export ENZYME_PLUGIN=/home/niko/scratch/kb-agent-artifacts/Enzyme/enzyme-static-71799732/LLVMEnzyme-21.so
     echo "c455823b3786d4915aff37e6a906b2c3b1034216f2245013cd934a7635b8f02b  $ENZYME_PLUGIN" \
@@ -102,7 +105,7 @@ Rscript "$here/make_reference.R" .cache/rk/reference-model.rds "$out/reference" 
   > "$out/reference/reference.log" 2>&1
 grep -E 'spread|Evaluated' "$out/reference/reference.log"
 case $stage in
-  population*|backcalc*|combined*)
+  population*|backcalc*|combined*|gpprior*)
     echo "== native WANT cuts against the oracle"
     : > "$out/cuts-check.log"
     # Each set of cuts at the points that record all of them.

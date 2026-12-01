@@ -1,0 +1,121 @@
+fast lane: work_budget=600s, verified external compile-lock wait_budget=3600s, own-image compile_finish=600s, wall_limit=4800s (token and memory stay reserved; unknown waits consume work time; a run writing its own package image when the work budget runs out may finish it, rule v126; TERM at the exhausted bound, KILL 10s later; a work overrun and an exhausted wait allowance each print their own status line)
+MEM_OK mem_avail_kb=65383388 floor_kb=14652859 holders=8 reserve_kb=1024000 pricing=window=4810s,drop_kb=95514032
+TOKEN_ACQUIRED tok3 (express)
+HOST_LOAD at=grant load=64.27/56.09/48.51 cpus=32 cores=16 holders=12 (a token reserves no CPU: compare timings only at similar load)
+CPU_CAP cpus=1 (fast lane; the run gets at most 1 CPU of time however many threads it starts; thread pools: OPENBLAS_NUM_THREADS=1 (lane), OMP_NUM_THREADS=1 (lane), PJRT_NPROC=1 (lane))
+/home/niko/scratch/kb-agent-artifacts/Enzyme/enzyme-static-71799732/LLVMEnzyme-21.so: OK
+== emission
+model_sha256 a566f79c1e82d2ff1861007cc548e9ad5cbd88ac1adbf763f2160ecca6392e06
+reactivekernels_commit 06c4172c6da8bc98cfd7253901dd3b78cc86ebaf
+reactivekernels_version 0.1.469
+distribution_kernels_version 0.1.23
+julia 1.10.12
+observation_cpp_sha256 332feaeb99f5d9b14515087490c07898253509b3f93658ac0bb39a684e07b566
+observation_cpp_bytes 1204680
+wrote /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/gpprior1-run/emit/enzyme-wrapper.cpp inputs 80
+== native Julia against the previous accepted model
+30 points written
+57 points written
+174 points written
+identical (===) to 284ef909d9ea9c1b1a4a5ddb5005673577a9cce6 at 261 of 261 points; inputs at their off values: alpha_estimated, alpha_value, alpha_lower, alpha_upper, alpha_prior_dist, rho_estimated, rho_value, rho_prior_dist
+== builds
+/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe: OK
+== A: static Enzyme export and native LLVM library
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/gpprior1-run/export/manifest.json
+runtime_activity_mentions=0
+== B: portable C
+cbe_log_lines=0
+gcc build warnings: 0
+clang build warnings: 1322
+kernel-clang.su largest_frame=14760 total_frames=38856
+kernel-gcc.su largest_frame=33808 total_frames=61576
+BUILD_DONE
+build_status=0
+== references (stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4 population1 backcalc1 combined1 gpprior1)
+gt2_rep2_nb2_matern32: Stan-minus-oracle spread 3.552714e-14, transform Jacobian error 3.108624e-15
+rep3_poisson_gp_off: Stan-minus-oracle spread 1.136868e-13, transform Jacobian error 2.020606e-14
+no_reporting_nb2_SE: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 3.108624e-15
+shared_component_nb2_hold: Stan-minus-oracle spread 7.105427e-15, transform Jacobian error 2.664535e-15
+types_reversed_unit_nb2_more_basis: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 3.108624e-15
+all_composed_SE_length100_basis16: Stan-minus-oracle spread 9.094947e-13, transform Jacobian error 7.81597e-14
+est_gt_nb2_matern32: Stan-minus-oracle spread 3.552714e-14, transform Jacobian error 3.552714e-15
+est_reporting_poisson_gp_off: Stan-minus-oracle spread 0, transform Jacobian error 2.309264e-14
+est_both_composed_nb2_SE: Stan-minus-oracle spread 2.4869e-14, transform Jacobian error 2.664535e-15
+est_shared_partial_nb2_hold: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.88658e-15
+all_estimated_SE_length100_basis16: Stan-minus-oracle spread 1.818989e-12, transform Jacobian error 1.136868e-13
+trunc_nb2_matern32: Stan-minus-oracle spread 6.394885e-14, transform Jacobian error 3.108624e-15
+trunc_composed_poisson_gp_off: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.020606e-14
+trunc_no_reporting_nb2_SE: Stan-minus-oracle spread 0, transform Jacobian error 3.108624e-15
+trunc_longer_than_window_short_series: Stan-minus-oracle spread 3.552714e-15, transform Jacobian error 6.383782e-16
+trunc_estimated_nb2_hold: Stan-minus-oracle spread 6.394885e-14, transform Jacobian error 1.554312e-15
+all_truncated_SE_length100_basis16: Stan-minus-oracle spread 1.364242e-12, transform Jacobian error 1.136868e-13
+accumulate3_nb2_matern32: Stan-minus-oracle spread 2.4869e-14, transform Jacobian error 1.110223e-15
+accumulate2_truncated_poisson_gp_off: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 1.421085e-14
+accumulate7_week_estimated_nb2_SE: Stan-minus-oracle spread 1.421085e-14, transform Jacobian error 3.552714e-15
+all_accumulated_SE_length100_basis16: Stan-minus-oracle spread 2.046363e-12, transform Jacobian error 1.136868e-13
+lognormal_reporting_nb2_matern32: Stan-minus-oracle spread 4.263256e-14, transform Jacobian error 2.664535e-15
+lognormal_generation_poisson_gp_off: Stan-minus-oracle spread 3.410605e-13, transform Jacobian error 2.309264e-14
+lognormal_truncation_nb2_SE: Stan-minus-oracle spread 2.415845e-13, transform Jacobian error 7.105427e-15
+lognormal_fixed_sd_weight2_nb2_hold: Stan-minus-oracle spread 1.421085e-14, transform Jacobian error 2.664535e-15
+lognormal_all_SE_length100_basis16: Stan-minus-oracle spread 1.932676e-12, transform Jacobian error 8.526513e-14
+gamma_reporting_nb2_matern32: Stan-minus-oracle spread 4.263256e-14, transform Jacobian error 3.108624e-15
+gamma_generation_poisson_gp_off: Stan-minus-oracle spread 2.842171e-13, transform Jacobian error 1.931788e-14
+gamma_truncation_nb2_SE: Stan-minus-oracle spread 1.421085e-13, transform Jacobian error 3.552714e-15
+gamma_small_shape_fixed_rate_weight2_nb2_hold: Stan-minus-oracle spread 4.263256e-14, transform Jacobian error 2.220446e-15
+gamma_large_shape_all_SE_length100_basis16: Stan-minus-oracle spread 2.273737e-12, transform Jacobian error 8.526513e-14
+weibull_reporting_nb2_matern32: Stan-minus-oracle spread 1.065814e-13, transform Jacobian error 2.88658e-15
+weibull_generation_poisson_gp_off: Stan-minus-oracle spread 3.979039e-13, transform Jacobian error 2.176037e-14
+weibull_truncation_nb2_SE: Stan-minus-oracle spread 1.49214e-13, transform Jacobian error 7.105427e-15
+weibull_small_shape_fixed_scale_weight2_nb2_hold: Stan-minus-oracle spread 7.81597e-14, transform Jacobian error 3.552714e-15
+weibull_large_shape_all_SE_length100_basis16: Stan-minus-oracle spread 2.728484e-12, transform Jacobian error 8.526513e-14
+mixed_three_families_nb2_matern32: Stan-minus-oracle spread 4.121148e-13, transform Jacobian error 6.106227e-15
+mixed_shared_parametric_poisson_gp_off: Stan-minus-oracle spread 1.705303e-13, transform Jacobian error 1.421085e-14
+mixed_estimated_weights_nb2_hold: Stan-minus-oracle spread 9.237056e-14, transform Jacobian error 2.442491e-15
+mixed_no_breakpoints_nb2: Stan-minus-oracle spread 1.847411e-13, transform Jacobian error 1.887379e-15
+mixed_all_SE_length100_basis16: Stan-minus-oracle spread 2.387424e-12, transform Jacobian error 4.263256e-14
+pop_all_poisson_gp_off: Stan-minus-oracle spread 1.705303e-13, transform Jacobian error 2.020606e-14
+pop_forecast_into_window_nb2_matern32: Stan-minus-oracle spread 3.552714e-14, transform Jacobian error 3.108624e-15
+pop_estimated_nb2_SE: Stan-minus-oracle spread 4.973799e-14, transform Jacobian error 2.664535e-15
+pop_floor_reached_nb2_hold: Stan-minus-oracle spread 3.552714e-14, transform Jacobian error 2.664535e-15
+pop_all_SE_length100_basis16: Stan-minus-oracle spread 5.979928e-11, transform Jacobian error 1.723066e-13
+backcalc_fixed_nb2_estimated_dispersion: Stan-minus-oracle spread 4.973799e-14, transform Jacobian error 2.220446e-15
+backcalc_noise_only_nb2_matern32: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.442491e-14
+backcalc_shifted_cases_nb2_SE: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 3.108624e-15
+backcalc_random_walk_poisson_more_basis: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.442491e-14
+backcalc_breakpoints_nb2_matern32: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 1.776357e-15
+backcalc_parametric_gt_SE_length100_basis16: Stan-minus-oracle spread 1.136868e-12, transform Jacobian error 9.947598e-14
+renewal_growth_infectiousness_nb2_matern32: Stan-minus-oracle spread 4.973799e-14, transform Jacobian error 3.108624e-15
+population_mixed_three_families_nb2_matern32: Stan-minus-oracle spread 1.953993e-14, transform Jacobian error 8.881784e-16
+population_forecast_shared_parametric_poisson_gp_off: Stan-minus-oracle spread 1.421085e-13, transform Jacobian error 1.421085e-14
+population_mixed_all_SE_length100_basis16: Stan-minus-oracle spread 4.797585e-11, transform Jacobian error 3.241851e-14
+backcalc_mixed_three_families_nb2_matern32: Stan-minus-oracle spread 1.49214e-13, transform Jacobian error 8.881784e-16
+backcalc_random_walk_mixed_all_SE_length100_basis16: Stan-minus-oracle spread 2.700062e-13, transform Jacobian error 1.776357e-15
+alpha_gamma_rho_normal_bounded_nb2_matern32: Stan-minus-oracle spread 2.131628e-14, transform Jacobian error 2.664535e-15
+alpha_lognormal_bounded_rho_gamma_nb2_SE: Stan-minus-oracle spread 7.105427e-15, transform Jacobian error 1.776357e-15
+alpha_fixed_rho_lognormal_nb2_hold: Stan-minus-oracle spread 4.263256e-14, transform Jacobian error 3.552714e-15
+rho_fixed_alpha_normal_poisson_more_basis: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.575717e-14
+both_fixed_nb2_matern32: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 1.998401e-15
+gp_priors_all_SE_length100_basis16: Stan-minus-oracle spread 7.275958e-12, transform Jacobian error 1.136868e-13
+Evaluated 192 points in 64 groups; zero sampler chains
+== native WANT cuts against the oracle
+24 points written
+R_adj: largest scaled difference from the oracle 2.345495850838546e-16 over 24 points
+infections: largest scaled difference from the oracle 3.5050966005412334e-15 over 24 points
+36 points written
+r: largest scaled difference from the oracle 1.746488488109795e-15 over 36 points
+infections: largest scaled difference from the oracle 3.5050966005412334e-15 over 36 points
+24 points written
+gen_R: largest scaled difference from the oracle 8.775664047150442e-16 over 24 points
+== compiled checks
+PASS 192 points in 64 groups; {"oracle_abs_error": 4.41e-11, "fd_scaled_error": 1.79e-08, "stan_raw_gradient_abs_difference": 0.0157, "attribution_abs_residual": 4.32e-08, "attribution_scaled_residual": 3.76e-08, "stan_minus_compiled_spread": 4.55e-12, "excepted_attribution_abs_residual": 0.00243}
+regression: {"points": 261, "bit_identical_points": 166, "max_scaled_value_difference": 0.0, "max_scaled_gradient_difference": 6.960052221287219e-15, "saved": [{"reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json", "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d", "points": 30, "bit_identical_points": 3, "value_bit_identical_points": 30, "max_scaled_gradient_difference": 6.960052221287219e-15, "groups_not_bit_identical": ["nb2_stationary_matern32", "nb2_SE_stationary", "nb2_nonstationary_hold", "nb2_default_GP_phi4", "nb2_weighted_more_basis", "nb2_extended_held_forecast", "nb2_SE_length100_basis16_phi100", "nb2_empty_observations", "nb2_gp_off", "poisson_control_stationary_matern32"]}, {"reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json", "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587", "points": 57, "bit_identical_points": 11, "value_bit_identical_points": 57, "max_scaled_gradient_difference": 6.960052221287219e-15, "groups_not_bit_identical": ["od_halfnormal_matern32", "od_lognormal_SE", "od_gamma_nonstationary_hold", "od_bounded_default_GP", "od_unbounded_weighted_more_basis", "od_empty_observations", "od_SE_length100_basis16", "week7_nb2_matern32", "week2_nb2_nonstationary_hold", "week7_nb2_SE_length100_basis16", "week7_nb2_empty_observations", "scale_fixed_poisson_matern32", "scale_estimated_nb2_SE", "all_matern32", "all_reversed_nonstationary_hold", "all_SE_length100_basis16"]}, {"reference": "inst/dev/rk/evidence/delays/combined1/reference.json", "library_sha256": "52a5dafc123bf4d0c7d2b169b8b71746a556ee62f95bb6d9cad53b8ebcce9edb", "points": 174, "bit_identical_points": 152, "value_bit_identical_points": 174, "max_scaled_gradient_difference": 3.7029907906454644e-16, "groups_not_bit_identical": ["est_both_composed_nb2_SE", "trunc_nb2_matern32", "trunc_no_reporting_nb2_SE", "lognormal_reporting_nb2_matern32", "lognormal_truncation_nb2_SE", "lognormal_fixed_sd_weight2_nb2_hold", "gamma_small_shape_fixed_rate_weight2_nb2_hold", "weibull_reporting_nb2_matern32", "weibull_truncation_nb2_SE", "mixed_three_families_nb2_matern32", "mixed_estimated_weights_nb2_hold", "mixed_no_breakpoints_nb2", "pop_floor_reached_nb2_hold", "backcalc_noise_only_nb2_matern32", "backcalc_random_walk_poisson_more_basis", "backcalc_breakpoints_nb2_matern32", "renewal_growth_infectiousness_nb2_matern32", "population_mixed_three_families_nb2_matern32", "backcalc_mixed_three_families_nb2_matern32"]}]}
+PASS 192 points in 64 groups; {"oracle_abs_error": 4.41e-11, "fd_scaled_error": 1.79e-08, "stan_raw_gradient_abs_difference": 0.0157, "attribution_abs_residual": 4.32e-08, "attribution_scaled_residual": 3.76e-08, "stan_minus_compiled_spread": 4.55e-12, "excepted_attribution_abs_residual": 0.00243}
+regression: {"points": 261, "bit_identical_points": 166, "max_scaled_value_difference": 0.0, "max_scaled_gradient_difference": 6.960052221287219e-15, "saved": [{"reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json", "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d", "points": 30, "bit_identical_points": 3, "value_bit_identical_points": 30, "max_scaled_gradient_difference": 6.960052221287219e-15, "groups_not_bit_identical": ["nb2_stationary_matern32", "nb2_SE_stationary", "nb2_nonstationary_hold", "nb2_default_GP_phi4", "nb2_weighted_more_basis", "nb2_extended_held_forecast", "nb2_SE_length100_basis16_phi100", "nb2_empty_observations", "nb2_gp_off", "poisson_control_stationary_matern32"]}, {"reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json", "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587", "points": 57, "bit_identical_points": 11, "value_bit_identical_points": 57, "max_scaled_gradient_difference": 6.960052221287219e-15, "groups_not_bit_identical": ["od_halfnormal_matern32", "od_lognormal_SE", "od_gamma_nonstationary_hold", "od_bounded_default_GP", "od_unbounded_weighted_more_basis", "od_empty_observations", "od_SE_length100_basis16", "week7_nb2_matern32", "week2_nb2_nonstationary_hold", "week7_nb2_SE_length100_basis16", "week7_nb2_empty_observations", "scale_fixed_poisson_matern32", "scale_estimated_nb2_SE", "all_matern32", "all_reversed_nonstationary_hold", "all_SE_length100_basis16"]}, {"reference": "inst/dev/rk/evidence/delays/combined1/reference.json", "library_sha256": "52a5dafc123bf4d0c7d2b169b8b71746a556ee62f95bb6d9cad53b8ebcce9edb", "points": 174, "bit_identical_points": 152, "value_bit_identical_points": 174, "max_scaled_gradient_difference": 3.7029907906454644e-16, "groups_not_bit_identical": ["est_both_composed_nb2_SE", "trunc_nb2_matern32", "trunc_no_reporting_nb2_SE", "lognormal_reporting_nb2_matern32", "lognormal_truncation_nb2_SE", "lognormal_fixed_sd_weight2_nb2_hold", "gamma_small_shape_fixed_rate_weight2_nb2_hold", "weibull_reporting_nb2_matern32", "weibull_truncation_nb2_SE", "mixed_three_families_nb2_matern32", "mixed_estimated_weights_nb2_hold", "mixed_no_breakpoints_nb2", "pop_floor_reached_nb2_hold", "backcalc_noise_only_nb2_matern32", "backcalc_random_walk_poisson_more_basis", "backcalc_breakpoints_nb2_matern32", "renewal_growth_infectiousness_nb2_matern32", "population_mixed_three_families_nb2_matern32", "backcalc_mixed_three_families_nb2_matern32"]}]}
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/gpprior1-run/observation-c-clang-results.json: bit-identical to native LLVM at 192 of 192 points
+PASS 192 points in 64 groups; {"oracle_abs_error": 4.41e-11, "fd_scaled_error": 1.79e-08, "stan_raw_gradient_abs_difference": 0.0157, "attribution_abs_residual": 4.32e-08, "attribution_scaled_residual": 3.76e-08, "stan_minus_compiled_spread": 4.55e-12, "excepted_attribution_abs_residual": 0.00243}
+regression: {"points": 261, "bit_identical_points": 166, "max_scaled_value_difference": 0.0, "max_scaled_gradient_difference": 6.960052221287219e-15, "saved": [{"reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json", "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d", "points": 30, "bit_identical_points": 3, "value_bit_identical_points": 30, "max_scaled_gradient_difference": 6.960052221287219e-15, "groups_not_bit_identical": ["nb2_stationary_matern32", "nb2_SE_stationary", "nb2_nonstationary_hold", "nb2_default_GP_phi4", "nb2_weighted_more_basis", "nb2_extended_held_forecast", "nb2_SE_length100_basis16_phi100", "nb2_empty_observations", "nb2_gp_off", "poisson_control_stationary_matern32"]}, {"reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json", "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587", "points": 57, "bit_identical_points": 11, "value_bit_identical_points": 57, "max_scaled_gradient_difference": 6.960052221287219e-15, "groups_not_bit_identical": ["od_halfnormal_matern32", "od_lognormal_SE", "od_gamma_nonstationary_hold", "od_bounded_default_GP", "od_unbounded_weighted_more_basis", "od_empty_observations", "od_SE_length100_basis16", "week7_nb2_matern32", "week2_nb2_nonstationary_hold", "week7_nb2_SE_length100_basis16", "week7_nb2_empty_observations", "scale_fixed_poisson_matern32", "scale_estimated_nb2_SE", "all_matern32", "all_reversed_nonstationary_hold", "all_SE_length100_basis16"]}, {"reference": "inst/dev/rk/evidence/delays/combined1/reference.json", "library_sha256": "52a5dafc123bf4d0c7d2b169b8b71746a556ee62f95bb6d9cad53b8ebcce9edb", "points": 174, "bit_identical_points": 152, "value_bit_identical_points": 174, "max_scaled_gradient_difference": 3.7029907906454644e-16, "groups_not_bit_identical": ["est_both_composed_nb2_SE", "trunc_nb2_matern32", "trunc_no_reporting_nb2_SE", "lognormal_reporting_nb2_matern32", "lognormal_truncation_nb2_SE", "lognormal_fixed_sd_weight2_nb2_hold", "gamma_small_shape_fixed_rate_weight2_nb2_hold", "weibull_reporting_nb2_matern32", "weibull_truncation_nb2_SE", "mixed_three_families_nb2_matern32", "mixed_estimated_weights_nb2_hold", "mixed_no_breakpoints_nb2", "pop_floor_reached_nb2_hold", "backcalc_noise_only_nb2_matern32", "backcalc_random_walk_poisson_more_basis", "backcalc_breakpoints_nb2_matern32", "renewal_growth_infectiousness_nb2_matern32", "population_mixed_three_families_nb2_matern32", "backcalc_mixed_three_families_nb2_matern32"]}]}
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/gpprior1-run/observation-c-gcc-results.json: bit-identical to native LLVM at 192 of 192 points
+STAGE_DONE build_status=0
+HOST_LOAD at=release load=53.36/49.93/48.18 held=415s
+MEM_PEAK anon=1.21GiB total=1.32GiB figure=none (anon: the highest anonymous memory read, every 1s, so a last burst can be missed, and what --memory compares; total: the kernel's peak, with file cache it can reclaim)
+FAST_ACCOUNTING elapsed=414.83s work=414.83s lock_wait=0.00s wait_budget=3600s observations=207 failed=0

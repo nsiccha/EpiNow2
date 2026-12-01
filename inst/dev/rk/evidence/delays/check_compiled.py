@@ -104,7 +104,10 @@ def with_defaults(data):
                 "delay_params_sd": [], "delay_params_groups": [1], "delay_weight": [],
                 "use_pop": 0, "pop": 0.0, "pop_index": 0, "pop_floor": 1.0, "future_time": 0,
                 "estimate_r": 1, "backcalc_prior": 0, "shifted_cases": [], "rt_half_window": 0,
-                "growth_method": 0, "delay_params_sample": []}
+                "growth_method": 0, "delay_params_sample": [],
+                "alpha_estimated": True, "alpha_value": 0.0, "alpha_lower": 0.0,
+                "alpha_upper": float("inf"), "alpha_prior_dist": 2, "rho_estimated": True,
+                "rho_value": 0.0, "rho_prior_dist": 0}
     for name, value in defaults.items():
         d.setdefault(name, value)
     return d

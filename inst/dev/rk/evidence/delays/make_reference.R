@@ -3,7 +3,8 @@
 # truncation (stage 3), accumulated reporting (stage 4), parametric delays
 # (parametric1 to parametric4: lognormal, gamma, Weibull, mixed) and
 # susceptible depletion (population1), back-calculation (backcalc1), and both
-# with every earlier component (combined1), alone and together with the GP,
+# with every earlier component (combined1), then the GP's alpha and rho through
+# upstream's generic parameters (gpprior1), alone and together with the GP,
 # breakpoints, NB2 and the observation components.
 #
 # Rscript inst/dev/rk/evidence/delays/make_reference.R \
@@ -453,7 +454,32 @@ plan <- list(
     delays = mixed_all_delays, estimated = mixed_all_estimated,
     parametric = mixed_all_parametric, accumulate = list(every = 7L, shift = 3L),
     backcalc = list(prior = 2L, window = 3L, growth = 0L,
-      sample = c(0.68, 0.52, 4.1, 1.45, 1.75, 2.45)))
+      sample = c(0.68, 0.52, 4.1, 1.45, 1.75, 2.45))),
+  # GP prior 1: alpha and rho each estimated, with bounds and one of
+  # upstream's prior families (prior = its two parameters, u = the
+  # unconstrained coordinate), or fixed at a value without a prior.
+  list(stage = "gpprior1", name = "alpha_gamma_rho_normal_bounded_nb2_matern32",
+    from = "stationary_matern32", od = 0.25,
+    gp = list(alpha = list(dist = 1L, prior = c(2, 10), lower = 0, upper = Inf, u = log(0.18)),
+      rho = list(dist = 2L, prior = c(7, 3), lower = 1, upper = 20, u = qlogis(5 / 19)))),
+  list(stage = "gpprior1", name = "alpha_lognormal_bounded_rho_gamma_nb2_SE",
+    from = "SE_stationary_matern32", od = 0.25,
+    gp = list(alpha = list(dist = 0L, prior = c(log(0.1), 0.5), lower = 0, upper = 0.5,
+        u = qlogis(0.15 / 0.5)),
+      rho = list(dist = 1L, prior = c(4, 0.6), lower = 0, upper = Inf, u = log(6)))),
+  list(stage = "gpprior1", name = "alpha_fixed_rho_lognormal_nb2_hold", from = "nonstationary_hold",
+    od = 0.25, gp = list(alpha = list(value = 0.12))),
+  list(stage = "gpprior1", name = "rho_fixed_alpha_normal_poisson_more_basis", from = "more_basis",
+    family = 0L, gp = list(rho = list(value = 6))),
+  list(stage = "gpprior1", name = "both_fixed_nb2_matern32", from = "stationary_matern32",
+    od = 0.25, gp = list(alpha = list(value = 0.15), rho = list(value = 5))),
+  list(stage = "gpprior1", name = "gp_priors_all_SE_length100_basis16", from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
+    gp = list(alpha = list(dist = 1L, prior = c(3, 150), lower = 0, upper = Inf, u = log(0.02)),
+      rho = list(dist = 0L, prior = c(log(20), 0.3), lower = 2, upper = 60,
+        u = qlogis(19 / 58))))
 )
 
 offsets_for <- function(n) {
@@ -571,6 +597,30 @@ groups <- lapply(selected, function(item) {
     }
   }
   if (!is.null(item$growth)) d$growth_method <- item$growth
+  # GP alpha and rho: an estimated one takes its family, prior parameters,
+  # bounds and coordinate; a fixed one loses its coordinate.
+  if (!is.null(item$gp)) {
+    at <- (if (identical(as.integer(d$estimate_r), 0L)) 0L else 2L) +
+      (if (d$bp_n) 1L + d$bp_n else 0L) + 1L
+    drop <- integer()
+    for (name in c("alpha", "rho")) {
+      g <- item$gp[[name]]
+      if (!is.null(g$value)) {
+        d[[paste0(name, "_estimated")]] <- FALSE
+        d[[paste0(name, "_value")]] <- g$value
+        drop <- c(drop, at)
+      } else if (!is.null(g)) {
+        d[[paste0(name, "_prior_dist")]] <- g$dist
+        d[[if (name == "alpha") "alpha_prior_mean" else "rho_prior_meanlog"]] <- g$prior[1]
+        d[[if (name == "alpha") "alpha_prior_sd" else "rho_prior_sdlog"]] <- g$prior[2]
+        d[[paste0(name, "_lower")]] <- g$lower
+        d[[paste0(name, "_upper")]] <- g$upper
+        base_q[at] <- g$u
+      }
+      at <- at + 1L
+    }
+    if (length(drop)) base_q <- base_q[-drop]
+  }
   d <- with_delay_defaults(d)
   y0 <- if (d$week_effect > 1L) seq(-0.3, 0.25, length.out = d$week_effect - 1L) else numeric()
   q0 <- c(base_q, vapply(ps, `[[`, 0, "u"), y0, u_delay, u_params)

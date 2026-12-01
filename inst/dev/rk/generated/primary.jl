@@ -258,6 +258,45 @@ end
     return rt
 end
 
+# Stan's transform of an unconstrained coordinate to a value with the given
+# bounds, chosen by which bounds are finite (vector<lower = L, upper = U>).
+@kernel bounded_parameter(u::Float64, lower::Float64, upper::Float64) = begin
+    value = if isfinite(lower)
+        isfinite(upper) ? rk_affine_logistic(lower, upper, u) : lower + exp(u)
+    elseif isfinite(upper)
+        upper - exp(u)
+    else
+        u
+    end
+    return value
+end
+
+# The log Jacobian of that transform.
+@kernel bounded_log_jacobian(u::Float64, lower::Float64, upper::Float64) = begin
+    value = if isfinite(lower)
+        isfinite(upper) ? log(upper - lower) - abs(u) - 2 * rk_log1pexp(-abs(u)) : u
+    else
+        isfinite(upper) ? u : 0.0
+    end
+    return value
+end
+
+# Upstream's prior families (params_lp, apply_prior_lp): 0 lognormal, 1 gamma
+# (shape, rate), 2 normal. Upstream rejects any other code; the density is
+# then undefined (NaN).
+@kernel prior_log_density(x::Float64, dist::Int64, a::Float64, b::Float64) = begin
+    value = if dist == 0
+        lognormal(a, b).logpdf(x)
+    elseif dist == 1
+        gamma(a, b).logpdf(x)
+    elseif dist == 2
+        normal(a, b).logpdf(x)
+    else
+        NaN
+    end
+    return value
+end
+
 @kernel primary_rt_delay(q::Vector{Float64}, cases::Vector{Int64},
     case_times::Vector{Int64}, delay_np_pmf::Vector{Float64},
     delay_np_pmf_groups::Vector{Int64}, delay_types_groups::Vector{Int64},
@@ -287,7 +326,10 @@ end
     use_pop::Int64, pop::Float64, pop_index::Int64, pop_floor::Float64,
     future_time::Int64, estimate_r::Int64, backcalc_prior::Int64,
     shifted_cases::Vector{Float64}, rt_half_window::Int64,
-    growth_method::Int64, delay_params_sample::Vector{Float64}) = begin
+    growth_method::Int64, delay_params_sample::Vector{Float64},
+    alpha_estimated::Bool, alpha_value::Float64, alpha_lower::Float64,
+    alpha_upper::Float64, alpha_prior_dist::Int64, rho_estimated::Bool,
+    rho_value::Float64, rho_prior_dist::Int64) = begin
 
     # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...,
     #      log(alpha), rho, eta..., params..., week..., log(delay_np_est_raw)...,
@@ -300,13 +342,21 @@ end
     # parametric-delay parameter.
     # The bp_sd/effect coordinates are absent when bp_n == 0.
     # One model, runtime GP on/off; all deterministic/simulation queries are
-    # WANT cuts of this same graph. Alpha/rho/eta coordinates exist only on.
+    # WANT cuts of this same graph. Alpha/rho/eta coordinates exist only on,
+    # and alpha's and rho's only when estimated: like upstream's get_param,
+    # each is estimated with its bounds and prior family, or fixed at
+    # alpha_value/rho_value with no prior. The prior's two parameters are
+    # alpha_prior_mean/sd and rho_prior_meanlog/sdlog in upstream's order
+    # (lognormal meanlog, sdlog; gamma shape, rate; normal mean, sd).
     # params are upstream's estimated observation parameters, one coordinate
     # each; an index of 0 selects the fixed data value (overdispersion,
     # fraction observed) instead.
     rt_offset = estimate_r != 0 ? 2 : 0
     gp_offset = rt_offset + (bp_n > 0 ? bp_n + 1 : 0)
-    params_offset = gp_offset + (gp_on ? gp_M + 2 : 0)
+    gp_hyper_coordinates = (alpha_estimated ? 1 : 0) + (rho_estimated ? 1 : 0)
+    eta_offset = gp_offset + gp_hyper_coordinates
+    rho_coordinate = gp_offset + (alpha_estimated ? 1 : 0) + 1
+    params_offset = gp_offset + (gp_on ? gp_M + gp_hyper_coordinates : 0)
     week_offset = params_offset + length(params_lower)
     delay_np_offset = week_offset + (week_effect > 1 ? week_effect - 1 : 0)
     delay_params_offset = delay_np_offset + length(delay_np_est_alpha)
@@ -315,23 +365,14 @@ end
     gp_noise_time = estimate_r != 0 ? (gp_stationary ? n_time : n_time - 1) :
         seeding_time + n_time
     gp_dimension = gp_on ? (gp_future_fixed ? gp_noise_time - (n_time - n_centre) + gp_fixed_from : gp_noise_time) : 0
-    gp_alpha = gp_on ? exp(q[gp_offset + 1]) : 0.0
-    gp_rho = if gp_on
-        isfinite(rho_upper) ? rk_affine_logistic(rho_lower, rho_upper, q[gp_offset + 2]) :
-            rho_lower + exp(q[gp_offset + 2])
-    else
-        1.0
-    end
-    gp_rho_log_jacobian = if gp_on
-        if isfinite(rho_upper)
-            u = q[gp_offset + 2]
-            log(rho_upper - rho_lower) - abs(u) - 2 * rk_log1pexp(-abs(u))
-        else
-            q[gp_offset + 2]
-        end
-    else
-        0.0
-    end
+    gp_alpha = gp_on ? (alpha_estimated ?
+        bounded_parameter(q[gp_offset + 1], alpha_lower, alpha_upper) : alpha_value) : 0.0
+    gp_rho = gp_on ? (rho_estimated ?
+        bounded_parameter(q[rho_coordinate], rho_lower, rho_upper) : rho_value) : 1.0
+    gp_alpha_log_jacobian = gp_on && alpha_estimated ?
+        bounded_log_jacobian(q[gp_offset + 1], alpha_lower, alpha_upper) : 0.0
+    gp_rho_log_jacobian = gp_on && rho_estimated ?
+        bounded_log_jacobian(q[rho_coordinate], rho_lower, rho_upper) : 0.0
     gp_x = begin
         x = zeros(gp_dimension)
         if gp_on
@@ -386,7 +427,7 @@ end
     gp_coefficients = begin
         coefficients = zeros(gp_on ? gp_M : 0)
         for j in eachindex(coefficients)
-            coefficients[j] = gp_spectral[j] * q[gp_offset + 2 + j]
+            coefficients[j] = gp_spectral[j] * q[eta_offset + j]
         end
         coefficients
     end
@@ -583,50 +624,25 @@ end
     params = begin
         values = zeros(length(params_lower))
         for k in eachindex(params_lower)
-            u = q[params_offset + k]
-            values[k] = if isfinite(params_lower[k])
-                isfinite(params_upper[k]) ?
-                    rk_affine_logistic(params_lower[k], params_upper[k], u) :
-                    params_lower[k] + exp(u)
-            elseif isfinite(params_upper[k])
-                params_upper[k] - exp(u)
-            else
-                u
-            end
+            values[k] = bounded_parameter(q[params_offset + k], params_lower[k],
+                params_upper[k])
         end
         values
     end
     params_log_jacobian = begin
         total = 0.0
         for k in eachindex(params_lower)
-            u = q[params_offset + k]
-            total += if isfinite(params_lower[k])
-                isfinite(params_upper[k]) ?
-                    log(params_upper[k] - params_lower[k]) - abs(u) -
-                        2 * rk_log1pexp(-abs(u)) :
-                    u
-            else
-                isfinite(params_upper[k]) ? u : 0.0
-            end
+            total += bounded_log_jacobian(q[params_offset + k], params_lower[k],
+                params_upper[k])
         end
         total
     end
-    # params_lp: prior_dist 0 lognormal, 1 gamma (shape, rate), 2 normal.
-    # Upstream rejects any other code; the density is then undefined (NaN).
+    # params_lp, each family as prior_log_density.
     params_log_prior = begin
         total = 0.0
         for k in eachindex(params_lower)
-            prior_a = prior_dist_params[2 * k - 1]
-            prior_b = prior_dist_params[2 * k]
-            total += if prior_dist[k] == 0
-                lognormal(prior_a, prior_b).logpdf(params[k])
-            elseif prior_dist[k] == 1
-                gamma(prior_a, prior_b).logpdf(params[k])
-            elseif prior_dist[k] == 2
-                normal(prior_a, prior_b).logpdf(params[k])
-            else
-                NaN
-            end
+            total += prior_log_density(params[k], prior_dist[k],
+                prior_dist_params[2 * k - 1], prior_dist_params[2 * k])
         end
         total
     end
@@ -859,14 +875,20 @@ end
     end
     initial_infections_log_prior = estimate_r != 0 ?
         normal(initial_guess, initial_sd).logpdf(q[2]) : 0.0
-    gp_log_jacobian = gp_on ? q[gp_offset + 1] + gp_rho_log_jacobian : 0.0
+    gp_log_jacobian = gp_on ? gp_alpha_log_jacobian + gp_rho_log_jacobian : 0.0
     gp_log_prior = begin
         total = 0.0
         if gp_on
-            total += normal(alpha_prior_mean, alpha_prior_sd).logpdf(gp_alpha)
-            total += normal(rho_prior_meanlog, rho_prior_sdlog).logpdf(log(gp_rho)) - log(gp_rho)
+            if alpha_estimated
+                total += prior_log_density(gp_alpha, alpha_prior_dist, alpha_prior_mean,
+                    alpha_prior_sd)
+            end
+            if rho_estimated
+                total += prior_log_density(gp_rho, rho_prior_dist, rho_prior_meanlog,
+                    rho_prior_sdlog)
+            end
             for j in 1:gp_M
-                total += normal(0.0, 1.0).logpdf(q[gp_offset + 2 + j])
+                total += normal(0.0, 1.0).logpdf(q[eta_offset + j])
             end
         end
         total + gp_log_jacobian
@@ -963,5 +985,8 @@ function primary_rt_delay_fixture()
        use_pop = Int64(0), pop = 0.0, pop_index = Int64(0), pop_floor = 1.0,
        future_time = Int64(0), estimate_r = Int64(1), backcalc_prior = Int64(0),
        shifted_cases = Float64[], rt_half_window = Int64(0),
-       growth_method = Int64(0), delay_params_sample = Float64[])
+       growth_method = Int64(0), delay_params_sample = Float64[],
+       alpha_estimated = true, alpha_value = 0.0, alpha_lower = 0.0,
+       alpha_upper = Inf, alpha_prior_dist = Int64(2), rho_estimated = true,
+       rho_value = 0.0, rho_prior_dist = Int64(0))
 end

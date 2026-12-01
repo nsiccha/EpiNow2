@@ -96,11 +96,29 @@ primary_gp_stan_data <- function(d) {
   s$fixed <- as.integer(!d$gp_on); s$stationary <- as.integer(d$gp_stationary)
   s$future_fixed <- as.integer(d$gp_future_fixed); s$fixed_from <- d$gp_fixed_from
   if(d$gp_on) {
-    s$n_params_variable <- 2L
-    s$params_lower <- c(0,d$rho_lower); s$params_upper <- c(Inf,as.numeric(d$rho_upper))
-    s$params_fixed_lookup <- c(0L,0L); s$params_variable_lookup <- c(1L,2L)
-    s$prior_dist <- c(2L,0L); s$prior_dist_params_length <- 4L
-    s$prior_dist_params <- c(d$alpha_prior_mean,d$alpha_prior_sd,d$rho_prior_meanlog,d$rho_prior_sdlog)
+    # alpha (id 1) and rho (id 2): estimated entries of params with their
+    # bounds and prior family, or fixed values in params_value.
+    h <- gp_hyper_settings(d)
+    hyper <- list(
+      list(estimated = h$alpha_estimated, lower = h$alpha_lower, upper = h$alpha_upper,
+        dist = h$alpha_prior_dist, prior = c(d$alpha_prior_mean, d$alpha_prior_sd),
+        value = h$alpha_value),
+      list(estimated = h$rho_estimated, lower = d$rho_lower, upper = as.numeric(d$rho_upper),
+        dist = h$rho_prior_dist, prior = c(d$rho_prior_meanlog, d$rho_prior_sdlog),
+        value = h$rho_value))
+    estimated <- Filter(function(x) x$estimated, hyper)
+    s$n_params_variable <- length(estimated)
+    s$params_lower <- as.array(vapply(estimated, `[[`, 0, "lower"))
+    s$params_upper <- as.array(vapply(estimated, `[[`, 0, "upper"))
+    s$prior_dist <- as.array(vapply(estimated, `[[`, 0L, "dist"))
+    s$prior_dist_params <- as.array(as.numeric(unlist(lapply(estimated, `[[`, "prior"))))
+    s$prior_dist_params_length <- length(s$prior_dist_params)
+    s$params_value <- as.array(vapply(Filter(function(x) !x$estimated, hyper), `[[`, 0, "value"))
+    s$n_params_fixed <- length(s$params_value)
+    s$params_variable_lookup <- as.array(as.integer(ifelse(
+      vapply(hyper, `[[`, TRUE, "estimated"), cumsum(vapply(hyper, `[[`, TRUE, "estimated")), 0L)))
+    s$params_fixed_lookup <- as.array(as.integer(ifelse(
+      vapply(hyper, `[[`, TRUE, "estimated"), 0L, cumsum(!vapply(hyper, `[[`, TRUE, "estimated")))))
     s$param_id_alpha <- 1L; s$param_id_rho <- 2L; s$param_id_R0 <- 3L
     s$init_param_ids <- as.array(3L)
   }
@@ -111,10 +129,20 @@ primary_gp_stan_parameters <- function(q,d) {
     if(d$bp_n)1L+d$bp_n else 0L
   p <- primary_rt_delay_stan_parameters(q[seq_len(offset)],d)
   if(d$gp_on) {
-    rho_upper <- as.numeric(d$rho_upper)
-    rho <- if(is.finite(rho_upper)) d$rho_lower+(rho_upper-d$rho_lower)*plogis(q[offset+2L]) else d$rho_lower+exp(q[offset+2L])
-    p$params <- c(exp(q[offset+1L]),rho)
-    p$eta <- as.array(q[offset+2L+seq_len(d$gp_M)])
+    # The estimated hyperparameters' values, in params order (alpha, rho).
+    h <- gp_hyper_settings(d)
+    at <- offset
+    values <- numeric()
+    if (h$alpha_estimated) {
+      at <- at + 1L
+      values <- c(values, bounded_value(q[at], h$alpha_lower, h$alpha_upper))
+    }
+    if (h$rho_estimated) {
+      at <- at + 1L
+      values <- c(values, bounded_value(q[at], d$rho_lower, as.numeric(d$rho_upper)))
+    }
+    p$params <- values
+    p$eta <- as.array(q[at+seq_len(d$gp_M)])
   }
   p
 }

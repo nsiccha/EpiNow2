@@ -7,27 +7,8 @@ evidence <- "inst/dev/rk/evidence"
 source(file.path(evidence, "gp-covariance/reference.R"))
 source(file.path(evidence, "gp-covariance/stan_data.R"))
 
-# Stan's per-element transform for vector<lower = L, upper = U>.
-bounded_value <- function(u, lower, upper) {
-  if (is.finite(lower) && is.finite(upper)) lower + (upper - lower) * plogis(u)
-  else if (is.finite(lower)) lower + exp(u)
-  else if (is.finite(upper)) upper - exp(u)
-  else u
-}
-bounded_log_jacobian <- function(u, lower, upper) {
-  if (is.finite(lower) && is.finite(upper)) log(upper - lower) + dlogis(u, log = TRUE)
-  else if (is.finite(lower) || is.finite(upper)) u
-  else 0
-}
-# params_lp: 0 lognormal, 1 gamma (shape, rate), 2 normal.
-prior_log_density <- function(x, dist, a, b) {
-  switch(as.character(dist),
-    "0" = dlnorm(x, a, b, log = TRUE),
-    "1" = dgamma(x, shape = a, rate = b, log = TRUE),
-    "2" = dnorm(x, a, b, log = TRUE),
-    stop("dist must be 0, 1 or 2")
-  )
-}
+# bounded_value, bounded_log_jacobian and prior_log_density (params_lp's
+# families) come from the GP oracle.
 # Stan >= 2.37 simplex: softmax of the isometric sum-to-zero transform.
 sum_to_zero <- function(y) {
   z <- numeric(length(y) + 1L)
@@ -62,7 +43,7 @@ with_observation_defaults <- function(d) {
 base_coordinates <- function(d) {
   # Back-calculation (estimate_r = 0) has no R_mean or initial_infections.
   (if (identical(as.integer(d$estimate_r), 0L)) 0L else 2L) +
-    (if (d$bp_n) 1L + d$bp_n else 0L) + (if (d$gp_on) 2L + d$gp_M else 0L)
+    (if (d$bp_n) 1L + d$bp_n else 0L) + gp_coordinates(d)
 }
 
 observation_reference <- function(q, d, base = primary_rt_delay_reference) {
@@ -134,10 +115,12 @@ observation_stan_data <- function(d) {
   s$model_type <- as.integer(d$observation_family)
   n_gp <- s$n_params_variable
   n_params <- length(d$params_lower)
-  ids <- n_gp
+  # Ids continue after the GP's (alpha and rho, fixed or estimated).
+  ids <- length(s$params_fixed_lookup)
   fixed_lookup <- as.integer(s$params_fixed_lookup)
   variable_lookup <- as.integer(s$params_variable_lookup)
-  fixed_values <- numeric()
+  # A fixed GP alpha or rho already holds a fixed value.
+  fixed_values <- as.numeric(s$params_value)
   register <- function(index, value) {
     ids <<- ids + 1L
     if (index > 0L) {
