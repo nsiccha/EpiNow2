@@ -199,8 +199,12 @@ def malformed(d):
     n_np = len(as_list(d["delay_np_pmf_groups"])) - 1
     n_types = len(as_list(d["delay_types_groups"])) - 1
     cases["short_delay_np_pmf"] = dict(d, delay_np_pmf=as_list(d["delay_np_pmf"])[:-1])
+    # The first nonparametric component names a segment past the last; a
+    # parametric component's id names a parametric delay instead.
+    types_id = as_list(d["delay_types_id"])
+    c_np = as_list(d.get("delay_types_p", [0] * len(types_id))).index(0)
     cases["component_past_segments"] = dict(
-        d, delay_types_id=[n_np + 1] + as_list(d["delay_types_id"])[1:])
+        d, delay_types_id=types_id[:c_np] + [n_np + 1] + types_id[c_np + 1:])
     cases["generation_type_past_types"] = dict(d, delay_id_generation_time=n_types + 1)
     cases["generation_type_zero"] = dict(d, delay_id_generation_time=0)
     if d["delay_id_reporting"] != 0:
@@ -253,9 +257,9 @@ def malformed(d):
 
 def undefined_inputs(d):
     """Inputs upstream rejects without a bounds error: an unknown delay_dist.
-    Its PMF is NaN. Where that reaches only the likelihood's mean, the count
-    law rejects it with -Inf; where it also reaches other terms (a generation
-    time feeds the growth rate), the density is NaN. It is never finite."""
+    Its PMF is NaN, and so are the expected reports it reaches. NB2 rejects a
+    NaN mean with -Inf; the Poisson log density carries the NaN through. It
+    is never finite."""
     out = {}
     if len(as_list(d.get("delay_dist", []))):
         case = dict(d, delay_dist=[9] + as_list(d["delay_dist"])[1:])

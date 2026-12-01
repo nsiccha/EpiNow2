@@ -42,6 +42,9 @@ case $stage in
   parametric3) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3"
     previous=20c99af46db2cb25e604a962819b8eeaf5c94e33 # parametric stage 2 model 97eef2f5
     earlier=(parametric2) ;; # its points include every earlier delay point
+  parametric4) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4"
+    previous=dc01db3cc4b3fce6eeda83eaf449cde53d72effe # parametric stage 3 model d90eb34e
+    earlier=(parametric3) ;; # its points include every earlier delay point
   *) echo "unknown stage $stage"; exit 64 ;;
 esac
 case $stage in

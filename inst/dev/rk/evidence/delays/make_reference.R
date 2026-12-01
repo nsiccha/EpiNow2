@@ -288,6 +288,65 @@ plan <- list(
     estimated = list(list(pos = 2:3, alpha = c(3, 7), u = log(c(3.1, 6.8)))),
     parametric = list(list(dist = 3L, max = 12L, lower = c(0, 0), mean = c(6, 7),
       sd = c(0.5, 0.5), weight = 1L, u = log(c(5.8, 7.2)))),
+    accumulate = list(every = 7L, shift = 3L)),
+  # Parametric 4: parametric and nonparametric components mixed in one delay
+  # type, several families in one model, a parametric delay shared between
+  # types and repeated within one, estimated nonparametric components, and no
+  # breakpoints.
+  list(stage = "parametric4", name = "mixed_three_families_nb2_matern32",
+    from = "stationary_matern32", od = 0.25,
+    delays = list(np = list(gt_a, c(0.2, 0.5, 0.3)),
+      types = list(c(1L, -1L), c(-2L, 2L), -3L), gt = 1L, rep = 2L, trunc = 3L),
+    parametric = list(
+      list(dist = 1L, max = 6L, lower = c(-Inf, 0), mean = c(0.6, 0.4),
+        sd = c(0.1, 0.05), weight = 1L, u = c(0.55, log(0.45))),
+      list(dist = 2L, max = 8L, lower = c(0, 0), mean = c(2, 0.9),
+        sd = c(0.2, 0.1), weight = 1L, u = log(c(2.1, 0.95))),
+      list(dist = 3L, max = 5L, lower = c(0, 0), mean = c(1.5, 2),
+        sd = c(0.1, 0.2), weight = 1L, u = log(c(1.4, 2.2))))),
+  list(stage = "parametric4", name = "mixed_shared_parametric_poisson_gp_off", from = "gp_off",
+    family = 0L,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3)),
+      types = list(1L, c(-1L, -1L), -1L), gt = 1L, rep = 2L, trunc = 3L),
+    parametric = list(list(dist = 2L, max = 5L, lower = c(0, 0), mean = c(1.5, 1.2),
+      sd = c(0.2, 0.1), weight = 1L, u = log(c(1.4, 1.3))))),
+  # Stan's gradient is not a reference here either: the Weibull (shape 2.2,
+  # scale 1.4, delay_max 4) reaches x / a = 11.3 at its last day, past
+  # gamma_p's zero-derivative cutoff (see weibull_large_shape_all_...).
+  list(stage = "parametric4", name = "mixed_estimated_weights_nb2_hold",
+    from = "nonstationary_hold", od = 0.25,
+    stan_gradient_exception = "Stan Math gamma_p: zero reverse-mode derivative for x / a > 10",
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.3, 0.4, 0.3)),
+      types = list(c(1L, -1L), c(2L, -2L)), gt = 1L, rep = 2L),
+    estimated = list(list(pos = 5:7, alpha = c(3, 4, 3), u = log(c(2.8, 4.3, 3.1)))),
+    parametric = list(
+      list(dist = 3L, max = 4L, lower = c(0, 0), mean = c(2, 1.5),
+        sd = c(0.2, 0.1), weight = 1L, u = log(c(2.2, 1.4))),
+      list(dist = 1L, max = 6L, lower = c(-Inf, 0), mean = c(0.9, 0.5),
+        sd = c(0.1, 0), weight = 2L, u = c(0.85, log(0.5))))),
+  list(stage = "parametric4", name = "mixed_no_breakpoints_nb2", from = "no_breakpoints",
+    od = 0.25,
+    delays = list(np = list(c(0.2, 0.5, 0.3)), types = list(-1L, c(1L, -2L)), gt = 1L, rep = 2L),
+    parametric = list(
+      list(dist = 2L, max = 7L, lower = c(0, 0), mean = c(2.5, 1),
+        sd = c(0.2, 0.1), weight = 1L, u = log(c(2.6, 1.1))),
+      list(dist = 1L, max = 5L, lower = c(-Inf, 0), mean = c(0.5, 0.5),
+        sd = c(0.1, 0.05), weight = 1L, u = c(0.45, log(0.5))))),
+  list(stage = "parametric4", name = "mixed_all_SE_length100_basis16",
+    from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
+    delays = list(np = list(gt_a, gt_b, c(0.3, 0.3, 0.2, 0.1, 0.1)),
+      types = list(c(1L, 2L, -1L), c(-2L, -3L), c(3L, -3L)), gt = 1L, rep = 2L, trunc = 3L),
+    estimated = list(list(pos = 2:3, alpha = c(3, 7), u = log(c(3.1, 6.8)))),
+    parametric = list(
+      list(dist = 1L, max = 6L, lower = c(-Inf, 0), mean = c(0.7, 0.5),
+        sd = c(0.1, 0.1), weight = 1L, u = c(0.65, log(0.55))),
+      list(dist = 2L, max = 10L, lower = c(0, 0), mean = c(4, 1.5),
+        sd = c(0.4, 0.15), weight = 1L, u = log(c(3.8, 1.4))),
+      list(dist = 3L, max = 5L, lower = c(0, 0), mean = c(1.8, 2.5),
+        sd = c(0.2, 0.2), weight = 2L, u = log(c(1.9, 2.4)))),
     accumulate = list(every = 7L, shift = 3L))
 )
 
