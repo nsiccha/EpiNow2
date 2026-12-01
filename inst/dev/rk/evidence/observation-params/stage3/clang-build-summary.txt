@@ -1,0 +1,19 @@
+Clang 21.1.8 build of the eight-patch LLVM-CBE kernel.c: summary of clang-build.log.
+Full log: /home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/obs-params/stage3/c/clang-build.log
+sha256 1a2fc6c3470bc322ee0fe313cb2b0c8e5e1cf64107f304da01eec4398df561f9, 3949 lines
+
+Warnings by class:
+    394 [-Wparentheses-equality]
+      2 [-Wincompatible-library-redeclaration]
+
+First -Wparentheses-equality:
+kernel.c:2103:12: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+ 2103 |   if ((_55 == ((void*)/*NULL*/0))) {
+      |        ~~~~^~~~~~~~~~~~~~~~~~~~~
+kernel.c:2103:12: note: remove extraneous parentheses around the comparison to silence this warning
+
+First -Wincompatible-library-redeclaration:
+kernel.c:461:7: warning: incompatible redeclaration of library function 'memset' [-Wincompatible-library-redeclaration]
+  461 | void* memset(void* _4748, uint32_t _4749, uint64_t _4750);
+      |       ^
+kernel.c:461:7: note: 'memset' is a builtin with type 'void *(void *, int, unsigned long)'

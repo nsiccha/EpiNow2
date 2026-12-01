@@ -60,8 +60,8 @@ scale, as upstream's is. Only `q` is active.
    `make_wrapper.py` writes the ordinary static Enzyme wrapper: `q` is
    `enzyme_dup`, every other argument `enzyme_const`, no runtime activity.
 3. `build.sh`: libEnzyme `404f3acb` (plugin `4354bd1a`), LLVM 21, then native
-   LLVM; portable C from the six-patch LLVM-CBE `c2a0d305`, built with GCC
-   15.2 and Clang 21.
+   LLVM; portable C from the eight-patch LLVM-CBE (ReactiveKernels main
+   `977826ec`, binary `7066cb08`), built with GCC 15.2 and Clang 21.1.
 4. `make_reference.R` with `reference.R`: an independent R oracle (base R
    densities and transforms), fourth-order finite differences, and the cached
    Stan model. Each RK coordinate is checked to move exactly one Stan
@@ -102,13 +102,12 @@ and 100 days with 16 basis functions.
 - Enzyme prints only the known mismatched-activity warnings for constant array
   lengths (`stage1/enzyme.log`; Enzyme todo `0rcdcjo`).
 
-**Portable C: blocked.** LLVM-CBE aborts on `llvm.is.fpclass.f64`
-(`stage1/cbe.log`). Clang folds the guard in the reused
-`gamma(shape, rate).logpdf` kernel into that intrinsic, already in the primal
-IR; the earlier graph never used `gamma`. A six-line module reproduces it. This
-is reported to the CBE's owner as snag
-`ReactiveKernels:cran/snags/llvm-cbe-is-fpcl-9c792a3f`; the model and export
-flags are unchanged.
+**Portable C: covered by stage 3.** The six-patch LLVM-CBE `c2a0d305` used
+for this stage aborted on `llvm.is.fpclass.f64` (`stage1/cbe.log`): Clang
+folds the guard in the reused `gamma(shape, rate).logpdf` kernel into that
+intrinsic, already in the primal IR. The eight-patch CBE lowers it (snag
+`ReactiveKernels:cran/snags/llvm-cbe-is-fpcl-9c792a3f`), and the stage 3 run
+checks these points as portable C; the model and export flags are unchanged.
 
 **Emission naming.** The evidence comes from a fresh-process `stage.sh` run.
 An earlier emission of the same model inside a long-lived Julia session
@@ -139,7 +138,8 @@ days with 16 basis functions) and off; and empty observations.
 - With every new input off, the 30 combined points stay bit-identical to their
   saved native outputs, and native Julia is identical to the previous model.
 
-**Portable C: blocked** by the same LLVM-CBE gap as stage 1 (`stage2/cbe.log`).
+**Portable C: covered by stage 3**, as for stage 1 (`stage2/cbe.log` is the
+six-patch CBE's abort).
 
 ## Stage 3: reporting fraction, and all three together
 
@@ -166,10 +166,31 @@ Six configurations, three points each, added to the earlier ones
 - With every new input off, the 30 combined points stay bit-identical to their
   saved native outputs, and native Julia is identical to the previous model.
 
-**Portable C: blocked** by the same LLVM-CBE gap (`stage3/cbe.log`). Once
-the CBE can lower `llvm.is.fpclass`, `stage.sh stage3` builds the C with GCC
-and Clang and requires every value and gradient to equal native LLVM bit for
-bit.
+**Portable C: pass** (`stage3/observation-c-gcc-results.json`,
+`stage3/observation-c-clang-results.json`). The eight-patch CBE lowers the
+whole cut (`stage3/cbe.log` is empty).
+
+- GCC 15.2 and Clang 21.1 give values and gradients equal to native LLVM bit
+  for bit at all 57 points, so every stage-1 and stage-2 point is now also
+  checked as portable C. Each build also passes the repeats, input
+  preservation, malformed-input recovery and the 30-point bit-identical
+  regression.
+- GCC prints no warnings (one note on a vector parameter ABI,
+  `stage3/gcc-build.log`). Clang prints 396: 394 `-Wparentheses-equality` on
+  the CBE's doubled parentheses and 2 `-Wincompatible-library-redeclaration`
+  for its `memset` and `memcpy` declarations
+  (`stage3/clang-build-summary.txt`; the full log is in the durable copy).
+- Largest stack frame: 14,880 bytes with GCC (`augmented_epinow2_observation`),
+  5,640 with Clang.
+
+**Generated IR differs between runs.** The static Enzyme pass gives a
+different `enzyme.ll` on each run from the same `primal.ll`, so this run's
+`enzyme.ll`, optimised IR and native library hashes (`receipt.json`) differ
+from the stage's first run (`enzyme.ll` `1308c456`, library `967a87cf`), while
+the values and gradients are bit-identical. With address randomisation off,
+two runs are identical, so the output order follows heap addresses. This is
+reported to Enzyme as snag `static-enzyme-pl-f03e0cba`, with the reproduction
+in `/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/obs-params/enzyme-determinism`.
 
 Final model: `primary.jl` `cdb0adb9`, emitted C++ `a4c19e4f`.
 

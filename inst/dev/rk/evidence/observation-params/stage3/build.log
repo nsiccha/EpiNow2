@@ -1,15 +1,25 @@
 4354bd1a2442ba539a735bcd5eedf63e68682dd330751d9acaa7c8f7a93737d8  /home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/enzyme-static-404f3acb/LLVMEnzyme-21.so
-c2a0d3050cc35c18216a23b7073a76074a53aebcb0b6c926f52f663554544e5b  /home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-six-9880f26/llvm-cbe
+7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92  /home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe
 25122294638d900f0951abac6e6fa79f86a26abe2b5767330104863be8de60a8  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/emit/emission.txt
 179f9c5c6dfc3aeb743cc7d4d684b807fc1b6788906272b395eb200b05c8b543  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/emit/enzyme-wrapper.cpp
 a4c19e4f2638b93cba4a728ffdd6fcd8cd06186582fe14ef8f27b9dabc741a9b  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/emit/observation.cpp
 86e034cd34a378cbd3b1920d84e37a380a9375b79cf5c98f0d5b77287ce44d43  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/emit/schema.json
 f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/observation-params/rmath-bridge.c
+/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe: OK
 == A: static Enzyme export and native LLVM library
 /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/export/manifest.json
 runtime_activity_mentions=0
 e7c55cac32eb5379c02112d4d97bbc6211b1380f98917686dcbf3dafaf4897de  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/export/primal.ll
-1308c4565c3b7231f374417537368f5520942b1b4d015c23a945001ea978b5c0  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/export/enzyme.ll
-8976a3349cadb0c01bbed55f15b64c64da17c3a51c9a69f2ba92288f5017ded1  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/export/optimized.ll
+ca3798e5997676fca26d1985e446e5b9c5dffaf3ff01ffa4f85f1c87f4b48ebb  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/export/enzyme.ll
+84b2c5be69935fd67824c9753398ce36a2a3f4319b014485b4218e3a05c55326  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/export/optimized.ll
 == B: portable C
-inst/dev/rk/evidence/observation-params/build.sh: line 31: 2077285 Aborted                    (core dumped) ( ulimit -v 8000000; timeout 600 "$cbe" "$stage/export/optimized.ll" -o "$stage/c/kernel.c" ) 2> "$stage/c/cbe.log"
+cbe_log_lines=0
+de81b031c44e8f54929d2074b0e04fb7ff6d2838e72eb5543726b68e92551cb2  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/c/kernel.c
+gcc build warnings: 0
+clang build warnings: 396
+kernel-clang.su largest_frame=5640 total_frames=15240
+kernel-gcc.su largest_frame=14880 total_frames=25944
+b83adc2ca96cc91dce33ecdb1f2ca68f3f7cc085dfdb5b555c1a5e5c2faaf9d3  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/llvm/observation-llvm.so
+cedad34046d57afa5623cea34ec0a48dc79d49df929b7bb0494b2e1c8366f54d  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/c/observation-c-clang.so
+4b12a32baaa49be5f21afe36e83491e763b2e6ebd6e40efbb4c129b885ddc0b9  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/c/observation-c-gcc.so
+BUILD_DONE

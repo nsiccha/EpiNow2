@@ -28,7 +28,7 @@ receipt = {
     "observation_cpp_sha256": sha(out / "emit/observation.cpp"),
     "enzyme_wrapper_sha256": sha(out / "emit/enzyme-wrapper.cpp"),
     "enzyme_plugin_sha256": sha("/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/enzyme-static-404f3acb/LLVMEnzyme-21.so"),
-    "llvm_cbe_sha256": sha("/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-six-9880f26/llvm-cbe"),
+    "llvm_cbe_sha256": sha("/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe"),
     "reference_sha256": sha(out / "reference/reference.json"),
 }
 for name in ("primal", "enzyme", "optimized"):
