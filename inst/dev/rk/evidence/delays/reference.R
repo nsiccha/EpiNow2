@@ -40,6 +40,8 @@ with_delay_defaults <- function(d) {
   if (is.null(d$delay_np_est_alpha)) d$delay_np_est_alpha <- numeric()
   if (is.null(d$delay_np_est_pos)) d$delay_np_est_pos <- integer()
   if (is.null(d$delay_id_truncation)) d$delay_id_truncation <- 0L
+  if (is.null(d$any_accumulate)) d$any_accumulate <- FALSE
+  if (is.null(d$accumulate)) d$accumulate <- integer()
   d
 }
 # Upstream truncate_obs on the observed window (the first n_centre days): its
@@ -53,6 +55,12 @@ truncated_reports <- function(reports, d, pmf_used) {
     joint <- min(length(obs), length(rev_cmf))
     at <- length(obs) - joint + seq_len(joint)
     obs[at] <- obs[at] * rev_cmf[length(rev_cmf) - joint + seq_len(joint)]
+  }
+  # Upstream accumulate_reports, in order, so accumulated days chain.
+  if (isTRUE(as.logical(d$any_accumulate))) {
+    for (i in seq_len(length(obs) - 1L)) {
+      if (d$accumulate[i] != 0L) obs[i + 1L] <- obs[i + 1L] + obs[i]
+    }
   }
   obs
 }
@@ -113,6 +121,9 @@ delay_stan_data <- function(d) {
   s$delay_id_generation_time <- as.integer(d$delay_id_generation_time)
   s$delay_id_reporting <- as.integer(d$delay_id_reporting)
   s$delay_id_truncation <- as.integer(d$delay_id_truncation)
+  s$any_accumulate <- as.integer(isTRUE(as.logical(d$any_accumulate)))
+  s$accumulate <- as.array(as.integer(c(d$accumulate,
+    rep(0L, max(0L, d$n_time - length(d$accumulate))))[seq_len(d$n_time)]))
   groups <- as.integer(d$delay_np_est_groups)
   s$delay_n_np_est <- length(groups) - 1L
   s$delay_np_est_length <- length(d$delay_np_est_alpha)

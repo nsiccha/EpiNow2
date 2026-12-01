@@ -25,6 +25,7 @@ and meanings. Sizes are run-time inputs.
 | `delay_id_generation_time` | The generation time's delay type. |
 | `delay_id_reporting` | The reporting delay's type; 0 means no reporting delay. As upstream, any nonzero value selects a type. |
 | `delay_id_truncation` | The truncation delay's type (stage 3); 0 means none. As upstream, any nonzero value selects a type. |
+| `any_accumulate`, `accumulate` | Accumulated reporting (stage 4), upstream's names: with `any_accumulate`, a nonzero `accumulate[i]` adds day `i`'s observed reports to day `i + 1`. |
 | `delay_np_est_groups`, `delay_np_est_alpha`, `delay_np_est_pos` | Estimated nonparametric delays (stage 2). Estimated delay `i` has the raw values `groups[i]:(groups[i + 1] - 1)`, each with gamma shape `alpha[j]`, written to `delay_np_pmf` at position `pos[j]`. `[1]`, empty and empty switch them off. |
 
 A child kernel, `composed_delay_pmf`, convolves one type's components in
@@ -53,6 +54,11 @@ upstream's `report_lp` does. Without truncation they equal the first
 `n_centre` expected reports, so a case time past `n_centre` is out of range, as
 upstream's is.
 
+Accumulation follows upstream's `accumulate_reports`, after truncation. For
+each day `i` of the observed window but the last, in order, a nonzero
+`accumulate[i]` adds day `i`'s observed reports to day `i + 1`, so runs of
+accumulated days chain into the next reported day.
+
 Earlier data map to one component per type: `delay_np_pmf = [generation_pmf;
 reporting_pmf]`, two segments and two types (one type and
 `delay_id_reporting = 0` when `reporting_pmf` is empty). The model computes
@@ -67,7 +73,8 @@ exactly the same numbers from that layout as before.
    model `cdb0adb9`) at the 30 combined NB2/GP points and the 57 observation
    points; stage 2 compares with `18931e90` (stage 1) at those and the 18
    stage-1 points; stage 3 compares with `cbc90c46` (stage 2) at those and the
-   33 stage-2 points.
+   33 stage-2 points; stage 4 compares with `713a75a8` (stage 3) at those and
+   the 51 stage-3 points.
 2. Emission, the static Enzyme wrapper and the builds reuse
    `../observation-params/` (`emit.jl`, `make_wrapper.py`, `build.sh`):
    ReactiveKernels `b20a54ee` (0.1.444, RKDK 0.1.20), libEnzyme `6290f193`
@@ -109,13 +116,18 @@ next call recovers. The cases are:
 - with estimated delays, a short `delay_np_est_alpha` or `delay_np_est_pos`,
   a position of 0 or past `delay_np_pmf`, and a group end past the raw values;
 - a truncation type of -1 or past the last, and a case time past the observed
-  window.
+  window;
+- with accumulation, an `accumulate` vector shorter than the window.
 
 A delay type with no components is within bounds. It composes to a zero PMF,
-so infections or expected reports after seeding are zero. Upstream's
-likelihood then rejects the draw, or gives -Inf for Poisson. The model gives
--Inf (NaN for an empty generation time with Poisson observations), checked in
-every configuration with observations (`empty_delay_types` in the results).
+as upstream's does. As the generation time or reporting delay it makes
+infections or expected reports after seeding zero; upstream's likelihood then
+rejects the draw, or gives -Inf for Poisson. The model gives -Inf (NaN for an
+empty generation time with Poisson observations). As the truncation it zeroes
+the last observed day's expected reports before accumulation, so the density
+is -Inf when that day has a positive count and nothing accumulates into it,
+and finite otherwise. Both are checked in every configuration with
+observations (`empty_delay_types` in the results).
 
 ## Stage 1: composed fixed delays
 
@@ -236,24 +248,65 @@ Six configurations, three points each, added to the earlier ones
 regression bit-identical at all 120. GCC prints the known Enzyme
 `-Wstringop-overflow` warning at five cache sites (`stage3/gcc-build.log`).
 
+## Stage 4: accumulated reporting
+
+Four configurations, three points each, added to the earlier ones
+(`stage4/reference.json`, 63 points in 21 configurations). In each, cases are
+observed every few days and each unobserved day's reports accumulate into the
+next, as EpiNow2's R side sets up data with missing days:
+
+- every 3 days, NB2 and a Matérn GP;
+- every 2 days with truncation, Poisson, GP off;
+- every 4 days with a 7-day week and an estimated reporting delay,
+  squared-exponential GP;
+- weekly with truncation, both estimated delays, estimated overdispersion, a
+  7-day week and an estimated reporting fraction over 100 days with 16 basis
+  functions.
+
+**Native LLVM: pass** (`stage4/llvm-results.json`, `stage4/receipt.json`).
+
+- References: Stan minus oracle is constant within each configuration (spread
+  at most 2.2e-12), and Stan's transform Jacobian equals the oracle's within
+  1.2e-13. Upstream receives `any_accumulate` and `accumulate` and accumulates
+  itself.
+- The new points: density within 1.9e-12 of the oracle; gradient within 4.7e-9
+  (scaled) of finite differences; raw Stan gradient differences up to 3.2e-4,
+  explained by the growth attribution to 9.4e-9 absolute.
+- All earlier points are re-accepted on the new model with the same checks;
+  repeats, input preservation, malformed-input refusal and recovery pass in
+  every configuration.
+- With accumulation off, the 138 earlier points (30 combined, 57 observation,
+  51 delay points of stage 3) reproduce their saved values and gradients bit for
+  bit, and native Julia agrees exactly with the stage 3 model
+  (`stage4/native-check.log`).
+- The first run of this stage stopped at my check's expectation for an empty
+  truncation type, not at the model. With accumulation into the last observed
+  day, the zeroed day is refilled and the density is finite, as upstream's
+  would be. The check now expects -Inf only when nothing accumulates into a
+  positive last observed day. That run's log is in the durable copy.
+
+**Portable C: pass**, bit-identical to native LLVM at all 63 points, with the
+regression bit-identical at all 138. GCC prints the known Enzyme
+`-Wstringop-overflow` warning at five cache sites (`stage4/gcc-build.log`).
+
 ## Reproduce
 
 From the repository root, under a compute token:
 
 ```sh
-bash inst/dev/rk/evidence/delays/stage.sh stage3 .cache/rk/delays/stage3
+bash inst/dev/rk/evidence/delays/stage.sh stage4 .cache/rk/delays/stage4
 python3 inst/dev/rk/evidence/observation-params/write_receipt.py \
-  .cache/rk/delays/stage3 inst/dev/rk/evidence/delays/stage3 stage3
+  .cache/rk/delays/stage4 inst/dev/rk/evidence/delays/stage4 stage4
 ```
 
-`stage1` and `stage2` reproduce the earlier stages with the models of
-`18931e90` and `cbc90c46`.
+`stage1` to `stage3` reproduce the earlier stages with the models of
+`18931e90`, `cbc90c46` and `713a75a8`.
 
 Enzyme's output text varies between runs (snag `enzyme-plugin-de-611083fc`),
 so compare a rebuild by its outputs, not by library hashes. The full stage
 output, including the emitted C++, IR, `kernel.c` and libraries, is in the
-durable copies `~/scratch/kb-agent-artifacts/EpiNow2-rk/delays/stage1`,
-`stage2` and `stage3`.
+durable copies `~/scratch/kb-agent-artifacts/EpiNow2-rk/delays/stage1` to
+`stage4`.
 
 The earlier increments' drivers (`../observation-params/` and before) take
 the previous inputs. Run them against the model of their own commit

@@ -98,7 +98,7 @@ def with_defaults(data):
                 "day_of_week": [1] * int(d["n_time"]), "obs_scale": False,
                 "fraction_observed": 1.0, "fraction_index": 0,
                 "delay_np_est_groups": [1], "delay_np_est_alpha": [], "delay_np_est_pos": [],
-                "delay_id_truncation": 0}
+                "delay_id_truncation": 0, "any_accumulate": False, "accumulate": []}
     for name, value in defaults.items():
         d.setdefault(name, value)
     return d
@@ -212,6 +212,9 @@ def malformed(d):
             if as_list(d["cases"]) else None
         if cases["case_time_past_window"] is None:
             del cases["case_time_past_window"]
+    if d.get("any_accumulate"):
+        cases["short_accumulate"] = dict(
+            d, accumulate=as_list(d["accumulate"])[:int(d["n_centre"]) - 2])
     groups_np = as_list(d["delay_np_pmf_groups"])
     cases["np_group_before_start"] = dict(
         d, delay_np_pmf_groups=[groups_np[0], groups_np[0] - 1] + groups_np[2:])
@@ -232,11 +235,23 @@ def malformed(d):
     return {name: status_of(case) for name, case in cases.items()}
 
 
+def last_day_zeroed(d):
+    """Whether the last observed day's rate stays zero under a zero truncation
+    and some case on that day is positive."""
+    n = int(d["n_centre"])
+    positive = any(t == n and c > 0 for t, c in zip(as_list(d["case_times"]), as_list(d["cases"])))
+    accumulate = as_list(d["accumulate"]) if d.get("any_accumulate") else []
+    carried = n >= 2 and len(accumulate) >= n - 1 and accumulate[n - 2] != 0
+    return positive and not carried
+
+
 def empty_delay_types(d):
     """A delay type with no components is within bounds. It composes to a zero
-    PMF, so infections or reports after seeding are zero; upstream's
-    likelihood then rejects the draw (or gives -Inf), and here the density is
-    -Inf or NaN. Returns (status, value) for each case."""
+    PMF, as upstream's does. As a generation time or reporting delay it makes
+    infections or reports after seeding zero; upstream's likelihood then
+    rejects the draw (or gives -Inf), and here the density is -Inf or NaN. As a
+    truncation it zeroes the last observed day before accumulation. Returns
+    (status, value) for each case."""
     types_groups = as_list(d["delay_types_groups"])
     extended = dict(d, delay_types_groups=types_groups + [types_groups[-1]])
     empty = len(types_groups)
@@ -293,7 +308,11 @@ for group in reference["groups"]:
         assert status != 0, (group["name"], name, "accepted malformed input")
     empty_types = empty_delay_types(d) if as_list(d["cases"]) else {}
     for name, (status, value) in empty_types.items():
-        assert status != 0 or not math.isfinite(value), (group["name"], name, value)
+        # Only a positive count on the last observed day that nothing is
+        # accumulated into makes an empty truncation's density -Inf.
+        expect_finite = name == "empty_truncation_type" and not last_day_zeroed(d)
+        assert status == 0 and math.isfinite(value) == expect_finite, (
+            group["name"], name, status, value)
     assert evaluate(d, repeats=1) == expected, (group["name"], "recovery")
     groups.append({"name": group["name"], "stage": group.get("stage"),
                    "q_length": len(as_list(d["q"])), "malformed_statuses": statuses,

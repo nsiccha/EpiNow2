@@ -1,7 +1,7 @@
 # Fixed-point references for the delay layout of the shared model: composed
-# nonparametric delays (stage 1), estimated nonparametric delays (stage 2) and
-# truncation (stage 3), alone and together with the GP, breakpoints, NB2 and
-# the observation components.
+# nonparametric delays (stage 1), estimated nonparametric delays (stage 2),
+# truncation (stage 3) and accumulated reporting (stage 4), alone and together
+# with the GP, breakpoints, NB2 and the observation components.
 #
 # Rscript inst/dev/rk/evidence/delays/make_reference.R \
 #   CACHED_STAN_MODEL OUTPUT_DIRECTORY STAGE...
@@ -158,7 +158,31 @@ plan <- list(
     delays = list(np = list(gt_a, gt_b, c(0.2, 0.5, 0.3), c(0.3, 0.4, 0.3), c(0.3, 0.3, 0.2, 0.1, 0.1)),
       types = list(c(1L, 2L), c(3L, 4L), 5L), gt = 1L, rep = 2L, trunc = 3L),
     estimated = list(list(pos = 2:3, alpha = c(3, 7), u = log(c(3.1, 6.8))),
-      list(pos = 6:8, alpha = c(2, 5, 3), u = log(c(1.9, 5.3, 2.8)))))
+      list(pos = 6:8, alpha = c(2, 5, 3), u = log(c(1.9, 5.3, 2.8))))),
+  # Stage 4: accumulated reporting within the observed window.
+  list(stage = "stage4", name = "accumulate3_nb2_matern32", from = "stationary_matern32", od = 0.25,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.2, 0.5, 0.3)),
+      types = list(1L, 2L), gt = 1L, rep = 2L),
+    accumulate = list(every = 3L)),
+  list(stage = "stage4", name = "accumulate2_truncated_poisson_gp_off", from = "gp_off", family = 0L,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.2, 0.5, 0.3), c(0.5, 0.3, 0.2)),
+      types = list(1L, 2L, 3L), gt = 1L, rep = 2L, trunc = 3L),
+    accumulate = list(every = 2L, shift = 1L)),
+  list(stage = "stage4", name = "accumulate7_week_estimated_nb2_SE", from = "SE_stationary_matern32",
+    od = 0.25, week = 7L, shift = 2L,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.2, 0.5, 0.3)),
+      types = list(1L, 2L), gt = 1L, rep = 2L),
+    estimated = list(list(pos = 5:7, alpha = c(4, 8, 6), u = log(c(3.5, 8.4, 5.6)))),
+    accumulate = list(every = 4L)),
+  list(stage = "stage4", name = "all_accumulated_SE_length100_basis16", from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
+    delays = list(np = list(gt_a, gt_b, c(0.2, 0.5, 0.3), c(0.3, 0.4, 0.3), c(0.3, 0.3, 0.2, 0.1, 0.1)),
+      types = list(c(1L, 2L), c(3L, 4L), 5L), gt = 1L, rep = 2L, trunc = 3L),
+    estimated = list(list(pos = 2:3, alpha = c(3, 7), u = log(c(3.1, 6.8))),
+      list(pos = 6:8, alpha = c(2, 5, 3), u = log(c(1.9, 5.3, 2.8)))),
+    accumulate = list(every = 7L, shift = 3L))
 )
 
 offsets_for <- function(n) {
@@ -206,6 +230,18 @@ groups <- lapply(selected, function(item) {
     d$delay_id_generation_time <- item$delays$gt
     d$delay_id_reporting <- item$delays$rep
     d$delay_id_truncation <- if (is.null(item$delays$trunc)) 0L else as.integer(item$delays$trunc)
+  }
+  # Accumulated reporting: cases are observed every `every` days (offset
+  # `shift`), and each unobserved day's reports are accumulated into the next.
+  if (!is.null(item$accumulate)) {
+    every <- item$accumulate$every
+    shift <- if (is.null(item$accumulate$shift)) 0L else item$accumulate$shift
+    observed <- (seq_len(d$n_time) + shift) %% every == 0L
+    keep <- observed[d$case_times]
+    d$cases <- d$cases[keep]
+    d$case_times <- d$case_times[keep]
+    d$any_accumulate <- TRUE
+    d$accumulate <- as.integer(!observed)
   }
   # Estimated delays: each entry gives the positions in delay_np_pmf, their
   # gamma shapes and the starting unconstrained (log raw) coordinates.

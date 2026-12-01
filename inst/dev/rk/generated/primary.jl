@@ -71,7 +71,8 @@ end
     week_effect::Int64, day_of_week::Vector{Int64}, obs_scale::Bool,
     fraction_observed::Float64, fraction_index::Int64,
     delay_np_est_groups::Vector{Int64}, delay_np_est_alpha::Vector{Float64},
-    delay_np_est_pos::Vector{Int64}, delay_id_truncation::Int64) = begin
+    delay_np_est_pos::Vector{Int64}, delay_id_truncation::Int64,
+    any_accumulate::Bool, accumulate::Vector{Int64}) = begin
 
     # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...,
     #      log(alpha), rho, eta..., params..., week..., log(delay_np_est_raw)...]
@@ -524,6 +525,15 @@ end
             out[n_centre - joint + j] = out[n_centre - joint + j] *
                 truncation_rev_cmf[length(truncation_rev_cmf) - joint + j]
         end
+        # Upstream accumulate_reports: a nonzero accumulate[i] adds day i's
+        # (already accumulated) reports to day i + 1, within the window.
+        if any_accumulate
+            for i in 1:(n_centre - 1)
+                if accumulate[i] != 0
+                    out[i + 1] = out[i + 1] + out[i]
+                end
+            end
+        end
         out
     end
     log_lik = begin
@@ -567,5 +577,6 @@ function primary_rt_delay_fixture()
        week_effect = Int64(1), day_of_week = ones(Int64, 15),
        obs_scale = false, fraction_observed = 1.0, fraction_index = Int64(0),
        delay_np_est_groups = Int64[1], delay_np_est_alpha = Float64[],
-       delay_np_est_pos = Int64[], delay_id_truncation = Int64(0))
+       delay_np_est_pos = Int64[], delay_id_truncation = Int64(0),
+       any_accumulate = false, accumulate = Int64[])
 end
