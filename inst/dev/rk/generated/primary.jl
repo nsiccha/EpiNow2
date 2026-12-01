@@ -156,14 +156,22 @@ end
         end
         table
     end
+    # Upstream update_gp: noise = PHI * (diagSPD .* eta). Each coefficient is
+    # formed once, so the reverse pass accumulates one adjoint per basis term.
+    gp_coefficients = begin
+        coefficients = zeros(gp_on ? gp_M : 0)
+        for j in eachindex(coefficients)
+            coefficients[j] = gp_spectral[j] * q[gp_offset + 2 + j]
+        end
+        coefficients
+    end
     gp_noise = begin
         noise = zeros(gp_dimension)
         if gp_on
             for t in 1:gp_dimension
                 value = 0.0
                 for j in 1:gp_M
-                    basis = gp_basis[(t - 1) * gp_M + j]
-                    value += basis * gp_spectral[j] * q[gp_offset + 2 + j]
+                    value += gp_basis[(t - 1) * gp_M + j] * gp_coefficients[j]
                 end
                 noise[t] = value
             end
