@@ -5,13 +5,61 @@ using ReactiveKernels
 using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     normal, lognormal, gamma, poisson, negative_binomial2
 
+# Upstream get_delay_rev_pmf's composition of one delay type, before its
+# truncation and reversal: the type's nonparametric components convolved in
+# order. Type d holds components delay_types_groups[d]:(delay_types_groups[d +
+# 1] - 1); component c is segment delay_types_id[c] of the ragged delay_np_pmf.
+@kernel composed_delay_pmf(delay_np_pmf::Vector{Float64},
+    delay_np_pmf_groups::Vector{Int64}, delay_types_groups::Vector{Int64},
+    delay_types_id::Vector{Int64}, delay_id::Int64) = begin
+    pmf = begin
+        first_c = delay_types_groups[delay_id]
+        last_c = delay_types_groups[delay_id + 1] - 1
+        len = 1
+        for c in first_c:last_c
+            np = delay_types_id[c]
+            len += delay_np_pmf_groups[np + 1] - delay_np_pmf_groups[np] - 1
+        end
+        out = zeros(len)
+        n = 0
+        for c in first_c:last_c
+            np = delay_types_id[c]
+            start = delay_np_pmf_groups[np]
+            m = delay_np_pmf_groups[np + 1] - start
+            if n == 0
+                for j in 1:m
+                    out[j] = delay_np_pmf[start + j - 1]
+                end
+            else
+                previous = zeros(n)
+                for i in 1:n
+                    previous[i] = out[i]
+                end
+                for i in 1:(n + m - 1)
+                    out[i] = 0.0
+                end
+                for i in 1:n
+                    for j in 1:m
+                        out[i + j - 1] += previous[i] * delay_np_pmf[start + j - 1]
+                    end
+                end
+            end
+            n = n == 0 ? m : n + m - 1
+        end
+        out
+    end
+    return pmf
+end
+
 @kernel primary_rt_delay(q::Vector{Float64}, cases::Vector{Int64},
-    case_times::Vector{Int64}, generation_pmf::Vector{Float64},
+    case_times::Vector{Int64}, delay_np_pmf::Vector{Float64},
+    delay_np_pmf_groups::Vector{Int64}, delay_types_groups::Vector{Int64},
+    delay_types_id::Vector{Int64}, delay_id_generation_time::Int64,
     n_time::Int64, seeding_time::Int64, rt_meanlog::Float64,
     rt_sdlog::Float64, initial_sd::Float64, initial_window::Int64,
     growth_tolerance::Float64, growth_max_steps::Int64,
     obs_weight::Float64, bp_n::Int64, breakpoints::Vector{Int64},
-    n_centre::Int64, reporting_pmf::Vector{Float64}, bp_prior_sd::Float64,
+    n_centre::Int64, delay_id_reporting::Int64, bp_prior_sd::Float64,
     gp_on::Bool, gp_M::Int64, gp_L::Float64, gp_future_fixed::Bool,
     gp_fixed_from::Int64, alpha_prior_mean::Float64, alpha_prior_sd::Float64,
     rho_prior_meanlog::Float64, rho_prior_sdlog::Float64,
@@ -174,6 +222,13 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
         path
     end
     reproduction_number = R[1]
+    generation_pmf = composed_delay_pmf(delay_np_pmf, delay_np_pmf_groups,
+        delay_types_groups, delay_types_id, delay_id_generation_time)
+    # As upstream, any nonzero delay_id_reporting selects a reporting delay.
+    reporting_pmf = delay_id_reporting != 0 ?
+        composed_delay_pmf(delay_np_pmf, delay_np_pmf_groups, delay_types_groups,
+            delay_types_id, delay_id_reporting) :
+        zeros(0)
     gt_rev_pmf = begin
         mass = 0.0
         for k in 2:length(generation_pmf)
@@ -424,12 +479,14 @@ function primary_rt_delay_fixture()
     (; q = [log(1.15), log(10.0), log(0.15), 0.12, -0.2,
             log(0.15), log(5.0), -0.4, 0.2, 0.6, -0.3],
        cases = Int64[9, 12, 12, 13, 13, 15, 16, 16, 18, 19, 20, 22],
-       case_times = Int64.(1:12), generation_pmf = [0.0, 0.2, 0.5, 0.3],
+       case_times = Int64.(1:12), delay_np_pmf = [0.0, 0.2, 0.5, 0.3, 0.2, 0.5, 0.3],
+       delay_np_pmf_groups = Int64[1, 5, 8], delay_types_groups = Int64[1, 2, 3],
+       delay_types_id = Int64[1, 2], delay_id_generation_time = Int64(1),
        n_time = Int64(15), seeding_time = Int64(3), rt_meanlog = log(1.1),
        rt_sdlog = 0.4, initial_sd = 2.0, initial_window = Int64(7),
        growth_tolerance = 1e-3, growth_max_steps = Int64(100), obs_weight = 1.0,
        bp_n = Int64(2), breakpoints = Int64[fill(1,4); fill(2,4); fill(3,7)],
-       n_centre = Int64(12), reporting_pmf = [0.2, 0.5, 0.3], bp_prior_sd = 0.1,
+       n_centre = Int64(12), delay_id_reporting = Int64(2), bp_prior_sd = 0.1,
        gp_on = true, gp_M = Int64(4), gp_L = 1.5, gp_future_fixed = false,
        gp_fixed_from = Int64(0), alpha_prior_mean = 0.0, alpha_prior_sd = 0.2,
        rho_prior_meanlog = log(7.0), rho_prior_sdlog = 0.5,

@@ -1,0 +1,244 @@
+# Fixed-point references for the delay layout of the shared model: composed
+# nonparametric delays (stage 1), alone and together with the GP, breakpoints,
+# NB2 and the observation components.
+#
+# Rscript inst/dev/rk/evidence/delays/make_reference.R \
+#   CACHED_STAN_MODEL OUTPUT_DIRECTORY STAGE...
+#
+# Run from the EpiNow2 repository root. rstan::sampling(chains = 0) only
+# builds the point evaluator: no chains, fits or Stan compilation. Never call
+# constrain_pars(), which runs generated quantities in this rstan version.
+args <- commandArgs(trailingOnly = TRUE)
+stopifnot(length(args) >= 3L)
+stages <- args[-(1:2)]
+source("inst/dev/rk/evidence/delays/reference.R")
+suppressPackageStartupMessages(library(rstan))
+dir.create(args[[2]], showWarnings = FALSE, recursive = TRUE)
+
+fourth_order_gradient <- function(fn, q, step = 1e-4) {
+  vapply(seq_along(q), function(j) {
+    at <- function(delta) {
+      changed <- q
+      changed[j] <- changed[j] + delta
+      fn(changed)
+    }
+    (at(-2 * step) - 8 * at(-step) + 8 * at(step) - at(2 * step)) /
+      (12 * step)
+  }, numeric(1))
+}
+
+# Diagnostic attribution of Stan's implicit-root growth derivative, as in
+# combined-nb2-gp/make_reference.R. Not a derivative rule.
+predicted_stan_minus_finite_newton <- function(q, d, h = 1e-5) {
+  model <- delay_reference(q, d)
+  pmf <- rev(model$gt_rev_pmf)
+  lag <- seq_along(pmf) - 1L
+  weights <- pmf * exp(-model$growth * lag)
+  implicit <- sum(weights) / sum(weights * lag)
+  dlogR_dq <- vapply(seq_along(q), function(j) {
+    up <- down <- q
+    up[j] <- up[j] + h
+    down[j] <- down[j] - h
+    (delay_reference(up, d)$log_R[1] -
+      delay_reference(down, d)$log_R[1]) / (2 * h)
+  }, numeric(1))
+  density_at_growth <- function(growth) {
+    isolated <- primary_rt_delay_reference
+    cut <- new.env(parent = environment(isolated))
+    cut$growth_reference <- function(...) growth
+    environment(isolated) <- cut
+    delay_reference(q, d, base = isolated)$log_density
+  }
+  finite <- (growth_reference(model$R[1] * exp(h), model$gt_rev_pmf,
+    d$growth_tolerance, d$growth_max_steps) -
+    growth_reference(model$R[1] * exp(-h), model$gt_rev_pmf,
+      d$growth_tolerance, d$growth_max_steps)) / (2 * h)
+  dtarget <- (density_at_growth(model$growth + h) -
+    density_at_growth(model$growth - h)) / (2 * h)
+  dtarget * (implicit - finite) * dlogR_dq
+}
+
+canonical <- function(data) {
+  d <- lapply(data, function(x) if (is.list(x)) unlist(x, use.names = FALSE) else x)
+  for (name in c("cases", "case_times", "breakpoints")) d[[name]] <- as.integer(d[[name]])
+  for (name in c("generation_pmf", "reporting_pmf")) d[[name]] <- as.numeric(d[[name]])
+  d$rho_upper <- as.numeric(d$rho_upper)
+  d$rho_lower <- as.numeric(d$rho_lower)
+  d
+}
+
+# One estimated parameter: bounds, prior (code and its two values) and the
+# unconstrained starting coordinate.
+param <- function(lower, upper, dist, a, b, u) {
+  list(lower = lower, upper = upper, dist = dist, a = a, b = b, u = u)
+}
+week_days <- function(n, week, shift = 0L) ((seq_len(n) - 1L + shift) %% week) + 1L
+
+# Composed delays: components (np), each delay type's component list (types),
+# and the type ids of the generation time and the reporting delay (0 = none).
+gt_a <- c(0, 0.3, 0.7); gt_b <- c(0.6, 0.4)
+plan <- list(
+  list(stage = "stage1", name = "gt2_rep2_nb2_matern32", from = "stationary_matern32", od = 0.25,
+    delays = list(np = list(gt_a, gt_b, c(0.2, 0.5, 0.3), c(0.5, 0.5)),
+      types = list(c(1L, 2L), c(3L, 4L)), gt = 1L, rep = 2L)),
+  list(stage = "stage1", name = "rep3_poisson_gp_off", from = "gp_off", family = 0L,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.4, 0.6), c(0.7, 0.3), c(0.2, 0.5, 0.3)),
+      types = list(1L, c(2L, 3L, 4L)), gt = 1L, rep = 2L)),
+  list(stage = "stage1", name = "no_reporting_nb2_SE", from = "SE_stationary_matern32", od = 0.25,
+    delays = list(np = list(gt_a, gt_b), types = list(c(1L, 2L)), gt = 1L, rep = 0L)),
+  list(stage = "stage1", name = "shared_component_nb2_hold", from = "nonstationary_hold", od = 0.25,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.5, 0.5)),
+      types = list(1L, c(2L, 2L)), gt = 1L, rep = 2L)),
+  list(stage = "stage1", name = "types_reversed_unit_nb2_more_basis", from = "more_basis", od = 0.25,
+    delays = list(np = list(1, c(0.2, 0.5, 0.3), gt_a, gt_b),
+      types = list(c(1L, 2L), c(3L, 4L)), gt = 2L, rep = 1L)),
+  list(stage = "stage1", name = "all_composed_SE_length100_basis16", from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
+    delays = list(np = list(gt_a, gt_b, c(0.2, 0.5, 0.3), c(0.3, 0.4, 0.3)),
+      types = list(c(1L, 2L), c(3L, 4L)), gt = 1L, rep = 2L))
+)
+
+offsets_for <- function(n) {
+  rest <- max(0L, n - 3L)
+  list(
+    original = rep(0, n),
+    perturbed_a = c(0.037, -0.081, 0.051, 0.019 * (-1)^seq_len(rest) * -1)[seq_len(n)],
+    perturbed_b = c(-0.059, 0.113, -0.043, 0.027 * (-1)^(seq_len(rest) + 1) * -1)[seq_len(n)]
+  )
+}
+
+source_fixtures <- jsonlite::read_json(
+  "inst/dev/rk/evidence/gp-covariance/fixtures.json", simplifyVector = FALSE
+)$fixtures
+by_name <- setNames(source_fixtures, vapply(source_fixtures, `[[`, "", "name"))
+model <- readRDS(args[[1]])
+selected <- Filter(function(item) item$stage %in% stages, plan)
+stopifnot(length(selected) > 0L)
+groups <- lapply(selected, function(item) {
+  source_fixture <- by_name[[item$from]]
+  stopifnot(!is.null(source_fixture))
+  d <- with_observation_defaults(canonical(source_fixture$data))
+  d$observation_family <- if (is.null(item$family)) 1L else item$family
+  if (!is.null(item$od)) d$reporting_overdispersion <- item$od
+  if (!is.null(item$weight)) d$obs_weight <- item$weight
+  ps <- item$params
+  d$params_lower <- vapply(ps, `[[`, 0, "lower")
+  d$params_upper <- vapply(ps, `[[`, 0, "upper")
+  d$prior_dist <- vapply(ps, `[[`, 0L, "dist")
+  d$prior_dist_params <- as.numeric(unlist(lapply(ps, function(p) c(p$a, p$b))))
+  d$overdispersion_index <- if (is.null(item$od_index)) 0L else item$od_index
+  d$week_effect <- if (is.null(item$week)) 1L else item$week
+  d$day_of_week <- week_days(d$n_time, d$week_effect,
+    if (is.null(item$shift)) 0L else item$shift)
+  d$obs_scale <- !is.null(item$scale)
+  if (d$obs_scale) d$fraction_observed <- item$scale
+  d$fraction_index <- if (is.null(item$frac_index)) 0L else item$frac_index
+  d <- one_component_layout(d)
+  if (!is.null(item$delays)) {
+    parts <- item$delays$np
+    d$delay_np_pmf <- as.numeric(unlist(parts))
+    d$delay_np_pmf_groups <- as.integer(cumsum(c(1L, lengths(parts))))
+    d$delay_types_id <- as.integer(unlist(item$delays$types))
+    d$delay_types_groups <- as.integer(cumsum(c(1L, lengths(item$delays$types))))
+    d$delay_id_generation_time <- item$delays$gt
+    d$delay_id_reporting <- item$delays$rep
+  }
+  y0 <- if (d$week_effect > 1L) seq(-0.3, 0.25, length.out = d$week_effect - 1L) else numeric()
+  q0 <- c(as.numeric(unlist(source_fixture$q)), vapply(ps, `[[`, 0, "u"), y0)
+  evaluator <- rstan::sampling(model,
+    data = delay_stan_data(d), chains = 0, refresh = 0
+  )
+  stopifnot(length(evaluator@sim$samples) == 0L)
+  map_parameters <- function(q) {
+    as.numeric(rstan::unconstrain_pars(evaluator, delay_stan_parameters(q, d)))
+  }
+  u0 <- map_parameters(q0)
+  stopifnot(length(u0) == length(q0))
+  # Each RK coordinate must move exactly one Stan coordinate by the same
+  # amount: this checks the permutation and that every transform, the simplex
+  # included, is Stan's own.
+  rk_to_stan <- vapply(seq_along(q0), function(k) {
+    changed <- q0
+    changed[k] <- changed[k] + 0.125
+    delta <- map_parameters(changed) - u0
+    position <- which.max(abs(delta))
+    expected <- numeric(length(q0))
+    expected[position] <- 0.125
+    stopifnot(max(abs(delta - expected)) < 1e-8)
+    position
+  }, integer(1))
+  stopifnot(identical(sort(rk_to_stan), seq_along(q0)))
+  offsets <- offsets_for(length(q0))
+  points <- lapply(names(offsets), function(label) {
+    q <- q0 + offsets[[label]]
+    oracle <- delay_reference(q, d)
+    u <- numeric(length(q))
+    u[rk_to_stan] <- q
+    mapping_error <- max(abs(map_parameters(q)[rk_to_stan] - q))
+    stopifnot(mapping_error < 1e-8)
+    stan_value <- rstan::log_prob(evaluator, u, adjust_transform = TRUE)
+    stan_jacobian <- stan_value - rstan::log_prob(evaluator, u, adjust_transform = FALSE)
+    stan_gradient <- as.numeric(rstan::grad_log_prob(evaluator, u,
+      adjust_transform = TRUE
+    ))[rk_to_stan]
+    stopifnot(is.finite(stan_value), all(is.finite(stan_gradient)))
+    list(
+      point = label, q = q,
+      oracle_log_density = oracle$log_density,
+      oracle_log_prior = oracle$log_prior,
+      oracle_transform_log_jacobian = oracle$transform_log_jacobian,
+      oracle_fd_gradient = fourth_order_gradient(function(p) {
+        delay_reference(p, d)$log_density
+      }, q),
+      stan_value = as.numeric(stan_value), stan_gradient = stan_gradient,
+      stan_transform_log_jacobian = as.numeric(stan_jacobian),
+      mapping_abs_error = mapping_error,
+      predicted_stan_minus_finite_newton =
+        predicted_stan_minus_finite_newton(q, d)
+    )
+  })
+  stan_minus_oracle <- vapply(points, function(p) {
+    p$stan_value - p$oracle_log_density
+  }, numeric(1))
+  jacobian_error <- max(vapply(points, function(p) {
+    abs(p$stan_transform_log_jacobian - p$oracle_transform_log_jacobian)
+  }, numeric(1)))
+  spread <- max(abs(stan_minus_oracle - stan_minus_oracle[1]))
+  cat(item$name, ": Stan-minus-oracle spread ", spread,
+    ", transform Jacobian error ", jacobian_error, "\n", sep = "")
+  list(
+    stage = item$stage, name = item$name, source_fixture = item$from, data = d,
+    rk_to_stan = rk_to_stan, stan_minus_oracle = stan_minus_oracle,
+    stan_minus_oracle_spread = spread, transform_jacobian_abs_error = jacobian_error,
+    points = points
+  )
+})
+spread <- max(vapply(groups, `[[`, 0, "stan_minus_oracle_spread"))
+jacobian <- max(vapply(groups, `[[`, 0, "transform_jacobian_abs_error"))
+jsonlite::write_json(
+  list(
+    sampler_chains = 0L, stages = stages, reference_model = normalizePath(args[[1]]),
+    reference_model_md5 = unname(tools::md5sum(args[[1]])),
+    source_commit = "5f089a4da983c0d35b0b2ca3ea04f01c1231dd6c",
+    oracle = paste(
+      "delays/reference.R: components composed by an outer-sum convolution, then",
+      "the observation and gp-covariance oracles; fourth-order centred differences, step 1e-4"
+    ),
+    stan_mapping = paste(
+      "delays/reference.R: the ragged nonparametric delay data passed to upstream as",
+      "given; permutation and transforms verified by perturbation"
+    ),
+    transformed_output = "Not run: constrain_pars() would run generated quantities.",
+    rstan = as.character(packageVersion("rstan")),
+    StanHeaders = as.character(packageVersion("StanHeaders")),
+    stan_minus_oracle_max_spread = spread,
+    transform_jacobian_max_abs_error = jacobian, groups = groups
+  ),
+  file.path(args[[2]], "reference.json"),
+  auto_unbox = TRUE, pretty = TRUE, digits = 17
+)
+stopifnot(spread < 1e-9, jacobian < 1e-10)
+cat("Evaluated", sum(vapply(groups, function(g) length(g$points), 1L)),
+  "points in", length(groups), "groups; zero sampler chains\n")

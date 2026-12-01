@@ -1,0 +1,109 @@
+{
+ "stage": "stage1",
+ "model_sha256": "21627ba851ec2952068ec6c999ecf4638526e41076f4823bc65777ca6fa7dc5f",
+ "reactivekernels_commit": "b20a54eee6bd21089e799efb2a2708bfb2b03af4",
+ "observation_cpp_sha256": "f4f5697b86dfd7885221c9c24434275c3a96734d049f92cf30879551d8a022f6",
+ "enzyme_wrapper_sha256": "1cd67c6070d1e88e3db990732886c170afccf4c9aac81258cb334d2abd064b4e",
+ "enzyme_plugin": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/enzyme-static-6290f193/LLVMEnzyme-21.so",
+ "enzyme_plugin_sha256": "2a4a40ec604f6915e372b75ba57f66e93debb215c0c7ede74b997b1ada60d05b",
+ "llvm_cbe_sha256": "7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92",
+ "reference_sha256": "493ebff1aba1d4965bc42d0e1d122e59aa671d0f3811147c7ccfca782b266393",
+ "primal_ll_sha256": "f1599039594b84f7dff58a9b996434e243cab14f637e5966182c96a3f376647f",
+ "enzyme_ll_sha256": "c99493396d44349c45c0622bba6da628e1bb565408726ac32728d4a47aa5f884",
+ "optimized_ll_sha256": "a26a62c0551a826a2e7f8fb626ae692c5c62a90d3666203b553241f094537abc",
+ "kernel_c_sha256": "934afc65f4658e5bf86458e0ed3fab24be3ecba0fd647e872d5eaca94ae65d4d",
+ "native_llvm": {
+  "library_sha256": "cf75c96aef8b33b17e666d10cdc211ec70c6ebdb9938fa2a00d40b90d462394e",
+  "status": "PASS",
+  "points": 18,
+  "groups": 6,
+  "maxima": {
+   "oracle_abs_error": 2.2737367544323206e-12,
+   "fd_scaled_error": 2.376909904910077e-08,
+   "stan_raw_gradient_abs_difference": 0.0011603128514252603,
+   "attribution_abs_residual": 1.1910799970231076e-08,
+   "attribution_scaled_residual": 7.183559078393511e-11,
+   "stan_minus_compiled_spread": 2.7284841053187847e-12
+  },
+  "regression": {
+   "points": 87,
+   "bit_identical_points": 87,
+   "max_scaled_value_difference": 0.0,
+   "max_scaled_gradient_difference": 0.0,
+   "saved": [
+    {
+     "reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json",
+     "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+    },
+    {
+     "reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
+     "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587"
+    }
+   ]
+  }
+ },
+ "observation-c-clang": {
+  "library_sha256": "0634eaca3e76813ca47add8e1907b7bb46f86e332897889634d2485d7be1fbb7",
+  "status": "PASS",
+  "points": 18,
+  "groups": 6,
+  "maxima": {
+   "oracle_abs_error": 2.2737367544323206e-12,
+   "fd_scaled_error": 2.376909904910077e-08,
+   "stan_raw_gradient_abs_difference": 0.0011603128514252603,
+   "attribution_abs_residual": 1.1910799970231076e-08,
+   "attribution_scaled_residual": 7.183559078393511e-11,
+   "stan_minus_compiled_spread": 2.7284841053187847e-12
+  },
+  "regression": {
+   "points": 87,
+   "bit_identical_points": 87,
+   "max_scaled_value_difference": 0.0,
+   "max_scaled_gradient_difference": 0.0,
+   "saved": [
+    {
+     "reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json",
+     "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+    },
+    {
+     "reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
+     "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587"
+    }
+   ]
+  }
+ },
+ "observation-c-gcc": {
+  "library_sha256": "0b717a26d7c1c8827c24209a6de4b40f5dd22690008b9f448bbd65e524002e01",
+  "status": "PASS",
+  "points": 18,
+  "groups": 6,
+  "maxima": {
+   "oracle_abs_error": 2.2737367544323206e-12,
+   "fd_scaled_error": 2.376909904910077e-08,
+   "stan_raw_gradient_abs_difference": 0.0011603128514252603,
+   "attribution_abs_residual": 1.1910799970231076e-08,
+   "attribution_scaled_residual": 7.183559078393511e-11,
+   "stan_minus_compiled_spread": 2.7284841053187847e-12
+  },
+  "regression": {
+   "points": 87,
+   "bit_identical_points": 87,
+   "max_scaled_value_difference": 0.0,
+   "max_scaled_gradient_difference": 0.0,
+   "saved": [
+    {
+     "reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json",
+     "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+    },
+    {
+     "reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
+     "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587"
+    }
+   ]
+  }
+ },
+ "increment": "delays (todo 0eot7ca)",
+ "previous_model_commit": "4137bc5fb3b7576318fd7b0042ca837f194a6b6d",
+ "fits": 0,
+ "chains": 0
+}
