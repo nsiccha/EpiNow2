@@ -1,21 +1,37 @@
 #!/usr/bin/env python3
-"""Source build, install, tests and R CMD check of rkgpeval 0.0.4.
+"""Source build, install, tests and R CMD check of rkgpeval.
 
 The 0.0.3 driver (../../0.0.3/development/) with the observation test added.
 REVIEW_DIRECTORY is development/review: the 0.0.2 independent review scripts
 without the retired original mode.
 python3 run_source.py PACKAGE_DIRECTORY OUTPUT_DIRECTORY REVIEW_DIRECTORY
+    [--tolerate-enzyme-6290f193-warning]
+
+R CMD check must report Status: OK. 0.0.4 and 0.0.5 ran with
+--tolerate-enzyme-6290f193-warning: it also accepts Status: 1 WARNING when that
+warning is only GCC's -Wstringop-overflow on the memcpy in libEnzyme 6290f193's
+cache-growth code in kernel.c (Enzyme snag packed-cache-gro-086964ef). Anything
+else fails.
 """
 from pathlib import Path
-import datetime, hashlib, json, os, subprocess, sys, tarfile, time
+import argparse, datetime, hashlib, json, os, subprocess, sys, tarfile, time
 
-package, out, review = (Path(x).resolve() for x in sys.argv[1:4])
+parser = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+parser.add_argument("package")
+parser.add_argument("out")
+parser.add_argument("review")
+parser.add_argument("--tolerate-enzyme-6290f193-warning", action="store_true")
+options = parser.parse_args()
+package, out, review = (Path(x).resolve() for x in (options.package, options.out, options.review))
 out.mkdir(parents=True)
 (out / "library").mkdir()
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 files = {str(x.relative_to(package)): sha(x) for x in package.rglob("*") if x.is_file()}
 r = {"status": "RUNNING", "started_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
      "package": str(package), "source_sha256": files, "commands": [],
+     "check_expected": ("Status: OK, or the one libEnzyme 6290f193 cache-growth WARNING"
+                        if options.tolerate_enzyme_6290f193_warning else "Status: OK"),
      "model_or_AD_compilations": 0, "fits": 0, "chains": 0}
 
 
@@ -62,9 +78,10 @@ try:
     check = (out / "rkgpeval.Rcheck/00check.log").read_text()
     r["check_status_lines"] = [x for x in check.splitlines() if x.startswith("Status:")]
     if r["check_status_lines"] != ["Status: OK"]:
-        # The one tolerated finding: GCC -Wstringop-overflow on the memcpy in libEnzyme
-        # 6290f193's cache-growth code in kernel.c (Enzyme snag packed-cache-gro-086964ef).
+        # Only when asked for: GCC -Wstringop-overflow on the memcpy in libEnzyme 6290f193's
+        # cache-growth code in kernel.c (Enzyme snag packed-cache-gro-086964ef).
         # Recorded, never silenced; anything else fails.
+        assert options.tolerate_enzyme_6290f193_warning, r["check_status_lines"]
         assert r["check_status_lines"] == ["Status: 1 WARNING"], r["check_status_lines"]
         sections = [x for x in check.split("\n* ") if "WARNING" in x.splitlines()[0]]
         assert len(sections) == 1 and sections[0].startswith(
