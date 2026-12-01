@@ -3,7 +3,9 @@
 
 Usage: julia_inputs.py SCHEMA_JSON REFERENCE_JSON OUTPUT_JL
 Each point becomes one NamedTuple in schema order, with q taken from the
-point and every other input from its group's data. Data only; no model code.
+point and every other input from its group's data. An input a group's data
+omits is left out; the native checks fill it from the model's fixture, where
+every switchable input is off. Data only; no model code.
 """
 import json
 import math
@@ -41,7 +43,8 @@ rows = []
 for group in reference["groups"]:
     for point in group["points"]:
         data = dict(group["data"], q=point["q"])
-        fields = ", ".join(name + " = " + literal(data[name], typ) for name, typ in schema)
+        fields = ", ".join(name + " = " + literal(data[name], typ) for name, typ in schema
+                           if name in data)
         rows.append('    ("' + group["name"] + '", "' + point["point"] + '", (; ' + fields + ")),")
 with open(output_path, "w") as out:
     out.write("points = [\n" + "\n".join(rows) + "\n]\n")

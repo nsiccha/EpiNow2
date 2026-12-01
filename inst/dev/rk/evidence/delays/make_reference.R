@@ -250,6 +250,7 @@ groups <- lapply(selected, function(item) {
   d$delay_np_est_alpha <- as.numeric(unlist(lapply(est, `[[`, "alpha")))
   d$delay_np_est_pos <- as.integer(unlist(lapply(est, `[[`, "pos")))
   u_delay <- as.numeric(unlist(lapply(est, `[[`, "u")))
+  d <- with_delay_defaults(d)
   y0 <- if (d$week_effect > 1L) seq(-0.3, 0.25, length.out = d$week_effect - 1L) else numeric()
   q0 <- c(as.numeric(unlist(source_fixture$q)), vapply(ps, `[[`, 0, "u"), y0, u_delay)
   evaluator <- rstan::sampling(model,

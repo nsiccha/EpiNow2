@@ -1,7 +1,7 @@
 # Native Julia check of the shared model against its previous accepted
 # revision, with no compilation of C or C++.
 #
-#   julia --project=ENV check_native.jl PREVIOUS_COMMIT POINTS_JL...
+#   julia --project=ENV check_native.jl [--tolerance=REL] PREVIOUS_COMMIT POINTS_JL...
 #
 # Each POINTS_JL is a julia_inputs.py file of accepted points. Points in the
 # earlier inputs (generation_pmf, reporting_pmf) are first mapped to the ragged
@@ -9,7 +9,10 @@
 # reporting_pmf is empty). Inputs a point omits take the previous model's
 # fixture values, and inputs the previous model lacks take the current
 # fixture's values, which switch them off. The current model must then equal
-# the previous one exactly (===).
+# the previous one exactly (===). With --tolerance=REL, a change that only
+# reorders floating-point operations is checked instead: every value must be
+# within REL * (1 + |previous|) of the previous one, and the count of identical
+# values is reported.
 using ReactiveKernels
 
 function delay_layout(inputs)
@@ -27,7 +30,7 @@ end
 
 ordered(fixture, inputs) = NamedTuple{keys(fixture)}(Tuple(merge(fixture, inputs)[k] for k in keys(fixture)))
 
-function check_native(previous::AbstractString, points_files)
+function check_native(previous::AbstractString, points_files; tolerance = nothing)
     root = normpath(joinpath(@__DIR__, "../../../../.."))
     old_source = read(`git -C $root show $previous:inst/dev/rk/generated/primary.jl`, String)
     old = Module(:PreviousModel)
@@ -39,7 +42,7 @@ function check_native(previous::AbstractString, points_files)
     old_fixture = Base.invokelatest(getfield(old, :primary_rt_delay_fixture))
     new_fixture = Base.invokelatest(getfield(new, :primary_rt_delay_fixture))
     added = keys(Base.structdiff(new_fixture, old_fixture))
-    identical, total = 0, 0
+    identical, total, within, worst = 0, 0, 0, 0.0
     for file in points_files
         m = Module(:Points)
         Base.include(m, abspath(file))
@@ -53,13 +56,33 @@ function check_native(previous::AbstractString, points_files)
             b = Base.invokelatest(new_query, values(ordered(new_fixture, current))...)
             total += 1
             identical += a === b
-            a === b || println("DIFFERENT ", group, " ", point, " ", a, " ", b)
+            if tolerance === nothing
+                a === b || println("DIFFERENT ", group, " ", point, " ", a, " ", b)
+            else
+                scaled = abs(a - b) / (1 + abs(a))
+                worst = max(worst, scaled)
+                within += scaled <= tolerance
+                scaled <= tolerance || println("OUTSIDE ", group, " ", point, " ", a, " ", b)
+            end
         end
     end
     println("identical (===) to ", previous, " at ", identical, " of ", total,
         " points; inputs at their off values: ", isempty(added) ? "none" : join(added, ", "))
-    identical == total || error("the current model changed an accepted point")
+    if tolerance === nothing
+        identical == total || error("the current model changed an accepted point")
+    else
+        println("within ", tolerance, " (scaled) at ", within, " of ", total,
+            " points; largest scaled difference ", worst)
+        within == total || error("the current model moved an accepted point beyond the tolerance")
+    end
     return identical
 end
 
-abspath(PROGRAM_FILE) == (@__FILE__) && check_native(ARGS[1], ARGS[2:end])
+if abspath(PROGRAM_FILE) == (@__FILE__)
+    args = copy(ARGS)
+    tolerance = nothing
+    if startswith(args[1], "--tolerance=")
+        tolerance = parse(Float64, split(popfirst!(args), "=")[2])
+    end
+    check_native(args[1], args[2:end]; tolerance)
+end

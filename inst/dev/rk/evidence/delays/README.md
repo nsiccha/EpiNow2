@@ -289,6 +289,28 @@ next, as EpiNow2's R side sets up data with missing days:
 regression bit-identical at all 138. GCC prints the known Enzyme
 `-Wstringop-overflow` warning at five cache sites (`stage4/gcc-build.log`).
 
+## Rebuild with libEnzyme 71799732
+
+`stage4-enzyme-71799732/` builds the same stage-4 emission (C++ `9c9308e1`)
+with libEnzyme `71799732` (LLVM 21.1.8 plugin `c455823b`, built by the Enzyme
+lane from a clean checkout). That commit carries the bounded cache growth that
+removes the GCC warning (Enzyme snag `packed-cache-gro-086964ef`) and makes the
+derivative IR deterministic (Enzyme snags `enzyme-plugin-de-611083fc` and
+`static-enzyme-pl-f03e0cba`).
+
+- Native LLVM, Clang C and GCC C are bit-identical to the accepted stage-4
+  results at 63 of 63 points, with the regression bit-identical at 138 of 138
+  (`stage4-enzyme-71799732/comparison-with-stage4.txt`), and pass the same gate.
+- GCC prints no warnings (`stage4-enzyme-71799732/gcc-build.log`). Clang's
+  `-Wparentheses-equality` count rises to 695, one per new null check in the
+  cache-growth code.
+- Two builds of the emission (`stage4-enzyme-71799732/two-builds.txt`) give
+  byte-identical `kernel.c`. Their `primal.ll`, `enzyme.ll` and `optimized.ll`
+  differ only in the two lines that name the build directory (`ModuleID`,
+  `source_filename`) and are byte-identical with that name masked. With
+  `6290f193` the derivative IR differed between runs. A rebuild can now be
+  compared by hash again, provided it builds at the same path.
+
 ## Reproduce
 
 From the repository root, under a compute token:
