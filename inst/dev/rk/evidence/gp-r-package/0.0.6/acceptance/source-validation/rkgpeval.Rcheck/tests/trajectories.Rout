@@ -1,0 +1,63 @@
+
+R version 4.5.2 (2025-10-31) -- "[Not] Part in a Rumble"
+Copyright (C) 2025 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> library(rkgpeval)
+> fixture_env <- new.env(parent = baseenv())
+> sys.source(system.file("test-data", "fixtures.R", package = "rkgpeval"),
++            envir = fixture_env)
+> sys.source(system.file("test-data", "trajectories.R", package = "rkgpeval"),
++            envir = fixture_env)
+> bits <- function(x) serialize(x, NULL, version = 3L)
+> scaled <- function(x, y) max(c(0, abs(x-y)/(1+abs(y))))
+> max_error <- 0
+> repeats <- 0L
+> stopifnot(length(fixture_env$fixtures) == 22L,
++           length(fixture_env$trajectory_expected) == 22L)
+> for (f in fixture_env$fixtures) {
++     reference <- fixture_env$trajectory_expected[[f$name]]
++     stopifnot(!is.null(reference))
++     before <- bits(f)
++     result <- gp_trajectories(f$q, f$data)
++     stopifnot(identical(names(result), c("R", "infections", "expected_reports")))
++     for (name in names(result)) {
++         stopifnot(length(result[[name]]) == length(reference[[name]]),
++                   all(is.finite(result[[name]])))
++         error <- scaled(result[[name]], reference[[name]])
++         stopifnot(error < 2e-12)
++         max_error <- max(max_error, error)
++     }
++     for (repeat_id in 1:3) {
++         stopifnot(identical(bits(gp_trajectories(f$q, f$data)), bits(result)),
++                   identical(bits(f), before))
++         repeats <- repeats + 1L
++     }
++     minimal <- f$data[fixture_env$trajectory_data_names]
++     stopifnot(identical(bits(gp_trajectories(f$q, minimal)), bits(result)))
++     ignored <- minimal
++     ignored$observation_family <- "unused by these WANTs"
++     ignored$cases <- list(NULL)
++     ignored$rt_sdlog <- list(NULL)
++     stopifnot(identical(bits(gp_trajectories(f$q, ignored)), bits(result)))
++ }
+> cat("PASS", length(fixture_env$fixtures), "trajectory fixtures,", repeats,
++     "same-buffer repeats; max scaled error", format(max_error, digits = 17),
++     "; input bytes and minimal dependencies preserved; no fits or chains\n")
+PASS 22 trajectory fixtures, 66 same-buffer repeats; max scaled error 2.1863793857193492e-15 ; input bytes and minimal dependencies preserved; no fits or chains
+> 
+> proc.time()
+   user  system elapsed 
+  0.227   0.044   0.274 

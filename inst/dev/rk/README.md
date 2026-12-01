@@ -31,12 +31,16 @@ The [combined check](evidence/combined-nb2-gp/README.md) validates
 fixed-dispersion negative-binomial gradients together with the GP,
 breakpoints and reporting delay.
 The [standalone GP evaluator](evidence/gp-r-package/README.md) packages the
-current model's accepted portable C, observation components included, and its
-reproduction number, infection and expected-report trajectories, as a separate
-developer R package with source and isolated binary installation evidence.
+accepted portable C of the model with its observation components (`cdb0adb9`,
+before the delay increment), and its reproduction number, infection and
+expected-report trajectories, as a separate developer R package with source
+and isolated binary installation evidence.
 The [observation increment](evidence/observation-params/README.md) adds
 estimated overdispersion, the day-of-week effect and reporting-fraction
 scaling to the shared graph and checks their gradients against upstream Stan.
+The [delay increment](evidence/delays/README.md) replaces the fixed
+generation-time and reporting PMFs with upstream's ragged nonparametric delay
+layout, composing several components per delay type.
 
 `predict_model(fit, data)` returns matrices of paired parameter draws, Rt,
 infections and expected reports. Infections include the seeding period first;

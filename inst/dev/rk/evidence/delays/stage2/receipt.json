@@ -1,0 +1,121 @@
+{
+ "stage": "stage2",
+ "model_sha256": "21dbebc1123aec4e570e7ca5b608132892de6c1b777c25655d21a92d7b6d216b",
+ "reactivekernels_commit": "b20a54eee6bd21089e799efb2a2708bfb2b03af4",
+ "observation_cpp_sha256": "952b2c0ba92ebab2a7d3a2ed68a1fd8b54f3db177057ec0c25d99eaeebd399ee",
+ "enzyme_wrapper_sha256": "946792a38bdcdac14e24c3d0e5a5479858210f335e78ff860994acdc58200903",
+ "enzyme_plugin": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/enzyme-static-6290f193/LLVMEnzyme-21.so",
+ "enzyme_plugin_sha256": "2a4a40ec604f6915e372b75ba57f66e93debb215c0c7ede74b997b1ada60d05b",
+ "llvm_cbe_sha256": "7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92",
+ "reference_sha256": "6f954dae5a1ee8d149b0168c523df6c01c03b987613e87fee378165adac455dc",
+ "primal_ll_sha256": "8a40a4ae497d904d7678b68d38f5aaa046aa5cdb0e435701a33b74d85fdf5f01",
+ "enzyme_ll_sha256": "854eb94fa9911ce8b326b71633ae896d7e7129ed7ebe82fc943af0197deba51c",
+ "optimized_ll_sha256": "9a01dc57581b889114f472b8431a7c31c621850e05f6a0e1ee949c22485d2026",
+ "kernel_c_sha256": "352da59e97a78cdb970b1cbaa42fbe990defc0507df1c05e2dc99b0e4b799f08",
+ "native_llvm": {
+  "library_sha256": "991369784b5763c43d485ac144b22384cb645e9c853225ceaff6092698369e99",
+  "status": "PASS",
+  "points": 33,
+  "groups": 11,
+  "maxima": {
+   "oracle_abs_error": 2.2737367544323206e-12,
+   "fd_scaled_error": 2.376909904910077e-08,
+   "stan_raw_gradient_abs_difference": 0.0012102243344997987,
+   "attribution_abs_residual": 3.615562121163914e-08,
+   "attribution_scaled_residual": 3.144174322213141e-08,
+   "stan_minus_compiled_spread": 4.092726157978177e-12
+  },
+  "regression": {
+   "points": 105,
+   "bit_identical_points": 105,
+   "max_scaled_value_difference": 0.0,
+   "max_scaled_gradient_difference": 0.0,
+   "saved": [
+    {
+     "reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json",
+     "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+    },
+    {
+     "reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
+     "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587"
+    },
+    {
+     "reference": "inst/dev/rk/evidence/delays/stage1/reference.json",
+     "library_sha256": "cf75c96aef8b33b17e666d10cdc211ec70c6ebdb9938fa2a00d40b90d462394e"
+    }
+   ]
+  }
+ },
+ "observation-c-clang": {
+  "library_sha256": "e0c95fa26045006c1fb1aa123515b4e2fee95f2bd882ea4c2343385c1b909739",
+  "status": "PASS",
+  "points": 33,
+  "groups": 11,
+  "maxima": {
+   "oracle_abs_error": 2.2737367544323206e-12,
+   "fd_scaled_error": 2.376909904910077e-08,
+   "stan_raw_gradient_abs_difference": 0.0012102243344997987,
+   "attribution_abs_residual": 3.615562121163914e-08,
+   "attribution_scaled_residual": 3.144174322213141e-08,
+   "stan_minus_compiled_spread": 4.092726157978177e-12
+  },
+  "regression": {
+   "points": 105,
+   "bit_identical_points": 105,
+   "max_scaled_value_difference": 0.0,
+   "max_scaled_gradient_difference": 0.0,
+   "saved": [
+    {
+     "reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json",
+     "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+    },
+    {
+     "reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
+     "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587"
+    },
+    {
+     "reference": "inst/dev/rk/evidence/delays/stage1/reference.json",
+     "library_sha256": "cf75c96aef8b33b17e666d10cdc211ec70c6ebdb9938fa2a00d40b90d462394e"
+    }
+   ]
+  }
+ },
+ "observation-c-gcc": {
+  "library_sha256": "dee6cbaed37a5bc8e645efea664bef395de0950ed8ec42d595d6812644690c58",
+  "status": "PASS",
+  "points": 33,
+  "groups": 11,
+  "maxima": {
+   "oracle_abs_error": 2.2737367544323206e-12,
+   "fd_scaled_error": 2.376909904910077e-08,
+   "stan_raw_gradient_abs_difference": 0.0012102243344997987,
+   "attribution_abs_residual": 3.615562121163914e-08,
+   "attribution_scaled_residual": 3.144174322213141e-08,
+   "stan_minus_compiled_spread": 4.092726157978177e-12
+  },
+  "regression": {
+   "points": 105,
+   "bit_identical_points": 105,
+   "max_scaled_value_difference": 0.0,
+   "max_scaled_gradient_difference": 0.0,
+   "saved": [
+    {
+     "reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json",
+     "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+    },
+    {
+     "reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
+     "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587"
+    },
+    {
+     "reference": "inst/dev/rk/evidence/delays/stage1/reference.json",
+     "library_sha256": "cf75c96aef8b33b17e666d10cdc211ec70c6ebdb9938fa2a00d40b90d462394e"
+    }
+   ]
+  }
+ },
+ "increment": "delays (todo 0eot7ca)",
+ "previous_model_commit": "18931e909db0b918b97e94c82044e02538916bf4",
+ "fits": 0,
+ "chains": 0
+}

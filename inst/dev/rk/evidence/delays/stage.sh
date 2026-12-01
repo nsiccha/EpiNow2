@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# One stage of the delay increment, end to end: native Julia check against the
+# previous model, C++ emission, static Enzyme wrapper, native LLVM and portable
+# C builds, references, and compiled checks. Run under a compute token from the
+# repository root:
+#
+#   bash inst/dev/rk/evidence/delays/stage.sh STAGE OUTPUT_DIRECTORY
+#
+# STAGE is stage1 to stage4; the reference points of every stage up to STAGE
+# are checked, and the previous stage's accepted points are the regression.
+# Emission, wrapper and build reuse ../observation-params/.
+set -uo pipefail
+stage=$1
+out=$(mkdir -p "$2" && cd "$2" && pwd)
+here=inst/dev/rk/evidence/delays
+observation=inst/dev/rk/evidence/observation-params
+env=.cache/rk/nb2-b20a/env # ReactiveKernels b20a54ee, RKDK 0.1.20, Julia 1.10
+case $stage in
+  stage1) stages="stage1"
+    previous=4137bc5fb3b7576318fd7b0042ca837f194a6b6d # last commit of model cdb0adb9
+    earlier=() ;;
+  stage2) stages="stage1 stage2"
+    previous=18931e909db0b918b97e94c82044e02538916bf4 # stage 1 model 21627ba8
+    earlier=(stage1) ;;
+  stage3) stages="stage1 stage2 stage3"
+    previous=cbc90c467dd10639f84ba06114ddeadcdeced282 # stage 2 model 21dbebc1
+    earlier=(stage2) ;;
+  stage4) stages="stage1 stage2 stage3 stage4"
+    previous=713a75a843a408577efd192e9cd03b228146b224 # stage 3 model d7264202
+    earlier=(stage3) ;;
+  *) echo "unknown stage $stage"; exit 64 ;;
+esac
+set -e
+echo "== emission"
+rm -rf "$out/emit"
+julia --startup-file=no --project="$env" "$observation/emit.jl" "$out/emit"
+python3 "$observation/make_wrapper.py" "$out/emit/schema.json" observation.cpp \
+  epinow2_observation "$out/emit/enzyme-wrapper.cpp"
+echo "== native Julia against the previous accepted model"
+python3 "$observation/julia_inputs.py" .cache/rk/combined-404f/inputs/schema.json \
+  inst/dev/rk/evidence/combined-nb2-gp/reference.json "$out/combined_points.jl"
+python3 "$observation/julia_inputs.py" "$observation/stage3/schema.json" \
+  "$observation/stage3/reference.json" "$out/observation_points.jl"
+earlier_points=()
+regressions=()
+for e in "${earlier[@]}"; do
+  python3 "$observation/julia_inputs.py" "$here/$e/schema.json" "$here/$e/reference.json" \
+    "$out/delay_${e}_points.jl"
+  earlier_points+=("$out/delay_${e}_points.jl")
+  regressions+=(--regression "$here/$e/reference.json" "$here/$e/llvm-results.json")
+done
+julia --startup-file=no --project="$env" "$here/check_native.jl" "$previous" \
+  "$out/combined_points.jl" "$out/observation_points.jl" "${earlier_points[@]}" \
+  | tee "$out/native-check.log"
+echo "== builds"
+build_status=0
+bash "$observation/build.sh" "$out" > "$out/build.log" 2>&1 || build_status=$?
+grep -v -E '^[0-9a-f]{64} ' "$out/build.log" | tail -20
+echo "build_status=$build_status"
+echo "== references ($stages)"
+mkdir -p "$out/reference"
+# shellcheck disable=SC2086
+Rscript "$here/make_reference.R" .cache/rk/reference-model.rds "$out/reference" $stages \
+  > "$out/reference/reference.log" 2>&1
+grep -E 'spread|Evaluated' "$out/reference/reference.log"
+echo "== compiled checks"
+check() {
+  python3 "$here/check_compiled.py" --library "$1" --reference "$out/reference/reference.json" \
+    --schema "$out/emit/schema.json" --output "$2" \
+    --regression inst/dev/rk/evidence/combined-nb2-gp/reference.json \
+      inst/dev/rk/evidence/combined-nb2-gp/llvm-results.json \
+    --regression "$observation/stage3/reference.json" \
+      "$observation/stage3-enzyme-6290f193/llvm-results.json" "${regressions[@]}"
+}
+check "$out/llvm/observation-llvm.so" "$out/llvm-results.json"
+for library in "$out"/c/observation-c-*.so; do
+  [ -e "$library" ] || { echo "portable C: no library built"; continue; }
+  tag=$(basename "$library" .so)
+  check "$library" "$out/$tag-results.json"
+  python3 - "$out/llvm-results.json" "$out/$tag-results.json" <<'PY'
+import json, sys
+a, b = (json.load(open(p)) for p in sys.argv[1:])
+pairs = [(x, y) for ga, gb in zip(a["results"], b["results"])
+         for x, y in zip(ga["points"], gb["points"])]
+same = sum(x["value_bits"] == y["value_bits"] and x["gradient_bits"] == y["gradient_bits"]
+           for x, y in pairs)
+print(f"{sys.argv[2]}: bit-identical to native LLVM at {same} of {len(pairs)} points")
+assert same == len(pairs)
+PY
+done
+echo "STAGE_DONE build_status=$build_status"

@@ -1,0 +1,65 @@
+WHY_LONG: the reason is 224 characters; the user reads it at a glance on /compute, so name the result in a short line next time
+TOKEN_ACQUIRED tok7 (queue)
+HOST_LOAD at=grant load=31.69/36.98/39.09 cpus=32 cores=16 holders=17 (a token reserves no CPU: compare timings only at similar load)
+CPU_CAP cpus=1 (standard lane; the run gets at most 1 CPU of time however many threads it starts; thread pools: OPENBLAS_NUM_THREADS=1 (lane), OMP_NUM_THREADS=1 (lane), PJRT_NPROC=1 (lane))
+== emission
+model_sha256 8970afcd77afd72b72f251cdda5c978557e186226f9243d389f50f234082c15f
+reactivekernels_commit b20a54eee6bd21089e799efb2a2708bfb2b03af4
+reactivekernels_version 0.1.444
+distribution_kernels_version 0.1.20
+julia 1.10.12
+observation_cpp_sha256 9c9308e19ce61bc3fa268cb783c21d00b569f8f7d7062ac80712a63a82ff6782
+observation_cpp_bytes 915183
+wrote /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/stage4-run2/emit/enzyme-wrapper.cpp inputs 53
+== native Julia against the previous accepted model
+30 points written
+57 points written
+51 points written
+identical (===) to 713a75a843a408577efd192e9cd03b228146b224 at 138 of 138 points; inputs at their off values: any_accumulate, accumulate
+== builds
+/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe: OK
+== A: static Enzyme export and native LLVM library
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/stage4-run2/export/manifest.json
+runtime_activity_mentions=0
+== B: portable C
+cbe_log_lines=0
+gcc build warnings: 5
+clang build warnings: 645
+kernel-clang.su largest_frame=8136 total_frames=20448
+kernel-gcc.su largest_frame=22064 total_frames=37448
+BUILD_DONE
+build_status=0
+== references (stage1 stage2 stage3 stage4)
+gt2_rep2_nb2_matern32: Stan-minus-oracle spread 3.552714e-14, transform Jacobian error 3.108624e-15
+rep3_poisson_gp_off: Stan-minus-oracle spread 1.136868e-13, transform Jacobian error 2.020606e-14
+no_reporting_nb2_SE: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 3.108624e-15
+shared_component_nb2_hold: Stan-minus-oracle spread 7.105427e-15, transform Jacobian error 2.664535e-15
+types_reversed_unit_nb2_more_basis: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 3.108624e-15
+all_composed_SE_length100_basis16: Stan-minus-oracle spread 2.273737e-13, transform Jacobian error 7.81597e-14
+est_gt_nb2_matern32: Stan-minus-oracle spread 3.552714e-14, transform Jacobian error 3.552714e-15
+est_reporting_poisson_gp_off: Stan-minus-oracle spread 0, transform Jacobian error 2.309264e-14
+est_both_composed_nb2_SE: Stan-minus-oracle spread 2.4869e-14, transform Jacobian error 2.664535e-15
+est_shared_partial_nb2_hold: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.88658e-15
+all_estimated_SE_length100_basis16: Stan-minus-oracle spread 3.410605e-12, transform Jacobian error 1.136868e-13
+trunc_nb2_matern32: Stan-minus-oracle spread 6.394885e-14, transform Jacobian error 3.108624e-15
+trunc_composed_poisson_gp_off: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.020606e-14
+trunc_no_reporting_nb2_SE: Stan-minus-oracle spread 0, transform Jacobian error 3.108624e-15
+trunc_longer_than_window_short_series: Stan-minus-oracle spread 3.552714e-15, transform Jacobian error 6.383782e-16
+trunc_estimated_nb2_hold: Stan-minus-oracle spread 6.394885e-14, transform Jacobian error 1.554312e-15
+all_truncated_SE_length100_basis16: Stan-minus-oracle spread 2.955858e-12, transform Jacobian error 1.136868e-13
+accumulate3_nb2_matern32: Stan-minus-oracle spread 2.4869e-14, transform Jacobian error 1.110223e-15
+accumulate2_truncated_poisson_gp_off: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 1.421085e-14
+accumulate7_week_estimated_nb2_SE: Stan-minus-oracle spread 1.421085e-14, transform Jacobian error 3.552714e-15
+all_accumulated_SE_length100_basis16: Stan-minus-oracle spread 2.16005e-12, transform Jacobian error 1.136868e-13
+Evaluated 63 points in 21 groups; zero sampler chains
+== compiled checks
+PASS 63 points in 21 groups; {"oracle_abs_error": 2.27e-12, "fd_scaled_error": 2.38e-08, "stan_raw_gradient_abs_difference": 0.00121, "attribution_abs_residual": 3.62e-08, "attribution_scaled_residual": 3.14e-08, "stan_minus_compiled_spread": 4.09e-12}
+regression: {"points": 138, "bit_identical_points": 138, "max_scaled_value_difference": 0.0, "max_scaled_gradient_difference": 0.0, "saved": [{"reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json", "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"}, {"reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json", "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587"}, {"reference": "inst/dev/rk/evidence/delays/stage3/reference.json", "library_sha256": "1b655142c1ba8684df998deff11ebf92885a8736cc13a6ef571fe6535f903aea"}]}
+PASS 63 points in 21 groups; {"oracle_abs_error": 2.27e-12, "fd_scaled_error": 2.38e-08, "stan_raw_gradient_abs_difference": 0.00121, "attribution_abs_residual": 3.62e-08, "attribution_scaled_residual": 3.14e-08, "stan_minus_compiled_spread": 4.09e-12}
+regression: {"points": 138, "bit_identical_points": 138, "max_scaled_value_difference": 0.0, "max_scaled_gradient_difference": 0.0, "saved": [{"reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json", "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"}, {"reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json", "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587"}, {"reference": "inst/dev/rk/evidence/delays/stage3/reference.json", "library_sha256": "1b655142c1ba8684df998deff11ebf92885a8736cc13a6ef571fe6535f903aea"}]}
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/stage4-run2/observation-c-clang-results.json: bit-identical to native LLVM at 63 of 63 points
+PASS 63 points in 21 groups; {"oracle_abs_error": 2.27e-12, "fd_scaled_error": 2.38e-08, "stan_raw_gradient_abs_difference": 0.00121, "attribution_abs_residual": 3.62e-08, "attribution_scaled_residual": 3.14e-08, "stan_minus_compiled_spread": 4.09e-12}
+regression: {"points": 138, "bit_identical_points": 138, "max_scaled_value_difference": 0.0, "max_scaled_gradient_difference": 0.0, "saved": [{"reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json", "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"}, {"reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json", "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587"}, {"reference": "inst/dev/rk/evidence/delays/stage3/reference.json", "library_sha256": "1b655142c1ba8684df998deff11ebf92885a8736cc13a6ef571fe6535f903aea"}]}
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/stage4-run2/observation-c-gcc-results.json: bit-identical to native LLVM at 63 of 63 points
+STAGE_DONE build_status=0
+HOST_LOAD at=release load=32.91/35.94/38.37 held=185s

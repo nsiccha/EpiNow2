@@ -1,0 +1,29 @@
+kernel.c: In function ‘llvm_icmp_eq_u64x16’:
+kernel.c:617:55: note: the ABI for passing parameters with 128-byte alignment has changed in GCC 4.6
+  617 | static __forceinline struct l_vector_16_llvm_cbe_bool llvm_icmp_eq_u64x16(struct l_vector_16_uint64_t l, struct l_vector_16_uint64_t r) {
+      |                                                       ^~~~~~~~~~~~~~~~~~~
+kernel.c: In function ‘augmented_epinow2_observation’:
+kernel.c:16887:11: warning: ‘memcpy’ writing between 9223372036854775808 and 18446744073709551608 bytes into a region of size between 128 and 9223372036854775807 [-Wstringop-overflow=]
+16887 |   _2153 = memcpy(_2152, llvm_cbe__buffer351_2e_0, _2150);
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:16886:21: note: destination object of size [128, 9223372036854775807] allocated by ‘malloc’
+16886 |   _2152 =  /*tail*/ malloc(_2151);
+      |                     ^~~~~~~~~~~~~
+kernel.c:25148:11: warning: ‘memcpy’ writing between 9223372036854775808 and 18446744073709551608 bytes into a region of size between 128 and 9223372036854775807 [-Wstringop-overflow=]
+25148 |   _2444 = memcpy(_2443, llvm_cbe__buffer483_2e_0, _2441);
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:25147:21: note: destination object of size [128, 9223372036854775807] allocated by ‘malloc’
+25147 |   _2443 =  /*tail*/ malloc(_2442);
+      |                     ^~~~~~~~~~~~~
+kernel.c:28790:11: warning: ‘memcpy’ writing between 9223372036854775808 and 18446744073709551608 bytes into a region of size between 128 and 9223372036854775807 [-Wstringop-overflow=]
+28790 |   _2613 = memcpy(_2612, llvm_cbe__buffer547_2e_0, _2610);
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:28789:21: note: destination object of size [128, 9223372036854775807] allocated by ‘malloc’
+28789 |   _2612 =  /*tail*/ malloc(_2611);
+      |                     ^~~~~~~~~~~~~
+kernel.c:44422:11: warning: ‘memcpy’ writing between 9223372036854775808 and 18446744073709551608 bytes into a region of size between 128 and 9223372036854775807 [-Wstringop-overflow=]
+44422 |   _2994 = memcpy(_2993, llvm_cbe__buffer651_2e_0, _2991);
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:44421:21: note: destination object of size [128, 9223372036854775807] allocated by ‘malloc’
+44421 |   _2993 =  /*tail*/ malloc(_2992);
+      |                     ^~~~~~~~~~~~~

@@ -1,0 +1,34 @@
+/home/niko/scratch/kb-agent-artifacts/Enzyme/enzyme-static-71799732/LLVMEnzyme-21.so: OK
+/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe: OK
+72d93ac55d215c51a6b44e4e88841324d092e47f27696828b2822d244d4143ba  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/emit/enzyme-wrapper.cpp
+07cbad1a7394b1ac3b6fe9d6a303a6fac4c625691877be616c68492675e64d77  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/emit/epinow2_infections.cpp
+d8807774cf6ca0c11488eac2b59732a7b0eab4d4d1bdcd249c4d6ad117d78798  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/emit/epinow2_R.cpp
+ede5efe8c10dfd1940391aeb790704df7a36e5a65505dd4200b51f1559f84566  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/emit/epinow2_reports.cpp
+974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/emit/gp_basis.cpp
+bb32f2abf2a144c6539da612cf58b2dfc827c18c034d9a425464fb9764187a2c  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/emit/gp_full.cpp
+c57071bad8b1a52b8771684c3346382a2bd086c34d7373f0263a176aaeadf320  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/emit/gp_staged.cpp
+f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee  inst/dev/rk/evidence/observation-params/rmath-bridge.c
+== A: static Enzyme export and native LLVM library
+/home/niko/scratch/kb-agent-tmp/EpiNow2-rk/claude-1000/-home-niko--local-state-kb-agents-worktrees-EpiNow2-rk/48f0810a-1576-4945-b716-96764e151f51/scratchpad/run-71799732/build/export/manifest.json
+runtime_activity_mentions=0
+5c22f91728af8ab88efa3b1d98b4fc6b1066e76fd28f71dadce53e8598f62fe2  /home/niko/scratch/kb-agent-tmp/EpiNow2-rk/claude-1000/-home-niko--local-state-kb-agents-worktrees-EpiNow2-rk/48f0810a-1576-4945-b716-96764e151f51/scratchpad/run-71799732/build/export/primal.ll
+887a886e1aae9cd81bba345383a6c5e476e5c04f0f13c96a1c5393cc6bb5b933  /home/niko/scratch/kb-agent-tmp/EpiNow2-rk/claude-1000/-home-niko--local-state-kb-agents-worktrees-EpiNow2-rk/48f0810a-1576-4945-b716-96764e151f51/scratchpad/run-71799732/build/export/enzyme.ll
+d033377c030a58f717e11a5d5f08780c55399de908ea6df00d6dc9a1767dba6f  /home/niko/scratch/kb-agent-tmp/EpiNow2-rk/claude-1000/-home-niko--local-state-kb-agents-worktrees-EpiNow2-rk/48f0810a-1576-4945-b716-96764e151f51/scratchpad/run-71799732/build/export/optimized.ll
+== B: portable C
+cbe_log_lines=0
+0d2e51ce122dc01e57a2c65618e25b70de901fba89f09ae89cc105196363fe70  /home/niko/scratch/kb-agent-tmp/EpiNow2-rk/claude-1000/-home-niko--local-state-kb-agents-worktrees-EpiNow2-rk/48f0810a-1576-4945-b716-96764e151f51/scratchpad/run-71799732/build/c/kernel.c
+gcc build warnings: 0
+clang build warnings: 788
+kernel-clang.su largest_frame=5640
+kernel-gcc.su largest_frame=14960
+0000000000048c40 T gp_basis
+000000000004a080 T gp_full
+00000000000491f0 T gp_full_gradient
+0000000000050550 T gp_full_value
+00000000000506d0 T gp_staged
+0000000000049710 T gp_staged_gradient
+00000000000567d0 T gp_staged_value
+995c7c00ba8f26274e1d79d84b9b60c6f6e10485298e617864beb3cc9bb588d2  /home/niko/scratch/kb-agent-tmp/EpiNow2-rk/claude-1000/-home-niko--local-state-kb-agents-worktrees-EpiNow2-rk/48f0810a-1576-4945-b716-96764e151f51/scratchpad/run-71799732/build/llvm/package-llvm.so
+33bc17e1f7f90a4b6382a983103d969669c3a2c17fe833c32be86f79840cab39  /home/niko/scratch/kb-agent-tmp/EpiNow2-rk/claude-1000/-home-niko--local-state-kb-agents-worktrees-EpiNow2-rk/48f0810a-1576-4945-b716-96764e151f51/scratchpad/run-71799732/build/c/package-c-clang.so
+8e8c009f4e6bf7b27e56d8141983e6f6e6340a79ab2c0479af4e759b0e6f3261  /home/niko/scratch/kb-agent-tmp/EpiNow2-rk/claude-1000/-home-niko--local-state-kb-agents-worktrees-EpiNow2-rk/48f0810a-1576-4945-b716-96764e151f51/scratchpad/run-71799732/build/c/package-c-gcc.so
+BUILD_DONE

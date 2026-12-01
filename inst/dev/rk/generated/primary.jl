@@ -5,13 +5,61 @@ using ReactiveKernels
 using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     normal, lognormal, gamma, poisson, negative_binomial2
 
+# Upstream get_delay_rev_pmf's composition of one delay type, before its
+# truncation and reversal: the type's nonparametric components convolved in
+# order. Type d holds components delay_types_groups[d]:(delay_types_groups[d +
+# 1] - 1); component c is segment delay_types_id[c] of the ragged delay_np_pmf.
+@kernel composed_delay_pmf(delay_np_pmf::Vector{Float64},
+    delay_np_pmf_groups::Vector{Int64}, delay_types_groups::Vector{Int64},
+    delay_types_id::Vector{Int64}, delay_id::Int64) = begin
+    pmf = begin
+        first_c = delay_types_groups[delay_id]
+        last_c = delay_types_groups[delay_id + 1] - 1
+        len = 1
+        for c in first_c:last_c
+            np = delay_types_id[c]
+            len += delay_np_pmf_groups[np + 1] - delay_np_pmf_groups[np] - 1
+        end
+        out = zeros(len)
+        n = 0
+        for c in first_c:last_c
+            np = delay_types_id[c]
+            start = delay_np_pmf_groups[np]
+            m = delay_np_pmf_groups[np + 1] - start
+            if n == 0
+                for j in 1:m
+                    out[j] = delay_np_pmf[start + j - 1]
+                end
+            else
+                previous = zeros(n)
+                for i in 1:n
+                    previous[i] = out[i]
+                end
+                for i in 1:(n + m - 1)
+                    out[i] = 0.0
+                end
+                for i in 1:n
+                    for j in 1:m
+                        out[i + j - 1] += previous[i] * delay_np_pmf[start + j - 1]
+                    end
+                end
+            end
+            n = n == 0 ? m : n + m - 1
+        end
+        out
+    end
+    return pmf
+end
+
 @kernel primary_rt_delay(q::Vector{Float64}, cases::Vector{Int64},
-    case_times::Vector{Int64}, generation_pmf::Vector{Float64},
+    case_times::Vector{Int64}, delay_np_pmf::Vector{Float64},
+    delay_np_pmf_groups::Vector{Int64}, delay_types_groups::Vector{Int64},
+    delay_types_id::Vector{Int64}, delay_id_generation_time::Int64,
     n_time::Int64, seeding_time::Int64, rt_meanlog::Float64,
     rt_sdlog::Float64, initial_sd::Float64, initial_window::Int64,
     growth_tolerance::Float64, growth_max_steps::Int64,
     obs_weight::Float64, bp_n::Int64, breakpoints::Vector{Int64},
-    n_centre::Int64, reporting_pmf::Vector{Float64}, bp_prior_sd::Float64,
+    n_centre::Int64, delay_id_reporting::Int64, bp_prior_sd::Float64,
     gp_on::Bool, gp_M::Int64, gp_L::Float64, gp_future_fixed::Bool,
     gp_fixed_from::Int64, alpha_prior_mean::Float64, alpha_prior_sd::Float64,
     rho_prior_meanlog::Float64, rho_prior_sdlog::Float64,
@@ -21,11 +69,15 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     params_upper::Vector{Float64}, prior_dist::Vector{Int64},
     prior_dist_params::Vector{Float64}, overdispersion_index::Int64,
     week_effect::Int64, day_of_week::Vector{Int64}, obs_scale::Bool,
-    fraction_observed::Float64, fraction_index::Int64) = begin
+    fraction_observed::Float64, fraction_index::Int64,
+    delay_np_est_groups::Vector{Int64}, delay_np_est_alpha::Vector{Float64},
+    delay_np_est_pos::Vector{Int64}, delay_id_truncation::Int64,
+    any_accumulate::Bool, accumulate::Vector{Int64}) = begin
 
     # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...,
-    #      log(alpha), rho, eta..., params..., week...]
+    #      log(alpha), rho, eta..., params..., week..., log(delay_np_est_raw)...]
     # The week_effect - 1 week coordinates exist only when week_effect > 1.
+    # One delay coordinate per entry of delay_np_est_alpha.
     # The bp_sd/effect coordinates are absent when bp_n == 0.
     # One model, runtime GP on/off; all deterministic/simulation queries are
     # WANT cuts of this same graph. Alpha/rho/eta coordinates exist only on.
@@ -35,6 +87,7 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     gp_offset = bp_n > 0 ? bp_n + 3 : 2
     params_offset = gp_offset + (gp_on ? gp_M + 2 : 0)
     week_offset = params_offset + length(params_lower)
+    delay_np_offset = week_offset + (week_effect > 1 ? week_effect - 1 : 0)
     gp_noise_time = gp_stationary ? n_time : n_time - 1
     gp_dimension = gp_on ? (gp_future_fixed ? gp_noise_time - (n_time - n_centre) + gp_fixed_from : gp_noise_time) : 0
     gp_alpha = gp_on ? exp(q[gp_offset + 1]) : 0.0
@@ -174,6 +227,50 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
         path
     end
     reproduction_number = R[1]
+    # Upstream combine_np_pmf: estimated nonparametric delays are Dirichlet
+    # draws through gamma(alpha, 1) raw values, normalised within each segment
+    # delay_np_est_groups[i]:(delay_np_est_groups[i + 1] - 1) and written to
+    # delay_np_pmf at delay_np_est_pos; every other entry stays fixed.
+    delay_np_est_raw = begin
+        raw = zeros(length(delay_np_est_alpha))
+        for j in eachindex(delay_np_est_alpha)
+            raw[j] = exp(q[delay_np_offset + j])
+        end
+        raw
+    end
+    delay_np_pmf_use = begin
+        pmf = zeros(length(delay_np_pmf))
+        for k in eachindex(delay_np_pmf)
+            pmf[k] = delay_np_pmf[k]
+        end
+        for i in 1:(length(delay_np_est_groups) - 1)
+            segment_sum = 0.0
+            for j in delay_np_est_groups[i]:(delay_np_est_groups[i + 1] - 1)
+                segment_sum += delay_np_est_raw[j]
+            end
+            for j in delay_np_est_groups[i]:(delay_np_est_groups[i + 1] - 1)
+                pmf[delay_np_est_pos[j]] = delay_np_est_raw[j] / segment_sum
+            end
+        end
+        pmf
+    end
+    # delays_np_lp: gamma(alpha, 1) on each raw value, with the Jacobian of
+    # Stan's log transform for vector<lower = 0>.
+    delay_np_log_prior = begin
+        total = 0.0
+        for j in eachindex(delay_np_est_alpha)
+            total += gamma(delay_np_est_alpha[j], 1.0).logpdf(delay_np_est_raw[j]) +
+                q[delay_np_offset + j]
+        end
+        total
+    end
+    generation_pmf = composed_delay_pmf(delay_np_pmf_use, delay_np_pmf_groups,
+        delay_types_groups, delay_types_id, delay_id_generation_time)
+    # As upstream, any nonzero delay_id_reporting selects a reporting delay.
+    reporting_pmf = delay_id_reporting != 0 ?
+        composed_delay_pmf(delay_np_pmf_use, delay_np_pmf_groups, delay_types_groups,
+            delay_types_id, delay_id_reporting) :
+        zeros(0)
     gt_rev_pmf = begin
         mass = 0.0
         for k in 2:length(generation_pmf)
@@ -401,11 +498,48 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     log_prior = gp_log_prior + initial_rt_log_prior + initial_rt_relative_log_jacobian +
         positive_log_jacobian + breakpoint_log_prior +
         normal(initial_guess, initial_sd).logpdf(q[2]) + params_log_prior +
-        params_log_jacobian + week_log_jacobian
+        params_log_jacobian + week_log_jacobian + delay_np_log_prior
+    # Upstream truncate_obs: the observed window is the first n_centre days.
+    # With a truncation delay (any nonzero delay_id_truncation, as upstream),
+    # its last days are multiplied by the reversed cumulative truncation PMF.
+    truncation_pmf = delay_id_truncation != 0 ?
+        composed_delay_pmf(delay_np_pmf_use, delay_np_pmf_groups, delay_types_groups,
+            delay_types_id, delay_id_truncation) :
+        zeros(0)
+    truncation_rev_cmf = begin
+        cmf = zeros(length(truncation_pmf))
+        running = 0.0
+        for k in eachindex(truncation_pmf)
+            running += truncation_pmf[k]
+            cmf[length(truncation_pmf) - k + 1] = running
+        end
+        cmf
+    end
+    obs_reports = begin
+        out = zeros(n_centre)
+        for day in 1:n_centre
+            out[day] = reports[day]
+        end
+        joint = min(n_centre, length(truncation_rev_cmf))
+        for j in 1:joint
+            out[n_centre - joint + j] = out[n_centre - joint + j] *
+                truncation_rev_cmf[length(truncation_rev_cmf) - joint + j]
+        end
+        # Upstream accumulate_reports: a nonzero accumulate[i] adds day i's
+        # (already accumulated) reports to day i + 1, within the window.
+        if any_accumulate
+            for i in 1:(n_centre - 1)
+                if accumulate[i] != 0
+                    out[i + 1] = out[i + 1] + out[i]
+                end
+            end
+        end
+        out
+    end
     log_lik = begin
         terms = zeros(length(cases))
         for i in eachindex(cases)
-            rate = reports[case_times[i]]
+            rate = obs_reports[case_times[i]]
             terms[i] = obs_weight * if observation_family == 1
                 # Upstream reporting_phi has no density clamp or RNG fallback.
                 phi = 1.0 / (dispersion * dispersion)
@@ -424,12 +558,14 @@ function primary_rt_delay_fixture()
     (; q = [log(1.15), log(10.0), log(0.15), 0.12, -0.2,
             log(0.15), log(5.0), -0.4, 0.2, 0.6, -0.3],
        cases = Int64[9, 12, 12, 13, 13, 15, 16, 16, 18, 19, 20, 22],
-       case_times = Int64.(1:12), generation_pmf = [0.0, 0.2, 0.5, 0.3],
+       case_times = Int64.(1:12), delay_np_pmf = [0.0, 0.2, 0.5, 0.3, 0.2, 0.5, 0.3],
+       delay_np_pmf_groups = Int64[1, 5, 8], delay_types_groups = Int64[1, 2, 3],
+       delay_types_id = Int64[1, 2], delay_id_generation_time = Int64(1),
        n_time = Int64(15), seeding_time = Int64(3), rt_meanlog = log(1.1),
        rt_sdlog = 0.4, initial_sd = 2.0, initial_window = Int64(7),
        growth_tolerance = 1e-3, growth_max_steps = Int64(100), obs_weight = 1.0,
        bp_n = Int64(2), breakpoints = Int64[fill(1,4); fill(2,4); fill(3,7)],
-       n_centre = Int64(12), reporting_pmf = [0.2, 0.5, 0.3], bp_prior_sd = 0.1,
+       n_centre = Int64(12), delay_id_reporting = Int64(2), bp_prior_sd = 0.1,
        gp_on = true, gp_M = Int64(4), gp_L = 1.5, gp_future_fixed = false,
        gp_fixed_from = Int64(0), alpha_prior_mean = 0.0, alpha_prior_sd = 0.2,
        rho_prior_meanlog = log(7.0), rho_prior_sdlog = 0.5,
@@ -439,5 +575,8 @@ function primary_rt_delay_fixture()
        params_upper = Float64[], prior_dist = Int64[],
        prior_dist_params = Float64[], overdispersion_index = Int64(0),
        week_effect = Int64(1), day_of_week = ones(Int64, 15),
-       obs_scale = false, fraction_observed = 1.0, fraction_index = Int64(0))
+       obs_scale = false, fraction_observed = 1.0, fraction_index = Int64(0),
+       delay_np_est_groups = Int64[1], delay_np_est_alpha = Float64[],
+       delay_np_est_pos = Int64[], delay_id_truncation = Int64(0),
+       any_accumulate = false, accumulate = Int64[])
 end

@@ -1,0 +1,17 @@
+kernel.c: In function ‘llvm_icmp_eq_u64x16’:
+kernel.c:590:55: note: the ABI for passing parameters with 128-byte alignment has changed in GCC 4.6
+  590 | static __forceinline struct l_vector_16_llvm_cbe_bool llvm_icmp_eq_u64x16(struct l_vector_16_uint64_t l, struct l_vector_16_uint64_t r) {
+      |                                                       ^~~~~~~~~~~~~~~~~~~
+kernel.c: In function ‘augmented_epinow2_observation’:
+kernel.c:15476:11: warning: ‘memcpy’ writing between 9223372036854775808 and 18446744073709551608 bytes into a region of size between 128 and 9223372036854775807 [-Wstringop-overflow=]
+15476 |   _2023 = memcpy(_2022, llvm_cbe__buffer319_2e_0, _2020);
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:15475:21: note: destination object of size [128, 9223372036854775807] allocated by ‘malloc’
+15475 |   _2022 =  /*tail*/ malloc(_2021);
+      |                     ^~~~~~~~~~~~~
+kernel.c:37092:11: warning: ‘memcpy’ writing between 9223372036854775808 and 18446744073709551608 bytes into a region of size between 128 and 9223372036854775807 [-Wstringop-overflow=]
+37092 |   _2672 = memcpy(_2671, llvm_cbe__buffer523_2e_0, _2669);
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+kernel.c:37091:21: note: destination object of size [128, 9223372036854775807] allocated by ‘malloc’
+37091 |   _2671 =  /*tail*/ malloc(_2670);
+      |                     ^~~~~~~~~~~~~

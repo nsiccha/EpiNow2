@@ -1,0 +1,335 @@
+# Composed and estimated nonparametric delays
+
+This increment replaces the shared model's two fixed PMFs
+(`generation_pmf`, `reporting_pmf`) with upstream `estimate_infections`'s
+delay data: nonparametric components in one ragged vector, combined per
+delay type by `get_delay_rev_pmf`. The model is the one authored graph,
+`../../generated/primary.jl`. Each stage is accepted on its own; this file
+records the stages accepted so far. Parametric delays (`delay_types_p`) are
+not supported yet.
+
+All checks are fixed-point evaluations. No fits, chains or sampler runs were
+involved, and the cached upstream model (`.cache/rk/reference-model.rds`,
+main `5f089a4d`, rstan 2.32.7 with StanHeaders 2.39.1) was evaluated with zero
+chains.
+
+## Model inputs
+
+Six inputs replace `generation_pmf` and `reporting_pmf`, with upstream's names
+and meanings. Sizes are run-time inputs.
+
+| Input | Meaning |
+|---|---|
+| `delay_np_pmf`, `delay_np_pmf_groups` | All nonparametric components in one vector; component `k` is `delay_np_pmf[groups[k]:(groups[k + 1] - 1)]`. |
+| `delay_types_groups`, `delay_types_id` | Delay type `d` is the list of components `delay_types_groups[d]:(delay_types_groups[d + 1] - 1)`; entry `c` of that list names segment `delay_types_id[c]`. A segment may appear in several types, or twice in one. |
+| `delay_id_generation_time` | The generation time's delay type. |
+| `delay_id_reporting` | The reporting delay's type; 0 means no reporting delay. As upstream, any nonzero value selects a type. |
+| `delay_id_truncation` | The truncation delay's type (stage 3); 0 means none. As upstream, any nonzero value selects a type. |
+| `any_accumulate`, `accumulate` | Accumulated reporting (stage 4), upstream's names: with `any_accumulate`, a nonzero `accumulate[i]` adds day `i`'s observed reports to day `i + 1`. |
+| `delay_np_est_groups`, `delay_np_est_alpha`, `delay_np_est_pos` | Estimated nonparametric delays (stage 2). Estimated delay `i` has the raw values `groups[i]:(groups[i + 1] - 1)`, each with gamma shape `alpha[j]`, written to `delay_np_pmf` at position `pos[j]`. `[1]`, empty and empty switch them off. |
+
+A child kernel, `composed_delay_pmf`, convolves one type's components in
+order, starting from the first, as upstream `get_delay_rev_pmf` does. The
+model calls it for the generation time and for the reporting delay, and RK
+splices its graph into the model's at each call. The generation time is then
+left-truncated, renormalised and reversed, and the reporting delay reversed,
+as before.
+
+Estimated delays follow upstream's `combine_np_pmf` and `delays_np_lp`. Each
+raw value has one unconstrained coordinate, appended to `q` after the week
+coordinates: `raw = exp(q[k])`, with the log transform's Jacobian and a
+`gamma(alpha, 1)` prior. Within each estimated delay the raw values are
+normalised to sum to one (a Dirichlet draw) and replace `delay_np_pmf` at their
+positions. Every other entry, structural zeros included, stays fixed. The
+combined vector then feeds the composition above, so an estimated component can
+be convolved with fixed ones or used in both delay types.
+
+Truncation follows upstream's `truncate_obs`. The observed window is the
+first `n_centre` days of the expected reports (upstream's `ot`; later days are
+the forecast). The truncation type's composed PMF is cumulatively summed and
+reversed, and the window's last `min(n_centre, length)` days are multiplied by
+its last entries. This happens after the week effect and scaling, as upstream
+orders it. The likelihood reads these observed reports (`obs_reports`), as
+upstream's `report_lp` does. Without truncation they equal the first
+`n_centre` expected reports, so a case time past `n_centre` is out of range, as
+upstream's is.
+
+Accumulation follows upstream's `accumulate_reports`, after truncation. For
+each day `i` of the observed window but the last, in order, a nonzero
+`accumulate[i]` adds day `i`'s observed reports to day `i + 1`, so runs of
+accumulated days chain into the next reported day.
+
+Earlier data map to one component per type: `delay_np_pmf = [generation_pmf;
+reporting_pmf]`, two segments and two types (one type and
+`delay_id_reporting = 0` when `reporting_pmf` is empty). The model computes
+exactly the same numbers from that layout as before.
+
+## How it is checked (`stage.sh`)
+
+1. `check_native.jl`: every earlier accepted point gives values and
+   gradients identical (`===`) to the previous stage's model, with the new
+   inputs switched off. Points in the earlier inputs are first mapped to the
+   one-component layout. Stage 1 compares with `4137bc5f` (the last commit with
+   model `cdb0adb9`) at the 30 combined NB2/GP points and the 57 observation
+   points; stage 2 compares with `18931e90` (stage 1) at those and the 18
+   stage-1 points; stage 3 compares with `cbc90c46` (stage 2) at those and the
+   33 stage-2 points; stage 4 compares with `713a75a8` (stage 3) at those and
+   the 51 stage-3 points.
+2. Emission, the static Enzyme wrapper and the builds reuse
+   `../observation-params/` (`emit.jl`, `make_wrapper.py`, `build.sh`):
+   ReactiveKernels `b20a54ee` (0.1.444, RKDK 0.1.20), libEnzyme `6290f193`
+   (plugin `2a4a40ec`) with default options, native LLVM, and portable C from
+   the eight-patch LLVM-CBE (`7066cb08`) built with GCC 15.2 and Clang 21.1.
+3. `make_reference.R` with `reference.R`: an independent R oracle composes the
+   components with its own convolution and then evaluates the observation
+   oracle (`../observation-params/reference.R`). The cached Stan model
+   receives the ragged delay data unchanged and composes it itself, so
+   upstream's own `get_delay_rev_pmf` is what is compared. The RK-to-Stan
+   coordinate permutation and transforms are checked by perturbation, as
+   before.
+4. `check_compiled.py`: density against the oracle, gradient against
+   fourth-order finite differences and against Stan after attributing Stan's
+   implicit-root growth derivative; three repeats with unchanged input bytes;
+   malformed inputs; recovery; and every earlier accepted point against its
+   saved native outputs bit for bit.
+
+Upstream `R_to_r` (`inst/include/epinow2/R_to_r.hpp`) differentiates the
+growth rate implicitly in both of its inputs, `dr/dR = S0 / (R S1)` and
+`dr/dp_k = exp(-r k) / S1`. RK differentiates the finite Newton iteration
+instead. The attribution compares the two growth gradients over all of `q`:
+through `log R`, and from stage 2, through the generation-time PMF too.
+Central differences of the oracle's growth give the finite iteration's
+gradient. Stan's gradient minus RK's must equal the target's derivative in the
+growth rate times that difference, within 5e-7 absolute and 2e-7 scaled.
+
+Malformed delay layouts return a nonzero status without writing, and the
+next call recovers. The cases are:
+
+- a short `delay_np_pmf`;
+- a component naming a segment past the last;
+- a generation-time type of 0 or past the last;
+- a reporting type of -1 or past the last;
+- a segment offset of 0;
+- a decreasing segment offset (status 2, the negative-size allocation guard);
+- a type offset of 0;
+- a component of 0;
+- with estimated delays, a short `delay_np_est_alpha` or `delay_np_est_pos`,
+  a position of 0 or past `delay_np_pmf`, and a group end past the raw values;
+- a truncation type of -1 or past the last, and a case time past the observed
+  window;
+- with accumulation, an `accumulate` vector shorter than the window.
+
+A delay type with no components is within bounds. It composes to a zero PMF,
+as upstream's does. As the generation time or reporting delay it makes
+infections or expected reports after seeding zero; upstream's likelihood then
+rejects the draw, or gives -Inf for Poisson. The model gives -Inf (NaN for an
+empty generation time with Poisson observations). As the truncation it zeroes
+the last observed day's expected reports before accumulation, so the density
+is -Inf when that day has a positive count and nothing accumulates into it,
+and finite otherwise. Both are checked in every configuration with
+observations (`empty_delay_types` in the results).
+
+## Stage 1: composed fixed delays
+
+Six configurations, three points each (`stage1/reference.json`, 18 points):
+
+- generation time and reporting delay of two components each, with NB2 and a
+  Matérn GP;
+- a three-component reporting delay, Poisson, GP off;
+- a two-component generation time and no reporting delay, squared-exponential
+  GP;
+- one segment used twice in the reporting delay, nonstationary held forecast;
+- the generation time as type 2 and the reporting delay as type 1, with a unit
+  first component, 12 basis functions;
+- composed delays with estimated overdispersion, a 7-day week and an
+  estimated reporting fraction over 100 days with 16 basis functions.
+
+**Native LLVM: pass** (`stage1/llvm-results.json`, `stage1/receipt.json`).
+
+- References: Stan minus oracle is constant within each configuration (spread
+  at most 2.3e-13), and Stan's transform Jacobian equals the oracle's within
+  7.9e-14.
+- Density within 2.3e-12 of the oracle; gradient within 2.4e-8 (scaled) of
+  finite differences. Raw Stan gradient differences reach 1.2e-3; the growth
+  attribution explains them to 1.2e-8 absolute (7.2e-11 scaled).
+- Repeats, input preservation, malformed-input refusal and recovery pass in
+  every configuration.
+- The 87 earlier points (30 combined, saved library `e2f6c84e`; 57
+  observation, saved library `99aa5266`) reproduce their saved values and
+  gradients bit for bit, and native Julia agrees exactly
+  (`stage1/native-check.log`).
+
+**Portable C: pass** (`stage1/observation-c-gcc-results.json`,
+`stage1/observation-c-clang-results.json`). Both builds pass the same checks
+and are bit-identical to native LLVM at all 18 points; the regression is
+bit-identical at all 87. The CBE lowers the whole cut (`stage1/cbe.log` is
+empty). GCC prints the two known `-Wstringop-overflow` warnings in Enzyme's
+cache-growth code (`stage1/gcc-build.log`; snag `packed-cache-gro-086964ef`).
+Clang's warnings are generated-code style only
+(`stage1/clang-build-summary.txt`).
+
+## Stage 2: estimated nonparametric delays
+
+Five configurations, three points each, added to the stage-1 ones
+(`stage2/reference.json`, 33 points in 11 configurations):
+
+- an estimated generation time (its three nonzero entries; the structural zero
+  stays fixed), NB2 and a Matérn GP;
+- an estimated reporting delay, Poisson, GP off;
+- an estimated entry in each delay type, each composed with a fixed component,
+  squared-exponential GP;
+- two of a reporting component's three entries estimated, with the third a
+  structural zero, and that component used twice in the reporting delay,
+  nonstationary held forecast;
+- both estimated delays with estimated overdispersion, a 7-day week and an
+  estimated reporting fraction over 100 days with 16 basis functions (36
+  coordinates).
+
+**Native LLVM: pass** (`stage2/llvm-results.json`, `stage2/receipt.json`).
+
+- References: Stan minus oracle is constant within each configuration (spread
+  at most 3.4e-12), and Stan's transform Jacobian, the delay coordinates' log
+  transform included, equals the oracle's within 1.2e-13. The perturbation
+  check confirms that each delay coordinate is Stan's own
+  `delay_np_est_raw` coordinate.
+- The new points: density within 4.6e-13 of the oracle; gradient within 1.4e-8
+  (scaled) of finite differences. Raw Stan gradient differences reach 1.2e-3;
+  the two-input growth attribution explains them to 3.5e-8 absolute (3.1e-8
+  scaled). Without the generation-time route the 100-day configuration left
+  9.8e-7, so that route is real and is upstream's implicit derivative.
+- The stage-1 points are re-accepted on the new model with the same checks.
+- Repeats, input preservation, malformed-input refusal (five more cases with
+  estimated delays) and recovery pass in every configuration.
+- With the estimated-delay inputs off, the 105 earlier points (30 combined, 57
+  observation, 18 stage-1 delay points, saved library `cf75c96a`) reproduce
+  their saved values and gradients bit for bit, and native Julia agrees
+  exactly with the stage 1 model (`stage2/native-check.log`).
+
+**Portable C: pass** (`stage2/observation-c-gcc-results.json`,
+`stage2/observation-c-clang-results.json`), bit-identical to native LLVM at all
+33 points, with the regression bit-identical at all 105. The CBE lowers the
+whole cut. GCC prints the known Enzyme `-Wstringop-overflow` warning at four
+cache sites now (`stage2/gcc-build.log`); libEnzyme `a7119af7` removes it
+(snag `packed-cache-gro-086964ef`).
+
+## Stage 3: truncation
+
+Six configurations, three points each, added to the earlier ones
+(`stage3/reference.json`, 51 points in 17 configurations):
+
+- a three-day truncation with NB2 and a Matérn GP;
+- a truncation composed of two components, Poisson, GP off;
+- truncation without a reporting delay, squared-exponential GP;
+- a four-day truncation longer than a two-day observed window (one GP basis
+  function), so only its last two entries apply;
+- an estimated truncation delay, nonstationary held forecast;
+- truncation with both estimated delays, estimated overdispersion, a 7-day
+  week and an estimated reporting fraction over 100 days with 16 basis
+  functions (80 observed days and 20 forecast).
+
+**Native LLVM: pass** (`stage3/llvm-results.json`, `stage3/receipt.json`).
+
+- References: Stan minus oracle is constant within each configuration (spread
+  at most 3.0e-12 in the new ones), and Stan's transform Jacobian equals the
+  oracle's within 1.2e-13. Upstream receives `delay_id_truncation` and composes
+  and applies the truncation itself.
+- The new points: density within 4.6e-13 of the oracle; gradient within 1.6e-8
+  (scaled) of finite differences; raw Stan gradient differences up to 1.2e-3,
+  explained by the growth attribution to 3.5e-8 absolute.
+- The earlier points are re-accepted on the new model with the same checks.
+- Repeats, input preservation, malformed-input refusal and recovery pass in
+  every configuration. An empty truncation type gives -Inf.
+- With truncation off, the 120 earlier points (30 combined, 57 observation, 33
+  delay points of stage 2) reproduce their saved values and gradients bit for
+  bit, and native Julia agrees exactly with the stage 2 model
+  (`stage3/native-check.log`).
+
+**Portable C: pass**, bit-identical to native LLVM at all 51 points, with the
+regression bit-identical at all 120. GCC prints the known Enzyme
+`-Wstringop-overflow` warning at five cache sites (`stage3/gcc-build.log`).
+
+## Stage 4: accumulated reporting
+
+Four configurations, three points each, added to the earlier ones
+(`stage4/reference.json`, 63 points in 21 configurations). In each, cases are
+observed every few days and each unobserved day's reports accumulate into the
+next, as EpiNow2's R side sets up data with missing days:
+
+- every 3 days, NB2 and a Matérn GP;
+- every 2 days with truncation, Poisson, GP off;
+- every 4 days with a 7-day week and an estimated reporting delay,
+  squared-exponential GP;
+- weekly with truncation, both estimated delays, estimated overdispersion, a
+  7-day week and an estimated reporting fraction over 100 days with 16 basis
+  functions.
+
+**Native LLVM: pass** (`stage4/llvm-results.json`, `stage4/receipt.json`).
+
+- References: Stan minus oracle is constant within each configuration (spread
+  at most 2.2e-12), and Stan's transform Jacobian equals the oracle's within
+  1.2e-13. Upstream receives `any_accumulate` and `accumulate` and accumulates
+  itself.
+- The new points: density within 1.9e-12 of the oracle; gradient within 4.7e-9
+  (scaled) of finite differences; raw Stan gradient differences up to 3.2e-4,
+  explained by the growth attribution to 9.4e-9 absolute.
+- All earlier points are re-accepted on the new model with the same checks;
+  repeats, input preservation, malformed-input refusal and recovery pass in
+  every configuration.
+- With accumulation off, the 138 earlier points (30 combined, 57 observation,
+  51 delay points of stage 3) reproduce their saved values and gradients bit for
+  bit, and native Julia agrees exactly with the stage 3 model
+  (`stage4/native-check.log`).
+- The first run of this stage stopped at my check's expectation for an empty
+  truncation type, not at the model. With accumulation into the last observed
+  day, the zeroed day is refilled and the density is finite, as upstream's
+  would be. The check now expects -Inf only when nothing accumulates into a
+  positive last observed day. That run's log is in the durable copy.
+
+**Portable C: pass**, bit-identical to native LLVM at all 63 points, with the
+regression bit-identical at all 138. GCC prints the known Enzyme
+`-Wstringop-overflow` warning at five cache sites (`stage4/gcc-build.log`).
+
+## Rebuild with libEnzyme 71799732
+
+`stage4-enzyme-71799732/` builds the same stage-4 emission (C++ `9c9308e1`)
+with libEnzyme `71799732` (LLVM 21.1.8 plugin `c455823b`, built by the Enzyme
+lane from a clean checkout). That commit carries the bounded cache growth that
+removes the GCC warning (Enzyme snag `packed-cache-gro-086964ef`) and makes the
+derivative IR deterministic (Enzyme snags `enzyme-plugin-de-611083fc` and
+`static-enzyme-pl-f03e0cba`).
+
+- Native LLVM, Clang C and GCC C are bit-identical to the accepted stage-4
+  results at 63 of 63 points, with the regression bit-identical at 138 of 138
+  (`stage4-enzyme-71799732/comparison-with-stage4.txt`), and pass the same gate.
+- GCC prints no warnings (`stage4-enzyme-71799732/gcc-build.log`). Clang's
+  `-Wparentheses-equality` count rises to 695, one per new null check in the
+  cache-growth code.
+- Two builds of the emission (`stage4-enzyme-71799732/two-builds.txt`) give
+  byte-identical `kernel.c`. Their `primal.ll`, `enzyme.ll` and `optimized.ll`
+  differ only in the two lines that name the build directory (`ModuleID`,
+  `source_filename`) and are byte-identical with that name masked. With
+  `6290f193` the derivative IR differed between runs. A rebuild can now be
+  compared by hash again, provided it builds at the same path.
+
+## Reproduce
+
+From the repository root, under a compute token:
+
+```sh
+bash inst/dev/rk/evidence/delays/stage.sh stage4 .cache/rk/delays/stage4
+python3 inst/dev/rk/evidence/observation-params/write_receipt.py \
+  .cache/rk/delays/stage4 inst/dev/rk/evidence/delays/stage4 stage4
+```
+
+`stage1` to `stage3` reproduce the earlier stages with the models of
+`18931e90`, `cbc90c46` and `713a75a8`.
+
+Enzyme's output text varies between runs (snag `enzyme-plugin-de-611083fc`),
+so compare a rebuild by its outputs, not by library hashes. The full stage
+output, including the emitted C++, IR, `kernel.c` and libraries, is in the
+durable copies `~/scratch/kb-agent-artifacts/EpiNow2-rk/delays/stage1` to
+`stage4`.
+
+The earlier increments' drivers (`../observation-params/` and before) take
+the previous inputs. Run them against the model of their own commit
+(`git show 4137bc5f:inst/dev/rk/generated/primary.jl`).

@@ -1,19 +1,19 @@
 {
-  "kernel_sha256": "a433626fbf767fcfa7430012f74daf31d9552c776394f679ff8f4625d29faf49",
+  "kernel_sha256": "0d2e51ce122dc01e57a2c65618e25b70de901fba89f09ae89cc105196363fe70",
   "model_sha256": "cdb0adb9d61db6e1d15e94100e9212e2257414b3a8d829da68a70a2e2bf53e70",
   "reactivekernels_commit": "b20a54eee6bd21089e799efb2a2708bfb2b03af4",
   "reactivekernels_version": "0.1.444",
-  "libEnzyme_commit": "6290f193c6291f064194fa641aa2a6455230706e",
-  "enzyme_plugin_sha256": "2a4a40ec604f6915e372b75ba57f66e93debb215c0c7ede74b997b1ada60d05b",
+  "libEnzyme_commit": "71799732e057ce3a5e3810f3dca419559d35107c",
+  "enzyme_plugin_sha256": "c455823b3786d4915aff37e6a906b2c3b1034216f2245013cd934a7635b8f02b",
   "LLVM_CBE_binary_sha256": "7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92",
   "IR_sha256": {
     "translation-unit.ii": "c85c15f0f8edbfb5dc102e7866bcec498f74df6cd8de3c1dc24ab7c0ef7780f6",
     "primal.ll": "5c22f91728af8ab88efa3b1d98b4fc6b1066e76fd28f71dadce53e8598f62fe2",
-    "enzyme.ll": "05792ab150deb3524c6c4bb30396213d81ce5f812d36d6389d3c804e22cfba52",
-    "optimized.ll": "c40532fa2f902b0dd6bfa1fae822a19d29127af318c28451284d5ad0dadcab65"
+    "enzyme.ll": "887a886e1aae9cd81bba345383a6c5e476e5c04f0f13c96a1c5393cc6bb5b933",
+    "optimized.ll": "d033377c030a58f717e11a5d5f08780c55399de908ea6df00d6dc9a1767dba6f"
   },
   "model_scope": "Current graph, full and staged density cuts and the basis query. Gradient acceptance: Poisson and NB2 with a fixed or estimated dispersion, the day-of-week effect and reporting-fraction scaling, with the GP, breakpoints and reporting delay; only q active (EpiNow2 inst/dev/rk/evidence/observation-params/stage3-enzyme-6290f193). No fits or chains.",
-  "packaging": "kernel.c is the LLVM-CBE output of the full and staged cuts and the basis query from one static-Enzyme module (libEnzyme 6290f193, default options); its full cut is the accepted observation cut renamed, and its values and gradients equal the accepted results bit for bit natively and as GCC and Clang C. Enzyme's IR text differs between runs for one input (Enzyme snags enzyme-plugin-de-611083fc, static-enzyme-pl-f03e0cba), so this kernel is identified by its outputs, not by regenerating the same bytes. Trajectory C++ sources are direct WANT cuts of the same model. Source install requires ordinary C17 and C++17.",
+  "packaging": "kernel.c is the LLVM-CBE output of the full and staged cuts and the basis query from one static-Enzyme module (libEnzyme 71799732, default options); its full cut is the accepted observation cut renamed, and its values and gradients equal the accepted results bit for bit natively and as GCC and Clang C. Two exports of this emission with this plugin gave byte-identical Enzyme IR and kernel.c (Enzyme snags enzyme-plugin-de-611083fc and static-enzyme-pl-f03e0cba are repaired in it), so this kernel is identified by its bytes as well as by its outputs. Trajectory C++ sources are direct WANT cuts of the same model. Source install requires ordinary C17 and C++17.",
   "basis_have": [
     "gp_on",
     "gp_M",
@@ -53,12 +53,12 @@
     "fraction_index"
   ],
   "files": {
-    "DESCRIPTION": "71a5139e89ab97eb233187c5262dee9353f9e25339ec587b52e7b4ff162f4361",
+    "DESCRIPTION": "160e94a4885711fe2ade73f8c716a225dba5e9eb4cf7e7152c98a65be11d8143",
     "LICENSE": "6765482d5503e040a93e66f11245d2a7a3b6209b36a1c203e964236b07e3f556",
     "NAMESPACE": "bfeffb479806bab36fd314ed074c382e10f8ba8a65e372b6627017c7813680f9",
     "R/evaluate.R": "2f46283f6b7ff08c411085ff9fca732129feec3e5484d6b1b17b6e31a63145f3",
     "R/trajectories.R": "a66aef7815f1c29fbb5674184c13e6d3f75ba1d61dbff7662c982552a7c1c4ae",
-    "inst/NOTICE": "ccbdc6153b21acba9caa5f0c37a0c0f6ad94dbad83511538d4195a2ce04f2b7f",
+    "inst/NOTICE": "803fcbe4f8cf1ae1bdf510b1139d74780bc25c5fe94f441e9ae790fe1a30a68c",
     "inst/licenses/Apache-2.0-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "inst/licenses/EpiNow2-MIT-LICENSE.txt": "c4ec29d68fbd4d6e5c47bfd1cfeda454165400f17e4d1183389bb2a199db919c",
     "inst/licenses/LLVM-CBE-LICENSE.txt": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
@@ -84,7 +84,7 @@
     "src/epinow2_R.cpp": "d8807774cf6ca0c11488eac2b59732a7b0eab4d4d1bdcd249c4d6ad117d78798",
     "src/epinow2_infections.cpp": "07cbad1a7394b1ac3b6fe9d6a303a6fac4c625691877be616c68492675e64d77",
     "src/epinow2_reports.cpp": "ede5efe8c10dfd1940391aeb790704df7a36e5a65505dd4200b51f1559f84566",
-    "src/kernel.c": "a433626fbf767fcfa7430012f74daf31d9552c776394f679ff8f4625d29faf49",
+    "src/kernel.c": "0d2e51ce122dc01e57a2c65618e25b70de901fba89f09ae89cc105196363fe70",
     "src/model_abi.h": "0155cc1a4354e5920e01221f94c89cf185751088a7f945bcc17cd13176c23938",
     "src/rmath_bridge.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee",
     "src/trajectory_abi.h": "3bc368a38ac1d92bd326976951cd902adfe16a7250484b188d726fd6116a5383",
