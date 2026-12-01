@@ -1,18 +1,26 @@
 #!/usr/bin/env bash
-# Build the rkgpeval 0.0.4 density kernel from emit_package.jl's sources:
-# static Enzyme export (libEnzyme 6290f193, default options) and a native LLVM
-# library (A), then portable C from the eight-patch LLVM-CBE, built with GCC
-# and with Clang (B). Run from the repository root under a compute token:
+# Build the rkgpeval density kernel from emit_package.jl's sources: static
+# Enzyme export (default options) and a native LLVM library (A), then portable
+# C from the eight-patch LLVM-CBE, built with GCC and with Clang (B). Run from
+# the repository root under a compute token:
 #
-#   bash build.sh EMIT_DIRECTORY OUTPUT_DIRECTORY
+#   bash build.sh EMIT_DIRECTORY OUTPUT_DIRECTORY [ENZYME_PLUGIN ENZYME_PLUGIN_SHA256]
+#
+# The plugin defaults to 0.0.4's, libEnzyme 6290f193. A plugin whose sha256
+# differs from the one given is refused.
 set -euo pipefail
+if [ $# -ne 2 ] && [ $# -ne 4 ]; then
+  echo "usage: build.sh EMIT_DIRECTORY OUTPUT_DIRECTORY [ENZYME_PLUGIN ENZYME_PLUGIN_SHA256]" >&2
+  exit 64
+fi
 emit=$(cd "$1" && pwd)
 out=$(mkdir -p "$2" && cd "$2" && pwd)
-plugin=/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/enzyme-static-6290f193/LLVMEnzyme-21.so
+plugin=${3:-/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/enzyme-static-6290f193/LLVMEnzyme-21.so}
+plugin_sha256=${4:-2a4a40ec604f6915e372b75ba57f66e93debb215c0c7ede74b997b1ada60d05b}
 cbe=/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe
 llvm=/usr/lib/llvm-21/bin
 rmath=inst/dev/rk/evidence/observation-params/rmath-bridge.c
-echo "2a4a40ec604f6915e372b75ba57f66e93debb215c0c7ede74b997b1ada60d05b  $plugin" | sha256sum -c -
+echo "$plugin_sha256  $plugin" | sha256sum -c -
 echo "7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92  $cbe" | sha256sum -c -
 sha256sum "$emit"/*.cpp "$rmath"
 echo "== A: static Enzyme export and native LLVM library"
