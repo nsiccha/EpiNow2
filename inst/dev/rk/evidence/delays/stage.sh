@@ -6,12 +6,13 @@
 #
 #   bash inst/dev/rk/evidence/delays/stage.sh STAGE OUTPUT_DIRECTORY
 #
-# STAGE is stage1 to stage4, parametric1 to parametric4, or population1; the
-# reference points of every stage up to STAGE are checked, and the previous
-# stage's accepted points are the regression. The parametric and population
-# stages use ReactiveKernels 0.1.469 and libEnzyme 71799732, and start from
-# the model with the GP coefficients formed once (../gp-coefficients/). The
-# population stages also check the native WANT cuts R_adj and infections
+# STAGE is stage1 to stage4, parametric1 to parametric4, population1 or
+# backcalc1; the reference points of every stage up to STAGE are checked, and
+# the previous stage's accepted points are the regression. The parametric,
+# population and back-calculation stages use ReactiveKernels 0.1.469 and
+# libEnzyme 71799732, and start from the model with the GP coefficients formed
+# once (../gp-coefficients/). The population and back-calculation stages also
+# check the native WANT cuts (R_adj, infections, the growth rate r and gen_R)
 # against the oracle (check_cuts.jl). Emission, wrapper and build reuse
 # ../observation-params/.
 set -uo pipefail
@@ -50,10 +51,13 @@ case $stage in
   population1) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4 population1"
     previous=b897c62db4a33974f173853cfd45665d7bdc83d6 # parametric stage 4 model d90eb34e
     earlier=(parametric4) ;; # its points include every earlier delay point
+  backcalc1) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4 population1 backcalc1"
+    previous=60fa919fd7894b520c6304921c2b9a131032e7fc # population stage 1 model 97b51ecc
+    earlier=(population1) ;; # its points include every earlier point
   *) echo "unknown stage $stage"; exit 64 ;;
 esac
 case $stage in
-  parametric*|population*)
+  parametric*|population*|backcalc*)
     env=.cache/rk/rk0469/env # ReactiveKernels 06c4172c (0.1.469), RKDK 0.1.23, Julia 1.10
     export ENZYME_PLUGIN=/home/niko/scratch/kb-agent-artifacts/Enzyme/enzyme-static-71799732/LLVMEnzyme-21.so
     echo "c455823b3786d4915aff37e6a906b2c3b1034216f2245013cd934a7635b8f02b  $ENZYME_PLUGIN" \
@@ -95,12 +99,20 @@ Rscript "$here/make_reference.R" .cache/rk/reference-model.rds "$out/reference" 
   > "$out/reference/reference.log" 2>&1
 grep -E 'spread|Evaluated' "$out/reference/reference.log"
 case $stage in
-  population*)
+  population*|backcalc*)
     echo "== native WANT cuts against the oracle"
-    python3 "$observation/julia_inputs.py" "$out/emit/schema.json" "$out/reference/reference.json" \
-      "$out/cut_points.jl" oracle_R_adj oracle_infections
-    julia --startup-file=no --project="$env" "$here/check_cuts.jl" "$out/cut_points.jl" \
-      R_adj infections | tee "$out/cuts-check.log" ;;
+    : > "$out/cuts-check.log"
+    # Each set of cuts at the points that record all of them.
+    for cuts in "R_adj infections" "r infections" "gen_R"; do
+      fields=()
+      for cut in $cuts; do fields+=("oracle_$cut"); done
+      tag=${cuts// /_}
+      python3 "$observation/julia_inputs.py" "$out/emit/schema.json" \
+        "$out/reference/reference.json" "$out/cut_points_$tag.jl" "${fields[@]}"
+      # shellcheck disable=SC2086
+      julia --startup-file=no --project="$env" "$here/check_cuts.jl" \
+        "$out/cut_points_$tag.jl" $cuts | tee -a "$out/cuts-check.log"
+    done ;;
 esac
 echo "== compiled checks"
 check() {

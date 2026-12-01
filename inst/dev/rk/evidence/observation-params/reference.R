@@ -60,7 +60,9 @@ with_observation_defaults <- function(d) {
 }
 
 base_coordinates <- function(d) {
-  (if (d$bp_n) 3L + d$bp_n else 2L) + (if (d$gp_on) 2L + d$gp_M else 0L)
+  # Back-calculation (estimate_r = 0) has no R_mean or initial_infections.
+  (if (identical(as.integer(d$estimate_r), 0L)) 0L else 2L) +
+    (if (d$bp_n) 1L + d$bp_n else 0L) + (if (d$gp_on) 2L + d$gp_M else 0L)
 }
 
 observation_reference <- function(q, d, base = primary_rt_delay_reference) {
@@ -179,6 +181,22 @@ observation_stan_data <- function(d) {
   s$init_param_ids <- as.array(s$param_id_R0)
   s$week_effect <- as.integer(d$week_effect)
   s$day_of_week <- as.array(as.integer(d$day_of_week[seq_len(d$n_time)]))
+  # Back-calculation: upstream estimate_infections with rt = NULL registers
+  # no initial-value prior.
+  if (identical(as.integer(d$estimate_r), 0L)) {
+    s$estimate_r <- 0L
+    s$backcalc_prior <- as.integer(d$backcalc_prior)
+    s$shifted_cases <- as.array(as.numeric(d$shifted_cases))
+    s$rt_half_window <- as.integer(d$rt_half_window)
+    s$n_init_priors <- 0L
+    s$init_param_ids <- array(integer(0))
+    s$init_dists <- array(integer(0))
+    s$init_lower <- array(numeric(0))
+    s$init_upper <- array(numeric(0))
+    s$init_dist_params_length <- 0L
+    s$init_dist_params <- array(numeric(0))
+  }
+  if (!is.null(d$growth_method)) s$growth_method <- as.integer(d$growth_method)
   s
 }
 

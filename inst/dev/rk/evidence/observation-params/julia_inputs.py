@@ -23,6 +23,8 @@ def number(value):
         return math.inf
     if value == "-Inf":
         return -math.inf
+    if value in ("NaN", "NA"):
+        return math.nan
     return value
 
 
@@ -35,6 +37,8 @@ def literal(value, typ):
         value = float(number(value))
         if math.isinf(value):
             return "Inf" if value > 0 else "-Inf"
+        if math.isnan(value):
+            return "NaN"
         return repr(value)
     if typ == "Bool":
         return "true" if value else "false"

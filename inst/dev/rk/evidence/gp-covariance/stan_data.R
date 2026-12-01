@@ -77,10 +77,13 @@ primary_rt_delay_stan_data <- function(d) {
   s
 }
 primary_rt_delay_stan_parameters <- function(q,d) {
-  list(params=numeric(), eta=numeric(), R_mean=as.array(exp(q[1])),
-       initial_infections=as.array(q[2]),
-       bp_sd=as.array(if(d$bp_n)exp(q[3]) else numeric()),
-       bp_effects=as.array(if(d$bp_n)q[3+seq_len(d$bp_n)] else numeric()),
+  # Back-calculation (estimate_r = 0) has no R_mean or initial_infections.
+  rt_n <- if (identical(as.integer(d$estimate_r), 0L)) 0L else 2L
+  list(params=numeric(), eta=numeric(),
+       R_mean=as.array(if (rt_n) exp(q[1]) else numeric()),
+       initial_infections=as.array(if (rt_n) q[2] else numeric()),
+       bp_sd=as.array(if(d$bp_n)exp(q[rt_n+1]) else numeric()),
+       bp_effects=as.array(if(d$bp_n)q[rt_n+1+seq_len(d$bp_n)] else numeric()),
        delay_params=numeric(),delay_np_est_raw=numeric(),day_of_week_simplex=as.array(1))
 }
 # Only data/parameter construction. No sampling or chains; use direct log_prob/
@@ -104,7 +107,8 @@ primary_gp_stan_data <- function(d) {
   s
 }
 primary_gp_stan_parameters <- function(q,d) {
-  offset <- if(d$bp_n)3L+d$bp_n else 2L
+  offset <- (if (identical(as.integer(d$estimate_r), 0L)) 0L else 2L) +
+    if(d$bp_n)1L+d$bp_n else 0L
   p <- primary_rt_delay_stan_parameters(q[seq_len(offset)],d)
   if(d$gp_on) {
     rho_upper <- as.numeric(d$rho_upper)

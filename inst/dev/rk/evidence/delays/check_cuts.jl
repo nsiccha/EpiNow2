@@ -6,8 +6,8 @@
 # POINTS_JL comes from julia_inputs.py with oracle fields named
 # oracle_<CUT> for each CUT (for example R_adj and infections). Inputs a point
 # omits take the fixture's values. Each cut must agree with the oracle within
-# 1e-10 relative to 1 + |oracle| at every entry; the largest difference of each
-# cut is reported.
+# 1e-10 relative to 1 + |oracle| at every entry, and be NaN exactly where the
+# oracle is; the largest difference of each cut is reported.
 using ReactiveKernels
 
 function check_cuts(points_file::AbstractString, cuts::Vector{Symbol})
@@ -25,12 +25,16 @@ function check_cuts(points_file::AbstractString, cuts::Vector{Symbol})
         ordered = Tuple(full[k] for k in keys(fixture))
         before = deepcopy(ordered)
         result = Base.invokelatest(query, ordered...)
+        # A single WANT returns its value itself.
+        result = length(cuts) == 1 ? (result,) : result
         ordered == before || error("inputs changed: $group $point")
         for (j, cut) in enumerate(cuts)
             oracle = getproperty(expected, Symbol("oracle_", cut))
             value = result[j]
             length(value) == length(oracle) || error("length of $cut: $group $point")
-            difference = maximum(abs.(value .- oracle) ./ (1 .+ abs.(oracle)))
+            isnan.(value) == isnan.(oracle) || error("NaN entries of $cut: $group $point")
+            difference = maximum((isnan(a) ? 0.0 : abs(a - b) / (1 + abs(b))
+                for (a, b) in zip(value, oracle)); init = 0.0)
             worst[cut] = max(worst[cut], difference)
             difference <= 1e-10 || println("OUTSIDE ", cut, " ", group, " ", point, " ", difference)
         end

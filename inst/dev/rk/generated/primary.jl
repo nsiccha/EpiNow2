@@ -72,6 +72,192 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     return pmf
 end
 
+# Upstream discretised_pmf for every parametric delay, one after another:
+# primarycensored_sone_pmf_vectorized with a uniform primary window of one
+# day, L = 0 and D = delay_max + 1. The censored log CDF at day d comes from
+# the closed-form terms at d and d - 1 (primarycensored_uniform_lcdf_from_terms);
+# the PMF is its increments divided by the CDF at delay_max + 1. delay_dist 1
+# is the lognormal (meanlog, sdlog), 2 the gamma (shape, rate) and 3 the
+# Weibull (shape, scale). Any other code gives an undefined (NaN) PMF.
+@kernel parametric_delay_pmf(delay_params::Vector{Float64},
+    delay_max::Vector{Int64}, delay_dist::Vector{Int64},
+    delay_params_groups::Vector{Int64}) = begin
+    pmf = begin
+        len = 0
+        for d in eachindex(delay_max)
+            len += delay_max[d] + 1
+        end
+        out = zeros(len)
+        offset = 0
+        for d in eachindex(delay_max)
+            n = delay_max[d] + 1
+            a = delay_params[delay_params_groups[d]]
+            b = delay_params[delay_params_groups[d] + 1]
+            # Stan's log1m_exp switches formula at LOG_HALF = log(0.5).
+            log_half = -0.6931471805599453
+            terms1 = zeros(n + 1)
+            terms2 = zeros(n + 1)
+            terms1[1] = -Inf
+            terms2[1] = -Inf
+            for t in 1:n
+                x = 1.0 * t
+                if delay_dist[d] == 1
+                    # lognormal_lcdf_underflows guards both terms.
+                    shifted = a + b * b
+                    terms1[t + 1] = (log(x) - a) / b < -38 ? -Inf :
+                        log(x) + log(lognormal(a, b).cdf(x))
+                    terms2[t + 1] = (log(x) - shifted) / b < -38 ? -Inf :
+                        a + 0.5 * b * b + log(lognormal(shifted, b).cdf(x))
+                elseif delay_dist[d] == 2
+                    # log P(a + 1, b x) as upstream: log_diff_exp of
+                    # log P(a, b x) and the log of (b x)^a e^(-b x) / Gamma(a + 1).
+                    log_f = gamma(a, b).logcdf(x)
+                    log_g = a * log(b * x) - b * x - loggamma(a + 1)
+                    gap = log_g - log_f
+                    terms1[t + 1] = log(x) + log_f
+                    terms2[t + 1] = log(a) - log(b) + (log_f <= log_g ?
+                        (log_f == log_g && log_f < Inf ? -Inf : NaN) :
+                        log_f + (gap > log_half ? log(-expm1(gap)) :
+                            log1p(-exp(gap))))
+                elseif delay_dist[d] == 3
+                    # Upstream's log_weibull_g: log P(1 + 1/a, (x/b)^a) +
+                    # lgamma(1 + 1/a), here as the rate-one gamma log CDF.
+                    k = 1 + 1 / a
+                    terms1[t + 1] = log(x) + weibull(a, b).logcdf(x)
+                    terms2[t + 1] = log(b) + gamma(k, 1.0).logcdf((x / b)^a) +
+                        loggamma(k)
+                else
+                    terms1[t + 1] = NaN
+                    terms2[t + 1] = NaN
+                end
+            end
+            lcdf = zeros(n)
+            for day in 1:n
+                # log_sum_exp(terms_d[1], terms_q[2]) and
+                # log_sum_exp(terms_q[1], terms_d[2]), with q = day - 1.
+                a1 = terms1[day + 1]
+                b1 = terms2[day]
+                log_a = a1 == -Inf ? b1 : (b1 == -Inf ? a1 :
+                    (a1 > b1 ? a1 + rk_log1pexp(b1 - a1) : b1 + rk_log1pexp(a1 - b1)))
+                a2 = terms1[day]
+                b2 = terms2[day + 1]
+                log_b = a2 == -Inf ? b2 : (b2 == -Inf ? a2 :
+                    (a2 > b2 ? a2 + rk_log1pexp(b2 - a2) : b2 + rk_log1pexp(a2 - b2)))
+                # Stan's log_diff_exp, as upstream; log(pwindow) is 0.
+                gap = log_b - log_a
+                lcdf[day] = log_a == -Inf && log_b == -Inf ? -Inf :
+                    (log_a <= log_b ? (log_a == log_b ? -Inf : NaN) :
+                        log_a + (gap > log_half ? log(-expm1(gap)) : log1p(-exp(gap))))
+            end
+            normaliser = lcdf[n]
+            out[offset + 1] = exp(lcdf[1] - normaliser)
+            for day in 2:n
+                gap = lcdf[day - 1] - lcdf[day]
+                increment = lcdf[day] == -Inf && lcdf[day - 1] == -Inf ? -Inf :
+                    (lcdf[day] <= lcdf[day - 1] ? (lcdf[day] == lcdf[day - 1] ? -Inf : NaN) :
+                        lcdf[day] + (gap > log_half ? log(-expm1(gap)) : log1p(-exp(gap))))
+                out[offset + day] = exp(increment - normaliser)
+            end
+            offset += n
+        end
+        out
+    end
+    return pmf
+end
+
+# The one vector composed_delay_pmf reads: the first n_np_values entries of
+# the nonparametric PMFs (where delay_np_pmf_groups ends them, as upstream
+# indexes them, so a shorter vector fails its bounds check instead of reading
+# parametric mass), then the parametric PMFs.
+@kernel delay_component_vector(np_pmf::Vector{Float64}, n_np_values::Int64,
+    p_pmf::Vector{Float64}) = begin
+    values = begin
+        out = zeros(n_np_values + length(p_pmf))
+        for k in 1:n_np_values
+            out[k] = np_pmf[k]
+        end
+        for k in eachindex(p_pmf)
+            out[n_np_values + k] = p_pmf[k]
+        end
+        out
+    end
+    return values
+end
+
+# Upstream get_delay_rev_pmf for the generation time (left_truncate = 1):
+# the mass at lag zero is dropped, the rest renormalised and reversed, so the
+# last entry (lag zero) is zero.
+@kernel rev_generation_pmf(generation_pmf::Vector{Float64}) = begin
+    rev = begin
+        mass = 0.0
+        for k in 2:length(generation_pmf)
+            mass += generation_pmf[k]
+        end
+        g = zeros(length(generation_pmf))
+        for k in 2:length(generation_pmf)
+            g[length(generation_pmf) - k + 1] = generation_pmf[k] / mass
+        end
+        g
+    end
+    return rev
+end
+
+# The reversed generation time from given delay parameters: upstream's
+# generated quantities rebuild it from delay parameters drawn with
+# normal_lb_rng, and estimated nonparametric delays at their current values.
+@kernel sampled_generation_rev_pmf(np_pmf::Vector{Float64}, n_np_values::Int64,
+    delay_params::Vector{Float64}, delay_max::Vector{Int64},
+    delay_dist::Vector{Int64}, delay_params_groups::Vector{Int64},
+    delay_np_pmf_groups::Vector{Int64}, delay_types_groups::Vector{Int64},
+    delay_types_id::Vector{Int64}, delay_types_p::Vector{Int64},
+    delay_id::Int64) = begin
+    p_pmf = parametric_delay_pmf(delay_params, delay_max, delay_dist,
+        delay_params_groups)
+    component_pmf = delay_component_vector(np_pmf, n_np_values, p_pmf)
+    generation_pmf = composed_delay_pmf(component_pmf, n_np_values,
+        delay_np_pmf_groups, delay_max, delay_types_groups, delay_types_id,
+        delay_types_p, delay_id)
+    rev = rev_generation_pmf(generation_pmf)
+    return rev
+end
+
+# Upstream calculate_Rt (Cori et al.): each day's infections over 1e-5 plus
+# its infectiousness, the lag-zero term included, averaged over the
+# 2 smooth + 1 days around it (within the series) when smooth is nonzero.
+@kernel cori_rt(infections::Vector{Float64}, seeding_time::Int64,
+    gt_rev_pmf::Vector{Float64}, smooth::Int64) = begin
+    rt = begin
+        n = length(infections) - seeding_time
+        raw = zeros(n)
+        for day in 1:n
+            t = seeding_time + day
+            infectiousness = 1e-5
+            total = 0.0
+            for k in 0:min(length(gt_rev_pmf) - 1, t - 1)
+                total += infections[t - k] * gt_rev_pmf[length(gt_rev_pmf) - k]
+            end
+            infectiousness += total
+            raw[day] = infections[t] / infectiousness
+        end
+        out = zeros(n)
+        for s in 1:n
+            if smooth != 0
+                window = 0.0
+                total = 0.0
+                for i in max(1, s - smooth):min(n, s + smooth)
+                    total += raw[i]
+                    window += 1
+                end
+                out[s] = total / window
+            else
+                out[s] = raw[s]
+            end
+        end
+        out
+    end
+    return rt
+end
+
 @kernel primary_rt_delay(q::Vector{Float64}, cases::Vector{Int64},
     case_times::Vector{Int64}, delay_np_pmf::Vector{Float64},
     delay_np_pmf_groups::Vector{Int64}, delay_types_groups::Vector{Int64},
@@ -99,11 +285,16 @@ end
     delay_params_mean::Vector{Float64}, delay_params_sd::Vector{Float64},
     delay_params_groups::Vector{Int64}, delay_weight::Vector{Int64},
     use_pop::Int64, pop::Float64, pop_index::Int64, pop_floor::Float64,
-    future_time::Int64) = begin
+    future_time::Int64, estimate_r::Int64, backcalc_prior::Int64,
+    shifted_cases::Vector{Float64}, rt_half_window::Int64,
+    growth_method::Int64, delay_params_sample::Vector{Float64}) = begin
 
     # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...,
     #      log(alpha), rho, eta..., params..., week..., log(delay_np_est_raw)...,
     #      log(delay_params - delay_params_lower)...]
+    # R_mean and initial_infections exist only with estimate_r != 0: with
+    # estimate_r == 0 (back-calculation) the infections come from
+    # shifted_cases and the GP noise, as upstream deconvolve_infections.
     # The week_effect - 1 week coordinates exist only when week_effect > 1.
     # One delay coordinate per entry of delay_np_est_alpha, then one per
     # parametric-delay parameter.
@@ -113,12 +304,16 @@ end
     # params are upstream's estimated observation parameters, one coordinate
     # each; an index of 0 selects the fixed data value (overdispersion,
     # fraction observed) instead.
-    gp_offset = bp_n > 0 ? bp_n + 3 : 2
+    rt_offset = estimate_r != 0 ? 2 : 0
+    gp_offset = rt_offset + (bp_n > 0 ? bp_n + 1 : 0)
     params_offset = gp_offset + (gp_on ? gp_M + 2 : 0)
     week_offset = params_offset + length(params_lower)
     delay_np_offset = week_offset + (week_effect > 1 ? week_effect - 1 : 0)
     delay_params_offset = delay_np_offset + length(delay_np_est_alpha)
-    gp_noise_time = gp_stationary ? n_time : n_time - 1
+    # Upstream setup_noise: with back-calculation the noise covers every day,
+    # seeding included.
+    gp_noise_time = estimate_r != 0 ? (gp_stationary ? n_time : n_time - 1) :
+        seeding_time + n_time
     gp_dimension = gp_on ? (gp_future_fixed ? gp_noise_time - (n_time - n_centre) + gp_fixed_from : gp_noise_time) : 0
     gp_alpha = gp_on ? exp(q[gp_offset + 1]) : 0.0
     gp_rho = if gp_on
@@ -232,7 +427,7 @@ end
     breakpoint_levels = begin
         levels = zeros(bp_n + 1)
         for j in 1:bp_n
-            levels[j + 1] = levels[j] + q[j + 3]
+            levels[j + 1] = levels[j] + q[rt_offset + 1 + j]
         end
         levels
     end
@@ -251,20 +446,21 @@ end
             end
             centre += gp_total / n_centre
         end
-        path = zeros(n_time)
-        for t in 1:n_time
+        # Rt exists only with estimate_r != 0.
+        path = zeros(estimate_r != 0 ? n_time : 0)
+        for t in eachindex(path)
             path[t] = q[1] - centre + breakpoint_levels[breakpoints[t]] + gp_path[t]
         end
         path
     end
     R = begin
-        path = zeros(n_time)
-        for t in 1:n_time
+        path = zeros(length(log_R))
+        for t in eachindex(path)
             path[t] = exp(log_R[t])
         end
         path
     end
-    reproduction_number = R[1]
+    reproduction_number = estimate_r != 0 ? R[1] : 1.0
     # Upstream combine_np_pmf: estimated nonparametric delays are Dirichlet
     # draws through gamma(alpha, 1) raw values, normalised within each segment
     # delay_np_est_groups[i]:(delay_np_est_groups[i + 1] - 1) and written to
@@ -332,107 +528,11 @@ end
         end
         total
     end
-    # Upstream discretised_pmf: primarycensored_sone_pmf_vectorized with a
-    # uniform primary window of one day, L = 0 and D = delay_max + 1. The
-    # censored log CDF at day d comes from the closed-form terms at d and d - 1
-    # (primarycensored_uniform_lcdf_from_terms); the PMF is its increments
-    # divided by the CDF at delay_max + 1. delay_dist 1 is the lognormal
-    # (meanlog, sdlog), 2 the gamma (shape, rate) and 3 the Weibull (shape,
-    # scale). Any other code gives an undefined (NaN) PMF.
-    delay_p_pmf = begin
-        len = 0
-        for d in eachindex(delay_max)
-            len += delay_max[d] + 1
-        end
-        out = zeros(len)
-        offset = 0
-        for d in eachindex(delay_max)
-            n = delay_max[d] + 1
-            a = delay_params[delay_params_groups[d]]
-            b = delay_params[delay_params_groups[d] + 1]
-            # Stan's log1m_exp switches formula at LOG_HALF = log(0.5).
-            log_half = -0.6931471805599453
-            terms1 = zeros(n + 1)
-            terms2 = zeros(n + 1)
-            terms1[1] = -Inf
-            terms2[1] = -Inf
-            for t in 1:n
-                x = 1.0 * t
-                if delay_dist[d] == 1
-                    # lognormal_lcdf_underflows guards both terms.
-                    shifted = a + b * b
-                    terms1[t + 1] = (log(x) - a) / b < -38 ? -Inf :
-                        log(x) + log(lognormal(a, b).cdf(x))
-                    terms2[t + 1] = (log(x) - shifted) / b < -38 ? -Inf :
-                        a + 0.5 * b * b + log(lognormal(shifted, b).cdf(x))
-                elseif delay_dist[d] == 2
-                    # log P(a + 1, b x) as upstream: log_diff_exp of
-                    # log P(a, b x) and the log of (b x)^a e^(-b x) / Gamma(a + 1).
-                    log_f = gamma(a, b).logcdf(x)
-                    log_g = a * log(b * x) - b * x - loggamma(a + 1)
-                    gap = log_g - log_f
-                    terms1[t + 1] = log(x) + log_f
-                    terms2[t + 1] = log(a) - log(b) + (log_f <= log_g ?
-                        (log_f == log_g && log_f < Inf ? -Inf : NaN) :
-                        log_f + (gap > log_half ? log(-expm1(gap)) :
-                            log1p(-exp(gap))))
-                elseif delay_dist[d] == 3
-                    # Upstream's log_weibull_g: log P(1 + 1/a, (x/b)^a) +
-                    # lgamma(1 + 1/a), here as the rate-one gamma log CDF.
-                    k = 1 + 1 / a
-                    terms1[t + 1] = log(x) + weibull(a, b).logcdf(x)
-                    terms2[t + 1] = log(b) + gamma(k, 1.0).logcdf((x / b)^a) +
-                        loggamma(k)
-                else
-                    terms1[t + 1] = NaN
-                    terms2[t + 1] = NaN
-                end
-            end
-            lcdf = zeros(n)
-            for day in 1:n
-                # log_sum_exp(terms_d[1], terms_q[2]) and
-                # log_sum_exp(terms_q[1], terms_d[2]), with q = day - 1.
-                a1 = terms1[day + 1]
-                b1 = terms2[day]
-                log_a = a1 == -Inf ? b1 : (b1 == -Inf ? a1 :
-                    (a1 > b1 ? a1 + rk_log1pexp(b1 - a1) : b1 + rk_log1pexp(a1 - b1)))
-                a2 = terms1[day]
-                b2 = terms2[day + 1]
-                log_b = a2 == -Inf ? b2 : (b2 == -Inf ? a2 :
-                    (a2 > b2 ? a2 + rk_log1pexp(b2 - a2) : b2 + rk_log1pexp(a2 - b2)))
-                # Stan's log_diff_exp, as upstream; log(pwindow) is 0.
-                gap = log_b - log_a
-                lcdf[day] = log_a == -Inf && log_b == -Inf ? -Inf :
-                    (log_a <= log_b ? (log_a == log_b ? -Inf : NaN) :
-                        log_a + (gap > log_half ? log(-expm1(gap)) : log1p(-exp(gap))))
-            end
-            normaliser = lcdf[n]
-            out[offset + 1] = exp(lcdf[1] - normaliser)
-            for day in 2:n
-                gap = lcdf[day - 1] - lcdf[day]
-                increment = lcdf[day] == -Inf && lcdf[day - 1] == -Inf ? -Inf :
-                    (lcdf[day] <= lcdf[day - 1] ? (lcdf[day] == lcdf[day - 1] ? -Inf : NaN) :
-                        lcdf[day] + (gap > log_half ? log(-expm1(gap)) : log1p(-exp(gap))))
-                out[offset + day] = exp(increment - normaliser)
-            end
-            offset += n
-        end
-        out
-    end
-    # The nonparametric segments end where delay_np_pmf_groups says, as
-    # upstream indexes them, so a delay_np_pmf shorter than its groups fails
-    # its bounds check instead of reading parametric mass.
+    delay_p_pmf = parametric_delay_pmf(delay_params, delay_max, delay_dist,
+        delay_params_groups)
     n_np_values = delay_np_pmf_groups[length(delay_np_pmf_groups)] - 1
-    delay_component_pmf = begin
-        values = zeros(n_np_values + length(delay_p_pmf))
-        for k in 1:n_np_values
-            values[k] = delay_np_pmf_use[k]
-        end
-        for k in eachindex(delay_p_pmf)
-            values[n_np_values + k] = delay_p_pmf[k]
-        end
-        values
-    end
+    delay_component_pmf = delay_component_vector(delay_np_pmf_use, n_np_values,
+        delay_p_pmf)
     generation_pmf = composed_delay_pmf(delay_component_pmf, n_np_values,
         delay_np_pmf_groups, delay_max, delay_types_groups, delay_types_id,
         delay_types_p, delay_id_generation_time)
@@ -442,17 +542,7 @@ end
             delay_np_pmf_groups, delay_max, delay_types_groups, delay_types_id,
             delay_types_p, delay_id_reporting) :
         zeros(0)
-    gt_rev_pmf = begin
-        mass = 0.0
-        for k in 2:length(generation_pmf)
-            mass += generation_pmf[k]
-        end
-        g = zeros(length(generation_pmf))
-        for k in 2:length(generation_pmf)
-            g[length(generation_pmf) - k + 1] = generation_pmf[k] / mass
-        end
-        g
-    end
+    gt_rev_pmf = rev_generation_pmf(generation_pmf)
     growth = begin
         mean_gt = 0.0
         for k in 0:(length(gt_rev_pmf) - 1)
@@ -547,8 +637,24 @@ end
     # get_param for pop; read only on days with susceptible depletion.
     population = pop_index > 0 ? params[pop_index] : pop
     # With obs_scale, generate_infections divides the seed by the fraction.
-    first_seed = obs_scale ? exp(q[2] - growth * seeding_time) / fraction :
-        exp(q[2] - growth * seeding_time)
+    # With back-calculation the first day follows deconvolve_infections: 1e-5
+    # plus shifted_cases[1] without the GP (upstream's fixed), and otherwise
+    # times exp(noise[1]) for backcalc_prior 1 and 2, or exp(noise[1]) alone
+    # for backcalc_prior 0; any other prior leaves 1e-5.
+    first_seed = if estimate_r == 0
+        if !gp_on
+            1e-5 + shifted_cases[1]
+        elseif backcalc_prior == 1 || backcalc_prior == 2
+            1e-5 + shifted_cases[1] * exp(gp_noise[1])
+        elseif backcalc_prior == 0
+            1e-5 + exp(gp_noise[1])
+        else
+            1e-5
+        end
+    else
+        obs_scale ? exp(q[2] - growth * seeding_time) / fraction :
+            exp(q[2] - growth * seeding_time)
+    end
     # Upstream renewal_infections. The carry is the cumulative count of
     # infections before day t, seeds included; it is read only where
     # depletion applies: every day with use_pop 2, and with use_pop 1 the
@@ -557,9 +663,23 @@ end
     # susceptible * fmax(0, 1 - exp(-R * infectiousness / susceptible)).
     # Each fmax takes its second argument, with its gradient, when that is at
     # least the first, as upstream's adjoint does.
+    # With back-calculation each later day is deconvolve_infections' too:
+    # backcalc_prior 2 is a random walk, the previous day times exp(noise).
     infections = scan(2:(seeding_time + n_time); init = first_seed,
         history = [first_seed]) do cumulative, t, earlier
-        next = if t <= seeding_time
+        next = if estimate_r == 0
+            if !gp_on
+                1e-5 + shifted_cases[t]
+            elseif backcalc_prior == 2
+                earlier[t - 1] * exp(gp_noise[t])
+            elseif backcalc_prior == 1
+                1e-5 + shifted_cases[t] * exp(gp_noise[t])
+            elseif backcalc_prior == 0
+                1e-5 + exp(gp_noise[t])
+            else
+                1e-5
+            end
+        elseif t <= seeding_time
             earlier[t - 1] * exp(growth)
         else
             day = t - seeding_time
@@ -581,19 +701,61 @@ end
         (cumulative + next, next)
     end
     # Upstream R_adj (generated quantities with use_pop > 0):
-    # calculate_Rt(infections, seeding_time, gt_rev_pmf, 0), each day's
-    # infections over 1e-5 plus its infectiousness, lag zero included.
-    R_adj = begin
-        out = zeros(n_time)
-        for day in 1:n_time
-            t = seeding_time + day
-            infectiousness = 1e-5
-            total = 0.0
-            for k in 0:min(length(gt_rev_pmf) - 1, t - 1)
-                total += infections[t - k] * gt_rev_pmf[length(gt_rev_pmf) - k]
+    # calculate_Rt(infections, seeding_time, gt_rev_pmf, 0).
+    R_adj = cori_rt(infections, seeding_time, gt_rev_pmf, 0)
+    # Back-calculation's generated quantities use a generation time rebuilt
+    # from delay parameters upstream draws with normal_lb_rng; here they are
+    # the input delay_params_sample. gen_R is calculate_Rt over it with the
+    # rt_half_window smoothing; it exists only with estimate_r == 0.
+    sampled_gt_rev_pmf::Vector{Float64} = estimate_r == 0 ?
+        sampled_generation_rev_pmf(delay_np_pmf_use, n_np_values,
+            delay_params_sample, delay_max, delay_dist, delay_params_groups,
+            delay_np_pmf_groups, delay_types_groups, delay_types_id,
+            delay_types_p, delay_id_generation_time) : zeros(0)
+    gen_R::Vector{Float64} = estimate_r == 0 ?
+        cori_rt(infections, seeding_time, sampled_gt_rev_pmf, rt_half_window) :
+        zeros(0)
+    # Upstream calculate_growth, on the generation time of the Rt path or of
+    # back-calculation. growth_method 0: the log differences of the infections
+    # after seeding. 1 (Parag et al.): those of 1e-5 plus the log
+    # infectiousness, shifted back by the mean generation time rounded half
+    # away from zero, with NaN for the last ones. Upstream rejects any other
+    # method; it gives NaN here.
+    growth_gt_rev_pmf = estimate_r != 0 ? gt_rev_pmf : sampled_gt_rev_pmf
+    r = begin
+        n = length(infections) - seeding_time
+        out = zeros(n - 1)
+        if growth_method == 0
+            for i in 1:(n - 1)
+                out[i] = log(infections[seeding_time + i + 1]) -
+                    log(infections[seeding_time + i])
             end
-            infectiousness += total
-            out[day] = infections[t] / infectiousness
+        elseif growth_method == 1
+            g = length(growth_gt_rev_pmf)
+            mean_generation = 0.0
+            for j in 1:g
+                mean_generation += (g - j + 1) * growth_gt_rev_pmf[j]
+            end
+            shift = floor(Int, mean_generation + 0.5)
+            log_infectiousness = zeros(n)
+            for s in 1:n
+                t = seeding_time + s
+                total = 0.0
+                for k in 0:min(g - 1, t - 1)
+                    total += infections[t - k] * growth_gt_rev_pmf[g - k]
+                end
+                log_infectiousness[s] = 1e-5 + log(total)
+            end
+            for i in 1:(n - 1 - shift)
+                out[i] = log_infectiousness[i + shift + 1] - log_infectiousness[i + shift]
+            end
+            for i in (n - shift):(n - 1)
+                out[i] = NaN
+            end
+        else
+            for i in 1:(n - 1)
+                out[i] = NaN
+            end
         end
         out
     end
@@ -677,20 +839,26 @@ end
     # Explicit corrected main change of variables. The lognormal law on
     # R[1] is Normal(log(R[1])) - log(R[1]); Stan's exp(R_mean) coordinate
     # contributes q[1] and init_priors_lp contributes log(R[1])-q[1].
-    initial_rt_log_prior = normal(rt_meanlog, rt_sdlog).logpdf(log_R[1]) - log_R[1]
-    initial_rt_relative_log_jacobian = log_R[1] - q[1]
-    positive_log_jacobian = q[1] + (bp_n > 0 ? q[3] : 0.0)
+    # With back-calculation there is no initial-Rt prior, R_mean or rt_lp
+    # (breakpoint and initial-infection priors); bp_sd keeps its Jacobian.
+    initial_rt_log_prior = estimate_r != 0 ?
+        normal(rt_meanlog, rt_sdlog).logpdf(log_R[1]) - log_R[1] : 0.0
+    initial_rt_relative_log_jacobian = estimate_r != 0 ? log_R[1] - q[1] : 0.0
+    positive_log_jacobian = (estimate_r != 0 ? q[1] : 0.0) +
+        (bp_n > 0 ? q[rt_offset + 1] : 0.0)
     breakpoint_log_prior = begin
         total = 0.0
-        if bp_n > 0
-            sd = exp(q[3])
+        if bp_n > 0 && estimate_r != 0
+            sd = exp(q[rt_offset + 1])
             total += normal(0.0, bp_prior_sd).logpdf(sd)
             for j in 1:bp_n
-                total += normal(0.0, sd).logpdf(q[j + 3])
+                total += normal(0.0, sd).logpdf(q[rt_offset + 1 + j])
             end
         end
         total
     end
+    initial_infections_log_prior = estimate_r != 0 ?
+        normal(initial_guess, initial_sd).logpdf(q[2]) : 0.0
     gp_log_jacobian = gp_on ? q[gp_offset + 1] + gp_rho_log_jacobian : 0.0
     gp_log_prior = begin
         total = 0.0
@@ -705,7 +873,7 @@ end
     end
     log_prior = gp_log_prior + initial_rt_log_prior + initial_rt_relative_log_jacobian +
         positive_log_jacobian + breakpoint_log_prior +
-        normal(initial_guess, initial_sd).logpdf(q[2]) + params_log_prior +
+        initial_infections_log_prior + params_log_prior +
         params_log_jacobian + week_log_jacobian + delay_np_log_prior +
         delay_params_log_prior
     # Upstream truncate_obs: the observed window is the first n_centre days.
@@ -793,5 +961,7 @@ function primary_rt_delay_fixture()
        delay_params_mean = Float64[], delay_params_sd = Float64[],
        delay_params_groups = Int64[1], delay_weight = Int64[],
        use_pop = Int64(0), pop = 0.0, pop_index = Int64(0), pop_floor = 1.0,
-       future_time = Int64(0))
+       future_time = Int64(0), estimate_r = Int64(1), backcalc_prior = Int64(0),
+       shifted_cases = Float64[], rt_half_window = Int64(0),
+       growth_method = Int64(0), delay_params_sample = Float64[])
 end

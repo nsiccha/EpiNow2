@@ -9,7 +9,9 @@ records the stages accepted so far. Parametric delays (`delay_types_p`)
 followed in four further stages, all accepted: lognormal, gamma, Weibull,
 then mixed with everything else ("Parametric stage 1" to "Parametric stage
 4"). Population adjustment (upstream's `use_pop`, susceptible depletion in the
-renewal equation) came next ("Population stage 1"), with the same drivers.
+renewal equation) came next ("Population stage 1"), then back-calculation
+(upstream's `estimate_r = 0`, "Back-calculation stage"), with the same
+drivers.
 
 All checks are fixed-point evaluations. No fits, chains or sampler runs were
 involved, and the cached upstream model (`.cache/rk/reference-model.rds`,
@@ -36,6 +38,9 @@ and meanings. Sizes are run-time inputs.
 | `use_pop` | Population adjustment (population stage 1), upstream's name: 0 none, 1 on the last `future_time` days, 2 on every day. 0 switches it off. |
 | `pop`, `pop_index` | The population: the fixed value `pop`, or the estimated parameter `params[pop_index]` when `pop_index` > 0, as `fraction_observed` and `fraction_index`. |
 | `pop_floor`, `future_time` | Upstream's names: the floor of the susceptibles, and with `use_pop = 1` the number of final days on which depletion applies. |
+| `estimate_r` | Upstream's name: 1 estimates Rt and runs the renewal equation, 0 back-calculates the infections. 1 switches back-calculation off. |
+| `backcalc_prior`, `shifted_cases` | Back-calculation, upstream's names: 0 the noise alone, 1 the shifted cases times the noise, 2 a random walk from the first shifted case; `shifted_cases` has one entry per day, seeding included. |
+| `rt_half_window`, `growth_method`, `delay_params_sample` | Generated quantities only: `gen_R`'s smoothing half-window, the growth rate's method (0 infections, 1 infectiousness), and the delay parameters upstream draws for `gen_R`'s generation time. |
 
 A child kernel, `composed_delay_pmf`, convolves one type's components in
 order, starting from the first, as upstream `get_delay_rev_pmf` does. The
@@ -106,6 +111,31 @@ The recipe `R_adj` is upstream's generated quantity of the same name,
 over `1e-5` plus its infectiousness, the lag-zero term included. It is a WANT
 cut of the same graph and does not enter the density.
 
+Back-calculation follows upstream's `estimate_r = 0` path. `q` has no
+`R_mean` and `initial_infections` coordinates; breakpoint effects, if any,
+keep their coordinates and `bp_sd` its Jacobian but no prior, since upstream
+skips `rt_lp`, and there is no initial-Rt prior. The GP noise covers every day
+including seeding (upstream's `setup_noise`), and the infections are
+`deconvolve_infections`': `1e-5` plus `shifted_cases` without the GP
+(upstream's `fixed`), and otherwise `1e-5` plus the noise's exponential, times
+`shifted_cases` for `backcalc_prior = 1`, or for `backcalc_prior = 2` a random
+walk that multiplies the previous day by it. The same infections scan carries
+both paths. The reports, week effect, scaling, truncation and accumulation are
+unchanged, and the generation time no longer enters the density.
+
+Three further WANT cuts are upstream's generated quantities. `gen_R` is
+`calculate_Rt` with the `rt_half_window` smoothing, over a generation time
+rebuilt from `delay_params_sample` (upstream draws these with
+`normal_lb_rng`); it exists only with back-calculation, through a lazy arm, so
+the Rt path never reads `delay_params_sample`. `r` is `calculate_growth` over
+the Rt path's generation time or that rebuilt one: the log differences of the
+infections (`growth_method = 0`), or of `1e-5` plus the log infectiousness,
+shifted back by the mean generation time rounded half away from zero, with NaN
+for the last days (`growth_method = 1`). The parametric PMF, the
+generation-time reversal and `calculate_Rt` are child kernels
+(`parametric_delay_pmf`, `rev_generation_pmf`, `cori_rt`), each called where
+the model needs it, so the density's computations are unchanged.
+
 Earlier data map to one component per type: `delay_np_pmf = [generation_pmf;
 reporting_pmf]`, two segments and two types (one type and
 `delay_id_reporting = 0` when `reporting_pmf` is empty). The model computes
@@ -128,14 +158,17 @@ exactly the same numbers from that layout as before.
    with `20c99af4` (stage 2) at those and the 15 gamma points (180 in all);
    parametric stage 4 compares with `dc01db3c` (stage 3) at those and the 15
    Weibull points (195 in all); population stage 1 compares with `b897c62d`
-   (parametric stage 4) at those and the 15 mixed points (210 in all).
+   (parametric stage 4) at those and the 15 mixed points (210 in all); the
+   back-calculation stage compares with `60fa919f` (population stage 1) at
+   those and the 15 population points (225 in all).
 2. Emission, the static Enzyme wrapper and the builds reuse
    `../observation-params/` (`emit.jl`, `make_wrapper.py`, `build.sh`):
    ReactiveKernels `b20a54ee` (0.1.444, RKDK 0.1.20), libEnzyme `6290f193`
    (plugin `2a4a40ec`) with default options, native LLVM, and portable C from
    the eight-patch LLVM-CBE (`7066cb08`) built with GCC 15.2 and Clang 21.1.
-   The parametric and population stages use ReactiveKernels `06c4172c`
-   (0.1.469, RKDK 0.1.23) and libEnzyme `71799732` (plugin `c455823b`).
+   The parametric, population and back-calculation stages use
+   ReactiveKernels `06c4172c` (0.1.469, RKDK 0.1.23) and libEnzyme `71799732`
+   (plugin `c455823b`).
 3. `make_reference.R` with `reference.R`: an independent R oracle composes the
    components with its own convolution and then evaluates the observation
    oracle (`../observation-params/reference.R`). The cached Stan model
@@ -146,9 +179,18 @@ exactly the same numbers from that layout as before.
    (`../gp-covariance/reference.R`) applies the depletion and the seed's
    division by the fraction itself, and computes `1 - exp(-a)` as
    `-expm1(-a)`: the same function without the cancellation at small `a` that
-   made step-1e-4 differences noisy for a population of 4e4.
-4. Population stages only, `check_cuts.jl`: the native WANT cuts `R_adj` and
-   `infections` against the oracle's, at every point that uses depletion.
+   made step-1e-4 differences noisy for a population of 4e4. The base oracle
+   also has the back-calculation branch: its own deconvolution (the random
+   walk as cumulative products), no Rt, and the priors upstream keeps. The
+   Stan data for back-calculation registers no initial-value prior, as
+   upstream's `rt = NULL` does, and the attribution is zero there, since its
+   density has no growth rate.
+4. Population and back-calculation stages, `check_cuts.jl`: native WANT cuts
+   against the oracle's at every point that records them: `R_adj` and
+   `infections` with depletion, `r` and `infections` in the back-calculation
+   stage, and `gen_R` with back-calculation. The oracle's `calculate_Rt` and
+   `calculate_growth` (`reference.R`) follow upstream's Stan source, NaN tail
+   included; Stan's generated quantities are not run.
 5. `check_compiled.py`: density against the oracle, gradient against
    fourth-order finite differences and against Stan after attributing Stan's
    implicit-root growth derivative (except in a configuration the reference
@@ -186,13 +228,21 @@ next call recovers. The cases are:
 - with parametric delays, a short `delay_types_p`, `delay_params_lower` or
   `delay_weight`, a component naming a parametric delay past the last, and a
   `delay_max` of -2 (status 2);
-- with population adjustment, a `pop_index` past the estimated parameters.
+- with population adjustment, a `pop_index` past the estimated parameters;
+- with back-calculation, a short `shifted_cases` where every entry is read
+  (without the GP, or with `backcalc_prior = 1`), in place of the short
+  `breakpoints`, which back-calculation reads at most over the observed
+  window. With `backcalc_prior` 0 the shifted cases are not read and with 2
+  only the first, so a shorter vector is not refused there.
 
 An unknown `delay_dist` is not a bounds error; upstream rejects it. Its PMF is
 NaN, and so are the expected reports it reaches, so the density is never
 finite: -Inf with NB2 observations, whose law rejects a NaN mean, and NaN
 with Poisson observations, whose log density carries it through
-(`undefined_inputs` in the results).
+(`undefined_inputs` in the results). With back-calculation the generation time
+does not enter the density, so an unknown family there leaves it finite, as
+upstream's: its `delays_lp` ignores the family, and only its generated
+quantities would reject it.
 
 A delay type with no components is within bounds. It composes to a zero PMF,
 as upstream's does. As the generation time or reporting delay it makes
@@ -202,7 +252,10 @@ empty generation time with Poisson observations). As the truncation it zeroes
 the last observed day's expected reports before accumulation, so the density
 is -Inf when that day has a positive count and nothing accumulates into it,
 and finite otherwise. Both are checked in every configuration with
-observations (`empty_delay_types` in the results).
+observations (`empty_delay_types` in the results). With back-calculation an
+empty generation-time type leaves the density finite and unchanged; a type
+past the last is still refused, as upstream refuses it when sizing the
+generation time.
 
 ## Stage 1: composed fixed delays
 
@@ -684,6 +737,70 @@ prints no warnings; Clang prints 1295 `-Wparentheses-equality` and 2
 `-Wincompatible-library-redeclaration`
 (`population1/clang-build-summary.txt`).
 
+## Back-calculation stage
+
+Model `0548e5f4`, C++ `7fcc94d3` (1135560 bytes). Seven configurations, three
+points each (`backcalc1/reference.json`, 159 points in 53 configurations). The
+`shifted_cases` are data: a smooth positive series around the mean count over
+every day, seeding included. Six back-calculate (`estimate_r = 0`) without
+breakpoints unless stated, as upstream's `rt = NULL` does:
+
+- without the GP (upstream's `fixed`), so the shifted cases themselves, with
+  estimated overdispersion as the only coordinate;
+- `backcalc_prior = 0` (noise only), NB2, a Matérn 3/2 GP, `gen_R` smoothed
+  over 3 days;
+- `backcalc_prior = 1` (shifted cases times the noise), NB2, a
+  squared-exponential GP, a 7-day `gen_R` window and the infectiousness
+  growth rate;
+- `backcalc_prior = 2` (a random walk), Poisson, a Matérn GP with more basis
+  functions;
+- `backcalc_prior = 1` with two breakpoint effects kept, which then have no
+  prior and `bp_sd` only its Jacobian, as in upstream's Stan model;
+- 100 days with 16 basis functions (103 GP points, seeding included),
+  estimated overdispersion and fraction, a 7-day week, and a gamma generation
+  time with estimated parameters whose drawn values (`delay_params_sample`,
+  shape 3.2 and rate 1.15) rebuild `gen_R`'s generation time.
+
+The seventh keeps the Rt path and checks the growth-rate cut's infectiousness
+method on its generation time.
+
+**Native LLVM: pass** (`backcalc1/llvm-results.json`,
+`backcalc1/receipt.json`). No runtime activity.
+
+- References: Stan minus oracle is constant within each configuration (spread
+  at most 1.1e-12), and Stan's transform Jacobian equals the oracle's within
+  9.9e-14.
+- The new points: density within 4.5e-13 of the oracle and gradient within
+  2.1e-9 (scaled) of finite differences. Back-calculation's density has no
+  growth rate, so Stan's gradient is compared directly: within 8.8e-12 of
+  RK's at every back-calculation point. On the Rt-path configuration the
+  growth attribution leaves 2.1e-10.
+- `check_cuts.jl` (`backcalc1/cuts-check.log`): `gen_R` within 8.8e-16 of the
+  oracle at the 18 back-calculation points, `r` within 1.7e-15 and the
+  infections within 4.4e-16 at all 21, NaN entries of the infectiousness
+  method included, and the population stage's `R_adj` unchanged.
+- Repeats, input preservation, malformed-input refusal and recovery pass in
+  every configuration. A generation-time type past the last is still refused
+  with back-calculation; an empty one, or an unknown family for the
+  parametric generation time, leaves the density finite and unchanged.
+- With back-calculation off, native Julia agrees exactly (`===`) with
+  population stage 1 (`60fa919f`) at all 225 earlier points, and every value
+  reproduces its saved output bit for bit. Gradients are bit-identical at
+  128 of the 138 population-stage points and 3 of the 30 combined NB2/GP
+  points (4 before). The other 11 moved by at most 1.3e-15 (scaled): the
+  restructured model (the coordinate offsets, back-calculation's branches
+  and the child kernels) reorders some of the gradient's floating-point
+  sums. The remaining combined and observation points keep the gradients
+  within 7.0e-15 they have had since `f02c6489`.
+- The first two runs stopped in checks, not in the model: the WANT check read
+  a single cut's vector as a tuple, and the compiled check could not read the
+  gradients of a one-coordinate configuration, which the reference writes as
+  numbers. Their logs are in the durable copy (`earlier-runs/`).
+
+**Portable C: pass**, bit-identical to native LLVM at all 159 points. GCC
+prints no warnings; Clang prints 1311 `-Wparentheses-equality` and 2
+`-Wincompatible-library-redeclaration` (`backcalc1/clang-build-summary.txt`).
+
 ## Reproduce
 
 From the repository root, under a compute token:
@@ -696,16 +813,16 @@ python3 inst/dev/rk/evidence/observation-params/write_receipt.py \
 
 `stage1` to `stage3` reproduce the earlier stages with the models of
 `18931e90`, `cbc90c46` and `713a75a8`. `parametric1` to `parametric4` reproduce
-the lognormal, gamma, Weibull and mixed stages, and `population1` the
-population stage; they need the RK 0.1.469 environment `.cache/rk/rk0469/env`
-(ReactiveKernels `06c4172c` and its RKDK, resolved by the repository
-resolver).
+the lognormal, gamma, Weibull and mixed stages, `population1` the population
+stage and `backcalc1` the back-calculation stage; they need the RK 0.1.469
+environment `.cache/rk/rk0469/env` (ReactiveKernels `06c4172c` and its RKDK,
+resolved by the repository resolver).
 
 Enzyme's output text varies between runs (snag `enzyme-plugin-de-611083fc`),
 so compare a rebuild by its outputs, not by library hashes. The full stage
 output, including the emitted C++, IR, `kernel.c` and libraries, is in the
 durable copies `~/scratch/kb-agent-artifacts/EpiNow2-rk/delays/stage1` to
-`stage4`, `parametric1` to `parametric4` and `population1`.
+`stage4`, `parametric1` to `parametric4`, `population1` and `backcalc1`.
 
 The earlier increments' drivers (`../observation-params/` and before) take
 the previous inputs. Run them against the model of their own commit

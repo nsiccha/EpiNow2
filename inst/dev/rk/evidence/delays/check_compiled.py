@@ -102,7 +102,9 @@ def with_defaults(data):
                 "delay_types_p": [0] * len(as_list(d["delay_types_id"])), "delay_max": [],
                 "delay_dist": [], "delay_params_lower": [], "delay_params_mean": [],
                 "delay_params_sd": [], "delay_params_groups": [1], "delay_weight": [],
-                "use_pop": 0, "pop": 0.0, "pop_index": 0, "pop_floor": 1.0, "future_time": 0}
+                "use_pop": 0, "pop": 0.0, "pop_index": 0, "pop_floor": 1.0, "future_time": 0,
+                "estimate_r": 1, "backcalc_prior": 0, "shifted_cases": [], "rt_half_window": 0,
+                "growth_method": 0, "delay_params_sample": []}
     for name, value in defaults.items():
         d.setdefault(name, value)
     return d
@@ -182,8 +184,15 @@ def track(key, value):
 
 def malformed(d):
     """Inputs too short for the declared sizes, and indices out of range."""
-    cases = {"short_q": dict(d, q=as_list(d["q"])[:-1]),
-             "short_breakpoints": dict(d, breakpoints=as_list(d["breakpoints"])[:-1])}
+    cases = {"short_q": dict(d, q=as_list(d["q"])[:-1])}
+    # Back-calculation reads no breakpoints unless it has breakpoint effects,
+    # and then only over the observed window. It reads every shifted case
+    # without the GP and with backcalc_prior 1; prior 0 reads none and prior 2
+    # only the first.
+    if d.get("estimate_r", 1) != 0:
+        cases["short_breakpoints"] = dict(d, breakpoints=as_list(d["breakpoints"])[:-1])
+    elif not d["gp_on"] or d["backcalc_prior"] == 1:
+        cases["short_shifted_cases"] = dict(d, shifted_cases=as_list(d["shifted_cases"])[:-1])
     n_params = len(as_list(d["params_lower"])) if d["params_lower"] != [] else 0
     if n_params:
         cases["short_params_upper"] = dict(d, params_upper=as_list(d["params_upper"])[:-1])
@@ -258,18 +267,32 @@ def malformed(d):
     return {name: status_of(case, name) for name, case in cases.items()}
 
 
+def density_reads_delay(d, k):
+    """Whether parametric delay k reaches the density. With back-calculation
+    the generation time does not (it enters only the generated quantities), so
+    only the reporting and truncation types count."""
+    ids = [d["delay_id_reporting"], d.get("delay_id_truncation", 0)]
+    if d.get("estimate_r", 1) != 0:
+        ids.append(d["delay_id_generation_time"])
+    groups, types_id = as_list(d["delay_types_groups"]), as_list(d["delay_types_id"])
+    types_p = as_list(d["delay_types_p"])
+    return any(types_p[c] != 0 and types_id[c] == k
+               for t in ids if t != 0 for c in range(groups[t - 1] - 1, groups[t] - 1))
+
+
 def undefined_inputs(d):
     """Inputs upstream rejects without a bounds error: an unknown delay_dist.
     Its PMF is NaN, and so are the expected reports it reaches. NB2 rejects a
     NaN mean with -Inf; the Poisson log density carries the NaN through. It
-    is never finite."""
+    is never finite when the density reads that delay. Returns (status,
+    value, whether the density reads it)."""
     out = {}
     if len(as_list(d.get("delay_dist", []))):
         case = dict(d, delay_dist=[9] + as_list(d["delay_dist"])[1:])
         args, arrays = bind(case)
         value = f(123456.0)
         status = cut(*args, C.byref(value))
-        out["unknown_delay_dist"] = (status, value.value)
+        out["unknown_delay_dist"] = (status, value.value, density_reads_delay(d, 1))
     return out
 
 
@@ -314,14 +337,16 @@ for group in reference["groups"]:
     for point in group["points"]:
         d = dict(data, q=point["q"])
         value, gradient = evaluate(d)
+        # A single coordinate's vectors are written as numbers.
+        fd, stan, predicted = (as_list(point[k]) for k in (
+            "oracle_fd_gradient", "stan_gradient", "predicted_stan_minus_finite_newton"))
         oracle_error = abs(value - point["oracle_log_density"])
-        fd_error = scaled(gradient, point["oracle_fd_gradient"])
-        stan_difference = [s - g for s, g in zip(point["stan_gradient"], gradient)]
-        residual = [a - p for a, p in zip(stan_difference,
-                                          point["predicted_stan_minus_finite_newton"])]
+        fd_error = scaled(gradient, fd)
+        stan_difference = [s - g for s, g in zip(stan, gradient)]
+        residual = [a - p for a, p in zip(stan_difference, predicted)]
         residual_abs = max((abs(x) for x in residual), default=0.0)
         residual_scaled = max((abs(x) / (1 + abs(s)) for x, s in
-                               zip(residual, point["stan_gradient"])), default=0.0)
+                               zip(residual, stan)), default=0.0)
         assert math.isfinite(value) and all(map(math.isfinite, gradient))
         assert oracle_error < 1e-9, (group["name"], point["point"], "oracle", oracle_error)
         assert fd_error < 2e-7, (group["name"], point["point"], "finite differences", fd_error)
@@ -335,7 +360,8 @@ for group in reference["groups"]:
         else:
             assert residual_abs < 5e-7 and residual_scaled < 2e-7, (
                 group["name"], point["point"], "attribution", residual_abs)
-            track("stan_raw_gradient_abs_difference", max(abs(x) for x in stan_difference))
+            track("stan_raw_gradient_abs_difference",
+                  max((abs(x) for x in stan_difference), default=0.0))
             track("attribution_abs_residual", residual_abs)
             track("attribution_scaled_residual", residual_scaled)
         offsets.append(point["stan_value"] - value)
@@ -354,19 +380,22 @@ for group in reference["groups"]:
     for name, (status, value) in empty_types.items():
         # Only a positive count on the last observed day that nothing is
         # accumulated into makes an empty truncation's density -Inf.
-        expect_finite = name == "empty_truncation_type" and not last_day_zeroed(d)
+        # With back-calculation the generation time is not in the density.
+        expect_finite = (name == "empty_truncation_type" and not last_day_zeroed(d)) or \
+            (name == "empty_generation_type" and d.get("estimate_r", 1) == 0)
         assert status == 0 and math.isfinite(value) == expect_finite, (
             group["name"], name, status, value)
     undefined = undefined_inputs(d)
-    for name, (status, value) in undefined.items():
-        assert status == 0 and (math.isnan(value) or value == -math.inf), (
+    for name, (status, value, read) in undefined.items():
+        assert status == 0 and (math.isnan(value) or value == -math.inf) == read, (
             group["name"], name, status, value)
     assert evaluate(d, repeats=1) == expected, (group["name"], "recovery")
     groups.append({"name": group["name"], "stage": group.get("stage"),
                    "stan_gradient_exception": group.get("stan_gradient_exception"),
                    "q_length": len(as_list(d["q"])), "malformed_statuses": statuses,
-                   "undefined_inputs": {name: {"status": status, "value": repr(value)}
-                                        for name, (status, value) in undefined.items()},
+                   "undefined_inputs": {name: {"status": status, "value": repr(value),
+                                               "density_reads_delay": read}
+                                        for name, (status, value, read) in undefined.items()},
                    "empty_delay_types": {name: {"status": status, "value": repr(value) if status == 0 else None}
                                          for name, (status, value) in empty_types.items()},
                    "points": points})

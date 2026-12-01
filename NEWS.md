@@ -119,6 +119,10 @@
   estimated population, following upstream's renewal equation with
   susceptible depletion and its adjusted reproduction number, with gradients
   checked against upstream Stan at fixed points.
+- Added back-calculation of infections without Rt to the developer model
+  graph, with upstream's three back-calculation priors and its reproduction
+  number and growth rate estimates as additional outputs, with gradients
+  checked against upstream Stan at fixed points.
 
 - The prior choice guide vignette now draws more samples in its `estimate_secondary()` examples to avoid low tail effective sample size warnings in the rendered output.
 - Clarified the Stan documentation for delay-related vectors and their lookup index arrays, naming them explicitly as ragged data structures and linking to the Stan User's Guide section on the topic.

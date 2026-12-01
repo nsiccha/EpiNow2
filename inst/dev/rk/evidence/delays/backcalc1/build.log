@@ -1,0 +1,25 @@
+c455823b3786d4915aff37e6a906b2c3b1034216f2245013cd934a7635b8f02b  /home/niko/scratch/kb-agent-artifacts/Enzyme/enzyme-static-71799732/LLVMEnzyme-21.so
+7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92  /home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe
+5cff7f8ff6e7ae7a777a5a58ec5f45ee69c84a4a3f467585a601ea2e459c3e5f  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/backcalc1-run/emit/emission.txt
+bfd95893fe5c9abd220679a2c31e134f8602ab1ca251c56f6d7c7a470fe1458b  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/backcalc1-run/emit/enzyme-wrapper.cpp
+7fcc94d34768134bb37459f11247314d5702df0c78b1913098e30e4080de7331  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/backcalc1-run/emit/observation.cpp
+1da524bdc588cbab0621d9bb5a640fa52fef44f4441bee53e1753aaf5c33035d  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/backcalc1-run/emit/schema.json
+f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/observation-params/rmath-bridge.c
+/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe: OK
+== A: static Enzyme export and native LLVM library
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/backcalc1-run/export/manifest.json
+runtime_activity_mentions=0
+f19d59b92be64223b4a0939748c6b0dd630f1ff161b71e152e6de9d190984453  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/backcalc1-run/export/primal.ll
+62e3d169654721749de6e04c0a525536d56f566506cbff79e1cdb22ffe310e54  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/backcalc1-run/export/enzyme.ll
+7ab1b75d372c27e7b2ef601668161d102fca5751c5f120ed7ab8fb6cb3241bba  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/backcalc1-run/export/optimized.ll
+== B: portable C
+cbe_log_lines=0
+75a6421025dbf86e65d91b56872431eeb939a64e124c0c53e67671f02e4833d4  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/backcalc1-run/c/kernel.c
+gcc build warnings: 0
+clang build warnings: 1313
+kernel-clang.su largest_frame=14008 total_frames=37816
+kernel-gcc.su largest_frame=33744 total_frames=61272
+52a5dafc123bf4d0c7d2b169b8b71746a556ee62f95bb6d9cad53b8ebcce9edb  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/backcalc1-run/llvm/observation-llvm.so
+14f0a383f2a0f5d7e44ee30f637a86627826d3e8af258d491539cbc37e72caaa  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/backcalc1-run/c/observation-c-clang.so
+35681a071c28cbc5b147494170f11af5da71558089cb63f901865dba7294ce20  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/backcalc1-run/c/observation-c-gcc.so
+BUILD_DONE
