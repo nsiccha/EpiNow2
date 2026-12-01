@@ -37,3 +37,26 @@ iteration for the growth rate; Stan uses its implicit-root derivative.
 `make_bridge.py` generates the RK timing bridge (`obs_bridge.c`) from the
 cut's schema; it binds the data and calls the emitted ABI, with no model
 maths.
+
+## libEnzyme 6290f193
+
+`enzyme-6290f193/` times the landed build (`404f3acb`) and the rebuild with
+`6290f193` (`../stage3-enzyme-6290f193/`) against native Stan, all three
+interleaved in one run. Both RK builds must reproduce the accepted gradients
+bit for bit before timing (`benchmark.R` now takes `LABEL=LIBRARY` pairs). The
+load was about 33 on 32 CPUs.
+
+| Configuration | Days | Coordinates | RK `404f3acb` | RK `6290f193` | Stan | RK/Stan, `6290f193` (per round) |
+|---|---:|---:|---:|---:|---:|---|
+| Estimated dispersion, GP off | 15 | 6 | 12.9 | 11.1 | 8.4 | 1.32 (1.27–1.73) |
+| 3-day week, Poisson, GP off | 15 | 7 | 10.5 | 8.3 | 7.5 | 1.10 (0.83–1.79) |
+| Estimated dispersion, Matérn GP (4 basis) | 15 | 12 | 18.1 | 15.1 | 9.4 | 1.60 (1.25–2.13) |
+| 7-day week, NB2, Matérn GP | 15 | 17 | 16.1 | 12.7 | 10.8 | 1.18 (1.05–2.14) |
+| Estimated fraction, NB2, SE GP | 15 | 12 | 18.3 | 14.9 | 9.9 | 1.51 (1.38–1.89) |
+| All three, Matérn GP | 15 | 19 | 20.0 | 14.0 | 11.0 | 1.27 (1.06–1.75) |
+| All three, SE GP (16 basis) | 100 | 31 | 158.5 | 87.2 | 25.5 | 3.42 (2.64–3.96) |
+
+With `404f3acb` the same run gives RK/Stan 1.40 to 1.92 at 15 days and 6.22 at
+100 days. The remaining gap at 100 days includes the GP basis, which the
+original cut recomputes on every gradient.
+

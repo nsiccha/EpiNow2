@@ -1,0 +1,1286 @@
+{
+  "status": "PASS",
+  "seed": 20261201,
+  "sampler_chains": 0,
+  "fits": 0,
+  "compilations": 0,
+  "method": "Five randomized rounds of calibrated ~20 ms batches per fixture and backend; median warm microseconds per gradient. Both backends run in compiled loops over the fixture's three accepted points; data are bound once.",
+  "scope": "RK: the emitted original log-density cut, which recomputes the GP basis on every gradient (no staged basis cut is emitted in this increment), with static Enzyme and native LLVM. Stan: the cached upstream estimate_infections model, log_prob_grad<true,true>, which builds the GP basis once in transformed data.",
+  "libraries": {
+    "enzyme_404f3acb": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run-native-only/llvm/observation-llvm.so",
+    "enzyme_6290f193": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-e6290-run/llvm/observation-llvm.so"
+  },
+  "library_md5": {
+    "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run-native-only/llvm/observation-llvm.so": "d245e27370522758a05434f8edab5a3c",
+    "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-e6290-run/llvm/observation-llvm.so": "e71fe23931e73b2ffc59b6255413c134"
+  },
+  "load_before": "32.76 31.70 30.69 25/3306 2922205",
+  "load_after": "33.74 31.92 30.77 40/3295 2925916",
+  "parity": {
+    "od_upper_only_gp_off": {
+      "name": "od_upper_only_gp_off",
+      "n_time": 15,
+      "parameters": 6,
+      "gp_on": false,
+      "gp_M": 4,
+      "week_effect": 1,
+      "estimated_params": 1,
+      "observation_family": 1,
+      "obs_scale": false,
+      "max_errors": {
+        "rk_vs_accepted": 0,
+        "stan_vs_rstan_gradient": 0,
+        "stan_vs_rstan_value": 0
+      }
+    },
+    "week3_poisson_gp_off": {
+      "name": "week3_poisson_gp_off",
+      "n_time": 15,
+      "parameters": 7,
+      "gp_on": false,
+      "gp_M": 4,
+      "week_effect": 3,
+      "estimated_params": 0,
+      "observation_family": 0,
+      "obs_scale": false,
+      "max_errors": {
+        "rk_vs_accepted": 0,
+        "stan_vs_rstan_gradient": 0,
+        "stan_vs_rstan_value": 0
+      }
+    },
+    "od_halfnormal_matern32": {
+      "name": "od_halfnormal_matern32",
+      "n_time": 15,
+      "parameters": 12,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 1,
+      "estimated_params": 1,
+      "observation_family": 1,
+      "obs_scale": false,
+      "max_errors": {
+        "rk_vs_accepted": 0,
+        "stan_vs_rstan_gradient": 0,
+        "stan_vs_rstan_value": 0
+      }
+    },
+    "week7_nb2_matern32": {
+      "name": "week7_nb2_matern32",
+      "n_time": 15,
+      "parameters": 17,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 7,
+      "estimated_params": 0,
+      "observation_family": 1,
+      "obs_scale": false,
+      "max_errors": {
+        "rk_vs_accepted": 0,
+        "stan_vs_rstan_gradient": 0,
+        "stan_vs_rstan_value": 0
+      }
+    },
+    "scale_estimated_nb2_SE": {
+      "name": "scale_estimated_nb2_SE",
+      "n_time": 15,
+      "parameters": 12,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 1,
+      "estimated_params": 1,
+      "observation_family": 1,
+      "obs_scale": true,
+      "max_errors": {
+        "rk_vs_accepted": 0,
+        "stan_vs_rstan_gradient": 0,
+        "stan_vs_rstan_value": 0
+      }
+    },
+    "all_matern32": {
+      "name": "all_matern32",
+      "n_time": 15,
+      "parameters": 19,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 7,
+      "estimated_params": 2,
+      "observation_family": 1,
+      "obs_scale": true,
+      "max_errors": {
+        "rk_vs_accepted": 0,
+        "stan_vs_rstan_gradient": 0,
+        "stan_vs_rstan_value": 0
+      }
+    },
+    "all_SE_length100_basis16": {
+      "name": "all_SE_length100_basis16",
+      "n_time": 100,
+      "parameters": 31,
+      "gp_on": true,
+      "gp_M": 16,
+      "week_effect": 7,
+      "estimated_params": 2,
+      "observation_family": 1,
+      "obs_scale": true,
+      "max_errors": {
+        "rk_vs_accepted": 0,
+        "stan_vs_rstan_gradient": 0,
+        "stan_vs_rstan_value": 0
+      }
+    }
+  },
+  "summaries": [
+    {
+      "fixture": "od_upper_only_gp_off",
+      "rk_over_stan": {
+        "enzyme_404f3acb": 1.5300492582766725,
+        "enzyme_6290f193": 1.3203733238993429
+      },
+      "rk_over_stan_per_round": {
+        "enzyme_404f3acb": [1.3245689693099367, 2.2511785916103966, 1.4400887252133088, 1.5559268692175168, 1.5127385023808433],
+        "enzyme_6290f193": [1.4684152012785334, 1.7292033876478958, 1.2650544447435719, 1.3203733238993427, 1.5180743322986165]
+      },
+      "RK_enzyme_404f3acb": {
+        "median_us": 12.851311270185191,
+        "range_us": [10.096068691575166, 13.068664555597787]
+      },
+      "RK_enzyme_6290f193": {
+        "median_us": 11.090184506472378,
+        "range_us": [9.8715095581220726, 12.916713603772223]
+      },
+      "Stan_cached_native": {
+        "median_us": 8.3992794353953677,
+        "range_us": [5.7087035733543976, 8.6251138677222627]
+      },
+      "n_time": 15,
+      "parameters": 6,
+      "gp_on": false,
+      "gp_M": 4,
+      "week_effect": 1,
+      "estimated_params": 1
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "rk_over_stan": {
+        "enzyme_404f3acb": 1.4030673557958739,
+        "enzyme_6290f193": 1.1048319222487197
+      },
+      "rk_over_stan_per_round": {
+        "enzyme_404f3acb": [1.9645863676679747, 1.4473044385767273, 1.2761167905498458, 2.0960549705082507, 0.97346651810983276],
+        "enzyme_6290f193": [1.5807742841562207, 1.073404089153376, 1.794112450654533, 0.96221064639767728, 0.83003933552791087]
+      },
+      "RK_enzyme_404f3acb": {
+        "median_us": 10.538928633906099,
+        "range_us": [9.9632258901012971, 15.744200487367342]
+      },
+      "RK_enzyme_6290f193": {
+        "median_us": 8.2987781968854719,
+        "range_us": [7.2275000136523015, 14.007454294533957]
+      },
+      "Stan_cached_native": {
+        "median_us": 7.5113490384985919,
+        "range_us": [5.2498185731273841, 11.496456950144479]
+      },
+      "n_time": 15,
+      "parameters": 7,
+      "gp_on": false,
+      "gp_M": 4,
+      "week_effect": 3,
+      "estimated_params": 0
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "rk_over_stan": {
+        "enzyme_404f3acb": 1.9177906320425167,
+        "enzyme_6290f193": 1.5999363954846575
+      },
+      "rk_over_stan_per_round": {
+        "enzyme_404f3acb": [1.9042419073314647, 2.8351924804091411, 1.5785140153688051, 1.7828724233547149, 1.9283761321434021],
+        "enzyme_6290f193": [1.5369954500692111, 2.1253942428390769, 1.5137587903585583, 1.2528293080795034, 1.6416003708807059]
+      },
+      "RK_enzyme_404f3acb": {
+        "median_us": 18.06721987060634,
+        "range_us": [16.111392438052647, 21.449699773486838]
+      },
+      "RK_enzyme_6290f193": {
+        "median_us": 15.072762455524314,
+        "range_us": [14.282539784270005, 15.450456372615983]
+      },
+      "Stan_cached_native": {
+        "median_us": 9.4208510401180217,
+        "range_us": [6.7199484671566418, 12.030978488705511]
+      },
+      "n_time": 15,
+      "parameters": 12,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 1,
+      "estimated_params": 1
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "rk_over_stan": {
+        "enzyme_404f3acb": 1.4943431130294862,
+        "enzyme_6290f193": 1.1772209083692304
+      },
+      "rk_over_stan_per_round": {
+        "enzyme_404f3acb": [1.7564367301075114, 1.4741347782609431, 1.4014413497956866, 1.494343113029486, 2.6070527233695411],
+        "enzyme_6290f193": [1.1075446362167252, 1.2960504115065288, 1.0479316619683208, 1.2978197285142905, 2.1367570610466156]
+      },
+      "RK_enzyme_404f3acb": {
+        "median_us": 16.093777073688784,
+        "range_us": [14.420519955644975, 23.745910926007692]
+      },
+      "RK_enzyme_6290f193": {
+        "median_us": 12.678434223429894,
+        "range_us": [11.922708971338423, 19.462300239387524]
+      },
+      "Stan_cached_native": {
+        "median_us": 10.769800411541244,
+        "range_us": [9.1083355212382457, 11.377372594071739]
+      },
+      "n_time": 15,
+      "parameters": 17,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 7,
+      "estimated_params": 0
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "rk_over_stan": {
+        "enzyme_404f3acb": 1.8444324642735512,
+        "enzyme_6290f193": 1.5060987845825864
+      },
+      "rk_over_stan_per_round": {
+        "enzyme_404f3acb": [2.6164455306780523, 2.2050911196658212, 1.6930951366017897, 2.0561745626128438, 1.7984609952848662],
+        "enzyme_6290f193": [1.759743039371829, 1.5034214301437847, 1.8094614223666128, 1.8946674831826278, 1.3758670329829221]
+      },
+      "RK_enzyme_404f3acb": {
+        "median_us": 18.260663694938614,
+        "range_us": [16.817067507728343, 22.170204569452576]
+      },
+      "RK_enzyme_6290f193": {
+        "median_us": 14.911016764959458,
+        "range_us": [13.969858253319869, 19.452729475052468]
+      },
+      "Stan_cached_native": {
+        "median_us": 9.9004241405666029,
+        "range_us": [8.1788131287639221, 10.750563253020363]
+      },
+      "n_time": 15,
+      "parameters": 12,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 1,
+      "estimated_params": 1
+    },
+    {
+      "fixture": "all_matern32",
+      "rk_over_stan": {
+        "enzyme_404f3acb": 1.8113574307101556,
+        "enzyme_6290f193": 1.2704391154247492
+      },
+      "rk_over_stan_per_round": {
+        "enzyme_404f3acb": [1.7229386486236162, 1.9525606586154707, 2.0401591283621574, 1.6724201530501788, 1.9091939596500898],
+        "enzyme_6290f193": [1.3631377731614998, 1.7457439786624025, 1.0585629356697757, 1.1585175435578887, 1.2429819530220196]
+      },
+      "RK_enzyme_404f3acb": {
+        "median_us": 19.983656756165956,
+        "range_us": [17.715553339156841, 23.337668842739529]
+      },
+      "RK_enzyme_6290f193": {
+        "median_us": 14.016018474223353,
+        "range_us": [11.678511376371821, 17.866972941301757]
+      },
+      "Stan_cached_native": {
+        "median_us": 11.032420447427221,
+        "range_us": [10.234589469981456, 12.223833374696396]
+      },
+      "n_time": 15,
+      "parameters": 19,
+      "gp_on": true,
+      "gp_M": 4,
+      "week_effect": 7,
+      "estimated_params": 2
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "rk_over_stan": {
+        "enzyme_404f3acb": 6.2151954636020132,
+        "enzyme_6290f193": 3.4215809451504304
+      },
+      "rk_over_stan_per_round": {
+        "enzyme_404f3acb": [5.3722463318523541, 5.4893088121597335, 8.0441322904394763, 4.8375880035100511, 7.5298283775803299],
+        "enzyme_6290f193": [3.4215809451504304, 2.6374184781649945, 3.9564598314869626, 3.0623629114021886, 3.7144746341366766]
+      },
+      "RK_enzyme_404f3acb": {
+        "median_us": 158.47915518514026,
+        "range_us": [136.98508198244301, 190.54613038291777]
+      },
+      "RK_enzyme_6290f193": {
+        "median_us": 87.245728756333222,
+        "range_us": [72.981602016308301, 109.28857118833339]
+      },
+      "Stan_cached_native": {
+        "median_us": 25.498659875339424,
+        "range_us": [18.446188037976242, 35.687661570552578]
+      },
+      "n_time": 100,
+      "parameters": 31,
+      "gp_on": true,
+      "gp_M": 16,
+      "week_effect": 7,
+      "estimated_params": 2
+    }
+  ],
+  "timings": [
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 1,
+      "iterations": 495,
+      "elapsed": 0.0049975540023297071,
+      "cpu": 0.0049999999999998934,
+      "checksum": 5480.9933288799411
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "Stan_cached_native",
+      "round": 1,
+      "iterations": 1722,
+      "elapsed": 0.017705901991575956,
+      "cpu": 0.017999999999999794,
+      "checksum": 4334.7122280686572
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "RK_enzyme_6290f193",
+      "round": 1,
+      "iterations": 1299,
+      "elapsed": 0.015909088077023625,
+      "cpu": 0.016000000000000014,
+      "checksum": 3924.1537939036602
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 1,
+      "iterations": 1008,
+      "elapsed": 0.022347566206008196,
+      "cpu": 0.020000000000000018,
+      "checksum": 4898.450771468636
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "RK_enzyme_6290f193",
+      "round": 1,
+      "iterations": 2100,
+      "elapsed": 0.017427434213459492,
+      "cpu": 0.016999999999999904,
+      "checksum": 14260.28405114355
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 1,
+      "iterations": 1611,
+      "elapsed": 0.016615406144410372,
+      "cpu": 0.016000000000000014,
+      "checksum": 10964.895108533507
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "Stan_cached_native",
+      "round": 1,
+      "iterations": 1170,
+      "elapsed": 0.029833432054147124,
+      "cpu": 0.028999999999999915,
+      "checksum": -760292.21886561194
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 1,
+      "iterations": 987,
+      "elapsed": 0.019170108018442988,
+      "cpu": 0.018999999999999684,
+      "checksum": 2996.6870879454736
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "RK_enzyme_6290f193",
+      "round": 1,
+      "iterations": 1284,
+      "elapsed": 0.018592069856822491,
+      "cpu": 0.018000000000000349,
+      "checksum": 5473.4654603366698
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "RK_enzyme_6290f193",
+      "round": 1,
+      "iterations": 261,
+      "elapsed": 0.02277113520540297,
+      "cpu": 0.021999999999999797,
+      "checksum": -185485.86045343464
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 1,
+      "iterations": 900,
+      "elapsed": 0.015943998005241156,
+      "cpu": 0.01499999999999968,
+      "checksum": 2277.8757066109556
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 1,
+      "iterations": 123,
+      "elapsed": 0.016849165083840489,
+      "cpu": 0.016000000000000014,
+      "checksum": -75963.957194158254
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "RK_enzyme_6290f193",
+      "round": 1,
+      "iterations": 1179,
+      "elapsed": 0.016524885781109333,
+      "cpu": 0.016000000000000014,
+      "checksum": 2976.4696523306679
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "Stan_cached_native",
+      "round": 1,
+      "iterations": 1905,
+      "elapsed": 0.016141837928444147,
+      "cpu": 0.016000000000000014,
+      "checksum": 7384.1602080896364
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "Stan_cached_native",
+      "round": 1,
+      "iterations": 1995,
+      "elapsed": 0.018794597825035453,
+      "cpu": 0.016999999999999904,
+      "checksum": 6450.8980766437235
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 1,
+      "iterations": 2613,
+      "elapsed": 0.013717775931581855,
+      "cpu": 0.012999999999999901,
+      "checksum": 17736.22143979061
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 1,
+      "iterations": 996,
+      "elapsed": 0.017867821035906672,
+      "cpu": 0.018000000000000238,
+      "checksum": 4245.7722729714487
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "Stan_cached_native",
+      "round": 1,
+      "iterations": 1884,
+      "elapsed": 0.020833190996199846,
+      "cpu": 0.020000000000000018,
+      "checksum": 5646.3328051355993
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "RK_enzyme_6290f193",
+      "round": 1,
+      "iterations": 1257,
+      "elapsed": 0.018743148073554039,
+      "cpu": 0.018000000000000238,
+      "checksum": 6123.1919700001145
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "RK_enzyme_6290f193",
+      "round": 1,
+      "iterations": 1680,
+      "elapsed": 0.01880337786860764,
+      "cpu": 0.017999999999999794,
+      "checksum": 18701.003177920018
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 1,
+      "iterations": 1299,
+      "elapsed": 0.0099011780694127083,
+      "cpu": 0.0090000000000003411,
+      "checksum": 11814.661252269007
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 2,
+      "iterations": 123,
+      "elapsed": 0.01949293608777225,
+      "cpu": 0.018999999999999684,
+      "checksum": -75963.957194158254
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "RK_enzyme_6290f193",
+      "round": 2,
+      "iterations": 1284,
+      "elapsed": 0.018338781083002687,
+      "cpu": 0.019000000000000128,
+      "checksum": 5473.4654603366698
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 2,
+      "iterations": 1611,
+      "elapsed": 0.016978214029222727,
+      "cpu": 0.017000000000000348,
+      "checksum": 10964.895108533507
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "Stan_cached_native",
+      "round": 2,
+      "iterations": 1905,
+      "elapsed": 0.018860307987779379,
+      "cpu": 0.018999999999999684,
+      "checksum": 7384.1602080896364
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "Stan_cached_native",
+      "round": 2,
+      "iterations": 1722,
+      "elapsed": 0.017623963067308068,
+      "cpu": 0.018000000000000238,
+      "checksum": 4334.7122280686572
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 2,
+      "iterations": 987,
+      "elapsed": 0.01423305319622159,
+      "cpu": 0.01399999999999979,
+      "checksum": 2996.6870879454736
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "Stan_cached_native",
+      "round": 2,
+      "iterations": 1995,
+      "elapsed": 0.013406297191977501,
+      "cpu": 0.012999999999999901,
+      "checksum": 6450.8980766437235
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 2,
+      "iterations": 1299,
+      "elapsed": 0.0074156059417873621,
+      "cpu": 0.0080000000000000071,
+      "checksum": 11814.661252269007
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "RK_enzyme_6290f193",
+      "round": 2,
+      "iterations": 261,
+      "elapsed": 0.019873485201969743,
+      "cpu": 0.020000000000000462,
+      "checksum": -185485.86045343464
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "RK_enzyme_6290f193",
+      "round": 2,
+      "iterations": 2100,
+      "elapsed": 0.016414176905527711,
+      "cpu": 0.016000000000000014,
+      "checksum": 14260.28405114355
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 2,
+      "iterations": 900,
+      "elapsed": 0.017985291080549359,
+      "cpu": 0.016999999999999904,
+      "checksum": 2277.8757066109556
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 2,
+      "iterations": 996,
+      "elapsed": 0.018976137973368168,
+      "cpu": 0.019000000000000128,
+      "checksum": 4245.7722729714487
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 2,
+      "iterations": 495,
+      "elapsed": 0.0063613990787416697,
+      "cpu": 0.0059999999999997833,
+      "checksum": 5480.9933288799411
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "RK_enzyme_6290f193",
+      "round": 2,
+      "iterations": 1680,
+      "elapsed": 0.016584136057645082,
+      "cpu": 0.016000000000000014,
+      "checksum": 18701.003177920018
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "RK_enzyme_6290f193",
+      "round": 2,
+      "iterations": 1299,
+      "elapsed": 0.016469286056235433,
+      "cpu": 0.016000000000000014,
+      "checksum": 3924.1537939036602
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "RK_enzyme_6290f193",
+      "round": 2,
+      "iterations": 1257,
+      "elapsed": 0.018709828844293952,
+      "cpu": 0.017999999999999794,
+      "checksum": 6123.1919700001145
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 2,
+      "iterations": 2613,
+      "elapsed": 0.019027248024940491,
+      "cpu": 0.017999999999999794,
+      "checksum": 17736.22143979061
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 2,
+      "iterations": 1008,
+      "elapsed": 0.022005988052114844,
+      "cpu": 0.019000000000000128,
+      "checksum": 4898.450771468636
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "Stan_cached_native",
+      "round": 2,
+      "iterations": 1884,
+      "elapsed": 0.018429969903081656,
+      "cpu": 0.019000000000000128,
+      "checksum": 5646.3328051355993
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "RK_enzyme_6290f193",
+      "round": 2,
+      "iterations": 1179,
+      "elapsed": 0.021065161097794771,
+      "cpu": 0.016999999999999904,
+      "checksum": 2976.4696523306679
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "Stan_cached_native",
+      "round": 2,
+      "iterations": 1170,
+      "elapsed": 0.033778498880565166,
+      "cpu": 0.030000000000000249,
+      "checksum": -760292.21886561194
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 3,
+      "iterations": 123,
+      "elapsed": 0.01825117995031178,
+      "cpu": 0.017999999999999794,
+      "checksum": -75963.957194158254
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 3,
+      "iterations": 1008,
+      "elapsed": 0.018347340170294046,
+      "cpu": 0.017999999999999794,
+      "checksum": 4898.450771468636
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 3,
+      "iterations": 996,
+      "elapsed": 0.016046946868300438,
+      "cpu": 0.016000000000000014,
+      "checksum": 4245.7722729714487
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "RK_enzyme_6290f193",
+      "round": 3,
+      "iterations": 261,
+      "elapsed": 0.019048198126256466,
+      "cpu": 0.019000000000000128,
+      "checksum": -185485.86045343464
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "Stan_cached_native",
+      "round": 3,
+      "iterations": 1170,
+      "elapsed": 0.021582040004432201,
+      "cpu": 0.021999999999999797,
+      "checksum": -760292.21886561194
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 3,
+      "iterations": 987,
+      "elapsed": 0.015737439040094614,
+      "cpu": 0.016000000000000014,
+      "checksum": 2996.6870879454736
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 3,
+      "iterations": 495,
+      "elapsed": 0.0061483599711209536,
+      "cpu": 0.0060000000000002274,
+      "checksum": 5480.9933288799411
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "RK_enzyme_6290f193",
+      "round": 3,
+      "iterations": 1179,
+      "elapsed": 0.013768964912742376,
+      "cpu": 0.01399999999999979,
+      "checksum": 2976.4696523306679
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "Stan_cached_native",
+      "round": 3,
+      "iterations": 1722,
+      "elapsed": 0.018997828010469675,
+      "cpu": 0.018000000000000238,
+      "checksum": 4334.7122280686572
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "RK_enzyme_6290f193",
+      "round": 3,
+      "iterations": 1299,
+      "elapsed": 0.015487598953768611,
+      "cpu": 0.016000000000000014,
+      "checksum": 3924.1537939036602
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "Stan_cached_native",
+      "round": 3,
+      "iterations": 1884,
+      "elapsed": 0.021434969967231154,
+      "cpu": 0.020000000000000018,
+      "checksum": 5646.3328051355993
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "RK_enzyme_6290f193",
+      "round": 3,
+      "iterations": 1257,
+      "elapsed": 0.024452080950140953,
+      "cpu": 0.020000000000000018,
+      "checksum": 6123.1919700001145
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 3,
+      "iterations": 1299,
+      "elapsed": 0.011204022914171219,
+      "cpu": 0.010999999999999677,
+      "checksum": 11814.661252269007
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 3,
+      "iterations": 900,
+      "elapsed": 0.020257103955373168,
+      "cpu": 0.020000000000000018,
+      "checksum": 2277.8757066109556
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "Stan_cached_native",
+      "round": 3,
+      "iterations": 1905,
+      "elapsed": 0.020479822997003794,
+      "cpu": 0.020000000000000018,
+      "checksum": 7384.1602080896364
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "RK_enzyme_6290f193",
+      "round": 3,
+      "iterations": 1284,
+      "elapsed": 0.019838385982438922,
+      "cpu": 0.020000000000000018,
+      "checksum": 5473.4654603366698
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 3,
+      "iterations": 2613,
+      "elapsed": 0.020400882931426167,
+      "cpu": 0.018999999999999684,
+      "checksum": 17736.22143979061
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "RK_enzyme_6290f193",
+      "round": 3,
+      "iterations": 2100,
+      "elapsed": 0.029415654018521309,
+      "cpu": 0.020999999999999908,
+      "checksum": 14260.28405114355
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "Stan_cached_native",
+      "round": 3,
+      "iterations": 1995,
+      "elapsed": 0.020362332928925753,
+      "cpu": 0.020999999999999908,
+      "checksum": 6450.8980766437235
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "RK_enzyme_6290f193",
+      "round": 3,
+      "iterations": 1680,
+      "elapsed": 0.018330880906432867,
+      "cpu": 0.018000000000000238,
+      "checksum": 18701.003177920018
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 3,
+      "iterations": 1611,
+      "elapsed": 0.01605075690895319,
+      "cpu": 0.016999999999999904,
+      "checksum": 10964.895108533507
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "Stan_cached_native",
+      "round": 4,
+      "iterations": 1995,
+      "elapsed": 0.024001802084967494,
+      "cpu": 0.017999999999999794,
+      "checksum": 6450.8980766437235
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 4,
+      "iterations": 900,
+      "elapsed": 0.017089914064854383,
+      "cpu": 0.016999999999999904,
+      "checksum": 2277.8757066109556
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 4,
+      "iterations": 987,
+      "elapsed": 0.015884557971730828,
+      "cpu": 0.016000000000000014,
+      "checksum": 2996.6870879454736
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 4,
+      "iterations": 1008,
+      "elapsed": 0.01695160404779017,
+      "cpu": 0.016999999999999904,
+      "checksum": 4898.450771468636
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 4,
+      "iterations": 996,
+      "elapsed": 0.021363900974392891,
+      "cpu": 0.019000000000000128,
+      "checksum": 4245.7722729714487
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 4,
+      "iterations": 1299,
+      "elapsed": 0.010910663986578584,
+      "cpu": 0.0099999999999997868,
+      "checksum": 11814.661252269007
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "RK_enzyme_6290f193",
+      "round": 4,
+      "iterations": 1284,
+      "elapsed": 0.019353426992893219,
+      "cpu": 0.018000000000000238,
+      "checksum": 5473.4654603366698
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "RK_enzyme_6290f193",
+      "round": 4,
+      "iterations": 1179,
+      "elapsed": 0.015508450102061033,
+      "cpu": 0.015000000000000124,
+      "checksum": 2976.4696523306679
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "RK_enzyme_6290f193",
+      "round": 4,
+      "iterations": 2100,
+      "elapsed": 0.015177750028669834,
+      "cpu": 0.016000000000000014,
+      "checksum": 14260.28405114355
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "Stan_cached_native",
+      "round": 4,
+      "iterations": 1905,
+      "elapsed": 0.015580639010295272,
+      "cpu": 0.01499999999999968,
+      "checksum": 7384.1602080896364
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "Stan_cached_native",
+      "round": 4,
+      "iterations": 1170,
+      "elapsed": 0.041754564037546515,
+      "cpu": 0.030000000000000249,
+      "checksum": -760292.21886561194
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 4,
+      "iterations": 1611,
+      "elapsed": 0.025363906985148787,
+      "cpu": 0.016999999999999904,
+      "checksum": 10964.895108533507
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "RK_enzyme_6290f193",
+      "round": 4,
+      "iterations": 1680,
+      "elapsed": 0.018631509970873594,
+      "cpu": 0.018000000000000238,
+      "checksum": 18701.003177920018
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "RK_enzyme_6290f193",
+      "round": 4,
+      "iterations": 1299,
+      "elapsed": 0.018156460020691156,
+      "cpu": 0.017999999999999794,
+      "checksum": 3924.1537939036602
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 4,
+      "iterations": 495,
+      "elapsed": 0.0064689889550209045,
+      "cpu": 0.0070000000000001172,
+      "checksum": 5480.9933288799411
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 4,
+      "iterations": 123,
+      "elapsed": 0.021234991028904915,
+      "cpu": 0.019000000000000128,
+      "checksum": -75963.957194158254
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 4,
+      "iterations": 2613,
+      "elapsed": 0.019627155037596822,
+      "cpu": 0.018000000000000238,
+      "checksum": 17736.22143979061
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "RK_enzyme_6290f193",
+      "round": 4,
+      "iterations": 1257,
+      "elapsed": 0.019478637026622891,
+      "cpu": 0.018999999999999684,
+      "checksum": 6123.1919700001145
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "Stan_cached_native",
+      "round": 4,
+      "iterations": 1884,
+      "elapsed": 0.020290303975343704,
+      "cpu": 0.021000000000000352,
+      "checksum": 5646.3328051355993
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "RK_enzyme_6290f193",
+      "round": 4,
+      "iterations": 261,
+      "elapsed": 0.028524317080155015,
+      "cpu": 0.025999999999999801,
+      "checksum": -185485.86045343464
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "Stan_cached_native",
+      "round": 4,
+      "iterations": 1722,
+      "elapsed": 0.019551726989448071,
+      "cpu": 0.019000000000000128,
+      "checksum": 4334.7122280686572
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "RK_enzyme_6290f193",
+      "round": 5,
+      "iterations": 1299,
+      "elapsed": 0.025281528010964394,
+      "cpu": 0.020000000000000018,
+      "checksum": 3924.1537939036602
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 5,
+      "iterations": 987,
+      "elapsed": 0.023437214083969593,
+      "cpu": 0.019000000000000128,
+      "checksum": 2996.6870879454736
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 5,
+      "iterations": 2613,
+      "elapsed": 0.030040242010727525,
+      "cpu": 0.018999999999999684,
+      "checksum": 17736.22143979061
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 5,
+      "iterations": 1008,
+      "elapsed": 0.018406749004498124,
+      "cpu": 0.017999999999999794,
+      "checksum": 4898.450771468636
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "Stan_cached_native",
+      "round": 5,
+      "iterations": 1170,
+      "elapsed": 0.029607444070279598,
+      "cpu": 0.030000000000000249,
+      "checksum": -760292.21886561194
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "Stan_cached_native",
+      "round": 5,
+      "iterations": 1722,
+      "elapsed": 0.021049441071227193,
+      "cpu": 0.020999999999999908,
+      "checksum": 4334.7122280686572
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 5,
+      "iterations": 123,
+      "elapsed": 0.023437174037098885,
+      "cpu": 0.021999999999999797,
+      "checksum": -75963.957194158254
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "RK_enzyme_6290f193",
+      "round": 5,
+      "iterations": 1680,
+      "elapsed": 0.021700078854337335,
+      "cpu": 0.020000000000000462,
+      "checksum": 18701.003177920018
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "Stan_cached_native",
+      "round": 5,
+      "iterations": 1299,
+      "elapsed": 0.011052693938836455,
+      "cpu": 0.010999999999999677,
+      "checksum": 11814.661252269007
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 5,
+      "iterations": 1611,
+      "elapsed": 0.018029371043667197,
+      "cpu": 0.018000000000000238,
+      "checksum": 10964.895108533507
+    },
+    {
+      "fixture": "week7_nb2_matern32",
+      "backend": "Stan_cached_native",
+      "round": 5,
+      "iterations": 1884,
+      "elapsed": 0.017160104122012854,
+      "cpu": 0.017000000000000348,
+      "checksum": 5646.3328051355993
+    },
+    {
+      "fixture": "od_upper_only_gp_off",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 5,
+      "iterations": 495,
+      "elapsed": 0.0063712999690324068,
+      "cpu": 0.0059999999999997833,
+      "checksum": 5480.9933288799411
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "Stan_cached_native",
+      "round": 5,
+      "iterations": 1995,
+      "elapsed": 0.018691428005695343,
+      "cpu": 0.017999999999999794,
+      "checksum": 6450.8980766437235
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "RK_enzyme_6290f193",
+      "round": 5,
+      "iterations": 1179,
+      "elapsed": 0.01791373104788363,
+      "cpu": 0.017000000000000348,
+      "checksum": 2976.4696523306679
+    },
+    {
+      "fixture": "all_SE_length100_basis16",
+      "backend": "RK_enzyme_6290f193",
+      "round": 5,
+      "iterations": 261,
+      "elapsed": 0.024533129995688796,
+      "cpu": 0.021999999999999797,
+      "checksum": -185485.86045343464
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "RK_enzyme_6290f193",
+      "round": 5,
+      "iterations": 1257,
+      "elapsed": 0.017560111824423075,
+      "cpu": 0.016999999999999904,
+      "checksum": 6123.1919700001145
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 5,
+      "iterations": 996,
+      "elapsed": 0.017994950991123915,
+      "cpu": 0.019000000000000128,
+      "checksum": 4245.7722729714487
+    },
+    {
+      "fixture": "all_matern32",
+      "backend": "RK_enzyme_404f3acb",
+      "round": 5,
+      "iterations": 900,
+      "elapsed": 0.021003901958465576,
+      "cpu": 0.017999999999999794,
+      "checksum": 2277.8757066109556
+    },
+    {
+      "fixture": "week3_poisson_gp_off",
+      "backend": "RK_enzyme_6290f193",
+      "round": 5,
+      "iterations": 2100,
+      "elapsed": 0.02003927412442863,
+      "cpu": 0.020000000000000018,
+      "checksum": 14260.28405114355
+    },
+    {
+      "fixture": "od_halfnormal_matern32",
+      "backend": "RK_enzyme_6290f193",
+      "round": 5,
+      "iterations": 1284,
+      "elapsed": 0.019748406019061804,
+      "cpu": 0.020000000000000018,
+      "checksum": 5473.4654603366698
+    },
+    {
+      "fixture": "scale_estimated_nb2_SE",
+      "backend": "Stan_cached_native",
+      "round": 5,
+      "iterations": 1905,
+      "elapsed": 0.019342406885698438,
+      "cpu": 0.019000000000000128,
+      "checksum": 7384.1602080896364
+    }
+  ],
+  "session": ["R version 4.5.2 (2025-10-31)", "Platform: x86_64-pc-linux-gnu", "Running under: Ubuntu 26.04.1 LTS", "", "Matrix products: default", "BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.1 ", "LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.1;  LAPACK version 3.12.0", "", "locale:", " [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              ", " [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    ", " [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   ", " [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 ", " [9] LC_ADDRESS=C               LC_TELEPHONE=C            ", "[11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       ", "", "time zone: Europe/Berlin", "tzcode source: system (glibc)", "", "attached base packages:", "[1] stats     graphics  grDevices utils     datasets  methods   base     ", "", "other attached packages:", "[1] jsonlite_2.0.0     rstan_2.32.7       StanHeaders_2.39.1 Rcpp_1.1.2        ", "", "loaded via a namespace (and not attached):", " [1] vctrs_0.7.3        cli_3.6.6          rlang_1.3.0        generics_0.1.4    ", " [5] S7_0.2.2           RcppParallel_6.2.1 glue_1.8.1         gridExtra_2.3.1   ", " [9] pkgbuild_1.4.8     stats4_4.5.2       scales_1.4.0       grid_4.5.2        ", "[13] tibble_3.3.1       lifecycle_1.0.5    QuickJSR_1.11.0    inline_0.3.21     ", "[17] compiler_4.5.2     codetools_0.2-20   dplyr_1.2.1        RColorBrewer_1.1-3", "[21] pkgconfig_2.0.3    farver_2.1.2       R6_2.6.1           tidyselect_1.2.1  ", "[25] parallel_4.5.2     pillar_1.11.1      magrittr_2.0.5     loo_2.10.1        ", "[29] tools_4.5.2        gtable_0.3.6       matrixStats_1.5.0  ggplot2_4.0.3     "]
+}

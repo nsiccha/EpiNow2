@@ -1,26 +1,29 @@
-# Warm gradient timing: the emitted observation cut (native LLVM, static
-# Enzyme) against the cached upstream Stan model built natively, at accepted
-# reference points. Both are called in compiled loops; no fits, chains or
-# compilation happen here.
+# Warm gradient timing: one or more native LLVM builds of the emitted
+# observation cut (static Enzyme) against the cached upstream Stan model built
+# natively, at accepted reference points, interleaved in one run. All are
+# called in compiled loops; no fits, chains or compilation happen here.
 #
-# Rscript benchmark.R OUTPUT_DIRECTORY RK_LIBRARY BRIDGE_SO SCHEMA_JSON \
-#   REFERENCE_JSON SAVED_RESULTS_JSON STAN_NATIVE_R
+# Rscript benchmark.R OUTPUT_DIRECTORY BRIDGE_SO SCHEMA_JSON REFERENCE_JSON \
+#   SAVED_RESULTS_JSON STAN_NATIVE_R LABEL=RK_LIBRARY [LABEL=RK_LIBRARY ...]
+#
+# Every RK library's gradients must equal SAVED_RESULTS_JSON bit for bit.
 #
 # Run from the EpiNow2 repository root.
 suppressPackageStartupMessages(library(Rcpp))
 suppressPackageStartupMessages(library(rstan)) # loads RcppParallel's TBB for the Stan harness
 suppressPackageStartupMessages(library(jsonlite))
 args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) == 7L)
+stopifnot(length(args) >= 7L)
 out <- normalizePath(args[[1]])
-library_path <- normalizePath(args[[2]])
 source("inst/dev/rk/evidence/observation-params/reference.R")
-source(args[[7]]) # native_stan_open / _gradient / _batch around the cached upstream model
-dyn.load(args[[3]])
+source(args[[6]]) # native_stan_open / _gradient / _batch around the cached upstream model
+dyn.load(args[[2]])
 clock <- function() .Call("obs_bench_clock")
-schema <- read_json(args[[4]], simplifyVector = TRUE)
-reference <- read_json(args[[5]], simplifyVector = FALSE)
-saved <- read_json(args[[6]], simplifyVector = FALSE)
+schema <- read_json(args[[3]], simplifyVector = TRUE)
+reference <- read_json(args[[4]], simplifyVector = FALSE)
+saved <- read_json(args[[5]], simplifyVector = FALSE)
+rk_libraries <- vapply(strsplit(args[-(1:6)], "=", fixed = TRUE), function(x) normalizePath(x[[2]]), "")
+names(rk_libraries) <- vapply(strsplit(args[-(1:6)], "=", fixed = TRUE), `[[`, "", 1)
 
 typed <- function(value, type) {
   v <- unlist(value, use.names = FALSE)
@@ -45,24 +48,25 @@ for (name in selected) {
   permutation <- as.integer(unlist(group$rk_to_stan))
   stan_points <- matrix(0, nrow(rk_points), ncol(rk_points))
   stan_points[permutation, ] <- rk_points
-  rk <- .Call("obs_bench_open", library_path, d)
+  rk <- lapply(rk_libraries, function(path) .Call("obs_bench_open", path, d))
   stan_data <- observation_stan_data(d)
   stan <- native_stan_open(stan_data)
   rk_gradients <- list()
   stan_gradients <- list()
   errors <- list()
   for (j in seq_len(ncol(rk_points))) {
-    g <- .Call("obs_bench_gradient", rk, rk_points[, j])
+    gs <- lapply(rk, function(handle) .Call("obs_bench_gradient", handle, rk_points[, j]))
     s <- native_stan_gradient(stan, stan_points[, j])
     reference_stan <- as.numeric(unlist(group$points[[j]]$stan_gradient))
+    accepted_gradient <- as.numeric(unlist(accepted$points[[j]]$gradient))
     errors[[j]] <- c(
-      rk_vs_accepted = scaled(as.numeric(g), as.numeric(unlist(accepted$points[[j]]$gradient))),
+      rk_vs_accepted = max(vapply(gs, function(g) scaled(as.numeric(g), accepted_gradient), 0)),
       stan_vs_rstan_gradient = scaled(as.numeric(s)[permutation], reference_stan),
       stan_vs_rstan_value = abs(attr(s, "log_prob") - group$points[[j]]$stan_value)
     )
-    stopifnot(errors[[j]][["rk_vs_accepted"]] == 0, errors[[j]][["stan_vs_rstan_gradient"]] < 1e-9,
-      errors[[j]][["stan_vs_rstan_value"]] < 1e-9)
-    rk_gradients[[j]] <- as.numeric(g)
+    stopifnot(all(vapply(gs, function(g) identical(as.numeric(g), accepted_gradient), TRUE)),
+      errors[[j]][["stan_vs_rstan_gradient"]] < 1e-9, errors[[j]][["stan_vs_rstan_value"]] < 1e-9)
+    rk_gradients[[j]] <- as.numeric(gs[[1]])
     stan_gradients[[j]] <- as.numeric(s)
   }
   contexts[[name]] <- list(rk = rk, stan = stan, rk_points = rk_points, stan_points = stan_points,
@@ -73,10 +77,10 @@ for (name in selected) {
     obs_scale = d$obs_scale, max_errors = as.list(apply(do.call(rbind, errors), 2, max)))
 }
 
-backends <- c("RK_native_static", "Stan_cached_native")
+backends <- c(paste0("RK_", names(rk_libraries)), "Stan_cached_native")
 call_batch <- function(context, backend, count) {
   if (backend == "Stan_cached_native") native_stan_batch(context$stan, context$stan_points, count)
-  else .Call("obs_bench_batch", context$rk, context$rk_points, as.integer(count))
+  else .Call("obs_bench_batch", context$rk[[sub("^RK_", "", backend)]], context$rk_points, as.integer(count))
 }
 expected_checksum <- function(context, backend, count) {
   gradients <- if (backend == "Stan_cached_native") context$stan_gradients else context$rk_gradients
@@ -124,7 +128,16 @@ summaries <- lapply(selected, function(name) {
     wall <- vapply(hits, function(x) 1e6 * x$elapsed / x$iterations, numeric(1))
     list(median_us = median(wall), range_us = range(wall))
   })
-  c(list(fixture = name, rk_over_stan = per$RK_native_static$median_us / per$Stan_cached_native$median_us),
+  ratios <- lapply(setNames(names(rk_libraries), names(rk_libraries)), function(label) {
+    vapply(seq_len(5L), function(round) {
+      hit <- function(backend) Filter(function(x) x$fixture == name && x$backend == backend && x$round == round, timing)[[1]]
+      rk <- hit(paste0("RK_", label)); stan <- hit("Stan_cached_native")
+      (rk$elapsed / rk$iterations) / (stan$elapsed / stan$iterations)
+    }, 0)
+  })
+  c(list(fixture = name,
+    rk_over_stan = lapply(names(rk_libraries), function(label) per[[paste0("RK_", label)]]$median_us / per$Stan_cached_native$median_us) |> setNames(names(rk_libraries)),
+    rk_over_stan_per_round = ratios),
     per, parity[[name]][c("n_time", "parameters", "gp_on", "gp_M", "week_effect", "estimated_params")])
 })
 result <- list(
@@ -136,15 +149,17 @@ result <- list(
     "every gradient (no staged basis cut is emitted in this increment), with static Enzyme",
     "and native LLVM. Stan: the cached upstream estimate_infections model,",
     "log_prob_grad<true,true>, which builds the GP basis once in transformed data."),
-  library = library_path, library_md5 = unname(tools::md5sum(library_path)),
+  libraries = as.list(rk_libraries), library_md5 = as.list(tools::md5sum(rk_libraries)),
   load_before = load_before, load_after = readLines("/proc/loadavg", warn = FALSE),
   parity = parity, summaries = summaries, timings = timing,
   session = capture.output(sessionInfo())
 )
 write_json(result, file.path(out, "results.json"), pretty = TRUE, auto_unbox = TRUE, digits = 17)
 for (x in summaries) {
-  cat(sprintf("%-28s RK %8.2f us  Stan %8.2f us  RK/Stan %5.2f  (T=%d, params=%d, GP=%s M=%d, week=%d, est=%d)\n",
-    x$fixture, x$RK_native_static$median_us, x$Stan_cached_native$median_us, x$rk_over_stan,
+  rk <- paste(vapply(names(rk_libraries), function(label) sprintf("%s %8.2f us (%.2f)", label,
+    x[[paste0("RK_", label)]]$median_us, x$rk_over_stan[[label]]), ""), collapse = "  ")
+  cat(sprintf("%-28s %s  Stan %8.2f us  (T=%d, params=%d, GP=%s M=%d, week=%d, est=%d)\n",
+    x$fixture, rk, x$Stan_cached_native$median_us,
     x$n_time, x$parameters, x$gp_on, x$gp_M, x$week_effect, x$estimated_params))
 }
 cat("load before:", load_before, "\nload after:", result$load_after, "\n")
