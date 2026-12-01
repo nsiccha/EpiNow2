@@ -1,0 +1,7 @@
+Clang 21.1.8 build of the eight-patch LLVM-CBE kernel.c: summary of clang-build.log.
+Full log: /home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/obs-params/stage3-enzyme-6290f193/c/clang-build.log
+sha256 f93ce6091ce2905e2954ff455390fe72b72565ce4d568b521441335a4fa939a7, 3949 lines
+
+Warnings by class:
+    394 [-Wparentheses-equality]
+      2 [-Wincompatible-library-redeclaration]

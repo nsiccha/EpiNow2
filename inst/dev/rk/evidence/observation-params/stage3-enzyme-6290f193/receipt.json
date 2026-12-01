@@ -1,0 +1,94 @@
+{
+ "stage": "stage3 rebuilt with libEnzyme 6290f193 (default options): same emission, native and portable C",
+ "model_sha256": "cdb0adb9d61db6e1d15e94100e9212e2257414b3a8d829da68a70a2e2bf53e70",
+ "reactivekernels_commit": "b20a54eee6bd21089e799efb2a2708bfb2b03af4",
+ "observation_cpp_sha256": "a4c19e4f2638b93cba4a728ffdd6fcd8cd06186582fe14ef8f27b9dabc741a9b",
+ "enzyme_wrapper_sha256": "179f9c5c6dfc3aeb743cc7d4d684b807fc1b6788906272b395eb200b05c8b543",
+ "enzyme_plugin": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/enzyme-static-6290f193/LLVMEnzyme-21.so",
+ "enzyme_plugin_sha256": "2a4a40ec604f6915e372b75ba57f66e93debb215c0c7ede74b997b1ada60d05b",
+ "llvm_cbe_sha256": "7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92",
+ "reference_sha256": "feab8e07abc2cfd999c3f6fdd23e983938d06439cb92357128bb8cdc947f485a",
+ "primal_ll_sha256": "2b2537492dae1b99aaeb0af38fdb925b5db531edd4348211bfc6ede947dee04e",
+ "enzyme_ll_sha256": "02a4982c2cbec849104bb8edb457251a87d420ea4c42bff5d2b5f41a5e29f4ad",
+ "optimized_ll_sha256": "d0460a62182ba3c29d3e2b9c560ed6aa8feee9280fb93de2986df9acd276b82c",
+ "kernel_c_sha256": "995b38743832b602f9480a399ac9475e835112149ce19fa0edcedb98cf662630",
+ "native_llvm": {
+  "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587",
+  "status": "PASS",
+  "points": 57,
+  "groups": 19,
+  "maxima": {
+   "oracle_abs_error": 1.3642420526593924e-12,
+   "fd_scaled_error": 1.5721466224636822e-08,
+   "stan_raw_gradient_abs_difference": 0.0012912751990370452,
+   "attribution_abs_residual": 2.852240441742057e-09,
+   "attribution_scaled_residual": 9.081600228480834e-11,
+   "stan_minus_compiled_spread": 3.637978807091713e-12
+  },
+  "regression": {
+   "points": 30,
+   "bit_identical_points": 30,
+   "max_scaled_value_difference": 0.0,
+   "max_scaled_gradient_difference": 0.0,
+   "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+  }
+ },
+ "observation-c-clang": {
+  "library_sha256": "d3e5ee9a792b708c3b486d60404f1a1dbe1bee679e6110d4f7b7080b630306f7",
+  "status": "PASS",
+  "points": 57,
+  "groups": 19,
+  "maxima": {
+   "oracle_abs_error": 1.3642420526593924e-12,
+   "fd_scaled_error": 1.5721466224636822e-08,
+   "stan_raw_gradient_abs_difference": 0.0012912751990370452,
+   "attribution_abs_residual": 2.852240441742057e-09,
+   "attribution_scaled_residual": 9.081600228480834e-11,
+   "stan_minus_compiled_spread": 3.637978807091713e-12
+  },
+  "regression": {
+   "points": 30,
+   "bit_identical_points": 30,
+   "max_scaled_value_difference": 0.0,
+   "max_scaled_gradient_difference": 0.0,
+   "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+  }
+ },
+ "observation-c-gcc": {
+  "library_sha256": "3a789cb0d74cca6cfa8545cb675d388aed5b1eaf1ab36a7bcc926479800b94cf",
+  "status": "PASS",
+  "points": 57,
+  "groups": 19,
+  "maxima": {
+   "oracle_abs_error": 1.3642420526593924e-12,
+   "fd_scaled_error": 1.5721466224636822e-08,
+   "stan_raw_gradient_abs_difference": 0.0012912751990370452,
+   "attribution_abs_residual": 2.852240441742057e-09,
+   "attribution_scaled_residual": 9.081600228480834e-11,
+   "stan_minus_compiled_spread": 3.637978807091713e-12
+  },
+  "regression": {
+   "points": 30,
+   "bit_identical_points": 30,
+   "max_scaled_value_difference": 0.0,
+   "max_scaled_gradient_difference": 0.0,
+   "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+  }
+ },
+ "command": "bash inst/dev/rk/evidence/observation-params/stage.sh stage3 .cache/rk/obs-params/stage3-e6290-run && python3 inst/dev/rk/evidence/observation-params/compare_results.py inst/dev/rk/evidence/observation-params/stage3 .cache/rk/obs-params/stage3-e6290-run (under a compute token)",
+ "compared_with": "stage3 (libEnzyme 404f3acb, landed main 0b90bf46): values and gradients bit-identical at 57 of 57 points for native LLVM, GCC C and Clang C; 30-point regression bit-identical",
+ "enzyme_output_note": "Enzyme output text differs between runs for one input (snags enzyme-plugin-de-611083fc, static-enzyme-pl-f03e0cba), so this build is compared with the accepted one by its outputs, not by IR or library hash.",
+ "warnings": {
+  "gcc": {
+   "Wstringop-overflow": 2,
+   "where": "memcpy in the new packed-cache growth code (__enzyme_grow_ragged_cache)"
+  },
+  "clang": {
+   "Wparentheses-equality": 394,
+   "Wincompatible-library-redeclaration": 2
+  }
+ },
+ "durable_copy": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/obs-params/stage3-enzyme-6290f193",
+ "fits": 0,
+ "chains": 0
+}
