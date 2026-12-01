@@ -96,6 +96,9 @@
 - Added estimated negative-binomial overdispersion, the day-of-week reporting
   effect and reporting-fraction scaling to the developer model graph, with
   gradients checked against upstream Stan at fixed points.
+- Updated the standalone developer GP evaluator package to the developer model
+  with the observation components, built with a faster Enzyme, with source and
+  isolated binary installation evidence.
 
 - The prior choice guide vignette now draws more samples in its `estimate_secondary()` examples to avoid low tail effective sample size warnings in the rendered output.
 - Clarified the Stan documentation for delay-related vectors and their lookup index arrays, naming them explicitly as ragged data structures and linking to the Stan User's Guide section on the topic.

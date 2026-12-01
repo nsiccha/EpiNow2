@@ -1,0 +1,14 @@
+freeing without malloc   %2314 = phi ptr [ %2316, %2313 ], [ %2311, %.preheader ] in   call void @free(ptr noundef nonnull %2314) #21
+freeing without malloc   %2317 = load ptr, ptr %2314, align 8, !tbaa !85 in   call void @free(ptr noundef %2317) #21
+freeing without malloc   %2314 = phi ptr [ %2316, %2313 ], [ %2311, %.preheader ] in   call void @free(ptr noundef nonnull %2314) #22
+freeing without malloc   %2317 = load ptr, ptr %2314, align 8, !tbaa !85 in   call void @free(ptr noundef %2317) #22
+warning: <unknown>:0:0: in function preprocess__ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E { ptr, i64 } (ptr, ptr, i64): Enzyme: Mismatched activity for:   %24 = phi { ptr, i64 } [ zeroinitializer, %3 ], [ zeroinitializer, %22 ], [ %20, %12 ], [ %11, %10 ] const val: { ptr, i64 } zeroinitializer. If this value may be active at runtime, enable runtime activity analysis (pass "enzyme_runtime_activity" to __enzyme_autodiff); otherwise its derivative will be assumed zero.
+
+warning: <unknown>:0:0: in function preprocess__ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E { ptr, i64 } (ptr, ptr, i64): Enzyme: Mismatched activity for:   %24 = phi { ptr, i64 } [ zeroinitializer, %3 ], [ zeroinitializer, %22 ], [ %20, %12 ], [ %11, %10 ] const val: { ptr, i64 } zeroinitializer. If this value may be active at runtime, enable runtime activity analysis (pass "enzyme_runtime_activity" to __enzyme_autodiff); otherwise its derivative will be assumed zero.
+
+warning: <unknown>:0:0: in function preprocess__ZN6rk_cpp12array_valuesIdEENS_5arrayIT_EERNS_7contextESt16initializer_listIS2_E { ptr, i64 } (ptr, ptr, i64): Enzyme: Mismatched activity for:   %24 = phi { ptr, i64 } [ zeroinitializer, %3 ], [ zeroinitializer, %22 ], [ %20, %12 ], [ %11, %10 ] const val:   %11 = insertvalue { ptr, i64 } { ptr null, i64 poison }, i64 %2, 1. If this value may be active at runtime, enable runtime activity analysis (pass "enzyme_runtime_activity" to __enzyme_autodiff); otherwise its derivative will be assumed zero.
+
+freeing without malloc   %2219 = phi ptr [ %2221, %2218 ], [ %2216, %.preheader ] in   call void @free(ptr noundef nonnull %2219) #22
+freeing without malloc   %2222 = load ptr, ptr %2219, align 8, !tbaa !81 in   call void @free(ptr noundef %2222) #22
+freeing without malloc   %2219 = phi ptr [ %2221, %2218 ], [ %2216, %.preheader ] in   call void @free(ptr noundef nonnull %2219) #22
+freeing without malloc   %2222 = load ptr, ptr %2219, align 8, !tbaa !81 in   call void @free(ptr noundef %2222) #22

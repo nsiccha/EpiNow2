@@ -1,0 +1,200 @@
+2111798 execve("/bin/sh", ["/bin/sh", "/tmp/work/install_and_check.sh"], 0x7fff52ac3288 /* 90 vars */) = 0
+2111803 execve("/usr/bin/R", ["R", "CMD", "INSTALL", "--library=/tmp/work/library", "/tmp/work/rkgpeval_0.0.4_R_x86_64-pc-linux-gnu.tar.gz"], 0x5d3b319704b8 /* 90 vars */) = 0
+2111808 execve("/usr/bin/uname", ["uname", "-m"], 0x6505572b19e0 /* 90 vars */) = 0
+2111803 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2111808, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111803 execve("/usr/bin/sh", ["sh", "/usr/lib/R/bin/Rcmd", "INSTALL", "--library=/tmp/work/library", "/tmp/work/rkgpeval_0.0.4_R_x86_64-pc-linux-gnu.tar.gz"], 0x6505572c2dd0 /* 96 vars */) = 0
+2111816 execve("/usr/bin/sed", ["sed", "s/^ *#.*//; s/^\\([^=]*\\)=.*/\\1/", "/usr/lib/R/etc/Renviron"], 0x5e30cae23c38 /* 102 vars */) = 0
+2111803 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2111816, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111803 execve("/usr/lib/R/bin/INSTALL", ["/usr/lib/R/bin/INSTALL", "--library=/tmp/work/library", "/tmp/work/rkgpeval_0.0.4_R_x86_64-pc-linux-gnu.tar.gz"], 0x5e30cae23ee8 /* 120 vars */) = -1 ENOEXEC (Exec format error)
+2111803 execve("/bin/sh", ["/bin/sh", "/usr/lib/R/bin/INSTALL", "--library=/tmp/work/library", "/tmp/work/rkgpeval_0.0.4_R_x86_64-pc-linux-gnu.tar.gz"], 0x5e30cae23ee8 /* 120 vars */) = 0
+2111803 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2111820, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111821 execve("/usr/lib/R/bin/R", ["/usr/lib/R/bin/R", "--no-restore", "--no-echo", "--args", "nextArg--library=/tmp/work/librarynextArg/tmp/work/rkgpeval_0.0.4_R_x86_64-pc-linux-gnu.tar.gz"], 0x63e8d0d4f218 /* 122 vars */) = 0
+2111824 execve("/usr/bin/uname", ["uname", "-m"], 0x62c46058eab0 /* 123 vars */) = 0
+2111821 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2111824, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111821 execve("/usr/lib/R/bin/exec/R", ["/usr/lib/R/bin/exec/R", "--no-restore", "--no-echo", "--args", "nextArg--library=/tmp/work/librarynextArg/tmp/work/rkgpeval_0.0.4_R_x86_64-pc-linux-gnu.tar.gz"], 0x62c4605a2990 /* 122 vars */) = 0
+2111998 execve("/bin/sh", ["sh", "-c", "--", "/usr/bin/which 'uname' 2>/dev/null"], 0x6105a8730c50 /* 125 vars */) = 0
+2112007 execve("/usr/bin/which", ["/usr/bin/which", "uname"], 0x6131ad2a3968 /* 125 vars */) = 0
+2111998 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2112007, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111821 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2111998, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2112011 execve("/bin/sh", ["sh", "-c", "--", "uname -a"], 0x6105a8730c50 /* 125 vars */) = 0
+2112016 execve("/usr/bin/uname", ["uname", "-a"], 0x5cefbdd88958 /* 125 vars */) = 0
+2112011 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2112016, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111821 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2112011, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2112524 execve("/bin/sh", ["sh", "-c", "--", "cp -R . '/tmp/work/library/rkgpeval' || ( /bin/tar cd - .| (cd '/tmp/work/library/rkgpeval' && /bin/tar -xf -))"], 0x6105a8730c50 /* 126 vars */) = 0
+2112526 execve("/usr/bin/cp", ["cp", "-R", ".", "/tmp/work/library/rkgpeval"], 0x57cc40b3fde8 /* 126 vars */) = 0
+2112524 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2112526, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111821 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2112524, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2112563 execve("/bin/sh", ["sh", "-c", "--", "rm -Rf '/tmp/RtmpMinZIW'"], 0x6105a8730c50 /* 126 vars */) = 0
+2112564 execve("/usr/bin/rm", ["rm", "-Rf", "/tmp/RtmpMinZIW"], 0x5e2d156a9988 /* 126 vars */) = 0
+2112563 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2112564, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111821 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2112563, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111803 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2111821, si_uid=1000, si_status=0, si_utime=26 /* 0.26 s */, si_stime=8 /* 0.08 s */} ---
+2111798 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2111803, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2112570 execve("/usr/bin/Rscript", ["Rscript", "--vanilla", "/tmp/work/evaluator.R"], 0x5d3b31970bf8 /* 90 vars */) = 0
+2112570 execve("/usr/lib/R/bin/R", ["/usr/lib/R/bin/R", "--no-echo", "--no-restore", "--vanilla", "--file=/tmp/work/evaluator.R"], 0x7ffde41f4478 /* 90 vars */) = 0
+2112582 execve("/usr/bin/uname", ["uname", "-m"], 0x5923259e59a0 /* 90 vars */) = 0
+2112570 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2112582, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2112595 execve("/bin/sed", ["/bin/sed", "-e", "s/[^=]*=//"], 0x5923259e59a0 /* 97 vars */ <unfinished ...>
+2112597 execve("/bin/sed", ["/bin/sed", "-e", "s/ /~+~/g"], 0x5923259e59a0 /* 97 vars */ <unfinished ...>
+2112595 <... execve resumed>)           = 0
+2112597 <... execve resumed>)           = 0
+2112590 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2112593, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2112570 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2112590, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2112570 execve("/usr/lib/R/bin/exec/R", ["/usr/lib/R/bin/exec/R", "--no-echo", "--no-restore", "--vanilla", "--file=/tmp/work/evaluator.R"], 0x5923259f5650 /* 98 vars */) = 0
+2112783 execve("/bin/sh", ["sh", "-c", "--", "/usr/bin/which 'uname' 2>/dev/null"], 0x5b764f8d6480 /* 118 vars */) = 0
+2112784 execve("/usr/bin/which", ["/usr/bin/which", "uname"], 0x6011cfc03818 /* 118 vars */) = 0
+2112783 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2112784, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2112570 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2112783, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2112787 execve("/bin/sh", ["sh", "-c", "--", "uname -a"], 0x5b764f8d6480 /* 118 vars */) = 0
+2112791 execve("/usr/bin/uname", ["uname", "-a"], 0x5f566a696808 /* 118 vars */) = 0
+2112787 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2112791, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2112570 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2112787, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2113145 execve("/bin/sh", ["sh", "-c", "--", "rm -Rf '/tmp/RtmpM549Ud'"], 0x5b764f8d6480 /* 117 vars */) = 0
+2113147 execve("/usr/bin/rm", ["rm", "-Rf", "/tmp/RtmpM549Ud"], 0x5a18618627d8 /* 117 vars */) = 0
+2113145 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2113147, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2112570 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2113145, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111798 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2112570, si_uid=1000, si_status=0, si_utime=22 /* 0.22 s */, si_stime=4 /* 0.04 s */} ---
+2113168 execve("/usr/bin/Rscript", ["Rscript", "--vanilla", "/tmp/work/trajectories.R"], 0x5d3b31970ff8 /* 90 vars */) = 0
+2113168 execve("/usr/lib/R/bin/R", ["/usr/lib/R/bin/R", "--no-echo", "--no-restore", "--vanilla", "--file=/tmp/work/trajectories.R"], 0x7ffeb830ef08 /* 90 vars */) = 0
+2113170 execve("/usr/bin/uname", ["uname", "-m"], 0x58503716e9a0 /* 90 vars */) = 0
+2113168 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2113170, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2113214 execve("/bin/sed", ["/bin/sed", "-e", "s/ /~+~/g"], 0x58503716e9a0 /* 97 vars */ <unfinished ...>
+2113209 execve("/bin/sed", ["/bin/sed", "-e", "s/[^=]*=//"], 0x58503716e9a0 /* 97 vars */ <unfinished ...>
+2113214 <... execve resumed>)           = 0
+2113209 <... execve resumed>)           = 0
+2113202 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2113205, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2113168 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2113202, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2113168 execve("/usr/lib/R/bin/exec/R", ["/usr/lib/R/bin/exec/R", "--no-echo", "--no-restore", "--vanilla", "--file=/tmp/work/trajectories.R"], 0x58503717e650 /* 98 vars */) = 0
+2113422 execve("/bin/sh", ["sh", "-c", "--", "/usr/bin/which 'uname' 2>/dev/null"], 0x5f36a1558480 /* 118 vars */) = 0
+2113425 execve("/usr/bin/which", ["/usr/bin/which", "uname"], 0x5ba870a1b818 /* 118 vars */) = 0
+2113422 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2113425, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2113168 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2113422, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2113433 execve("/bin/sh", ["sh", "-c", "--", "uname -a"], 0x5f36a1558480 /* 118 vars */) = 0
+2113437 execve("/usr/bin/uname", ["uname", "-a"], 0x5e150957f808 /* 118 vars */) = 0
+2113433 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2113437, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2113168 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2113433, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2113976 execve("/bin/sh", ["sh", "-c", "--", "rm -Rf '/tmp/RtmpDtJbf9'"], 0x5f36a1558480 /* 117 vars */) = 0
+2113982 execve("/usr/bin/rm", ["rm", "-Rf", "/tmp/RtmpDtJbf9"], 0x5eaba10a97d8 /* 117 vars */) = 0
+2113976 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2113982, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2113168 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2113976, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111798 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2113168, si_uid=1000, si_status=0, si_utime=25 /* 0.25 s */, si_stime=3 /* 0.03 s */} ---
+2114014 execve("/usr/bin/Rscript", ["Rscript", "--vanilla", "/tmp/work/combined.R"], 0x5d3b31971398 /* 90 vars */) = 0
+2114014 execve("/usr/lib/R/bin/R", ["/usr/lib/R/bin/R", "--no-echo", "--no-restore", "--vanilla", "--file=/tmp/work/combined.R"], 0x7fffa5baaf58 /* 90 vars */) = 0
+2114025 execve("/usr/bin/uname", ["uname", "-m"], 0x63423763b9a0 /* 90 vars */) = 0
+2114014 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2114025, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2114035 execve("/bin/sed", ["/bin/sed", "-e", "s/[^=]*=//"], 0x63423763b9a0 /* 97 vars */ <unfinished ...>
+2114036 execve("/bin/sed", ["/bin/sed", "-e", "s/ /~+~/g"], 0x63423763b9a0 /* 97 vars */) = 0
+2114035 <... execve resumed>)           = 0
+2114031 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2114032, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2114014 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2114031, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2114014 execve("/usr/lib/R/bin/exec/R", ["/usr/lib/R/bin/exec/R", "--no-echo", "--no-restore", "--vanilla", "--file=/tmp/work/combined.R"], 0x63423764b650 /* 98 vars */) = 0
+2114278 execve("/bin/sh", ["sh", "-c", "--", "/usr/bin/which 'uname' 2>/dev/null"], 0x613d24d69480 /* 118 vars */) = 0
+2114290 execve("/usr/bin/which", ["/usr/bin/which", "uname"], 0x5a652aa08818 /* 118 vars */) = 0
+2114278 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2114290, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2114014 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2114278, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2114292 execve("/bin/sh", ["sh", "-c", "--", "uname -a"], 0x613d24d69480 /* 118 vars */) = 0
+2114295 execve("/usr/bin/uname", ["uname", "-a"], 0x59fc0e5d5808 /* 118 vars */) = 0
+2114292 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2114295, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2114014 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2114292, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2114617 execve("/bin/sh", ["sh", "-c", "--", "rm -Rf '/tmp/RtmpnS26eP'"], 0x613d24d69480 /* 117 vars */) = 0
+2114625 execve("/usr/bin/rm", ["rm", "-Rf", "/tmp/RtmpnS26eP"], 0x5c5c92f0e7d8 /* 117 vars */) = 0
+2114617 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2114625, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2114014 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2114617, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111798 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2114014, si_uid=1000, si_status=0, si_utime=17 /* 0.17 s */, si_stime=4 /* 0.04 s */} ---
+2114644 execve("/usr/bin/Rscript", ["Rscript", "--vanilla", "/tmp/work/observation.R"], 0x5d3b31971798 /* 90 vars */) = 0
+2114644 execve("/usr/lib/R/bin/R", ["/usr/lib/R/bin/R", "--no-echo", "--no-restore", "--vanilla", "--file=/tmp/work/observation.R"], 0x7ffe67e7bd98 /* 90 vars */) = 0
+2114658 execve("/usr/bin/uname", ["uname", "-m"], 0x5f9ea0f109a0 /* 90 vars */) = 0
+2114644 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2114658, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2114672 execve("/bin/sed", ["/bin/sed", "-e", "s/[^=]*=//"], 0x5f9ea0f109a0 /* 97 vars */ <unfinished ...>
+2114673 execve("/bin/sed", ["/bin/sed", "-e", "s/ /~+~/g"], 0x5f9ea0f109a0 /* 97 vars */ <unfinished ...>
+2114672 <... execve resumed>)           = 0
+2114673 <... execve resumed>)           = 0
+2114667 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2114671, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2114644 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2114667, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2114644 execve("/usr/lib/R/bin/exec/R", ["/usr/lib/R/bin/exec/R", "--no-echo", "--no-restore", "--vanilla", "--file=/tmp/work/observation.R"], 0x5f9ea0f20650 /* 98 vars */) = 0
+2115041 execve("/bin/sh", ["sh", "-c", "--", "/usr/bin/which 'uname' 2>/dev/null"], 0x606140aae480 /* 118 vars */) = 0
+2115046 execve("/usr/bin/which", ["/usr/bin/which", "uname"], 0x630683bfe818 /* 118 vars */) = 0
+2115041 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115046, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2114644 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115041, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115054 execve("/bin/sh", ["sh", "-c", "--", "uname -a"], 0x606140aae480 /* 118 vars */) = 0
+2115060 execve("/usr/bin/uname", ["uname", "-a"], 0x590c3df45808 /* 118 vars */) = 0
+2115054 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115060, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2114644 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115054, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115475 execve("/bin/sh", ["sh", "-c", "--", "rm -Rf '/tmp/Rtmpk5mjYe'"], 0x606140aae480 /* 117 vars */) = 0
+2115476 execve("/usr/bin/rm", ["rm", "-Rf", "/tmp/Rtmpk5mjYe"], 0x57e7db4717d8 /* 117 vars */) = 0
+2115475 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115476, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2114644 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115475, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111798 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2114644, si_uid=1000, si_status=0, si_utime=22 /* 0.22 s */, si_stime=5 /* 0.05 s */} ---
+2115484 execve("/usr/bin/Rscript", ["Rscript", "--vanilla", "/tmp/work/review/review.R", "rkgpeval", "/tmp/work/review"], 0x5d3b31971b78 /* 90 vars */) = 0
+2115484 execve("/usr/lib/R/bin/R", ["/usr/lib/R/bin/R", "--no-echo", "--no-restore", "--vanilla", "--file=/tmp/work/review/review.R", "--args", "rkgpeval", "/tmp/work/review"], 0x7ffd2b275e58 /* 90 vars */) = 0
+2115487 execve("/usr/bin/uname", ["uname", "-m"], 0x60ca5d91ab00 /* 90 vars */) = 0
+2115484 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115487, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115514 execve("/bin/sed", ["/bin/sed", "-e", "s/[^=]*=//"], 0x60ca5d91ab00 /* 97 vars */ <unfinished ...>
+2115515 execve("/bin/sed", ["/bin/sed", "-e", "s/ /~+~/g"], 0x60ca5d91ab00 /* 97 vars */) = 0
+2115514 <... execve resumed>)           = 0
+2115512 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115513, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115484 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115512, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115484 execve("/usr/lib/R/bin/exec/R", ["/usr/lib/R/bin/exec/R", "--no-echo", "--no-restore", "--vanilla", "--file=/tmp/work/review/review.R", "--args", "rkgpeval", "/tmp/work/review"], 0x60ca5d92a800 /* 98 vars */) = 0
+2115643 execve("/bin/sh", ["sh", "-c", "--", "/usr/bin/which 'uname' 2>/dev/null"], 0x5e65dce1a480 /* 118 vars */) = 0
+2115647 execve("/usr/bin/which", ["/usr/bin/which", "uname"], 0x613b3752b818 /* 118 vars */) = 0
+2115643 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115647, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115484 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115643, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115650 execve("/bin/sh", ["sh", "-c", "--", "uname -a"], 0x5e65dce1a480 /* 118 vars */) = 0
+2115664 execve("/usr/bin/uname", ["uname", "-a"], 0x630478855808 /* 118 vars */) = 0
+2115650 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115664, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115484 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115650, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115776 execve("/bin/sh", ["sh", "-c", "--", "rm -Rf '/tmp/Rtmpnao7PH'"], 0x5e65dce1a480 /* 117 vars */) = 0
+2115777 execve("/usr/bin/rm", ["rm", "-Rf", "/tmp/Rtmpnao7PH"], 0x5c3f09dc17d8 /* 117 vars */) = 0
+2115776 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115777, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115484 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115776, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111798 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115484, si_uid=1000, si_status=0, si_utime=13 /* 0.13 s */, si_stime=4 /* 0.04 s */} ---
+2115780 execve("/usr/bin/Rscript", ["Rscript", "--vanilla", "/tmp/work/review/trajectory-review.R", "rkgpeval", "/tmp/work/review"], 0x5d3b31971b78 /* 90 vars */) = 0
+2115780 execve("/usr/lib/R/bin/R", ["/usr/lib/R/bin/R", "--no-echo", "--no-restore", "--vanilla", "--file=/tmp/work/review/trajectory-review.R", "--args", "rkgpeval", "/tmp/work/review"], 0x7fffa41d3408 /* 90 vars */) = 0
+2115781 execve("/usr/bin/uname", ["uname", "-m"], 0x61bd3598eb10 /* 90 vars */) = 0
+2115780 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115781, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115786 execve("/bin/sed", ["/bin/sed", "-e", "s/[^=]*=//"], 0x61bd3598eb10 /* 97 vars */ <unfinished ...>
+2115787 execve("/bin/sed", ["/bin/sed", "-e", "s/ /~+~/g"], 0x61bd3598eb10 /* 97 vars */ <unfinished ...>
+2115786 <... execve resumed>)           = 0
+2115787 <... execve resumed>)           = 0
+2115783 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115785, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115780 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115783, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115780 execve("/usr/lib/R/bin/exec/R", ["/usr/lib/R/bin/exec/R", "--no-echo", "--no-restore", "--vanilla", "--file=/tmp/work/review/trajectory-review.R", "--args", "rkgpeval", "/tmp/work/review"], 0x61bd3599ec60 /* 98 vars */) = 0
+2115826 execve("/bin/sh", ["sh", "-c", "--", "/usr/bin/which 'uname' 2>/dev/null"], 0x602b9a5d9480 /* 118 vars */) = 0
+2115829 execve("/usr/bin/which", ["/usr/bin/which", "uname"], 0x634961783818 /* 118 vars */) = 0
+2115826 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115829, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115780 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115826, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115830 execve("/bin/sh", ["sh", "-c", "--", "uname -a"], 0x602b9a5d9480 /* 118 vars */) = 0
+2115832 execve("/usr/bin/uname", ["uname", "-a"], 0x58a047ee1808 /* 118 vars */) = 0
+2115830 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115832, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115780 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115830, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115960 execve("/bin/sh", ["sh", "-c", "--", "rm -Rf '/tmp/RtmpJuR8Tl'"], 0x602b9a5d9480 /* 117 vars */) = 0
+2115964 execve("/usr/bin/rm", ["rm", "-Rf", "/tmp/RtmpJuR8Tl"], 0x602e06aa67d8 /* 117 vars */) = 0
+2115960 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115964, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115780 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115960, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111798 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115780, si_uid=1000, si_status=0, si_utime=14 /* 0.14 s */, si_stime=4 /* 0.04 s */} ---
+2115974 execve("/usr/bin/Rscript", ["Rscript", "--vanilla", "-e", "library(rkgpeval); stopifnot(setequal(getNamespaceExports(\"rkgpeval\"), c(\"gp_evaluate\", \"gp_basis\", \"gp_trajectories\"))); stopifnot(!any(c(\"Rcpp\", \"rstan\", \"StanHeaders\", \"cmdstanr\") %in% loadedNamespaces())); cat(\"PASS evaluator exports and runtime namespaces\\n\")"], 0x5d3b31972188 /* 90 vars */) = 0
+2115974 execve("/usr/lib/R/bin/R", ["/usr/lib/R/bin/R", "--no-echo", "--no-restore", "--vanilla", "-e", "library(rkgpeval); stopifnot(setequal(getNamespaceExports(\"rkgpeval\"), c(\"gp_evaluate\", \"gp_basis\", \"gp_trajectories\"))); stopifnot(!any(c(\"Rcpp\", \"rstan\", \"StanHeaders\", \"cmdstanr\") %in% loadedNamespaces())); cat(\"PASS evaluator exports and runtime namespaces\\n\")"], 0x7ffd19b7b530 /* 90 vars */) = 0
+2115978 execve("/usr/bin/uname", ["uname", "-m"], 0x56c999ba7d10 /* 90 vars */) = 0
+2115974 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115978, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115974 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115990, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115995 execve("/bin/sed", ["/bin/sed", "s/^-.*//"], 0x56c999ba7d10 /* 97 vars */) = 0
+2115992 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115993, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115974 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115992, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2116002 execve("/bin/sed", ["/bin/sed", "-e", "s/ /~+~/g"], 0x56c999ba7d10 /* 97 vars */) = 0
+2116003 execve("/bin/sed", ["/bin/sed", "-e", ":a", "-e", "N", "-e", "$!ba", "-e", "s/\\n/~n~/g", "-e", "s/~n~$//g", "-e", "s/\t/~t~/g"], 0x56c999ba7d10 /* 97 vars */) = 0
+2115998 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2116000, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115974 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115998, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115974 execve("/usr/lib/R/bin/exec/R", ["/usr/lib/R/bin/exec/R", "--no-echo", "--no-restore", "--vanilla", "-e", "library(rkgpeval);~+~stopifnot(setequal(getNamespaceExports(\"rkgpeval\"),~+~c(\"gp_evaluate\",~+~\"gp_basis\",~+~\"gp_trajectories\")));~+~stopifnot(!any(c(\"Rcpp\",~+~\"rstan\",~+~\"StanHeaders\",~+~\"cmdstanr\")~+~%in%~+~loadedNamespaces()));~+~cat(\"PASS~+~evaluator~+~exports~+~and~+~runtime~+~namespaces\\n\")"], 0x56c999bb9a90 /* 98 vars */) = 0
+2116373 execve("/bin/sh", ["sh", "-c", "--", "/usr/bin/which 'uname' 2>/dev/null"], 0x57f0bc2b2480 /* 118 vars */) = 0
+2116374 execve("/usr/bin/which", ["/usr/bin/which", "uname"], 0x587f64991818 /* 118 vars */) = 0
+2116373 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2116374, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115974 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2116373, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2116377 execve("/bin/sh", ["sh", "-c", "--", "uname -a"], 0x57f0bc2b2480 /* 118 vars */) = 0
+2116379 execve("/usr/bin/uname", ["uname", "-a"], 0x651914721808 /* 118 vars */) = 0
+2116377 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2116379, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115974 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2116377, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2116519 execve("/bin/sh", ["sh", "-c", "--", "rm -Rf '/tmp/RtmpXDZ5NX'"], 0x57f0bc2b2480 /* 117 vars */) = 0
+2116522 execve("/usr/bin/rm", ["rm", "-Rf", "/tmp/RtmpXDZ5NX"], 0x5a9ab34017d8 /* 117 vars */) = 0
+2116519 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2116522, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2115974 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2116519, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+2111798 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2115974, si_uid=1000, si_status=0, si_utime=12 /* 0.12 s */, si_stime=3 /* 0.03 s */} ---

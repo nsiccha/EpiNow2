@@ -1,0 +1,47 @@
+queue position: 0 waiter(s) ahead of you
+pool: held=3/32 longest=tok5/8m58s mem_avail_kb=18435220 next_grant_floor_kb=18748859 mem_short_kb=313639 load=36.02/35.71/32.67 cpus=32 cores=16 runnable=31.08/34.50/29.74 grants_last_hour=27 last_grant=1m55s bound=ram+cpu (RAM-bound: needs 0.3G more MemAvailable; a holder that ends lowers the floor by 1.0G and frees its RAM; a bigger pool does not help; CPU-bound: the 1- and 15-minute load, 31.08 and 29.74, are at or above 32.00, which is 100% of the 32 logical CPUs; the head starts once either falls below it; the load counts runnable tasks (the load average, which also counts tasks waiting on disk, reads 36.02 and 32.67); 3 CPUs granted in the last 120s count as busy, since the load does not show them yet)
+RAM_HOLDERS used=105.8G tokened=84.0G untokened=0.2G services=3.9G agent_cli=13.4G | ReactiveKernels:wren 36.7G tokened 36.5G + agent_cli 0.2G (5 procs) | ReactiveKernels:demech 15.8G tokened 15.5G + agent_cli 0.3G (8 procs) | ReactiveKernels:main-regressions 7.7G tokened 7.5G + agent_cli 0.3G (6 procs) | WarmupHMC:wren 5.2G tokened (1 procs) | ReactiveKernels:snag.construction-inv-d4b01a5e 4.8G tokened 4.6G + agent_cli 0.2G (3 procs) (PSS by lane; the gate prices token holders only — quote this upward, never signal another lane)
+QUEUE_WAIT ahead=0 eta≈1m (when the CPUs granted in the last 2m stop counting as busy: the load is already below the CPU gate's limit; an estimate): end your turn now. You are woken when this command finishes (Claude: the harness task notice; Codex: the KB kb-compute-run notice), each poll of its output re-reads your whole context, and the KB keeps your prompt cache warm while you wait.
+MEM_WAIT mem_avail_kb=17861576 floor_kb=18748859 holders=12 reserve_kb=1024000 (box squeezed — queue head waiting for RAM, no token held; nest timeouts: outer bounds admission, inner bounds the run)
+CPU_WAIT load_1m=31.08 load_15m=29.74 limit=32.00 cpus=32 at=2026-12-01T09:05:45Z young=3 source=runnable (CPU saturated — queue head waiting for the 1- or 15-minute load to fall below 100% of the logical CPUs, no token held; the load counts runnable tasks (the load average, which also counts tasks waiting on disk, reads 34.90 and 32.61); 3 CPUs granted in the last 120s count as busy, since the load does not show them yet)
+RAM_HOLDERS used=106.2G tokened=84.1G untokened=0.2G services=3.9G agent_cli=13.3G | ReactiveKernels:wren 36.6G tokened 36.4G + agent_cli 0.2G (5 procs) | ReactiveKernels:demech 15.8G tokened 15.5G + agent_cli 0.3G (8 procs) | ReactiveKernels:main-regressions 7.8G tokened 7.5G + agent_cli 0.3G (6 procs) | WarmupHMC:wren 5.2G tokened (1 procs) | ReactiveKernels:snag.construction-inv-d4b01a5e 4.8G tokened 4.6G + agent_cli 0.2G (3 procs) (PSS by lane; the gate prices token holders only — quote this upward, never signal another lane)
+MEM_OK mem_avail_kb=20280320 floor_kb=18748859 holders=12 reserve_kb=1024000
+TOKEN_ACQUIRED tok3 (queue)
+HOST_LOAD at=grant load=32.18/33.82/32.50 cpus=32 cores=16 holders=17 (a token reserves no CPU: compare timings only at similar load)
+CPU_CAP cpus=1 (standard lane; the run gets at most 1 CPU of time however many threads it starts; thread pools: OPENBLAS_NUM_THREADS=1 (lane), OMP_NUM_THREADS=1 (lane), PJRT_NPROC=1 (lane))
+/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/enzyme-static-6290f193/LLVMEnzyme-21.so: OK
+/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe: OK
+72d93ac55d215c51a6b44e4e88841324d092e47f27696828b2822d244d4143ba  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/emit/enzyme-wrapper.cpp
+07cbad1a7394b1ac3b6fe9d6a303a6fac4c625691877be616c68492675e64d77  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/emit/epinow2_infections.cpp
+d8807774cf6ca0c11488eac2b59732a7b0eab4d4d1bdcd249c4d6ad117d78798  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/emit/epinow2_R.cpp
+ede5efe8c10dfd1940391aeb790704df7a36e5a65505dd4200b51f1559f84566  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/emit/epinow2_reports.cpp
+974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/emit/gp_basis.cpp
+bb32f2abf2a144c6539da612cf58b2dfc827c18c034d9a425464fb9764187a2c  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/emit/gp_full.cpp
+c57071bad8b1a52b8771684c3346382a2bd086c34d7373f0263a176aaeadf320  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/emit/gp_staged.cpp
+f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee  inst/dev/rk/evidence/observation-params/rmath-bridge.c
+== A: static Enzyme export and native LLVM library
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/build/export/manifest.json
+runtime_activity_mentions=0
+5c22f91728af8ab88efa3b1d98b4fc6b1066e76fd28f71dadce53e8598f62fe2  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/build/export/primal.ll
+05792ab150deb3524c6c4bb30396213d81ce5f812d36d6389d3c804e22cfba52  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/build/export/enzyme.ll
+c40532fa2f902b0dd6bfa1fae822a19d29127af318c28451284d5ad0dadcab65  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/build/export/optimized.ll
+== B: portable C
+cbe_log_lines=0
+a433626fbf767fcfa7430012f74daf31d9552c776394f679ff8f4625d29faf49  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/build/c/kernel.c
+gcc build warnings: 4
+clang build warnings: 756
+kernel-clang.su largest_frame=5640
+kernel-gcc.su largest_frame=14960
+000000000004a240 T gp_basis
+000000000004b680 T gp_full
+000000000004a7f0 T gp_full_gradient
+0000000000051b50 T gp_full_value
+0000000000051cd0 T gp_staged
+000000000004ad10 T gp_staged_gradient
+0000000000057dd0 T gp_staged_value
+5ab8e6d5161bedd484922aebd6f363a97cfd73537e844981fe382203594e68c9  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/build/llvm/package-llvm.so
+4eb9adb4ec78bda122d535f972ce68817dfee2301182afb26469eab96abc6389  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/build/c/package-c-clang.so
+36f94c7d4f828de06f3c66d95ae85cbc627024361b39f1160d0995a3d500ae4a  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/build/c/package-c-gcc.so
+BUILD_DONE
+HOST_LOAD at=release load=30.99/33.19/32.35 held=48s
+MEM_PEAK anon=0.32GiB total=0.47GiB figure=none (anon: the highest anonymous memory read, every 1s, so a last burst can be missed, and what --memory compares; total: the kernel's peak, with file cache it can reclaim)

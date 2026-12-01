@@ -1,7 +1,7 @@
 # Standalone GP evaluator package
 
-`source/rkgpeval/` is `rkgpeval` 0.0.3, a developer R package compiled from
-the one authored model (`../../generated/primary.jl`, `8277d46c`). EpiNow2's
+`source/rkgpeval/` is `rkgpeval` 0.0.4, a developer R package compiled from
+the one authored model (`../../generated/primary.jl`, `cdb0adb9`). EpiNow2's
 own source package excludes it, and it changes no EpiNow2 function. It has no
 fitting or sampling functions. A source installation needs only R's C17 and
 C++17 compilers; no Julia, Enzyme, LLVM or LLVM-CBE runs.
@@ -9,13 +9,16 @@ C++17 compilers; no Julia, Enzyme, LLVM or LLVM-CBE runs.
 | Function | Returns |
 |---|---|
 | `gp_basis(data)` | The GP basis, from the model's eight basis inputs. |
-| `gp_evaluate(q, data, mode, basis)` | The density and its ordinary Enzyme gradient with respect to `q`, for the original, full or staged cut. |
+| `gp_evaluate(q, data, mode, basis)` | The density and its ordinary Enzyme gradient with respect to `q`, for the full or staged cut. |
 | `gp_trajectories(q, data)` | `R` and `expected_reports` for model days 1 to `n_time`, and `infections` for `seeding_time + n_time` days, seeding history first. |
 
-The density and gradient come from the portable C accepted by the combined
-check (`kernel.c`, `53c5b329`; `../combined-nb2-gp/`). The trajectories come from three portable C++ output
-queries of the same model. They read only the 19 inputs those outputs depend
-on, so observation and prior settings may be left out.
+The density and gradient come from portable C built with libEnzyme
+`6290f193` (`kernel.c`, `a433626f`). Its full cut equals the accepted
+observation-model results (`../observation-params/`) bit for bit. The
+trajectories come from three portable C++ output queries of the same model.
+They read only the 26 inputs those outputs depend on, so likelihood and prior
+settings may be left out. The observation inputs added in 0.0.4 are optional:
+left out, each switches its component off.
 
 ```sh
 R CMD INSTALL inst/dev/rk/evidence/gp-r-package/source/rkgpeval
@@ -36,7 +39,8 @@ gp_trajectories(f$q, f$data)
 
 | Version | Adds | Evidence | Source |
 |---|---|---|---|
-| 0.0.3 | Kernel with accepted fixed-dispersion NB2 gradients | `0.0.3/` | `source/rkgpeval/` |
+| 0.0.4 | Observation model (estimated dispersion, day-of-week effect, reporting fraction), libEnzyme `6290f193`; `original` mode retired | `0.0.4/` | `source/rkgpeval/` |
+| 0.0.3 | Kernel with accepted fixed-dispersion NB2 gradients | `0.0.3/` | `source/rkgpeval/` at commit `6e83aa7c` |
 | 0.0.2 | `gp_trajectories()` | `0.0.2/` | `source/rkgpeval/` at commit `33213a7a` |
 | 0.0.1 | `gp_basis()`, `gp_evaluate()` | `0.0.1/` | `source/rkgpeval/` at commit `8b62a802` |
 
@@ -49,8 +53,11 @@ recovered from the commits in the table, as `0.0.1/README.md` explains.
 ## Limits
 
 Acceptance is for Linux x86_64 with R 4.5.2 only. Gradients are accepted for
-Poisson and fixed-dispersion NB2 observations with only `q` active; the
-dispersion is data, and no derivative with respect to it is returned. The
+Poisson and NB2 observations with a fixed or estimated dispersion, the
+day-of-week effect and reporting-fraction scaling, with only `q` active; a
+fixed dispersion is data. R CMD check of 0.0.4 reports one warning, GCC's
+`-Wstringop-overflow` in Enzyme's generated cache-growth code (Enzyme snag
+`packed-cache-gro-086964ef`). The
 trajectories are checked against RK's native
 outputs and an independent manual R oracle. They are not checked against
 Stan's own trajectory outputs, which were never cached. No binary release is

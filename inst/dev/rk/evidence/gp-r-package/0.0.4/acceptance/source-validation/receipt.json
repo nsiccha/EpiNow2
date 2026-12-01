@@ -1,0 +1,197 @@
+{
+  "status": "PASS",
+  "started_utc": "2026-12-01T09:37:47.484355+00:00",
+  "package": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/source/rkgpeval",
+  "source_sha256": {
+    "LICENSE": "6765482d5503e040a93e66f11245d2a7a3b6209b36a1c203e964236b07e3f556",
+    "DESCRIPTION": "a4b0c5c36234d39509c6237bbaec4e9e6b21c27bdc2f86012ac224313d6d266e",
+    "NAMESPACE": "bfeffb479806bab36fd314ed074c382e10f8ba8a65e372b6627017c7813680f9",
+    "src/epinow2_reports.cpp": "ede5efe8c10dfd1940391aeb790704df7a36e5a65505dd4200b51f1559f84566",
+    "src/Makevars": "0b735f7f879d2d8bc9b418edfc6355c469a83e7f4f88459d72d4bdcd9dd2c7b6",
+    "src/epinow2_R.cpp": "d8807774cf6ca0c11488eac2b59732a7b0eab4d4d1bdcd249c4d6ad117d78798",
+    "src/kernel.c": "a433626fbf767fcfa7430012f74daf31d9552c776394f679ff8f4625d29faf49",
+    "src/model_abi.h": "0155cc1a4354e5920e01221f94c89cf185751088a7f945bcc17cd13176c23938",
+    "src/trajectory_abi.h": "3bc368a38ac1d92bd326976951cd902adfe16a7250484b188d726fd6116a5383",
+    "src/rmath_bridge.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee",
+    "src/epinow2_infections.cpp": "07cbad1a7394b1ac3b6fe9d6a303a6fac4c625691877be616c68492675e64d77",
+    "src/bridge.c": "38de09d4cc928f21748ddee75f164a1cd89759480d342b0c522db0e62d4880ea",
+    "man/gp_basis.Rd": "bdad7b5fec9dd645278d48f76b552b47ce88d884926f9ec2346d9c42b278e943",
+    "man/gp_trajectories.Rd": "d8db4cc29fdde21d047ec4f836d48ff80b73a2568424e00fbfe1aa8db0e6d590",
+    "man/gp_evaluate.Rd": "454d8249dc1cc23792e5b36d43734eedfc3aa9d5f2bd12d125b822450e794b2e",
+    "tests/evaluator.R": "f877fa999ffcf5108795fe2a3f0e4c10b6b5614cb1e3452d3139f359d6b927bb",
+    "tests/combined.R": "190bf06fb676b4f8c5f17d64ea58b6a9e2722615bd7f128c1bbf55be047d3939",
+    "tests/observation.R": "0bfc6c5214156b6fd5f88897eadcac0868ccaa742b7507b4a8c80d7c85b29c80",
+    "tests/trajectories.R": "15fefc5ae6726897a9fa23d10485c62cbacf5f98b717715a9adc25adf09f7212",
+    "inst/NOTICE": "ccbdc6153b21acba9caa5f0c37a0c0f6ad94dbad83511538d4195a2ce04f2b7f",
+    "R/evaluate.R": "50c08622759507837970003cd486222aa92f41e37f683a8decc792690c375f8f",
+    "R/trajectories.R": "a66aef7815f1c29fbb5674184c13e6d3f75ba1d61dbff7662c982552a7c1c4ae",
+    "inst/test-data/combined.R": "4af2db63e9478c7b1ebace19d683d18833c0f152bff81625b54c7a86aede253a",
+    "inst/test-data/fixtures.R": "656ec4bc0802bb150a7ca3fb7be359a5876d3b73c74baede8fa04868daf99fc0",
+    "inst/test-data/observation.R": "b915903f3fb5d014a54af2233cd0f64a159616d1fac81bad1d16e591c5e0dae6",
+    "inst/test-data/trajectories.R": "18b92a89382f6a410bc26357aa6e2add2580b426c6782ba64339e00b09ecfcdd",
+    "inst/provenance/package-inputs.json": "c21e4532fda714f68be05b0f9ad1a9c634b55e69918b7571d41931a43289dea2",
+    "inst/provenance/gp_full.cpp": "bb32f2abf2a144c6539da612cf58b2dfc827c18c034d9a425464fb9764187a2c",
+    "inst/provenance/enzyme-wrapper.cpp": "72d93ac55d215c51a6b44e4e88841324d092e47f27696828b2822d244d4143ba",
+    "inst/provenance/primary.jl": "cdb0adb9d61db6e1d15e94100e9212e2257414b3a8d829da68a70a2e2bf53e70",
+    "inst/provenance/accepted-c-receipt.json": "8734b72b01a98cf787260155ede9b58d00d28537c3591b583ad8cf8230c34d82",
+    "inst/provenance/schema.json": "fb1fa48150c3ffbdf27253a22629d6665455467da795091121a0ae0fcb38757c",
+    "inst/provenance/gp_staged.cpp": "c57071bad8b1a52b8771684c3346382a2bd086c34d7373f0263a176aaeadf320",
+    "inst/provenance/gp_basis.cpp": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751",
+    "inst/licenses/EpiNow2-MIT-LICENSE.txt": "c4ec29d68fbd4d6e5c47bfd1cfeda454165400f17e4d1183389bb2a199db919c",
+    "inst/licenses/ReactiveKernels-LICENSE.txt": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
+    "inst/licenses/LLVM-CBE-LICENSE.txt": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
+    "inst/licenses/Apache-2.0-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "inst/provenance/trajectories/trajectories.h": "3bc368a38ac1d92bd326976951cd902adfe16a7250484b188d726fd6116a5383",
+    "inst/provenance/trajectories/emission.txt": "bc94f7077bb71ba127b4b5c4393b452a4a98209d376ae73cc61c41034bb67cde"
+  },
+  "commands": [
+    {
+      "name": "source-build",
+      "argv": [
+        "R",
+        "CMD",
+        "build",
+        "--no-build-vignettes",
+        "--no-manual",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/source/rkgpeval"
+      ],
+      "exit_code": 0,
+      "seconds": 1.32428267900832,
+      "log_sha256": "e50346ffe6ed36052121348730d393c240e4a12d69b46bf6955e73f5bf441ded"
+    },
+    {
+      "name": "source-install",
+      "argv": [
+        "R",
+        "CMD",
+        "INSTALL",
+        "--build",
+        "--strip",
+        "--library=/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/source-validation/library",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/source-validation/rkgpeval_0.0.4.tar.gz"
+      ],
+      "exit_code": 0,
+      "seconds": 31.992975622182712,
+      "log_sha256": "c0bee004767fa5a373a87bc4cec228ccccdafde79bb43d3b7c899bafa7852e94"
+    },
+    {
+      "name": "evaluator",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/source/rkgpeval/tests/evaluator.R"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2699486599303782,
+      "log_sha256": "a98476e67f2724b4ac5e2a028b6e1e7c99c1d0bc3f47250b665426af15bf6589"
+    },
+    {
+      "name": "trajectories",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/source/rkgpeval/tests/trajectories.R"
+      ],
+      "exit_code": 0,
+      "seconds": 0.32089574402198195,
+      "log_sha256": "56b6de31bd1b2bd4f2a8be46ce972031a3745f73103af470fc850a0c20ad388e"
+    },
+    {
+      "name": "combined",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/source/rkgpeval/tests/combined.R"
+      ],
+      "exit_code": 0,
+      "seconds": 0.27320870105177164,
+      "log_sha256": "bb3b821a45e567b02116c4179bea35e94f7ff70b06e3bddfa5aa37c6939b01ef"
+    },
+    {
+      "name": "observation",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/source/rkgpeval/tests/observation.R"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2678165559191257,
+      "log_sha256": "8d1775236d308c9f735403a2466f9a184db34520d5754d187470932c20fac416"
+    },
+    {
+      "name": "independent-boundary",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/0.0.4/development/review/evaluator/review.R",
+        "rkgpeval",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/0.0.4/development/review/evaluator"
+      ],
+      "exit_code": 0,
+      "seconds": 0.21562710497528315,
+      "log_sha256": "3c62b2e963fb88e4ff646718e219d4d8ec6fd0cb74e8a429965b5f2933a1101e"
+    },
+    {
+      "name": "independent-trajectories",
+      "argv": [
+        "Rscript",
+        "--vanilla",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/0.0.4/development/review/trajectories/review.R",
+        "rkgpeval",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/0.0.4/development/review/evaluator"
+      ],
+      "exit_code": 0,
+      "seconds": 0.21555769490078092,
+      "log_sha256": "a8d7bf8147ce6a0d35c3150879fa9122ce5bdc25fd717275335fe49a600730b7"
+    },
+    {
+      "name": "package-check",
+      "argv": [
+        "R",
+        "CMD",
+        "check",
+        "--no-manual",
+        "--no-vignettes",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/source-validation/rkgpeval_0.0.4.tar.gz"
+      ],
+      "exit_code": 0,
+      "seconds": 45.84860460693017,
+      "log_sha256": "cf2f4c53d91ef086ff80e1b2b3f49543476735f266d7013497dcdc12ddefcc18"
+    }
+  ],
+  "model_or_AD_compilations": 0,
+  "fits": 0,
+  "chains": 0,
+  "check_status_lines": [
+    "Status: 1 WARNING"
+  ],
+  "check_warning_recorded": {
+    "warnings": [
+      "kernel.c:18984:11: warning: \u2018memcpy\u2019 writing between 9223372036854775808 and 18446744073709551608 bytes into a region of size between 128 and 9223372036854775807 [-Wstringop-overflow=]",
+      "kernel.c:31668:11: warning: \u2018memcpy\u2019 writing between 9223372036854775808 and 18446744073709551608 bytes into a region of size between 128 and 9223372036854775807 [-Wstringop-overflow=]",
+      "kernel.c:91442:11: warning: \u2018memcpy\u2019 writing between 9223372036854775808 and 18446744073709551608 bytes into a region of size between 128 and 9223372036854775807 [-Wstringop-overflow=]",
+      "kernel.c:102370:11: warning: \u2018memcpy\u2019 writing between 9223372036854775808 and 18446744073709551608 bytes into a region of size between 128 and 9223372036854775807 [-Wstringop-overflow=]"
+    ],
+    "cause": "libEnzyme 6290f193 packed-cache growth code (malloc + memcpy of capacity << 3)",
+    "owner": "Enzyme snag packed-cache-gro-086964ef"
+  },
+  "source_archive": {
+    "path": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/source-validation/rkgpeval_0.0.4.tar.gz",
+    "sha256": "73060f7e6313daab7a84ea9ed2822e9fa992a945be9aad22d5152820ee47c6d8"
+  },
+  "binary_archive": {
+    "path": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/pkg-004/source-validation/rkgpeval_0.0.4_R_x86_64-pc-linux-gnu.tar.gz",
+    "sha256": "18c7661f076029d367e6c906dd3d7c5616efdf3b42b7e1a7a80f4d7e55000852"
+  },
+  "source_shared_library_sha256": "d29797376cd1771489b5c177a9ddbbbe9e9b19d6a82a2377e220143d8bd791c4",
+  "test_logs": {
+    "evaluator": "PASS 22 fixtures (original16 plus long6), 132 repeated evaluations; input/basis bytes preserved; no fits or chains",
+    "trajectories": "PASS 22 trajectory fixtures, 66 same-buffer repeats; max scaled error 2.1863793857193492e-15 ; input bytes and minimal dependencies preserved; no fits or chains",
+    "combined": "PASS 30 combined NB2/GP points in 10 groups, 180 repeated evaluations, 10 malformed-input recoveries; no fits or chains",
+    "observation": "PASS 57 observation-model points in 19 groups, 342 repeated evaluations, 19 malformed-input recoveries; trajectories within 1.96e-15 of the oracle; no fits or chains",
+    "independent-boundary": "PASS independent R ABI, inactive-input, prefix and recovery checks: 27 assertions; no fits or chains",
+    "independent-trajectories": "PASS independent trajectory R ownership, dependency, indexing and recovery checks: 40 assertions; no fits or chains"
+  },
+  "source_unchanged": true,
+  "finished_utc": "2026-12-01T09:39:08.292562+00:00"
+}
