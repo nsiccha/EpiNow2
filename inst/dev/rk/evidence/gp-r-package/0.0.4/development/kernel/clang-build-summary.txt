@@ -1,0 +1,3 @@
+Clang 21.1.8 build of the package kernel.c (summary of clang-build.log, sha256 5e92adc333c4daef3d30bdf7ce02a7d373fdede8b9a69c9da458d2abf7ed4a82):
+    2 -Wincompatible-library-redeclaration
+  754 -Wparentheses-equality

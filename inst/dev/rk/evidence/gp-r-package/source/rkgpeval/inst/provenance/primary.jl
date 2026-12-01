@@ -3,7 +3,7 @@
 # Domain-specific source; intended owner is the downstream EpiNow2 RK port.
 using ReactiveKernels
 using ReactiveKernelsDistributionKernels.DistributionKernelSources:
-    normal, poisson, negative_binomial2
+    normal, lognormal, gamma, poisson, negative_binomial2
 
 @kernel primary_rt_delay(q::Vector{Float64}, cases::Vector{Int64},
     case_times::Vector{Int64}, generation_pmf::Vector{Float64},
@@ -17,13 +17,24 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     rho_prior_meanlog::Float64, rho_prior_sdlog::Float64,
     gp_stationary::Bool, rho_lower::Float64, rho_upper::Float64,
     observation_family::Int64, reporting_overdispersion::Float64,
-    gp_squared_exponential::Bool) = begin
+    gp_squared_exponential::Bool, params_lower::Vector{Float64},
+    params_upper::Vector{Float64}, prior_dist::Vector{Int64},
+    prior_dist_params::Vector{Float64}, overdispersion_index::Int64,
+    week_effect::Int64, day_of_week::Vector{Int64}, obs_scale::Bool,
+    fraction_observed::Float64, fraction_index::Int64) = begin
 
-    # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...]
+    # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...,
+    #      log(alpha), rho, eta..., params..., week...]
+    # The week_effect - 1 week coordinates exist only when week_effect > 1.
     # The bp_sd/effect coordinates are absent when bp_n == 0.
     # One model, runtime GP on/off; all deterministic/simulation queries are
     # WANT cuts of this same graph. Alpha/rho/eta coordinates exist only on.
+    # params are upstream's estimated observation parameters, one coordinate
+    # each; an index of 0 selects the fixed data value (overdispersion,
+    # fraction observed) instead.
     gp_offset = bp_n > 0 ? bp_n + 3 : 2
+    params_offset = gp_offset + (gp_on ? gp_M + 2 : 0)
+    week_offset = params_offset + length(params_lower)
     gp_noise_time = gp_stationary ? n_time : n_time - 1
     gp_dimension = gp_on ? (gp_future_fixed ? gp_noise_time - (n_time - n_centre) + gp_fixed_from : gp_noise_time) : 0
     gp_alpha = gp_on ? exp(q[gp_offset + 1]) : 0.0
@@ -209,8 +220,66 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
         end
     end
 
+    # Stan's transform for vector<lower = params_lower, upper = params_upper>,
+    # chosen per element by which bounds are finite.
+    params = begin
+        values = zeros(length(params_lower))
+        for k in eachindex(params_lower)
+            u = q[params_offset + k]
+            values[k] = if isfinite(params_lower[k])
+                isfinite(params_upper[k]) ?
+                    rk_affine_logistic(params_lower[k], params_upper[k], u) :
+                    params_lower[k] + exp(u)
+            elseif isfinite(params_upper[k])
+                params_upper[k] - exp(u)
+            else
+                u
+            end
+        end
+        values
+    end
+    params_log_jacobian = begin
+        total = 0.0
+        for k in eachindex(params_lower)
+            u = q[params_offset + k]
+            total += if isfinite(params_lower[k])
+                isfinite(params_upper[k]) ?
+                    log(params_upper[k] - params_lower[k]) - abs(u) -
+                        2 * rk_log1pexp(-abs(u)) :
+                    u
+            else
+                isfinite(params_upper[k]) ? u : 0.0
+            end
+        end
+        total
+    end
+    # params_lp: prior_dist 0 lognormal, 1 gamma (shape, rate), 2 normal.
+    # Upstream rejects any other code; the density is then undefined (NaN).
+    params_log_prior = begin
+        total = 0.0
+        for k in eachindex(params_lower)
+            prior_a = prior_dist_params[2 * k - 1]
+            prior_b = prior_dist_params[2 * k]
+            total += if prior_dist[k] == 0
+                lognormal(prior_a, prior_b).logpdf(params[k])
+            elseif prior_dist[k] == 1
+                gamma(prior_a, prior_b).logpdf(params[k])
+            elseif prior_dist[k] == 2
+                normal(prior_a, prior_b).logpdf(params[k])
+            else
+                NaN
+            end
+        end
+        total
+    end
+    dispersion = overdispersion_index > 0 ? params[overdispersion_index] :
+        reporting_overdispersion
+    # get_param for fraction_observed; used only with obs_scale.
+    fraction = fraction_index > 0 ? params[fraction_index] : fraction_observed
     infections = scan(2:(seeding_time + n_time); init = 0.0,
-        history = [exp(q[2] - growth * seeding_time)]) do carry, t, earlier
+        # With obs_scale, generate_infections divides the seed by the fraction.
+        history = [obs_scale ? exp(q[2] - growth * seeding_time) / fraction :
+            exp(q[2] - growth * seeding_time)]) do carry, t, earlier
         next = if t <= seeding_time
             earlier[t - 1] * exp(growth)
         else
@@ -230,6 +299,51 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
         end
         pmf
     end
+    # Stan's simplex[week_effect] (Stan >= 2.37): softmax of the isometric
+    # sum-to-zero transform of the week coordinates, with Stan's linear
+    # recurrence over i = week_effect - 1, ..., 1.
+    week_centred = begin
+        z = zeros(week_effect)
+        running = 0.0
+        for r in 1:(week_effect - 1)
+            i = week_effect - r
+            w = q[week_offset + i] / sqrt(1.0 * i * (i + 1))
+            running += w
+            z[i] = z[i] + running
+            z[i + 1] = z[i + 1] - w * i
+        end
+        z
+    end
+    week_log_normaliser = begin
+        top = week_effect > 0 ? week_centred[1] : 0.0
+        for j in 2:week_effect
+            top = max(top, week_centred[j])
+        end
+        total = 0.0
+        for j in 1:week_effect
+            total += exp(week_centred[j] - top)
+        end
+        top + log(total)
+    end
+    week_simplex = begin
+        x = zeros(week_effect)
+        for j in 1:week_effect
+            x[j] = exp(week_centred[j] - week_log_normaliser)
+        end
+        x
+    end
+    # The simplex has no prior beyond upstream's implicit uniform one, so only
+    # the transform's Jacobian enters: sum(log x) + log(week_effect) / 2.
+    week_log_jacobian = begin
+        total = 0.0
+        if week_effect > 1
+            for j in 1:week_effect
+                total += week_centred[j] - week_log_normaliser
+            end
+            total += 0.5 * log(1.0 * week_effect)
+        end
+        total
+    end
     reports = begin
         out = zeros(n_time)
         for day in 1:n_time
@@ -243,6 +357,14 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
                         reporting_rev_pmf[length(reporting_rev_pmf) - lag]
                 end
                 out[day] = total
+            end
+            # Upstream day_of_week_effect: reports .* (week_effect * simplex)[day].
+            if week_effect > 1
+                out[day] = out[day] * (week_effect * week_simplex[day_of_week[day]])
+            end
+            # Upstream scale_obs, after the week effect.
+            if obs_scale
+                out[day] = out[day] * fraction
             end
         end
         out
@@ -278,14 +400,15 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     end
     log_prior = gp_log_prior + initial_rt_log_prior + initial_rt_relative_log_jacobian +
         positive_log_jacobian + breakpoint_log_prior +
-        normal(initial_guess, initial_sd).logpdf(q[2])
+        normal(initial_guess, initial_sd).logpdf(q[2]) + params_log_prior +
+        params_log_jacobian + week_log_jacobian
     log_lik = begin
         terms = zeros(length(cases))
         for i in eachindex(cases)
             rate = reports[case_times[i]]
             terms[i] = obs_weight * if observation_family == 1
                 # Upstream reporting_phi has no density clamp or RNG fallback.
-                phi = 1.0 / (reporting_overdispersion * reporting_overdispersion)
+                phi = 1.0 / (dispersion * dispersion)
                 negative_binomial2(rate, phi).logpdf(cases[i])
             else
                 poisson(rate).logpdf(cases[i])
@@ -312,5 +435,9 @@ function primary_rt_delay_fixture()
        rho_prior_meanlog = log(7.0), rho_prior_sdlog = 0.5,
        gp_stationary = true, rho_lower = 0.0, rho_upper = Inf,
        observation_family = Int64(0), reporting_overdispersion = 0.25,
-       gp_squared_exponential = false)
+       gp_squared_exponential = false, params_lower = Float64[],
+       params_upper = Float64[], prior_dist = Int64[],
+       prior_dist_params = Float64[], overdispersion_index = Int64(0),
+       week_effect = Int64(1), day_of_week = ones(Int64, 15),
+       obs_scale = false, fraction_observed = 1.0, fraction_index = Int64(0))
 end

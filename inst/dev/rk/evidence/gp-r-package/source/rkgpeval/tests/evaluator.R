@@ -8,16 +8,16 @@ for (f in fixtures) {
     basis <- gp_basis(f$data[basis_names])
     stopifnot(length(basis) == length(f$basis), scaled(basis, f$basis) < 2e-14)
     basis_before <- bits(basis)
-    original <- NULL
-    for (mode in c("original", "full", "staged")) {
+    first <- NULL
+    for (mode in c("full", "staged")) {
         result <- gp_evaluate(f$q, f$data, mode, basis)
         stopifnot(is.finite(result$value), all(is.finite(result$gradient)),
                   length(result$gradient) == length(f$q),
                   scaled(result$value, f$value) < 2e-12,
                   scaled(result$gradient, f$gradient) < 2e-11)
-        if (is.null(original)) original <- result
-        stopifnot(scaled(result$value, original$value) < 2e-12,
-                  scaled(result$gradient, original$gradient) < 2e-11)
+        if (is.null(first)) first <- result
+        stopifnot(scaled(result$value, first$value) < 2e-12,
+                  scaled(result$gradient, first$gradient) < 2e-11)
         for (repeat_id in 1:3) {
             stopifnot(identical(bits(gp_evaluate(f$q, f$data, mode, basis)), bits(result)),
                       identical(bits(f), before), identical(bits(basis), basis_before))

@@ -3,19 +3,22 @@
 \title{Evaluate the compiled model density and parameter gradient}
 \description{Evaluate a precompiled model query and its gradient with respect
 to the parameter vector, using runtime data and optional prepared basis values.}
-\usage{gp_evaluate(q, data, mode = c("original", "full", "staged"), basis = NULL)}
+\usage{gp_evaluate(q, data, mode = c("full", "staged"), basis = NULL)}
 \arguments{
   \item{q}{Numeric parameter vector. Its runtime length is passed to the model.}
   \item{data}{Named list of the fields listed in Details. Extra fields are ignored.}
-  \item{mode}{Original, full, or staged query cut of the same model.}
+  \item{mode}{Full or staged query cut of the same model.}
   \item{basis}{Numeric basis vector for the staged cut. NULL supplies length zero.
-    Original and full do not evaluate this argument.}}
+    The full cut does not evaluate this argument.}}
 \value{A list with numeric scalar \code{value} and numeric vector \code{gradient},
   the ordinary Enzyme derivative with respect to \code{q} only.}
 \details{The source package contains pre-generated C and requires ordinary C17 and C++17
-compilation. Numerical acceptance covers Poisson and fixed-dispersion NB2
-observations with \code{q} active. \code{reporting_overdispersion} is data: no
-derivative with respect to it is returned. This evaluator does not fit
+compilation. Numerical acceptance covers Poisson and negative binomial
+observations with \code{q} active, with a fixed or estimated dispersion, the
+day-of-week effect and reporting-fraction scaling, together with the GP,
+breakpoints and reporting delay. A fixed \code{reporting_overdispersion} is
+data: no derivative with respect to it is returned; an estimated dispersion is
+a coordinate of \code{q}. This evaluator does not fit
 models and makes no inference or whole EpiNow2 package acceptance claim.
 
 Model guards determine shape and domain errors. The boundary checks R storage,
@@ -65,7 +68,32 @@ Required data fields:
     \item{\code{observation_family}}{Int64 storage.}
     \item{\code{reporting_overdispersion}}{Float64 storage.}
     \item{\code{gp_squared_exponential}}{Bool storage.}
-}}
+}
+The observation fields below are optional. A field that is left out takes the
+value that switches its component off, given in brackets.
+\describe{
+    \item{\code{params_lower}, \code{params_upper}}{Vector(Float64) storage: the
+      bounds of the estimated observation parameters, one entry each; an infinite
+      bound selects Stan's one-sided or unbounded transform. [length zero]}
+    \item{\code{prior_dist}}{Vector(Int64) storage: each parameter's prior, 0
+      lognormal, 1 gamma (shape, rate), 2 normal. [length zero]}
+    \item{\code{prior_dist_params}}{Vector(Float64) storage: two prior parameters
+      per estimated parameter. [length zero]}
+    \item{\code{overdispersion_index}}{Int64 storage: 0 uses
+      \code{reporting_overdispersion}; \code{k} uses estimated parameter \code{k}. [0]}
+    \item{\code{week_effect}}{Int64 storage: the week length; 1 turns the
+      day-of-week effect off. [1]}
+    \item{\code{day_of_week}}{Vector(Int64) storage: each model day's position in
+      the week, at least \code{n_time} entries. [all ones]}
+    \item{\code{obs_scale}}{Bool storage: scale expected reports by the
+      reporting fraction. [FALSE]}
+    \item{\code{fraction_observed}}{Float64 storage: the fixed fraction. [1]}
+    \item{\code{fraction_index}}{Int64 storage: 0 uses \code{fraction_observed};
+      \code{k} uses estimated parameter \code{k}. [0]}
+}
+The parameter vector \code{q} then continues with the estimated parameters'
+unconstrained values and, when \code{week_effect > 1}, the
+\code{week_effect - 1} coordinates of the week simplex.}
 \seealso{\code{\link{gp_basis}}, \code{\link{gp_trajectories}}}
 \examples{
 fixture_data <- new.env(parent = baseenv())

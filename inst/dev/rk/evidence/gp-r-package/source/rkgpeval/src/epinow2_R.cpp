@@ -251,7 +251,7 @@ template<class T> auto loggamma(context& ctx, T x) {
 }
 #endif
 
-extern "C" int epinow2_R(const double* rk_q_data, int64_t rk_q_size, const double* rk_generation_pmf_data, int64_t rk_generation_pmf_size, int64_t rk_n_time, int64_t rk_seeding_time, double rk_growth_tolerance, int64_t rk_growth_max_steps, int64_t rk_bp_n, const int64_t* rk_breakpoints_data, int64_t rk_breakpoints_size, int64_t rk_n_centre, const double* rk_reporting_pmf_data, int64_t rk_reporting_pmf_size, bool rk_gp_on, int64_t rk_gp_M, double rk_gp_L, bool rk_gp_future_fixed, int64_t rk_gp_fixed_from, bool rk_gp_stationary, double rk_rho_lower, double rk_rho_upper, bool rk_gp_squared_exponential, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length) {
+extern "C" int epinow2_R(const double* rk_q_data, int64_t rk_q_size, const double* rk_generation_pmf_data, int64_t rk_generation_pmf_size, int64_t rk_n_time, int64_t rk_seeding_time, double rk_growth_tolerance, int64_t rk_growth_max_steps, int64_t rk_bp_n, const int64_t* rk_breakpoints_data, int64_t rk_breakpoints_size, int64_t rk_n_centre, const double* rk_reporting_pmf_data, int64_t rk_reporting_pmf_size, bool rk_gp_on, int64_t rk_gp_M, double rk_gp_L, bool rk_gp_future_fixed, int64_t rk_gp_fixed_from, bool rk_gp_stationary, double rk_rho_lower, double rk_rho_upper, bool rk_gp_squared_exponential, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_params_upper_data, int64_t rk_params_upper_size, int64_t rk_week_effect, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, bool rk_obs_scale, double rk_fraction_observed, int64_t rk_fraction_index, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length) {
   if (rk_result_length == nullptr) return 1;
   rk_cpp::context rk_context{0, nullptr};
   auto rk_result_value = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<double> {
@@ -271,6 +271,18 @@ extern "C" int epinow2_R(const double* rk_q_data, int64_t rk_q_size, const doubl
   if (rk_reporting_pmf_size < 0 || (rk_reporting_pmf_size != 0 && rk_reporting_pmf_data == nullptr)) { rk_context.error = 1; return rk_cpp::array<double>{}; }
   if (rk_context.error) return rk_cpp::array<double>{};
   rk_cpp::view<double> rk_reporting_pmf{rk_reporting_pmf_data, rk_reporting_pmf_size};
+  if (rk_context.error) return rk_cpp::array<double>{};
+  if (rk_params_lower_size < 0 || (rk_params_lower_size != 0 && rk_params_lower_data == nullptr)) { rk_context.error = 1; return rk_cpp::array<double>{}; }
+  if (rk_context.error) return rk_cpp::array<double>{};
+  rk_cpp::view<double> rk_params_lower{rk_params_lower_data, rk_params_lower_size};
+  if (rk_context.error) return rk_cpp::array<double>{};
+  if (rk_params_upper_size < 0 || (rk_params_upper_size != 0 && rk_params_upper_data == nullptr)) { rk_context.error = 1; return rk_cpp::array<double>{}; }
+  if (rk_context.error) return rk_cpp::array<double>{};
+  rk_cpp::view<double> rk_params_upper{rk_params_upper_data, rk_params_upper_size};
+  if (rk_context.error) return rk_cpp::array<double>{};
+  if (rk_day_of_week_size < 0 || (rk_day_of_week_size != 0 && rk_day_of_week_data == nullptr)) { rk_context.error = 1; return rk_cpp::array<double>{}; }
+  if (rk_context.error) return rk_cpp::array<double>{};
+  rk_cpp::view<int64_t> rk_day_of_week{rk_day_of_week_data, rk_day_of_week_size};
   if (rk_context.error) return rk_cpp::array<double>{};
   auto rk_gp_offset = (([&]() RK_CPP_INLINE_LAMBDA -> bool {
   if (rk_context.error) return bool{};

@@ -127,6 +127,21 @@ typedef struct {
     uint64_t observation_family;
     double reporting_overdispersion;
     unsigned char gp_squared_exponential;
+    double *params_lower;
+    uint64_t params_lower_n;
+    double *params_upper;
+    uint64_t params_upper_n;
+    int64_t *prior_dist;
+    uint64_t prior_dist_n;
+    double *prior_dist_params;
+    uint64_t prior_dist_params_n;
+    uint64_t overdispersion_index;
+    uint64_t week_effect;
+    int64_t *day_of_week;
+    uint64_t day_of_week_n;
+    unsigned char obs_scale;
+    double fraction_observed;
+    uint64_t fraction_index;
 } model_args;
 static model_args read_model(SEXP q, SEXP data, int *protections) {
     model_args a;
@@ -163,31 +178,39 @@ static model_args read_model(SEXP q, SEXP data, int *protections) {
     a.observation_family = read_i64_scalar(field(data, "observation_family"), "observation_family");
     a.reporting_overdispersion = read_real_scalar(field(data, "reporting_overdispersion"), "reporting_overdispersion");
     a.gp_squared_exponential = read_bool_scalar(field(data, "gp_squared_exponential"), "gp_squared_exponential");
+    a.params_lower = read_real_vector(field(data, "params_lower"), "params_lower", &a.params_lower_n, protections);
+    a.params_upper = read_real_vector(field(data, "params_upper"), "params_upper", &a.params_upper_n, protections);
+    a.prior_dist = read_i64_vector(field(data, "prior_dist"), "prior_dist", &a.prior_dist_n, protections);
+    a.prior_dist_params = read_real_vector(field(data, "prior_dist_params"), "prior_dist_params", &a.prior_dist_params_n, protections);
+    a.overdispersion_index = read_i64_scalar(field(data, "overdispersion_index"), "overdispersion_index");
+    a.week_effect = read_i64_scalar(field(data, "week_effect"), "week_effect");
+    a.day_of_week = read_i64_vector(field(data, "day_of_week"), "day_of_week", &a.day_of_week_n, protections);
+    a.obs_scale = read_bool_scalar(field(data, "obs_scale"), "obs_scale");
+    a.fraction_observed = read_real_scalar(field(data, "fraction_observed"), "fraction_observed");
+    a.fraction_index = read_i64_scalar(field(data, "fraction_index"), "fraction_index");
     return a;
 }
 
 SEXP rkgp_evaluate(SEXP q, SEXP data, SEXP mode, SEXP basis) {
     if (TYPEOF(mode) != STRSXP || XLENGTH(mode) != 1 || STRING_ELT(mode, 0) == NA_STRING)
-        Rf_error("mode must be original, full or staged");
+        Rf_error("mode must be full or staged");
     const char *name = CHAR(STRING_ELT(mode, 0));
-    int selected = strcmp(name, "original") == 0 ? 0 : strcmp(name, "full") == 0 ? 1 : strcmp(name, "staged") == 0 ? 2 : -1;
-    if (selected < 0) Rf_error("mode must be original, full or staged");
+    int staged = strcmp(name, "staged") == 0;
+    if (!staged && strcmp(name, "full") != 0) Rf_error("mode must be full or staged");
     int protections = 0;
     model_args a = read_model(q, data, &protections);
     double *bp = NULL; uint64_t bn = 0;
-    if (selected == 2 && basis != R_NilValue)
+    if (staged && basis != R_NilValue)
         bp = read_real_vector(basis, "basis", &bn, &protections);
     double value = 0.0;
     uint32_t status;
-    if (selected == 0) status = gp_original(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, &value);
-    else if (selected == 1) status = gp_full(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, &value);
-    else status = gp_staged(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, bp, bn, &value);
+    if (!staged) status = gp_full(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, a.params_lower, a.params_lower_n, a.params_upper, a.params_upper_n, a.prior_dist, a.prior_dist_n, a.prior_dist_params, a.prior_dist_params_n, a.overdispersion_index, a.week_effect, a.day_of_week, a.day_of_week_n, a.obs_scale, a.fraction_observed, a.fraction_index, &value);
+    else status = gp_staged(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, a.params_lower, a.params_lower_n, a.params_upper, a.params_upper_n, a.prior_dist, a.prior_dist_n, a.prior_dist_params, a.prior_dist_params_n, a.overdispersion_index, a.week_effect, a.day_of_week, a.day_of_week_n, a.obs_scale, a.fraction_observed, a.fraction_index, bp, bn, &value);
     /* Raw gradient has no status ABI; propagate the primal's error first. */
     check_status(status);
     SEXP gradient = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)a.q_n)); ++protections;
-    if (selected == 0) gp_original_gradient(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, REAL(gradient));
-    else if (selected == 1) gp_full_gradient(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, REAL(gradient));
-    else gp_staged_gradient(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, bp, bn, REAL(gradient));
+    if (!staged) gp_full_gradient(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, a.params_lower, a.params_lower_n, a.params_upper, a.params_upper_n, a.prior_dist, a.prior_dist_n, a.prior_dist_params, a.prior_dist_params_n, a.overdispersion_index, a.week_effect, a.day_of_week, a.day_of_week_n, a.obs_scale, a.fraction_observed, a.fraction_index, REAL(gradient));
+    else gp_staged_gradient(a.q, a.q_n, a.cases, a.cases_n, a.case_times, a.case_times_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.rt_meanlog, a.rt_sdlog, a.initial_sd, a.initial_window, a.growth_tolerance, a.growth_max_steps, a.obs_weight, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.bp_prior_sd, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.alpha_prior_mean, a.alpha_prior_sd, a.rho_prior_meanlog, a.rho_prior_sdlog, a.gp_stationary, a.rho_lower, a.rho_upper, a.observation_family, a.reporting_overdispersion, a.gp_squared_exponential, a.params_lower, a.params_lower_n, a.params_upper, a.params_upper_n, a.prior_dist, a.prior_dist_n, a.prior_dist_params, a.prior_dist_params_n, a.overdispersion_index, a.week_effect, a.day_of_week, a.day_of_week_n, a.obs_scale, a.fraction_observed, a.fraction_index, bp, bn, REAL(gradient));
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 2)); ++protections;
     SEXP labels = PROTECT(Rf_allocVector(STRSXP, 2)); ++protections;
     SET_VECTOR_ELT(result, 0, Rf_ScalarReal(value));
@@ -255,6 +278,16 @@ typedef struct {
     double rho_lower;
     double rho_upper;
     bool gp_squared_exponential;
+    const double *params_lower;
+    int64_t params_lower_n;
+    const double *params_upper;
+    int64_t params_upper_n;
+    int64_t week_effect;
+    const int64_t *day_of_week;
+    int64_t day_of_week_n;
+    bool obs_scale;
+    double fraction_observed;
+    int64_t fraction_index;
 } trajectory_args;
 static trajectory_args read_trajectory_model(SEXP q, SEXP data, int *protections) {
     trajectory_args a;
@@ -277,9 +310,16 @@ static trajectory_args read_trajectory_model(SEXP q, SEXP data, int *protections
     a.rho_lower = read_real_scalar(field(data, "rho_lower"), "rho_lower");
     a.rho_upper = read_real_scalar(field(data, "rho_upper"), "rho_upper");
     a.gp_squared_exponential = read_bool_scalar(field(data, "gp_squared_exponential"), "gp_squared_exponential");
+    a.params_lower = read_trajectory_real_vector(field(data, "params_lower"), "params_lower", &a.params_lower_n, protections);
+    a.params_upper = read_trajectory_real_vector(field(data, "params_upper"), "params_upper", &a.params_upper_n, protections);
+    a.week_effect = read_signed_i64_scalar(field(data, "week_effect"), "week_effect");
+    a.day_of_week = read_trajectory_i64_vector(field(data, "day_of_week"), "day_of_week", &a.day_of_week_n, protections);
+    a.obs_scale = read_bool_scalar(field(data, "obs_scale"), "obs_scale");
+    a.fraction_observed = read_real_scalar(field(data, "fraction_observed"), "fraction_observed");
+    a.fraction_index = read_signed_i64_scalar(field(data, "fraction_index"), "fraction_index");
     return a;
 }
-typedef int (*trajectory_function)(const double *q, int64_t q_n, const double *generation_pmf, int64_t generation_pmf_n, int64_t n_time, int64_t seeding_time, double growth_tolerance, int64_t growth_max_steps, int64_t bp_n, const int64_t *breakpoints, int64_t breakpoints_n, int64_t n_centre, const double *reporting_pmf, int64_t reporting_pmf_n, bool gp_on, int64_t gp_M, double gp_L, bool gp_future_fixed, int64_t gp_fixed_from, bool gp_stationary, double rho_lower, double rho_upper, bool gp_squared_exponential, double *result,
+typedef int (*trajectory_function)(const double *q, int64_t q_n, const double *generation_pmf, int64_t generation_pmf_n, int64_t n_time, int64_t seeding_time, double growth_tolerance, int64_t growth_max_steps, int64_t bp_n, const int64_t *breakpoints, int64_t breakpoints_n, int64_t n_centre, const double *reporting_pmf, int64_t reporting_pmf_n, bool gp_on, int64_t gp_M, double gp_L, bool gp_future_fixed, int64_t gp_fixed_from, bool gp_stationary, double rho_lower, double rho_upper, bool gp_squared_exponential, const double *params_lower, int64_t params_lower_n, const double *params_upper, int64_t params_upper_n, int64_t week_effect, const int64_t *day_of_week, int64_t day_of_week_n, bool obs_scale, double fraction_observed, int64_t fraction_index, double *result,
         int64_t capacity, int64_t *length);
 SEXP rkgp_trajectories(SEXP q, SEXP data) {
     int protections = 0;
@@ -292,13 +332,13 @@ SEXP rkgp_trajectories(SEXP q, SEXP data) {
     SEXP names = PROTECT(Rf_allocVector(STRSXP, 3)); ++protections;
     for (int j = 0; j < 3; ++j) {
         int64_t n = 0;
-        check_status((uint32_t)functions[j](a.q, a.q_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.growth_tolerance, a.growth_max_steps, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.gp_stationary, a.rho_lower, a.rho_upper, a.gp_squared_exponential, NULL, 0, &n));
+        check_status((uint32_t)functions[j](a.q, a.q_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.growth_tolerance, a.growth_max_steps, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.gp_stationary, a.rho_lower, a.rho_upper, a.gp_squared_exponential, a.params_lower, a.params_lower_n, a.params_upper, a.params_upper_n, a.week_effect, a.day_of_week, a.day_of_week_n, a.obs_scale, a.fraction_observed, a.fraction_index, NULL, 0, &n));
         if (n < 0 || (uint64_t)n > (uint64_t)R_XLEN_T_MAX ||
                 (uint64_t)n > SIZE_MAX / sizeof(double))
             Rf_error("trajectory length exceeds R allocation limits");
         SEXP values = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n)); ++protections;
         int64_t filled = n;
-        check_status((uint32_t)functions[j](a.q, a.q_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.growth_tolerance, a.growth_max_steps, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.gp_stationary, a.rho_lower, a.rho_upper, a.gp_squared_exponential, REAL(values), n, &filled));
+        check_status((uint32_t)functions[j](a.q, a.q_n, a.generation_pmf, a.generation_pmf_n, a.n_time, a.seeding_time, a.growth_tolerance, a.growth_max_steps, a.bp_n, a.breakpoints, a.breakpoints_n, a.n_centre, a.reporting_pmf, a.reporting_pmf_n, a.gp_on, a.gp_M, a.gp_L, a.gp_future_fixed, a.gp_fixed_from, a.gp_stationary, a.rho_lower, a.rho_upper, a.gp_squared_exponential, a.params_lower, a.params_lower_n, a.params_upper, a.params_upper_n, a.week_effect, a.day_of_week, a.day_of_week_n, a.obs_scale, a.fraction_observed, a.fraction_index, REAL(values), n, &filled));
         if (filled != n) Rf_error("trajectory length changed between query and fill");
         SET_VECTOR_ELT(result, j, values);
         SET_STRING_ELT(names, j, Rf_mkChar(labels[j]));
