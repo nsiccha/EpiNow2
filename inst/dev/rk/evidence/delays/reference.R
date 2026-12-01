@@ -32,11 +32,48 @@ with_delay_pmfs <- function(d) {
   } else numeric()
   d
 }
+# Estimated nonparametric delays (upstream combine_np_pmf): the last
+# length(delay_np_est_alpha) coordinates of q are log raw gamma values; each
+# segment of them is normalised and written to delay_np_pmf at its positions.
+with_delay_defaults <- function(d) {
+  if (is.null(d$delay_np_est_groups)) d$delay_np_est_groups <- 1L
+  if (is.null(d$delay_np_est_alpha)) d$delay_np_est_alpha <- numeric()
+  if (is.null(d$delay_np_est_pos)) d$delay_np_est_pos <- integer()
+  d
+}
+combined_np_pmf <- function(d, raw) {
+  pmf <- as.numeric(d$delay_np_pmf)
+  groups <- d$delay_np_est_groups
+  for (i in seq_len(length(groups) - 1L)) {
+    members <- seq.int(groups[i], groups[i + 1L] - 1L)
+    pmf[d$delay_np_est_pos[members]] <- raw[members] / sum(raw[members])
+  }
+  pmf
+}
+split_delay_coordinates <- function(q, d) {
+  n_est <- length(d$delay_np_est_alpha)
+  n_rest <- length(q) - n_est
+  list(rest = q[seq_len(n_rest)], u = q[n_rest + seq_len(n_est)])
+}
 delay_reference <- function(q, d, base = primary_rt_delay_reference) {
-  observation_reference(q, with_delay_pmfs(d), base)
+  d <- with_delay_defaults(d)
+  parts <- split_delay_coordinates(q, d)
+  raw <- exp(parts$u)
+  used <- d
+  used$delay_np_pmf <- combined_np_pmf(d, raw)
+  value <- observation_reference(parts$rest, with_delay_pmfs(used), base)
+  delay_np_log_prior <- sum(dgamma(raw, shape = d$delay_np_est_alpha, rate = 1, log = TRUE))
+  delay_np_log_jacobian <- sum(parts$u)
+  value$delay_np_est_raw <- raw
+  value$delay_np_pmf_use <- used$delay_np_pmf
+  value$log_prior <- value$log_prior + delay_np_log_prior + delay_np_log_jacobian
+  value$transform_log_jacobian <- value$transform_log_jacobian + delay_np_log_jacobian
+  value$log_density <- value$log_density + delay_np_log_prior + delay_np_log_jacobian
+  value
 }
 # Upstream receives the ragged components themselves and composes them.
 delay_stan_data <- function(d) {
+  d <- with_delay_defaults(d)
   s <- observation_stan_data(with_delay_pmfs(d))
   n_components <- length(d$delay_types_id)
   s$delay_n <- n_components
@@ -50,9 +87,27 @@ delay_stan_data <- function(d) {
   s$delay_types_groups <- as.array(as.integer(d$delay_types_groups))
   s$delay_id_generation_time <- as.integer(d$delay_id_generation_time)
   s$delay_id_reporting <- as.integer(d$delay_id_reporting)
+  groups <- as.integer(d$delay_np_est_groups)
+  s$delay_n_np_est <- length(groups) - 1L
+  s$delay_np_est_length <- length(d$delay_np_est_alpha)
+  s$delay_np_est_groups <- as.array(groups)
+  s$delay_np_est_alpha <- as.array(as.numeric(d$delay_np_est_alpha))
+  s$delay_np_est_pos <- as.array(as.integer(d$delay_np_est_pos))
+  # The segment of delay_np_pmf that each estimated delay fills.
+  s$delay_np_est_which <- as.array(vapply(seq_len(s$delay_n_np_est), function(i) {
+    max(which(d$delay_np_pmf_groups <= d$delay_np_est_pos[groups[i]]))
+  }, integer(1)))
   s
 }
-delay_stan_parameters <- function(q, d) observation_stan_parameters(q, with_delay_pmfs(d))
+delay_stan_parameters <- function(q, d) {
+  d <- with_delay_defaults(d)
+  parts <- split_delay_coordinates(q, d)
+  used <- d
+  used$delay_np_pmf <- combined_np_pmf(d, exp(parts$u))
+  p <- observation_stan_parameters(parts$rest, with_delay_pmfs(used))
+  p$delay_np_est_raw <- as.array(exp(parts$u))
+  p
+}
 # The layout with one component per delay type for data that give the two
 # composed PMFs directly (no reporting delay when reporting_pmf is empty).
 one_component_layout <- function(d) {

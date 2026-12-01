@@ -6,17 +6,22 @@
 #
 #   bash inst/dev/rk/evidence/delays/stage.sh STAGE OUTPUT_DIRECTORY
 #
-# STAGE is stage1 (so far); the reference points of every stage up to STAGE
-# are checked. Emission, wrapper and build reuse ../observation-params/.
+# STAGE is stage1 or stage2; the reference points of every stage up to STAGE
+# are checked, and the previous stage's accepted points are the regression.
+# Emission, wrapper and build reuse ../observation-params/.
 set -uo pipefail
 stage=$1
 out=$(mkdir -p "$2" && cd "$2" && pwd)
 here=inst/dev/rk/evidence/delays
 observation=inst/dev/rk/evidence/observation-params
 env=.cache/rk/nb2-b20a/env # ReactiveKernels b20a54ee, RKDK 0.1.20, Julia 1.10
-previous=4137bc5fb3b7576318fd7b0042ca837f194a6b6d # last commit of model cdb0adb9
 case $stage in
-  stage1) stages="stage1" ;;
+  stage1) stages="stage1"
+    previous=4137bc5fb3b7576318fd7b0042ca837f194a6b6d # last commit of model cdb0adb9
+    earlier=() ;;
+  stage2) stages="stage1 stage2"
+    previous=18931e909db0b918b97e94c82044e02538916bf4 # stage 1 model 21627ba8
+    earlier=(stage1) ;;
   *) echo "unknown stage $stage"; exit 64 ;;
 esac
 set -e
@@ -30,8 +35,17 @@ python3 "$observation/julia_inputs.py" .cache/rk/combined-404f/inputs/schema.jso
   inst/dev/rk/evidence/combined-nb2-gp/reference.json "$out/combined_points.jl"
 python3 "$observation/julia_inputs.py" "$observation/stage3/schema.json" \
   "$observation/stage3/reference.json" "$out/observation_points.jl"
+earlier_points=()
+regressions=()
+for e in "${earlier[@]}"; do
+  python3 "$observation/julia_inputs.py" "$here/$e/schema.json" "$here/$e/reference.json" \
+    "$out/delay_${e}_points.jl"
+  earlier_points+=("$out/delay_${e}_points.jl")
+  regressions+=(--regression "$here/$e/reference.json" "$here/$e/llvm-results.json")
+done
 julia --startup-file=no --project="$env" "$here/check_native.jl" "$previous" \
-  "$out/combined_points.jl" "$out/observation_points.jl" | tee "$out/native-check.log"
+  "$out/combined_points.jl" "$out/observation_points.jl" "${earlier_points[@]}" \
+  | tee "$out/native-check.log"
 echo "== builds"
 build_status=0
 bash "$observation/build.sh" "$out" > "$out/build.log" 2>&1 || build_status=$?
@@ -50,7 +64,7 @@ check() {
     --regression inst/dev/rk/evidence/combined-nb2-gp/reference.json \
       inst/dev/rk/evidence/combined-nb2-gp/llvm-results.json \
     --regression "$observation/stage3/reference.json" \
-      "$observation/stage3-enzyme-6290f193/llvm-results.json"
+      "$observation/stage3-enzyme-6290f193/llvm-results.json" "${regressions[@]}"
 }
 check "$out/llvm/observation-llvm.so" "$out/llvm-results.json"
 for library in "$out"/c/observation-c-*.so; do

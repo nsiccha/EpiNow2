@@ -69,11 +69,14 @@ end
     params_upper::Vector{Float64}, prior_dist::Vector{Int64},
     prior_dist_params::Vector{Float64}, overdispersion_index::Int64,
     week_effect::Int64, day_of_week::Vector{Int64}, obs_scale::Bool,
-    fraction_observed::Float64, fraction_index::Int64) = begin
+    fraction_observed::Float64, fraction_index::Int64,
+    delay_np_est_groups::Vector{Int64}, delay_np_est_alpha::Vector{Float64},
+    delay_np_est_pos::Vector{Int64}) = begin
 
     # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...,
-    #      log(alpha), rho, eta..., params..., week...]
+    #      log(alpha), rho, eta..., params..., week..., log(delay_np_est_raw)...]
     # The week_effect - 1 week coordinates exist only when week_effect > 1.
+    # One delay coordinate per entry of delay_np_est_alpha.
     # The bp_sd/effect coordinates are absent when bp_n == 0.
     # One model, runtime GP on/off; all deterministic/simulation queries are
     # WANT cuts of this same graph. Alpha/rho/eta coordinates exist only on.
@@ -83,6 +86,7 @@ end
     gp_offset = bp_n > 0 ? bp_n + 3 : 2
     params_offset = gp_offset + (gp_on ? gp_M + 2 : 0)
     week_offset = params_offset + length(params_lower)
+    delay_np_offset = week_offset + (week_effect > 1 ? week_effect - 1 : 0)
     gp_noise_time = gp_stationary ? n_time : n_time - 1
     gp_dimension = gp_on ? (gp_future_fixed ? gp_noise_time - (n_time - n_centre) + gp_fixed_from : gp_noise_time) : 0
     gp_alpha = gp_on ? exp(q[gp_offset + 1]) : 0.0
@@ -222,11 +226,48 @@ end
         path
     end
     reproduction_number = R[1]
-    generation_pmf = composed_delay_pmf(delay_np_pmf, delay_np_pmf_groups,
+    # Upstream combine_np_pmf: estimated nonparametric delays are Dirichlet
+    # draws through gamma(alpha, 1) raw values, normalised within each segment
+    # delay_np_est_groups[i]:(delay_np_est_groups[i + 1] - 1) and written to
+    # delay_np_pmf at delay_np_est_pos; every other entry stays fixed.
+    delay_np_est_raw = begin
+        raw = zeros(length(delay_np_est_alpha))
+        for j in eachindex(delay_np_est_alpha)
+            raw[j] = exp(q[delay_np_offset + j])
+        end
+        raw
+    end
+    delay_np_pmf_use = begin
+        pmf = zeros(length(delay_np_pmf))
+        for k in eachindex(delay_np_pmf)
+            pmf[k] = delay_np_pmf[k]
+        end
+        for i in 1:(length(delay_np_est_groups) - 1)
+            segment_sum = 0.0
+            for j in delay_np_est_groups[i]:(delay_np_est_groups[i + 1] - 1)
+                segment_sum += delay_np_est_raw[j]
+            end
+            for j in delay_np_est_groups[i]:(delay_np_est_groups[i + 1] - 1)
+                pmf[delay_np_est_pos[j]] = delay_np_est_raw[j] / segment_sum
+            end
+        end
+        pmf
+    end
+    # delays_np_lp: gamma(alpha, 1) on each raw value, with the Jacobian of
+    # Stan's log transform for vector<lower = 0>.
+    delay_np_log_prior = begin
+        total = 0.0
+        for j in eachindex(delay_np_est_alpha)
+            total += gamma(delay_np_est_alpha[j], 1.0).logpdf(delay_np_est_raw[j]) +
+                q[delay_np_offset + j]
+        end
+        total
+    end
+    generation_pmf = composed_delay_pmf(delay_np_pmf_use, delay_np_pmf_groups,
         delay_types_groups, delay_types_id, delay_id_generation_time)
     # As upstream, any nonzero delay_id_reporting selects a reporting delay.
     reporting_pmf = delay_id_reporting != 0 ?
-        composed_delay_pmf(delay_np_pmf, delay_np_pmf_groups, delay_types_groups,
+        composed_delay_pmf(delay_np_pmf_use, delay_np_pmf_groups, delay_types_groups,
             delay_types_id, delay_id_reporting) :
         zeros(0)
     gt_rev_pmf = begin
@@ -456,7 +497,7 @@ end
     log_prior = gp_log_prior + initial_rt_log_prior + initial_rt_relative_log_jacobian +
         positive_log_jacobian + breakpoint_log_prior +
         normal(initial_guess, initial_sd).logpdf(q[2]) + params_log_prior +
-        params_log_jacobian + week_log_jacobian
+        params_log_jacobian + week_log_jacobian + delay_np_log_prior
     log_lik = begin
         terms = zeros(length(cases))
         for i in eachindex(cases)
@@ -496,5 +537,7 @@ function primary_rt_delay_fixture()
        params_upper = Float64[], prior_dist = Int64[],
        prior_dist_params = Float64[], overdispersion_index = Int64(0),
        week_effect = Int64(1), day_of_week = ones(Int64, 15),
-       obs_scale = false, fraction_observed = 1.0, fraction_index = Int64(0))
+       obs_scale = false, fraction_observed = 1.0, fraction_index = Int64(0),
+       delay_np_est_groups = Int64[1], delay_np_est_alpha = Float64[],
+       delay_np_est_pos = Int64[])
 end

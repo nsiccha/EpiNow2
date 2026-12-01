@@ -1,6 +1,7 @@
 # Fixed-point references for the delay layout of the shared model: composed
-# nonparametric delays (stage 1), alone and together with the GP, breakpoints,
-# NB2 and the observation components.
+# nonparametric delays (stage 1) and estimated nonparametric delays (stage 2),
+# alone and together with the GP, breakpoints, NB2 and the observation
+# components.
 #
 # Rscript inst/dev/rk/evidence/delays/make_reference.R \
 #   CACHED_STAN_MODEL OUTPUT_DIRECTORY STAGE...
@@ -28,20 +29,32 @@ fourth_order_gradient <- function(fn, q, step = 1e-4) {
 }
 
 # Diagnostic attribution of Stan's implicit-root growth derivative, as in
-# combined-nb2-gp/make_reference.R. Not a derivative rule.
+# combined-nb2-gp/make_reference.R. Not a derivative rule. Upstream R_to_r
+# (inst/include/epinow2/R_to_r.hpp) differentiates the root implicitly in both
+# of its inputs: dr/dR = S0 / (R S1) and dr/dp_k = exp(-r k) / S1. RK
+# differentiates the finite Newton iteration instead. With estimated
+# generation-time delays the growth rate depends on q through the PMF as well
+# as through R, so both routes are compared: the implicit gradient over q
+# against the finite iteration's (central differences of the oracle's growth).
 predicted_stan_minus_finite_newton <- function(q, d, h = 1e-5) {
   model <- delay_reference(q, d)
   pmf <- rev(model$gt_rev_pmf)
   lag <- seq_along(pmf) - 1L
-  weights <- pmf * exp(-model$growth * lag)
-  implicit <- sum(weights) / sum(weights * lag)
-  dlogR_dq <- vapply(seq_along(q), function(j) {
-    up <- down <- q
-    up[j] <- up[j] + h
-    down[j] <- down[j] - h
-    (delay_reference(up, d)$log_R[1] -
-      delay_reference(down, d)$log_R[1]) / (2 * h)
-  }, numeric(1))
+  e <- exp(-model$growth * lag)
+  s0 <- sum(pmf * e)
+  s1 <- sum(pmf * e * lag)
+  central <- function(f) {
+    vapply(seq_along(q), function(j) {
+      up <- down <- q
+      up[j] <- up[j] + h
+      down[j] <- down[j] - h
+      (f(delay_reference(up, d)) - f(delay_reference(down, d))) / (2 * h)
+    }, numeric(length(f(model))))
+  }
+  dlogR_dq <- central(function(m) m$log_R[1])
+  dpmf_dq <- matrix(central(function(m) rev(m$gt_rev_pmf)), nrow = length(pmf))
+  finite <- central(function(m) m$growth)
+  implicit <- (s0 / s1) * dlogR_dq + colSums((e / s1) * dpmf_dq)
   density_at_growth <- function(growth) {
     isolated <- primary_rt_delay_reference
     cut <- new.env(parent = environment(isolated))
@@ -49,13 +62,9 @@ predicted_stan_minus_finite_newton <- function(q, d, h = 1e-5) {
     environment(isolated) <- cut
     delay_reference(q, d, base = isolated)$log_density
   }
-  finite <- (growth_reference(model$R[1] * exp(h), model$gt_rev_pmf,
-    d$growth_tolerance, d$growth_max_steps) -
-    growth_reference(model$R[1] * exp(-h), model$gt_rev_pmf,
-      d$growth_tolerance, d$growth_max_steps)) / (2 * h)
   dtarget <- (density_at_growth(model$growth + h) -
     density_at_growth(model$growth - h)) / (2 * h)
-  dtarget * (implicit - finite) * dlogR_dq
+  dtarget * (implicit - finite)
 }
 
 canonical <- function(data) {
@@ -97,7 +106,33 @@ plan <- list(
     params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
       param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
     delays = list(np = list(gt_a, gt_b, c(0.2, 0.5, 0.3), c(0.3, 0.4, 0.3)),
-      types = list(c(1L, 2L), c(3L, 4L)), gt = 1L, rep = 2L))
+      types = list(c(1L, 2L), c(3L, 4L)), gt = 1L, rep = 2L)),
+  # Stage 2: estimated nonparametric delays (positions are in delay_np_pmf).
+  list(stage = "stage2", name = "est_gt_nb2_matern32", from = "stationary_matern32", od = 0.25,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.2, 0.5, 0.3)),
+      types = list(1L, 2L), gt = 1L, rep = 2L),
+    estimated = list(list(pos = 2:4, alpha = c(2, 5, 3), u = log(c(1.8, 5.2, 2.9))))),
+  list(stage = "stage2", name = "est_reporting_poisson_gp_off", from = "gp_off", family = 0L,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.2, 0.5, 0.3)),
+      types = list(1L, 2L), gt = 1L, rep = 2L),
+    estimated = list(list(pos = 5:7, alpha = c(4, 8, 6), u = log(c(3.5, 8.4, 5.6))))),
+  list(stage = "stage2", name = "est_both_composed_nb2_SE", from = "SE_stationary_matern32", od = 0.25,
+    delays = list(np = list(gt_a, gt_b, c(0.2, 0.5, 0.3), c(0.5, 0.5)),
+      types = list(c(1L, 2L), c(3L, 4L)), gt = 1L, rep = 2L),
+    estimated = list(list(pos = 2:3, alpha = c(3, 7), u = log(c(2.7, 7.6))),
+      list(pos = 6:8, alpha = c(2, 5, 3), u = log(c(2.2, 4.6, 3.1))))),
+  list(stage = "stage2", name = "est_shared_partial_nb2_hold", from = "nonstationary_hold", od = 0.25,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.4, 0.6, 0)),
+      types = list(1L, c(2L, 2L)), gt = 1L, rep = 2L),
+    estimated = list(list(pos = 5:6, alpha = c(2, 2), u = log(c(0.9, 1.3))))),
+  list(stage = "stage2", name = "all_estimated_SE_length100_basis16", from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
+    delays = list(np = list(gt_a, gt_b, c(0.2, 0.5, 0.3), c(0.3, 0.4, 0.3)),
+      types = list(c(1L, 2L), c(3L, 4L)), gt = 1L, rep = 2L),
+    estimated = list(list(pos = 2:3, alpha = c(3, 7), u = log(c(3.1, 6.8))),
+      list(pos = 6:8, alpha = c(2, 5, 3), u = log(c(1.9, 5.3, 2.8)))))
 )
 
 offsets_for <- function(n) {
@@ -145,8 +180,15 @@ groups <- lapply(selected, function(item) {
     d$delay_id_generation_time <- item$delays$gt
     d$delay_id_reporting <- item$delays$rep
   }
+  # Estimated delays: each entry gives the positions in delay_np_pmf, their
+  # gamma shapes and the starting unconstrained (log raw) coordinates.
+  est <- item$estimated
+  d$delay_np_est_groups <- as.integer(cumsum(c(1L, vapply(est, function(e) length(e$pos), 1L))))
+  d$delay_np_est_alpha <- as.numeric(unlist(lapply(est, `[[`, "alpha")))
+  d$delay_np_est_pos <- as.integer(unlist(lapply(est, `[[`, "pos")))
+  u_delay <- as.numeric(unlist(lapply(est, `[[`, "u")))
   y0 <- if (d$week_effect > 1L) seq(-0.3, 0.25, length.out = d$week_effect - 1L) else numeric()
-  q0 <- c(as.numeric(unlist(source_fixture$q)), vapply(ps, `[[`, 0, "u"), y0)
+  q0 <- c(as.numeric(unlist(source_fixture$q)), vapply(ps, `[[`, 0, "u"), y0, u_delay)
   evaluator <- rstan::sampling(model,
     data = delay_stan_data(d), chains = 0, refresh = 0
   )

@@ -96,7 +96,8 @@ def with_defaults(data):
     defaults = {"params_lower": [], "params_upper": [], "prior_dist": [],
                 "prior_dist_params": [], "overdispersion_index": 0, "week_effect": 1,
                 "day_of_week": [1] * int(d["n_time"]), "obs_scale": False,
-                "fraction_observed": 1.0, "fraction_index": 0}
+                "fraction_observed": 1.0, "fraction_index": 0,
+                "delay_np_est_groups": [1], "delay_np_est_alpha": [], "delay_np_est_pos": []}
     for name, value in defaults.items():
         d.setdefault(name, value)
     return d
@@ -207,6 +208,17 @@ def malformed(d):
     cases["np_group_zero"] = dict(d, delay_np_pmf_groups=[0] + groups_np[1:])
     cases["types_group_zero"] = dict(d, delay_types_groups=[0] + as_list(d["delay_types_groups"])[1:])
     cases["component_zero"] = dict(d, delay_types_id=[0] + as_list(d["delay_types_id"])[1:])
+    alpha = as_list(d["delay_np_est_alpha"])
+    if alpha:
+        pos = as_list(d["delay_np_est_pos"])
+        cases["short_delay_np_est_alpha"] = dict(d, delay_np_est_alpha=alpha[:-1])
+        cases["short_delay_np_est_pos"] = dict(d, delay_np_est_pos=pos[:-1])
+        cases["est_position_past_pmf"] = dict(
+            d, delay_np_est_pos=pos[:-1] + [len(as_list(d["delay_np_pmf"])) + 1])
+        cases["est_position_zero"] = dict(d, delay_np_est_pos=[0] + pos[1:])
+        est_groups = as_list(d["delay_np_est_groups"])
+        cases["est_group_past_raw"] = dict(
+            d, delay_np_est_groups=est_groups[:-1] + [est_groups[-1] + 1])
     return {name: status_of(case) for name, case in cases.items()}
 
 
