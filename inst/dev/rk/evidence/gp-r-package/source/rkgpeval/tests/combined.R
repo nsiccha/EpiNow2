@@ -18,17 +18,17 @@ for (g in groups) {
         before <- bits(list(g$data, p$q))
         basis <- gp_basis(g$data[basis_names])
         basis_before <- bits(basis)
-        original <- NULL
-        for (mode in c("original", "full", "staged")) {
+        first <- NULL
+        for (mode in c("full", "staged")) {
             result <- gp_evaluate(p$q, g$data, mode, basis)
             stopifnot(length(result$gradient) == length(p$q),
                       scaled(result$value, p$value) < 2e-12,
                       scaled(result$gradient, p$gradient) < 2e-11,
                       abs(result$value - p$oracle_value) < 1e-9,
                       scaled(result$gradient, p$oracle_fd) < 2e-7)
-            if (is.null(original)) original <- result
-            stopifnot(abs(result$value - original$value) < 3e-10,
-                      scaled(result$gradient, original$gradient) < 2e-11)
+            if (is.null(first)) first <- result
+            stopifnot(abs(result$value - first$value) < 3e-10,
+                      scaled(result$gradient, first$gradient) < 2e-11)
             for (repeat_id in 1:3) {
                 stopifnot(identical(bits(gp_evaluate(p$q, g$data, mode, basis)),
                                     bits(result)))
@@ -42,16 +42,16 @@ for (g in groups) {
     # Malformed inputs are refused through the model status; valid calls then
     # reproduce the earlier result.
     p <- g$points[[1L]]
-    expected <- gp_evaluate(p$q, g$data, "original")
+    expected <- gp_evaluate(p$q, g$data, "full")
     short <- g$data
     short$breakpoints <- head(short$breakpoints, -1L)
-    stopifnot(fails(gp_evaluate(head(p$q, -1L), g$data, "original")),
-              fails(gp_evaluate(p$q, short, "original")))
+    stopifnot(fails(gp_evaluate(head(p$q, -1L), g$data, "full")),
+              fails(gp_evaluate(p$q, short, "full")))
     if (isTRUE(g$data$gp_on)) {
         basis <- gp_basis(g$data[basis_names])
         stopifnot(fails(gp_evaluate(p$q, g$data, "staged", head(basis, -1L))))
     }
-    stopifnot(identical(bits(gp_evaluate(p$q, g$data, "original")),
+    stopifnot(identical(bits(gp_evaluate(p$q, g$data, "full")),
                         bits(expected)))
     recoveries <- recoveries + 1L
 }

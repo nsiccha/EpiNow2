@@ -16,7 +16,8 @@ Other fields are ignored.}}
 seeding history for relative days \code{1 - seeding_time} through zero;
 the remaining entries cover model days 1 through \code{n_time}.}
 \item{\code{expected_reports}}{Expected reports for model days 1 through
-\code{n_time}, including the model's reporting-delay transformation.}
+\code{n_time}, including the model's reporting delay, day-of-week effect and
+reporting-fraction scaling.}
 }}
 \details{These are deterministic model outputs, not sampled observations,
 posterior summaries or fitted results. Numerical work is performed by unchanged
@@ -55,7 +56,13 @@ Required trajectory data fields:
 \item{\code{rho_lower}}{Numeric scalar.}
 \item{\code{rho_upper}}{Numeric scalar.}
 \item{\code{gp_squared_exponential}}{Logical scalar or numeric zero/one.}
-}}
+}
+Optional trajectory fields, as documented for \code{\link{gp_evaluate}}; a field
+left out switches its component off: \code{params_lower}, \code{params_upper},
+\code{week_effect}, \code{day_of_week}, \code{obs_scale},
+\code{fraction_observed} and \code{fraction_index}. With \code{obs_scale}, the
+infection trajectory is on the scale of all infections: its seed is divided by
+the reporting fraction, as upstream does.}
 \seealso{\code{\link{gp_evaluate}}, \code{\link{gp_basis}}}
 \examples{
 fixture_data <- new.env(parent = baseenv())

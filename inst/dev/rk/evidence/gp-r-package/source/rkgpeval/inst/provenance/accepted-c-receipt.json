@@ -1,323 +1,94 @@
 {
- "status": "passed",
- "request": "EpiNow2:rk todo 0tzzm9s from ReactiveKernels:cran: validate the composition of GP, breakpoints, reporting delay and fixed-dispersion NB2 through the unchanged shared model; native LLVM first, then bounded portable C.",
- "audit": "No earlier accepted point combines NB2 with GP, breakpoints or a reporting delay: every GP-era fixture is Poisson, and every NB2 fixture disables GP and breakpoints and uses an empty delay.",
- "model": {
-  "primary_jl_sha256": "8277d46c602c1e5daae2f8b2fc7b54b5af16aafee1269bb79c3f8a364e7e1dab",
-  "compiler": "cec2f758 (numerically identical to landed b20a54ee)",
-  "emitted_sources": "gp_original/full/staged/basis.cpp and the static enzyme-wrapper.cpp, byte-identical to ../gp-r-package/source/rkgpeval/inst/provenance/ and to the hashes pinned in ../gp-static-portable-c/",
-  "inputs_sha256": {
-   "gp_original.cpp": "434287340ec025adb7244a83b8956476cd81f760b2f5de3889609b0c6edbce8b",
-   "gp_full.cpp": "95fcd2c68e5851fef907a5392075bf9b57bdcfef932a33f9a576aae2ee4872ae",
-   "gp_staged.cpp": "ccfb3580ccbfe8ac2c49e4abd1eb3df35ca47daccdb781d41e2277cf1a515bce",
-   "gp_basis.cpp": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751",
-   "enzyme-wrapper.cpp": "18a400170dc120f3740098cdbc42e983c1d0c8aedb3d2376d4a78afdce016d78",
-   "rmath-bridge.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee",
-   "schema.json": "b867186ffaf26b1d9b0d971d024a94fa8e25659a7edded41d9a4953b374711cf"
-  }
- },
- "activity": "static: q enzyme_dup; all data, including the fixed reporting overdispersion and the staged basis, enzyme_const; translation unit contains no enzyme_runtime_activity",
- "toolchain": {
-  "clang_opt": "LLVM 21.1.8 (/usr/lib/llvm-21)",
-  "enzyme_plugin_sha256": "4354bd1a2442ba539a735bcd5eedf63e68682dd330751d9acaa7c8f7a93737d8",
-  "enzyme_source": "libEnzyme 404f3acb; provenance ../../nb2/evidence/current-model-404f/enzyme-plugin/",
-  "llvm_cbe_sha256": "c2a0d3050cc35c18216a23b7073a76074a53aebcb0b6c926f52f663554544e5b",
-  "llvm_cbe_provenance": "../../nb2/evidence/fixed-dispersion-static-c6/llvm-cbe-tool/",
-  "gcc": "15.2 (-std=gnu17 -O2 -fPIC)",
-  "export_flags": "native_export.py (../gp-covariance/): -std=c++17 -O2 -fno-vectorize -fno-slp-vectorize -fno-unroll-loops -fno-builtin-fmax -fno-builtin-fmin"
- },
- "reference": {
-  "script": "make_reference.R",
-  "oracle": "gp-covariance/reference.R latent trajectory and priors with the nb2/reference.R NB2 likelihood; fourth-order centred differences, step 1e-4",
-  "stan_mapping": "gp-covariance/stan_data.R GP mapping plus the nb2/reference.R fixed reporting-overdispersion parameter; permutation verified by perturbation",
-  "reference_model_md5": "c58ada6f53c9674964e050cc963bce72",
-  "sampler_chains": 0,
-  "stan_minus_oracle_max_spread": 5.9117155615240335e-12,
-  "transformed_output": "Not run: constrain_pars() would run generated quantities."
- },
- "groups": [
-  {
-   "name": "nb2_stationary_matern32",
-   "source_fixture": "stationary_matern32",
-   "observation_family": 1,
-   "reporting_overdispersion": 0.25,
-   "obs_weight": 1,
-   "gp_on": true,
-   "squared_exponential": false,
-   "gp_stationary": true,
-   "gp_M": 4,
-   "bp_n": 2,
-   "reporting_delay_length": 3,
-   "n_time": 15,
-   "observations": 12,
-   "q_length": 11,
-   "basis_length": 60,
-   "malformed_statuses": {
-    "short_q": 3,
-    "short_breakpoints": 3,
-    "short_basis": 3
-   },
-   "stan_minus_oracle_spread": 4.973799150320701e-14
-  },
-  {
-   "name": "nb2_SE_stationary",
-   "source_fixture": "SE_stationary_matern32",
-   "observation_family": 1,
-   "reporting_overdispersion": 0.25,
-   "obs_weight": 1,
-   "gp_on": true,
-   "squared_exponential": true,
-   "gp_stationary": true,
-   "gp_M": 4,
-   "bp_n": 2,
-   "reporting_delay_length": 3,
-   "n_time": 15,
-   "observations": 12,
-   "q_length": 11,
-   "basis_length": 60,
-   "malformed_statuses": {
-    "short_q": 3,
-    "short_breakpoints": 3,
-    "short_basis": 3
-   },
-   "stan_minus_oracle_spread": 7.815970093361102e-14
-  },
-  {
-   "name": "nb2_nonstationary_hold",
-   "source_fixture": "nonstationary_hold",
-   "observation_family": 1,
-   "reporting_overdispersion": 0.25,
-   "obs_weight": 1,
-   "gp_on": true,
-   "squared_exponential": false,
-   "gp_stationary": false,
-   "gp_M": 4,
-   "bp_n": 2,
-   "reporting_delay_length": 3,
-   "n_time": 15,
-   "observations": 12,
-   "q_length": 11,
-   "basis_length": 44,
-   "malformed_statuses": {
-    "short_q": 3,
-    "short_breakpoints": 3,
-    "short_basis": 3
-   },
-   "stan_minus_oracle_spread": 3.552713678800501e-14
-  },
-  {
-   "name": "nb2_default_GP_phi4",
-   "source_fixture": "default_GP_prior_settings",
-   "observation_family": 1,
-   "reporting_overdispersion": 0.5,
-   "obs_weight": 1,
-   "gp_on": true,
-   "squared_exponential": false,
-   "gp_stationary": false,
-   "gp_M": 4,
-   "bp_n": 2,
-   "reporting_delay_length": 3,
-   "n_time": 15,
-   "observations": 12,
-   "q_length": 11,
-   "basis_length": 56,
-   "malformed_statuses": {
-    "short_q": 3,
-    "short_breakpoints": 3,
-    "short_basis": 3
-   },
-   "stan_minus_oracle_spread": 5.684341886080802e-14
-  },
-  {
-   "name": "nb2_weighted_more_basis",
-   "source_fixture": "more_basis",
-   "observation_family": 1,
-   "reporting_overdispersion": 0.25,
-   "obs_weight": 0.4,
-   "gp_on": true,
-   "squared_exponential": false,
-   "gp_stationary": true,
-   "gp_M": 12,
-   "bp_n": 2,
-   "reporting_delay_length": 3,
-   "n_time": 15,
-   "observations": 12,
-   "q_length": 19,
-   "basis_length": 180,
-   "malformed_statuses": {
-    "short_q": 3,
-    "short_breakpoints": 3,
-    "short_basis": 3
-   },
-   "stan_minus_oracle_spread": 1.4210854715202004e-14
-  },
-  {
-   "name": "nb2_extended_held_forecast",
-   "source_fixture": "extended_held_forecast",
-   "observation_family": 1,
-   "reporting_overdispersion": 0.25,
-   "obs_weight": 1,
-   "gp_on": true,
-   "squared_exponential": false,
-   "gp_stationary": true,
-   "gp_M": 4,
-   "bp_n": 2,
-   "reporting_delay_length": 3,
-   "n_time": 30,
-   "observations": 12,
-   "q_length": 11,
-   "basis_length": 48,
-   "malformed_statuses": {
-    "short_q": 3,
-    "short_breakpoints": 3,
-    "short_basis": 3
-   },
-   "stan_minus_oracle_spread": 7.105427357601002e-15
-  },
-  {
-   "name": "nb2_SE_length100_basis16_phi100",
-   "source_fixture": "SE_length100_basis16",
-   "observation_family": 1,
-   "reporting_overdispersion": 0.1,
-   "obs_weight": 1,
-   "gp_on": true,
-   "squared_exponential": true,
-   "gp_stationary": false,
-   "gp_M": 16,
-   "bp_n": 2,
-   "reporting_delay_length": 3,
-   "n_time": 100,
-   "observations": 80,
-   "q_length": 23,
-   "basis_length": 1584,
-   "malformed_statuses": {
-    "short_q": 3,
-    "short_breakpoints": 3,
-    "short_basis": 3
-   },
-   "stan_minus_oracle_spread": 5.9117155615240335e-12
-  },
-  {
-   "name": "nb2_empty_observations",
-   "source_fixture": "empty_cases",
-   "observation_family": 1,
-   "reporting_overdispersion": 0.25,
-   "obs_weight": 1,
-   "gp_on": true,
-   "squared_exponential": false,
-   "gp_stationary": true,
-   "gp_M": 4,
-   "bp_n": 2,
-   "reporting_delay_length": 3,
-   "n_time": 15,
-   "observations": 0,
-   "q_length": 11,
-   "basis_length": 60,
-   "malformed_statuses": {
-    "short_q": 3,
-    "short_breakpoints": 3,
-    "short_basis": 3
-   },
-   "stan_minus_oracle_spread": 8.881784197001252e-16
-  },
-  {
-   "name": "nb2_gp_off",
-   "source_fixture": "gp_off",
-   "observation_family": 1,
-   "reporting_overdispersion": 0.25,
-   "obs_weight": 1,
-   "gp_on": false,
-   "squared_exponential": false,
-   "gp_stationary": true,
-   "gp_M": 4,
-   "bp_n": 2,
-   "reporting_delay_length": 3,
-   "n_time": 15,
-   "observations": 12,
-   "q_length": 5,
-   "basis_length": 0,
-   "malformed_statuses": {
-    "short_q": 3,
-    "short_breakpoints": 3
-   },
-   "stan_minus_oracle_spread": 1.4210854715202004e-14
-  },
-  {
-   "name": "poisson_control_stationary_matern32",
-   "source_fixture": "stationary_matern32",
-   "observation_family": 0,
-   "reporting_overdispersion": 0.25,
-   "obs_weight": 1,
-   "gp_on": true,
-   "squared_exponential": false,
-   "gp_stationary": true,
-   "gp_M": 4,
-   "bp_n": 2,
-   "reporting_delay_length": 3,
-   "n_time": 15,
-   "observations": 12,
-   "q_length": 11,
-   "basis_length": 60,
-   "malformed_statuses": {
-    "short_q": 3,
-    "short_breakpoints": 3,
-    "short_basis": 3
-   },
-   "stan_minus_oracle_spread": 0
-  }
- ],
- "points": 30,
+ "stage": "stage3 rebuilt with libEnzyme 6290f193 (default options): same emission, native and portable C",
+ "model_sha256": "cdb0adb9d61db6e1d15e94100e9212e2257414b3a8d829da68a70a2e2bf53e70",
+ "reactivekernels_commit": "b20a54eee6bd21089e799efb2a2708bfb2b03af4",
+ "observation_cpp_sha256": "a4c19e4f2638b93cba4a728ffdd6fcd8cd06186582fe14ef8f27b9dabc741a9b",
+ "enzyme_wrapper_sha256": "179f9c5c6dfc3aeb743cc7d4d684b807fc1b6788906272b395eb200b05c8b543",
+ "enzyme_plugin": "/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/enzyme-static-6290f193/LLVMEnzyme-21.so",
+ "enzyme_plugin_sha256": "2a4a40ec604f6915e372b75ba57f66e93debb215c0c7ede74b997b1ada60d05b",
+ "llvm_cbe_sha256": "7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92",
+ "reference_sha256": "feab8e07abc2cfd999c3f6fdd23e983938d06439cb92357128bb8cdc947f485a",
+ "primal_ll_sha256": "2b2537492dae1b99aaeb0af38fdb925b5db531edd4348211bfc6ede947dee04e",
+ "enzyme_ll_sha256": "02a4982c2cbec849104bb8edb457251a87d420ea4c42bff5d2b5f41a5e29f4ad",
+ "optimized_ll_sha256": "d0460a62182ba3c29d3e2b9c560ed6aa8feee9280fb93de2986df9acd276b82c",
+ "kernel_c_sha256": "995b38743832b602f9480a399ac9475e835112149ce19fa0edcedb98cf662630",
  "native_llvm": {
+  "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587",
   "status": "PASS",
-  "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d",
+  "points": 57,
+  "groups": 19,
   "maxima": {
    "oracle_abs_error": 1.3642420526593924e-12,
-   "fd_scaled_error": 1.2581862554430482e-08,
-   "stan_raw_gradient_abs_difference": 0.0013030923728365451,
-   "attribution_abs_residual": 2.8667931782806744e-09,
-   "attribution_scaled_residual": 9.080450471377526e-11,
-   "full_vs_original_scaled": 0.0,
-   "staged_vs_original_scaled": 0.0,
+   "fd_scaled_error": 1.5721466224636822e-08,
+   "stan_raw_gradient_abs_difference": 0.0012912751990370452,
+   "attribution_abs_residual": 2.852240441742057e-09,
+   "attribution_scaled_residual": 9.081600228480834e-11,
    "stan_minus_compiled_spread": 3.637978807091713e-12
   },
-  "thresholds": {
-   "oracle_abs_error": 1e-09,
-   "fd_scaled_error": 2e-07,
-   "attribution_abs_residual": 5e-07,
-   "attribution_scaled_residual": 2e-07,
-   "cut_value_parity": 3e-10,
-   "cut_gradient_parity_scaled": 2e-11,
-   "stan_minus_compiled_spread": 1e-09
-  },
-  "checks": "Each point evaluates original, full and staged three times each through the value, gradient and status entry points; repeats are identical and input bytes unchanged. Full and staged gradients equal the original's exactly (recorded maxima 0); full and staged values are checked against the original value with abs < 3e-10 at run time and are not saved. A surplus basis tail is ignored. Per group, a short q, short breakpoints and (GP on) a short basis return status 3 without writing, and the next valid call reproduces the earlier result."
+  "regression": {
+   "points": 30,
+   "bit_identical_points": 30,
+   "max_scaled_value_difference": 0.0,
+   "max_scaled_gradient_difference": 0.0,
+   "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+  }
  },
- "portable_c": {
+ "observation-c-clang": {
+  "library_sha256": "d3e5ee9a792b708c3b486d60404f1a1dbe1bee679e6110d4f7b7080b630306f7",
   "status": "PASS",
-  "kernel_c_sha256": "53c5b32946dcdad156f6c9c122f77647fca2f0e96cab0ce0e474e6f25934b2b8",
-  "library_sha256": "3dcd37cc609afb68886cf08afbd8c935de1112cb4c7f48eb316a1b1d07ecc88f",
-  "stack_frames": {
-   "largest_bytes": 8288,
-   "total_bytes": 33672
+  "points": 57,
+  "groups": 19,
+  "maxima": {
+   "oracle_abs_error": 1.3642420526593924e-12,
+   "fd_scaled_error": 1.5721466224636822e-08,
+   "stan_raw_gradient_abs_difference": 0.0012912751990370452,
+   "attribution_abs_residual": 2.852240441742057e-09,
+   "attribution_scaled_residual": 9.081600228480834e-11,
+   "stan_minus_compiled_spread": 3.637978807091713e-12
   },
-  "cbe_warnings": "none (c/cbe.log empty)",
-  "gcc_notes": "one informational vector-ABI note (c/gcc-build.log)",
-  "bit_identity": "At all 30 points, the saved original-cut values and the original, full and staged gradients (30 values plus 3 x 372 gradient coordinates = 1,146 IEEE 754 entries, signed zeros included) equal the native LLVM results bit for bit. Full and staged values are not saved separately; their runtime gate against the original value is abs < 3e-10. c-results.json differs from llvm-results.json only in the library path and hash. Independent owner comparison: review/combined-nb2-gp-ec9d747a.json (sha256 540ef25b72eb502e7e21eee8605a4893e408d2c4ef5e687a08cd9d9a07bbb889)."
+  "regression": {
+   "points": 30,
+   "bit_identical_points": 30,
+   "max_scaled_value_difference": 0.0,
+   "max_scaled_gradient_difference": 0.0,
+   "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+  }
  },
- "poisson_control_continuity": "The Poisson control's original point (stationary_matern32) gives the same value and gradient, bit for bit, as the accepted static GP build with libEnzyme 952fea4f (../gp-static-952fea/emitted/compiled-llvm-receipt.json).",
- "enzyme_warnings": "Three 'Mismatched activity' warnings in rk_cpp::array_values for constant { null, 0 } or lengths in an active { data, length } value (export/enzyme.log); the same class as Enzyme todo 0rcdcjo.",
- "outputs_sha256": {
-  "export/primal.ll": "1262d28c340656b7b433290bcd6772d2fe536a488b067fcd09bb8448709edfe4",
-  "export/enzyme.ll": "1c1a8038db3972306e3f2e149a19a9ddb618fe73fe7955d1e4c7e00f05d9f143",
-  "export/optimized.ll": "a4d44acc82ce160adb91b37426f244e160523192ebf70841c9a1310628841ab9",
-  "export/translation-unit.ii": "52ba31781e6f56d204dcf60f31cfa44a5fc7c5b564fefbe967b60f88296f75d0",
-  "c/kernel.c": "53c5b32946dcdad156f6c9c122f77647fca2f0e96cab0ce0e474e6f25934b2b8",
-  "combined-llvm.so": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d",
-  "c/combined-c.so": "3dcd37cc609afb68886cf08afbd8c935de1112cb4c7f48eb316a1b1d07ecc88f",
-  "c-results.json": "6f74890fe6fd250b2243b8b8a879aa0ed6b28684e555d7c2c05452e4bf952b1e",
-  "reference.json": "08de0f1540e150496ca2f376dcca136f50fbbcf9fd68a74133ced8025163f498",
-  "llvm-results.json": "8a81fd8747e73a1b07b02caf017569ffd9a6d75234b322c87ed6bec87c517c5b"
+ "observation-c-gcc": {
+  "library_sha256": "3a789cb0d74cca6cfa8545cb675d388aed5b1eaf1ab36a7bcc926479800b94cf",
+  "status": "PASS",
+  "points": 57,
+  "groups": 19,
+  "maxima": {
+   "oracle_abs_error": 1.3642420526593924e-12,
+   "fd_scaled_error": 1.5721466224636822e-08,
+   "stan_raw_gradient_abs_difference": 0.0012912751990370452,
+   "attribution_abs_residual": 2.852240441742057e-09,
+   "attribution_scaled_residual": 9.081600228480834e-11,
+   "stan_minus_compiled_spread": 3.637978807091713e-12
+  },
+  "regression": {
+   "points": 30,
+   "bit_identical_points": 30,
+   "max_scaled_value_difference": 0.0,
+   "max_scaled_gradient_difference": 0.0,
+   "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+  }
  },
- "limits": "Reference run: fast lane, --memory 6, 7 s, 0.45 GiB. Compiled run: one compute token (--memory 10, 1 CPU); exporter, clang and gcc under ulimit -v 8-16 GB with 300-900 s timeouts; 29 s; peak 0.23 GiB.",
- "not_run": "No fits or chains, no Stan compilation or generated quantities, no runtime activity, no active dispersion, no new emission or model change, no AddressSanitizer, no native Julia rerun.",
- "durable_copy": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/combined-nb2-gp-404f (inputs, IR, generated C, libraries, both result files, full logs)"
+ "command": "bash inst/dev/rk/evidence/observation-params/stage.sh stage3 .cache/rk/obs-params/stage3-e6290-run && python3 inst/dev/rk/evidence/observation-params/compare_results.py inst/dev/rk/evidence/observation-params/stage3 .cache/rk/obs-params/stage3-e6290-run (under a compute token)",
+ "compared_with": "stage3 (libEnzyme 404f3acb, landed main 0b90bf46): values and gradients bit-identical at 57 of 57 points for native LLVM, GCC C and Clang C; 30-point regression bit-identical",
+ "enzyme_output_note": "Enzyme output text differs between runs for one input (snags enzyme-plugin-de-611083fc, static-enzyme-pl-f03e0cba), so this build is compared with the accepted one by its outputs, not by IR or library hash.",
+ "warnings": {
+  "gcc": {
+   "Wstringop-overflow": 2,
+   "where": "memcpy in the new packed-cache growth code (__enzyme_grow_ragged_cache)"
+  },
+  "clang": {
+   "Wparentheses-equality": 394,
+   "Wincompatible-library-redeclaration": 2
+  }
+ },
+ "durable_copy": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/obs-params/stage3-enzyme-6290f193",
+ "fits": 0,
+ "chains": 0
 }

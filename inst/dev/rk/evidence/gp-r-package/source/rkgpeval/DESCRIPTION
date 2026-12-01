@@ -1,7 +1,7 @@
 Package: rkgpeval
 Type: Package
 Title: Precompiled ReactiveKernels Gaussian Process Model Evaluator
-Version: 0.0.3
+Version: 0.0.4
 Authors@R: person("Package", "Maintainer", role = c("aut", "cre"), email = "maintainer@example.org")
 Description: A developer evaluator for an EpiNow2-derived ReactiveKernels
     model, with Gaussian process basis preparation, density evaluation and
@@ -10,9 +10,10 @@ Description: A developer evaluator for an EpiNow2-derived ReactiveKernels
     C and C++ sources are assembled before installation. Source installation
     needs ordinary C17 and C++17 compilers; binary installation runs no model
     generator.
-    Gradient acceptance covers Poisson and fixed-dispersion negative binomial
-    observations with only the parameter vector active; the dispersion is
-    data. This package provides no inference or sampling functions.
+    Gradient acceptance covers Poisson and negative binomial observations with
+    a fixed or estimated dispersion, the day-of-week effect and
+    reporting-fraction scaling, with only the parameter vector active. This
+    package provides no inference or sampling functions.
 License: MIT + file LICENSE
 Encoding: UTF-8
 NeedsCompilation: yes
