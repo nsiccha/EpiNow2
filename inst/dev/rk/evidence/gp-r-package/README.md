@@ -1,6 +1,6 @@
 # Standalone GP evaluator package
 
-`source/rkgpeval/` is `rkgpeval` 0.0.4, a developer R package compiled from
+`source/rkgpeval/` is `rkgpeval` 0.0.5, a developer R package compiled from
 the one authored model (`../../generated/primary.jl`, `cdb0adb9`). EpiNow2's
 own source package excludes it, and it changes no EpiNow2 function. It has no
 fitting or sampling functions. A source installation needs only R's C17 and
@@ -18,7 +18,8 @@ observation-model results (`../observation-params/`) bit for bit. The
 trajectories come from three portable C++ output queries of the same model.
 They read only the 26 inputs those outputs depend on, so likelihood and prior
 settings may be left out. The observation inputs added in 0.0.4 are optional:
-left out, each switches its component off.
+left out, each switches its component off, except `day_of_week`, which is
+required while `week_effect` is not 1.
 
 ```sh
 R CMD INSTALL inst/dev/rk/evidence/gp-r-package/source/rkgpeval
@@ -39,7 +40,8 @@ gp_trajectories(f$q, f$data)
 
 | Version | Adds | Evidence | Source |
 |---|---|---|---|
-| 0.0.4 | Observation model (estimated dispersion, day-of-week effect, reporting fraction), libEnzyme `6290f193`; `original` mode retired | `0.0.4/` | `source/rkgpeval/` |
+| 0.0.5 | A missing `day_of_week` is refused while the week effect is on | `0.0.5/` | `source/rkgpeval/` |
+| 0.0.4 | Observation model (estimated dispersion, day-of-week effect, reporting fraction), libEnzyme `6290f193`; `original` mode retired, so `full` is the default | `0.0.4/` | `source/rkgpeval/` at commit `b828428c` |
 | 0.0.3 | Kernel with accepted fixed-dispersion NB2 gradients | `0.0.3/` | `source/rkgpeval/` at commit `6e83aa7c` |
 | 0.0.2 | `gp_trajectories()` | `0.0.2/` | `source/rkgpeval/` at commit `33213a7a` |
 | 0.0.1 | `gp_basis()`, `gp_evaluate()` | `0.0.1/` | `source/rkgpeval/` at commit `8b62a802` |

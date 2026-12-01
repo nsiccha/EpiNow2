@@ -39,9 +39,11 @@ def run(name, args, timeout=300):
     result.check_returncode()
 
 
+version = next(line.split(":", 1)[1].strip() for line in (package / "DESCRIPTION").read_text().splitlines()
+               if line.startswith("Version:"))
 try:
     run("source-build", ["R", "CMD", "build", "--no-build-vignettes", "--no-manual", package])
-    archive = out / "rkgpeval_0.0.4.tar.gz"
+    archive = out / f"rkgpeval_{version}.tar.gz"
     assert archive.is_file()
     with tarfile.open(archive) as t:
         names = t.getnames()

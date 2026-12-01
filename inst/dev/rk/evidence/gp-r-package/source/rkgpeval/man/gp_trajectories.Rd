@@ -60,7 +60,8 @@ Required trajectory data fields:
 Optional trajectory fields, as documented for \code{\link{gp_evaluate}}; a field
 left out switches its component off: \code{params_lower}, \code{params_upper},
 \code{week_effect}, \code{day_of_week}, \code{obs_scale},
-\code{fraction_observed} and \code{fraction_index}. With \code{obs_scale}, the
+\code{fraction_observed} and \code{fraction_index}; \code{day_of_week} is
+required when \code{week_effect} is not 1. With \code{obs_scale}, the
 infection trajectory is on the scale of all infections: its seed is divided by
 the reporting fraction, as upstream does.}
 \seealso{\code{\link{gp_evaluate}}, \code{\link{gp_basis}}}

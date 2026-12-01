@@ -53,10 +53,10 @@
     "fraction_index"
   ],
   "files": {
-    "DESCRIPTION": "a4b0c5c36234d39509c6237bbaec4e9e6b21c27bdc2f86012ac224313d6d266e",
+    "DESCRIPTION": "71a5139e89ab97eb233187c5262dee9353f9e25339ec587b52e7b4ff162f4361",
     "LICENSE": "6765482d5503e040a93e66f11245d2a7a3b6209b36a1c203e964236b07e3f556",
     "NAMESPACE": "bfeffb479806bab36fd314ed074c382e10f8ba8a65e372b6627017c7813680f9",
-    "R/evaluate.R": "50c08622759507837970003cd486222aa92f41e37f683a8decc792690c375f8f",
+    "R/evaluate.R": "2f46283f6b7ff08c411085ff9fca732129feec3e5484d6b1b17b6e31a63145f3",
     "R/trajectories.R": "a66aef7815f1c29fbb5674184c13e6d3f75ba1d61dbff7662c982552a7c1c4ae",
     "inst/NOTICE": "ccbdc6153b21acba9caa5f0c37a0c0f6ad94dbad83511538d4195a2ce04f2b7f",
     "inst/licenses/Apache-2.0-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
@@ -77,8 +77,8 @@
     "inst/test-data/observation.R": "b915903f3fb5d014a54af2233cd0f64a159616d1fac81bad1d16e591c5e0dae6",
     "inst/test-data/trajectories.R": "18b92a89382f6a410bc26357aa6e2add2580b426c6782ba64339e00b09ecfcdd",
     "man/gp_basis.Rd": "bdad7b5fec9dd645278d48f76b552b47ce88d884926f9ec2346d9c42b278e943",
-    "man/gp_evaluate.Rd": "454d8249dc1cc23792e5b36d43734eedfc3aa9d5f2bd12d125b822450e794b2e",
-    "man/gp_trajectories.Rd": "d8db4cc29fdde21d047ec4f836d48ff80b73a2568424e00fbfe1aa8db0e6d590",
+    "man/gp_evaluate.Rd": "9f5bc546c445038281ce995e80f1112bd3758552e5f5adcc52e02efe5287ac9d",
+    "man/gp_trajectories.Rd": "ce0ce5db41deb03230580c634b7e588a5f82e81a15d121c772d0ca7397e7a7e7",
     "src/Makevars": "0b735f7f879d2d8bc9b418edfc6355c469a83e7f4f88459d72d4bdcd9dd2c7b6",
     "src/bridge.c": "38de09d4cc928f21748ddee75f164a1cd89759480d342b0c522db0e62d4880ea",
     "src/epinow2_R.cpp": "d8807774cf6ca0c11488eac2b59732a7b0eab4d4d1bdcd249c4d6ad117d78798",
@@ -90,7 +90,7 @@
     "src/trajectory_abi.h": "3bc368a38ac1d92bd326976951cd902adfe16a7250484b188d726fd6116a5383",
     "tests/combined.R": "190bf06fb676b4f8c5f17d64ea58b6a9e2722615bd7f128c1bbf55be047d3939",
     "tests/evaluator.R": "f877fa999ffcf5108795fe2a3f0e4c10b6b5614cb1e3452d3139f359d6b927bb",
-    "tests/observation.R": "0bfc6c5214156b6fd5f88897eadcac0868ccaa742b7507b4a8c80d7c85b29c80",
+    "tests/observation.R": "a641ee3df3d2ff2aff8a9b6e0a67022df7e7c9094b719d369d8f55f3cb335cf6",
     "tests/trajectories.R": "15fefc5ae6726897a9fa23d10485c62cbacf5f98b717715a9adc25adf09f7212"
   }
 }

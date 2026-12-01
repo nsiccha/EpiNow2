@@ -63,12 +63,15 @@ for p in sorted(binary.iterdir()):
     if p.is_file() and not p.name.endswith(".tar.gz") and not p.name.endswith(".R"):
         keep(p, Path("acceptance/binary-validation") / p.name)
 written = {str(p.relative_to(run)): sha(p) for p in sorted(run.rglob("*")) if p.is_file()}
+version = next(line.split(":", 1)[1].strip() for line in
+               (source / "rkgpeval.Rcheck/00_pkg_src/rkgpeval/DESCRIPTION").read_text().splitlines()
+               if line.startswith("Version:"))
 record = {
-    "description": ("Hashes for rkgpeval 0.0.4 generation and validation. Every file the runs "
+    "description": (f"Hashes for rkgpeval {version} generation and validation. Every file the runs "
                     "wrote is listed: kept here (path given) or only in the durable copy."),
     "durable_copy": str(durable),
-    "source_archive": written["source-validation/rkgpeval_0.0.4.tar.gz"],
-    "binary_archive": written["source-validation/rkgpeval_0.0.4_R_x86_64-pc-linux-gnu.tar.gz"],
+    "source_archive": written[f"source-validation/rkgpeval_{version}.tar.gz"],
+    "binary_archive": written[f"source-validation/rkgpeval_{version}_R_x86_64-pc-linux-gnu.tar.gz"],
     "source_built_shared_library": written["source-validation/library/rkgpeval/libs/rkgpeval.so"],
     "installed_shared_library": written["binary-validation/library/rkgpeval/libs/rkgpeval.so"],
     "kernel_c": written["build/c/kernel.c"],

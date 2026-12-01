@@ -1,0 +1,1 @@
+PASS 57 observation-model points in 19 groups, 342 repeated evaluations, 19 malformed-input recoveries; trajectories within 1.96e-15 of the oracle; no fits or chains
