@@ -74,11 +74,19 @@ observation_reference <- function(q, d, base = primary_rt_delay_reference) {
     d$overdispersion_index >= 0L, d$overdispersion_index <= n_params,
     d$fraction_index >= 0L, d$fraction_index <= n_params,
     length(d$day_of_week) >= d$n_time, all(d$day_of_week[seq_len(d$n_time)] %in% seq_len(week)))
-  value <- base(q[seq_len(n_base)], d)
   u <- q[n_base + seq_len(n_params)]
   params <- vapply(seq_len(n_params), function(k) {
     bounded_value(u[k], d$params_lower[k], d$params_upper[k])
   }, numeric(1))
+  fraction <- if (d$fraction_index > 0L) params[d$fraction_index] else d$fraction_observed
+  # generate_infections divides the seed by the fraction before renewal;
+  # renewal with population depletion is not linear in the seed.
+  if (d$obs_scale) d$seed_divisor <- fraction
+  # get_param for pop, which the renewal reads where depletion applies.
+  pop_index <- if (is.null(d$pop_index)) 0L else d$pop_index
+  stopifnot(pop_index >= 0L, pop_index <= n_params)
+  d$pop_value <- if (pop_index > 0L) params[pop_index] else d$pop
+  value <- base(q[seq_len(n_base)], d)
   params_log_jacobian <- sum(vapply(seq_len(n_params), function(k) {
     bounded_log_jacobian(u[k], d$params_lower[k], d$params_upper[k])
   }, numeric(1)))
@@ -88,15 +96,8 @@ observation_reference <- function(q, d, base = primary_rt_delay_reference) {
   }, numeric(1)))
   dispersion <- if (d$overdispersion_index > 0L) params[d$overdispersion_index]
     else d$reporting_overdispersion
-  fraction <- if (d$fraction_index > 0L) params[d$fraction_index] else d$fraction_observed
   infections <- value$infections
   reports <- value$reports
-  if (d$obs_scale) {
-    # generate_infections divides the seed by the fraction; renewal and the
-    # delay convolution are linear in the seed, so both scale by 1/fraction.
-    infections <- infections / fraction
-    reports <- reports / fraction
-  }
   week_log_jacobian <- 0
   simplex <- 1
   if (week > 1L) {
@@ -154,6 +155,14 @@ observation_stan_data <- function(d) {
   s$param_id_fraction_observed <- if (d$obs_scale) {
     register(d$fraction_index, d$fraction_observed)
   } else 0L
+  # Population adjustment (upstream rt_opts pop, pop_period, pop_floor):
+  # pop is registered when it is used or estimated.
+  use_pop <- if (is.null(d$use_pop)) 0L else as.integer(d$use_pop)
+  pop_index <- if (is.null(d$pop_index)) 0L else as.integer(d$pop_index)
+  s$use_pop <- use_pop
+  if (!is.null(d$pop_floor)) s$pop_floor <- d$pop_floor
+  if (!is.null(d$future_time)) s$future_time <- as.integer(d$future_time)
+  s$param_id_pop <- if (use_pop > 0L || pop_index > 0L) register(pop_index, d$pop) else 0L
   s$n_params_variable <- n_gp + n_params
   s$n_params_fixed <- length(fixed_values)
   s$params_lower <- as.array(c(as.numeric(s$params_lower), d$params_lower))

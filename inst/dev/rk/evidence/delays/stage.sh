@@ -6,12 +6,14 @@
 #
 #   bash inst/dev/rk/evidence/delays/stage.sh STAGE OUTPUT_DIRECTORY
 #
-# STAGE is stage1 to stage4, or parametric1 to parametric4; the reference
-# points of every stage up to STAGE are checked, and the previous stage's
-# accepted points are the regression. The parametric stages use ReactiveKernels
-# 0.1.469 and libEnzyme 71799732, and start from the model with the GP
-# coefficients formed once (../gp-coefficients/). Emission, wrapper and build
-# reuse ../observation-params/.
+# STAGE is stage1 to stage4, parametric1 to parametric4, or population1; the
+# reference points of every stage up to STAGE are checked, and the previous
+# stage's accepted points are the regression. The parametric and population
+# stages use ReactiveKernels 0.1.469 and libEnzyme 71799732, and start from
+# the model with the GP coefficients formed once (../gp-coefficients/). The
+# population stages also check the native WANT cuts R_adj and infections
+# against the oracle (check_cuts.jl). Emission, wrapper and build reuse
+# ../observation-params/.
 set -uo pipefail
 stage=$1
 out=$(mkdir -p "$2" && cd "$2" && pwd)
@@ -45,10 +47,13 @@ case $stage in
   parametric4) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4"
     previous=dc01db3cc4b3fce6eeda83eaf449cde53d72effe # parametric stage 3 model d90eb34e
     earlier=(parametric3) ;; # its points include every earlier delay point
+  population1) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4 population1"
+    previous=b897c62db4a33974f173853cfd45665d7bdc83d6 # parametric stage 4 model d90eb34e
+    earlier=(parametric4) ;; # its points include every earlier delay point
   *) echo "unknown stage $stage"; exit 64 ;;
 esac
 case $stage in
-  parametric*)
+  parametric*|population*)
     env=.cache/rk/rk0469/env # ReactiveKernels 06c4172c (0.1.469), RKDK 0.1.23, Julia 1.10
     export ENZYME_PLUGIN=/home/niko/scratch/kb-agent-artifacts/Enzyme/enzyme-static-71799732/LLVMEnzyme-21.so
     echo "c455823b3786d4915aff37e6a906b2c3b1034216f2245013cd934a7635b8f02b  $ENZYME_PLUGIN" \
@@ -89,6 +94,14 @@ mkdir -p "$out/reference"
 Rscript "$here/make_reference.R" .cache/rk/reference-model.rds "$out/reference" $stages \
   > "$out/reference/reference.log" 2>&1
 grep -E 'spread|Evaluated' "$out/reference/reference.log"
+case $stage in
+  population*)
+    echo "== native WANT cuts against the oracle"
+    python3 "$observation/julia_inputs.py" "$out/emit/schema.json" "$out/reference/reference.json" \
+      "$out/cut_points.jl" oracle_R_adj oracle_infections
+    julia --startup-file=no --project="$env" "$here/check_cuts.jl" "$out/cut_points.jl" \
+      R_adj infections | tee "$out/cuts-check.log" ;;
+esac
 echo "== compiled checks"
 check() {
   python3 "$here/check_compiled.py" --library "$1" --reference "$out/reference/reference.json" \

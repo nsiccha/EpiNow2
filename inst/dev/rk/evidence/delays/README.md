@@ -1,4 +1,4 @@
-# Delays: nonparametric, estimated, truncation, accumulation, parametric
+# Delays and population adjustment
 
 This increment replaces the shared model's two fixed PMFs
 (`generation_pmf`, `reporting_pmf`) with upstream `estimate_infections`'s
@@ -8,7 +8,8 @@ delay type by `get_delay_rev_pmf`. The model is the one authored graph,
 records the stages accepted so far. Parametric delays (`delay_types_p`)
 followed in four further stages, all accepted: lognormal, gamma, Weibull,
 then mixed with everything else ("Parametric stage 1" to "Parametric stage
-4").
+4"). Population adjustment (upstream's `use_pop`, susceptible depletion in the
+renewal equation) came next ("Population stage 1"), with the same drivers.
 
 All checks are fixed-point evaluations. No fits, chains or sampler runs were
 involved, and the cached upstream model (`.cache/rk/reference-model.rds`,
@@ -32,6 +33,9 @@ and meanings. Sizes are run-time inputs.
 | `delay_types_p` | Per component: nonzero makes `delay_types_id[c]` a parametric delay instead of a segment. All zeros switch parametric delays off. |
 | `delay_max`, `delay_dist` | Per parametric delay: its maximum (the PMF has `delay_max + 1` entries) and family (1 lognormal, 2 gamma, 3 Weibull). |
 | `delay_params_lower`, `delay_params_mean`, `delay_params_sd`, `delay_params_groups`, `delay_weight` | Parametric delay `d` owns parameters `groups[d]:(groups[d + 1] - 1)`, each with a lower bound and a normal prior (mean, sd; sd 0 leaves it out), weighted by `delay_weight[d]`, as upstream's `delays_lp`. Empty, empty, empty, `[1]` and empty switch them off. |
+| `use_pop` | Population adjustment (population stage 1), upstream's name: 0 none, 1 on the last `future_time` days, 2 on every day. 0 switches it off. |
+| `pop`, `pop_index` | The population: the fixed value `pop`, or the estimated parameter `params[pop_index]` when `pop_index` > 0, as `fraction_observed` and `fraction_index`. |
+| `pop_floor`, `future_time` | Upstream's names: the floor of the susceptibles, and with `use_pop = 1` the number of final days on which depletion applies. |
 
 A child kernel, `composed_delay_pmf`, convolves one type's components in
 order, starting from the first, as upstream `get_delay_rev_pmf` does. The
@@ -85,6 +89,23 @@ transform. The parametric PMFs follow the nonparametric segments in the one
 vector `composed_delay_pmf` reads, whose nonparametric part ends where
 `delay_np_pmf_groups` says.
 
+Population adjustment follows upstream's `renewal_infections`
+(`inst/include/epinow2/renewal_infections.hpp`, which has a hand-written
+adjoint). The infections scan carries the cumulative infections so far, seeds
+included. On a day `t` with depletion (every day with `use_pop = 2`, and with
+`use_pop = 1` the days after `n_time - future_time`), the susceptibles are
+`S = fmax(pop_floor, pop - cumulative)` and the new infections are
+`S * fmax(0, 1 - exp(-R_t * infectiousness / S))`. Each `fmax` takes its second
+argument, with its gradient, when that is at least the first, as upstream's
+adjoint does. With valid data (`pop_floor` >= 0) `S` is never negative, so
+the second `fmax` always passes `1 - exp(-a)` through. The seed is divided by
+the fraction observed before the renewal, as upstream's `generate_infections`
+does; depletion makes the renewal nonlinear in the seed, so the order matters.
+The recipe `R_adj` is upstream's generated quantity of the same name,
+`calculate_Rt(infections, seeding_time, gt_rev_pmf, 0)`: each day's infections
+over `1e-5` plus its infectiousness, the lag-zero term included. It is a WANT
+cut of the same graph and does not enter the density.
+
 Earlier data map to one component per type: `delay_np_pmf = [generation_pmf;
 reporting_pmf]`, two segments and two types (one type and
 `delay_id_reporting = 0` when `reporting_pmf` is empty). The model computes
@@ -106,22 +127,29 @@ exactly the same numbers from that layout as before.
    those and the 15 lognormal points (165 in all); parametric stage 3 compares
    with `20c99af4` (stage 2) at those and the 15 gamma points (180 in all);
    parametric stage 4 compares with `dc01db3c` (stage 3) at those and the 15
-   Weibull points (195 in all).
+   Weibull points (195 in all); population stage 1 compares with `b897c62d`
+   (parametric stage 4) at those and the 15 mixed points (210 in all).
 2. Emission, the static Enzyme wrapper and the builds reuse
    `../observation-params/` (`emit.jl`, `make_wrapper.py`, `build.sh`):
    ReactiveKernels `b20a54ee` (0.1.444, RKDK 0.1.20), libEnzyme `6290f193`
    (plugin `2a4a40ec`) with default options, native LLVM, and portable C from
    the eight-patch LLVM-CBE (`7066cb08`) built with GCC 15.2 and Clang 21.1.
-   The parametric stages use ReactiveKernels `06c4172c` (0.1.469, RKDK
-   0.1.23) and libEnzyme `71799732` (plugin `c455823b`).
+   The parametric and population stages use ReactiveKernels `06c4172c`
+   (0.1.469, RKDK 0.1.23) and libEnzyme `71799732` (plugin `c455823b`).
 3. `make_reference.R` with `reference.R`: an independent R oracle composes the
    components with its own convolution and then evaluates the observation
    oracle (`../observation-params/reference.R`). The cached Stan model
    receives the ragged delay data unchanged and composes it itself, so
    upstream's own `get_delay_rev_pmf` is what is compared. The RK-to-Stan
    coordinate permutation and transforms are checked by perturbation, as
-   before.
-4. `check_compiled.py`: density against the oracle, gradient against
+   before. From population stage 1 the base oracle
+   (`../gp-covariance/reference.R`) applies the depletion and the seed's
+   division by the fraction itself, and computes `1 - exp(-a)` as
+   `-expm1(-a)`: the same function without the cancellation at small `a` that
+   made step-1e-4 differences noisy for a population of 4e4.
+4. Population stages only, `check_cuts.jl`: the native WANT cuts `R_adj` and
+   `infections` against the oracle's, at every point that uses depletion.
+5. `check_compiled.py`: density against the oracle, gradient against
    fourth-order finite differences and against Stan after attributing Stan's
    implicit-root growth derivative (except in a configuration the reference
    marks with `stan_gradient_exception`, where Stan's gradient is known to be
@@ -157,7 +185,8 @@ next call recovers. The cases are:
 - with accumulation, an `accumulate` vector shorter than the window;
 - with parametric delays, a short `delay_types_p`, `delay_params_lower` or
   `delay_weight`, a component naming a parametric delay past the last, and a
-  `delay_max` of -2 (status 2).
+  `delay_max` of -2 (status 2);
+- with population adjustment, a `pop_index` past the estimated parameters.
 
 An unknown `delay_dist` is not a bounds error; upstream rejects it. Its PMF is
 NaN, and so are the expected reports it reaches, so the density is never
@@ -602,6 +631,59 @@ All but the fourth source fixture carry two breakpoints.
 **Portable C: pass**, bit-identical to native LLVM at all 123 points. GCC
 prints no warnings.
 
+## Population stage 1: susceptible depletion
+
+Model `97b51ecc`, C++ `61d81128` (1116774 bytes). Five configurations, three
+points each (`population1/reference.json`, 138 points in 46 configurations):
+
+- `use_pop = 2` with a fixed population of 600, Poisson, GP off;
+- `use_pop = 1` with `future_time = 8`, so depletion starts on day 8 of 15,
+  inside the observed window (with `future_time` no longer than the forecast
+  horizon the density would not depend on it); population 400, NB2;
+- an estimated population (lognormal prior around 500, `pop_index = 1`),
+  `use_pop = 2`, NB2 and a squared-exponential GP;
+- a population of 150 with a floor of 20, `use_pop = 2`, NB2 and a
+  non-stationary GP with a held forecast: at every point 8 depleting days are
+  above the floor and 7 at it, so both selections of the first `fmax` are
+  exercised;
+- 100 days with 16 basis functions, estimated overdispersion, fraction and
+  population (lognormal prior around 40000), a 7-day week and `use_pop = 2`.
+  Depletion with an estimated fraction checks that the seed is divided before
+  the renewal.
+
+**Native LLVM: pass** (`population1/llvm-results.json`,
+`population1/receipt.json`). No runtime activity.
+
+- References: Stan minus oracle is constant within each configuration (spread
+  at most 6.0e-11, in the 100-day one, whose densities are about -1000), and
+  Stan's transform Jacobian equals the oracle's within 1.8e-13.
+- The new points: density within 4.4e-11 of the oracle and gradient within
+  1.5e-8 (scaled) of finite differences. Against Stan, the gradient is
+  explained by the growth attribution to 2.5e-10 absolute in the 15-day
+  configurations and 4.3e-8 in the 100-day one (raw differences up to 1.1e-3).
+  Upstream's hand-written renewal adjoint therefore agrees with Enzyme's
+  gradient of the authored recurrence; nothing is attributed to Stan.
+- Ties: the closest any depleting day comes to the floor's tie is
+  `|pop - cumulative - pop_floor|` = 0.0054 of the population (0.8 people), in
+  the floor configuration's second point; in the others it is at least 0.27.
+  The finite-difference steps move the cumulative infections far less than
+  that, so no difference straddles a tie.
+- `check_cuts.jl`: the native `R_adj` and `infections` cuts agree with the
+  oracle within 2.4e-16 and 2.7e-15 (scaled) at all 15 points
+  (`population1/cuts-check.log`).
+- Repeats, input preservation, malformed-input refusal (a `pop_index` past
+  the parameters included) and recovery pass in every configuration.
+- With depletion off, native Julia agrees exactly (`===`) with parametric
+  stage 4 (`b897c62d`) at all 210 earlier points, and the 123 parametric-stage
+  points reproduce their saved outputs bit for bit; the combined and
+  observation sets keep the same bit-identical values and gradients within
+  7.0e-15 as at parametric stage 4.
+
+**Portable C: pass**, bit-identical to native LLVM at all 138 points. GCC
+prints no warnings; Clang prints 1295 `-Wparentheses-equality` and 2
+`-Wincompatible-library-redeclaration`
+(`population1/clang-build-summary.txt`).
+
 ## Reproduce
 
 From the repository root, under a compute token:
@@ -614,15 +696,16 @@ python3 inst/dev/rk/evidence/observation-params/write_receipt.py \
 
 `stage1` to `stage3` reproduce the earlier stages with the models of
 `18931e90`, `cbc90c46` and `713a75a8`. `parametric1` to `parametric4` reproduce
-the lognormal, gamma, Weibull and mixed stages; they need the RK 0.1.469
-environment `.cache/rk/rk0469/env` (ReactiveKernels `06c4172c` and its RKDK,
-resolved by the repository resolver).
+the lognormal, gamma, Weibull and mixed stages, and `population1` the
+population stage; they need the RK 0.1.469 environment `.cache/rk/rk0469/env`
+(ReactiveKernels `06c4172c` and its RKDK, resolved by the repository
+resolver).
 
 Enzyme's output text varies between runs (snag `enzyme-plugin-de-611083fc`),
 so compare a rebuild by its outputs, not by library hashes. The full stage
 output, including the emitted C++, IR, `kernel.c` and libraries, is in the
 durable copies `~/scratch/kb-agent-artifacts/EpiNow2-rk/delays/stage1` to
-`stage4` and `parametric1` to `parametric4`.
+`stage4`, `parametric1` to `parametric4` and `population1`.
 
 The earlier increments' drivers (`../observation-params/` and before) take
 the previous inputs. Run them against the model of their own commit

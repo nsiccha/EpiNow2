@@ -1,8 +1,9 @@
 # Fixed-point references for the delay layout of the shared model: composed
 # nonparametric delays (stage 1), estimated nonparametric delays (stage 2),
-# truncation (stage 3), accumulated reporting (stage 4) and parametric delays
-# (parametric1 to parametric4: lognormal, gamma, Weibull, mixed), alone and
-# together with the GP, breakpoints, NB2 and the observation components.
+# truncation (stage 3), accumulated reporting (stage 4), parametric delays
+# (parametric1 to parametric4: lognormal, gamma, Weibull, mixed) and
+# susceptible depletion (population1), alone and together with the GP,
+# breakpoints, NB2 and the observation components.
 #
 # Rscript inst/dev/rk/evidence/delays/make_reference.R \
 #   CACHED_STAN_MODEL OUTPUT_DIRECTORY STAGE...
@@ -347,7 +348,28 @@ plan <- list(
         sd = c(0.4, 0.15), weight = 1L, u = log(c(3.8, 1.4))),
       list(dist = 3L, max = 5L, lower = c(0, 0), mean = c(1.8, 2.5),
         sd = c(0.2, 0.2), weight = 2L, u = log(c(1.9, 2.4)))),
-    accumulate = list(every = 7L, shift = 3L))
+    accumulate = list(every = 7L, shift = 3L)),
+  # Population 1: susceptible depletion in the renewal (use_pop 1 or 2),
+  # with pop fixed (value) or estimated (index into params), its floor and,
+  # for use_pop 1, the future_time days on which depletion applies.
+  list(stage = "population1", name = "pop_all_poisson_gp_off", from = "gp_off", family = 0L,
+    pop = list(use = 2L, value = 600, floor = 1)),
+  list(stage = "population1", name = "pop_forecast_into_window_nb2_matern32",
+    from = "stationary_matern32", od = 0.25,
+    pop = list(use = 1L, value = 400, floor = 1, future = 8L)),
+  list(stage = "population1", name = "pop_estimated_nb2_SE", from = "SE_stationary_matern32",
+    od = 0.25, params = list(param(0, Inf, 0L, log(500), 0.2, log(480))),
+    pop = list(use = 2L, value = 0, floor = 1, index = 1L)),
+  # The cumulative infections pass pop - pop_floor, so later days take the
+  # floor (and no gradient with respect to pop) and earlier days do not.
+  list(stage = "population1", name = "pop_floor_reached_nb2_hold", from = "nonstationary_hold",
+    od = 0.25, pop = list(use = 2L, value = 150, floor = 20)),
+  list(stage = "population1", name = "pop_all_SE_length100_basis16", from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45)),
+      param(0, Inf, 0L, log(40000), 0.1, log(38000))),
+    pop = list(use = 2L, value = 0, floor = 1, index = 3L))
 )
 
 offsets_for <- function(n) {
@@ -436,6 +458,15 @@ groups <- lapply(selected, function(item) {
     integrated <- parametric_pmf_by_integration(par[[k]]$dist, value[1], value[2], par[[k]]$max)
     stopifnot(max(abs(closed - integrated)) < 1e-9)
   }
+  # Population adjustment: use_pop, the fixed pop (or its index in params),
+  # the floor and future_time.
+  if (!is.null(item$pop)) {
+    d$use_pop <- item$pop$use
+    d$pop <- item$pop$value
+    d$pop_floor <- item$pop$floor
+    d$future_time <- if (is.null(item$pop$future)) 0L else item$pop$future
+    d$pop_index <- if (is.null(item$pop$index)) 0L else item$pop$index
+  }
   d <- with_delay_defaults(d)
   y0 <- if (d$week_effect > 1L) seq(-0.3, 0.25, length.out = d$week_effect - 1L) else numeric()
   q0 <- c(as.numeric(unlist(source_fixture$q)), vapply(ps, `[[`, 0, "u"), y0, u_delay, u_params)
@@ -476,7 +507,13 @@ groups <- lapply(selected, function(item) {
       adjust_transform = TRUE
     ))[rk_to_stan]
     stopifnot(is.finite(stan_value), all(is.finite(stan_gradient)))
-    list(
+    # With depletion: the oracle's infections and R_adj for the native WANT
+    # check, and how close the susceptibles came to their floor (relative to
+    # pop) on a depleting day, which says how far the point is from a tie.
+    population <- if (d$use_pop > 0L) list(
+      oracle_infections = oracle$infections, oracle_R_adj = oracle$R_adj,
+      susceptible_margin = oracle$susceptible_margin)
+    c(list(
       point = label, q = q,
       oracle_log_density = oracle$log_density,
       oracle_log_prior = oracle$log_prior,
@@ -489,7 +526,7 @@ groups <- lapply(selected, function(item) {
       mapping_abs_error = mapping_error,
       predicted_stan_minus_finite_newton =
         predicted_stan_minus_finite_newton(q, d)
-    )
+    ), population)
   })
   stan_minus_oracle <- vapply(points, function(p) {
     p$stan_value - p$oracle_log_density

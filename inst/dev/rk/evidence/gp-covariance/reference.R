@@ -70,13 +70,40 @@ primary_rt_delay_reference <- function(q, d) {
   growth <- growth_reference(R[1],gt,d$growth_tolerance,d$growth_max_steps)
   infections <- numeric(d$seeding_time + d$n_time)
   infections[1] <- exp(q[2] - growth*d$seeding_time)
+  # Later layers may divide the seed (upstream's obs_scale) before renewal.
+  if (!is.null(d$seed_divisor)) infections[1] <- infections[1]/d$seed_divisor
   if (d$seeding_time > 1) for (t in 2:d$seeding_time)
     infections[t] <- infections[t-1]*exp(growth)
+  # Susceptible depletion (upstream renewal_infections): on every day with
+  # use_pop 2, and on the last future_time days with use_pop 1, the
+  # susceptibles are max(pop_floor, pop - cumulative infections so far) and the
+  # new infections susceptibles * max(0, 1 - exp(-R * infectiousness /
+  # susceptibles)). pop_value is the population after any estimation.
+  use_pop <- if (is.null(d$use_pop)) 0L else d$use_pop
+  cumulative <- sum(infections[seq_len(d$seeding_time)])
+  susceptible_margin <- Inf
   for (day in seq_len(d$n_time)) {
     t <- day+d$seeding_time
     inds <- seq.int(max(1,t-length(gt)+1),t)
-    infections[t] <- R[day]*sum(infections[inds]*tail(gt,length(inds)))
+    infectiousness <- sum(infections[inds]*tail(gt,length(inds)))
+    if (use_pop == 2L || (use_pop == 1L && day > d$n_time - d$future_time)) {
+      remaining <- d$pop_value - cumulative
+      # Distance of the susceptibles' selection from its tie, for the record.
+      susceptible_margin <- min(susceptible_margin, abs(remaining - d$pop_floor)/d$pop_value)
+      susceptible <- max(d$pop_floor, remaining)
+      # -expm1(-a) is upstream's 1 - exp(-a) without its cancellation at small
+      # a, which would make the finite differences noisy for large pop.
+      infections[t] <- susceptible*max(0, -expm1(-R[day]*infectiousness/susceptible))
+    } else infections[t] <- R[day]*infectiousness
+    cumulative <- cumulative + infections[t]
   }
+  # Upstream calculate_Rt(infections, seeding_time, gt_rev_pmf, 0), the R_adj
+  # generated quantity: infections over 1e-5 plus the infectiousness.
+  R_adj <- vapply(seq_len(d$n_time), function(day) {
+    t <- day+d$seeding_time
+    inds <- seq.int(max(1,t-length(gt)+1),t)
+    infections[t]/(1e-5 + sum(infections[inds]*tail(gt,length(inds))))
+  }, numeric(1))
   if (length(d$reporting_pmf)) {
     # Whole convolution followed by seed removal, independent of graph loop layout.
     full <- numeric(length(infections)+length(d$reporting_pmf)-1)
@@ -102,6 +129,7 @@ primary_rt_delay_reference <- function(q, d) {
        gp_x=gp_x,gp_spectral=gp_spectral,gp_noise=gp_noise,gp_alpha=gp_alpha,
        gp_rho=gp_rho,gp_log_prior=gp_log_prior,gp_log_jacobian=gp_log_jacobian,
        gp_path=gp_path,gp_rho_log_jacobian=gp_rho_log_jacobian,
+       susceptible_margin=susceptible_margin,R_adj=R_adj,
        reporting_rev_pmf=rev(d$reporting_pmf),initial_rt_log_prior=initial_rt_log_prior,
        initial_rt_relative_log_jacobian=relative_logjac,
        positive_log_jacobian=positive_logjac,breakpoint_log_prior=bp_prior)

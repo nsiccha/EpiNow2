@@ -99,6 +99,10 @@ with_delay_defaults <- function(d) {
     if (is.null(d[[name]])) d[[name]] <- numeric()
   }
   if (is.null(d$delay_params_groups)) d$delay_params_groups <- 1L
+  # Population adjustment, off: upstream rt_opts' defaults pop = Fixed(0)
+  # and pop_floor = 1.
+  defaults <- list(use_pop = 0L, pop = 0, pop_index = 0L, pop_floor = 1, future_time = 0L)
+  for (name in names(defaults)) if (is.null(d[[name]])) d[[name]] <- defaults[[name]]
   d
 }
 # Upstream truncate_obs on the observed window (the first n_centre days): its

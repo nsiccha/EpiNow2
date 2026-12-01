@@ -101,7 +101,8 @@ def with_defaults(data):
                 "delay_id_truncation": 0, "any_accumulate": False, "accumulate": [],
                 "delay_types_p": [0] * len(as_list(d["delay_types_id"])), "delay_max": [],
                 "delay_dist": [], "delay_params_lower": [], "delay_params_mean": [],
-                "delay_params_sd": [], "delay_params_groups": [1], "delay_weight": []}
+                "delay_params_sd": [], "delay_params_groups": [1], "delay_weight": [],
+                "use_pop": 0, "pop": 0.0, "pop_index": 0, "pop_floor": 1.0, "future_time": 0}
     for name, value in defaults.items():
         d.setdefault(name, value)
     return d
@@ -196,6 +197,8 @@ def malformed(d):
             d, day_of_week=as_list(d["day_of_week"])[:-1] + [d["week_effect"] + 1])
     if "fraction_index" in typemap and d.get("obs_scale"):
         cases["fraction_index_past_params"] = dict(d, fraction_index=n_params + 1)
+    if "pop_index" in typemap and d.get("use_pop"):
+        cases["pop_index_past_params"] = dict(d, pop_index=n_params + 1)
     n_np = len(as_list(d["delay_np_pmf_groups"])) - 1
     n_types = len(as_list(d["delay_types_groups"])) - 1
     cases["short_delay_np_pmf"] = dict(d, delay_np_pmf=as_list(d["delay_np_pmf"])[:-1])

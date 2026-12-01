@@ -97,7 +97,9 @@ end
     delay_types_p::Vector{Int64}, delay_max::Vector{Int64},
     delay_dist::Vector{Int64}, delay_params_lower::Vector{Float64},
     delay_params_mean::Vector{Float64}, delay_params_sd::Vector{Float64},
-    delay_params_groups::Vector{Int64}, delay_weight::Vector{Int64}) = begin
+    delay_params_groups::Vector{Int64}, delay_weight::Vector{Int64},
+    use_pop::Int64, pop::Float64, pop_index::Int64, pop_floor::Float64,
+    future_time::Int64) = begin
 
     # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...,
     #      log(alpha), rho, eta..., params..., week..., log(delay_np_est_raw)...,
@@ -542,21 +544,58 @@ end
         reporting_overdispersion
     # get_param for fraction_observed; used only with obs_scale.
     fraction = fraction_index > 0 ? params[fraction_index] : fraction_observed
-    infections = scan(2:(seeding_time + n_time); init = 0.0,
-        # With obs_scale, generate_infections divides the seed by the fraction.
-        history = [obs_scale ? exp(q[2] - growth * seeding_time) / fraction :
-            exp(q[2] - growth * seeding_time)]) do carry, t, earlier
+    # get_param for pop; read only on days with susceptible depletion.
+    population = pop_index > 0 ? params[pop_index] : pop
+    # With obs_scale, generate_infections divides the seed by the fraction.
+    first_seed = obs_scale ? exp(q[2] - growth * seeding_time) / fraction :
+        exp(q[2] - growth * seeding_time)
+    # Upstream renewal_infections. The carry is the cumulative count of
+    # infections before day t, seeds included; it is read only where
+    # depletion applies: every day with use_pop 2, and with use_pop 1 the
+    # last future_time days. There the susceptibles are
+    # fmax(pop_floor, population - cumulative) and the new infections
+    # susceptible * fmax(0, 1 - exp(-R * infectiousness / susceptible)).
+    # Each fmax takes its second argument, with its gradient, when that is at
+    # least the first, as upstream's adjoint does.
+    infections = scan(2:(seeding_time + n_time); init = first_seed,
+        history = [first_seed]) do cumulative, t, earlier
         next = if t <= seeding_time
             earlier[t - 1] * exp(growth)
         else
+            day = t - seeding_time
             # The left-truncated generation time has zero mass at lag zero.
             # The zero current-day summand therefore need not read an
             # unwritten current scan cell.
-            R[t - seeding_time] * sum(
+            infectiousness = sum(
                 earlier[t - k] * gt_rev_pmf[length(gt_rev_pmf) - k]
                 for k in 1:min(length(gt_rev_pmf) - 1, t - 1); init = 0.0)
+            if use_pop == 2 || (use_pop == 1 && day > n_time - future_time)
+                remaining = population - cumulative
+                susceptible = remaining >= pop_floor ? remaining : pop_floor
+                infected = 1.0 - exp(-(R[day] * infectiousness / susceptible))
+                susceptible * (infected >= 0.0 ? infected : 0.0)
+            else
+                R[day] * infectiousness
+            end
         end
-        (carry, next)
+        (cumulative + next, next)
+    end
+    # Upstream R_adj (generated quantities with use_pop > 0):
+    # calculate_Rt(infections, seeding_time, gt_rev_pmf, 0), each day's
+    # infections over 1e-5 plus its infectiousness, lag zero included.
+    R_adj = begin
+        out = zeros(n_time)
+        for day in 1:n_time
+            t = seeding_time + day
+            infectiousness = 1e-5
+            total = 0.0
+            for k in 0:min(length(gt_rev_pmf) - 1, t - 1)
+                total += infections[t - k] * gt_rev_pmf[length(gt_rev_pmf) - k]
+            end
+            infectiousness += total
+            out[day] = infections[t] / infectiousness
+        end
+        out
     end
     reporting_rev_pmf = begin
         pmf = zeros(length(reporting_pmf))
@@ -752,5 +791,7 @@ function primary_rt_delay_fixture()
        any_accumulate = false, accumulate = Int64[], delay_types_p = Int64[0, 0],
        delay_max = Int64[], delay_dist = Int64[], delay_params_lower = Float64[],
        delay_params_mean = Float64[], delay_params_sd = Float64[],
-       delay_params_groups = Int64[1], delay_weight = Int64[])
+       delay_params_groups = Int64[1], delay_weight = Int64[],
+       use_pop = Int64(0), pop = 0.0, pop_index = Int64(0), pop_floor = 1.0,
+       future_time = Int64(0))
 end
