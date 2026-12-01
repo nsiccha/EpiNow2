@@ -19,10 +19,12 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     observation_family::Int64, reporting_overdispersion::Float64,
     gp_squared_exponential::Bool, params_lower::Vector{Float64},
     params_upper::Vector{Float64}, prior_dist::Vector{Int64},
-    prior_dist_params::Vector{Float64}, overdispersion_index::Int64) = begin
+    prior_dist_params::Vector{Float64}, overdispersion_index::Int64,
+    week_effect::Int64, day_of_week::Vector{Int64}) = begin
 
     # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...,
-    #      log(alpha), rho, eta..., params...]
+    #      log(alpha), rho, eta..., params..., week...]
+    # The week_effect - 1 week coordinates exist only when week_effect > 1.
     # The bp_sd/effect coordinates are absent when bp_n == 0.
     # One model, runtime GP on/off; all deterministic/simulation queries are
     # WANT cuts of this same graph. Alpha/rho/eta coordinates exist only on.
@@ -30,6 +32,7 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     # each; an index of 0 selects the fixed data value instead.
     gp_offset = bp_n > 0 ? bp_n + 3 : 2
     params_offset = gp_offset + (gp_on ? gp_M + 2 : 0)
+    week_offset = params_offset + length(params_lower)
     gp_noise_time = gp_stationary ? n_time : n_time - 1
     gp_dimension = gp_on ? (gp_future_fixed ? gp_noise_time - (n_time - n_centre) + gp_fixed_from : gp_noise_time) : 0
     gp_alpha = gp_on ? exp(q[gp_offset + 1]) : 0.0
@@ -236,6 +239,51 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
         end
         pmf
     end
+    # Stan's simplex[week_effect] (Stan >= 2.37): softmax of the isometric
+    # sum-to-zero transform of the week coordinates, with Stan's linear
+    # recurrence over i = week_effect - 1, ..., 1.
+    week_centred = begin
+        z = zeros(week_effect)
+        running = 0.0
+        for r in 1:(week_effect - 1)
+            i = week_effect - r
+            w = q[week_offset + i] / sqrt(1.0 * i * (i + 1))
+            running += w
+            z[i] = z[i] + running
+            z[i + 1] = z[i + 1] - w * i
+        end
+        z
+    end
+    week_log_normaliser = begin
+        top = week_effect > 0 ? week_centred[1] : 0.0
+        for j in 2:week_effect
+            top = max(top, week_centred[j])
+        end
+        total = 0.0
+        for j in 1:week_effect
+            total += exp(week_centred[j] - top)
+        end
+        top + log(total)
+    end
+    week_simplex = begin
+        x = zeros(week_effect)
+        for j in 1:week_effect
+            x[j] = exp(week_centred[j] - week_log_normaliser)
+        end
+        x
+    end
+    # The simplex has no prior beyond upstream's implicit uniform one, so only
+    # the transform's Jacobian enters: sum(log x) + log(week_effect) / 2.
+    week_log_jacobian = begin
+        total = 0.0
+        if week_effect > 1
+            for j in 1:week_effect
+                total += week_centred[j] - week_log_normaliser
+            end
+            total += 0.5 * log(1.0 * week_effect)
+        end
+        total
+    end
     reports = begin
         out = zeros(n_time)
         for day in 1:n_time
@@ -249,6 +297,10 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
                         reporting_rev_pmf[length(reporting_rev_pmf) - lag]
                 end
                 out[day] = total
+            end
+            # Upstream day_of_week_effect: reports .* (week_effect * simplex)[day].
+            if week_effect > 1
+                out[day] = out[day] * (week_effect * week_simplex[day_of_week[day]])
             end
         end
         out
@@ -339,7 +391,7 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     log_prior = gp_log_prior + initial_rt_log_prior + initial_rt_relative_log_jacobian +
         positive_log_jacobian + breakpoint_log_prior +
         normal(initial_guess, initial_sd).logpdf(q[2]) + params_log_prior +
-        params_log_jacobian
+        params_log_jacobian + week_log_jacobian
     log_lik = begin
         terms = zeros(length(cases))
         for i in eachindex(cases)
@@ -375,5 +427,6 @@ function primary_rt_delay_fixture()
        observation_family = Int64(0), reporting_overdispersion = 0.25,
        gp_squared_exponential = false, params_lower = Float64[],
        params_upper = Float64[], prior_dist = Int64[],
-       prior_dist_params = Float64[], overdispersion_index = Int64(0))
+       prior_dist_params = Float64[], overdispersion_index = Int64(0),
+       week_effect = Int64(1), day_of_week = ones(Int64, 15))
 end

@@ -20,13 +20,26 @@ prior parameters included, are run-time inputs.
 | `params_lower`, `params_upper` | Bounds of upstream's estimated `params` vector, one entry per estimated parameter. An infinite bound selects Stan's one-sided or unbounded transform. |
 | `prior_dist`, `prior_dist_params` | `params_lp`: 0 lognormal, 1 gamma (shape, rate), 2 normal; two values per parameter. Any other code gives an undefined (NaN) density, where upstream rejects. |
 | `overdispersion_index` | 0 uses the fixed `reporting_overdispersion`; `k` uses estimated parameter `k`. |
+| `week_effect`, `day_of_week` | Upstream's week length (1 turns the effect off) and each model day's position in the week, `1..week_effect`. |
 
 The estimated parameters' unconstrained coordinates follow the GP block in
-`q`: `[log R_mean, initial infections, log bp_sd, bp effects..., log alpha,
-rho, eta..., params...]`. Each takes Stan's transform for
+`q`, and the week coordinates follow them: `[log R_mean, initial infections,
+log bp_sd, bp effects..., log alpha, rho, eta..., params..., week...]`. Each
+parameter takes Stan's transform for
 `vector<lower = params_lower, upper = params_upper>`, with its Jacobian, and
 its `params_lp` prior. The likelihood uses `phi = 1 / dispersion^2` whether
-the dispersion is fixed or estimated, as upstream does. Only `q` is active.
+the dispersion is fixed or estimated, as upstream does.
+
+The `week_effect - 1` week coordinates are Stan's unconstrained
+`simplex[week_effect]`. The reference's StanHeaders 2.39 transform is the
+softmax of the isometric sum-to-zero transform (not the older stick-breaking
+one); the model uses Stan's linear recurrence for it. Upstream gives the
+simplex no explicit prior, so only the transform's Jacobian,
+`sum(log x) + log(week_effect) / 2`, enters the density. After the reporting
+delay, each day's expected reports are multiplied by
+`week_effect * simplex[day_of_week[day]]`, as in upstream
+`day_of_week_effect`; the model's `reports` include the effect, as upstream's
+do. Only `q` is active.
 
 ## How it is checked (`stage.sh`)
 
@@ -93,6 +106,31 @@ An earlier emission of the same model inside a long-lived Julia session
 differed only in four generated local names (numbered from the process's
 earlier compilations); its library gave bit-identical values and gradients at
 all 24 points. Both are in the durable copy.
+
+## Stage 2: day-of-week effect
+
+Five configurations, three points each, added to the stage-1 ones
+(`stage2/reference.json`, 39 points in 13 configurations): weeks of 7, 3
+and 2 days, with shifted day patterns; NB2 with fixed dispersion and Poisson;
+GP on (Matérn 3/2, nonstationary held forecast, squared exponential over 100
+days with 16 basis functions) and off; and empty observations.
+
+**Native LLVM: pass** (`stage2/llvm-results.json`, `stage2/receipt.json`).
+
+- References: in the week configurations Stan minus oracle has a spread of at
+  most 4.5e-12, and Stan's absolute transform Jacobian equals the oracle's
+  within 1.2e-13, which confirms the simplex constant `log(week_effect) / 2`.
+  The perturbation check confirms the week coordinates are Stan's own.
+- All 39 points: density within 1.4e-12 of the oracle, gradient within
+  1.6e-8 (scaled) of finite differences, Stan attribution residual at most
+  2.9e-9 absolute; the stage-1 points are re-accepted on the new model.
+- Malformed inputs now also include a short `day_of_week` and a day past the
+  week; each returns a nonzero status without writing, and the next call
+  recovers.
+- With every new input off, the 30 combined points stay bit-identical to their
+  saved native outputs, and native Julia is identical to the previous model.
+
+**Portable C: blocked** by the same LLVM-CBE gap as stage 1 (`stage2/cbe.log`).
 
 ## Files
 

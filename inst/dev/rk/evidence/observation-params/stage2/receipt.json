@@ -1,0 +1,43 @@
+{
+ "stage": "stage2: day-of-week effect (stage 1 points re-checked)",
+ "model_sha256": "522c470b1f3f28f10bf9cc33657d9d5e8445b32ac8b361bbd59b266ab18543cb",
+ "reactivekernels_commit": "b20a54eee6bd21089e799efb2a2708bfb2b03af4",
+ "observation_cpp_sha256": "49533bdaac8efec555142a573d3f00501680df4e9270d8dd8223c3270fc43606",
+ "enzyme_wrapper_sha256": "12d733ffda41027d36f3a01eb4474ccb7ff9b547eeba51a3c9f34b026e6a95e4",
+ "enzyme_plugin_sha256": "4354bd1a2442ba539a735bcd5eedf63e68682dd330751d9acaa7c8f7a93737d8",
+ "llvm_cbe_sha256": "c2a0d3050cc35c18216a23b7073a76074a53aebcb0b6c926f52f663554544e5b",
+ "reference_sha256": "9c4e810379d0451631dd2e5656ac1bf68649594e73b01f3a8cdf91decc08ac3d",
+ "primal_ll_sha256": "588d9f4df4fbe708612256557cbd0e1fe08990ec204ded775e59e2dcc69123d2",
+ "enzyme_ll_sha256": "03b8c889b59baf3557c4b94490090128cf2b06306bce8dbed586ad5a11d187e5",
+ "optimized_ll_sha256": "6169337e14dbf119ee6489b77902716278173ad71b3a930c45762dc1694fccea",
+ "native_llvm": {
+  "library_sha256": "25f1fd58f934d46d55da68f92b34a91483e200eb5d6e5505a6550186a699719f",
+  "status": "PASS",
+  "points": 39,
+  "groups": 13,
+  "maxima": {
+   "oracle_abs_error": 1.3642420526593924e-12,
+   "fd_scaled_error": 1.5721466224636822e-08,
+   "stan_raw_gradient_abs_difference": 0.0012912751990370452,
+   "attribution_abs_residual": 2.852240441742057e-09,
+   "attribution_scaled_residual": 6.215124064078913e-11,
+   "stan_minus_compiled_spread": 3.637978807091713e-12
+  },
+  "regression": {
+   "points": 30,
+   "bit_identical_points": 30,
+   "max_scaled_value_difference": 0.0,
+   "max_scaled_gradient_difference": 0.0,
+   "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+  }
+ },
+ "command": "bash inst/dev/rk/evidence/observation-params/stage.sh stage2 .cache/rk/obs-params/stage2-run (under a compute token)",
+ "portable_c": {
+  "status": "BLOCKED",
+  "reason": "LLVM-CBE c2a0d305 aborts on llvm.is.fpclass.f64, clang fold of the gamma logpdf guard",
+  "snag": "ReactiveKernels:cran/snags/llvm-cbe-is-fpcl-9c792a3f"
+ },
+ "durable_copy": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/obs-params/stage2",
+ "fits": 0,
+ "chains": 0
+}
