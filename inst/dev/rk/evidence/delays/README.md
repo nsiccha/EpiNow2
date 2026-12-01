@@ -502,11 +502,35 @@ activity.
     the zero derivative at d = 12;
   - `pmf.R`: upstream's own `discretised_pmf`, entry by entry;
   - `fd-stability.R`: finite differences over four steps, from the closed form
-    and from numerical integration.
+    and from numerical integration;
+  - `upstream-fix.R`: the same PMF with primarycensored's fix applied, and
+    `log P(a, x)` written both ways (`log-p.stan`).
 
   The reference marks this configuration (`stan_gradient_exception`). Its
   points are held to the oracle and finite differences, and the Stan residual
   (2.4e-3) is recorded, not asserted.
+
+  Upstream knows the defect, so nothing is reported from here. As read on
+  2026-12-01:
+  - Stan Math: issue 2006 (https://github.com/stan-dev/math/issues/2006, open
+    since 2020) names the cutoff. Pull request 3408
+    (https://github.com/stan-dev/math/pull/3408, open, head `8e50c47c`)
+    removes it from all three overloads. `develop` at `3d16e8f1` (5.4.0)
+    still has it.
+  - primarycensored: issue 364, fixed by pull request 365
+    (https://github.com/epinowcast/primarycensored/pull/365, merged
+    2026-09-30). `log_weibull_g` there calls `gamma_lcdf(x | a, 1)`, whose
+    gradient has no cutoff. Only the development version has the fix. CRAN has
+    1.6.0, which this repository and upstream EpiNow2 (`ec2d892d`) vendor.
+  - With that one line changed, Stan's gradient of `log pmf[j]` agrees with
+    finite differences within 3.5e-9 for shape 2.2, scale 1.4 (stage 4), and
+    for shape 5.8 within 3.2e-9 up to day 10 and 7.9e-8 at day 11. At day 12
+    (mass 1.3e-6) it is within 1.4e-5, where the vendored code is off by 8.3
+    (`upstream-fix.log`).
+
+  Once the vendored functions are newer than primarycensored 1.6.0, the two
+  marked configurations can be compared against Stan like the others, and the
+  mark can go.
 - Repeats, input preservation, malformed-input refusal and recovery pass in
   every configuration; an unknown `delay_dist` is never finite.
 - With the Weibull unused, native Julia agrees exactly (`===`) with stage 2
