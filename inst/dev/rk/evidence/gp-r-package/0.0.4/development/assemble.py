@@ -12,7 +12,7 @@ every package file. Nothing is generated here except that index.
 
 The options name the authored model and the kernel's Enzyme provenance. Their
 defaults are 0.0.4's: the repository's model, libEnzyme 6290f193 and its stage 3
-receipt.
+receipt, and an export whose Enzyme IR is not reproducible byte for byte.
 """
 import argparse
 import hashlib
@@ -37,6 +37,8 @@ parser.add_argument("--enzyme-plugin-sha256",
                     help="must equal the plugin hash in the build's export manifest")
 parser.add_argument("--receipt", default="observation-params/stage3-enzyme-6290f193/receipt.json",
                     help="accepted-results receipt, relative to inst/dev/rk/evidence")
+parser.add_argument("--reproducible-export", action="store_true",
+                    help="two exports with this plugin gave byte-identical Enzyme IR and kernel.c")
 options = parser.parse_args()
 emit, build, package = options.emit, options.build, options.package
 provenance = package / "inst/provenance"
@@ -87,11 +89,16 @@ record = {
     "packaging": ("kernel.c is the LLVM-CBE output of the full and staged cuts and the basis query "
                   f"from one static-Enzyme module (libEnzyme {enzyme}, default options); its full cut "
                   "is the accepted observation cut renamed, and its values and gradients equal the "
-                  "accepted results bit for bit natively and as GCC and Clang C. Enzyme's IR text "
-                  "differs between runs for one input (Enzyme snags enzyme-plugin-de-611083fc, "
-                  "static-enzyme-pl-f03e0cba), so this kernel is identified by its outputs, not by "
-                  "regenerating the same bytes. Trajectory C++ sources are direct WANT cuts of the "
-                  "same model. Source install requires ordinary C17 and C++17."),
+                  "accepted results bit for bit natively and as GCC and Clang C. "
+                  + ("Two exports of this emission with this plugin gave byte-identical Enzyme IR "
+                     "and kernel.c (Enzyme snags enzyme-plugin-de-611083fc and "
+                     "static-enzyme-pl-f03e0cba are repaired in it), so this kernel is identified "
+                     "by its bytes as well as by its outputs. " if options.reproducible_export else
+                     "Enzyme's IR text differs between runs for one input (Enzyme snags "
+                     "enzyme-plugin-de-611083fc, static-enzyme-pl-f03e0cba), so this kernel is "
+                     "identified by its outputs, not by regenerating the same bytes. ")
+                  + "Trajectory C++ sources are direct WANT cuts of the same model. Source install "
+                  "requires ordinary C17 and C++17."),
     "basis_have": json.loads((emit / "schema.json").read_text())["basis_have"],
     "trajectory_have": json.loads((emit / "schema.json").read_text())["trajectory_have"],
 }
