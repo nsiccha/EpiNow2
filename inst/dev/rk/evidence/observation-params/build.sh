@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Build one emitted stage: static Enzyme export and native LLVM library (A),
-# then portable C from the six-patch LLVM-CBE built with GCC and with Clang (B).
+# then portable C from LLVM-CBE built with GCC and with Clang (B). The CBE is
+# the eight-patch build (upstream a13fcf3 plus ReactiveKernels main 977826ec's
+# patches, sha256 7066cb08), which lowers llvm.is.fpclass.
 #
 #   bash build.sh STAGE_DIRECTORY
 #
@@ -11,10 +13,11 @@ set -euo pipefail
 stage=$(cd "$1" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
 plugin=/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/enzyme-static-404f3acb/LLVMEnzyme-21.so
-cbe=/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-six-9880f26/llvm-cbe
+cbe=/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe
 llvm=/usr/lib/llvm-21/bin
 rmath=$here/rmath-bridge.c
 sha256sum "$plugin" "$cbe" "$stage"/emit/* "$rmath"
+echo "7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92  $cbe" | sha256sum -c -
 echo "== A: static Enzyme export and native LLVM library"
 rm -rf "$stage/export" "$stage/llvm" "$stage/c"
 ( ulimit -v 16000000; timeout 900 python3 "$here/../gp-covariance/native_export.py" \
