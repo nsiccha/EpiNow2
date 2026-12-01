@@ -86,13 +86,18 @@ renewal_cases <- list(
   list(uot = 3, ot = 40, G = 10, use_pop = 2, pop = 100, floor = 50, nht = 0),
   list(uot = 5, ot = 20, G = 1, use_pop = 2, pop = 1e3, floor = 1, nht = 0),
   list(uot = 3, ot = 10, G = 20, use_pop = 2, pop = 1e3, floor = 1, nht = 0),
-  list(uot = 1, ot = 20, G = 7, use_pop = 1, pop = 1e3, floor = 1, nht = 10)
+  list(uot = 1, ot = 20, G = 7, use_pop = 1, pop = 1e3, floor = 1, nht = 10),
+  list(
+    uot = 3, ot = 20, G = 7, use_pop = 2, pop = 1e6, floor = 1,
+    nht = 0, seed_scale = 1e-12
+  )
 )
 
 renewal_inputs <- function(case) {
   gt <- rexp(case$G)
+  seed_scale <- if (is.null(case$seed_scale)) 5 else case$seed_scale
   list(
-    seed = as.array(5 * exp(rnorm(case$uot))),
+    seed = as.array(seed_scale * exp(rnorm(case$uot))),
     R = as.array(exp(0.2 * rnorm(case$ot) + 0.2)),
     gt = as.array(gt / sum(gt))
   )
@@ -116,7 +121,7 @@ renewal_identity <- function(inf, case, x) {
     lambda <- sum(x$gt[G - tau] * inf[u - tau])
     if (case$use_pop == 2 || (case$use_pop == 1 && t > case$nht)) {
       S <- max(case$floor, case$pop - sum(inf[seq_len(u - 1)]))
-      S * (1 - exp(-x$R[t] * lambda / S))
+      S * -expm1(-x$R[t] * lambda / S)
     } else {
       x$R[t] * lambda
     }
@@ -189,6 +194,21 @@ test_that("renewal_infections is zero after the seeds when G = 1", {
   expect_identical(inf, c(3, 4, rep(0, 5)))
 })
 
+test_that("renewal_infections retains tiny infections with depletion", {
+  # Depletion is below floating-point precision at this scale. The
+  # independent limit is geometric decay with a one-day generation time.
+  expected <- 1e-12 * 0.5^(0:20)
+  for (use_pop in 0:2) {
+    for (pop in c(0, 1e6)) {
+      inf <- renewal_infections(
+        1e-12, rep(0.5, 20), c(1, 0), pop, use_pop, 1e6, 10
+      )
+      expect_true(all(inf > 0))
+      expect_equal(inf / expected, rep(1, 21), tolerance = 1e-14)
+    }
+  }
+})
+
 test_that("renewal_infections errors without seeding infections", {
   expect_error(
     renewal_infections(numeric(0), 1, c(1, 0), 1, 0, 1, 0),
@@ -246,7 +266,7 @@ test_that("renewal_infections uses pop_floor once the pool falls below it", {
     tau <- seq_len(min(G, v) - 1)
     sum(x$gt[G - tau] * inf[v - tau])
   }, numeric(1))
-  expected <- case$floor * (1 - exp(-as.vector(x$R) * lambda / case$floor))
+  expected <- case$floor * -expm1(-as.vector(x$R) * lambda / case$floor)
   expect_equal(inf[u][floored], expected[floored], tolerance = 1e-12)
   expect_true(all(inf[u][floored] > 0))
   expect_true(all(inf[u][floored] < case$floor))
@@ -275,6 +295,10 @@ test_that("renewal_infections gradients match the reference and finite differenc
       R_data = x$R, gt_data = x$gt, pop_data = case$pop,
       r = as.array(rnorm(case$uot + case$ot))
     )
+    # Keep tiny infections visible in the target and its finite differences.
+    if (!is.null(case$seed_scale)) {
+      data$r <- data$r / case$seed_scale
+    }
     for (i in seq_len(nrow(params))) {
       p <- params[i, ]
       data[paste0(names(p), "_param")] <- as.list(as.integer(p))
