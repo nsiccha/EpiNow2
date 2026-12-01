@@ -3,7 +3,7 @@
 # Domain-specific source; intended owner is the downstream EpiNow2 RK port.
 using ReactiveKernels
 using ReactiveKernelsDistributionKernels.DistributionKernelSources:
-    normal, poisson, negative_binomial2
+    normal, lognormal, gamma, poisson, negative_binomial2
 
 @kernel primary_rt_delay(q::Vector{Float64}, cases::Vector{Int64},
     case_times::Vector{Int64}, generation_pmf::Vector{Float64},
@@ -17,13 +17,19 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     rho_prior_meanlog::Float64, rho_prior_sdlog::Float64,
     gp_stationary::Bool, rho_lower::Float64, rho_upper::Float64,
     observation_family::Int64, reporting_overdispersion::Float64,
-    gp_squared_exponential::Bool) = begin
+    gp_squared_exponential::Bool, params_lower::Vector{Float64},
+    params_upper::Vector{Float64}, prior_dist::Vector{Int64},
+    prior_dist_params::Vector{Float64}, overdispersion_index::Int64) = begin
 
-    # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...]
+    # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...,
+    #      log(alpha), rho, eta..., params...]
     # The bp_sd/effect coordinates are absent when bp_n == 0.
     # One model, runtime GP on/off; all deterministic/simulation queries are
     # WANT cuts of this same graph. Alpha/rho/eta coordinates exist only on.
+    # params are upstream's estimated observation parameters, one coordinate
+    # each; an index of 0 selects the fixed data value instead.
     gp_offset = bp_n > 0 ? bp_n + 3 : 2
+    params_offset = gp_offset + (gp_on ? gp_M + 2 : 0)
     gp_noise_time = gp_stationary ? n_time : n_time - 1
     gp_dimension = gp_on ? (gp_future_fixed ? gp_noise_time - (n_time - n_centre) + gp_fixed_from : gp_noise_time) : 0
     gp_alpha = gp_on ? exp(q[gp_offset + 1]) : 0.0
@@ -247,6 +253,60 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
         end
         out
     end
+    # Stan's transform for vector<lower = params_lower, upper = params_upper>,
+    # chosen per element by which bounds are finite.
+    params = begin
+        values = zeros(length(params_lower))
+        for k in eachindex(params_lower)
+            u = q[params_offset + k]
+            values[k] = if isfinite(params_lower[k])
+                isfinite(params_upper[k]) ?
+                    rk_affine_logistic(params_lower[k], params_upper[k], u) :
+                    params_lower[k] + exp(u)
+            elseif isfinite(params_upper[k])
+                params_upper[k] - exp(u)
+            else
+                u
+            end
+        end
+        values
+    end
+    params_log_jacobian = begin
+        total = 0.0
+        for k in eachindex(params_lower)
+            u = q[params_offset + k]
+            total += if isfinite(params_lower[k])
+                isfinite(params_upper[k]) ?
+                    log(params_upper[k] - params_lower[k]) - abs(u) -
+                        2 * rk_log1pexp(-abs(u)) :
+                    u
+            else
+                isfinite(params_upper[k]) ? u : 0.0
+            end
+        end
+        total
+    end
+    # params_lp: prior_dist 0 lognormal, 1 gamma (shape, rate), 2 normal.
+    # Upstream rejects any other code; the density is then undefined (NaN).
+    params_log_prior = begin
+        total = 0.0
+        for k in eachindex(params_lower)
+            prior_a = prior_dist_params[2 * k - 1]
+            prior_b = prior_dist_params[2 * k]
+            total += if prior_dist[k] == 0
+                lognormal(prior_a, prior_b).logpdf(params[k])
+            elseif prior_dist[k] == 1
+                gamma(prior_a, prior_b).logpdf(params[k])
+            elseif prior_dist[k] == 2
+                normal(prior_a, prior_b).logpdf(params[k])
+            else
+                NaN
+            end
+        end
+        total
+    end
+    dispersion = overdispersion_index > 0 ? params[overdispersion_index] :
+        reporting_overdispersion
     # Explicit corrected main change of variables. The lognormal law on
     # R[1] is Normal(log(R[1])) - log(R[1]); Stan's exp(R_mean) coordinate
     # contributes q[1] and init_priors_lp contributes log(R[1])-q[1].
@@ -278,14 +338,15 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     end
     log_prior = gp_log_prior + initial_rt_log_prior + initial_rt_relative_log_jacobian +
         positive_log_jacobian + breakpoint_log_prior +
-        normal(initial_guess, initial_sd).logpdf(q[2])
+        normal(initial_guess, initial_sd).logpdf(q[2]) + params_log_prior +
+        params_log_jacobian
     log_lik = begin
         terms = zeros(length(cases))
         for i in eachindex(cases)
             rate = reports[case_times[i]]
             terms[i] = obs_weight * if observation_family == 1
                 # Upstream reporting_phi has no density clamp or RNG fallback.
-                phi = 1.0 / (reporting_overdispersion * reporting_overdispersion)
+                phi = 1.0 / (dispersion * dispersion)
                 negative_binomial2(rate, phi).logpdf(cases[i])
             else
                 poisson(rate).logpdf(cases[i])
@@ -312,5 +373,7 @@ function primary_rt_delay_fixture()
        rho_prior_meanlog = log(7.0), rho_prior_sdlog = 0.5,
        gp_stationary = true, rho_lower = 0.0, rho_upper = Inf,
        observation_family = Int64(0), reporting_overdispersion = 0.25,
-       gp_squared_exponential = false)
+       gp_squared_exponential = false, params_lower = Float64[],
+       params_upper = Float64[], prior_dist = Int64[],
+       prior_dist_params = Float64[], overdispersion_index = Int64(0))
 end

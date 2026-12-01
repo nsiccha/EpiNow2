@@ -1,0 +1,44 @@
+{
+ "stage": "stage1: estimated overdispersion",
+ "model_sha256": "ea908dc7288c3ccdbf184740d32da79e318c302a1ad0115f41a4794830c5621f",
+ "reactivekernels_commit": "b20a54eee6bd21089e799efb2a2708bfb2b03af4",
+ "observation_cpp_sha256": "3be459a9dad79da6f50e1ea52c11d5ec89e7b9ba2485ca563bc41e0379299324",
+ "enzyme_wrapper_sha256": "be2f4e76a56140a7a98994ace813a5fbb03e11676dddb1e14513ec66d3ff55f0",
+ "enzyme_plugin_sha256": "4354bd1a2442ba539a735bcd5eedf63e68682dd330751d9acaa7c8f7a93737d8",
+ "llvm_cbe_sha256": "c2a0d3050cc35c18216a23b7073a76074a53aebcb0b6c926f52f663554544e5b",
+ "reference_sha256": "4e0d7fc6b61eb2372392c2240d619825c642f58f13c82d6f20f47e75cec6125b",
+ "primal_ll_sha256": "f86afd820683710e5abefa50b45fc6301e2e3c9e33239497bb0c6d4ec30f1607",
+ "enzyme_ll_sha256": "7caf45b0e341c4e82b8401608ba7a0c22aac99c18a51aded86b79799fba50a3c",
+ "optimized_ll_sha256": "dc0a8d1d1b5f4f3381ba10359f31bfb3bd530aa593d244937a642de6ddd72d57",
+ "native_llvm": {
+  "library_sha256": "ca30956343198c33f0938eaa39e443de4242cd92690d71cce5b65f623570915d",
+  "status": "PASS",
+  "points": 24,
+  "groups": 8,
+  "maxima": {
+   "oracle_abs_error": 1.3642420526593924e-12,
+   "fd_scaled_error": 1.4430146181125448e-08,
+   "stan_raw_gradient_abs_difference": 0.001273371570277959,
+   "attribution_abs_residual": 2.852240441742057e-09,
+   "attribution_scaled_residual": 6.215124064078913e-11,
+   "stan_minus_compiled_spread": 1.8189894035458565e-12
+  },
+  "regression": {
+   "points": 30,
+   "bit_identical_points": 30,
+   "max_scaled_value_difference": 0.0,
+   "max_scaled_gradient_difference": 0.0,
+   "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"
+  }
+ },
+ "command": "bash inst/dev/rk/evidence/observation-params/stage.sh stage1 .cache/rk/obs-params/stage1-run (under a compute token)",
+ "portable_c": {
+  "status": "BLOCKED",
+  "reason": "LLVM-CBE c2a0d305 aborts on llvm.is.fpclass.f64, clang fold of the gamma logpdf guard",
+  "snag": "ReactiveKernels:cran/snags/llvm-cbe-is-fpcl-9c792a3f"
+ },
+ "emission_determinism": "An emission in a long-lived Julia session differed from this fresh-process emission only in four gensym-numbered local names (observation.cpp d88b1f57); its native library gave bit-identical values and gradients at all 24 points. Kept at /home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/obs-params/stage1-session-emission.",
+ "durable_copy": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/obs-params/stage1",
+ "fits": 0,
+ "chains": 0
+}

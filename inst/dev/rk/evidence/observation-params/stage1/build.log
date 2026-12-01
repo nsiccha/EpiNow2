@@ -1,0 +1,15 @@
+4354bd1a2442ba539a735bcd5eedf63e68682dd330751d9acaa7c8f7a93737d8  /home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/enzyme-static-404f3acb/LLVMEnzyme-21.so
+c2a0d3050cc35c18216a23b7073a76074a53aebcb0b6c926f52f663554544e5b  /home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-six-9880f26/llvm-cbe
+c8dc2cb290b9bae5e9707d671f41e06a9213d5ec5e45944420d46b64b016c911  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/emit/emission.txt
+be2f4e76a56140a7a98994ace813a5fbb03e11676dddb1e14513ec66d3ff55f0  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/emit/enzyme-wrapper.cpp
+3be459a9dad79da6f50e1ea52c11d5ec89e7b9ba2485ca563bc41e0379299324  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/emit/observation.cpp
+52207185c3d2646151210d055d064dcbf8412f348c570eb6ce537a5b96551853  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/emit/schema.json
+f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/observation-params/rmath-bridge.c
+== A: static Enzyme export and native LLVM library
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/export/manifest.json
+runtime_activity_mentions=0
+f86afd820683710e5abefa50b45fc6301e2e3c9e33239497bb0c6d4ec30f1607  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/export/primal.ll
+7caf45b0e341c4e82b8401608ba7a0c22aac99c18a51aded86b79799fba50a3c  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/export/enzyme.ll
+dc0a8d1d1b5f4f3381ba10359f31bfb3bd530aa593d244937a642de6ddd72d57  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/export/optimized.ll
+== B: portable C
+inst/dev/rk/evidence/observation-params/build.sh: line 31: 1714473 Aborted                    (core dumped) ( ulimit -v 8000000; timeout 600 "$cbe" "$stage/export/optimized.ll" -o "$stage/c/kernel.c" ) 2> "$stage/c/cbe.log"

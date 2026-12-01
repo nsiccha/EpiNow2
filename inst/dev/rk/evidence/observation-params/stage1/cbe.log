@@ -1,0 +1,25 @@
+LLVM ERROR: Code generator does not support intrinsic function 'llvm.is.fpclass.f64'!
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  libLLVM.so.22.1 0x00007aed1c9a0a9f llvm::sys::PrintStackTrace(llvm::raw_ostream&, int) + 63
+1  libLLVM.so.22.1 0x00007aed1c99e2bb llvm::sys::RunSignalHandlers() + 43
+2  libLLVM.so.22.1 0x00007aed1c9a184a
+3  libc.so.6       0x00007aed17445cb0
+4  libc.so.6       0x00007aed174a616c pthread_kill + 284
+5  libc.so.6       0x00007aed17445b7e gsignal + 30
+6  libc.so.6       0x00007aed174288ec abort + 39
+7  libLLVM.so.22.1 0x00007aed1c8dd5ae llvm::report_fatal_error(llvm::Twine const&, bool) + 446
+8  libLLVM.so.22.1 0x00007aed1cd5475f llvm::IntrinsicLowering::LowerIntrinsicCall(llvm::CallInst*) + 7551
+9  llvm-cbe        0x00005ea66cd131b7
+10 llvm-cbe        0x00005ea66cd130a1
+11 libLLVM.so.22.1 0x00007aed1cb1576f llvm::FPPassManager::runOnFunction(llvm::Function&) + 687
+12 libLLVM.so.22.1 0x00007aed1cb1ae4d llvm::FPPassManager::runOnModule(llvm::Module&) + 61
+13 libLLVM.so.22.1 0x00007aed1cb15efc llvm::legacy::PassManagerImpl::run(llvm::Module&) + 1116
+14 llvm-cbe        0x00005ea66cd10a78
+15 libc.so.6       0x00007aed1742a601
+16 libc.so.6       0x00007aed1742a718 __libc_start_main + 136
+17 llvm-cbe        0x00005ea66cd0ef15
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/llvm-cbe-six-9880f26/llvm-cbe /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/export/optimized.ll -o /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/c/kernel.c
+1.	Running pass 'Function Pass Manager' on module '/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/export/optimized.ll'.
+2.	Running pass 'C backend' on function '@epinow2_observation'

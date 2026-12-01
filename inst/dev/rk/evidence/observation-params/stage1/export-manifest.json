@@ -1,0 +1,76 @@
+{
+  "input": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/emit/enzyme-wrapper.cpp",
+  "input_sha256": "be2f4e76a56140a7a98994ace813a5fbb03e11676dddb1e14513ec66d3ff55f0",
+  "enzyme_plugin": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/enzyme-static-404f3acb/LLVMEnzyme-21.so",
+  "enzyme_plugin_sha256": "4354bd1a2442ba539a735bcd5eedf63e68682dd330751d9acaa7c8f7a93737d8",
+  "versions": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-21/bin\n",
+    "opt": "Ubuntu LLVM version 21.1.8\n  Optimized build.\n  Default target: x86_64-pc-linux-gnu\n  Host CPU: znver5\n"
+  },
+  "tool_binaries": {
+    "clang": {
+      "path": "/usr/lib/llvm-21/bin/clang",
+      "sha256": "412bbe8c60571a1eb06f48fde89635033621caeb01a9b4ee76d46711bae8e932"
+    },
+    "opt": {
+      "path": "/usr/lib/llvm-21/bin/opt",
+      "sha256": "f3a0c71473eb573797c003382bbe096e6a6468f4da5caf406246f2dbb5e86531"
+    }
+  },
+  "commands": [
+    [
+      "/usr/lib/llvm-21/bin/clang++",
+      "-std=c++17",
+      "-O2",
+      "-fno-vectorize",
+      "-fno-slp-vectorize",
+      "-fno-unroll-loops",
+      "-fno-builtin-fmax",
+      "-fno-builtin-fmin",
+      "-E",
+      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/emit/enzyme-wrapper.cpp",
+      "-o",
+      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/export/translation-unit.ii"
+    ],
+    [
+      "/usr/lib/llvm-21/bin/clang++",
+      "-std=c++17",
+      "-O2",
+      "-fno-vectorize",
+      "-fno-slp-vectorize",
+      "-fno-unroll-loops",
+      "-fno-builtin-fmax",
+      "-fno-builtin-fmin",
+      "-S",
+      "-emit-llvm",
+      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/export/translation-unit.ii",
+      "-o",
+      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/export/primal.ll"
+    ],
+    [
+      "/usr/lib/llvm-21/bin/opt",
+      "-load-pass-plugin=/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/enzyme-static-404f3acb/LLVMEnzyme-21.so",
+      "-passes=enzyme",
+      "-S",
+      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/export/primal.ll",
+      "-o",
+      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/export/enzyme.ll"
+    ],
+    [
+      "/usr/lib/llvm-21/bin/opt",
+      "-passes=default<O2>",
+      "-S",
+      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/export/enzyme.ll",
+      "-o",
+      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/export/optimized.ll"
+    ]
+  ],
+  "artifacts": {
+    "translation-unit.ii": "e91969ceaec6b0b8cf6857dbea97706ae29131d577400d0897e0a2b0eea83c4e",
+    "primal.ll": "f86afd820683710e5abefa50b45fc6301e2e3c9e33239497bb0c6d4ec30f1607",
+    "enzyme.ll": "7caf45b0e341c4e82b8401608ba7a0c22aac99c18a51aded86b79799fba50a3c",
+    "optimized.ll": "dc0a8d1d1b5f4f3381ba10359f31bfb3bd530aa593d244937a642de6ddd72d57"
+  },
+  "acceptance": "Ordinary-Enzyme LLVM generation only; no C export attempted; numerical checks are separate.",
+  "driver_derived_from_sha256": "c18c877695514068fe0e9056ab2b549466ce8b913a8e31defed2326f15ba5e00"
+}

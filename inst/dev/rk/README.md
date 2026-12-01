@@ -34,6 +34,9 @@ The [standalone GP evaluator](evidence/gp-r-package/README.md) packages the
 accepted static GP portable C, and the model's reproduction number, infection
 and expected-report trajectories, as a separate developer R package with
 source and isolated binary installation evidence.
+The [observation increment](evidence/observation-params/README.md) adds
+estimated overdispersion to the shared graph and checks its gradients against
+upstream Stan.
 
 `predict_model(fit, data)` returns matrices of paired parameter draws, Rt,
 infections and expected reports. Infections include the seeding period first;

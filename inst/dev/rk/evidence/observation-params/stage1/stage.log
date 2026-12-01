@@ -1,0 +1,42 @@
+queue position: 0 waiter(s) ahead of you
+pool: held=0/32 mem_avail_kb=64157864 next_grant_floor_kb=8508859 load=13.78/10.83/9.02 cpus=32 cores=16 runnable=15.44/12.35/10.09 grants_last_hour=1 last_grant=6m32s bound=none
+MEM_OK mem_avail_kb=64193404 floor_kb=8508859 holders=2 reserve_kb=1024000
+TOKEN_ACQUIRED tok1 (queue)
+HOST_LOAD at=grant load=13.78/10.83/9.02 cpus=32 cores=16 holders=4 (a token reserves no CPU: compare timings only at similar load)
+CPU_CAP cpus=1 (standard lane; the run gets at most 1 CPU of time however many threads it starts; thread pools: OPENBLAS_NUM_THREADS=1 (lane), OMP_NUM_THREADS=1 (lane), PJRT_NPROC=1 (lane))
+== emission
+model_sha256 ea908dc7288c3ccdbf184740d32da79e318c302a1ad0115f41a4794830c5621f
+reactivekernels_commit b20a54eee6bd21089e799efb2a2708bfb2b03af4
+reactivekernels_version 0.1.444
+distribution_kernels_version 0.1.20
+julia 1.10.12
+observation_cpp_sha256 3be459a9dad79da6f50e1ea52c11d5ec89e7b9ba2485ca563bc41e0379299324
+observation_cpp_bytes 817884
+wrote /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/emit/enzyme-wrapper.cpp inputs 38
+== native Julia against the previous accepted model
+30 points written
+defaults identical (===) at 30 of 30 points; inputs at their defaults: params_lower, params_upper, prior_dist, prior_dist_params, overdispersion_index
+== builds
+== A: static Enzyme export and native LLVM library
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage1-run/export/manifest.json
+runtime_activity_mentions=0
+== B: portable C
+inst/dev/rk/evidence/observation-params/build.sh: line 31: 1714473 Aborted                    (core dumped) ( ulimit -v 8000000; timeout 600 "$cbe" "$stage/export/optimized.ll" -o "$stage/c/kernel.c" ) 2> "$stage/c/cbe.log"
+build_status=134
+== references (stage1)
+od_halfnormal_matern32: Stan-minus-oracle spread 6.394885e-14, transform Jacobian error 3.552714e-15
+od_lognormal_SE: Stan-minus-oracle spread 7.105427e-15, transform Jacobian error 2.220446e-15
+od_gamma_nonstationary_hold: Stan-minus-oracle spread 4.973799e-14, transform Jacobian error 2.664535e-15
+od_bounded_default_GP: Stan-minus-oracle spread 6.394885e-14, transform Jacobian error 2.664535e-15
+od_upper_only_gp_off: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 3.441691e-15
+od_unbounded_weighted_more_basis: Stan-minus-oracle spread 1.065814e-14, transform Jacobian error 1.110223e-15
+od_empty_observations: Stan-minus-oracle spread 8.881784e-16, transform Jacobian error 0
+od_SE_length100_basis16: Stan-minus-oracle spread 2.728484e-12, transform Jacobian error 9.681145e-14
+Evaluated 24 points in 8 groups; zero sampler chains
+== compiled checks
+PASS 24 points in 8 groups; {"oracle_abs_error": 1.36e-12, "fd_scaled_error": 1.44e-08, "stan_raw_gradient_abs_difference": 0.00127, "attribution_abs_residual": 2.85e-09, "attribution_scaled_residual": 6.22e-11, "stan_minus_compiled_spread": 1.82e-12}
+regression: {"points": 30, "bit_identical_points": 30, "max_scaled_value_difference": 0.0, "max_scaled_gradient_difference": 0.0, "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"}
+portable C: no library built
+STAGE_DONE build_status=134
+HOST_LOAD at=release load=20.57/13.33/10.01 held=72s
+MEM_PEAK anon=0.47GiB total=0.71GiB figure=none (anon: the highest anonymous memory read, every 1s, so a last burst can be missed, and what --memory compares; total: the kernel's peak, with file cache it can reclaim)
