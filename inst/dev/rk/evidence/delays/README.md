@@ -7,7 +7,8 @@ delay type by `get_delay_rev_pmf`. The model is the one authored graph,
 `../../generated/primary.jl`. Each stage is accepted on its own; this file
 records the stages accepted so far. Parametric delays (`delay_types_p`) follow
 in four further stages: lognormal, gamma, Weibull, then mixed with
-everything else. The lognormal stage is accepted (see "Parametric stage 1").
+everything else. The lognormal and gamma stages are accepted (see
+"Parametric stage 1" and "Parametric stage 2").
 
 All checks are fixed-point evaluations. No fits, chains or sampler runs were
 involved, and the cached upstream model (`.cache/rk/reference-model.rds`,
@@ -29,7 +30,7 @@ and meanings. Sizes are run-time inputs.
 | `any_accumulate`, `accumulate` | Accumulated reporting (stage 4), upstream's names: with `any_accumulate`, a nonzero `accumulate[i]` adds day `i`'s observed reports to day `i + 1`. |
 | `delay_np_est_groups`, `delay_np_est_alpha`, `delay_np_est_pos` | Estimated nonparametric delays (stage 2). Estimated delay `i` has the raw values `groups[i]:(groups[i + 1] - 1)`, each with gamma shape `alpha[j]`, written to `delay_np_pmf` at position `pos[j]`. `[1]`, empty and empty switch them off. |
 | `delay_types_p` | Per component: nonzero makes `delay_types_id[c]` a parametric delay instead of a segment. All zeros switch parametric delays off. |
-| `delay_max`, `delay_dist` | Per parametric delay: its maximum (the PMF has `delay_max + 1` entries) and family (1 lognormal). |
+| `delay_max`, `delay_dist` | Per parametric delay: its maximum (the PMF has `delay_max + 1` entries) and family (1 lognormal, 2 gamma). |
 | `delay_params_lower`, `delay_params_mean`, `delay_params_sd`, `delay_params_groups`, `delay_weight` | Parametric delay `d` owns parameters `groups[d]:(groups[d + 1] - 1)`, each with a lower bound and a normal prior (mean, sd; sd 0 leaves it out), weighted by `delay_weight[d]`, as upstream's `delays_lp`. Empty, empty, empty, `[1]` and empty switch them off. |
 
 A child kernel, `composed_delay_pmf`, convolves one type's components in
@@ -69,7 +70,11 @@ censored by a uniform primary window of one day
 from the closed-form terms of each family (`primarycensored_*_uniform_terms`),
 combined with Stan's `log_sum_exp` and `log_diff_exp` edge cases, and
 renormalised at `delay_max + 1`. The lognormal terms keep upstream's
-`lognormal_lcdf_underflows` guard. An unknown family gives a NaN PMF. Each
+`lognormal_lcdf_underflows` guard. The gamma terms use the gamma law's log CDF
+and, as upstream, `log P(shape + 1, rate t)` as the `log_diff_exp` of
+`log P(shape, rate t)` and the log of `(rate t)^shape e^(-rate t) /
+Gamma(shape + 1)`, with RKDK's `loggamma` (its derivative binds `digamma` to
+R's through `rmath-bridge.c`). An unknown family gives a NaN PMF. Each
 parameter has one coordinate appended to `q` after the estimated-delay
 coordinates: `delay_params = lower + exp(q[k])` with its log Jacobian, or the
 coordinate itself when the lower bound is `-Inf`, as Stan's lower-bound
@@ -94,7 +99,8 @@ exactly the same numbers from that layout as before.
    33 stage-2 points; stage 4 compares with `713a75a8` (stage 3) at those and
    the 51 stage-3 points. Parametric stage 1 compares with `f02c6489` (the
    GP coefficients formed once, `../gp-coefficients/`) at those and the 63
-   stage-4 points.
+   stage-4 points; parametric stage 2 compares with `75a6fc1d` (stage 1) at
+   those and the 15 lognormal points (165 in all).
 2. Emission, the static Enzyme wrapper and the builds reuse
    `../observation-params/` (`emit.jl`, `make_wrapper.py`, `build.sh`):
    ReactiveKernels `b20a54ee` (0.1.444, RKDK 0.1.20), libEnzyme `6290f193`
@@ -399,6 +405,51 @@ prints no warnings (`parametric1/gcc-build.log`); Clang prints 979
 `-Wparentheses-equality` and 2 `-Wincompatible-library-redeclaration`
 (`parametric1/clang-build-summary.txt`).
 
+## Parametric stage 2: gamma
+
+Five configurations, three points each (`parametric2/reference.json`, 93
+points in 31 configurations), with one gamma delay (shape and rate, both
+`> 0`):
+
+- the reporting delay, NB2 and a Matérn GP;
+- the generation time, Poisson, GP off;
+- the truncation delay, NB2 and a squared-exponential GP;
+- a shape below one (0.7) with the rate fixed (prior sd 0) and prior weight 2,
+  NB2 and a non-stationary GP with a held forecast;
+- a large shape (19.5) for the reporting delay, with everything else of the
+  last lognormal configuration.
+
+**Native LLVM: pass** (`parametric2/llvm-results.json`,
+`parametric2/receipt.json`). C++ `5da402a9`, 1059580 bytes; no runtime
+activity.
+
+- References: Stan minus oracle is constant within each gamma configuration
+  (spread at most 2.5e-12), and Stan's transform Jacobian equals the oracle's
+  within 8.6e-14.
+- The new points: density within 1.8e-12 of the oracle; gradient within 4.8e-9
+  (scaled) of finite differences; raw Stan gradient differences up to 3.2e-4,
+  explained by the growth attribution to 9.2e-9 absolute.
+- Stan's gamma shape derivative comes from a series that stops near 1e-10
+  (`grad_reg_lower_inc_gamma`). Where the gamma delay is the reporting or
+  truncation delay, Stan and RK agree at the shape coordinate within 5.8e-12
+  to 1.4e-10 absolute, and at the rate coordinate within 6e-13. For the
+  generation time, the difference there (5.0e-7) runs through Stan's implicit
+  growth derivative and is explained by the attribution like every other
+  coordinate.
+- Repeats, input preservation, malformed-input refusal and recovery pass in
+  every configuration; an unknown `delay_dist` is never finite.
+- With the gamma unused, native Julia agrees exactly (`===`) with stage 1
+  (`75a6fc1d`) at all 165 earlier points (`parametric2/native-check.log`),
+  and the two native LLVM libraries are bit-identical in value and gradient at
+  all 165 (`parametric2/comparison-with-parametric1.txt`). Against the saved
+  outputs, the 78 stage-1 points are bit-identical; the combined and
+  observation points compare as in stage 1.
+
+**Portable C: pass**, bit-identical to native LLVM at all 93 points. GCC
+prints no warnings; Clang prints 1150 `-Wparentheses-equality` and 2
+`-Wincompatible-library-redeclaration`
+(`parametric2/clang-build-summary.txt`).
+
 ## Reproduce
 
 From the repository root, under a compute token:
@@ -410,16 +461,16 @@ python3 inst/dev/rk/evidence/observation-params/write_receipt.py \
 ```
 
 `stage1` to `stage3` reproduce the earlier stages with the models of
-`18931e90`, `cbc90c46` and `713a75a8`. `parametric1` reproduces the lognormal
-stage; it needs the RK 0.1.469 environment `.cache/rk/rk0469/env`
-(ReactiveKernels `06c4172c` and its RKDK, resolved by the repository
-resolver).
+`18931e90`, `cbc90c46` and `713a75a8`. `parametric1` and `parametric2`
+reproduce the lognormal and gamma stages; they need the RK 0.1.469
+environment `.cache/rk/rk0469/env` (ReactiveKernels `06c4172c` and its RKDK,
+resolved by the repository resolver).
 
 Enzyme's output text varies between runs (snag `enzyme-plugin-de-611083fc`),
 so compare a rebuild by its outputs, not by library hashes. The full stage
 output, including the emitted C++, IR, `kernel.c` and libraries, is in the
 durable copies `~/scratch/kb-agent-artifacts/EpiNow2-rk/delays/stage1` to
-`stage4` and `parametric1`.
+`stage4`, `parametric1` and `parametric2`.
 
 The earlier increments' drivers (`../observation-params/` and before) take
 the previous inputs. Run them against the model of their own commit

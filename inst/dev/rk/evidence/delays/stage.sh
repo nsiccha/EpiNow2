@@ -36,6 +36,9 @@ case $stage in
     earlier=(stage4)
     # The stage-4 points' saved outputs for that model.
     saved_stage4=inst/dev/rk/evidence/gp-coefficients/llvm-results.json ;;
+  parametric2) stages="stage1 stage2 stage3 stage4 parametric1 parametric2"
+    previous=75a6fc1d5dd6e9d5feffc9fedd43cd002e87a64d # parametric stage 1 model 0bf55532
+    earlier=(parametric1) ;; # its points include the stage-4 points
   *) echo "unknown stage $stage"; exit 64 ;;
 esac
 case $stage in

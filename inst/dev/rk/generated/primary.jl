@@ -3,7 +3,7 @@
 # Domain-specific source; intended owner is the downstream EpiNow2 RK port.
 using ReactiveKernels
 using ReactiveKernelsDistributionKernels.DistributionKernelSources:
-    normal, lognormal, gamma, poisson, negative_binomial2
+    normal, lognormal, gamma, poisson, negative_binomial2, loggamma
 
 # Upstream get_delay_rev_pmf's composition of one delay type, before its
 # truncation and reversal: the type's components convolved in order. Type d
@@ -335,7 +335,8 @@ end
     # censored log CDF at day d comes from the closed-form terms at d and d - 1
     # (primarycensored_uniform_lcdf_from_terms); the PMF is its increments
     # divided by the CDF at delay_max + 1. delay_dist 1 is the lognormal
-    # (meanlog, sdlog). Any other code gives an undefined (NaN) PMF.
+    # (meanlog, sdlog) and 2 the gamma (shape, rate). Any other code gives an
+    # undefined (NaN) PMF.
     delay_p_pmf = begin
         len = 0
         for d in eachindex(delay_max)
@@ -347,6 +348,8 @@ end
             n = delay_max[d] + 1
             a = delay_params[delay_params_groups[d]]
             b = delay_params[delay_params_groups[d] + 1]
+            # Stan's log1m_exp switches formula at LOG_HALF = log(0.5).
+            log_half = -0.6931471805599453
             terms1 = zeros(n + 1)
             terms2 = zeros(n + 1)
             terms1[1] = -Inf
@@ -360,14 +363,23 @@ end
                         log(x) + log(lognormal(a, b).cdf(x))
                     terms2[t + 1] = (log(x) - shifted) / b < -38 ? -Inf :
                         a + 0.5 * b * b + log(lognormal(shifted, b).cdf(x))
+                elseif delay_dist[d] == 2
+                    # log P(a + 1, b x) as upstream: log_diff_exp of
+                    # log P(a, b x) and the log of (b x)^a e^(-b x) / Gamma(a + 1).
+                    log_f = gamma(a, b).logcdf(x)
+                    log_g = a * log(b * x) - b * x - loggamma(a + 1)
+                    gap = log_g - log_f
+                    terms1[t + 1] = log(x) + log_f
+                    terms2[t + 1] = log(a) - log(b) + (log_f <= log_g ?
+                        (log_f == log_g && log_f < Inf ? -Inf : NaN) :
+                        log_f + (gap > log_half ? log(-expm1(gap)) :
+                            log1p(-exp(gap))))
                 else
                     terms1[t + 1] = NaN
                     terms2[t + 1] = NaN
                 end
             end
             lcdf = zeros(n)
-            # Stan's log1m_exp switches formula at LOG_HALF = log(0.5).
-            log_half = -0.6931471805599453
             for day in 1:n
                 # log_sum_exp(terms_d[1], terms_q[2]) and
                 # log_sum_exp(terms_q[1], terms_d[2]), with q = day - 1.
