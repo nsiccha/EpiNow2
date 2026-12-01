@@ -20,6 +20,9 @@ def sha(path):
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 
 
+opt_command = next(c for c in json.loads((out / "export/commands.json").read_text())
+                   if any(a.startswith("-load-pass-plugin=") for a in c))
+plugin = next(a.split("=", 1)[1] for a in opt_command if a.startswith("-load-pass-plugin="))
 emission = dict(line.split(" ", 1) for line in (out / "emit/emission.txt").read_text().splitlines())
 receipt = {
     "stage": label,
@@ -27,7 +30,8 @@ receipt = {
     "reactivekernels_commit": emission["reactivekernels_commit"],
     "observation_cpp_sha256": sha(out / "emit/observation.cpp"),
     "enzyme_wrapper_sha256": sha(out / "emit/enzyme-wrapper.cpp"),
-    "enzyme_plugin_sha256": sha("/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/enzyme-static-404f3acb/LLVMEnzyme-21.so"),
+    "enzyme_plugin": plugin,
+    "enzyme_plugin_sha256": sha(plugin),
     "llvm_cbe_sha256": sha("/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe"),
     "reference_sha256": sha(out / "reference/reference.json"),
 }
