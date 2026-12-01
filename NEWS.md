@@ -34,6 +34,8 @@
 
 ## Bug fixes
 
+- Fixed the developer RK reference to allow day-zero generation-time mass
+  before truncation and renormalisation.
 - Fixed the pairing of parameter draws and generated quantities when extracting
   CmdStan samples, including the ordering of multidimensional parameters.
 - A bug was fixed where `simulate_infections()` and `simulate_secondary()` silently recycled a `day_of_week_effect` whose length did not match the observation model's week length, rather than rejecting it with an error.
@@ -107,6 +109,12 @@
   components per delay, estimating nonparametric delays, truncating the
   observed window and accumulating reports over unobserved days, with
   gradients checked against upstream Stan at fixed points.
+- Formed the developer model graph's GP coefficients once per evaluation, as
+  upstream's `update_gp()` does, which leaves one gradient term per basis
+  product.
+- Added lognormal, gamma and Weibull delays with estimated parameters to the
+  developer model graph, following upstream's discretised PMF and weighted
+  delay priors, with gradients checked against upstream Stan at fixed points.
 
 - The prior choice guide vignette now draws more samples in its `estimate_secondary()` examples to avoid low tail effective sample size warnings in the rendered output.
 - Clarified the Stan documentation for delay-related vectors and their lookup index arrays, naming them explicitly as ragged data structures and linking to the Stan User's Guide section on the topic.

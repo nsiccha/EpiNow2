@@ -1,0 +1,5 @@
+Native LLVM library of the GP-coefficients model (f02c6489, sha256 da7dec98710de208) against parametric stage 1 (sha256 2841ecad61c00061), parametric inputs off:
+python3 inst/dev/rk/evidence/delays/compare_libraries.py OLD.so OLD-schema.json NEW.so NEW-schema.json REFERENCE...
+inst/dev/rk/evidence/combined-nb2-gp/reference.json: 30 of 30 points bit-identical (values 30); max gradient difference 0 scaled
+inst/dev/rk/evidence/observation-params/stage3/reference.json: 57 of 57 points bit-identical (values 57); max gradient difference 0 scaled
+inst/dev/rk/evidence/delays/stage4/reference.json: 63 of 63 points bit-identical (values 63); max gradient difference 0 scaled

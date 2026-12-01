@@ -1,0 +1,25 @@
+c455823b3786d4915aff37e6a906b2c3b1034216f2245013cd934a7635b8f02b  /home/niko/scratch/kb-agent-artifacts/Enzyme/enzyme-static-71799732/LLVMEnzyme-21.so
+7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92  /home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe
+7f4e4384283adfff66e1fb4931c253818b6ba6f7d948a407ed5372a8954ffb80  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-coefficients/run/emit/emission.txt
+03b4c52a6edc3cd8286304a025dbcf220982e6cf763244bf20fb9b4375ba761c  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-coefficients/run/emit/enzyme-wrapper.cpp
+086f9623a16e9c05cca637a5a8ebe1f9758fe7297cc2b4edb3ba4515a7c0d582  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-coefficients/run/emit/observation.cpp
+35e5c3e175205734c317290a1e6de8a5d172766ce2d368af5de6293270f88903  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-coefficients/run/emit/schema.json
+f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/observation-params/rmath-bridge.c
+/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe: OK
+== A: static Enzyme export and native LLVM library
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-coefficients/run/export/manifest.json
+runtime_activity_mentions=0
+f6dd2a4c204f30ac275284dad16f81298883112d131b415d60db650c579554d4  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-coefficients/run/export/primal.ll
+ba75d52b781d7c2fe445436e560dbcd6b6566dad71d0c7810ab765c252b367da  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-coefficients/run/export/enzyme.ll
+68b1b1fcb1644847d6d8a05aaf08fb88a335340187cca6851e8bd6b1c33b92ad  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-coefficients/run/export/optimized.ll
+== B: portable C
+cbe_log_lines=0
+f51c487c64b46baff4a0a1b1a017fa1037988dd444d709b2e96c63deb305ed41  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-coefficients/run/c/kernel.c
+gcc build warnings: 0
+clang build warnings: 704
+kernel-clang.su largest_frame=8344 total_frames=20432
+kernel-gcc.su largest_frame=22624 total_frames=38360
+da7dec98710de208220bc14bae40641c5f5a82f26df76579efac4ec5c59c7071  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-coefficients/run/llvm/observation-llvm.so
+bc011fbbd5aa81100b8b981c2dd48365706c673134afbac32a2bd35beeaf83ee  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-coefficients/run/c/observation-c-clang.so
+f6e0719c9c5c076103c6795636fa155d6d5e84f13f04694b84fd26ff4e0d3027  /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/gp-coefficients/run/c/observation-c-gcc.so
+BUILD_DONE

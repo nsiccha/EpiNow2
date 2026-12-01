@@ -98,7 +98,10 @@ def with_defaults(data):
                 "day_of_week": [1] * int(d["n_time"]), "obs_scale": False,
                 "fraction_observed": 1.0, "fraction_index": 0,
                 "delay_np_est_groups": [1], "delay_np_est_alpha": [], "delay_np_est_pos": [],
-                "delay_id_truncation": 0, "any_accumulate": False, "accumulate": []}
+                "delay_id_truncation": 0, "any_accumulate": False, "accumulate": [],
+                "delay_types_p": [0] * len(as_list(d["delay_types_id"])), "delay_max": [],
+                "delay_dist": [], "delay_params_lower": [], "delay_params_mean": [],
+                "delay_params_sd": [], "delay_params_groups": [1], "delay_weight": []}
     for name, value in defaults.items():
         d.setdefault(name, value)
     return d
@@ -147,12 +150,13 @@ def evaluate(data, repeats=3):
     return results[0]
 
 
-def status_of(data):
+def status_of(data, name=""):
     args, arrays = bind(data)
     before = snapshot(arrays)
     out = f(123456.0)
     status = cut(*args, C.byref(out))
-    assert snapshot(arrays) == before and out.value == 123456.0, "malformed call wrote"
+    assert snapshot(arrays) == before and out.value == 123456.0, (
+        "malformed call wrote", name, status, out.value, snapshot(arrays) == before)
     return status
 
 
@@ -195,8 +199,12 @@ def malformed(d):
     n_np = len(as_list(d["delay_np_pmf_groups"])) - 1
     n_types = len(as_list(d["delay_types_groups"])) - 1
     cases["short_delay_np_pmf"] = dict(d, delay_np_pmf=as_list(d["delay_np_pmf"])[:-1])
+    # The first nonparametric component names a segment past the last; a
+    # parametric component's id names a parametric delay instead.
+    types_id = as_list(d["delay_types_id"])
+    c_np = as_list(d.get("delay_types_p", [0] * len(types_id))).index(0)
     cases["component_past_segments"] = dict(
-        d, delay_types_id=[n_np + 1] + as_list(d["delay_types_id"])[1:])
+        d, delay_types_id=types_id[:c_np] + [n_np + 1] + types_id[c_np + 1:])
     cases["generation_type_past_types"] = dict(d, delay_id_generation_time=n_types + 1)
     cases["generation_type_zero"] = dict(d, delay_id_generation_time=0)
     if d["delay_id_reporting"] != 0:
@@ -215,6 +223,18 @@ def malformed(d):
     if d.get("any_accumulate"):
         cases["short_accumulate"] = dict(
             d, accumulate=as_list(d["accumulate"])[:int(d["n_centre"]) - 2])
+    if "delay_types_p" in typemap:
+        cases["short_delay_types_p"] = dict(d, delay_types_p=as_list(d["delay_types_p"])[:-1])
+        n_p = len(as_list(d["delay_max"]))
+        if n_p:
+            types_p, types_id = as_list(d["delay_types_p"]), as_list(d["delay_types_id"])
+            c = types_p.index(1)
+            cases["parametric_past_delays"] = dict(
+                d, delay_types_id=types_id[:c] + [n_p + 1] + types_id[c + 1:])
+            cases["short_delay_params_lower"] = dict(
+                d, delay_params_lower=as_list(d["delay_params_lower"])[:-1])
+            cases["short_delay_weight"] = dict(d, delay_weight=as_list(d["delay_weight"])[:-1])
+            cases["negative_delay_max"] = dict(d, delay_max=[-2] + as_list(d["delay_max"])[1:])
     groups_np = as_list(d["delay_np_pmf_groups"])
     cases["np_group_before_start"] = dict(
         d, delay_np_pmf_groups=[groups_np[0], groups_np[0] - 1] + groups_np[2:])
@@ -232,7 +252,22 @@ def malformed(d):
         est_groups = as_list(d["delay_np_est_groups"])
         cases["est_group_past_raw"] = dict(
             d, delay_np_est_groups=est_groups[:-1] + [est_groups[-1] + 1])
-    return {name: status_of(case) for name, case in cases.items()}
+    return {name: status_of(case, name) for name, case in cases.items()}
+
+
+def undefined_inputs(d):
+    """Inputs upstream rejects without a bounds error: an unknown delay_dist.
+    Its PMF is NaN, and so are the expected reports it reaches. NB2 rejects a
+    NaN mean with -Inf; the Poisson log density carries the NaN through. It
+    is never finite."""
+    out = {}
+    if len(as_list(d.get("delay_dist", []))):
+        case = dict(d, delay_dist=[9] + as_list(d["delay_dist"])[1:])
+        args, arrays = bind(case)
+        value = f(123456.0)
+        status = cut(*args, C.byref(value))
+        out["unknown_delay_dist"] = (status, value.value)
+    return out
 
 
 def last_day_zeroed(d):
@@ -287,13 +322,19 @@ for group in reference["groups"]:
         assert math.isfinite(value) and all(map(math.isfinite, gradient))
         assert oracle_error < 1e-9, (group["name"], point["point"], "oracle", oracle_error)
         assert fd_error < 2e-7, (group["name"], point["point"], "finite differences", fd_error)
-        assert residual_abs < 5e-7 and residual_scaled < 2e-7, (
-            group["name"], point["point"], "attribution", residual_abs)
         track("oracle_abs_error", oracle_error)
         track("fd_scaled_error", fd_error)
-        track("stan_raw_gradient_abs_difference", max(abs(x) for x in stan_difference))
-        track("attribution_abs_residual", residual_abs)
-        track("attribution_scaled_residual", residual_scaled)
+        # A configuration whose reference model marks Stan's gradient as
+        # wrong is held to the oracle and finite differences only; its Stan
+        # residual is recorded, not asserted.
+        if group.get("stan_gradient_exception"):
+            track("excepted_attribution_abs_residual", residual_abs)
+        else:
+            assert residual_abs < 5e-7 and residual_scaled < 2e-7, (
+                group["name"], point["point"], "attribution", residual_abs)
+            track("stan_raw_gradient_abs_difference", max(abs(x) for x in stan_difference))
+            track("attribution_abs_residual", residual_abs)
+            track("attribution_scaled_residual", residual_scaled)
         offsets.append(point["stan_value"] - value)
         points.append({"point": point["point"], "value": value, "gradient": gradient,
                        "value_bits": bits(value), "gradient_bits": bits(gradient),
@@ -313,9 +354,16 @@ for group in reference["groups"]:
         expect_finite = name == "empty_truncation_type" and not last_day_zeroed(d)
         assert status == 0 and math.isfinite(value) == expect_finite, (
             group["name"], name, status, value)
+    undefined = undefined_inputs(d)
+    for name, (status, value) in undefined.items():
+        assert status == 0 and (math.isnan(value) or value == -math.inf), (
+            group["name"], name, status, value)
     assert evaluate(d, repeats=1) == expected, (group["name"], "recovery")
     groups.append({"name": group["name"], "stage": group.get("stage"),
+                   "stan_gradient_exception": group.get("stan_gradient_exception"),
                    "q_length": len(as_list(d["q"])), "malformed_statuses": statuses,
+                   "undefined_inputs": {name: {"status": status, "value": repr(value)}
+                                        for name, (status, value) in undefined.items()},
                    "empty_delay_types": {name: {"status": status, "value": repr(value) if status == 0 else None}
                                          for name, (status, value) in empty_types.items()},
                    "points": points})
@@ -328,21 +376,31 @@ if options.regression:
     for reference_path, saved_path in options.regression:
         saved = json.loads(saved_path.read_text())
         accepted = {g["name"]: g for g in saved["results"]}
+        entry = {"reference": str(reference_path), "library_sha256": saved["library_sha256"],
+                 "points": 0, "bit_identical_points": 0, "value_bit_identical_points": 0,
+                 "max_scaled_gradient_difference": 0.0, "groups_not_bit_identical": []}
         for group in json.loads(reference_path.read_text())["groups"]:
             data = with_defaults(group["data"])
+            identical_group = True
             for point, old in zip(group["points"], accepted[group["name"]]["points"]):
                 assert point["point"] == old["point"]
                 value, gradient = evaluate(dict(data, q=point["q"]), repeats=2)
-                regression["points"] += 1
-                regression["bit_identical_points"] += (
-                    bits(value) == old["value_bits"] and bits(gradient) == old["gradient_bits"])
+                same_value = bits(value) == old["value_bits"]
+                same = same_value and bits(gradient) == old["gradient_bits"]
+                identical_group = identical_group and same
+                gradient_difference = scaled(gradient, old["gradient"])
+                for counts in (regression, entry):
+                    counts["points"] += 1
+                    counts["bit_identical_points"] += same
+                    counts["max_scaled_gradient_difference"] = max(
+                        counts["max_scaled_gradient_difference"], gradient_difference)
+                entry["value_bit_identical_points"] += same_value
                 regression["max_scaled_value_difference"] = max(
                     regression["max_scaled_value_difference"],
                     abs(value - old["value"]) / (1 + abs(old["value"])))
-                regression["max_scaled_gradient_difference"] = max(
-                    regression["max_scaled_gradient_difference"], scaled(gradient, old["gradient"]))
-        regression["saved"].append({"reference": str(reference_path),
-                                    "library_sha256": saved["library_sha256"]})
+            if not identical_group:
+                entry["groups_not_bit_identical"].append(group["name"])
+        regression["saved"].append(entry)
     assert regression["max_scaled_value_difference"] < 1e-13 and \
         regression["max_scaled_gradient_difference"] < 1e-12, regression
 

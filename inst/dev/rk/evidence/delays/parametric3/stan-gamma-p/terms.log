@@ -1,0 +1,37 @@
+the number of chains is less than 1; sampling not done
+term 1 t  1: Stan -1.1449608964e+01 -5.7999691064e+00  FD -1.1449608965e+01 -5.7999691064e+00  diff 2.38e-10 2.88e-11
+the number of chains is less than 1; sampling not done
+term 1 t  4: Stan -3.3531047318e+00 -5.7046287914e+00  FD -3.3531047318e+00 -5.7046287914e+00  diff 4.13e-11 -6.72e-12
+the number of chains is less than 1; sampling not done
+term 1 t  7: Stan -1.0371471602e-01 -3.6816289439e+00  FD -1.0371471602e-01 -3.6816289433e+00  diff 5.63e-12 -6.10e-10
+the number of chains is less than 1; sampling not done
+term 1 t 10: Stan +1.5446057286e-02 -4.7019379178e-02  FD +1.5446057303e-02 -4.7019379867e-02  diff -1.63e-11 6.90e-10
+the number of chains is less than 1; sampling not done
+term 1 t 13: Stan +4.5018277433e-12 -7.6190032598e-12  FD +4.5018284751e-12 -7.6190069180e-12  diff -7.32e-19 3.66e-18
+the number of chains is less than 1; sampling not done
+term 2 t  1: Stan -1.1358506295e+01 -6.7999666545e+00  FD -1.1358506295e+01 -6.7999666546e+00  diff 1.77e-10 5.64e-11
+the number of chains is less than 1; sampling not done
+term 2 t  4: Stan -3.2563041216e+00 -6.6969861404e+00  FD -3.2563041216e+00 -6.6969861404e+00  diff 2.56e-11 -2.76e-11
+the number of chains is less than 1; sampling not done
+term 2 t  7: Stan +2.5933631125e-02 -4.4709663516e+00  FD +2.5933631131e-02 -4.4709663509e+00  diff -6.66e-12 -7.14e-10
+the number of chains is less than 1; sampling not done
+term 2 t 10: Stan +2.3937681237e-02 -7.0571188874e-02  FD +2.3937681263e-02 -7.0571189835e-02  diff -2.66e-11 9.61e-10
+the number of chains is less than 1; sampling not done
+term 2 t 13: Stan +0.0000000000e+00 +0.0000000000e+00  FD +8.8327133069e-12 -1.4856350983e-11  diff -8.83e-12 1.49e-11
+the number of chains is less than 1; sampling not done
+term 3 t  1: Stan +5.5961383459e-02 +0.0000000000e+00  FD +5.5961383459e-02 +0.0000000000e+00  diff -6.12e-13 0.00e+00
+the number of chains is less than 1; sampling not done
+term 3 t  4: Stan +5.5961383459e-02 +0.0000000000e+00  FD +5.5961383459e-02 +0.0000000000e+00  diff -6.12e-13 0.00e+00
+the number of chains is less than 1; sampling not done
+term 3 t  7: Stan +5.5961383459e-02 +0.0000000000e+00  FD +5.5961383459e-02 +0.0000000000e+00  diff -6.12e-13 0.00e+00
+the number of chains is less than 1; sampling not done
+term 3 t 10: Stan +5.5961383459e-02 +0.0000000000e+00  FD +5.5961383459e-02 +0.0000000000e+00  diff -6.12e-13 0.00e+00
+the number of chains is less than 1; sampling not done
+term 3 t 13: Stan +5.5961383459e-02 +0.0000000000e+00  FD +5.5961383459e-02 +0.0000000000e+00  diff -6.12e-13 0.00e+00
+the number of chains is less than 1; sampling not done
+log gamma_p(a=1.1724, x=0.8493): Stan -1.0328157841e+00 +7.7085626752e-01  FD -1.0328157842e+00 +7.7085626752e-01  diff 2.81e-11 6.60e-12
+the number of chains is less than 1; sampling not done
+log gamma_p(a=1.1724, x=6.7216): Stan -5.1323590282e-03 +1.2167446358e-02  FD -5.1323590292e-03 +1.2167446362e-02  diff 9.21e-13 -4.94e-12
+the number of chains is less than 1; sampling not done
+log gamma_p(a=1.1724, x=30.7853): Stan +0.0000000000e+00 +0.0000000000e+00  FD -3.7106727407e-13 +2.5614386456e-12  diff 3.71e-13 -2.56e-12
+StanHeaders 2.39.1 rstan 2.32.7 
