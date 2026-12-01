@@ -97,7 +97,8 @@ def with_defaults(data):
                 "prior_dist_params": [], "overdispersion_index": 0, "week_effect": 1,
                 "day_of_week": [1] * int(d["n_time"]), "obs_scale": False,
                 "fraction_observed": 1.0, "fraction_index": 0,
-                "delay_np_est_groups": [1], "delay_np_est_alpha": [], "delay_np_est_pos": []}
+                "delay_np_est_groups": [1], "delay_np_est_alpha": [], "delay_np_est_pos": [],
+                "delay_id_truncation": 0}
     for name, value in defaults.items():
         d.setdefault(name, value)
     return d
@@ -200,8 +201,17 @@ def malformed(d):
     cases["generation_type_zero"] = dict(d, delay_id_generation_time=0)
     if d["delay_id_reporting"] != 0:
         cases["reporting_type_past_types"] = dict(d, delay_id_reporting=n_types + 1)
-    # As upstream, a nonzero reporting id selects a delay type, so -1 is out of range.
+    # As upstream, a nonzero reporting or truncation id selects a delay type,
+    # so -1 is out of range.
     cases["reporting_type_negative"] = dict(d, delay_id_reporting=-1)
+    if "delay_id_truncation" in typemap:
+        cases["truncation_type_negative"] = dict(d, delay_id_truncation=-1)
+        cases["truncation_type_past_types"] = dict(d, delay_id_truncation=n_types + 1)
+        cases["case_time_past_window"] = dict(
+            d, case_times=as_list(d["case_times"])[:-1] + [int(d["n_centre"]) + 1]) \
+            if as_list(d["cases"]) else None
+        if cases["case_time_past_window"] is None:
+            del cases["case_time_past_window"]
     groups_np = as_list(d["delay_np_pmf_groups"])
     cases["np_group_before_start"] = dict(
         d, delay_np_pmf_groups=[groups_np[0], groups_np[0] - 1] + groups_np[2:])
@@ -232,6 +242,8 @@ def empty_delay_types(d):
     empty = len(types_groups)
     cases = {"empty_generation_type": dict(extended, delay_id_generation_time=empty),
              "empty_reporting_type": dict(extended, delay_id_reporting=empty)}
+    if "delay_id_truncation" in typemap:
+        cases["empty_truncation_type"] = dict(extended, delay_id_truncation=empty)
     out = {}
     for name, case in cases.items():
         args, arrays = bind(case)

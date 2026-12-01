@@ -1,7 +1,7 @@
 # Fixed-point references for the delay layout of the shared model: composed
-# nonparametric delays (stage 1) and estimated nonparametric delays (stage 2),
-# alone and together with the GP, breakpoints, NB2 and the observation
-# components.
+# nonparametric delays (stage 1), estimated nonparametric delays (stage 2) and
+# truncation (stage 3), alone and together with the GP, breakpoints, NB2 and
+# the observation components.
 #
 # Rscript inst/dev/rk/evidence/delays/make_reference.R \
 #   CACHED_STAN_MODEL OUTPUT_DIRECTORY STAGE...
@@ -132,6 +132,32 @@ plan <- list(
     delays = list(np = list(gt_a, gt_b, c(0.2, 0.5, 0.3), c(0.3, 0.4, 0.3)),
       types = list(c(1L, 2L), c(3L, 4L)), gt = 1L, rep = 2L),
     estimated = list(list(pos = 2:3, alpha = c(3, 7), u = log(c(3.1, 6.8))),
+      list(pos = 6:8, alpha = c(2, 5, 3), u = log(c(1.9, 5.3, 2.8))))),
+  # Stage 3: truncation of the observed window (the first n_centre days).
+  list(stage = "stage3", name = "trunc_nb2_matern32", from = "stationary_matern32", od = 0.25,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.2, 0.5, 0.3), c(0.5, 0.3, 0.2)),
+      types = list(1L, 2L, 3L), gt = 1L, rep = 2L, trunc = 3L)),
+  list(stage = "stage3", name = "trunc_composed_poisson_gp_off", from = "gp_off", family = 0L,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.2, 0.5, 0.3), c(0.6, 0.4), c(0.5, 0.3, 0.2)),
+      types = list(1L, 2L, c(3L, 4L)), gt = 1L, rep = 2L, trunc = 3L)),
+  list(stage = "stage3", name = "trunc_no_reporting_nb2_SE", from = "SE_stationary_matern32", od = 0.25,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.7, 0.2, 0.1)),
+      types = list(1L, 2L), gt = 1L, rep = 0L, trunc = 2L)),
+  list(stage = "stage3", name = "trunc_longer_than_window_short_series", from = "one_basis_short_series",
+    od = 0.25,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.2, 0.5, 0.3), c(0.4, 0.3, 0.2, 0.1)),
+      types = list(1L, 2L, 3L), gt = 1L, rep = 2L, trunc = 3L)),
+  list(stage = "stage3", name = "trunc_estimated_nb2_hold", from = "nonstationary_hold", od = 0.25,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.2, 0.5, 0.3), c(0.5, 0.3, 0.2)),
+      types = list(1L, 2L, 3L), gt = 1L, rep = 2L, trunc = 3L),
+    estimated = list(list(pos = 8:10, alpha = c(3, 2, 1), u = log(c(2.6, 1.7, 1.2))))),
+  list(stage = "stage3", name = "all_truncated_SE_length100_basis16", from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
+    delays = list(np = list(gt_a, gt_b, c(0.2, 0.5, 0.3), c(0.3, 0.4, 0.3), c(0.3, 0.3, 0.2, 0.1, 0.1)),
+      types = list(c(1L, 2L), c(3L, 4L), 5L), gt = 1L, rep = 2L, trunc = 3L),
+    estimated = list(list(pos = 2:3, alpha = c(3, 7), u = log(c(3.1, 6.8))),
       list(pos = 6:8, alpha = c(2, 5, 3), u = log(c(1.9, 5.3, 2.8)))))
 )
 
@@ -179,6 +205,7 @@ groups <- lapply(selected, function(item) {
     d$delay_types_groups <- as.integer(cumsum(c(1L, lengths(item$delays$types))))
     d$delay_id_generation_time <- item$delays$gt
     d$delay_id_reporting <- item$delays$rep
+    d$delay_id_truncation <- if (is.null(item$delays$trunc)) 0L else as.integer(item$delays$trunc)
   }
   # Estimated delays: each entry gives the positions in delay_np_pmf, their
   # gamma shapes and the starting unconstrained (log raw) coordinates.

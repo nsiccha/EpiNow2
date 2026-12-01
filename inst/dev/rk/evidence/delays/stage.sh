@@ -6,7 +6,7 @@
 #
 #   bash inst/dev/rk/evidence/delays/stage.sh STAGE OUTPUT_DIRECTORY
 #
-# STAGE is stage1 or stage2; the reference points of every stage up to STAGE
+# STAGE is stage1, stage2 or stage3; the reference points of every stage up to STAGE
 # are checked, and the previous stage's accepted points are the regression.
 # Emission, wrapper and build reuse ../observation-params/.
 set -uo pipefail
@@ -22,6 +22,9 @@ case $stage in
   stage2) stages="stage1 stage2"
     previous=18931e909db0b918b97e94c82044e02538916bf4 # stage 1 model 21627ba8
     earlier=(stage1) ;;
+  stage3) stages="stage1 stage2 stage3"
+    previous=cbc90c467dd10639f84ba06114ddeadcdeced282 # stage 2 model 21dbebc1
+    earlier=(stage2) ;;
   *) echo "unknown stage $stage"; exit 64 ;;
 esac
 set -e

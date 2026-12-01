@@ -71,7 +71,7 @@ end
     week_effect::Int64, day_of_week::Vector{Int64}, obs_scale::Bool,
     fraction_observed::Float64, fraction_index::Int64,
     delay_np_est_groups::Vector{Int64}, delay_np_est_alpha::Vector{Float64},
-    delay_np_est_pos::Vector{Int64}) = begin
+    delay_np_est_pos::Vector{Int64}, delay_id_truncation::Int64) = begin
 
     # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...,
     #      log(alpha), rho, eta..., params..., week..., log(delay_np_est_raw)...]
@@ -498,10 +498,38 @@ end
         positive_log_jacobian + breakpoint_log_prior +
         normal(initial_guess, initial_sd).logpdf(q[2]) + params_log_prior +
         params_log_jacobian + week_log_jacobian + delay_np_log_prior
+    # Upstream truncate_obs: the observed window is the first n_centre days.
+    # With a truncation delay (any nonzero delay_id_truncation, as upstream),
+    # its last days are multiplied by the reversed cumulative truncation PMF.
+    truncation_pmf = delay_id_truncation != 0 ?
+        composed_delay_pmf(delay_np_pmf_use, delay_np_pmf_groups, delay_types_groups,
+            delay_types_id, delay_id_truncation) :
+        zeros(0)
+    truncation_rev_cmf = begin
+        cmf = zeros(length(truncation_pmf))
+        running = 0.0
+        for k in eachindex(truncation_pmf)
+            running += truncation_pmf[k]
+            cmf[length(truncation_pmf) - k + 1] = running
+        end
+        cmf
+    end
+    obs_reports = begin
+        out = zeros(n_centre)
+        for day in 1:n_centre
+            out[day] = reports[day]
+        end
+        joint = min(n_centre, length(truncation_rev_cmf))
+        for j in 1:joint
+            out[n_centre - joint + j] = out[n_centre - joint + j] *
+                truncation_rev_cmf[length(truncation_rev_cmf) - joint + j]
+        end
+        out
+    end
     log_lik = begin
         terms = zeros(length(cases))
         for i in eachindex(cases)
-            rate = reports[case_times[i]]
+            rate = obs_reports[case_times[i]]
             terms[i] = obs_weight * if observation_family == 1
                 # Upstream reporting_phi has no density clamp or RNG fallback.
                 phi = 1.0 / (dispersion * dispersion)
@@ -539,5 +567,5 @@ function primary_rt_delay_fixture()
        week_effect = Int64(1), day_of_week = ones(Int64, 15),
        obs_scale = false, fraction_observed = 1.0, fraction_index = Int64(0),
        delay_np_est_groups = Int64[1], delay_np_est_alpha = Float64[],
-       delay_np_est_pos = Int64[])
+       delay_np_est_pos = Int64[], delay_id_truncation = Int64(0))
 end

@@ -39,7 +39,22 @@ with_delay_defaults <- function(d) {
   if (is.null(d$delay_np_est_groups)) d$delay_np_est_groups <- 1L
   if (is.null(d$delay_np_est_alpha)) d$delay_np_est_alpha <- numeric()
   if (is.null(d$delay_np_est_pos)) d$delay_np_est_pos <- integer()
+  if (is.null(d$delay_id_truncation)) d$delay_id_truncation <- 0L
   d
+}
+# Upstream truncate_obs on the observed window (the first n_centre days): its
+# last days are multiplied by the reversed cumulative truncation PMF.
+truncated_reports <- function(reports, d, pmf_used) {
+  obs <- reports[seq_len(d$n_centre)]
+  if (d$delay_id_truncation > 0L) {
+    used <- d
+    used$delay_np_pmf <- pmf_used
+    rev_cmf <- rev(cumsum(compose_pmf(delay_components(used, d$delay_id_truncation))))
+    joint <- min(length(obs), length(rev_cmf))
+    at <- length(obs) - joint + seq_len(joint)
+    obs[at] <- obs[at] * rev_cmf[length(rev_cmf) - joint + seq_len(joint)]
+  }
+  obs
 }
 combined_np_pmf <- function(d, raw) {
   pmf <- as.numeric(d$delay_np_pmf)
@@ -56,7 +71,7 @@ split_delay_coordinates <- function(q, d) {
   list(rest = q[seq_len(n_rest)], u = q[n_rest + seq_len(n_est)])
 }
 delay_reference <- function(q, d, base = primary_rt_delay_reference) {
-  d <- with_delay_defaults(d)
+  d <- with_observation_defaults(with_delay_defaults(d))
   parts <- split_delay_coordinates(q, d)
   raw <- exp(parts$u)
   used <- d
@@ -66,6 +81,16 @@ delay_reference <- function(q, d, base = primary_rt_delay_reference) {
   delay_np_log_jacobian <- sum(parts$u)
   value$delay_np_est_raw <- raw
   value$delay_np_pmf_use <- used$delay_np_pmf
+  value$obs_reports <- truncated_reports(value$reports, d, used$delay_np_pmf)
+  # The likelihood reads the observed reports, as upstream's report_lp does.
+  dispersion <- if (d$overdispersion_index > 0L) value$params[d$overdispersion_index]
+    else d$reporting_overdispersion
+  mu <- value$obs_reports[d$case_times]
+  log_lik <- d$obs_weight * if (d$observation_family == 1L) {
+    dnbinom(d$cases, size = 1 / dispersion^2, mu = mu, log = TRUE)
+  } else dpois(d$cases, mu, log = TRUE)
+  value$log_density <- value$log_density - sum(value$log_lik) + sum(log_lik)
+  value$log_lik <- log_lik
   value$log_prior <- value$log_prior + delay_np_log_prior + delay_np_log_jacobian
   value$transform_log_jacobian <- value$transform_log_jacobian + delay_np_log_jacobian
   value$log_density <- value$log_density + delay_np_log_prior + delay_np_log_jacobian
@@ -87,6 +112,7 @@ delay_stan_data <- function(d) {
   s$delay_types_groups <- as.array(as.integer(d$delay_types_groups))
   s$delay_id_generation_time <- as.integer(d$delay_id_generation_time)
   s$delay_id_reporting <- as.integer(d$delay_id_reporting)
+  s$delay_id_truncation <- as.integer(d$delay_id_truncation)
   groups <- as.integer(d$delay_np_est_groups)
   s$delay_n_np_est <- length(groups) - 1L
   s$delay_np_est_length <- length(d$delay_np_est_alpha)
