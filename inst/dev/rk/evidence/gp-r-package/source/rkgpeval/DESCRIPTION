@@ -1,7 +1,7 @@
 Package: rkgpeval
 Type: Package
 Title: Precompiled ReactiveKernels Gaussian Process Model Evaluator
-Version: 0.0.4
+Version: 0.0.5
 Authors@R: person("Package", "Maintainer", role = c("aut", "cre"), email = "maintainer@example.org")
 Description: A developer evaluator for an EpiNow2-derived ReactiveKernels
     model, with Gaussian process basis preparation, density evaluation and

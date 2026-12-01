@@ -69,7 +69,8 @@ Required data fields:
     \item{\code{reporting_overdispersion}}{Float64 storage.}
     \item{\code{gp_squared_exponential}}{Bool storage.}
 }
-The observation fields below are optional. A field that is left out takes the
+The observation fields below are optional, except that \code{day_of_week} is
+required when \code{week_effect} is not 1. A field that is left out takes the
 value that switches its component off, given in brackets.
 \describe{
     \item{\code{params_lower}, \code{params_upper}}{Vector(Float64) storage: the

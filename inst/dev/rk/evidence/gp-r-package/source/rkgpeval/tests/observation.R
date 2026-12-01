@@ -62,8 +62,12 @@ for (g in groups) {
         short_days$day_of_week <- head(short_days$day_of_week, -1L)
         past_week <- short_days
         past_week$day_of_week <- c(short_days$day_of_week, g$data$week_effect + 1L)
+        missing_days <- g$data
+        missing_days$day_of_week <- NULL
         stopifnot(fails(gp_evaluate(p$q, short_days, "full")),
-                  fails(gp_evaluate(p$q, past_week, "full")))
+                  fails(gp_evaluate(p$q, past_week, "full")),
+                  fails(gp_evaluate(p$q, missing_days, "full")),
+                  fails(gp_trajectories(p$q, missing_days)))
     }
     if (isTRUE(g$data$obs_scale)) {
         past_fraction <- g$data
