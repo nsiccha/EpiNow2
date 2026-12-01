@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Check a compiled observation-model library against fixed reference points.
 
-The library exports the emitted portable cut epinow2_observation and its
-ordinary static-Enzyme wrapper (_value, _gradient; only q active). Each
+The library exports the emitted portable cut (epinow2_observation, or the
+name given with --symbol) and its ordinary static-Enzyme wrapper (_value,
+_gradient; only q active). Each
 reference point is compared with the independent R oracle, its finite
 differences and the cached upstream Stan gradient (after the attribution of
 Stan's implicit-root growth derivative). Calls repeat with unchanged input
@@ -27,6 +28,7 @@ parser.add_argument("--schema", required=True, type=Path)
 parser.add_argument("--output", required=True, type=Path)
 parser.add_argument("--regression", type=Path, help="combined-nb2-gp reference.json")
 parser.add_argument("--regression-saved", type=Path, help="combined-nb2-gp llvm-results.json")
+parser.add_argument("--symbol", default="epinow2_observation", help="exported name of the cut")
 options = parser.parse_args()
 
 lib = C.CDLL(str(options.library.resolve(strict=True)))
@@ -50,9 +52,12 @@ def signature():
 
 
 for suffix, extra, restype in (("_value", [], f), ("_gradient", [pf], None), ("", [pf], C.c_int)):
-    function = getattr(lib, "epinow2_observation" + suffix)
+    function = getattr(lib, options.symbol + suffix)
     function.argtypes = signature() + extra
     function.restype = restype
+
+
+cut, cut_value, cut_gradient = (getattr(lib, options.symbol + suffix) for suffix in ("", "_value", "_gradient"))
 
 
 def number(value):
@@ -106,11 +111,11 @@ def evaluate(data, repeats=3):
     q_length = len(data["q"]) if isinstance(data["q"], list) else 1
     results = []
     for _ in range(repeats):
-        value = lib.epinow2_observation_value(*args)
+        value = cut_value(*args)
         gradient = (f * q_length)()
-        lib.epinow2_observation_gradient(*args, gradient)
+        cut_gradient(*args, gradient)
         status_value = f(123456.0)
-        status = lib.epinow2_observation(*args, C.byref(status_value))
+        status = cut(*args, C.byref(status_value))
         assert status == 0 and status_value.value == value, ("status", status)
         assert snapshot(arrays) == before, "input bytes changed"
         results.append((value, list(gradient)))
@@ -122,7 +127,7 @@ def status_of(data):
     args, arrays = bind(data)
     before = snapshot(arrays)
     out = f(123456.0)
-    status = lib.epinow2_observation(*args, C.byref(out))
+    status = cut(*args, C.byref(out))
     assert snapshot(arrays) == before and out.value == 123456.0, "malformed call wrote"
     return status
 
