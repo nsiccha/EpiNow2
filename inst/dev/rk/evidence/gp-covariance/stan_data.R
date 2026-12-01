@@ -92,7 +92,7 @@ primary_rt_delay_stan_parameters <- function(q,d) {
 # Extended model mapper; same main Stan program and direct pointwise evaluator.
 primary_gp_stan_data <- function(d) {
   s <- primary_rt_delay_stan_data(d)
-  s$L <- d$gp_L; s$M <- as.integer(d$gp_M); s$gp_type <- if(d$gp_squared_exponential)0L else 2L; s$nu <- if(d$gp_squared_exponential)Inf else 1.5
+  s$L <- d$gp_L; s$M <- as.integer(d$gp_M); kernel <- gp_kernel(d); s$gp_type <- kernel$type; s$nu <- if(kernel$type == 0L)Inf else kernel$nu
   s$fixed <- as.integer(!d$gp_on); s$stationary <- as.integer(d$gp_stationary)
   s$future_fixed <- as.integer(d$gp_future_fixed); s$fixed_from <- d$gp_fixed_from
   if(d$gp_on) {

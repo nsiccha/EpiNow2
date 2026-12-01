@@ -93,6 +93,11 @@ def with_defaults(data):
     d = dict(data)
     if "generation_pmf" in d:
         d = one_component_layout(d)
+    # Earlier data choose the kernel with gp_squared_exponential: upstream's
+    # gp_type 0, or the Matérn 3/2 (gp_type 2, nu 1.5).
+    if "gp_squared_exponential" in d and "gp_type" not in d:
+        d["gp_type"] = 0 if d.pop("gp_squared_exponential") else 2
+        d["nu"] = 1.5
     defaults = {"params_lower": [], "params_upper": [], "prior_dist": [],
                 "prior_dist_params": [], "overdispersion_index": 0, "week_effect": 1,
                 "day_of_week": [1] * int(d["n_time"]), "obs_scale": False,
@@ -297,6 +302,15 @@ def undefined_inputs(d):
         value = f(123456.0)
         status = cut(*args, C.byref(value))
         out["unknown_delay_dist"] = (status, value.value, density_reads_delay(d, 1))
+    # A kernel upstream rejects: the periodic one (not here yet) and a Matérn
+    # order other than 0.5, 1.5 or 2.5.
+    if "gp_type" in typemap and d["gp_on"]:
+        for name, case in (("unsupported_gp_type", dict(d, gp_type=1)),
+                           ("unsupported_matern_nu", dict(d, gp_type=2, nu=1.0))):
+            args, arrays = bind(case)
+            value = f(123456.0)
+            status = cut(*args, C.byref(value))
+            out[name] = (status, value.value, True)
     return out
 
 

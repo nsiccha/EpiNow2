@@ -7,7 +7,7 @@
 #   bash inst/dev/rk/evidence/delays/stage.sh STAGE OUTPUT_DIRECTORY
 #
 # STAGE is stage1 to stage4, parametric1 to parametric4, population1,
-# backcalc1, combined1, gpprior1 or rtprior1; the reference points of every stage up to STAGE are checked, and
+# backcalc1, combined1, gpprior1, rtprior1 or matern1; the reference points of every stage up to STAGE are checked, and
 # the previous stage's accepted points are the regression. The parametric,
 # population and back-calculation stages use ReactiveKernels 0.1.469 and
 # libEnzyme 71799732, and start from the model with the GP coefficients formed
@@ -66,10 +66,13 @@ case $stage in
     # The R0 lognormal is now evaluated on R[1], as upstream's is, rather than
     # on log R[1]; log(exp(log R[1])) can differ from log R[1] by one ulp.
     native_tolerance=--tolerance=1e-15 ;;
+  matern1) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4 population1 backcalc1 combined1 gpprior1 rtprior1 matern1"
+    previous=a40e58382cc5e6086b184a9e836abeb68f9c8e5d # R0 prior stage model 76668dd2
+    earlier=(rtprior1) ;; # its points include every earlier point
   *) echo "unknown stage $stage"; exit 64 ;;
 esac
 case $stage in
-  parametric*|population*|backcalc*|combined*|gpprior*|rtprior*)
+  parametric*|population*|backcalc*|combined*|gpprior*|rtprior*|matern*)
     env=.cache/rk/rk0469/env # ReactiveKernels 06c4172c (0.1.469), RKDK 0.1.23, Julia 1.10
     export ENZYME_PLUGIN=/home/niko/scratch/kb-agent-artifacts/Enzyme/enzyme-static-71799732/LLVMEnzyme-21.so
     echo "c455823b3786d4915aff37e6a906b2c3b1034216f2245013cd934a7635b8f02b  $ENZYME_PLUGIN" \
@@ -112,7 +115,7 @@ Rscript "$here/make_reference.R" .cache/rk/reference-model.rds "$out/reference" 
   > "$out/reference/reference.log" 2>&1
 grep -E 'spread|Evaluated' "$out/reference/reference.log"
 case $stage in
-  population*|backcalc*|combined*|gpprior*|rtprior*)
+  population*|backcalc*|combined*|gpprior*|rtprior*|matern*)
     echo "== native WANT cuts against the oracle"
     : > "$out/cuts-check.log"
     # Each set of cuts at the points that record all of them.

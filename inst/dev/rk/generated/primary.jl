@@ -311,7 +311,7 @@ end
     rho_prior_meanlog::Float64, rho_prior_sdlog::Float64,
     gp_stationary::Bool, rho_lower::Float64, rho_upper::Float64,
     observation_family::Int64, reporting_overdispersion::Float64,
-    gp_squared_exponential::Bool, params_lower::Vector{Float64},
+    params_lower::Vector{Float64},
     params_upper::Vector{Float64}, prior_dist::Vector{Int64},
     prior_dist_params::Vector{Float64}, overdispersion_index::Int64,
     week_effect::Int64, day_of_week::Vector{Int64}, obs_scale::Bool,
@@ -330,7 +330,8 @@ end
     alpha_estimated::Bool, alpha_value::Float64, alpha_lower::Float64,
     alpha_upper::Float64, alpha_prior_dist::Int64, rho_estimated::Bool,
     rho_value::Float64, rho_prior_dist::Int64, rt_prior_dist::Int64,
-    rt_prior_lower::Float64, rt_prior_upper::Float64) = begin
+    rt_prior_lower::Float64, rt_prior_upper::Float64, gp_type::Int64,
+    nu::Float64) = begin
 
     # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...,
     #      log(alpha), rho, eta..., params..., week..., log(delay_np_est_raw)...,
@@ -393,18 +394,42 @@ end
         weights = zeros(gp_on ? gp_M : 0)
         if gp_on
             rho = 2 * gp_rho / max(gp_dimension - 1, 1)
-            if gp_squared_exponential
+            # Upstream update_gp's kernel: gp_type 0 the squared exponential,
+            # 2 the Matérn of order nu (0.5, 1.5 or 2.5). Upstream rejects any
+            # other combination; the weights, and so the density, are then
+            # undefined (NaN). The periodic kernel (gp_type 1) is not here yet.
+            if gp_type == 0
                 # EpiNow2 diagSPD_EQ: square root of the SE spectrum.
                 factor = gp_alpha * sqrt(sqrt(2 * pi) * rho)
                 exponent = -0.25 * (rho * pi / 2 / gp_L)^2
                 for j in 1:gp_M
                     weights[j] = factor * exp(exponent * j * j)
                 end
-            else
+            elseif gp_type == 2 && nu == 1.5
+                # diagSPD_Matern32.
                 factor = 2 * gp_alpha * (sqrt(3.0) / rho)^1.5
                 for j in 1:gp_M
                     index = pi / (2 * gp_L) * j
                     weights[j] = factor / (3 / (rho * rho) + index * index)
+                end
+            elseif gp_type == 2 && nu == 0.5
+                # diagSPD_Matern12: alpha sqrt(2 / (1 / rho + rho index^2)).
+                for j in 1:gp_M
+                    index = pi / (2 * gp_L) * j
+                    weights[j] = gp_alpha * sqrt(2 / (1 / rho + rho * (index * index)))
+                end
+            elseif gp_type == 2 && nu == 2.5
+                # diagSPD_Matern52: alpha sqrt(16 (sqrt(5) / rho)^5 /
+                # (3 (5 / rho^2 + index^2)^3)).
+                factor = 16 * (sqrt(5.0) / rho)^5
+                for j in 1:gp_M
+                    index = pi / (2 * gp_L) * j
+                    weights[j] = gp_alpha *
+                        sqrt(factor / (3 * (5 / (rho * rho) + index * index)^3))
+                end
+            else
+                for j in 1:gp_M
+                    weights[j] = NaN
                 end
             end
         end
@@ -978,7 +1003,7 @@ function primary_rt_delay_fixture()
        rho_prior_meanlog = log(7.0), rho_prior_sdlog = 0.5,
        gp_stationary = true, rho_lower = 0.0, rho_upper = Inf,
        observation_family = Int64(0), reporting_overdispersion = 0.25,
-       gp_squared_exponential = false, params_lower = Float64[],
+       params_lower = Float64[],
        params_upper = Float64[], prior_dist = Int64[],
        prior_dist_params = Float64[], overdispersion_index = Int64(0),
        week_effect = Int64(1), day_of_week = ones(Int64, 15),
@@ -996,5 +1021,5 @@ function primary_rt_delay_fixture()
        alpha_estimated = true, alpha_value = 0.0, alpha_lower = 0.0,
        alpha_upper = Inf, alpha_prior_dist = Int64(2), rho_estimated = true,
        rho_value = 0.0, rho_prior_dist = Int64(0), rt_prior_dist = Int64(0),
-       rt_prior_lower = 0.0, rt_prior_upper = Inf)
+       rt_prior_lower = 0.0, rt_prior_upper = Inf, gp_type = Int64(2), nu = 1.5)
 end

@@ -12,8 +12,9 @@ then mixed with everything else ("Parametric stage 1" to "Parametric stage
 renewal equation) came next ("Population stage 1"), then back-calculation
 (upstream's `estimate_r = 0`, "Back-calculation stage"), then both with every
 earlier component ("Combined stage"), then the GP's alpha and rho through
-upstream's generic parameters ("GP prior stage 1") and the R0 prior on R[1]
-("R0 prior stage"), with the same drivers.
+upstream's generic parameters ("GP prior stage 1"), the R0 prior on R[1]
+("R0 prior stage") and the Matérn 1/2 and 5/2 kernels ("Matérn stage"), with
+the same drivers.
 
 All checks are fixed-point evaluations. No fits, chains or sampler runs were
 involved, and the cached upstream model (`.cache/rk/reference-model.rds`,
@@ -46,6 +47,7 @@ and meanings. Sizes are run-time inputs.
 | `alpha_estimated`, `alpha_value`, `alpha_lower`, `alpha_upper`, `alpha_prior_dist` | The GP magnitude as upstream's `get_param`: estimated, with Stan's bound transform and a prior family (0 lognormal, 1 gamma, 2 normal) whose two parameters are `alpha_prior_mean` and `alpha_prior_sd` in upstream's order, or fixed at `alpha_value` with no coordinate and no prior. `true`, -, 0, `Inf` and 2 (half-normal) are the earlier behaviour. |
 | `rho_estimated`, `rho_value`, `rho_prior_dist` | The same for the length scale, with the existing `rho_lower`, `rho_upper` and `rho_prior_meanlog`, `rho_prior_sdlog` as bounds and prior parameters. `true`, - and 0 (lognormal) are the earlier behaviour. |
 | `rt_prior_dist`, `rt_prior_lower`, `rt_prior_upper` | Upstream's R0 prior on `R[1]` (`init_priors_lp`): the family, with `rt_meanlog` and `rt_sdlog` as its two parameters, truncated to the bounds. 0, 0 and `Inf` are the earlier behaviour. |
+| `gp_type`, `nu` | Upstream's kernel selection, replacing `gp_squared_exponential` (Matérn stage): 0 the squared exponential, 2 the Matérn of order `nu` (0.5, 1.5 or 2.5); anything else gives a NaN density. Earlier data map `gp_squared_exponential = true` to 0 and `false` to 2 with `nu = 1.5`. |
 
 A child kernel, `composed_delay_pmf`, convolves one type's components in
 order, starting from the first, as upstream `get_delay_rev_pmf` does. The
@@ -169,7 +171,10 @@ exactly the same numbers from that layout as before.
    with `284ef909` (the combined stage, landed as `7e697fa3`) at those and the
    36 back-calculation and combined points (261 in all); the R0 prior stage
    compares with `c9c4483e` (GP prior stage 1) at those and the 18 GP prior
-   points (279 in all), within 1e-15 (scaled), as that stage says why.
+   points (279 in all), within 1e-15 (scaled), as that stage says why; the
+   Matérn stage compares with `a40e5838` (the R0 prior stage) at those and
+   the 15 R0 prior points (294 in all), with earlier data's
+   `gp_squared_exponential` mapped to `gp_type` and `nu`.
 2. Emission, the static Enzyme wrapper and the builds reuse
    `../observation-params/` (`emit.jl`, `make_wrapper.py`, `build.sh`):
    ReactiveKernels `b20a54ee` (0.1.444, RKDK 0.1.20), libEnzyme `6290f193`
@@ -971,6 +976,53 @@ in 69 configurations):
 prints no warnings; Clang prints 1324 `-Wparentheses-equality` and 2
 `-Wincompatible-library-redeclaration` (`rtprior1/clang-build-summary.txt`).
 
+## Matérn stage: the Matérn 1/2 and 5/2 kernels
+
+Model `0b4575cb`, C++ `0975b895` (1239936 bytes). The kernel is now chosen
+the way upstream's `update_gp` chooses it, with `gp_type` and `nu` in place
+of `gp_squared_exponential`. Type 0 is `diagSPD_EQ`; type 2 is
+`diagSPD_Matern12`, `diagSPD_Matern32` or `diagSPD_Matern52` by `nu` of
+0.5, 1.5 or 2.5. Upstream rejects any other combination, so the spectral
+weights, and with them the density, are NaN. The periodic kernel (type 1)
+waits for its own row (todo `0mam5bx`): its spectral density needs a modified
+Bessel function that `cpp_source` does not emit yet. It will only add a case
+here.
+
+Earlier data carry `gp_squared_exponential`. `check_native.jl`,
+`check_compiled.py` and the oracle's defaults map `true` to type 0 and
+`false` to type 2 with `nu = 1.5`, which is what the earlier model computed.
+
+Five configurations, three points each (`matern1/reference.json`, 222 points
+in 74 configurations), each order with both forms of the GP:
+
+- Matérn 1/2, the stationary GP, NB2;
+- Matérn 5/2, the stationary GP, Poisson, more basis functions;
+- Matérn 1/2, the increment form with a held forecast, NB2;
+- Matérn 5/2, the increment form without breakpoints, NB2;
+- Matérn 5/2 over 100 days with 16 basis functions and the observation
+  components.
+
+**Native LLVM: pass** (`matern1/llvm-results.json`, `matern1/receipt.json`).
+No runtime activity.
+
+- References: Stan minus oracle is constant within each configuration (spread
+  at most 5.7e-12), and Stan's transform Jacobian equals the oracle's within
+  7.8e-14.
+- The new points: density within 3.9e-12 of the oracle and gradient within
+  8.0e-9 (scaled) of finite differences. Against Stan they are explained by
+  the growth attribution to 3.8e-8 absolute (raw differences up to 9.4e-4).
+- In every configuration with the GP, the periodic type and a Matérn order of
+  1.0 give a NaN density with status 0 (`undefined_inputs`).
+- Repeats, input preservation, malformed-input refusal and recovery pass in
+  every configuration, and the earlier cuts are unchanged.
+- Native Julia agrees exactly (`===`) with `a40e5838` at all 294 earlier
+  points, and the 207 R0-prior-stage points reproduce their saved outputs bit
+  for bit, gradients included.
+
+**Portable C: pass**, bit-identical to native LLVM at all 222 points. GCC
+prints no warnings; Clang prints 1345 `-Wparentheses-equality` and 2
+`-Wincompatible-library-redeclaration` (`matern1/clang-build-summary.txt`).
+
 ## Reproduce
 
 From the repository root, under a compute token:
@@ -985,8 +1037,8 @@ python3 inst/dev/rk/evidence/observation-params/write_receipt.py \
 `18931e90`, `cbc90c46` and `713a75a8`. `parametric1` to `parametric4` reproduce
 the lognormal, gamma, Weibull and mixed stages, `population1` the population
 stage, `backcalc1` the back-calculation stage, `combined1` the combined stage,
-`gpprior1` the first GP prior stage and `rtprior1` the R0 prior stage; they
-need the RK 0.1.469 environment `.cache/rk/rk0469/env` (ReactiveKernels
+`gpprior1` the first GP prior stage, `rtprior1` the R0 prior stage and
+`matern1` the Matérn stage; they need the RK 0.1.469 environment `.cache/rk/rk0469/env` (ReactiveKernels
 `06c4172c` and its RKDK, resolved by the repository resolver).
 
 Enzyme's output text varies between runs (snag `enzyme-plugin-de-611083fc`),
@@ -994,7 +1046,7 @@ so compare a rebuild by its outputs, not by library hashes. The full stage
 output, including the emitted C++, IR, `kernel.c` and libraries, is in the
 durable copies `~/scratch/kb-agent-artifacts/EpiNow2-rk/delays/stage1` to
 `stage4`, `parametric1` to `parametric4`, `population1`, `backcalc1`,
-`combined1`, `gpprior1` and `rtprior1`.
+`combined1`, `gpprior1`, `rtprior1` and `matern1`.
 
 The earlier increments' drivers (`../observation-params/` and before) take
 the previous inputs. Run them against the model of their own commit

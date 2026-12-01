@@ -4,9 +4,9 @@
 # (parametric1 to parametric4: lognormal, gamma, Weibull, mixed) and
 # susceptible depletion (population1), back-calculation (backcalc1), and both
 # with every earlier component (combined1), then the GP's alpha and rho through
-# upstream's generic parameters (gpprior1) and the R0 prior on R[1]
-# (rtprior1), alone and together with the GP, breakpoints, NB2 and the
-# observation components.
+# upstream's generic parameters (gpprior1), the R0 prior on R[1] (rtprior1)
+# and the Matérn 1/2 and 5/2 kernels (matern1), alone and together with the
+# GP, breakpoints, NB2 and the observation components.
 #
 # Rscript inst/dev/rk/evidence/delays/make_reference.R \
 #   CACHED_STAN_MODEL OUTPUT_DIRECTORY STAGE...
@@ -495,7 +495,22 @@ plan <- list(
     week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
     params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
       param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
-    rt = list(dist = 1L, prior = c(10, 9), lower = 0, upper = 5))
+    rt = list(dist = 1L, prior = c(10, 9), lower = 0, upper = 5)),
+  # Matérn 1: upstream's gp_type 2 with nu 0.5 and 2.5, each with the
+  # stationary GP and the increment form.
+  list(stage = "matern1", name = "matern12_stationary_nb2", from = "stationary_matern32",
+    od = 0.25, kernel = list(type = 2L, nu = 0.5)),
+  list(stage = "matern1", name = "matern52_stationary_poisson_more_basis", from = "more_basis",
+    family = 0L, kernel = list(type = 2L, nu = 2.5)),
+  list(stage = "matern1", name = "matern12_increment_nb2_hold", from = "nonstationary_hold",
+    od = 0.25, kernel = list(type = 2L, nu = 0.5)),
+  list(stage = "matern1", name = "matern52_increment_nb2_no_breakpoints",
+    from = "nonstationary_no_breakpoints", od = 0.25, kernel = list(type = 2L, nu = 2.5)),
+  list(stage = "matern1", name = "matern52_all_length100_basis16", from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
+    kernel = list(type = 2L, nu = 2.5))
 )
 
 offsets_for <- function(n) {
@@ -613,6 +628,11 @@ groups <- lapply(selected, function(item) {
     }
   }
   if (!is.null(item$growth)) d$growth_method <- item$growth
+  # The kernel: upstream's gp_type and nu.
+  if (!is.null(item$kernel)) {
+    d$gp_type <- item$kernel$type
+    d$nu <- item$kernel$nu
+  }
   # The R0 prior: family, its two parameters and the truncation bounds.
   if (!is.null(item$rt)) {
     d$rt_prior_dist <- item$rt$dist

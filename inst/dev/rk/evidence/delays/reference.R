@@ -113,6 +113,11 @@ with_delay_defaults <- function(d) {
   # The R0 prior as before: lognormal above 0.
   defaults <- list(rt_prior_dist = 0L, rt_prior_lower = 0, rt_prior_upper = Inf)
   for (name in names(defaults)) if (is.null(d[[name]])) d[[name]] <- defaults[[name]]
+  # The kernel as upstream's gp_type and nu, in place of gp_squared_exponential.
+  kernel <- gp_kernel(d)
+  d$gp_type <- kernel$type
+  d$nu <- kernel$nu
+  d$gp_squared_exponential <- NULL
   d
 }
 # Upstream calculate_Rt (Cori et al.): each day's infections over 1e-5 plus
