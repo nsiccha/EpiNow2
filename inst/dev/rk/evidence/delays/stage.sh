@@ -6,9 +6,12 @@
 #
 #   bash inst/dev/rk/evidence/delays/stage.sh STAGE OUTPUT_DIRECTORY
 #
-# STAGE is stage1 to stage4; the reference points of every stage up to STAGE
-# are checked, and the previous stage's accepted points are the regression.
-# Emission, wrapper and build reuse ../observation-params/.
+# STAGE is stage1 to stage4, or parametric1 to parametric4; the reference
+# points of every stage up to STAGE are checked, and the previous stage's
+# accepted points are the regression. The parametric stages use ReactiveKernels
+# 0.1.469 and libEnzyme 71799732, and start from the model with the GP
+# coefficients formed once (../gp-coefficients/). Emission, wrapper and build
+# reuse ../observation-params/.
 set -uo pipefail
 stage=$1
 out=$(mkdir -p "$2" && cd "$2" && pwd)
@@ -28,7 +31,19 @@ case $stage in
   stage4) stages="stage1 stage2 stage3 stage4"
     previous=713a75a843a408577efd192e9cd03b228146b224 # stage 3 model d7264202
     earlier=(stage3) ;;
+  parametric1) stages="stage1 stage2 stage3 stage4 parametric1"
+    previous=f02c64893ddf1b906f7171c467b09a1b2a1a09d6 # GP coefficients model f5736673
+    earlier=(stage4)
+    # The stage-4 points' saved outputs for that model.
+    saved_stage4=inst/dev/rk/evidence/gp-coefficients/llvm-results.json ;;
   *) echo "unknown stage $stage"; exit 64 ;;
+esac
+case $stage in
+  parametric*)
+    env=.cache/rk/rk0469/env # ReactiveKernels 06c4172c (0.1.469), RKDK 0.1.23, Julia 1.10
+    export ENZYME_PLUGIN=/home/niko/scratch/kb-agent-artifacts/Enzyme/enzyme-static-71799732/LLVMEnzyme-21.so
+    echo "c455823b3786d4915aff37e6a906b2c3b1034216f2245013cd934a7635b8f02b  $ENZYME_PLUGIN" \
+      | sha256sum -c - ;;
 esac
 set -e
 echo "== emission"
@@ -47,7 +62,9 @@ for e in "${earlier[@]}"; do
   python3 "$observation/julia_inputs.py" "$here/$e/schema.json" "$here/$e/reference.json" \
     "$out/delay_${e}_points.jl"
   earlier_points+=("$out/delay_${e}_points.jl")
-  regressions+=(--regression "$here/$e/reference.json" "$here/$e/llvm-results.json")
+  saved="$here/$e/llvm-results.json"
+  [ "$e" = stage4 ] && [ -n "${saved_stage4:-}" ] && saved=$saved_stage4
+  regressions+=(--regression "$here/$e/reference.json" "$saved")
 done
 julia --startup-file=no --project="$env" "$here/check_native.jl" "$previous" \
   "$out/combined_points.jl" "$out/observation_points.jl" "${earlier_points[@]}" \

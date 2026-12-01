@@ -53,6 +53,10 @@ function check_native(previous::AbstractString, points_files; tolerance = nothin
             a = Base.invokelatest(old_query, values(ordered(old_fixture, previous_inputs))...)
             full = ordered(old_fixture, previous_inputs)
             current = haskey(old_fixture, :generation_pmf) ? delay_layout(full) : full
+            # Every component of earlier data is nonparametric.
+            if haskey(new_fixture, :delay_types_p) && !haskey(current, :delay_types_p)
+                current = merge(current, (delay_types_p = zeros(Int64, length(current.delay_types_id)),))
+            end
             b = Base.invokelatest(new_query, values(ordered(new_fixture, current))...)
             total += 1
             identical += a === b

@@ -16,11 +16,60 @@ compose_pmf <- function(parts) {
     out
   }, parts)
 }
+# Upstream discretised_pmf: the delay censored by a uniform primary window of
+# one day, F*(d) = integral of F over [d - 1, d], truncated at delay_max + 1 and
+# renormalised. The closed form is d F(d) - (d - 1) F(d - 1) - (G(d) - G(d - 1)),
+# where G(t) is the partial expectation E[T; T <= t] term of each family:
+# lognormal (1) E F(t; mu + sigma^2, sigma); gamma (2) E F(t; shape + 1, rate);
+# Weibull (3) scale * P(1 + 1/shape, (t/scale)^shape) * Gamma(1 + 1/shape).
+censored_cdf <- function(t, dist, a, b) {
+  if (t <= 0) return(c(0, 0))
+  term <- switch(as.character(dist),
+    "1" = c(t * plnorm(t, a, b), exp(a + b^2 / 2) * plnorm(t, a + b^2, b)),
+    "2" = c(t * pgamma(t, a, rate = b), a / b * pgamma(t, a + 1, rate = b)),
+    "3" = c(t * pweibull(t, a, b),
+      b * pgamma((t / b)^a, 1 + 1 / a) * gamma(1 + 1 / a)),
+    stop("unknown delay_dist ", dist))
+  term
+}
+parametric_pmf <- function(dist, a, b, delay_max) {
+  n <- delay_max + 1L
+  cdf <- vapply(0:n, function(t) {
+    now <- censored_cdf(t, dist, a, b)
+    before <- censored_cdf(t - 1, dist, a, b)
+    if (t == 0) 0 else now[1] - before[1] - (now[2] - before[2])
+  }, numeric(1))
+  diff(cdf) / cdf[n + 1L]
+}
+# A numerical-integration cross-check of the closed form, used by
+# make_reference.R: F*(d) as the integral of the family's CDF over [d - 1, d].
+parametric_pmf_by_integration <- function(dist, a, b, delay_max) {
+  family_cdf <- switch(as.character(dist),
+    "1" = function(x) plnorm(x, a, b),
+    "2" = function(x) pgamma(x, a, rate = b),
+    "3" = function(x) pweibull(x, a, b))
+  n <- delay_max + 1L
+  censored <- vapply(seq_len(n), function(d) {
+    integrate(family_cdf, max(d - 1, 0), d, rel.tol = 1e-12, abs.tol = 0)$value
+  }, numeric(1))
+  diff(c(0, censored)) / censored[n]
+}
+# Stan's lower-bound transform; an infinite lower bound is the identity.
+delay_params_value <- function(d, u) {
+  ifelse(is.finite(d$delay_params_lower), d$delay_params_lower + exp(u), u)
+}
 delay_components <- function(d, id) {
   if (id == 0L) return(list())
   members <- seq.int(d$delay_types_groups[id], d$delay_types_groups[id + 1L] - 1L)
-  lapply(d$delay_types_id[members], function(np) {
-    d$delay_np_pmf[seq.int(d$delay_np_pmf_groups[np], d$delay_np_pmf_groups[np + 1L] - 1L)]
+  lapply(members, function(c) {
+    k <- d$delay_types_id[c]
+    if (length(d$delay_types_p) && d$delay_types_p[c] != 0L) {
+      first <- d$delay_params_groups[k]
+      parametric_pmf(d$delay_dist[k], d$delay_params[first], d$delay_params[first + 1L],
+        d$delay_max[k])
+    } else {
+      d$delay_np_pmf[seq.int(d$delay_np_pmf_groups[k], d$delay_np_pmf_groups[k + 1L] - 1L)]
+    }
   })
 }
 # The composed generation-time and reporting PMFs under the names the
@@ -42,16 +91,22 @@ with_delay_defaults <- function(d) {
   if (is.null(d$delay_id_truncation)) d$delay_id_truncation <- 0L
   if (is.null(d$any_accumulate)) d$any_accumulate <- FALSE
   if (is.null(d$accumulate)) d$accumulate <- integer()
+  if (is.null(d$delay_types_p)) d$delay_types_p <- rep(0L, length(d$delay_types_id))
+  for (name in c("delay_max", "delay_dist", "delay_weight")) {
+    if (is.null(d[[name]])) d[[name]] <- integer()
+  }
+  for (name in c("delay_params_lower", "delay_params_mean", "delay_params_sd")) {
+    if (is.null(d[[name]])) d[[name]] <- numeric()
+  }
+  if (is.null(d$delay_params_groups)) d$delay_params_groups <- 1L
   d
 }
 # Upstream truncate_obs on the observed window (the first n_centre days): its
 # last days are multiplied by the reversed cumulative truncation PMF.
-truncated_reports <- function(reports, d, pmf_used) {
+truncated_reports <- function(reports, d) {
   obs <- reports[seq_len(d$n_centre)]
   if (d$delay_id_truncation > 0L) {
-    used <- d
-    used$delay_np_pmf <- pmf_used
-    rev_cmf <- rev(cumsum(compose_pmf(delay_components(used, d$delay_id_truncation))))
+    rev_cmf <- rev(cumsum(compose_pmf(delay_components(d, d$delay_id_truncation))))
     joint <- min(length(obs), length(rev_cmf))
     at <- length(obs) - joint + seq_len(joint)
     obs[at] <- obs[at] * rev_cmf[length(rev_cmf) - joint + seq_len(joint)]
@@ -73,10 +128,27 @@ combined_np_pmf <- function(d, raw) {
   }
   pmf
 }
+# q ends with the estimated nonparametric delays' log raw values, then the
+# parametric delays' log(delay_params - delay_params_lower).
 split_delay_coordinates <- function(q, d) {
   n_est <- length(d$delay_np_est_alpha)
-  n_rest <- length(q) - n_est
-  list(rest = q[seq_len(n_rest)], u = q[n_rest + seq_len(n_est)])
+  n_par <- length(d$delay_params_lower)
+  n_rest <- length(q) - n_est - n_par
+  list(rest = q[seq_len(n_rest)], u = q[n_rest + seq_len(n_est)],
+    v = q[n_rest + n_est + seq_len(n_par)])
+}
+# delays_lp: weight[d] * normal_lpdf for each parameter with sd > 0.
+delay_params_log_prior <- function(d, params) {
+  total <- 0
+  for (k in seq_len(length(d$delay_params_groups) - 1L)) {
+    for (s in seq.int(d$delay_params_groups[k], d$delay_params_groups[k + 1L] - 1L)) {
+      if (d$delay_params_sd[s] > 0) {
+        total <- total + d$delay_weight[k] *
+          dnorm(params[s], d$delay_params_mean[s], d$delay_params_sd[s], log = TRUE)
+      }
+    }
+  }
+  total
 }
 delay_reference <- function(q, d, base = primary_rt_delay_reference) {
   d <- with_observation_defaults(with_delay_defaults(d))
@@ -84,12 +156,13 @@ delay_reference <- function(q, d, base = primary_rt_delay_reference) {
   raw <- exp(parts$u)
   used <- d
   used$delay_np_pmf <- combined_np_pmf(d, raw)
+  used$delay_params <- delay_params_value(d, parts$v)
   value <- observation_reference(parts$rest, with_delay_pmfs(used), base)
   delay_np_log_prior <- sum(dgamma(raw, shape = d$delay_np_est_alpha, rate = 1, log = TRUE))
   delay_np_log_jacobian <- sum(parts$u)
   value$delay_np_est_raw <- raw
   value$delay_np_pmf_use <- used$delay_np_pmf
-  value$obs_reports <- truncated_reports(value$reports, d, used$delay_np_pmf)
+  value$obs_reports <- truncated_reports(value$reports, used)
   # The likelihood reads the observed reports, as upstream's report_lp does.
   dispersion <- if (d$overdispersion_index > 0L) value$params[d$overdispersion_index]
     else d$reporting_overdispersion
@@ -99,15 +172,25 @@ delay_reference <- function(q, d, base = primary_rt_delay_reference) {
   } else dpois(d$cases, mu, log = TRUE)
   value$log_density <- value$log_density - sum(value$log_lik) + sum(log_lik)
   value$log_lik <- log_lik
-  value$log_prior <- value$log_prior + delay_np_log_prior + delay_np_log_jacobian
-  value$transform_log_jacobian <- value$transform_log_jacobian + delay_np_log_jacobian
-  value$log_density <- value$log_density + delay_np_log_prior + delay_np_log_jacobian
+  delay_params_prior <- delay_params_log_prior(d, used$delay_params)
+  delay_params_jacobian <- sum(parts$v[is.finite(d$delay_params_lower)])
+  value$delay_params <- used$delay_params
+  value$log_prior <- value$log_prior + delay_np_log_prior + delay_np_log_jacobian +
+    delay_params_prior + delay_params_jacobian
+  value$transform_log_jacobian <- value$transform_log_jacobian + delay_np_log_jacobian +
+    delay_params_jacobian
+  value$log_density <- value$log_density + delay_np_log_prior + delay_np_log_jacobian +
+    delay_params_prior + delay_params_jacobian
   value
 }
 # Upstream receives the ragged components themselves and composes them.
 delay_stan_data <- function(d) {
   d <- with_delay_defaults(d)
-  s <- observation_stan_data(with_delay_pmfs(d))
+  # The composed PMFs only size fields that are replaced below, so parametric
+  # components may use placeholder parameter values here.
+  placeholder <- d
+  placeholder$delay_params <- d$delay_params_lower + 1
+  s <- observation_stan_data(with_delay_pmfs(placeholder))
   n_components <- length(d$delay_types_id)
   s$delay_n <- n_components
   s$delay_n_np <- length(d$delay_np_pmf_groups) - 1L
@@ -130,6 +213,18 @@ delay_stan_data <- function(d) {
   s$delay_np_est_groups <- as.array(groups)
   s$delay_np_est_alpha <- as.array(as.numeric(d$delay_np_est_alpha))
   s$delay_np_est_pos <- as.array(as.integer(d$delay_np_est_pos))
+  n_p <- length(d$delay_params_groups) - 1L
+  s$delay_n_p <- n_p
+  s$delay_n_np <- length(d$delay_np_pmf_groups) - 1L
+  s$delay_max <- as.array(as.integer(d$delay_max))
+  s$delay_dist <- as.array(as.integer(d$delay_dist))
+  s$delay_params_length <- length(d$delay_params_lower)
+  s$delay_params_lower <- as.array(as.numeric(d$delay_params_lower))
+  s$delay_params_mean <- as.array(as.numeric(d$delay_params_mean))
+  s$delay_params_sd <- as.array(as.numeric(d$delay_params_sd))
+  s$delay_params_groups <- as.array(as.integer(d$delay_params_groups))
+  s$delay_weight <- as.array(as.integer(d$delay_weight))
+  s$delay_types_p <- as.array(as.integer(d$delay_types_p))
   # The segment of delay_np_pmf that each estimated delay fills.
   s$delay_np_est_which <- as.array(vapply(seq_len(s$delay_n_np_est), function(i) {
     max(which(d$delay_np_pmf_groups <= d$delay_np_est_pos[groups[i]]))
@@ -141,7 +236,9 @@ delay_stan_parameters <- function(q, d) {
   parts <- split_delay_coordinates(q, d)
   used <- d
   used$delay_np_pmf <- combined_np_pmf(d, exp(parts$u))
+  used$delay_params <- delay_params_value(d, parts$v)
   p <- observation_stan_parameters(parts$rest, with_delay_pmfs(used))
+  p$delay_params <- as.array(used$delay_params)
   p$delay_np_est_raw <- as.array(exp(parts$u))
   p
 }

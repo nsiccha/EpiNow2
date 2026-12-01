@@ -1,7 +1,8 @@
 # Fixed-point references for the delay layout of the shared model: composed
 # nonparametric delays (stage 1), estimated nonparametric delays (stage 2),
-# truncation (stage 3) and accumulated reporting (stage 4), alone and together
-# with the GP, breakpoints, NB2 and the observation components.
+# truncation (stage 3), accumulated reporting (stage 4) and parametric delays
+# (parametric1 to parametric4: lognormal, gamma, Weibull, mixed), alone and
+# together with the GP, breakpoints, NB2 and the observation components.
 #
 # Rscript inst/dev/rk/evidence/delays/make_reference.R \
 #   CACHED_STAN_MODEL OUTPUT_DIRECTORY STAGE...
@@ -182,6 +183,38 @@ plan <- list(
       types = list(c(1L, 2L), c(3L, 4L), 5L), gt = 1L, rep = 2L, trunc = 3L),
     estimated = list(list(pos = 2:3, alpha = c(3, 7), u = log(c(3.1, 6.8))),
       list(pos = 6:8, alpha = c(2, 5, 3), u = log(c(1.9, 5.3, 2.8)))),
+    accumulate = list(every = 7L, shift = 3L)),
+  # Parametric 1: lognormal delays (meanlog unbounded, sdlog > 0).
+  list(stage = "parametric1", name = "lognormal_reporting_nb2_matern32", from = "stationary_matern32",
+    od = 0.25,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3)), types = list(1L, -1L), gt = 1L, rep = 2L),
+    parametric = list(list(dist = 1L, max = 8L, lower = c(-Inf, 0), mean = c(1.0, 0.5),
+      sd = c(0.1, 0.05), weight = 1L, u = c(0.95, log(0.55))))),
+  list(stage = "parametric1", name = "lognormal_generation_poisson_gp_off", from = "gp_off",
+    family = 0L,
+    delays = list(np = list(c(0.2, 0.5, 0.3)), types = list(-1L, 1L), gt = 1L, rep = 2L),
+    parametric = list(list(dist = 1L, max = 10L, lower = c(-Inf, 0), mean = c(1.2, 0.4),
+      sd = c(0.15, 0.05), weight = 1L, u = c(1.1, log(0.45))))),
+  list(stage = "parametric1", name = "lognormal_truncation_nb2_SE", from = "SE_stationary_matern32",
+    od = 0.25,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3), c(0.2, 0.5, 0.3)),
+      types = list(1L, 2L, -1L), gt = 1L, rep = 2L, trunc = 3L),
+    parametric = list(list(dist = 1L, max = 6L, lower = c(-Inf, 0), mean = c(0.4, 0.6),
+      sd = c(0.2, 0.1), weight = 1L, u = c(0.5, log(0.7))))),
+  list(stage = "parametric1", name = "lognormal_fixed_sd_weight2_nb2_hold", from = "nonstationary_hold",
+    od = 0.25,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3)), types = list(1L, -1L), gt = 1L, rep = 2L),
+    parametric = list(list(dist = 1L, max = 7L, lower = c(-Inf, 0), mean = c(0.8, 0.5),
+      sd = c(0.2, 0), weight = 2L, u = c(0.7, log(0.5))))),
+  list(stage = "parametric1", name = "lognormal_all_SE_length100_basis16", from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
+    delays = list(np = list(gt_a, gt_b, c(0.3, 0.3, 0.2, 0.1, 0.1)),
+      types = list(c(1L, 2L), -1L, 3L), gt = 1L, rep = 2L, trunc = 3L),
+    estimated = list(list(pos = 2:3, alpha = c(3, 7), u = log(c(3.1, 6.8)))),
+    parametric = list(list(dist = 1L, max = 12L, lower = c(-Inf, 0), mean = c(1.3, 0.5),
+      sd = c(0.1, 0.1), weight = 1L, u = c(1.25, log(0.55)))),
     accumulate = list(every = 7L, shift = 3L))
 )
 
@@ -225,7 +258,10 @@ groups <- lapply(selected, function(item) {
     parts <- item$delays$np
     d$delay_np_pmf <- as.numeric(unlist(parts))
     d$delay_np_pmf_groups <- as.integer(cumsum(c(1L, lengths(parts))))
-    d$delay_types_id <- as.integer(unlist(item$delays$types))
+    # A negative component id -k is parametric delay k (item$parametric[[k]]).
+    ids <- as.integer(unlist(item$delays$types))
+    d$delay_types_id <- abs(ids)
+    d$delay_types_p <- as.integer(ids < 0L)
     d$delay_types_groups <- as.integer(cumsum(c(1L, lengths(item$delays$types))))
     d$delay_id_generation_time <- item$delays$gt
     d$delay_id_reporting <- item$delays$rep
@@ -250,9 +286,27 @@ groups <- lapply(selected, function(item) {
   d$delay_np_est_alpha <- as.numeric(unlist(lapply(est, `[[`, "alpha")))
   d$delay_np_est_pos <- as.integer(unlist(lapply(est, `[[`, "pos")))
   u_delay <- as.numeric(unlist(lapply(est, `[[`, "u")))
+  # Parametric delays: family (1 lognormal, 2 gamma, 3 Weibull), delay_max,
+  # per-parameter lower bounds, prior means and sds, the prior weight and the
+  # starting unconstrained coordinates.
+  par <- item$parametric
+  d$delay_dist <- as.integer(vapply(par, `[[`, 0L, "dist"))
+  d$delay_max <- as.integer(vapply(par, `[[`, 0L, "max"))
+  d$delay_params_lower <- as.numeric(unlist(lapply(par, `[[`, "lower")))
+  d$delay_params_mean <- as.numeric(unlist(lapply(par, `[[`, "mean")))
+  d$delay_params_sd <- as.numeric(unlist(lapply(par, `[[`, "sd")))
+  d$delay_params_groups <- as.integer(cumsum(c(1L, lengths(lapply(par, `[[`, "lower")))))
+  d$delay_weight <- as.integer(vapply(par, `[[`, 0L, "weight"))
+  u_params <- as.numeric(unlist(lapply(par, `[[`, "u")))
+  for (k in seq_along(par)) {
+    value <- delay_params_value(d, u_params)[d$delay_params_groups[k] + 0:1]
+    closed <- parametric_pmf(par[[k]]$dist, value[1], value[2], par[[k]]$max)
+    integrated <- parametric_pmf_by_integration(par[[k]]$dist, value[1], value[2], par[[k]]$max)
+    stopifnot(max(abs(closed - integrated)) < 1e-9)
+  }
   d <- with_delay_defaults(d)
   y0 <- if (d$week_effect > 1L) seq(-0.3, 0.25, length.out = d$week_effect - 1L) else numeric()
-  q0 <- c(as.numeric(unlist(source_fixture$q)), vapply(ps, `[[`, 0, "u"), y0, u_delay)
+  q0 <- c(as.numeric(unlist(source_fixture$q)), vapply(ps, `[[`, 0, "u"), y0, u_delay, u_params)
   evaluator <- rstan::sampling(model,
     data = delay_stan_data(d), chains = 0, refresh = 0
   )

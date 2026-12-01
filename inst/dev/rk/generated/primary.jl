@@ -6,29 +6,50 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     normal, lognormal, gamma, poisson, negative_binomial2
 
 # Upstream get_delay_rev_pmf's composition of one delay type, before its
-# truncation and reversal: the type's nonparametric components convolved in
-# order. Type d holds components delay_types_groups[d]:(delay_types_groups[d +
-# 1] - 1); component c is segment delay_types_id[c] of the ragged delay_np_pmf.
-@kernel composed_delay_pmf(delay_np_pmf::Vector{Float64},
-    delay_np_pmf_groups::Vector{Int64}, delay_types_groups::Vector{Int64},
-    delay_types_id::Vector{Int64}, delay_id::Int64) = begin
+# truncation and reversal: the type's components convolved in order. Type d
+# holds components delay_types_groups[d]:(delay_types_groups[d + 1] - 1).
+# component_pmf holds every nonparametric segment (the first n_np_values
+# entries, as delay_np_pmf_groups slices them) followed by each parametric
+# delay's PMF of delay_max + 1 entries. Component c is nonparametric segment
+# delay_types_id[c], or parametric delay delay_types_id[c] when
+# delay_types_p[c] is nonzero.
+@kernel composed_delay_pmf(component_pmf::Vector{Float64}, n_np_values::Int64,
+    delay_np_pmf_groups::Vector{Int64}, delay_max::Vector{Int64},
+    delay_types_groups::Vector{Int64}, delay_types_id::Vector{Int64},
+    delay_types_p::Vector{Int64}, delay_id::Int64) = begin
     pmf = begin
         first_c = delay_types_groups[delay_id]
         last_c = delay_types_groups[delay_id + 1] - 1
         len = 1
         for c in first_c:last_c
-            np = delay_types_id[c]
-            len += delay_np_pmf_groups[np + 1] - delay_np_pmf_groups[np] - 1
+            id = delay_types_id[c]
+            m = 0
+            if delay_types_p[c] != 0
+                m = delay_max[id] + 1
+            else
+                m = delay_np_pmf_groups[id + 1] - delay_np_pmf_groups[id]
+            end
+            len += m - 1
         end
         out = zeros(len)
         n = 0
         for c in first_c:last_c
-            np = delay_types_id[c]
-            start = delay_np_pmf_groups[np]
-            m = delay_np_pmf_groups[np + 1] - start
+            id = delay_types_id[c]
+            start = 0
+            m = 0
+            if delay_types_p[c] != 0
+                start = n_np_values + 1
+                for e in 1:(id - 1)
+                    start += delay_max[e] + 1
+                end
+                m = delay_max[id] + 1
+            else
+                start = delay_np_pmf_groups[id]
+                m = delay_np_pmf_groups[id + 1] - start
+            end
             if n == 0
                 for j in 1:m
-                    out[j] = delay_np_pmf[start + j - 1]
+                    out[j] = component_pmf[start + j - 1]
                 end
             else
                 previous = zeros(n)
@@ -40,7 +61,7 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
                 end
                 for i in 1:n
                     for j in 1:m
-                        out[i + j - 1] += previous[i] * delay_np_pmf[start + j - 1]
+                        out[i + j - 1] += previous[i] * component_pmf[start + j - 1]
                     end
                 end
             end
@@ -72,12 +93,18 @@ end
     fraction_observed::Float64, fraction_index::Int64,
     delay_np_est_groups::Vector{Int64}, delay_np_est_alpha::Vector{Float64},
     delay_np_est_pos::Vector{Int64}, delay_id_truncation::Int64,
-    any_accumulate::Bool, accumulate::Vector{Int64}) = begin
+    any_accumulate::Bool, accumulate::Vector{Int64},
+    delay_types_p::Vector{Int64}, delay_max::Vector{Int64},
+    delay_dist::Vector{Int64}, delay_params_lower::Vector{Float64},
+    delay_params_mean::Vector{Float64}, delay_params_sd::Vector{Float64},
+    delay_params_groups::Vector{Int64}, delay_weight::Vector{Int64}) = begin
 
     # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...,
-    #      log(alpha), rho, eta..., params..., week..., log(delay_np_est_raw)...]
+    #      log(alpha), rho, eta..., params..., week..., log(delay_np_est_raw)...,
+    #      log(delay_params - delay_params_lower)...]
     # The week_effect - 1 week coordinates exist only when week_effect > 1.
-    # One delay coordinate per entry of delay_np_est_alpha.
+    # One delay coordinate per entry of delay_np_est_alpha, then one per
+    # parametric-delay parameter.
     # The bp_sd/effect coordinates are absent when bp_n == 0.
     # One model, runtime GP on/off; all deterministic/simulation queries are
     # WANT cuts of this same graph. Alpha/rho/eta coordinates exist only on.
@@ -88,6 +115,7 @@ end
     params_offset = gp_offset + (gp_on ? gp_M + 2 : 0)
     week_offset = params_offset + length(params_lower)
     delay_np_offset = week_offset + (week_effect > 1 ? week_effect - 1 : 0)
+    delay_params_offset = delay_np_offset + length(delay_np_est_alpha)
     gp_noise_time = gp_stationary ? n_time : n_time - 1
     gp_dimension = gp_on ? (gp_future_fixed ? gp_noise_time - (n_time - n_centre) + gp_fixed_from : gp_noise_time) : 0
     gp_alpha = gp_on ? exp(q[gp_offset + 1]) : 0.0
@@ -272,12 +300,126 @@ end
         end
         total
     end
-    generation_pmf = composed_delay_pmf(delay_np_pmf_use, delay_np_pmf_groups,
-        delay_types_groups, delay_types_id, delay_id_generation_time)
+    # Upstream delay_params: vector<lower = delay_params_lower>, one coordinate
+    # per parameter; parametric delay d owns delay_params_groups[d]:(... - 1).
+    # As Stan's lower-bound transform, an infinite lower bound leaves the
+    # parameter unconstrained, with no Jacobian.
+    delay_params = begin
+        values = zeros(length(delay_params_lower))
+        for k in eachindex(delay_params_lower)
+            values[k] = isfinite(delay_params_lower[k]) ?
+                delay_params_lower[k] + exp(q[delay_params_offset + k]) :
+                q[delay_params_offset + k]
+        end
+        values
+    end
+    # delays_lp: weight[d] * normal(mean, sd) for each parameter with sd > 0,
+    # with the Jacobian of the lower-bound transform.
+    delay_params_log_prior = begin
+        total = 0.0
+        for d in 1:(length(delay_params_groups) - 1)
+            for k in delay_params_groups[d]:(delay_params_groups[d + 1] - 1)
+                if delay_params_sd[k] > 0
+                    total += delay_weight[d] * normal(delay_params_mean[k],
+                        delay_params_sd[k]).logpdf(delay_params[k])
+                end
+            end
+        end
+        for k in eachindex(delay_params_lower)
+            total += isfinite(delay_params_lower[k]) ? q[delay_params_offset + k] : 0.0
+        end
+        total
+    end
+    # Upstream discretised_pmf: primarycensored_sone_pmf_vectorized with a
+    # uniform primary window of one day, L = 0 and D = delay_max + 1. The
+    # censored log CDF at day d comes from the closed-form terms at d and d - 1
+    # (primarycensored_uniform_lcdf_from_terms); the PMF is its increments
+    # divided by the CDF at delay_max + 1. delay_dist 1 is the lognormal
+    # (meanlog, sdlog). Any other code gives an undefined (NaN) PMF.
+    delay_p_pmf = begin
+        len = 0
+        for d in eachindex(delay_max)
+            len += delay_max[d] + 1
+        end
+        out = zeros(len)
+        offset = 0
+        for d in eachindex(delay_max)
+            n = delay_max[d] + 1
+            a = delay_params[delay_params_groups[d]]
+            b = delay_params[delay_params_groups[d] + 1]
+            terms1 = zeros(n + 1)
+            terms2 = zeros(n + 1)
+            terms1[1] = -Inf
+            terms2[1] = -Inf
+            for t in 1:n
+                x = 1.0 * t
+                if delay_dist[d] == 1
+                    # lognormal_lcdf_underflows guards both terms.
+                    shifted = a + b * b
+                    terms1[t + 1] = (log(x) - a) / b < -38 ? -Inf :
+                        log(x) + log(lognormal(a, b).cdf(x))
+                    terms2[t + 1] = (log(x) - shifted) / b < -38 ? -Inf :
+                        a + 0.5 * b * b + log(lognormal(shifted, b).cdf(x))
+                else
+                    terms1[t + 1] = NaN
+                    terms2[t + 1] = NaN
+                end
+            end
+            lcdf = zeros(n)
+            # Stan's log1m_exp switches formula at LOG_HALF = log(0.5).
+            log_half = -0.6931471805599453
+            for day in 1:n
+                # log_sum_exp(terms_d[1], terms_q[2]) and
+                # log_sum_exp(terms_q[1], terms_d[2]), with q = day - 1.
+                a1 = terms1[day + 1]
+                b1 = terms2[day]
+                log_a = a1 == -Inf ? b1 : (b1 == -Inf ? a1 :
+                    (a1 > b1 ? a1 + rk_log1pexp(b1 - a1) : b1 + rk_log1pexp(a1 - b1)))
+                a2 = terms1[day]
+                b2 = terms2[day + 1]
+                log_b = a2 == -Inf ? b2 : (b2 == -Inf ? a2 :
+                    (a2 > b2 ? a2 + rk_log1pexp(b2 - a2) : b2 + rk_log1pexp(a2 - b2)))
+                # Stan's log_diff_exp, as upstream; log(pwindow) is 0.
+                gap = log_b - log_a
+                lcdf[day] = log_a == -Inf && log_b == -Inf ? -Inf :
+                    (log_a <= log_b ? (log_a == log_b ? -Inf : NaN) :
+                        log_a + (gap > log_half ? log(-expm1(gap)) : log1p(-exp(gap))))
+            end
+            normaliser = lcdf[n]
+            out[offset + 1] = exp(lcdf[1] - normaliser)
+            for day in 2:n
+                gap = lcdf[day - 1] - lcdf[day]
+                increment = lcdf[day] == -Inf && lcdf[day - 1] == -Inf ? -Inf :
+                    (lcdf[day] <= lcdf[day - 1] ? (lcdf[day] == lcdf[day - 1] ? -Inf : NaN) :
+                        lcdf[day] + (gap > log_half ? log(-expm1(gap)) : log1p(-exp(gap))))
+                out[offset + day] = exp(increment - normaliser)
+            end
+            offset += n
+        end
+        out
+    end
+    # The nonparametric segments end where delay_np_pmf_groups says, as
+    # upstream indexes them, so a delay_np_pmf shorter than its groups fails
+    # its bounds check instead of reading parametric mass.
+    n_np_values = delay_np_pmf_groups[length(delay_np_pmf_groups)] - 1
+    delay_component_pmf = begin
+        values = zeros(n_np_values + length(delay_p_pmf))
+        for k in 1:n_np_values
+            values[k] = delay_np_pmf_use[k]
+        end
+        for k in eachindex(delay_p_pmf)
+            values[n_np_values + k] = delay_p_pmf[k]
+        end
+        values
+    end
+    generation_pmf = composed_delay_pmf(delay_component_pmf, n_np_values,
+        delay_np_pmf_groups, delay_max, delay_types_groups, delay_types_id,
+        delay_types_p, delay_id_generation_time)
     # As upstream, any nonzero delay_id_reporting selects a reporting delay.
     reporting_pmf = delay_id_reporting != 0 ?
-        composed_delay_pmf(delay_np_pmf_use, delay_np_pmf_groups, delay_types_groups,
-            delay_types_id, delay_id_reporting) :
+        composed_delay_pmf(delay_component_pmf, n_np_values,
+            delay_np_pmf_groups, delay_max, delay_types_groups, delay_types_id,
+            delay_types_p, delay_id_reporting) :
         zeros(0)
     gt_rev_pmf = begin
         mass = 0.0
@@ -388,7 +530,7 @@ end
         next = if t <= seeding_time
             earlier[t - 1] * exp(growth)
         else
-            # generation_pmf[1] must be zero, as required by EpiNow2.
+            # The left-truncated generation time has zero mass at lag zero.
             # The zero current-day summand therefore need not read an
             # unwritten current scan cell.
             R[t - seeding_time] * sum(
@@ -506,13 +648,15 @@ end
     log_prior = gp_log_prior + initial_rt_log_prior + initial_rt_relative_log_jacobian +
         positive_log_jacobian + breakpoint_log_prior +
         normal(initial_guess, initial_sd).logpdf(q[2]) + params_log_prior +
-        params_log_jacobian + week_log_jacobian + delay_np_log_prior
+        params_log_jacobian + week_log_jacobian + delay_np_log_prior +
+        delay_params_log_prior
     # Upstream truncate_obs: the observed window is the first n_centre days.
     # With a truncation delay (any nonzero delay_id_truncation, as upstream),
     # its last days are multiplied by the reversed cumulative truncation PMF.
     truncation_pmf = delay_id_truncation != 0 ?
-        composed_delay_pmf(delay_np_pmf_use, delay_np_pmf_groups, delay_types_groups,
-            delay_types_id, delay_id_truncation) :
+        composed_delay_pmf(delay_component_pmf, n_np_values,
+            delay_np_pmf_groups, delay_max, delay_types_groups, delay_types_id,
+            delay_types_p, delay_id_truncation) :
         zeros(0)
     truncation_rev_cmf = begin
         cmf = zeros(length(truncation_pmf))
@@ -586,5 +730,8 @@ function primary_rt_delay_fixture()
        obs_scale = false, fraction_observed = 1.0, fraction_index = Int64(0),
        delay_np_est_groups = Int64[1], delay_np_est_alpha = Float64[],
        delay_np_est_pos = Int64[], delay_id_truncation = Int64(0),
-       any_accumulate = false, accumulate = Int64[])
+       any_accumulate = false, accumulate = Int64[], delay_types_p = Int64[0, 0],
+       delay_max = Int64[], delay_dist = Int64[], delay_params_lower = Float64[],
+       delay_params_mean = Float64[], delay_params_sd = Float64[],
+       delay_params_groups = Int64[1], delay_weight = Int64[])
 end
