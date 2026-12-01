@@ -34,6 +34,9 @@
 
 ## Bug fixes
 
+- Fixed cancellation in susceptible depletion so tiny infections and their
+  gradients remain accurate in the renewal equation and developer model.
+
 - Fixed the developer RK reference to allow day-zero generation-time mass
   before truncation and renormalisation.
 - Fixed the pairing of parameter draws and generated quantities when extracting

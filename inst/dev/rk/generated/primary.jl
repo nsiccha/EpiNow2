@@ -734,7 +734,7 @@ end
             if use_pop == 2 || (use_pop == 1 && day > n_time - future_time)
                 remaining = population - cumulative
                 susceptible = remaining >= pop_floor ? remaining : pop_floor
-                infected = 1.0 - exp(-(R[day] * infectiousness / susceptible))
+                infected = -expm1(-(R[day] * infectiousness / susceptible))
                 susceptible * (infected >= 0.0 ? infected : 0.0)
             else
                 R[day] * infectiousness

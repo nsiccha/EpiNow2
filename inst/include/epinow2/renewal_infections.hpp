@@ -133,7 +133,7 @@ inline void renewal_forward(const Eigen::VectorXd& seed,
       const double S = s_active ? sraw : pop_floor;
       const double a = R(s) * lambda / S;
       const double e = std::exp(-a);
-      const double h = 1.0 - e;
+      const double h = -std::expm1(-a);
       const bool h_active = h >= 0.0;
       st.flag(s) = 1 + 2 * s_active + 4 * h_active;
       st.S(s) = S;
@@ -187,7 +187,7 @@ inline void renewal_reverse(const State& st, const Eigen::VectorXd& R,
       double Sbar = 0.0;
       if (flag & 4) {
         const double abar = ib * S * st.e(s);
-        Sbar = ib * (1.0 - st.e(s)) - abar * st.a(s) / S;
+        Sbar = ib * -std::expm1(-st.a(s)) - abar * st.a(s) / S;
         Rbar(s) += abar * st.lambda(s) / S;
         lambdabar = abar * R(s) / S;
       } else {
