@@ -1,0 +1,22 @@
+package-llvm full: PASS 57 points in 19 groups; {"oracle_abs_error": 1.36e-12, "fd_scaled_error": 1.57e-08, "stan_raw_gradient_abs_difference": 0.00129, "attribution_abs_residual": 2.85e-09, "attribution_scaled_residual": 9.08e-11, "stan_minus_compiled_spread": 3.64e-12}
+package-llvm full: regression: {"points": 30, "bit_identical_points": 30, "max_scaled_value_difference": 0.0, "max_scaled_gradient_difference": 0.0, "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"}
+package-llvm staged cut bit-identical to the full cut at 87 of 87 points
+package-c-gcc full: PASS 57 points in 19 groups; {"oracle_abs_error": 1.36e-12, "fd_scaled_error": 1.57e-08, "stan_raw_gradient_abs_difference": 0.00129, "attribution_abs_residual": 2.85e-09, "attribution_scaled_residual": 9.08e-11, "stan_minus_compiled_spread": 3.64e-12}
+package-c-gcc full: regression: {"points": 30, "bit_identical_points": 30, "max_scaled_value_difference": 0.0, "max_scaled_gradient_difference": 0.0, "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"}
+package-c-gcc staged cut bit-identical to the full cut at 87 of 87 points
+package-c-clang full: PASS 57 points in 19 groups; {"oracle_abs_error": 1.36e-12, "fd_scaled_error": 1.57e-08, "stan_raw_gradient_abs_difference": 0.00129, "attribution_abs_residual": 2.85e-09, "attribution_scaled_residual": 9.08e-11, "stan_minus_compiled_spread": 3.64e-12}
+package-c-clang full: regression: {"points": 30, "bit_identical_points": 30, "max_scaled_value_difference": 0.0, "max_scaled_gradient_difference": 0.0, "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"}
+package-c-clang staged cut bit-identical to the full cut at 87 of 87 points
+package-llvm full_vs_0.0.4: bit-identical at 57 of 57 points; max scaled value 0, gradient 0
+package-llvm staged_vs_0.0.4: bit-identical at 87 of 87 points; max scaled value 0, gradient 0
+package-llvm full_vs_accepted_stage3_6290f193: bit-identical at 57 of 57 points; max scaled value 0, gradient 0
+package-llvm staged equals full at 87 of 87 points; regression 30 of 30 bit-identical
+package-c-gcc full_vs_0.0.4: bit-identical at 57 of 57 points; max scaled value 0, gradient 0
+package-c-gcc staged_vs_0.0.4: bit-identical at 87 of 87 points; max scaled value 0, gradient 0
+package-c-gcc full_vs_accepted_stage3_6290f193: bit-identical at 57 of 57 points; max scaled value 0, gradient 0
+package-c-gcc staged equals full at 87 of 87 points; regression 30 of 30 bit-identical
+package-c-clang full_vs_0.0.4: bit-identical at 57 of 57 points; max scaled value 0, gradient 0
+package-c-clang staged_vs_0.0.4: bit-identical at 87 of 87 points; max scaled value 0, gradient 0
+package-c-clang full_vs_accepted_stage3_6290f193: bit-identical at 57 of 57 points; max scaled value 0, gradient 0
+package-c-clang staged equals full at 87 of 87 points; regression 30 of 30 bit-identical
+GATE PASS

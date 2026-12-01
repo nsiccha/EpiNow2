@@ -99,6 +99,9 @@
 - Updated the standalone developer GP evaluator package to the developer model
   with the observation components, built with a faster Enzyme, with source and
   isolated binary installation evidence.
+- Rebuilt the standalone developer GP evaluator package with an Enzyme whose
+  generated code no longer draws a compiler warning in R CMD check and is the
+  same on every build.
 - Replaced the developer model graph's fixed generation-time and reporting
   PMFs with upstream's ragged nonparametric delay layout, composing several
   components per delay, estimating nonparametric delays and truncating the
