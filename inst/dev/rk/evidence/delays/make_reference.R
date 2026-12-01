@@ -1,8 +1,10 @@
 # Fixed-point references for the delay layout of the shared model: composed
 # nonparametric delays (stage 1), estimated nonparametric delays (stage 2),
-# truncation (stage 3), accumulated reporting (stage 4) and parametric delays
-# (parametric1 to parametric4: lognormal, gamma, Weibull, mixed), alone and
-# together with the GP, breakpoints, NB2 and the observation components.
+# truncation (stage 3), accumulated reporting (stage 4), parametric delays
+# (parametric1 to parametric4: lognormal, gamma, Weibull, mixed) and
+# susceptible depletion (population1), back-calculation (backcalc1), and both
+# with every earlier component (combined1), alone and together with the GP,
+# breakpoints, NB2 and the observation components.
 #
 # Rscript inst/dev/rk/evidence/delays/make_reference.R \
 #   CACHED_STAN_MODEL OUTPUT_DIRECTORY STAGE...
@@ -38,6 +40,8 @@ fourth_order_gradient <- function(fn, q, step = 1e-4) {
 # as through R, so both routes are compared: the implicit gradient over q
 # against the finite iteration's (central differences of the oracle's growth).
 predicted_stan_minus_finite_newton <- function(q, d, h = 1e-5) {
+  # Back-calculation has no growth rate in its density.
+  if (identical(as.integer(d$estimate_r), 0L)) return(numeric(length(q)))
   model <- delay_reference(q, d)
   pmf <- rev(model$gt_rev_pmf)
   lag <- seq_along(pmf) - 1L
@@ -87,6 +91,24 @@ week_days <- function(n, week, shift = 0L) ((seq_len(n) - 1L + shift) %% week) +
 # Composed delays: components (np), each delay type's component list (types),
 # and the type ids of the generation time and the reporting delay (0 = none).
 gt_a <- c(0, 0.3, 0.7); gt_b <- c(0.6, 0.4)
+# The mixed parametric delays of parametric stage 4, reused by combined 1.
+mixed_three <- list(
+  list(dist = 1L, max = 6L, lower = c(-Inf, 0), mean = c(0.6, 0.4),
+    sd = c(0.1, 0.05), weight = 1L, u = c(0.55, log(0.45))),
+  list(dist = 2L, max = 8L, lower = c(0, 0), mean = c(2, 0.9),
+    sd = c(0.2, 0.1), weight = 1L, u = log(c(2.1, 0.95))),
+  list(dist = 3L, max = 5L, lower = c(0, 0), mean = c(1.5, 2),
+    sd = c(0.1, 0.2), weight = 1L, u = log(c(1.4, 2.2))))
+mixed_all_delays <- list(np = list(gt_a, gt_b, c(0.3, 0.3, 0.2, 0.1, 0.1)),
+  types = list(c(1L, 2L, -1L), c(-2L, -3L), c(3L, -3L)), gt = 1L, rep = 2L, trunc = 3L)
+mixed_all_estimated <- list(list(pos = 2:3, alpha = c(3, 7), u = log(c(3.1, 6.8))))
+mixed_all_parametric <- list(
+  list(dist = 1L, max = 6L, lower = c(-Inf, 0), mean = c(0.7, 0.5),
+    sd = c(0.1, 0.1), weight = 1L, u = c(0.65, log(0.55))),
+  list(dist = 2L, max = 10L, lower = c(0, 0), mean = c(4, 1.5),
+    sd = c(0.4, 0.15), weight = 1L, u = log(c(3.8, 1.4))),
+  list(dist = 3L, max = 5L, lower = c(0, 0), mean = c(1.8, 2.5),
+    sd = c(0.2, 0.2), weight = 2L, u = log(c(1.9, 2.4))))
 plan <- list(
   list(stage = "stage1", name = "gt2_rep2_nb2_matern32", from = "stationary_matern32", od = 0.25,
     delays = list(np = list(gt_a, gt_b, c(0.2, 0.5, 0.3), c(0.5, 0.5)),
@@ -297,13 +319,7 @@ plan <- list(
     from = "stationary_matern32", od = 0.25,
     delays = list(np = list(gt_a, c(0.2, 0.5, 0.3)),
       types = list(c(1L, -1L), c(-2L, 2L), -3L), gt = 1L, rep = 2L, trunc = 3L),
-    parametric = list(
-      list(dist = 1L, max = 6L, lower = c(-Inf, 0), mean = c(0.6, 0.4),
-        sd = c(0.1, 0.05), weight = 1L, u = c(0.55, log(0.45))),
-      list(dist = 2L, max = 8L, lower = c(0, 0), mean = c(2, 0.9),
-        sd = c(0.2, 0.1), weight = 1L, u = log(c(2.1, 0.95))),
-      list(dist = 3L, max = 5L, lower = c(0, 0), mean = c(1.5, 2),
-        sd = c(0.1, 0.2), weight = 1L, u = log(c(1.4, 2.2))))),
+    parametric = mixed_three),
   list(stage = "parametric4", name = "mixed_shared_parametric_poisson_gp_off", from = "gp_off",
     family = 0L,
     delays = list(np = list(c(0, 0.2, 0.5, 0.3)),
@@ -337,17 +353,107 @@ plan <- list(
     week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
     params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
       param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
-    delays = list(np = list(gt_a, gt_b, c(0.3, 0.3, 0.2, 0.1, 0.1)),
-      types = list(c(1L, 2L, -1L), c(-2L, -3L), c(3L, -3L)), gt = 1L, rep = 2L, trunc = 3L),
-    estimated = list(list(pos = 2:3, alpha = c(3, 7), u = log(c(3.1, 6.8)))),
-    parametric = list(
-      list(dist = 1L, max = 6L, lower = c(-Inf, 0), mean = c(0.7, 0.5),
-        sd = c(0.1, 0.1), weight = 1L, u = c(0.65, log(0.55))),
-      list(dist = 2L, max = 10L, lower = c(0, 0), mean = c(4, 1.5),
-        sd = c(0.4, 0.15), weight = 1L, u = log(c(3.8, 1.4))),
-      list(dist = 3L, max = 5L, lower = c(0, 0), mean = c(1.8, 2.5),
-        sd = c(0.2, 0.2), weight = 2L, u = log(c(1.9, 2.4)))),
-    accumulate = list(every = 7L, shift = 3L))
+    delays = mixed_all_delays, estimated = mixed_all_estimated,
+    parametric = mixed_all_parametric,
+    accumulate = list(every = 7L, shift = 3L)),
+  # Population 1: susceptible depletion in the renewal (use_pop 1 or 2),
+  # with pop fixed (value) or estimated (index into params), its floor and,
+  # for use_pop 1, the future_time days on which depletion applies.
+  list(stage = "population1", name = "pop_all_poisson_gp_off", from = "gp_off", family = 0L,
+    pop = list(use = 2L, value = 600, floor = 1)),
+  list(stage = "population1", name = "pop_forecast_into_window_nb2_matern32",
+    from = "stationary_matern32", od = 0.25,
+    pop = list(use = 1L, value = 400, floor = 1, future = 8L)),
+  list(stage = "population1", name = "pop_estimated_nb2_SE", from = "SE_stationary_matern32",
+    od = 0.25, params = list(param(0, Inf, 0L, log(500), 0.2, log(480))),
+    pop = list(use = 2L, value = 0, floor = 1, index = 1L)),
+  # The cumulative infections pass pop - pop_floor, so later days take the
+  # floor (and no gradient with respect to pop) and earlier days do not.
+  list(stage = "population1", name = "pop_floor_reached_nb2_hold", from = "nonstationary_hold",
+    od = 0.25, pop = list(use = 2L, value = 150, floor = 20)),
+  list(stage = "population1", name = "pop_all_SE_length100_basis16", from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45)),
+      param(0, Inf, 0L, log(40000), 0.1, log(38000))),
+    pop = list(use = 2L, value = 0, floor = 1, index = 3L)),
+  # Back-calculation 1: estimate_r = 0, infections from shifted_cases and the
+  # GP noise (backcalc_prior 0 noise only, 1 shifted cases times the noise, 2 a
+  # random walk; without the GP, the shifted cases). The R_mean and initial
+  # infection coordinates are dropped, and with keep_breakpoints FALSE the
+  # breakpoints too, as upstream's rt = NULL does. gen_R reads a generation
+  # time rebuilt from delay_params_sample (the draws of normal_lb_rng
+  # upstream); growth is the growth_method of the growth-rate cut.
+  list(stage = "backcalc1", name = "backcalc_fixed_nb2_estimated_dispersion", from = "gp_off",
+    od_index = 1L, params = list(param(0, Inf, 2L, 0, 0.25, log(0.1))),
+    backcalc = list(prior = 0L, window = 0L, growth = 0L)),
+  list(stage = "backcalc1", name = "backcalc_noise_only_nb2_matern32", from = "stationary_matern32",
+    od = 0.25, backcalc = list(prior = 0L, window = 1L, growth = 0L)),
+  list(stage = "backcalc1", name = "backcalc_shifted_cases_nb2_SE", from = "SE_stationary_matern32",
+    od = 0.25, backcalc = list(prior = 1L, window = 3L, growth = 1L)),
+  list(stage = "backcalc1", name = "backcalc_random_walk_poisson_more_basis", from = "more_basis",
+    family = 0L, backcalc = list(prior = 2L, window = 1L, growth = 1L)),
+  list(stage = "backcalc1", name = "backcalc_breakpoints_nb2_matern32", from = "stationary_matern32",
+    od = 0.25, backcalc = list(prior = 1L, window = 0L, growth = 0L, keep_breakpoints = TRUE)),
+  list(stage = "backcalc1", name = "backcalc_parametric_gt_SE_length100_basis16",
+    from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
+    delays = list(np = list(c(0.2, 0.5, 0.3)), types = list(-1L, 1L), gt = 1L, rep = 2L),
+    parametric = list(list(dist = 2L, max = 8L, lower = c(0, 0), mean = c(3, 1.2),
+      sd = c(0.3, 0.1), weight = 1L, u = log(c(2.9, 1.1)))),
+    backcalc = list(prior = 1L, window = 3L, growth = 1L, sample = c(3.2, 1.15))),
+  # The growth-rate cut on the Rt path, with the infectiousness method.
+  list(stage = "backcalc1", name = "renewal_growth_infectiousness_nb2_matern32",
+    from = "stationary_matern32", od = 0.25, growth = 1L),
+  # Combined 1: population adjustment and back-calculation each with every
+  # landed component: nonparametric and parametric delays mixed in a type,
+  # estimated nonparametric components, truncation, accumulation and, in the
+  # 100-day configurations, the observation components.
+  list(stage = "combined1", name = "population_mixed_three_families_nb2_matern32",
+    from = "stationary_matern32", od = 0.25,
+    delays = list(np = list(gt_a, c(0.2, 0.5, 0.3)),
+      types = list(c(1L, -1L), c(-2L, 2L), -3L), gt = 1L, rep = 2L, trunc = 3L),
+    estimated = list(list(pos = 4:6, alpha = c(2, 5, 3), u = log(c(1.9, 5.3, 2.8)))),
+    parametric = mixed_three,
+    accumulate = list(every = 3L),
+    pop = list(use = 2L, value = 500, floor = 1)),
+  list(stage = "combined1", name = "population_forecast_shared_parametric_poisson_gp_off",
+    from = "gp_off", family = 0L,
+    delays = list(np = list(c(0, 0.2, 0.5, 0.3)),
+      types = list(1L, c(-1L, -1L), -1L), gt = 1L, rep = 2L, trunc = 3L),
+    parametric = list(list(dist = 2L, max = 5L, lower = c(0, 0), mean = c(1.5, 1.2),
+      sd = c(0.2, 0.1), weight = 1L, u = log(c(1.4, 1.3)))),
+    accumulate = list(every = 2L, shift = 1L),
+    pop = list(use = 1L, value = 400, floor = 1, future = 8L)),
+  list(stage = "combined1", name = "population_mixed_all_SE_length100_basis16",
+    from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45)),
+      param(0, Inf, 0L, log(40000), 0.1, log(38000))),
+    delays = mixed_all_delays, estimated = mixed_all_estimated,
+    parametric = mixed_all_parametric, accumulate = list(every = 7L, shift = 3L),
+    pop = list(use = 2L, value = 0, floor = 1, index = 3L)),
+  list(stage = "combined1", name = "backcalc_mixed_three_families_nb2_matern32",
+    from = "stationary_matern32", od = 0.25,
+    delays = list(np = list(gt_a, c(0.2, 0.5, 0.3)),
+      types = list(c(1L, -1L), c(-2L, 2L), -3L), gt = 1L, rep = 2L, trunc = 3L),
+    estimated = list(list(pos = 4:6, alpha = c(2, 5, 3), u = log(c(1.9, 5.3, 2.8)))),
+    parametric = mixed_three,
+    accumulate = list(every = 3L),
+    backcalc = list(prior = 1L, window = 1L, growth = 1L,
+      sample = c(0.62, 0.42, 2.05, 0.92, 1.45, 2.1))),
+  list(stage = "combined1", name = "backcalc_random_walk_mixed_all_SE_length100_basis16",
+    from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
+    delays = mixed_all_delays, estimated = mixed_all_estimated,
+    parametric = mixed_all_parametric, accumulate = list(every = 7L, shift = 3L),
+    backcalc = list(prior = 2L, window = 3L, growth = 0L,
+      sample = c(0.68, 0.52, 4.1, 1.45, 1.75, 2.45)))
 )
 
 offsets_for <- function(n) {
@@ -436,9 +542,38 @@ groups <- lapply(selected, function(item) {
     integrated <- parametric_pmf_by_integration(par[[k]]$dist, value[1], value[2], par[[k]]$max)
     stopifnot(max(abs(closed - integrated)) < 1e-9)
   }
+  # Population adjustment: use_pop, the fixed pop (or its index in params),
+  # the floor and future_time.
+  if (!is.null(item$pop)) {
+    d$use_pop <- item$pop$use
+    d$pop <- item$pop$value
+    d$pop_floor <- item$pop$floor
+    d$future_time <- if (is.null(item$pop$future)) 0L else item$pop$future
+    d$pop_index <- if (is.null(item$pop$index)) 0L else item$pop$index
+  }
+  # Back-calculation: shifted_cases as a smooth positive series around the
+  # mean count, over every day including seeding.
+  base_q <- as.numeric(unlist(source_fixture$q))
+  if (!is.null(item$backcalc)) {
+    days <- d$seeding_time + d$n_time
+    d$estimate_r <- 0L
+    d$backcalc_prior <- item$backcalc$prior
+    d$shifted_cases <- mean(d$cases) * exp(0.03 * (seq_len(days) - days / 2)) *
+      (1 + 0.2 * sin(seq_len(days) / 3))
+    d$rt_half_window <- item$backcalc$window
+    d$growth_method <- item$backcalc$growth
+    if (!is.null(item$backcalc$sample)) d$delay_params_sample <- item$backcalc$sample
+    base_q <- base_q[-(1:2)]
+    if (!isTRUE(item$backcalc$keep_breakpoints) && d$bp_n > 0L) {
+      base_q <- base_q[-seq_len(1L + d$bp_n)]
+      d$bp_n <- 0L
+      d$breakpoints <- rep(1L, d$n_time)
+    }
+  }
+  if (!is.null(item$growth)) d$growth_method <- item$growth
   d <- with_delay_defaults(d)
   y0 <- if (d$week_effect > 1L) seq(-0.3, 0.25, length.out = d$week_effect - 1L) else numeric()
-  q0 <- c(as.numeric(unlist(source_fixture$q)), vapply(ps, `[[`, 0, "u"), y0, u_delay, u_params)
+  q0 <- c(base_q, vapply(ps, `[[`, 0, "u"), y0, u_delay, u_params)
   evaluator <- rstan::sampling(model,
     data = delay_stan_data(d), chains = 0, refresh = 0
   )
@@ -476,7 +611,20 @@ groups <- lapply(selected, function(item) {
       adjust_transform = TRUE
     ))[rk_to_stan]
     stopifnot(is.finite(stan_value), all(is.finite(stan_gradient)))
-    list(
+    # With depletion: the oracle's infections and R_adj for the native WANT
+    # check, and how close the susceptibles came to their floor (relative to
+    # pop) on a depleting day, which says how far the point is from a tie.
+    # With back-calculation or the growth-rate cut: the oracle's infections,
+    # growth rate and gen_R.
+    cuts <- c(
+      if (d$use_pop > 0L) list(
+        oracle_infections = oracle$infections, oracle_R_adj = oracle$R_adj,
+        susceptible_margin = oracle$susceptible_margin),
+      if (item$stage %in% c("backcalc1", "combined1")) list(
+        oracle_infections = oracle$infections, oracle_r = oracle$r),
+      if (d$estimate_r == 0L) list(oracle_gen_R = oracle$gen_R))
+    cuts <- cuts[!duplicated(names(cuts))]
+    c(list(
       point = label, q = q,
       oracle_log_density = oracle$log_density,
       oracle_log_prior = oracle$log_prior,
@@ -489,7 +637,7 @@ groups <- lapply(selected, function(item) {
       mapping_abs_error = mapping_error,
       predicted_stan_minus_finite_newton =
         predicted_stan_minus_finite_newton(q, d)
-    )
+    ), cuts)
   })
   stan_minus_oracle <- vapply(points, function(p) {
     p$stan_value - p$oracle_log_density

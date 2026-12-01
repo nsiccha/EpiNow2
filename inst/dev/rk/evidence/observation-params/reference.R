@@ -60,7 +60,9 @@ with_observation_defaults <- function(d) {
 }
 
 base_coordinates <- function(d) {
-  (if (d$bp_n) 3L + d$bp_n else 2L) + (if (d$gp_on) 2L + d$gp_M else 0L)
+  # Back-calculation (estimate_r = 0) has no R_mean or initial_infections.
+  (if (identical(as.integer(d$estimate_r), 0L)) 0L else 2L) +
+    (if (d$bp_n) 1L + d$bp_n else 0L) + (if (d$gp_on) 2L + d$gp_M else 0L)
 }
 
 observation_reference <- function(q, d, base = primary_rt_delay_reference) {
@@ -74,11 +76,19 @@ observation_reference <- function(q, d, base = primary_rt_delay_reference) {
     d$overdispersion_index >= 0L, d$overdispersion_index <= n_params,
     d$fraction_index >= 0L, d$fraction_index <= n_params,
     length(d$day_of_week) >= d$n_time, all(d$day_of_week[seq_len(d$n_time)] %in% seq_len(week)))
-  value <- base(q[seq_len(n_base)], d)
   u <- q[n_base + seq_len(n_params)]
   params <- vapply(seq_len(n_params), function(k) {
     bounded_value(u[k], d$params_lower[k], d$params_upper[k])
   }, numeric(1))
+  fraction <- if (d$fraction_index > 0L) params[d$fraction_index] else d$fraction_observed
+  # generate_infections divides the seed by the fraction before renewal;
+  # renewal with population depletion is not linear in the seed.
+  if (d$obs_scale) d$seed_divisor <- fraction
+  # get_param for pop, which the renewal reads where depletion applies.
+  pop_index <- if (is.null(d$pop_index)) 0L else d$pop_index
+  stopifnot(pop_index >= 0L, pop_index <= n_params)
+  d$pop_value <- if (pop_index > 0L) params[pop_index] else d$pop
+  value <- base(q[seq_len(n_base)], d)
   params_log_jacobian <- sum(vapply(seq_len(n_params), function(k) {
     bounded_log_jacobian(u[k], d$params_lower[k], d$params_upper[k])
   }, numeric(1)))
@@ -88,15 +98,8 @@ observation_reference <- function(q, d, base = primary_rt_delay_reference) {
   }, numeric(1)))
   dispersion <- if (d$overdispersion_index > 0L) params[d$overdispersion_index]
     else d$reporting_overdispersion
-  fraction <- if (d$fraction_index > 0L) params[d$fraction_index] else d$fraction_observed
   infections <- value$infections
   reports <- value$reports
-  if (d$obs_scale) {
-    # generate_infections divides the seed by the fraction; renewal and the
-    # delay convolution are linear in the seed, so both scale by 1/fraction.
-    infections <- infections / fraction
-    reports <- reports / fraction
-  }
   week_log_jacobian <- 0
   simplex <- 1
   if (week > 1L) {
@@ -154,6 +157,14 @@ observation_stan_data <- function(d) {
   s$param_id_fraction_observed <- if (d$obs_scale) {
     register(d$fraction_index, d$fraction_observed)
   } else 0L
+  # Population adjustment (upstream rt_opts pop, pop_period, pop_floor):
+  # pop is registered when it is used or estimated.
+  use_pop <- if (is.null(d$use_pop)) 0L else as.integer(d$use_pop)
+  pop_index <- if (is.null(d$pop_index)) 0L else as.integer(d$pop_index)
+  s$use_pop <- use_pop
+  if (!is.null(d$pop_floor)) s$pop_floor <- d$pop_floor
+  if (!is.null(d$future_time)) s$future_time <- as.integer(d$future_time)
+  s$param_id_pop <- if (use_pop > 0L || pop_index > 0L) register(pop_index, d$pop) else 0L
   s$n_params_variable <- n_gp + n_params
   s$n_params_fixed <- length(fixed_values)
   s$params_lower <- as.array(c(as.numeric(s$params_lower), d$params_lower))
@@ -170,6 +181,22 @@ observation_stan_data <- function(d) {
   s$init_param_ids <- as.array(s$param_id_R0)
   s$week_effect <- as.integer(d$week_effect)
   s$day_of_week <- as.array(as.integer(d$day_of_week[seq_len(d$n_time)]))
+  # Back-calculation: upstream estimate_infections with rt = NULL registers
+  # no initial-value prior.
+  if (identical(as.integer(d$estimate_r), 0L)) {
+    s$estimate_r <- 0L
+    s$backcalc_prior <- as.integer(d$backcalc_prior)
+    s$shifted_cases <- as.array(as.numeric(d$shifted_cases))
+    s$rt_half_window <- as.integer(d$rt_half_window)
+    s$n_init_priors <- 0L
+    s$init_param_ids <- array(integer(0))
+    s$init_dists <- array(integer(0))
+    s$init_lower <- array(numeric(0))
+    s$init_upper <- array(numeric(0))
+    s$init_dist_params_length <- 0L
+    s$init_dist_params <- array(numeric(0))
+  }
+  if (!is.null(d$growth_method)) s$growth_method <- as.integer(d$growth_method)
   s
 }
 

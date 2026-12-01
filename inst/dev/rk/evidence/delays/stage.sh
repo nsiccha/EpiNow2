@@ -6,12 +6,15 @@
 #
 #   bash inst/dev/rk/evidence/delays/stage.sh STAGE OUTPUT_DIRECTORY
 #
-# STAGE is stage1 to stage4, or parametric1 to parametric4; the reference
-# points of every stage up to STAGE are checked, and the previous stage's
-# accepted points are the regression. The parametric stages use ReactiveKernels
-# 0.1.469 and libEnzyme 71799732, and start from the model with the GP
-# coefficients formed once (../gp-coefficients/). Emission, wrapper and build
-# reuse ../observation-params/.
+# STAGE is stage1 to stage4, parametric1 to parametric4, population1,
+# backcalc1 or combined1; the reference points of every stage up to STAGE are checked, and
+# the previous stage's accepted points are the regression. The parametric,
+# population and back-calculation stages use ReactiveKernels 0.1.469 and
+# libEnzyme 71799732, and start from the model with the GP coefficients formed
+# once (../gp-coefficients/). The population and back-calculation stages also
+# check the native WANT cuts (R_adj, infections, the growth rate r and gen_R)
+# against the oracle (check_cuts.jl). Emission, wrapper and build reuse
+# ../observation-params/.
 set -uo pipefail
 stage=$1
 out=$(mkdir -p "$2" && cd "$2" && pwd)
@@ -45,10 +48,19 @@ case $stage in
   parametric4) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4"
     previous=dc01db3cc4b3fce6eeda83eaf449cde53d72effe # parametric stage 3 model d90eb34e
     earlier=(parametric3) ;; # its points include every earlier delay point
+  population1) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4 population1"
+    previous=b897c62db4a33974f173853cfd45665d7bdc83d6 # parametric stage 4 model d90eb34e
+    earlier=(parametric4) ;; # its points include every earlier delay point
+  backcalc1) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4 population1 backcalc1"
+    previous=60fa919fd7894b520c6304921c2b9a131032e7fc # population stage 1 model 97b51ecc
+    earlier=(population1) ;; # its points include every earlier point
+  combined1) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4 population1 backcalc1 combined1"
+    previous=3669744a20748837b8a7952c2c6065986d1c6de1 # back-calculation model 0548e5f4
+    earlier=(backcalc1) ;; # its points include every earlier point
   *) echo "unknown stage $stage"; exit 64 ;;
 esac
 case $stage in
-  parametric*)
+  parametric*|population*|backcalc*|combined*)
     env=.cache/rk/rk0469/env # ReactiveKernels 06c4172c (0.1.469), RKDK 0.1.23, Julia 1.10
     export ENZYME_PLUGIN=/home/niko/scratch/kb-agent-artifacts/Enzyme/enzyme-static-71799732/LLVMEnzyme-21.so
     echo "c455823b3786d4915aff37e6a906b2c3b1034216f2245013cd934a7635b8f02b  $ENZYME_PLUGIN" \
@@ -89,6 +101,22 @@ mkdir -p "$out/reference"
 Rscript "$here/make_reference.R" .cache/rk/reference-model.rds "$out/reference" $stages \
   > "$out/reference/reference.log" 2>&1
 grep -E 'spread|Evaluated' "$out/reference/reference.log"
+case $stage in
+  population*|backcalc*|combined*)
+    echo "== native WANT cuts against the oracle"
+    : > "$out/cuts-check.log"
+    # Each set of cuts at the points that record all of them.
+    for cuts in "R_adj infections" "r infections" "gen_R"; do
+      fields=()
+      for cut in $cuts; do fields+=("oracle_$cut"); done
+      tag=${cuts// /_}
+      python3 "$observation/julia_inputs.py" "$out/emit/schema.json" \
+        "$out/reference/reference.json" "$out/cut_points_$tag.jl" "${fields[@]}"
+      # shellcheck disable=SC2086
+      julia --startup-file=no --project="$env" "$here/check_cuts.jl" \
+        "$out/cut_points_$tag.jl" $cuts | tee -a "$out/cuts-check.log"
+    done ;;
+esac
 echo "== compiled checks"
 check() {
   python3 "$here/check_compiled.py" --library "$1" --reference "$out/reference/reference.json" \

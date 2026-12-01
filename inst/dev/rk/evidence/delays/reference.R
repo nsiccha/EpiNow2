@@ -99,7 +99,46 @@ with_delay_defaults <- function(d) {
     if (is.null(d[[name]])) d[[name]] <- numeric()
   }
   if (is.null(d$delay_params_groups)) d$delay_params_groups <- 1L
+  # Population adjustment, off: upstream rt_opts' defaults pop = Fixed(0)
+  # and pop_floor = 1.
+  defaults <- list(use_pop = 0L, pop = 0, pop_index = 0L, pop_floor = 1, future_time = 0L)
+  for (name in names(defaults)) if (is.null(d[[name]])) d[[name]] <- defaults[[name]]
+  # Back-calculation off, and the generated quantities' settings.
+  defaults <- list(estimate_r = 1L, backcalc_prior = 0L, shifted_cases = numeric(),
+    rt_half_window = 0L, growth_method = 0L, delay_params_sample = numeric())
+  for (name in names(defaults)) if (is.null(d[[name]])) d[[name]] <- defaults[[name]]
   d
+}
+# Upstream calculate_Rt (Cori et al.): each day's infections over 1e-5 plus
+# the infectiousness, then with smooth > 0 the mean over the days within
+# smooth of it.
+cori_rt_reference <- function(infections, seeding_time, gt, smooth) {
+  n <- length(infections) - seeding_time
+  raw <- vapply(seq_len(n), function(day) {
+    t <- day + seeding_time
+    inds <- seq.int(max(1, t - length(gt) + 1), t)
+    infections[t] / (1e-5 + sum(infections[inds] * tail(gt, length(inds))))
+  }, numeric(1))
+  if (smooth == 0) return(raw)
+  vapply(seq_len(n), function(s) mean(raw[max(1, s - smooth):min(n, s + smooth)]), numeric(1))
+}
+# Upstream calculate_growth: method 0 the log differences of the infections
+# after seeding; method 1 those of 1e-5 plus the log infectiousness, shifted
+# back by the mean generation time (lags counted from 1) rounded half up,
+# with NaN at the end.
+growth_rate_reference <- function(infections, seeding_time, gt, method) {
+  n <- length(infections) - seeding_time
+  if (method == 0L) return(diff(log(infections[seeding_time + seq_len(n)])))
+  if (method != 1L) return(rep(NaN, n - 1L))
+  shift <- floor(sum(rev(seq_along(gt)) * gt) + 0.5)
+  stopifnot(n - 1 - shift >= 0)
+  infectiousness <- vapply(seq_len(n), function(s) {
+    t <- s + seeding_time
+    inds <- seq.int(max(1, t - length(gt) + 1), t)
+    1e-5 + log(sum(infections[inds] * tail(gt, length(inds))))
+  }, numeric(1))
+  growth <- diff(infectiousness)
+  c(growth[shift + seq_len(n - 1 - shift)], rep(NaN, shift))
 }
 # Upstream truncate_obs on the observed window (the first n_centre days): its
 # last days are multiplied by the reversed cumulative truncation PMF.
@@ -175,6 +214,20 @@ delay_reference <- function(q, d, base = primary_rt_delay_reference) {
   delay_params_prior <- delay_params_log_prior(d, used$delay_params)
   delay_params_jacobian <- sum(parts$v[is.finite(d$delay_params_lower)])
   value$delay_params <- used$delay_params
+  # Generated quantities. Back-calculation rebuilds the generation time from
+  # the drawn delay parameters (delay_params_sample) for gen_R and the growth
+  # rate; otherwise the growth rate uses the model's generation time.
+  growth_gt <- value$gt_rev_pmf
+  if (identical(as.integer(d$estimate_r), 0L)) {
+    sampled <- used
+    sampled$delay_params <- d$delay_params_sample
+    g <- compose_pmf(delay_components(sampled, d$delay_id_generation_time))
+    growth_gt <- rev(c(0, g[-1] / sum(g[-1])))
+    value$gen_R <- cori_rt_reference(value$infections, d$seeding_time, growth_gt,
+      d$rt_half_window)
+  }
+  value$r <- growth_rate_reference(value$infections, d$seeding_time, growth_gt,
+    d$growth_method)
   value$log_prior <- value$log_prior + delay_np_log_prior + delay_np_log_jacobian +
     delay_params_prior + delay_params_jacobian
   value$transform_log_jacobian <- value$transform_log_jacobian + delay_np_log_jacobian +

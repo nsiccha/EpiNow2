@@ -17,8 +17,13 @@ growth_reference <- function(R, gt_rev_pmf, tolerance, max_steps) {
   r
 }
 primary_rt_delay_reference <- function(q, d) {
+  # Back-calculation (upstream estimate_r = 0) has no R_mean or
+  # initial_infections coordinates, no Rt and no renewal: the infections are
+  # deconvolve_infections' from shifted_cases and the GP noise.
+  backcalc <- identical(as.integer(d$estimate_r), 0L)
+  rt_n <- if (backcalc) 0L else 2L
   # Upstream removes day-zero generation mass and normalises the remainder.
-  stopifnot(d$bp_n >= 0, length(q) == (if (d$bp_n > 0) 3L+d$bp_n else 2L) + (if(d$gp_on)2L+d$gp_M else 0L),
+  stopifnot(d$bp_n >= 0, length(q) == rt_n + (if (d$bp_n > 0) 1L+d$bp_n else 0L) + (if(d$gp_on)2L+d$gp_M else 0L),
             length(d$breakpoints) == d$n_time, d$n_centre >= 1,
             d$n_centre <= d$n_time, all(d$breakpoints >= 1),
             all(d$breakpoints <= d$bp_n + 1), d$seeding_time >= 1,
@@ -28,12 +33,13 @@ primary_rt_delay_reference <- function(q, d) {
             all(d$case_times >= 1), all(d$case_times <= d$n_centre),
             all(d$reporting_pmf >= 0), length(d$reporting_pmf) == 0 ||
               abs(sum(d$reporting_pmf)-1) < 1e-12)
-  effects <- if (d$bp_n) q[3+seq_len(d$bp_n)] else numeric()
+  effects <- if (d$bp_n) q[rt_n+1+seq_len(d$bp_n)] else numeric()
   levels <- c(0,cumsum(effects))
-  log_R <- q[1] + levels[d$breakpoints]
-  if (d$bp_n) log_R <- log_R - mean(levels[head(d$breakpoints,d$n_centre)])
-  gp_offset <- if(d$bp_n)3L+d$bp_n else 2L
-  gp_noise_time <- if(d$gp_stationary)d$n_time else d$n_time-1L
+  log_R <- if (backcalc) numeric() else q[1] + levels[d$breakpoints]
+  if (d$bp_n && !backcalc) log_R <- log_R - mean(levels[head(d$breakpoints,d$n_centre)])
+  gp_offset <- rt_n + if(d$bp_n)1L+d$bp_n else 0L
+  # Upstream setup_noise: back-calculation's noise covers every day.
+  gp_noise_time <- if (backcalc) d$seeding_time+d$n_time else if(d$gp_stationary)d$n_time else d$n_time-1L
   gp_dimension <- if(d$gp_on) { if(d$gp_future_fixed)gp_noise_time-(d$n_time-d$n_centre)+d$gp_fixed_from else gp_noise_time } else 0L
   gp_alpha <- if(d$gp_on)exp(q[gp_offset+1]) else 0
   gp_rho <- if(d$gp_on) {
@@ -59,24 +65,67 @@ primary_rt_delay_reference <- function(q, d) {
     gp_noise <- as.vector(PHI %*% (gp_spectral*eta))
     raw_path <- if(d$gp_stationary)gp_noise else c(0,cumsum(gp_noise))
     gp_path <- raw_path[pmin(seq_len(d$n_time),length(raw_path))]
-    log_R <- log_R + gp_path
-    if(!d$gp_stationary) log_R <- log_R-mean(head(gp_path,d$n_centre))
+    if (!backcalc) {
+      log_R <- log_R + gp_path
+      if(!d$gp_stationary) log_R <- log_R-mean(head(gp_path,d$n_centre))
+    }
     gp_log_jacobian <- q[gp_offset+1]+gp_rho_log_jacobian
     gp_log_prior <- dnorm(gp_alpha,d$alpha_prior_mean,d$alpha_prior_sd,log=TRUE)+
       dlnorm(gp_rho,d$rho_prior_meanlog,d$rho_prior_sdlog,log=TRUE)+sum(dnorm(eta,log=TRUE))+gp_log_jacobian
   }
   R <- exp(log_R)
   gt <- rev(c(0, d$generation_pmf[-1]/sum(d$generation_pmf[-1])))
-  growth <- growth_reference(R[1],gt,d$growth_tolerance,d$growth_max_steps)
-  infections <- numeric(d$seeding_time + d$n_time)
-  infections[1] <- exp(q[2] - growth*d$seeding_time)
-  if (d$seeding_time > 1) for (t in 2:d$seeding_time)
-    infections[t] <- infections[t-1]*exp(growth)
-  for (day in seq_len(d$n_time)) {
+  susceptible_margin <- Inf
+  if (backcalc) {
+    growth <- NA_real_
+    days <- d$seeding_time + d$n_time
+    stopifnot(length(d$shifted_cases) == days)
+    noise <- exp(gp_noise)
+    infections <- if (!d$gp_on) 1e-5 + d$shifted_cases else switch(
+      as.character(d$backcalc_prior),
+      "0" = 1e-5 + noise,
+      "1" = 1e-5 + d$shifted_cases*noise,
+      # A random walk from the first day: cumulative products of exp(noise).
+      "2" = (1e-5 + d$shifted_cases[1]*noise[1])*cumprod(c(1, noise[-1])),
+      rep(1e-5, days))
+  } else {
+    growth <- growth_reference(R[1],gt,d$growth_tolerance,d$growth_max_steps)
+    infections <- numeric(d$seeding_time + d$n_time)
+    infections[1] <- exp(q[2] - growth*d$seeding_time)
+    # Later layers may divide the seed (upstream's obs_scale) before renewal.
+    if (!is.null(d$seed_divisor)) infections[1] <- infections[1]/d$seed_divisor
+    if (d$seeding_time > 1) for (t in 2:d$seeding_time)
+      infections[t] <- infections[t-1]*exp(growth)
+    # Susceptible depletion (upstream renewal_infections): on every day with
+    # use_pop 2, and on the last future_time days with use_pop 1, the
+    # susceptibles are max(pop_floor, pop - cumulative infections so far) and the
+    # new infections susceptibles * max(0, 1 - exp(-R * infectiousness /
+    # susceptibles)). pop_value is the population after any estimation.
+    use_pop <- if (is.null(d$use_pop)) 0L else d$use_pop
+    cumulative <- sum(infections[seq_len(d$seeding_time)])
+    for (day in seq_len(d$n_time)) {
+      t <- day+d$seeding_time
+      inds <- seq.int(max(1,t-length(gt)+1),t)
+      infectiousness <- sum(infections[inds]*tail(gt,length(inds)))
+      if (use_pop == 2L || (use_pop == 1L && day > d$n_time - d$future_time)) {
+        remaining <- d$pop_value - cumulative
+        # Distance of the susceptibles' selection from its tie, for the record.
+        susceptible_margin <- min(susceptible_margin, abs(remaining - d$pop_floor)/d$pop_value)
+        susceptible <- max(d$pop_floor, remaining)
+        # -expm1(-a) is upstream's 1 - exp(-a) without its cancellation at small
+        # a, which would make the finite differences noisy for large pop.
+        infections[t] <- susceptible*max(0, -expm1(-R[day]*infectiousness/susceptible))
+      } else infections[t] <- R[day]*infectiousness
+      cumulative <- cumulative + infections[t]
+    }
+  }
+  # Upstream calculate_Rt(infections, seeding_time, gt_rev_pmf, 0), the R_adj
+  # generated quantity: infections over 1e-5 plus the infectiousness.
+  R_adj <- vapply(seq_len(d$n_time), function(day) {
     t <- day+d$seeding_time
     inds <- seq.int(max(1,t-length(gt)+1),t)
-    infections[t] <- R[day]*sum(infections[inds]*tail(gt,length(inds)))
-  }
+    infections[t]/(1e-5 + sum(infections[inds]*tail(gt,length(inds))))
+  }, numeric(1))
   if (length(d$reporting_pmf)) {
     # Whole convolution followed by seed removal, independent of graph loop layout.
     full <- numeric(length(infections)+length(d$reporting_pmf)-1)
@@ -88,13 +137,16 @@ primary_rt_delay_reference <- function(q, d) {
   initial_count <- min(length(d$cases), d$initial_window)
   initial_guess <- if (!initial_count) 0 else max(0,log(mean(head(d$cases,initial_count))))
   # Keep upstream corrected factors explicit in the oracle to catch Jacobian errors.
-  initial_rt_log_prior <- dlnorm(R[1],d$rt_meanlog,d$rt_sdlog,log=TRUE)
-  relative_logjac <- log(R[1])-q[1]
-  positive_logjac <- q[1] + if(d$bp_n) q[3] else 0
-  bp_prior <- if(d$bp_n) dnorm(exp(q[3]),0,d$bp_prior_sd,log=TRUE) +
-    sum(dnorm(effects,0,exp(q[3]),log=TRUE)) else 0
+  # Back-calculation has no initial-Rt prior and skips rt_lp (the breakpoint
+  # and initial-infection priors); bp_sd keeps its Jacobian.
+  initial_rt_log_prior <- if (backcalc) 0 else dlnorm(R[1],d$rt_meanlog,d$rt_sdlog,log=TRUE)
+  relative_logjac <- if (backcalc) 0 else log(R[1])-q[1]
+  positive_logjac <- (if (backcalc) 0 else q[1]) + if(d$bp_n) q[rt_n+1] else 0
+  bp_prior <- if(d$bp_n && !backcalc) dnorm(exp(q[rt_n+1]),0,d$bp_prior_sd,log=TRUE) +
+    sum(dnorm(effects,0,exp(q[rt_n+1]),log=TRUE)) else 0
+  initial_prior <- if (backcalc) 0 else dnorm(q[2],initial_guess,d$initial_sd,log=TRUE)
   log_prior <- gp_log_prior+initial_rt_log_prior+relative_logjac+positive_logjac+bp_prior+
-    dnorm(q[2],initial_guess,d$initial_sd,log=TRUE)
+    initial_prior
   log_lik <- d$obs_weight*dpois(d$cases,reports[d$case_times],log=TRUE)
   list(log_density=log_prior+sum(log_lik),log_prior=log_prior,log_lik=log_lik,
        R=R,log_R=log_R,breakpoint_levels=levels,growth=growth,
@@ -102,6 +154,7 @@ primary_rt_delay_reference <- function(q, d) {
        gp_x=gp_x,gp_spectral=gp_spectral,gp_noise=gp_noise,gp_alpha=gp_alpha,
        gp_rho=gp_rho,gp_log_prior=gp_log_prior,gp_log_jacobian=gp_log_jacobian,
        gp_path=gp_path,gp_rho_log_jacobian=gp_rho_log_jacobian,
+       susceptible_margin=susceptible_margin,R_adj=R_adj,
        reporting_rev_pmf=rev(d$reporting_pmf),initial_rt_log_prior=initial_rt_log_prior,
        initial_rt_relative_log_jacobian=relative_logjac,
        positive_log_jacobian=positive_logjac,breakpoint_log_prior=bp_prior)
