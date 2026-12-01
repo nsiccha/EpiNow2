@@ -1,8 +1,11 @@
 queue position: 0 waiter(s) ahead of you
-pool: held=1/32 longest=tok2/5m38s mem_avail_kb=55948756 next_grant_floor_kb=10556859 load=18.05/15.78/12.00 cpus=32 cores=16 runnable=19.77/20.00/14.52 grants_last_hour=5 last_grant=1m05s bound=none
-MEM_OK mem_avail_kb=55940596 floor_kb=10556859 holders=4 reserve_kb=1024000
-TOKEN_ACQUIRED tok1 (queue)
-HOST_LOAD at=grant load=18.05/15.78/12.00 cpus=32 cores=16 holders=6 (a token reserves no CPU: compare timings only at similar load)
+pool: held=6/32 longest=tok3/28m11s mem_avail_kb=23972804 next_grant_floor_kb=20796859 load=33.07/33.26/33.30 cpus=32 cores=16 runnable=31.58/33.66/33.32 grants_last_hour=27 last_grant=2m22s bound=cpu (CPU-bound: the 1- and 15-minute load, 31.58 and 33.30, are at or above 32.00, which is 100% of the 32 logical CPUs; the head starts once either falls below it; the load counts runnable tasks (the load average, which also counts tasks waiting on disk, reads 33.07 and 33.30); 3 CPUs granted in the last 120s count as busy, since the load does not show them yet)
+EXPRESS_HINT a run that finishes within 600s need not wait in this queue: kb-acquire-compute-token --here=input --fast SECS --why '<what it is for>' -- <cmd> (the fast lane of this host, keeping this run's --here=input; SECS <= 600 work, enforced; verified external compile-lock waits have a separate allowance; fast pool held=1/32)
+QUEUE_WAIT ahead=0 eta=? (no grant for 2m22s, longer than the last hour's rate of 27 grants implies, so that rate does not estimate this wait): end your turn now. You are woken when this command finishes (Claude: the harness task notice; Codex: the KB kb-compute-run notice), each poll of its output re-reads your whole context, and the KB keeps your prompt cache warm while you wait.
+CPU_WAIT load_1m=31.58 load_15m=33.30 limit=32.00 cpus=32 at=2026-12-01T08:26:36Z young=3 source=runnable (CPU saturated — queue head waiting for the 1- or 15-minute load to fall below 100% of the logical CPUs, no token held; the load counts runnable tasks (the load average, which also counts tasks waiting on disk, reads 33.07 and 33.30); 3 CPUs granted in the last 120s count as busy, since the load does not show them yet)
+MEM_OK mem_avail_kb=23616956 floor_kb=20796859 holders=14 reserve_kb=1024000
+TOKEN_ACQUIRED tok4 (queue)
+HOST_LOAD at=grant load=33.07/33.25/33.30 cpus=32 cores=16 holders=16 (a token reserves no CPU: compare timings only at similar load)
 CPU_CAP cpus=1 (standard lane; the run gets at most 1 CPU of time however many threads it starts; thread pools: OPENBLAS_NUM_THREADS=1 (lane), OMP_NUM_THREADS=1 (lane), PJRT_NPROC=1 (lane))
 == emission
 model_sha256 cdb0adb9d61db6e1d15e94100e9212e2257414b3a8d829da68a70a2e2bf53e70
@@ -17,12 +20,18 @@ wrote /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-param
 30 points written
 defaults identical (===) at 30 of 30 points; inputs at their defaults: params_lower, params_upper, prior_dist, prior_dist_params, overdispersion_index, week_effect, day_of_week, obs_scale, fraction_observed, fraction_index
 == builds
+/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe: OK
 == A: static Enzyme export and native LLVM library
 /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/export/manifest.json
 runtime_activity_mentions=0
 == B: portable C
-inst/dev/rk/evidence/observation-params/build.sh: line 31: 2077285 Aborted                    (core dumped) ( ulimit -v 8000000; timeout 600 "$cbe" "$stage/export/optimized.ll" -o "$stage/c/kernel.c" ) 2> "$stage/c/cbe.log"
-build_status=134
+cbe_log_lines=0
+gcc build warnings: 0
+clang build warnings: 396
+kernel-clang.su largest_frame=5640 total_frames=15240
+kernel-gcc.su largest_frame=14880 total_frames=25944
+BUILD_DONE
+build_status=0
 == references (stage1 stage2 stage3)
 od_halfnormal_matern32: Stan-minus-oracle spread 6.394885e-14, transform Jacobian error 3.552714e-15
 od_lognormal_SE: Stan-minus-oracle spread 7.105427e-15, transform Jacobian error 2.220446e-15
@@ -47,7 +56,12 @@ Evaluated 57 points in 19 groups; zero sampler chains
 == compiled checks
 PASS 57 points in 19 groups; {"oracle_abs_error": 1.36e-12, "fd_scaled_error": 1.57e-08, "stan_raw_gradient_abs_difference": 0.00129, "attribution_abs_residual": 2.85e-09, "attribution_scaled_residual": 9.08e-11, "stan_minus_compiled_spread": 3.64e-12}
 regression: {"points": 30, "bit_identical_points": 30, "max_scaled_value_difference": 0.0, "max_scaled_gradient_difference": 0.0, "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"}
-portable C: no library built
-STAGE_DONE build_status=134
-HOST_LOAD at=release load=23.81/18.02/13.13 held=86s
-MEM_PEAK anon=0.45GiB total=0.72GiB figure=none (anon: the highest anonymous memory read, every 1s, so a last burst can be missed, and what --memory compares; total: the kernel's peak, with file cache it can reclaim)
+PASS 57 points in 19 groups; {"oracle_abs_error": 1.36e-12, "fd_scaled_error": 1.57e-08, "stan_raw_gradient_abs_difference": 0.00129, "attribution_abs_residual": 2.85e-09, "attribution_scaled_residual": 9.08e-11, "stan_minus_compiled_spread": 3.64e-12}
+regression: {"points": 30, "bit_identical_points": 30, "max_scaled_value_difference": 0.0, "max_scaled_gradient_difference": 0.0, "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"}
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/observation-c-clang-results.json: bit-identical to native LLVM at 57 of 57 points
+PASS 57 points in 19 groups; {"oracle_abs_error": 1.36e-12, "fd_scaled_error": 1.57e-08, "stan_raw_gradient_abs_difference": 0.00129, "attribution_abs_residual": 2.85e-09, "attribution_scaled_residual": 9.08e-11, "stan_minus_compiled_spread": 3.64e-12}
+regression: {"points": 30, "bit_identical_points": 30, "max_scaled_value_difference": 0.0, "max_scaled_gradient_difference": 0.0, "saved_library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d"}
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/obs-params/stage3-run/observation-c-gcc-results.json: bit-identical to native LLVM at 57 of 57 points
+STAGE_DONE build_status=0
+HOST_LOAD at=release load=29.89/32.60/33.10 held=116s
+MEM_PEAK anon=0.45GiB total=1.01GiB figure=none (anon: the highest anonymous memory read, every 1s, so a last burst can be missed, and what --memory compares; total: the kernel's peak, with file cache it can reclaim)
