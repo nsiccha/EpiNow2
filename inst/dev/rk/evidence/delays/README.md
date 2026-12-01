@@ -13,8 +13,9 @@ renewal equation) came next ("Population stage 1"), then back-calculation
 (upstream's `estimate_r = 0`, "Back-calculation stage"), then both with every
 earlier component ("Combined stage"), then the GP's alpha and rho through
 upstream's generic parameters ("GP prior stage 1"), the R0 prior on R[1]
-("R0 prior stage") and the Matérn 1/2 and 5/2 kernels ("Matérn stage"), with
-the same drivers.
+("R0 prior stage") and the Matérn 1/2 and 5/2 kernels ("Matérn stage"), then
+those with everything earlier ("Second combined stage"), with the same
+drivers.
 
 All checks are fixed-point evaluations. No fits, chains or sampler runs were
 involved, and the cached upstream model (`.cache/rk/reference-model.rds`,
@@ -174,7 +175,9 @@ exactly the same numbers from that layout as before.
    points (279 in all), within 1e-15 (scaled), as that stage says why; the
    Matérn stage compares with `a40e5838` (the R0 prior stage) at those and
    the 15 R0 prior points (294 in all), with earlier data's
-   `gp_squared_exponential` mapped to `gp_type` and `nu`.
+   `gp_squared_exponential` mapped to `gp_type` and `nu`; the second combined
+   stage compares with `78609e9e` (the Matérn stage) at those and the 15
+   Matérn points (309 in all).
 2. Emission, the static Enzyme wrapper and the builds reuse
    `../observation-params/` (`emit.jl`, `make_wrapper.py`, `build.sh`):
    ReactiveKernels `b20a54ee` (0.1.444, RKDK 0.1.20), libEnzyme `6290f193`
@@ -1023,6 +1026,49 @@ No runtime activity.
 prints no warnings; Clang prints 1345 `-Wparentheses-equality` and 2
 `-Wincompatible-library-redeclaration` (`matern1/clang-build-summary.txt`).
 
+## Second combined stage: priors and kernels with everything earlier
+
+No model change: the model and its C++ (`0975b895`) are the Matérn stage's.
+Four configurations, three points each (`combined2/reference.json`, 234
+points in 78 configurations), each with the generic GP priors or a fixed
+hyperparameter, a non-default kernel, mixed parametric and nonparametric
+delays with an estimated component, truncation and accumulation:
+
+- population adjustment (`use_pop = 2`, population 500), a Matérn 1/2 GP with
+  alpha gamma and rho normal bounded to [1, 20], a gamma R0 prior, NB2;
+- 100 days with 16 basis functions: `use_pop = 1` with `future_time = 30`
+  (depletion from day 71, inside the observed window) and an estimated
+  population. The squared-exponential GP has alpha fixed and rho lognormal
+  bounded to [2, 60], with a normal R0 prior truncated to [0, 3] and the
+  observation components;
+- 100 days: back-calculation as a random walk with a Matérn 5/2 GP, alpha
+  lognormal bounded to [0, 0.5], rho gamma, the observation components and
+  drawn delay parameters for `gen_R`;
+- back-calculation with the shifted cases times the noise, a Matérn 1/2 GP
+  with rho fixed at 6, NB2.
+
+**Native LLVM: pass** (`combined2/llvm-results.json`,
+`combined2/receipt.json`). No runtime activity.
+
+- References: Stan minus oracle is constant within each configuration (spread
+  at most 2.6e-12), and Stan's transform Jacobian equals the oracle's within
+  4.4e-14.
+- The new points: density within 1.4e-12 of the oracle and gradient within
+  2.6e-9 (scaled) of finite differences. Against Stan, the population
+  configurations are explained by the growth attribution to 3.7e-9 absolute;
+  the back-calculation ones agree directly, within 2.0e-11.
+- `check_cuts.jl` (`combined2/cuts-check.log`): `R_adj`, `r`, `gen_R` and the
+  infections within 3.9e-15 of the oracle at every point that records them.
+- Repeats, input preservation, malformed-input refusal and recovery pass in
+  every configuration, as do the R0 bound and unsupported-kernel cases.
+- Native Julia agrees exactly (`===`) with `78609e9e` at all 309 earlier
+  points, and the 222 Matérn-stage points reproduce their saved outputs bit
+  for bit, gradients included.
+
+**Portable C: pass**, bit-identical to native LLVM at all 234 points. GCC
+prints no warnings; Clang prints 1345 `-Wparentheses-equality` and 2
+`-Wincompatible-library-redeclaration` (`combined2/clang-build-summary.txt`).
+
 ## Reproduce
 
 From the repository root, under a compute token:
@@ -1037,8 +1083,9 @@ python3 inst/dev/rk/evidence/observation-params/write_receipt.py \
 `18931e90`, `cbc90c46` and `713a75a8`. `parametric1` to `parametric4` reproduce
 the lognormal, gamma, Weibull and mixed stages, `population1` the population
 stage, `backcalc1` the back-calculation stage, `combined1` the combined stage,
-`gpprior1` the first GP prior stage, `rtprior1` the R0 prior stage and
-`matern1` the Matérn stage; they need the RK 0.1.469 environment `.cache/rk/rk0469/env` (ReactiveKernels
+`gpprior1` the first GP prior stage, `rtprior1` the R0 prior stage,
+`matern1` the Matérn stage and `combined2` the second combined stage; they
+need the RK 0.1.469 environment `.cache/rk/rk0469/env` (ReactiveKernels
 `06c4172c` and its RKDK, resolved by the repository resolver).
 
 Enzyme's output text varies between runs (snag `enzyme-plugin-de-611083fc`),
@@ -1046,7 +1093,7 @@ so compare a rebuild by its outputs, not by library hashes. The full stage
 output, including the emitted C++, IR, `kernel.c` and libraries, is in the
 durable copies `~/scratch/kb-agent-artifacts/EpiNow2-rk/delays/stage1` to
 `stage4`, `parametric1` to `parametric4`, `population1`, `backcalc1`,
-`combined1`, `gpprior1`, `rtprior1` and `matern1`.
+`combined1`, `gpprior1`, `rtprior1`, `matern1` and `combined2`.
 
 The earlier increments' drivers (`../observation-params/` and before) take
 the previous inputs. Run them against the model of their own commit

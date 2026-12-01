@@ -7,7 +7,8 @@
 #   bash inst/dev/rk/evidence/delays/stage.sh STAGE OUTPUT_DIRECTORY
 #
 # STAGE is stage1 to stage4, parametric1 to parametric4, population1,
-# backcalc1, combined1, gpprior1, rtprior1 or matern1; the reference points of every stage up to STAGE are checked, and
+# backcalc1, combined1, gpprior1, rtprior1, matern1 or combined2; the
+# reference points of every stage up to STAGE are checked, and
 # the previous stage's accepted points are the regression. The parametric,
 # population and back-calculation stages use ReactiveKernels 0.1.469 and
 # libEnzyme 71799732, and start from the model with the GP coefficients formed
@@ -69,6 +70,9 @@ case $stage in
   matern1) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4 population1 backcalc1 combined1 gpprior1 rtprior1 matern1"
     previous=a40e58382cc5e6086b184a9e836abeb68f9c8e5d # R0 prior stage model 76668dd2
     earlier=(rtprior1) ;; # its points include every earlier point
+  combined2) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4 population1 backcalc1 combined1 gpprior1 rtprior1 matern1 combined2"
+    previous=78609e9e4c0c48a7a21ab54d75ff4d685c6a0f63 # Matérn stage model 0b4575cb
+    earlier=(matern1) ;; # its points include every earlier point
   *) echo "unknown stage $stage"; exit 64 ;;
 esac
 case $stage in

@@ -5,8 +5,9 @@
 # susceptible depletion (population1), back-calculation (backcalc1), and both
 # with every earlier component (combined1), then the GP's alpha and rho through
 # upstream's generic parameters (gpprior1), the R0 prior on R[1] (rtprior1)
-# and the Matérn 1/2 and 5/2 kernels (matern1), alone and together with the
-# GP, breakpoints, NB2 and the observation components.
+# and the Matérn 1/2 and 5/2 kernels (matern1), then those with everything
+# earlier (combined2), alone and together with the GP, breakpoints, NB2 and
+# the observation components.
 #
 # Rscript inst/dev/rk/evidence/delays/make_reference.R \
 #   CACHED_STAN_MODEL OUTPUT_DIRECTORY STAGE...
@@ -510,7 +511,54 @@ plan <- list(
     week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
     params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
       param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
-    kernel = list(type = 2L, nu = 2.5))
+    kernel = list(type = 2L, nu = 2.5)),
+  # Combined 2: the generic GP and R0 priors and the Matérn kernels together
+  # with population adjustment, back-calculation, mixed delays, estimated
+  # components, truncation, accumulation and the observation components.
+  list(stage = "combined2", name = "priors_population_matern12_mixed_nb2",
+    from = "stationary_matern32", od = 0.25, kernel = list(type = 2L, nu = 0.5),
+    gp = list(alpha = list(dist = 1L, prior = c(2, 10), lower = 0, upper = Inf, u = log(0.18)),
+      rho = list(dist = 2L, prior = c(7, 3), lower = 1, upper = 20, u = qlogis(5 / 19))),
+    rt = list(dist = 1L, prior = c(8, 7), lower = 0, upper = Inf),
+    delays = list(np = list(gt_a, c(0.2, 0.5, 0.3)),
+      types = list(c(1L, -1L), c(-2L, 2L), -3L), gt = 1L, rep = 2L, trunc = 3L),
+    estimated = list(list(pos = 4:6, alpha = c(2, 5, 3), u = log(c(1.9, 5.3, 2.8)))),
+    parametric = mixed_three, accumulate = list(every = 3L),
+    pop = list(use = 2L, value = 500, floor = 1)),
+  list(stage = "combined2", name = "priors_population_forecast_SE_length100_basis16",
+    from = "SE_length100_basis16", kernel = list(type = 0L, nu = 1.5),
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45)),
+      param(0, Inf, 0L, log(40000), 0.1, log(38000))),
+    gp = list(alpha = list(value = 0.02),
+      rho = list(dist = 0L, prior = c(log(20), 0.3), lower = 2, upper = 60,
+        u = qlogis(19 / 58))),
+    rt = list(dist = 2L, prior = c(1.1, 0.3), lower = 0, upper = 3),
+    delays = mixed_all_delays, estimated = mixed_all_estimated,
+    parametric = mixed_all_parametric, accumulate = list(every = 7L, shift = 3L),
+    pop = list(use = 1L, value = 0, floor = 1, index = 3L, future = 30L)),
+  list(stage = "combined2", name = "priors_backcalc_random_walk_matern52_length100_basis16",
+    from = "SE_length100_basis16", kernel = list(type = 2L, nu = 2.5),
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
+    gp = list(alpha = list(dist = 0L, prior = c(log(0.02), 0.5), lower = 0, upper = 0.5,
+        u = qlogis(0.02 / 0.5)),
+      rho = list(dist = 1L, prior = c(4, 0.2), lower = 0, upper = Inf, u = log(20))),
+    delays = mixed_all_delays, estimated = mixed_all_estimated,
+    parametric = mixed_all_parametric, accumulate = list(every = 7L, shift = 3L),
+    backcalc = list(prior = 2L, window = 3L, growth = 1L,
+      sample = c(0.68, 0.52, 4.1, 1.45, 1.75, 2.45))),
+  list(stage = "combined2", name = "priors_backcalc_rho_fixed_matern12_mixed_nb2",
+    from = "stationary_matern32", od = 0.25, kernel = list(type = 2L, nu = 0.5),
+    gp = list(rho = list(value = 6)),
+    delays = list(np = list(gt_a, c(0.2, 0.5, 0.3)),
+      types = list(c(1L, -1L), c(-2L, 2L), -3L), gt = 1L, rep = 2L, trunc = 3L),
+    estimated = list(list(pos = 4:6, alpha = c(2, 5, 3), u = log(c(1.9, 5.3, 2.8)))),
+    parametric = mixed_three, accumulate = list(every = 3L),
+    backcalc = list(prior = 1L, window = 1L, growth = 0L,
+      sample = c(0.62, 0.42, 2.05, 0.92, 1.45, 2.1)))
 )
 
 offsets_for <- function(n) {
@@ -714,7 +762,7 @@ groups <- lapply(selected, function(item) {
       if (d$use_pop > 0L) list(
         oracle_infections = oracle$infections, oracle_R_adj = oracle$R_adj,
         susceptible_margin = oracle$susceptible_margin),
-      if (item$stage %in% c("backcalc1", "combined1")) list(
+      if (item$stage %in% c("backcalc1", "combined1", "combined2")) list(
         oracle_infections = oracle$infections, oracle_r = oracle$r),
       if (d$estimate_r == 0L) list(oracle_gen_R = oracle$gen_R))
     cuts <- cuts[!duplicated(names(cuts))]
