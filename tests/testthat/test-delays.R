@@ -148,6 +148,79 @@ test_that("create_stan_delays sets ID to 0 for missing delays", {
   expect_false("delay_id_truncation" %in% names(data))
 })
 
+uncertain_lognormal <- function(meanlog) {
+  LogNormal(
+    meanlog = Normal(meanlog, 0.1), sdlog = Normal(0.5, 0.1), max = 10
+  )
+}
+
+test_that("create_stan_delays weights each component by its delay's prior", {
+  # composite delay followed by an uncertain truncation
+  data <- EpiNow2:::create_stan_delays(
+    generation_time = gt_opts(uncertain_lognormal(0.5)),
+    reporting = delay_opts(
+      uncertain_lognormal(1) + uncertain_lognormal(1.2)
+    ),
+    truncation = trunc_opts(uncertain_lognormal(0)),
+    time_points = 60
+  )
+  expect_equal(as.numeric(data$delay_weight), c(60, 60, 60, 1))
+
+  # a fixed component is not a parametric delay, the one after it is
+  data <- EpiNow2:::create_stan_delays(
+    generation_time = gt_opts(uncertain_lognormal(0.5)),
+    reporting = delay_opts(
+      LogNormal(meanlog = 1, sdlog = 0.5, max = 10) + uncertain_lognormal(1)
+    ),
+    truncation = trunc_opts(),
+    time_points = 60
+  )
+  expect_equal(as.numeric(data$delay_weight), c(60, 60))
+
+  # weight_prior applies to every component of its delay
+  data <- EpiNow2:::create_stan_delays(
+    generation_time = gt_opts(uncertain_lognormal(0.5), weight_prior = FALSE),
+    reporting = delay_opts(
+      uncertain_lognormal(1) + uncertain_lognormal(1.2),
+      weight_prior = FALSE
+    ),
+    truncation = trunc_opts(uncertain_lognormal(0), weight_prior = TRUE),
+    time_points = 60
+  )
+  expect_equal(as.numeric(data$delay_weight), c(1, 1, 1, 60))
+})
+
+test_that("create_stan_delays correctly handles several composite delays", {
+  data <- EpiNow2:::create_stan_delays(
+    generation_time = gt_opts(uncertain_lognormal(0.5)),
+    reporting = delay_opts(
+      uncertain_lognormal(1) + uncertain_lognormal(1.2)
+    ),
+    truncation = trunc_opts(
+      uncertain_lognormal(0) + uncertain_lognormal(0.2)
+    ),
+    time_points = 60
+  )
+  expect_equal(data$delay_n, 5)
+  expect_equal(as.integer(data$delay_types_groups), c(1L, 2L, 4L, 6L))
+  expect_equal(
+    as.numeric(data$delay_params_mean),
+    c(0.5, 0.5, 1, 0.5, 1.2, 0.5, 0, 0.5, 0.2, 0.5)
+  )
+  expect_equal(as.numeric(data$delay_weight), c(60, 60, 60, 1, 1))
+
+  # a single composite delay
+  data <- EpiNow2:::create_stan_delays(
+    truncation = trunc_opts(
+      uncertain_lognormal(0) + uncertain_lognormal(0.2)
+    ),
+    time_points = 60
+  )
+  expect_equal(data$delay_n, 2)
+  expect_equal(as.integer(data$delay_types_groups), c(1L, 3L))
+  expect_equal(as.numeric(data$delay_weight), c(1, 1))
+})
+
 test_that("extract_delays works with delay_id_* naming", {
   # Create mock samples with delay_params (2 samples, 2 params)
   samples <- list(
