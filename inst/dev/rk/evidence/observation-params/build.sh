@@ -2,7 +2,10 @@
 # Build one emitted stage: static Enzyme export and native LLVM library (A),
 # then portable C from LLVM-CBE built with GCC and with Clang (B). The CBE is
 # the eight-patch build (upstream a13fcf3 plus ReactiveKernels main 977826ec's
-# patches, sha256 7066cb08), which lowers llvm.is.fpclass.
+# patches, sha256 7066cb08), which lowers llvm.is.fpclass. The Enzyme plugin
+# is libEnzyme 6290f193 (sha256 2a4a40ec) with default options; ENZYME_PLUGIN
+# selects another build, such as 404f3acb (sha256 4354bd1a) for the first
+# stage 1-3 evidence.
 #
 #   bash build.sh STAGE_DIRECTORY
 #
@@ -12,7 +15,7 @@
 set -euo pipefail
 stage=$(cd "$1" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
-plugin=/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/enzyme-static-404f3acb/LLVMEnzyme-21.so
+plugin=${ENZYME_PLUGIN:-/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran/enzyme-static-6290f193/LLVMEnzyme-21.so}
 cbe=/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe
 llvm=/usr/lib/llvm-21/bin
 rmath=$here/rmath-bridge.c

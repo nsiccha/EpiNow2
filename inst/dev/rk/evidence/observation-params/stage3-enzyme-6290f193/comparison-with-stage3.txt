@@ -1,0 +1,3 @@
+llvm-results.json: bit-identical to the accepted results at 57 of 57 points; regression 30 of 30
+observation-c-clang-results.json: bit-identical to the accepted results at 57 of 57 points; regression 30 of 30
+observation-c-gcc-results.json: bit-identical to the accepted results at 57 of 57 points; regression 30 of 30

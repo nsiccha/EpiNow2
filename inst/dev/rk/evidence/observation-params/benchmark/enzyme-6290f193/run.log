@@ -1,0 +1,14 @@
+HOST_LOAD at=grant load=32.76/31.70/30.69 cpus=32 cores=16 holders=18 (a token reserves no CPU: compare timings only at similar load)
+CPU_CAP cpus=1 (standard lane; the run gets at most 1 CPU of time however many threads it starts; thread pools: OPENBLAS_NUM_THREADS=1 (lane), OMP_NUM_THREADS=1 (lane), PJRT_NPROC=1 (lane))
+32.76 31.70 30.69 38/3342 2918226
+od_upper_only_gp_off         enzyme_404f3acb    12.85 us (1.53)  enzyme_6290f193    11.09 us (1.32)  Stan     8.40 us  (T=15, params=6, GP=FALSE M=4, week=1, est=1)
+week3_poisson_gp_off         enzyme_404f3acb    10.54 us (1.40)  enzyme_6290f193     8.30 us (1.10)  Stan     7.51 us  (T=15, params=7, GP=FALSE M=4, week=3, est=0)
+od_halfnormal_matern32       enzyme_404f3acb    18.07 us (1.92)  enzyme_6290f193    15.07 us (1.60)  Stan     9.42 us  (T=15, params=12, GP=TRUE M=4, week=1, est=1)
+week7_nb2_matern32           enzyme_404f3acb    16.09 us (1.49)  enzyme_6290f193    12.68 us (1.18)  Stan    10.77 us  (T=15, params=17, GP=TRUE M=4, week=7, est=0)
+scale_estimated_nb2_SE       enzyme_404f3acb    18.26 us (1.84)  enzyme_6290f193    14.91 us (1.51)  Stan     9.90 us  (T=15, params=12, GP=TRUE M=4, week=1, est=1)
+all_matern32                 enzyme_404f3acb    19.98 us (1.81)  enzyme_6290f193    14.02 us (1.27)  Stan    11.03 us  (T=15, params=19, GP=TRUE M=4, week=7, est=2)
+all_SE_length100_basis16     enzyme_404f3acb   158.48 us (6.22)  enzyme_6290f193    87.25 us (3.42)  Stan    25.50 us  (T=100, params=31, GP=TRUE M=16, week=7, est=2)
+load before: 32.76 31.70 30.69 25/3306 2922205 
+load after: 33.74 31.92 30.77 40/3295 2925916 
+33.74 31.92 30.77 24/3297 2926471
+HOST_LOAD at=release load=33.74/31.92/30.77 held=7s

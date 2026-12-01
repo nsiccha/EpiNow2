@@ -59,8 +59,10 @@ scale, as upstream's is. Only `q` is active.
    `b20a54ee` (0.1.444, RKDK 0.1.20), and records its ABI schema.
    `make_wrapper.py` writes the ordinary static Enzyme wrapper: `q` is
    `enzyme_dup`, every other argument `enzyme_const`, no runtime activity.
-3. `build.sh`: libEnzyme `404f3acb` (plugin `4354bd1a`), LLVM 21, then native
-   LLVM; portable C from the eight-patch LLVM-CBE (ReactiveKernels main
+3. `build.sh`: a static Enzyme plugin for LLVM 21 with default options, then
+   native LLVM. Stages 1-3 used libEnzyme `404f3acb` (plugin `4354bd1a`); the
+   default is now `6290f193` (plugin `2a4a40ec`, see the rebuild below), and
+   `ENZYME_PLUGIN` selects another build; portable C from the eight-patch LLVM-CBE (ReactiveKernels main
    `977826ec`, binary `7066cb08`), built with GCC 15.2 and Clang 21.1.
 4. `make_reference.R` with `reference.R`: an independent R oracle (base R
    densities and transforms), fourth-order finite differences, and the cached
@@ -193,6 +195,28 @@ reported to Enzyme as snag `static-enzyme-pl-f03e0cba`, with the reproduction
 in `/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/obs-params/enzyme-determinism`.
 
 Final model: `primary.jl` `cdb0adb9`, emitted C++ `a4c19e4f`.
+
+## Rebuild with libEnzyme 6290f193
+
+`stage3-enzyme-6290f193/` builds the same emission (`a4c19e4f`, ReactiveKernels
+`b20a54ee`) with libEnzyme `6290f193` at default options. That build packs
+reverse caches for loops without a trip count (Enzyme decision `18xkjgn`).
+Everything else is as for stage 3.
+
+**Pass.** Values and gradients equal the landed stage 3 results bit for bit at
+all 57 points, natively and as GCC and Clang C, and the 30-point regression
+stays bit-identical (`stage3-enzyme-6290f193/comparison-with-stage3.txt`).
+Enzyme's output text differs between runs (snags `enzyme-plugin-de-611083fc`
+and `static-enzyme-pl-f03e0cba`), so the rebuild is compared with the accepted
+build by its outputs, not by IR or library hash.
+
+- `realloc` calls per gradient fall from 2,847 to 402 at 100 days with 16
+  basis functions, and from 384 to 241 at 15 days with the GP off. The warm
+  gradient is 0.55 to 0.86 times as long as with `404f3acb`
+  (`benchmark/README.md`).
+- GCC now prints two `-Wstringop-overflow` warnings, on the `memcpy` of the new
+  cache-growth code (`stage3-enzyme-6290f193/gcc-build.log`). Clang's warnings
+  are unchanged.
 
 ## Not covered
 
