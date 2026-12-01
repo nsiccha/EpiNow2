@@ -177,7 +177,14 @@ primary_rt_delay_reference <- function(q, d) {
   # Keep upstream corrected factors explicit in the oracle to catch Jacobian errors.
   # Back-calculation has no initial-Rt prior and skips rt_lp (the breakpoint
   # and initial-infection priors); bp_sd keeps its Jacobian.
-  initial_rt_log_prior <- if (backcalc) 0 else dlnorm(R[1],d$rt_meanlog,d$rt_sdlog,log=TRUE)
+  # Upstream's init_priors_lp: the R0 prior on R[1], family rt_prior_dist
+  # (default lognormal) truncated to [rt_prior_lower, rt_prior_upper]; the
+  # truncation's data-only normaliser is left out.
+  rt_dist <- if (is.null(d$rt_prior_dist)) 0L else d$rt_prior_dist
+  rt_lower <- if (is.null(d$rt_prior_lower)) 0 else d$rt_prior_lower
+  rt_upper <- if (is.null(d$rt_prior_upper)) Inf else as.numeric(d$rt_prior_upper)
+  initial_rt_log_prior <- if (backcalc) 0 else if (R[1] < rt_lower || R[1] > rt_upper) -Inf else
+    prior_log_density(R[1],rt_dist,d$rt_meanlog,d$rt_sdlog)
   relative_logjac <- if (backcalc) 0 else log(R[1])-q[1]
   positive_logjac <- (if (backcalc) 0 else q[1]) + if(d$bp_n) q[rt_n+1] else 0
   bp_prior <- if(d$bp_n && !backcalc) dnorm(exp(q[rt_n+1]),0,d$bp_prior_sd,log=TRUE) +

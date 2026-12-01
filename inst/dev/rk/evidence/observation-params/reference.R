@@ -180,6 +180,12 @@ observation_stan_data <- function(d) {
     s$init_dist_params <- array(numeric(0))
   }
   if (!is.null(d$growth_method)) s$growth_method <- as.integer(d$growth_method)
+  # The R0 prior's family and bounds (init_priors_lp), with the Rt path.
+  if (s$n_init_priors > 0L) {
+    if (!is.null(d$rt_prior_dist)) s$init_dists <- as.array(as.integer(d$rt_prior_dist))
+    if (!is.null(d$rt_prior_lower)) s$init_lower <- as.array(as.numeric(d$rt_prior_lower))
+    if (!is.null(d$rt_prior_upper)) s$init_upper <- as.array(as.numeric(d$rt_prior_upper))
+  }
   s
 }
 

@@ -7,7 +7,7 @@
 #   bash inst/dev/rk/evidence/delays/stage.sh STAGE OUTPUT_DIRECTORY
 #
 # STAGE is stage1 to stage4, parametric1 to parametric4, population1,
-# backcalc1, combined1 or gpprior1; the reference points of every stage up to STAGE are checked, and
+# backcalc1, combined1, gpprior1 or rtprior1; the reference points of every stage up to STAGE are checked, and
 # the previous stage's accepted points are the regression. The parametric,
 # population and back-calculation stages use ReactiveKernels 0.1.469 and
 # libEnzyme 71799732, and start from the model with the GP coefficients formed
@@ -60,10 +60,16 @@ case $stage in
   gpprior1) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4 population1 backcalc1 combined1 gpprior1"
     previous=284ef909d9ea9c1b1a4a5ddb5005673577a9cce6 # combined-stage model 0548e5f4
     earlier=(combined1) ;; # its points include every earlier point
+  rtprior1) stages="stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4 population1 backcalc1 combined1 gpprior1 rtprior1"
+    previous=c9c4483e1918e2695f6d8ccc1af6263b606499da # GP prior stage 1 model a566f79c
+    earlier=(gpprior1) # its points include every earlier point
+    # The R0 lognormal is now evaluated on R[1], as upstream's is, rather than
+    # on log R[1]; log(exp(log R[1])) can differ from log R[1] by one ulp.
+    native_tolerance=--tolerance=1e-15 ;;
   *) echo "unknown stage $stage"; exit 64 ;;
 esac
 case $stage in
-  parametric*|population*|backcalc*|combined*|gpprior*)
+  parametric*|population*|backcalc*|combined*|gpprior*|rtprior*)
     env=.cache/rk/rk0469/env # ReactiveKernels 06c4172c (0.1.469), RKDK 0.1.23, Julia 1.10
     export ENZYME_PLUGIN=/home/niko/scratch/kb-agent-artifacts/Enzyme/enzyme-static-71799732/LLVMEnzyme-21.so
     echo "c455823b3786d4915aff37e6a906b2c3b1034216f2245013cd934a7635b8f02b  $ENZYME_PLUGIN" \
@@ -90,7 +96,8 @@ for e in "${earlier[@]}"; do
   [ "$e" = stage4 ] && [ -n "${saved_stage4:-}" ] && saved=$saved_stage4
   regressions+=(--regression "$here/$e/reference.json" "$saved")
 done
-julia --startup-file=no --project="$env" "$here/check_native.jl" "$previous" \
+# shellcheck disable=SC2086
+julia --startup-file=no --project="$env" "$here/check_native.jl" ${native_tolerance:-} "$previous" \
   "$out/combined_points.jl" "$out/observation_points.jl" "${earlier_points[@]}" \
   | tee "$out/native-check.log"
 echo "== builds"
@@ -105,7 +112,7 @@ Rscript "$here/make_reference.R" .cache/rk/reference-model.rds "$out/reference" 
   > "$out/reference/reference.log" 2>&1
 grep -E 'spread|Evaluated' "$out/reference/reference.log"
 case $stage in
-  population*|backcalc*|combined*|gpprior*)
+  population*|backcalc*|combined*|gpprior*|rtprior*)
     echo "== native WANT cuts against the oracle"
     : > "$out/cuts-check.log"
     # Each set of cuts at the points that record all of them.

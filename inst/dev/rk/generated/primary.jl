@@ -329,7 +329,8 @@ end
     growth_method::Int64, delay_params_sample::Vector{Float64},
     alpha_estimated::Bool, alpha_value::Float64, alpha_lower::Float64,
     alpha_upper::Float64, alpha_prior_dist::Int64, rho_estimated::Bool,
-    rho_value::Float64, rho_prior_dist::Int64) = begin
+    rho_value::Float64, rho_prior_dist::Int64, rt_prior_dist::Int64,
+    rt_prior_lower::Float64, rt_prior_upper::Float64) = begin
 
     # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...,
     #      log(alpha), rho, eta..., params..., week..., log(delay_np_est_raw)...,
@@ -857,8 +858,14 @@ end
     # contributes q[1] and init_priors_lp contributes log(R[1])-q[1].
     # With back-calculation there is no initial-Rt prior, R_mean or rt_lp
     # (breakpoint and initial-infection priors); bp_sd keeps its Jacobian.
+    # Upstream's init_priors_lp applies the R0 prior to R[1] as apply_prior_lp
+    # does: the family rt_prior_dist with parameters rt_meanlog and rt_sdlog
+    # (upstream's order), truncated to [rt_prior_lower, rt_prior_upper], so a
+    # value outside gives -Inf. The truncation's normalising constant depends
+    # on data only and is left out.
     initial_rt_log_prior = estimate_r != 0 ?
-        normal(rt_meanlog, rt_sdlog).logpdf(log_R[1]) - log_R[1] : 0.0
+        (R[1] < rt_prior_lower || R[1] > rt_prior_upper ? -Inf :
+            prior_log_density(R[1], rt_prior_dist, rt_meanlog, rt_sdlog)) : 0.0
     initial_rt_relative_log_jacobian = estimate_r != 0 ? log_R[1] - q[1] : 0.0
     positive_log_jacobian = (estimate_r != 0 ? q[1] : 0.0) +
         (bp_n > 0 ? q[rt_offset + 1] : 0.0)
@@ -988,5 +995,6 @@ function primary_rt_delay_fixture()
        growth_method = Int64(0), delay_params_sample = Float64[],
        alpha_estimated = true, alpha_value = 0.0, alpha_lower = 0.0,
        alpha_upper = Inf, alpha_prior_dist = Int64(2), rho_estimated = true,
-       rho_value = 0.0, rho_prior_dist = Int64(0))
+       rho_value = 0.0, rho_prior_dist = Int64(0), rt_prior_dist = Int64(0),
+       rt_prior_lower = 0.0, rt_prior_upper = Inf)
 end

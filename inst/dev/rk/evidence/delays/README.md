@@ -12,7 +12,8 @@ then mixed with everything else ("Parametric stage 1" to "Parametric stage
 renewal equation) came next ("Population stage 1"), then back-calculation
 (upstream's `estimate_r = 0`, "Back-calculation stage"), then both with every
 earlier component ("Combined stage"), then the GP's alpha and rho through
-upstream's generic parameters ("GP prior stage 1"), with the same drivers.
+upstream's generic parameters ("GP prior stage 1") and the R0 prior on R[1]
+("R0 prior stage"), with the same drivers.
 
 All checks are fixed-point evaluations. No fits, chains or sampler runs were
 involved, and the cached upstream model (`.cache/rk/reference-model.rds`,
@@ -44,6 +45,7 @@ and meanings. Sizes are run-time inputs.
 | `rt_half_window`, `growth_method`, `delay_params_sample` | Generated quantities only: `gen_R`'s smoothing half-window, the growth rate's method (0 infections, 1 infectiousness), and the delay parameters upstream draws for `gen_R`'s generation time. |
 | `alpha_estimated`, `alpha_value`, `alpha_lower`, `alpha_upper`, `alpha_prior_dist` | The GP magnitude as upstream's `get_param`: estimated, with Stan's bound transform and a prior family (0 lognormal, 1 gamma, 2 normal) whose two parameters are `alpha_prior_mean` and `alpha_prior_sd` in upstream's order, or fixed at `alpha_value` with no coordinate and no prior. `true`, -, 0, `Inf` and 2 (half-normal) are the earlier behaviour. |
 | `rho_estimated`, `rho_value`, `rho_prior_dist` | The same for the length scale, with the existing `rho_lower`, `rho_upper` and `rho_prior_meanlog`, `rho_prior_sdlog` as bounds and prior parameters. `true`, - and 0 (lognormal) are the earlier behaviour. |
+| `rt_prior_dist`, `rt_prior_lower`, `rt_prior_upper` | Upstream's R0 prior on `R[1]` (`init_priors_lp`): the family, with `rt_meanlog` and `rt_sdlog` as its two parameters, truncated to the bounds. 0, 0 and `Inf` are the earlier behaviour. |
 
 A child kernel, `composed_delay_pmf`, convolves one type's components in
 order, starting from the first, as upstream `get_delay_rev_pmf` does. The
@@ -165,7 +167,9 @@ exactly the same numbers from that layout as before.
    back-calculation stage compares with `60fa919f` (population stage 1) at
    those and the 15 population points (225 in all); GP prior stage 1 compares
    with `284ef909` (the combined stage, landed as `7e697fa3`) at those and the
-   36 back-calculation and combined points (261 in all).
+   36 back-calculation and combined points (261 in all); the R0 prior stage
+   compares with `c9c4483e` (GP prior stage 1) at those and the 18 GP prior
+   points (279 in all), within 1e-15 (scaled), as that stage says why.
 2. Emission, the static Enzyme wrapper and the builds reuse
    `../observation-params/` (`emit.jl`, `make_wrapper.py`, `build.sh`):
    ReactiveKernels `b20a54ee` (0.1.444, RKDK 0.1.20), libEnzyme `6290f193`
@@ -916,6 +920,57 @@ mapping from RK's coordinates is again checked by perturbation.
 prints no warnings; Clang prints 1320 `-Wparentheses-equality` and 2
 `-Wincompatible-library-redeclaration` (`gpprior1/clang-build-summary.txt`).
 
+## R0 prior stage: the initial Rt prior through upstream's init_priors_lp
+
+Model `76668dd2`, C++ `f95c6fe4` (1227797 bytes). The prior on `R[1]` is now
+upstream's `init_priors_lp`: `apply_prior_lp` with the family
+`rt_prior_dist`, whose two parameters are `rt_meanlog` and `rt_sdlog`,
+truncated to `[rt_prior_lower, rt_prior_upper]`. A value outside gives -Inf,
+as Stan's truncated prior does; the truncation's normalising constant depends
+on data only, so it is left out. The family goes through the shared
+`prior_log_density`, and the change of variables `log R[1] - log R_mean` is
+as before.
+
+The earlier form evaluated the lognormal on `log R[1]` (the normal density of
+`log R[1]` minus `log R[1]`); it is now evaluated on `R[1]`, as upstream's
+`lognormal_lpdf(R[1])` is. The two are the same function, but
+`log(exp(log R[1]))` can differ from `log R[1]` by one ulp. With the new
+inputs at their earlier settings, 275 of 279 earlier values are identical
+(`===`) and the other 4 within 1.7e-16 (scaled), so this stage's native check
+runs with `--tolerance=1e-15`.
+
+Five configurations, three points each (`rtprior1/reference.json`, 207 points
+in 69 configurations):
+
+- a gamma R0 prior (shape 8, rate 7), NB2, a Matérn GP;
+- a normal R0 prior truncated to [0, 3], NB2, a squared-exponential GP;
+- a lognormal R0 prior truncated to [0.5, 2], Poisson, GP off;
+- a normal R0 prior bounded below at 0.9 only, NB2, the increment form of the
+  GP with a held forecast;
+- 100 days with 16 basis functions, a gamma R0 prior truncated to [0, 5], and
+  the observation components.
+
+**Native LLVM: pass** (`rtprior1/llvm-results.json`,
+`rtprior1/receipt.json`). No runtime activity.
+
+- References: Stan minus oracle is constant within each configuration (spread
+  at most 3.9e-12), and Stan's transform Jacobian equals the oracle's within
+  7.8e-14.
+- The new points: density within 1.4e-12 of the oracle and gradient within
+  9.2e-9 (scaled) of finite differences. Against Stan they are explained by
+  the growth attribution to 5.0e-8 absolute (raw differences up to 1.3e-3).
+- In every configuration on the Rt path, an upper bound below `R[1]` gives a
+  density of -Inf with status 0, as upstream's truncated prior does.
+- Repeats, input preservation, malformed-input refusal and recovery pass in
+  every configuration, and the earlier cuts are unchanged.
+- Against the saved outputs every earlier value is within 1.6e-16 (scaled)
+  and every gradient within 7.5e-15, all from evaluating the R0 prior's
+  lognormal on `R[1]`.
+
+**Portable C: pass**, bit-identical to native LLVM at all 207 points. GCC
+prints no warnings; Clang prints 1324 `-Wparentheses-equality` and 2
+`-Wincompatible-library-redeclaration` (`rtprior1/clang-build-summary.txt`).
+
 ## Reproduce
 
 From the repository root, under a compute token:
@@ -929,17 +984,17 @@ python3 inst/dev/rk/evidence/observation-params/write_receipt.py \
 `stage1` to `stage3` reproduce the earlier stages with the models of
 `18931e90`, `cbc90c46` and `713a75a8`. `parametric1` to `parametric4` reproduce
 the lognormal, gamma, Weibull and mixed stages, `population1` the population
-stage, `backcalc1` the back-calculation stage, `combined1` the combined stage
-and `gpprior1` the first GP prior stage; they need the RK 0.1.469 environment
-`.cache/rk/rk0469/env` (ReactiveKernels `06c4172c` and its RKDK, resolved by
-the repository resolver).
+stage, `backcalc1` the back-calculation stage, `combined1` the combined stage,
+`gpprior1` the first GP prior stage and `rtprior1` the R0 prior stage; they
+need the RK 0.1.469 environment `.cache/rk/rk0469/env` (ReactiveKernels
+`06c4172c` and its RKDK, resolved by the repository resolver).
 
 Enzyme's output text varies between runs (snag `enzyme-plugin-de-611083fc`),
 so compare a rebuild by its outputs, not by library hashes. The full stage
 output, including the emitted C++, IR, `kernel.c` and libraries, is in the
 durable copies `~/scratch/kb-agent-artifacts/EpiNow2-rk/delays/stage1` to
 `stage4`, `parametric1` to `parametric4`, `population1`, `backcalc1`,
-`combined1` and `gpprior1`.
+`combined1`, `gpprior1` and `rtprior1`.
 
 The earlier increments' drivers (`../observation-params/` and before) take
 the previous inputs. Run them against the model of their own commit

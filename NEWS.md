@@ -125,8 +125,9 @@
   checked against upstream Stan at fixed points.
 - The developer model graph's GP magnitude and length scale can now be
   estimated with any of upstream's prior families and bounds, or fixed, as
-  upstream's generic parameters allow, with gradients checked against upstream
-  Stan at fixed points.
+  upstream's generic parameters allow, and its initial Rt prior takes any of
+  those families with truncation bounds, with gradients checked against
+  upstream Stan at fixed points.
 
 - The prior choice guide vignette now draws more samples in its `estimate_secondary()` examples to avoid low tail effective sample size warnings in the rendered output.
 - Clarified the Stan documentation for delay-related vectors and their lookup index arrays, naming them explicitly as ragged data structures and linking to the Stan User's Guide section on the topic.

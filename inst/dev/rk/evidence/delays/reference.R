@@ -110,6 +110,9 @@ with_delay_defaults <- function(d) {
   # GP alpha and rho as before: estimated, alpha half-normal, rho lognormal.
   h <- gp_hyper_settings(d)
   for (name in names(h)) if (is.null(d[[name]])) d[[name]] <- h[[name]]
+  # The R0 prior as before: lognormal above 0.
+  defaults <- list(rt_prior_dist = 0L, rt_prior_lower = 0, rt_prior_upper = Inf)
+  for (name in names(defaults)) if (is.null(d[[name]])) d[[name]] <- defaults[[name]]
   d
 }
 # Upstream calculate_Rt (Cori et al.): each day's infections over 1e-5 plus

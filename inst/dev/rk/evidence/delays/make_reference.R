@@ -4,8 +4,9 @@
 # (parametric1 to parametric4: lognormal, gamma, Weibull, mixed) and
 # susceptible depletion (population1), back-calculation (backcalc1), and both
 # with every earlier component (combined1), then the GP's alpha and rho through
-# upstream's generic parameters (gpprior1), alone and together with the GP,
-# breakpoints, NB2 and the observation components.
+# upstream's generic parameters (gpprior1) and the R0 prior on R[1]
+# (rtprior1), alone and together with the GP, breakpoints, NB2 and the
+# observation components.
 #
 # Rscript inst/dev/rk/evidence/delays/make_reference.R \
 #   CACHED_STAN_MODEL OUTPUT_DIRECTORY STAGE...
@@ -479,7 +480,22 @@ plan <- list(
       param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
     gp = list(alpha = list(dist = 1L, prior = c(3, 150), lower = 0, upper = Inf, u = log(0.02)),
       rho = list(dist = 0L, prior = c(log(20), 0.3), lower = 2, upper = 60,
-        u = qlogis(19 / 58))))
+        u = qlogis(19 / 58)))),
+  # R0 prior 1: upstream's init_priors_lp on R[1], with each family (prior =
+  # its two parameters, as rt_meanlog and rt_sdlog) and truncation bounds.
+  list(stage = "rtprior1", name = "rt_gamma_prior_nb2_matern32", from = "stationary_matern32",
+    od = 0.25, rt = list(dist = 1L, prior = c(8, 7), lower = 0, upper = Inf)),
+  list(stage = "rtprior1", name = "rt_normal_prior_bounded_nb2_SE", from = "SE_stationary_matern32",
+    od = 0.25, rt = list(dist = 2L, prior = c(1.1, 0.3), lower = 0, upper = 3)),
+  list(stage = "rtprior1", name = "rt_lognormal_bounded_poisson_gp_off", from = "gp_off",
+    family = 0L, rt = list(dist = 0L, prior = c(log(1.1), 0.4), lower = 0.5, upper = 2)),
+  list(stage = "rtprior1", name = "rt_normal_lower_bound_nb2_hold", from = "nonstationary_hold",
+    od = 0.25, rt = list(dist = 2L, prior = c(1.3, 0.4), lower = 0.9, upper = Inf)),
+  list(stage = "rtprior1", name = "rt_priors_all_SE_length100_basis16", from = "SE_length100_basis16",
+    week = 7L, scale = 1, od_index = 1L, frac_index = 2L,
+    params = list(param(0, Inf, 2L, 0, 0.25, log(0.1)),
+      param(0, 1, 2L, 0.4, 0.05, qlogis(0.45))),
+    rt = list(dist = 1L, prior = c(10, 9), lower = 0, upper = 5))
 )
 
 offsets_for <- function(n) {
@@ -597,6 +613,14 @@ groups <- lapply(selected, function(item) {
     }
   }
   if (!is.null(item$growth)) d$growth_method <- item$growth
+  # The R0 prior: family, its two parameters and the truncation bounds.
+  if (!is.null(item$rt)) {
+    d$rt_prior_dist <- item$rt$dist
+    d$rt_meanlog <- item$rt$prior[1]
+    d$rt_sdlog <- item$rt$prior[2]
+    d$rt_prior_lower <- item$rt$lower
+    d$rt_prior_upper <- item$rt$upper
+  }
   # GP alpha and rho: an estimated one takes its family, prior parameters,
   # bounds and coordinate; a fixed one loses its coordinate.
   if (!is.null(item$gp)) {

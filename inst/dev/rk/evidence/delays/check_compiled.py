@@ -107,7 +107,8 @@ def with_defaults(data):
                 "growth_method": 0, "delay_params_sample": [],
                 "alpha_estimated": True, "alpha_value": 0.0, "alpha_lower": 0.0,
                 "alpha_upper": float("inf"), "alpha_prior_dist": 2, "rho_estimated": True,
-                "rho_value": 0.0, "rho_prior_dist": 0}
+                "rho_value": 0.0, "rho_prior_dist": 0, "rt_prior_dist": 0,
+                "rt_prior_lower": 0.0, "rt_prior_upper": float("inf")}
     for name, value in defaults.items():
         d.setdefault(name, value)
     return d
@@ -299,6 +300,18 @@ def undefined_inputs(d):
     return out
 
 
+def initial_rt_outside_prior(d):
+    """With the Rt path, an R0 prior whose upper bound lies below R[1] (it is
+    above 1e-3 at every point) truncates R[1] away: the density is -Inf, as
+    upstream's truncated prior sets it. Returns (status, value)."""
+    if d.get("estimate_r", 1) == 0 or "rt_prior_upper" not in typemap:
+        return None
+    args, arrays = bind(dict(d, rt_prior_upper=1e-3))
+    value = f(123456.0)
+    status = cut(*args, C.byref(value))
+    return status, value.value
+
+
 def last_day_zeroed(d):
     """Whether the last observed day's rate stays zero under a zero truncation
     and some case on that day is positive."""
@@ -392,6 +405,9 @@ for group in reference["groups"]:
     for name, (status, value, read) in undefined.items():
         assert status == 0 and (math.isnan(value) or value == -math.inf) == read, (
             group["name"], name, status, value)
+    outside = initial_rt_outside_prior(d)
+    if outside is not None:
+        assert outside[0] == 0 and outside[1] == -math.inf, (group["name"], "R0 bounds", outside)
     assert evaluate(d, repeats=1) == expected, (group["name"], "recovery")
     groups.append({"name": group["name"], "stage": group.get("stage"),
                    "stan_gradient_exception": group.get("stan_gradient_exception"),
