@@ -1,0 +1,8 @@
+* checking for file ‘/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/inst/dev/rk/evidence/gp-r-package/source/rkgpeval/DESCRIPTION’ ... OK
+* preparing ‘rkgpeval’:
+* checking DESCRIPTION meta-information ... OK
+* cleaning src
+* checking for LF line-endings in source and make files and shell scripts
+* checking for empty or unneeded directories
+* building ‘rkgpeval_0.0.3.tar.gz’
+

@@ -13,8 +13,9 @@ to the parameter vector, using runtime data and optional prepared basis values.}
 \value{A list with numeric scalar \code{value} and numeric vector \code{gradient},
   the ordinary Enzyme derivative with respect to \code{q} only.}
 \details{The source package contains pre-generated C and requires ordinary C17 and C++17
-compilation. Numerical acceptance covers the Poisson path with \code{q} active;
-NB2 gradients for this artifact remain unaccepted. This evaluator does not fit
+compilation. Numerical acceptance covers Poisson and fixed-dispersion NB2
+observations with \code{q} active. \code{reporting_overdispersion} is data: no
+derivative with respect to it is returned. This evaluator does not fit
 models and makes no inference or whole EpiNow2 package acceptance claim.
 
 Model guards determine shape and domain errors. The boundary checks R storage,
