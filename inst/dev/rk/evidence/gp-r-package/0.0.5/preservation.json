@@ -1,0 +1,1079 @@
+{
+ "description": "Hashes for rkgpeval 0.0.5 generation and validation. Every file the runs wrote is listed: kept here (path given) or only in the durable copy.",
+ "durable_copy": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/gp-r-package-005",
+ "source_archive": "e53f3369ba06330d36b3c4f58668bf3903a18eee133bc213b04aac978c0da96a",
+ "binary_archive": "9e085e236f4ba788a88078daf77b316ac89b5f415f646e6cbb1832a40ba8aff8",
+ "source_built_shared_library": "b92f987441f2b9f94e8d599a250276f68d73dca080cccfc5f1635fb201c5b810",
+ "installed_shared_library": "b92f987441f2b9f94e8d599a250276f68d73dca080cccfc5f1635fb201c5b810",
+ "kernel_c": "a433626fbf767fcfa7430012f74daf31d9552c776394f679ff8f4625d29faf49",
+ "files": {
+  "binary-run.log": {
+   "sha256": "9dad9010f25d1f3fc095037f7ca1f820c911e28bf01323a2a67b3802a26e7d84",
+   "in_git": null
+  },
+  "binary-validation/binary-install.log": {
+   "sha256": "3876e993478d94a7f226e6fd14e9448db2754b1e3754de39b3e4799496ab5e72",
+   "in_git": "acceptance/binary-validation/binary-install.log"
+  },
+  "binary-validation/blocked-paths.json": {
+   "sha256": "5f5462bf8a96d998e010cc8e3f156be561b71ef115990b00336a3e3d067f5bd1",
+   "in_git": "acceptance/binary-validation/blocked-paths.json"
+  },
+  "binary-validation/blocked-tool": {
+   "sha256": "f2f388978aa4c5b4bee59a8e66e9fce6335724bd77f50d51271ff968a96cbd3e",
+   "in_git": "acceptance/binary-validation/blocked-tool"
+  },
+  "binary-validation/blocked-tools.log": {
+   "sha256": "49512912c8796ccf6369ec2bb88862c54433fc788f17d0ed3f3e0445012be845",
+   "in_git": "acceptance/binary-validation/blocked-tools.log"
+  },
+  "binary-validation/combined.R": {
+   "sha256": "190bf06fb676b4f8c5f17d64ea58b6a9e2722615bd7f128c1bbf55be047d3939",
+   "in_git": null
+  },
+  "binary-validation/combined.log": {
+   "sha256": "bb3b821a45e567b02116c4179bea35e94f7ff70b06e3bddfa5aa37c6939b01ef",
+   "in_git": "acceptance/binary-validation/combined.log"
+  },
+  "binary-validation/compiler-disabled.Makevars": {
+   "sha256": "574bba4699d133e15fa75e5eee3087249314a854eeddda6167931f0cecca7650",
+   "in_git": "acceptance/binary-validation/compiler-disabled.Makevars"
+  },
+  "binary-validation/controls.json": {
+   "sha256": "1e9bdd2e35376bc242702ef29a72b04c12b87a610bda323b31586e5d6f5e5df0",
+   "in_git": "acceptance/binary-validation/controls.json"
+  },
+  "binary-validation/controls.py": {
+   "sha256": "728927e8ae760ffd722fed3c3f633bc5095ae1d65b348b896caec85369ec1227",
+   "in_git": "acceptance/binary-validation/controls.py"
+  },
+  "binary-validation/evaluator.R": {
+   "sha256": "f877fa999ffcf5108795fe2a3f0e4c10b6b5614cb1e3452d3139f359d6b927bb",
+   "in_git": null
+  },
+  "binary-validation/fixtures.log": {
+   "sha256": "a98476e67f2724b4ac5e2a028b6e1e7c99c1d0bc3f47250b665426af15bf6589",
+   "in_git": "acceptance/binary-validation/fixtures.log"
+  },
+  "binary-validation/independent-boundary.log": {
+   "sha256": "3c62b2e963fb88e4ff646718e219d4d8ec6fd0cb74e8a429965b5f2933a1101e",
+   "in_git": "acceptance/binary-validation/independent-boundary.log"
+  },
+  "binary-validation/independent-trajectories.log": {
+   "sha256": "a8d7bf8147ce6a0d35c3150879fa9122ce5bdc25fd717275335fe49a600730b7",
+   "in_git": "acceptance/binary-validation/independent-trajectories.log"
+  },
+  "binary-validation/install_and_check.sh": {
+   "sha256": "85625aac0fb14c59e80e8b462dfbd6af6a704a0289ee24e28577d5a5d2dc529f",
+   "in_git": "acceptance/binary-validation/install_and_check.sh"
+  },
+  "binary-validation/isolation.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "in_git": "acceptance/binary-validation/isolation.log"
+  },
+  "binary-validation/isolation.sh": {
+   "sha256": "52f0e3e730829575196225e2de6bc459f1c4ed52b7b1b1c23444157bae56b149",
+   "in_git": "acceptance/binary-validation/isolation.sh"
+  },
+  "binary-validation/library/rkgpeval/DESCRIPTION": {
+   "sha256": "a106510f924be4894d2bbd3afaf36815fe743be91601bc53fe0817e0a16109e4",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/INDEX": {
+   "sha256": "da34fd7b023c8eef334cbd49dfc21a0c2169b6254302b02f8df5fa0d198c5a07",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/LICENSE": {
+   "sha256": "6765482d5503e040a93e66f11245d2a7a3b6209b36a1c203e964236b07e3f556",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/Meta/Rd.rds": {
+   "sha256": "4b6211062a68d03cfb968e4218da6189815906e4a6876765c6689f28ff5acaa7",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/Meta/features.rds": {
+   "sha256": "407c4a4c2fe3acf6851ffae1f56777d531f7af7642e4cceb6cf11937d82320bb",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/Meta/hsearch.rds": {
+   "sha256": "ac702b7c80f471b8c973fc44e485cd9604463de3b5bdb33cf2b6d7015c284720",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/Meta/links.rds": {
+   "sha256": "063079864434761faf891091f7913a9f3fb43f34f381e95155d0a348d3080fc3",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/Meta/nsInfo.rds": {
+   "sha256": "4bf57117fc868a89109d7268c5b9626a5ba7c6da420070b1092a7fcb4d166002",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/Meta/package.rds": {
+   "sha256": "4a9c520ebf80f3dd8f5a99a75c3d172f3209cff5fadbf63190907dc2e7e53405",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/NAMESPACE": {
+   "sha256": "bfeffb479806bab36fd314ed074c382e10f8ba8a65e372b6627017c7813680f9",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/NOTICE": {
+   "sha256": "ccbdc6153b21acba9caa5f0c37a0c0f6ad94dbad83511538d4195a2ce04f2b7f",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/R/rkgpeval": {
+   "sha256": "570ca456b280cdeb201ef5ebdf22dc8f80092e2c0c68e33c7f73340e420f3759",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/R/rkgpeval.rdb": {
+   "sha256": "be2e6165df5ad03bea16491a7a3287900c619599f06794ba27b1e6a9eaa2f780",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/R/rkgpeval.rdx": {
+   "sha256": "4deb1545daccf13827192e2f23ba4c6645e8b443bc095a326db9166c6297ea76",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/help/AnIndex": {
+   "sha256": "d660ac20648b51172063cafc1dd4244fa2d61be8bb0b0e7a2be2a9e4369194d1",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/help/aliases.rds": {
+   "sha256": "63020baed01bb02d1e6bcb15ed27675dd6aea91c486ba39f289764dc6456b7a9",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/help/paths.rds": {
+   "sha256": "4f935de25db80eef4544cf81d76963603b6bd2aedb01ce7fb2025196816d9fcb",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/help/rkgpeval.rdb": {
+   "sha256": "b4e4a2b74f092e16659fb7801240683d5e5ded468ad3f96fc4750a56b9c18566",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/help/rkgpeval.rdx": {
+   "sha256": "198a544cf7877b9fa74e36193b61464c96a39e828be6123e61b65d6e7ef498b4",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/html/00Index.html": {
+   "sha256": "924cc8f03320465bab98d5082ccdf36eca2282e448e75f7297a811fdb2140c19",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/html/R.css": {
+   "sha256": "52144cf4c349f7f2cf131342f81bbc43c6514ba2274556815df88918fdeb189b",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/libs/rkgpeval.so": {
+   "sha256": "b92f987441f2b9f94e8d599a250276f68d73dca080cccfc5f1635fb201c5b810",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/licenses/Apache-2.0-LICENSE.txt": {
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/licenses/EpiNow2-MIT-LICENSE.txt": {
+   "sha256": "c4ec29d68fbd4d6e5c47bfd1cfeda454165400f17e4d1183389bb2a199db919c",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/licenses/LLVM-CBE-LICENSE.txt": {
+   "sha256": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/licenses/ReactiveKernels-LICENSE.txt": {
+   "sha256": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/provenance/accepted-c-receipt.json": {
+   "sha256": "8734b72b01a98cf787260155ede9b58d00d28537c3591b583ad8cf8230c34d82",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/provenance/enzyme-wrapper.cpp": {
+   "sha256": "72d93ac55d215c51a6b44e4e88841324d092e47f27696828b2822d244d4143ba",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/provenance/gp_basis.cpp": {
+   "sha256": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/provenance/gp_full.cpp": {
+   "sha256": "bb32f2abf2a144c6539da612cf58b2dfc827c18c034d9a425464fb9764187a2c",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/provenance/gp_staged.cpp": {
+   "sha256": "c57071bad8b1a52b8771684c3346382a2bd086c34d7373f0263a176aaeadf320",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/provenance/package-inputs.json": {
+   "sha256": "6ab07dbaefe054eaa3a7e95f8c3289b11c4fb04eb0b0ff67d002a4591bedc5a2",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/provenance/primary.jl": {
+   "sha256": "cdb0adb9d61db6e1d15e94100e9212e2257414b3a8d829da68a70a2e2bf53e70",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/provenance/schema.json": {
+   "sha256": "fb1fa48150c3ffbdf27253a22629d6665455467da795091121a0ae0fcb38757c",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/provenance/trajectories/emission.txt": {
+   "sha256": "bc94f7077bb71ba127b4b5c4393b452a4a98209d376ae73cc61c41034bb67cde",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/provenance/trajectories/trajectories.h": {
+   "sha256": "3bc368a38ac1d92bd326976951cd902adfe16a7250484b188d726fd6116a5383",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/test-data/combined.R": {
+   "sha256": "4af2db63e9478c7b1ebace19d683d18833c0f152bff81625b54c7a86aede253a",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/test-data/fixtures.R": {
+   "sha256": "656ec4bc0802bb150a7ca3fb7be359a5876d3b73c74baede8fa04868daf99fc0",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/test-data/observation.R": {
+   "sha256": "b915903f3fb5d014a54af2233cd0f64a159616d1fac81bad1d16e591c5e0dae6",
+   "in_git": null
+  },
+  "binary-validation/library/rkgpeval/test-data/trajectories.R": {
+   "sha256": "18b92a89382f6a410bc26357aa6e2add2580b426c6782ba64339e00b09ecfcdd",
+   "in_git": null
+  },
+  "binary-validation/observation.R": {
+   "sha256": "a641ee3df3d2ff2aff8a9b6e0a67022df7e7c9094b719d369d8f55f3cb335cf6",
+   "in_git": null
+  },
+  "binary-validation/observation.log": {
+   "sha256": "8d1775236d308c9f735403a2466f9a184db34520d5754d187470932c20fac416",
+   "in_git": "acceptance/binary-validation/observation.log"
+  },
+  "binary-validation/package-exec.log": {
+   "sha256": "947b4c15756651a081849e1e9b0b987eae4545183978cd0896a03d4113bdf015",
+   "in_git": "acceptance/binary-validation/package-exec.log"
+  },
+  "binary-validation/receipt.json": {
+   "sha256": "662bb4c4a3a54364158c8375cdde3881f6c4e447137b993fa53d04d2e85a0131",
+   "in_git": "acceptance/binary-validation/receipt.json"
+  },
+  "binary-validation/review/fixtures.R": {
+   "sha256": "88a7a975b58aabfea97e2f3a0ed938a47608c0a8a9a3214741f4a0152d5c0177",
+   "in_git": null
+  },
+  "binary-validation/review/review.R": {
+   "sha256": "a6d76941639c978db81a766823bc6131af647b97276668bb12673db7a5e27239",
+   "in_git": null
+  },
+  "binary-validation/review/trajectory-review.R": {
+   "sha256": "3b399ac3b02e09304555bcf2b1ddd46d9e1188dd770abb0110764ba726dcbcea",
+   "in_git": null
+  },
+  "binary-validation/rkgpeval_0.0.5_R_x86_64-pc-linux-gnu.tar.gz": {
+   "sha256": "9e085e236f4ba788a88078daf77b316ac89b5f415f646e6cbb1832a40ba8aff8",
+   "in_git": null
+  },
+  "binary-validation/runtime-scope.log": {
+   "sha256": "0d0307f5b327c5952fd6915ac29751fac94fc2f19fd3fe95ce7622b208c547a9",
+   "in_git": "acceptance/binary-validation/runtime-scope.log"
+  },
+  "binary-validation/trajectories.R": {
+   "sha256": "15fefc5ae6726897a9fa23d10485c62cbacf5f98b717715a9adc25adf09f7212",
+   "in_git": null
+  },
+  "binary-validation/trajectories.log": {
+   "sha256": "56b6de31bd1b2bd4f2a8be46ce972031a3745f73103af470fc850a0c20ad388e",
+   "in_git": "acceptance/binary-validation/trajectories.log"
+  },
+  "build/c/cbe.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "in_git": "../0.0.4/development/kernel/cbe.log (identical; the kernel is unchanged)"
+  },
+  "build/c/clang-build.log": {
+   "sha256": "5e92adc333c4daef3d30bdf7ce02a7d373fdede8b9a69c9da458d2abf7ed4a82",
+   "in_git": null
+  },
+  "build/c/gcc-build.log": {
+   "sha256": "007686e0b736cb8921a3ab50383464f939b7060d7840ead9f0d7d1dfb55aa952",
+   "in_git": "../0.0.4/development/kernel/gcc-build.log (identical; the kernel is unchanged)"
+  },
+  "build/c/kernel-clang.o": {
+   "sha256": "f1aa8ff13d3e14f38d6bbd1d3b446d22760cc710dc0cf0540ef8437ddadcabff",
+   "in_git": null
+  },
+  "build/c/kernel-clang.su": {
+   "sha256": "52e447ceefdfd20bdd1f16c1163a4b84e167ce7d2b092b6fa935fd0fda2f686d",
+   "in_git": null
+  },
+  "build/c/kernel-gcc.o": {
+   "sha256": "7fc7a2959d51d27cae9999f11be5628b7b8102341a2164a248e850b332d65d88",
+   "in_git": null
+  },
+  "build/c/kernel-gcc.su": {
+   "sha256": "7245ea1945a2e3baa83570c8c4891781bd0a2cadffff1820a8b46ef6f9bad344",
+   "in_git": null
+  },
+  "build/c/kernel.c": {
+   "sha256": "a433626fbf767fcfa7430012f74daf31d9552c776394f679ff8f4625d29faf49",
+   "in_git": null
+  },
+  "build/c/package-c-clang.so": {
+   "sha256": "4eb9adb4ec78bda122d535f972ce68817dfee2301182afb26469eab96abc6389",
+   "in_git": null
+  },
+  "build/c/package-c-gcc.so": {
+   "sha256": "36f94c7d4f828de06f3c66d95ae85cbc627024361b39f1160d0995a3d500ae4a",
+   "in_git": null
+  },
+  "build/c/rmath-bridge-clang.o": {
+   "sha256": "90107d9c7a6b0d2c553e0731bc081bd54a530506ff1581ef7e2cc66b98888f81",
+   "in_git": null
+  },
+  "build/c/rmath-bridge-gcc.o": {
+   "sha256": "b5cfae5e305861c486f7b539551a7aa8b42ab297cfbd2b520b036b67487fbc31",
+   "in_git": null
+  },
+  "build/export/clang.log": {
+   "sha256": "fbdc21eab46f05265218e85e21a210bfee842221a14fedac4f952b28fa278409",
+   "in_git": null
+  },
+  "build/export/commands.json": {
+   "sha256": "5a73c3a51e840f8c9261fdbb48b915bcea5f6855666bbd8127d2dc59e0106c42",
+   "in_git": null
+  },
+  "build/export/enzyme.ll": {
+   "sha256": "05792ab150deb3524c6c4bb30396213d81ce5f812d36d6389d3c804e22cfba52",
+   "in_git": null
+  },
+  "build/export/enzyme.log": {
+   "sha256": "651972384881df3e47024109aadfced0f0dd88cdf085da2ddebb70eab5e52ae7",
+   "in_git": "../0.0.4/development/kernel/enzyme.log (identical; the kernel is unchanged)"
+  },
+  "build/export/manifest.json": {
+   "sha256": "aeb4bf81187684e137ccbec033e2bdbf5da84d4128854066ad9fb80251bd974d",
+   "in_git": "../0.0.4/development/kernel/manifest.json (identical; the kernel is unchanged)"
+  },
+  "build/export/optimize.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "in_git": null
+  },
+  "build/export/optimized.ll": {
+   "sha256": "c40532fa2f902b0dd6bfa1fae822a19d29127af318c28451284d5ad0dadcab65",
+   "in_git": null
+  },
+  "build/export/preprocess.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "in_git": null
+  },
+  "build/export/primal.ll": {
+   "sha256": "5c22f91728af8ab88efa3b1d98b4fc6b1066e76fd28f71dadce53e8598f62fe2",
+   "in_git": null
+  },
+  "build/export/translation-unit.ii": {
+   "sha256": "c85c15f0f8edbfb5dc102e7866bcec498f74df6cd8de3c1dc24ab7c0ef7780f6",
+   "in_git": null
+  },
+  "build/llvm/package-llvm.so": {
+   "sha256": "5ab8e6d5161bedd484922aebd6f363a97cfd73537e844981fe382203594e68c9",
+   "in_git": null
+  },
+  "build/llvm/rmath-bridge.o": {
+   "sha256": "90107d9c7a6b0d2c553e0731bc081bd54a530506ff1581ef7e2cc66b98888f81",
+   "in_git": null
+  },
+  "build.log": {
+   "sha256": "9e0c80f58e067c4e60d0b8441ec90904d443750233dabbf5fd717904915ae06f",
+   "in_git": "../0.0.4/development/kernel/build.log (identical; the kernel is unchanged)"
+  },
+  "check/package-c-clang/full-results.json": {
+   "sha256": "fd994e7c807d24089aa3aa0ae4e514c95b59ad6fee356ca1f38ace99cbcc33ac",
+   "in_git": "../0.0.4/development/kernel/package-c-clang-full-results.json (identical; the kernel is unchanged)"
+  },
+  "check/package-c-clang/llvm-results.json": {
+   "sha256": "fd994e7c807d24089aa3aa0ae4e514c95b59ad6fee356ca1f38ace99cbcc33ac",
+   "in_git": null
+  },
+  "check/package-c-clang/staged-results.json": {
+   "sha256": "80e0fc1a3016ff3e37a4beae2e5214b6ffbf789dabfbecaceefe0e6ef260b14d",
+   "in_git": "../0.0.4/development/kernel/package-c-clang-staged-results.json (identical; the kernel is unchanged)"
+  },
+  "check/package-c-gcc/full-results.json": {
+   "sha256": "9654c039c949a7cab40fb0d6787e7ad00c16a3bb1a2f957e1db863f1fafbbf0f",
+   "in_git": "../0.0.4/development/kernel/package-c-gcc-full-results.json (identical; the kernel is unchanged)"
+  },
+  "check/package-c-gcc/llvm-results.json": {
+   "sha256": "9654c039c949a7cab40fb0d6787e7ad00c16a3bb1a2f957e1db863f1fafbbf0f",
+   "in_git": null
+  },
+  "check/package-c-gcc/staged-results.json": {
+   "sha256": "80e0fc1a3016ff3e37a4beae2e5214b6ffbf789dabfbecaceefe0e6ef260b14d",
+   "in_git": "../0.0.4/development/kernel/package-c-gcc-staged-results.json (identical; the kernel is unchanged)"
+  },
+  "check/package-llvm/full-results.json": {
+   "sha256": "fcb4c935e8c837179c228be53a48ec27a4dd0941585e37047e990338c541b1f2",
+   "in_git": "../0.0.4/development/kernel/package-llvm-full-results.json (identical; the kernel is unchanged)"
+  },
+  "check/package-llvm/llvm-results.json": {
+   "sha256": "fcb4c935e8c837179c228be53a48ec27a4dd0941585e37047e990338c541b1f2",
+   "in_git": null
+  },
+  "check/package-llvm/staged-results.json": {
+   "sha256": "80e0fc1a3016ff3e37a4beae2e5214b6ffbf789dabfbecaceefe0e6ef260b14d",
+   "in_git": "../0.0.4/development/kernel/package-llvm-staged-results.json (identical; the kernel is unchanged)"
+  },
+  "emit/emission.txt": {
+   "sha256": "bc94f7077bb71ba127b4b5c4393b452a4a98209d376ae73cc61c41034bb67cde",
+   "in_git": "../0.0.4/development/kernel/emission.txt (identical; the kernel is unchanged)"
+  },
+  "emit/enzyme-wrapper.cpp": {
+   "sha256": "72d93ac55d215c51a6b44e4e88841324d092e47f27696828b2822d244d4143ba",
+   "in_git": null
+  },
+  "emit/epinow2_R.cpp": {
+   "sha256": "d8807774cf6ca0c11488eac2b59732a7b0eab4d4d1bdcd249c4d6ad117d78798",
+   "in_git": null
+  },
+  "emit/epinow2_infections.cpp": {
+   "sha256": "07cbad1a7394b1ac3b6fe9d6a303a6fac4c625691877be616c68492675e64d77",
+   "in_git": null
+  },
+  "emit/epinow2_reports.cpp": {
+   "sha256": "ede5efe8c10dfd1940391aeb790704df7a36e5a65505dd4200b51f1559f84566",
+   "in_git": null
+  },
+  "emit/gp_basis.cpp": {
+   "sha256": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751",
+   "in_git": null
+  },
+  "emit/gp_full.cpp": {
+   "sha256": "bb32f2abf2a144c6539da612cf58b2dfc827c18c034d9a425464fb9764187a2c",
+   "in_git": null
+  },
+  "emit/gp_staged.cpp": {
+   "sha256": "c57071bad8b1a52b8771684c3346382a2bd086c34d7373f0263a176aaeadf320",
+   "in_git": null
+  },
+  "emit/schema.json": {
+   "sha256": "fb1fa48150c3ffbdf27253a22629d6665455467da795091121a0ae0fcb38757c",
+   "in_git": "../0.0.4/development/kernel/schema.json (identical; the kernel is unchanged)"
+  },
+  "source-run.log": {
+   "sha256": "977b33f8e0ac9bda7018aa1647b18ebf65e6ee0c91f868a233e408209356cc92",
+   "in_git": null
+  },
+  "source-validation/combined.log": {
+   "sha256": "bb3b821a45e567b02116c4179bea35e94f7ff70b06e3bddfa5aa37c6939b01ef",
+   "in_git": "acceptance/source-validation/combined.log"
+  },
+  "source-validation/evaluator.log": {
+   "sha256": "a98476e67f2724b4ac5e2a028b6e1e7c99c1d0bc3f47250b665426af15bf6589",
+   "in_git": "acceptance/source-validation/evaluator.log"
+  },
+  "source-validation/independent-boundary.log": {
+   "sha256": "3c62b2e963fb88e4ff646718e219d4d8ec6fd0cb74e8a429965b5f2933a1101e",
+   "in_git": "acceptance/source-validation/independent-boundary.log"
+  },
+  "source-validation/independent-trajectories.log": {
+   "sha256": "a8d7bf8147ce6a0d35c3150879fa9122ce5bdc25fd717275335fe49a600730b7",
+   "in_git": "acceptance/source-validation/independent-trajectories.log"
+  },
+  "source-validation/library/rkgpeval/DESCRIPTION": {
+   "sha256": "a106510f924be4894d2bbd3afaf36815fe743be91601bc53fe0817e0a16109e4",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/INDEX": {
+   "sha256": "da34fd7b023c8eef334cbd49dfc21a0c2169b6254302b02f8df5fa0d198c5a07",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/LICENSE": {
+   "sha256": "6765482d5503e040a93e66f11245d2a7a3b6209b36a1c203e964236b07e3f556",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/Meta/Rd.rds": {
+   "sha256": "4b6211062a68d03cfb968e4218da6189815906e4a6876765c6689f28ff5acaa7",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/Meta/features.rds": {
+   "sha256": "407c4a4c2fe3acf6851ffae1f56777d531f7af7642e4cceb6cf11937d82320bb",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/Meta/hsearch.rds": {
+   "sha256": "ac702b7c80f471b8c973fc44e485cd9604463de3b5bdb33cf2b6d7015c284720",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/Meta/links.rds": {
+   "sha256": "063079864434761faf891091f7913a9f3fb43f34f381e95155d0a348d3080fc3",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/Meta/nsInfo.rds": {
+   "sha256": "4bf57117fc868a89109d7268c5b9626a5ba7c6da420070b1092a7fcb4d166002",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/Meta/package.rds": {
+   "sha256": "4a9c520ebf80f3dd8f5a99a75c3d172f3209cff5fadbf63190907dc2e7e53405",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/NAMESPACE": {
+   "sha256": "bfeffb479806bab36fd314ed074c382e10f8ba8a65e372b6627017c7813680f9",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/NOTICE": {
+   "sha256": "ccbdc6153b21acba9caa5f0c37a0c0f6ad94dbad83511538d4195a2ce04f2b7f",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/R/rkgpeval": {
+   "sha256": "570ca456b280cdeb201ef5ebdf22dc8f80092e2c0c68e33c7f73340e420f3759",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/R/rkgpeval.rdb": {
+   "sha256": "be2e6165df5ad03bea16491a7a3287900c619599f06794ba27b1e6a9eaa2f780",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/R/rkgpeval.rdx": {
+   "sha256": "4deb1545daccf13827192e2f23ba4c6645e8b443bc095a326db9166c6297ea76",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/help/AnIndex": {
+   "sha256": "d660ac20648b51172063cafc1dd4244fa2d61be8bb0b0e7a2be2a9e4369194d1",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/help/aliases.rds": {
+   "sha256": "63020baed01bb02d1e6bcb15ed27675dd6aea91c486ba39f289764dc6456b7a9",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/help/paths.rds": {
+   "sha256": "4f935de25db80eef4544cf81d76963603b6bd2aedb01ce7fb2025196816d9fcb",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/help/rkgpeval.rdb": {
+   "sha256": "b4e4a2b74f092e16659fb7801240683d5e5ded468ad3f96fc4750a56b9c18566",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/help/rkgpeval.rdx": {
+   "sha256": "198a544cf7877b9fa74e36193b61464c96a39e828be6123e61b65d6e7ef498b4",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/html/00Index.html": {
+   "sha256": "924cc8f03320465bab98d5082ccdf36eca2282e448e75f7297a811fdb2140c19",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/html/R.css": {
+   "sha256": "52144cf4c349f7f2cf131342f81bbc43c6514ba2274556815df88918fdeb189b",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/libs/rkgpeval.so": {
+   "sha256": "b92f987441f2b9f94e8d599a250276f68d73dca080cccfc5f1635fb201c5b810",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/licenses/Apache-2.0-LICENSE.txt": {
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/licenses/EpiNow2-MIT-LICENSE.txt": {
+   "sha256": "c4ec29d68fbd4d6e5c47bfd1cfeda454165400f17e4d1183389bb2a199db919c",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/licenses/LLVM-CBE-LICENSE.txt": {
+   "sha256": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/licenses/ReactiveKernels-LICENSE.txt": {
+   "sha256": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/provenance/accepted-c-receipt.json": {
+   "sha256": "8734b72b01a98cf787260155ede9b58d00d28537c3591b583ad8cf8230c34d82",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/provenance/enzyme-wrapper.cpp": {
+   "sha256": "72d93ac55d215c51a6b44e4e88841324d092e47f27696828b2822d244d4143ba",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/provenance/gp_basis.cpp": {
+   "sha256": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/provenance/gp_full.cpp": {
+   "sha256": "bb32f2abf2a144c6539da612cf58b2dfc827c18c034d9a425464fb9764187a2c",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/provenance/gp_staged.cpp": {
+   "sha256": "c57071bad8b1a52b8771684c3346382a2bd086c34d7373f0263a176aaeadf320",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/provenance/package-inputs.json": {
+   "sha256": "6ab07dbaefe054eaa3a7e95f8c3289b11c4fb04eb0b0ff67d002a4591bedc5a2",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/provenance/primary.jl": {
+   "sha256": "cdb0adb9d61db6e1d15e94100e9212e2257414b3a8d829da68a70a2e2bf53e70",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/provenance/schema.json": {
+   "sha256": "fb1fa48150c3ffbdf27253a22629d6665455467da795091121a0ae0fcb38757c",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/provenance/trajectories/emission.txt": {
+   "sha256": "bc94f7077bb71ba127b4b5c4393b452a4a98209d376ae73cc61c41034bb67cde",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/provenance/trajectories/trajectories.h": {
+   "sha256": "3bc368a38ac1d92bd326976951cd902adfe16a7250484b188d726fd6116a5383",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/test-data/combined.R": {
+   "sha256": "4af2db63e9478c7b1ebace19d683d18833c0f152bff81625b54c7a86aede253a",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/test-data/fixtures.R": {
+   "sha256": "656ec4bc0802bb150a7ca3fb7be359a5876d3b73c74baede8fa04868daf99fc0",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/test-data/observation.R": {
+   "sha256": "b915903f3fb5d014a54af2233cd0f64a159616d1fac81bad1d16e591c5e0dae6",
+   "in_git": null
+  },
+  "source-validation/library/rkgpeval/test-data/trajectories.R": {
+   "sha256": "18b92a89382f6a410bc26357aa6e2add2580b426c6782ba64339e00b09ecfcdd",
+   "in_git": null
+  },
+  "source-validation/observation.log": {
+   "sha256": "8d1775236d308c9f735403a2466f9a184db34520d5754d187470932c20fac416",
+   "in_git": "acceptance/source-validation/observation.log"
+  },
+  "source-validation/package-check.log": {
+   "sha256": "9f502ab9725a1c1d5f311771b0909590829599f00eee96ed0c5a6adb6b39b769",
+   "in_git": "acceptance/source-validation/package-check.log"
+  },
+  "source-validation/receipt.json": {
+   "sha256": "b4434d8d8af058f84a7dd4635ecc1656784a21b10b8f57518735c5b7b02de7a6",
+   "in_git": "acceptance/source-validation/receipt.json"
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/DESCRIPTION": {
+   "sha256": "ce1f6e06e0af55c80a9715bd39a41a2368d65f1241096290e0ee07dab67ec833",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/LICENSE": {
+   "sha256": "6765482d5503e040a93e66f11245d2a7a3b6209b36a1c203e964236b07e3f556",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/NAMESPACE": {
+   "sha256": "bfeffb479806bab36fd314ed074c382e10f8ba8a65e372b6627017c7813680f9",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/R/evaluate.R": {
+   "sha256": "2f46283f6b7ff08c411085ff9fca732129feec3e5484d6b1b17b6e31a63145f3",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/R/trajectories.R": {
+   "sha256": "a66aef7815f1c29fbb5674184c13e6d3f75ba1d61dbff7662c982552a7c1c4ae",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/NOTICE": {
+   "sha256": "ccbdc6153b21acba9caa5f0c37a0c0f6ad94dbad83511538d4195a2ce04f2b7f",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/licenses/Apache-2.0-LICENSE.txt": {
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/licenses/EpiNow2-MIT-LICENSE.txt": {
+   "sha256": "c4ec29d68fbd4d6e5c47bfd1cfeda454165400f17e4d1183389bb2a199db919c",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/licenses/LLVM-CBE-LICENSE.txt": {
+   "sha256": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/licenses/ReactiveKernels-LICENSE.txt": {
+   "sha256": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/accepted-c-receipt.json": {
+   "sha256": "8734b72b01a98cf787260155ede9b58d00d28537c3591b583ad8cf8230c34d82",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/enzyme-wrapper.cpp": {
+   "sha256": "72d93ac55d215c51a6b44e4e88841324d092e47f27696828b2822d244d4143ba",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/gp_basis.cpp": {
+   "sha256": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/gp_full.cpp": {
+   "sha256": "bb32f2abf2a144c6539da612cf58b2dfc827c18c034d9a425464fb9764187a2c",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/gp_staged.cpp": {
+   "sha256": "c57071bad8b1a52b8771684c3346382a2bd086c34d7373f0263a176aaeadf320",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/package-inputs.json": {
+   "sha256": "6ab07dbaefe054eaa3a7e95f8c3289b11c4fb04eb0b0ff67d002a4591bedc5a2",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/primary.jl": {
+   "sha256": "cdb0adb9d61db6e1d15e94100e9212e2257414b3a8d829da68a70a2e2bf53e70",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/schema.json": {
+   "sha256": "fb1fa48150c3ffbdf27253a22629d6665455467da795091121a0ae0fcb38757c",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/trajectories/emission.txt": {
+   "sha256": "bc94f7077bb71ba127b4b5c4393b452a4a98209d376ae73cc61c41034bb67cde",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/provenance/trajectories/trajectories.h": {
+   "sha256": "3bc368a38ac1d92bd326976951cd902adfe16a7250484b188d726fd6116a5383",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/test-data/combined.R": {
+   "sha256": "4af2db63e9478c7b1ebace19d683d18833c0f152bff81625b54c7a86aede253a",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/test-data/fixtures.R": {
+   "sha256": "656ec4bc0802bb150a7ca3fb7be359a5876d3b73c74baede8fa04868daf99fc0",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/test-data/observation.R": {
+   "sha256": "b915903f3fb5d014a54af2233cd0f64a159616d1fac81bad1d16e591c5e0dae6",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/inst/test-data/trajectories.R": {
+   "sha256": "18b92a89382f6a410bc26357aa6e2add2580b426c6782ba64339e00b09ecfcdd",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/man/gp_basis.Rd": {
+   "sha256": "bdad7b5fec9dd645278d48f76b552b47ce88d884926f9ec2346d9c42b278e943",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/man/gp_evaluate.Rd": {
+   "sha256": "9f5bc546c445038281ce995e80f1112bd3758552e5f5adcc52e02efe5287ac9d",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/man/gp_trajectories.Rd": {
+   "sha256": "ce0ce5db41deb03230580c634b7e588a5f82e81a15d121c772d0ca7397e7a7e7",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/Makevars": {
+   "sha256": "0b735f7f879d2d8bc9b418edfc6355c469a83e7f4f88459d72d4bdcd9dd2c7b6",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/bridge.c": {
+   "sha256": "38de09d4cc928f21748ddee75f164a1cd89759480d342b0c522db0e62d4880ea",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/bridge.o": {
+   "sha256": "51dc393fa8b148bde0efd6205748e1c74d14cb725a96fcba20e90bcceb48b8e2",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/epinow2_R.cpp": {
+   "sha256": "d8807774cf6ca0c11488eac2b59732a7b0eab4d4d1bdcd249c4d6ad117d78798",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/epinow2_R.o": {
+   "sha256": "f207180b42946eeb03bd40772ee0ed77bba12c627836e7f58ba49db164fb03e6",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/epinow2_infections.cpp": {
+   "sha256": "07cbad1a7394b1ac3b6fe9d6a303a6fac4c625691877be616c68492675e64d77",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/epinow2_infections.o": {
+   "sha256": "89a98670f6ef675147be6334950965ecb383638d83a576f687403e224e1fb53c",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/epinow2_reports.cpp": {
+   "sha256": "ede5efe8c10dfd1940391aeb790704df7a36e5a65505dd4200b51f1559f84566",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/epinow2_reports.o": {
+   "sha256": "abc943988bce50647bc26be2d83a5d7cb6b0a8cd41ac6577314176248a69803f",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/kernel.c": {
+   "sha256": "a433626fbf767fcfa7430012f74daf31d9552c776394f679ff8f4625d29faf49",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/kernel.o": {
+   "sha256": "7eeabfe389a46c95524c86b98e3250fb8a5a7b1333742f4008bbfa2d3a9341c0",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/model_abi.h": {
+   "sha256": "0155cc1a4354e5920e01221f94c89cf185751088a7f945bcc17cd13176c23938",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/rkgpeval.so": {
+   "sha256": "7364ba239d4cd542b15926bd823ecb031bbd2fdd680380efecfebdef3339131e",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/rmath_bridge.c": {
+   "sha256": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/rmath_bridge.o": {
+   "sha256": "b46beb466d670ba52518e7bab5462a86462d3b33851a94c9a9a7ac26f11e1f43",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/symbols.rds": {
+   "sha256": "8d9116c5e32e10f40478ddc6b8e67d20c9573c33dcb9cf662be8e363a8d0c096",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/src/trajectory_abi.h": {
+   "sha256": "3bc368a38ac1d92bd326976951cd902adfe16a7250484b188d726fd6116a5383",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/tests/combined.R": {
+   "sha256": "190bf06fb676b4f8c5f17d64ea58b6a9e2722615bd7f128c1bbf55be047d3939",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/tests/evaluator.R": {
+   "sha256": "f877fa999ffcf5108795fe2a3f0e4c10b6b5614cb1e3452d3139f359d6b927bb",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/tests/observation.R": {
+   "sha256": "a641ee3df3d2ff2aff8a9b6e0a67022df7e7c9094b719d369d8f55f3cb335cf6",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00_pkg_src/rkgpeval/tests/trajectories.R": {
+   "sha256": "15fefc5ae6726897a9fa23d10485c62cbacf5f98b717715a9adc25adf09f7212",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/00check.log": {
+   "sha256": "9855186695cf9ab977f6545ff064186a51f6079add7e225202fe8569c2fa6ea3",
+   "in_git": "acceptance/source-validation/rkgpeval.Rcheck/00check.log"
+  },
+  "source-validation/rkgpeval.Rcheck/00install.out": {
+   "sha256": "7d0b67f50f984a5742e0bf9c4d9b55f47058e6f15649335c9400a7c38616ffc7",
+   "in_git": "acceptance/source-validation/rkgpeval.Rcheck/00install.out"
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/DESCRIPTION": {
+   "sha256": "298142d19b398e4c80560b8da374b7438555be27772be2deeaadf1a29c2e7ace",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/INDEX": {
+   "sha256": "da34fd7b023c8eef334cbd49dfc21a0c2169b6254302b02f8df5fa0d198c5a07",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/LICENSE": {
+   "sha256": "6765482d5503e040a93e66f11245d2a7a3b6209b36a1c203e964236b07e3f556",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/Meta/Rd.rds": {
+   "sha256": "4b6211062a68d03cfb968e4218da6189815906e4a6876765c6689f28ff5acaa7",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/Meta/features.rds": {
+   "sha256": "407c4a4c2fe3acf6851ffae1f56777d531f7af7642e4cceb6cf11937d82320bb",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/Meta/hsearch.rds": {
+   "sha256": "ac702b7c80f471b8c973fc44e485cd9604463de3b5bdb33cf2b6d7015c284720",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/Meta/links.rds": {
+   "sha256": "063079864434761faf891091f7913a9f3fb43f34f381e95155d0a348d3080fc3",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/Meta/nsInfo.rds": {
+   "sha256": "4bf57117fc868a89109d7268c5b9626a5ba7c6da420070b1092a7fcb4d166002",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/Meta/package.rds": {
+   "sha256": "19616752738e4f7295ee7661400e7451248702ae41d2852670f78a3d0aca0794",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/NAMESPACE": {
+   "sha256": "bfeffb479806bab36fd314ed074c382e10f8ba8a65e372b6627017c7813680f9",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/NOTICE": {
+   "sha256": "ccbdc6153b21acba9caa5f0c37a0c0f6ad94dbad83511538d4195a2ce04f2b7f",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/R/rkgpeval": {
+   "sha256": "570ca456b280cdeb201ef5ebdf22dc8f80092e2c0c68e33c7f73340e420f3759",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/R/rkgpeval.rdb": {
+   "sha256": "8f3753b0b8ede9153c1d1836f9f30e7d9c228c9b27a9e9ffd840b56ea362736e",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/R/rkgpeval.rdx": {
+   "sha256": "24fd1666cdabd9e92c14179468a6b3f22a325ae265f54d8d97cc1721969c22fc",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/help/AnIndex": {
+   "sha256": "d660ac20648b51172063cafc1dd4244fa2d61be8bb0b0e7a2be2a9e4369194d1",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/help/aliases.rds": {
+   "sha256": "63020baed01bb02d1e6bcb15ed27675dd6aea91c486ba39f289764dc6456b7a9",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/help/paths.rds": {
+   "sha256": "18dc36b04dae3db1a467a97c0be27456fd8c80ebf32cdc747508063b1e6b9036",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/help/rkgpeval.rdb": {
+   "sha256": "f678c87531a1c07a8beae9eb0eaaa65c6271068940d642d7461660c22e3a6c12",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/help/rkgpeval.rdx": {
+   "sha256": "663c618c7e3b48cace0e5cb67ce01ae4aa45b3545e30c251f7175fbd5fb4268c",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/html/00Index.html": {
+   "sha256": "924cc8f03320465bab98d5082ccdf36eca2282e448e75f7297a811fdb2140c19",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/html/R.css": {
+   "sha256": "52144cf4c349f7f2cf131342f81bbc43c6514ba2274556815df88918fdeb189b",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/libs/rkgpeval.so": {
+   "sha256": "7364ba239d4cd542b15926bd823ecb031bbd2fdd680380efecfebdef3339131e",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/libs/symbols.rds": {
+   "sha256": "8d9116c5e32e10f40478ddc6b8e67d20c9573c33dcb9cf662be8e363a8d0c096",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/licenses/Apache-2.0-LICENSE.txt": {
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/licenses/EpiNow2-MIT-LICENSE.txt": {
+   "sha256": "c4ec29d68fbd4d6e5c47bfd1cfeda454165400f17e4d1183389bb2a199db919c",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/licenses/LLVM-CBE-LICENSE.txt": {
+   "sha256": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/licenses/ReactiveKernels-LICENSE.txt": {
+   "sha256": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/provenance/accepted-c-receipt.json": {
+   "sha256": "8734b72b01a98cf787260155ede9b58d00d28537c3591b583ad8cf8230c34d82",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/provenance/enzyme-wrapper.cpp": {
+   "sha256": "72d93ac55d215c51a6b44e4e88841324d092e47f27696828b2822d244d4143ba",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/provenance/gp_basis.cpp": {
+   "sha256": "974e2d0a891d1b397a6158d86f9c44b84d6e46253ba14c021c909e33e4e52751",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/provenance/gp_full.cpp": {
+   "sha256": "bb32f2abf2a144c6539da612cf58b2dfc827c18c034d9a425464fb9764187a2c",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/provenance/gp_staged.cpp": {
+   "sha256": "c57071bad8b1a52b8771684c3346382a2bd086c34d7373f0263a176aaeadf320",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/provenance/package-inputs.json": {
+   "sha256": "6ab07dbaefe054eaa3a7e95f8c3289b11c4fb04eb0b0ff67d002a4591bedc5a2",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/provenance/primary.jl": {
+   "sha256": "cdb0adb9d61db6e1d15e94100e9212e2257414b3a8d829da68a70a2e2bf53e70",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/provenance/schema.json": {
+   "sha256": "fb1fa48150c3ffbdf27253a22629d6665455467da795091121a0ae0fcb38757c",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/provenance/trajectories/emission.txt": {
+   "sha256": "bc94f7077bb71ba127b4b5c4393b452a4a98209d376ae73cc61c41034bb67cde",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/provenance/trajectories/trajectories.h": {
+   "sha256": "3bc368a38ac1d92bd326976951cd902adfe16a7250484b188d726fd6116a5383",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/test-data/combined.R": {
+   "sha256": "4af2db63e9478c7b1ebace19d683d18833c0f152bff81625b54c7a86aede253a",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/test-data/fixtures.R": {
+   "sha256": "656ec4bc0802bb150a7ca3fb7be359a5876d3b73c74baede8fa04868daf99fc0",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/test-data/observation.R": {
+   "sha256": "b915903f3fb5d014a54af2233cd0f64a159616d1fac81bad1d16e591c5e0dae6",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval/test-data/trajectories.R": {
+   "sha256": "18b92a89382f6a410bc26357aa6e2add2580b426c6782ba64339e00b09ecfcdd",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval-Ex.R": {
+   "sha256": "3167a032c4eede657efc1404268374ae3ec4878434d136233a255f36df2935d3",
+   "in_git": "acceptance/source-validation/rkgpeval.Rcheck/rkgpeval-Ex.R"
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval-Ex.Rout": {
+   "sha256": "c3915c0d6a77adad22d3489a4f3ec431b57dacf5db89f30bd2583f7efbc827a0",
+   "in_git": "acceptance/source-validation/rkgpeval.Rcheck/rkgpeval-Ex.Rout"
+  },
+  "source-validation/rkgpeval.Rcheck/rkgpeval-Ex.pdf": {
+   "sha256": "422a37dffad5fdfca6601732ad568a8181ce192e8550065505aab63a138162b9",
+   "in_git": null
+  },
+  "source-validation/rkgpeval.Rcheck/tests/combined.R": {
+   "sha256": "190bf06fb676b4f8c5f17d64ea58b6a9e2722615bd7f128c1bbf55be047d3939",
+   "in_git": "acceptance/source-validation/rkgpeval.Rcheck/tests/combined.R"
+  },
+  "source-validation/rkgpeval.Rcheck/tests/combined.Rout": {
+   "sha256": "6fe7f2312bb12fd8978da10b58e8f48b3ef19b05fe418b3e41ba5060dc08b0f8",
+   "in_git": "acceptance/source-validation/rkgpeval.Rcheck/tests/combined.Rout"
+  },
+  "source-validation/rkgpeval.Rcheck/tests/evaluator.R": {
+   "sha256": "f877fa999ffcf5108795fe2a3f0e4c10b6b5614cb1e3452d3139f359d6b927bb",
+   "in_git": "acceptance/source-validation/rkgpeval.Rcheck/tests/evaluator.R"
+  },
+  "source-validation/rkgpeval.Rcheck/tests/evaluator.Rout": {
+   "sha256": "1bf57146d0ebbcc3da42120cd07bcf13212cbf0bc2367bf7c221d191222eb4e2",
+   "in_git": "acceptance/source-validation/rkgpeval.Rcheck/tests/evaluator.Rout"
+  },
+  "source-validation/rkgpeval.Rcheck/tests/observation.R": {
+   "sha256": "a641ee3df3d2ff2aff8a9b6e0a67022df7e7c9094b719d369d8f55f3cb335cf6",
+   "in_git": "acceptance/source-validation/rkgpeval.Rcheck/tests/observation.R"
+  },
+  "source-validation/rkgpeval.Rcheck/tests/observation.Rout": {
+   "sha256": "31623fbcf212c7e3769a0720b527d7325dd05f0789900979fd09237e799829c4",
+   "in_git": "acceptance/source-validation/rkgpeval.Rcheck/tests/observation.Rout"
+  },
+  "source-validation/rkgpeval.Rcheck/tests/startup.Rs": {
+   "sha256": "fed9cfb12d26f8f863e56bef227d03225c75e2129cc8e5a0495ec651e7c51fb3",
+   "in_git": "acceptance/source-validation/rkgpeval.Rcheck/tests/startup.Rs"
+  },
+  "source-validation/rkgpeval.Rcheck/tests/trajectories.R": {
+   "sha256": "15fefc5ae6726897a9fa23d10485c62cbacf5f98b717715a9adc25adf09f7212",
+   "in_git": "acceptance/source-validation/rkgpeval.Rcheck/tests/trajectories.R"
+  },
+  "source-validation/rkgpeval.Rcheck/tests/trajectories.Rout": {
+   "sha256": "441d84a91dd209abd31d1948a552570a9a3d39c60bbf809571a0b982aeea3357",
+   "in_git": "acceptance/source-validation/rkgpeval.Rcheck/tests/trajectories.Rout"
+  },
+  "source-validation/rkgpeval_0.0.5.tar.gz": {
+   "sha256": "e53f3369ba06330d36b3c4f58668bf3903a18eee133bc213b04aac978c0da96a",
+   "in_git": null
+  },
+  "source-validation/rkgpeval_0.0.5_R_x86_64-pc-linux-gnu.tar.gz": {
+   "sha256": "9e085e236f4ba788a88078daf77b316ac89b5f415f646e6cbb1832a40ba8aff8",
+   "in_git": null
+  },
+  "source-validation/source-build.log": {
+   "sha256": "8195bd0a5ddc66099f0be060ac15d4721fcdb3b5d57dab581baf660f8d81712f",
+   "in_git": "acceptance/source-validation/source-build.log"
+  },
+  "source-validation/source-install.log": {
+   "sha256": "8dc8eee91808aee00ee6512409090bba9c9661c11b53552ee3c36a52bad35728",
+   "in_git": "acceptance/source-validation/source-install.log"
+  },
+  "source-validation/trajectories.log": {
+   "sha256": "56b6de31bd1b2bd4f2a8be46ce972031a3745f73103af470fc850a0c20ad388e",
+   "in_git": "acceptance/source-validation/trajectories.log"
+  }
+ }
+}
