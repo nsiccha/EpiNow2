@@ -109,6 +109,12 @@
   components per delay, estimating nonparametric delays, truncating the
   observed window and accumulating reports over unobserved days, with
   gradients checked against upstream Stan at fixed points.
+- Formed the developer model graph's GP coefficients once per evaluation, as
+  upstream's `update_gp()` does, which leaves one gradient term per basis
+  product.
+- Added lognormal delays with estimated parameters to the developer model
+  graph, following upstream's discretised PMF and weighted delay priors, with
+  gradients checked against upstream Stan at fixed points.
 
 - The prior choice guide vignette now draws more samples in its `estimate_secondary()` examples to avoid low tail effective sample size warnings in the rendered output.
 - Clarified the Stan documentation for delay-related vectors and their lookup index arrays, naming them explicitly as ragged data structures and linking to the Stan User's Guide section on the topic.
