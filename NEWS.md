@@ -34,6 +34,8 @@
 
 ## Bug fixes
 
+- Fixed the developer RK reference to allow day-zero generation-time mass
+  before truncation and renormalisation.
 - Fixed the pairing of parameter draws and generated quantities when extracting
   CmdStan samples, including the ordering of multidimensional parameters.
 - A bug was fixed where `simulate_infections()` and `simulate_secondary()` silently recycled a `day_of_week_effect` whose length did not match the observation model's week length, rather than rejecting it with an error.

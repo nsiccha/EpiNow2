@@ -17,12 +17,13 @@ growth_reference <- function(R, gt_rev_pmf, tolerance, max_steps) {
   r
 }
 primary_rt_delay_reference <- function(q, d) {
+  # Upstream removes day-zero generation mass and normalises the remainder.
   stopifnot(d$bp_n >= 0, length(q) == (if (d$bp_n > 0) 3L+d$bp_n else 2L) + (if(d$gp_on)2L+d$gp_M else 0L),
             length(d$breakpoints) == d$n_time, d$n_centre >= 1,
             d$n_centre <= d$n_time, all(d$breakpoints >= 1),
             all(d$breakpoints <= d$bp_n + 1), d$seeding_time >= 1,
-            length(d$generation_pmf) >= 2, d$generation_pmf[1] == 0,
-            sum(d$generation_pmf) > 0, all(d$generation_pmf >= 0),
+            length(d$generation_pmf) >= 2,
+            sum(d$generation_pmf[-1]) > 0, all(d$generation_pmf >= 0),
             length(d$cases) == length(d$case_times), all(d$cases >= 0),
             all(d$case_times >= 1), all(d$case_times <= d$n_centre),
             all(d$reporting_pmf >= 0), length(d$reporting_pmf) == 0 ||
