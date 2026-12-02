@@ -82,6 +82,18 @@ truncation, population depletion, accumulation and back-calculation. The
 Weibull delay is not reachable through the current package option builders;
 its developer fixtures remain part of the accepted-library comparison.
 
+| Configuration | Main components exercised |
+| --- | --- |
+| `no_gp` | Disabled GP and breakpoints, no reporting delay, Poisson observations |
+| `matern32` | Estimated GP magnitude and length scale, breakpoints, fixed nonparametric delays |
+| `se` | Estimated nonparametric generation and reporting delays, fixed NB2 dispersion and reporting fraction |
+| `matern12` | Gamma magnitude and initial-Rt priors, fixed length scale and population, mixed parametric/composed delays, bounded reporting fraction |
+| `matern52` | Fixed magnitude, Gamma length-scale and bounded Normal initial-Rt priors, estimated population and NB2 dispersion, parametric/estimated nonparametric truncation, three-day weekly effects, infectiousness-based growth |
+| `periodic` | Lognormal magnitude and bounded Normal length-scale priors, GP on initial Rt, fixed future GP, accumulated/missing reports, observation weighting |
+| `backcalc_reports` | Reports prior, periodic GP, mixed generation-time components and estimated reporting delay |
+| `backcalc_infections` | Infections prior, squared-exponential GP and NB2 observations |
+| `backcalc_none` | Back-calculation without a GP or incidence prior |
+
 `developer_points.py` retains exact doubles from the accepted developer
 library. `check_installed.R` checks those bits, the builder comparisons,
 repeats, input preservation and malformed-input refusal with recovery.

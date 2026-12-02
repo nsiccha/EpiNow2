@@ -82,6 +82,10 @@ def main():
     shutil.copyfile(out / "rk_kernel.c", generated / "rk_kernel.c")
     rmath = here.parent / "evidence/observation-params/rmath-bridge.c"
     shutil.copyfile(rmath, generated / "rk_rmath.c")
+    generation_files = (
+        "regenerate.py", "emit.jl", "make_wrapper.py", "make_bridge.py",
+        "readers.c.in", "tool_inventory.py", "NOTICE",
+    )
     provenance = {
         "model_commit": commit, "model_path": model_path,
         "model_sha256": sha(out / "primary.jl"),
@@ -92,8 +96,9 @@ def main():
         "environment": {name: sha(out / name)
                         for name in ("Project.toml", "Manifest.toml")},
         "generated": {p.name: sha(p) for p in sorted(generated.iterdir())},
-        "generator": {p.name: sha(p) for p in sorted(here.iterdir())
-                      if p.is_file()},
+        "generator": {name: sha(here / name) for name in generation_files},
+        "native_export_sha256": sha(
+            here.parent / "evidence/gp-covariance/native_export.py"),
         "runtime_activity": False,
     }
     for path in generated.iterdir():
