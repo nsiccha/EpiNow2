@@ -46,6 +46,73 @@ test_that("add_horizon works", {
   expect_equal(nrow(add_horizon(cases, horizon = 7L)), nrow(cases) + 7L)
 })
 
+test_that("fill_missing retains observed group combinations and date ranges", {
+  data <- data.table(
+    date = as.Date("2020-01-01") + c(0, 2, 4, 6),
+    country = c("A", "A", "B", "B"),
+    region = c("a", "a", "b", "b"),
+    confirm = 1:4
+  )
+  for (mode in c("ignore", "accumulate", "zero")) {
+    result <- fill_missing(
+      data,
+      missing_dates = mode, initial_accumulate = 2,
+      by = c("country", "region")
+    )
+    expected <- rbindlist(lapply(c("A", "B"), function(group) {
+      fill_missing(
+        data[country == group],
+        missing_dates = mode,
+        initial_accumulate = 2, by = c("country", "region")
+      )
+    }))
+    setkey(expected, date, country, region)
+    expect_equal(result, expected)
+    expect_equal(nrow(result), 8L)
+  }
+})
+
+test_that("filter_leading_zeros handles missing observations", {
+  data <- data.table(
+    date = as.Date("2020-01-01") + 0:5,
+    confirm = c(NA, 0, 5, NA, 0, 6)
+  )
+  expect_equal(filter_leading_zeros(data), data[3:6])
+})
+
+test_that("filter_leading_zeros handles groups separately", {
+  data <- data.table(
+    date = rep(as.Date("2020-01-01") + 0:2, 3),
+    country = rep(c("A", "A", "B"), each = 3),
+    region = rep(c("a", "b", "a"), each = 3),
+    secondary = c(0, 4, 5, NA, 0, 6, 1, 0, NA)
+  )
+  expected <- data[c(7, 8, 2, 9, 6, 3)]
+  result <- filter_leading_zeros(
+    data[9:1],
+    obs_column = "secondary", by = c("country", "region")
+  )
+  expect_equal(result, expected)
+})
+
+test_that("filter_leading_zeros preserves input data frames", {
+  data <- data.frame(
+    date = as.Date("2020-01-01") + 0:2, confirm = c(0, 1, 0)
+  )
+  original <- copy(data)
+  expect_equal(filter_leading_zeros(data), as.data.table(original[2:3, ]))
+  expect_identical(data, original)
+})
+
+test_that("filter_leading_zeros retains ordinary filtering behaviour", {
+  data <- data.table(
+    date = as.Date("2020-01-01") + 0:4, confirm = c(0, 0, 3, 0, 4)
+  )
+  expect_equal(filter_leading_zeros(data[5:1]), data[3:5])
+  expect_warning(empty <- filter_leading_zeros(data[1:2]), "no non-missing")
+  expect_equal(empty, data[0])
+})
+
 test_that("add_horizon identifies gaps correctly", {
   filled <- fill_missing(
     cases,

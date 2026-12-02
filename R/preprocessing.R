@@ -52,7 +52,7 @@
 ##'   values are accumulated (see the documentation of the `data` argument in
 ##'   [estimate_infections()])
 ##' @importFrom rlang arg_match
-##' @importFrom data.table as.data.table CJ
+##' @importFrom data.table as.data.table
 ##' @importFrom checkmate assert_data_frame assert_names assert_date
 ##'   assert_character assert_integerish
 ##' @export
@@ -112,14 +112,11 @@ fill_missing <- function(data,
   ## first, processing missing dates
   initial_add <- ifelse(missing(initial_accumulate), 1, initial_accumulate)
 
-  cols <- list(
-    date = seq(min(data$date) - initial_add + 1, max(data$date), by = "day")
-  )
-  for (by_col in by) {
-    cols[[by_col]] <- unique(data[[by_col]])
-  }
-
-  complete <- do.call(CJ, cols)
+  complete <- data[
+    ,
+    list(date = seq(min(date) - initial_add + 1, max(date), by = "day")),
+    by = by
+  ]
 
   ## mark dates that are present in the data
   data[, ..present := TRUE]
@@ -291,11 +288,18 @@ filter_leading_zeros <- function(data, obs_column = "confirm", by = NULL) {
     colnames(data),
     must.include = c("date", by, obs_column)
   )
-  reported_cases <- setDT(data)
-  reported_cases <- reported_cases[order(date)][
-    date >= min(date[get(obs_column)[!is.na(get(obs_column))] > 0])
+  reported_cases <- setDT(data[order(data$date), , drop = FALSE])
+  if (length(by) == 0L) {
+    return(reported_cases[
+      date >= min(date[!is.na(get(obs_column)) & get(obs_column) > 0])
+    ])
+  }
+  keep <- reported_cases[
+    ,
+    .I[date >= min(date[!is.na(get(obs_column)) & get(obs_column) > 0])],
+    by = by
   ]
-  reported_cases[]
+  reported_cases[sort(keep[["V1"]])]
 }
 
 ##' Convert zero case counts to `NA` (missing) if the 7-day average is above a
