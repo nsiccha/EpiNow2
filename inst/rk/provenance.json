@@ -1,0 +1,131 @@
+{
+  "model_commit": "39277c1cbcdd7c564b1320f6c514a359fa465394",
+  "model_path": "inst/dev/rk/generated/primary.jl",
+  "model_sha256": "d6d0bfe897c0fb640c3b365f6355f0da912b6ca99abebaec2b01c6974bf22f63",
+  "emission": [
+    "model_sha256 d6d0bfe897c0fb640c3b365f6355f0da912b6ca99abebaec2b01c6974bf22f63",
+    "julia 1.10.12",
+    "tool_inventory_sha256 2c3356d064efc87df81a7fa1987350312a0794f26fcefd50affd4d9e738602d1",
+    "ReactiveKernels_commit c485e8f8ff33afa4786ddd16b4a3b51cf5fb221e",
+    "ReactiveKernels_version 0.1.486",
+    "ReactiveKernelsDistributionKernels_commit c485e8f8ff33afa4786ddd16b4a3b51cf5fb221e",
+    "ReactiveKernelsDistributionKernels_version 0.1.23",
+    "gp_full_cpp_sha256 a28d0d24007fe8c30362b1e05ab9a3cb0524fe4fdde001b30d4b20e81363ede3",
+    "gp_staged_cpp_sha256 e678ec12d035fc6a59941d5c5bfb2e7a29c622202b59ea34141bee35ab52847c",
+    "gp_basis_cpp_sha256 58483f977497a0e3372d7fcb2833c9b80de1eb3c4b88dc029348bb9d6f78a764",
+    "epinow2_R_cpp_sha256 c9b8847acdb6a2210df89dca8ef0da44e4c3eb1400d9bb9d6983047a0faa24a1",
+    "epinow2_infections_cpp_sha256 f055bbba537f38755575bd67ccecb64071091e5eb18d90373f315c2c7117a95e",
+    "epinow2_reports_cpp_sha256 a6d9128293e377cfc7c6fc95d1023c69cfe526ca9f4169d63276f42131231787",
+    "epinow2_obs_reports_cpp_sha256 a53001d8f63532d66f967217bc237614fa855f7e6ae4f8adfe9dfac41094ff8b",
+    "epinow2_R_adj_cpp_sha256 fe64acec5bbffca9be6a34495b3fe877f3e7bce36b65f23e45bd143a14dbff7f",
+    "epinow2_gen_R_cpp_sha256 681f602a39ec728851bf252486ed34f6352a09c292d27b1e276d9a48f927f45d",
+    "epinow2_r_cpp_sha256 43876163f6ddadcefb166e60723a10a891dcf877321236160449aeda9ed0f2b2"
+  ],
+  "static_enzyme": {
+    "input": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/package-integration/generated-current/emit/enzyme-wrapper.cpp",
+    "input_sha256": "f69f55abf0c6a0b59ee31d0ed9b01ca5ba18af2207ed7dac59e4b3573bd5806f",
+    "enzyme_plugin": "/home/niko/scratch/kb-agent-artifacts/Enzyme-snag.static-reverse-s-b8643f50/plugins/640ddd66/LLVMEnzyme-21.so",
+    "enzyme_plugin_sha256": "685919a433e59e061f48dccaa09cee2640ecfda31f72fbc5ecac105d970f6b82",
+    "versions": {
+      "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-21/bin\n",
+      "opt": "Ubuntu LLVM version 21.1.8\n  Optimized build.\n  Default target: x86_64-pc-linux-gnu\n  Host CPU: znver5\n"
+    },
+    "tool_binaries": {
+      "clang": {
+        "path": "/usr/lib/llvm-21/bin/clang",
+        "sha256": "412bbe8c60571a1eb06f48fde89635033621caeb01a9b4ee76d46711bae8e932"
+      },
+      "opt": {
+        "path": "/usr/lib/llvm-21/bin/opt",
+        "sha256": "f3a0c71473eb573797c003382bbe096e6a6468f4da5caf406246f2dbb5e86531"
+      }
+    },
+    "commands": [
+      [
+        "/usr/lib/llvm-21/bin/clang++",
+        "-std=c++17",
+        "-O2",
+        "-fno-vectorize",
+        "-fno-slp-vectorize",
+        "-fno-unroll-loops",
+        "-fno-builtin-fmax",
+        "-fno-builtin-fmin",
+        "-E",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/package-integration/generated-current/emit/enzyme-wrapper.cpp",
+        "-o",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/package-integration/generated-current/export/translation-unit.ii"
+      ],
+      [
+        "/usr/lib/llvm-21/bin/clang++",
+        "-std=c++17",
+        "-O2",
+        "-fno-vectorize",
+        "-fno-slp-vectorize",
+        "-fno-unroll-loops",
+        "-fno-builtin-fmax",
+        "-fno-builtin-fmin",
+        "-S",
+        "-emit-llvm",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/package-integration/generated-current/export/translation-unit.ii",
+        "-o",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/package-integration/generated-current/export/primal.ll"
+      ],
+      [
+        "/usr/lib/llvm-21/bin/opt",
+        "-load-pass-plugin=/home/niko/scratch/kb-agent-artifacts/Enzyme-snag.static-reverse-s-b8643f50/plugins/640ddd66/LLVMEnzyme-21.so",
+        "-passes=enzyme",
+        "-S",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/package-integration/generated-current/export/primal.ll",
+        "-o",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/package-integration/generated-current/export/enzyme.ll"
+      ],
+      [
+        "/usr/lib/llvm-21/bin/opt",
+        "-passes=default<O2>",
+        "-S",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/package-integration/generated-current/export/enzyme.ll",
+        "-o",
+        "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/package-integration/generated-current/export/optimized.ll"
+      ]
+    ],
+    "artifacts": {
+      "translation-unit.ii": "e7da3a774fb202b01cc6794bcd6094445a25e889d163de7b6ab91866266c8bf0",
+      "primal.ll": "649f9c8144cc617db0199e9548404295b0513f2a06863544fc019313d9b4af4d",
+      "enzyme.ll": "026aefa866f95125528093b7294f7bb4f2c7db38e60ea4b6ba5deffef1c64337",
+      "optimized.ll": "8036364ac17f0cef46b6540e8115815deb566a3a9783adb5393c9dcd02d693ab"
+    },
+    "acceptance": "Ordinary-Enzyme LLVM generation only; no C export attempted; numerical checks are separate.",
+    "driver_derived_from_sha256": "c18c877695514068fe0e9056ab2b549466ce8b913a8e31defed2326f15ba5e00"
+  },
+  "cbe_sha256": "7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92",
+  "tool_inventory_sha256": "2c3356d064efc87df81a7fa1987350312a0794f26fcefd50affd4d9e738602d1",
+  "environment": {
+    "Project.toml": "c25c298f6da5b99ad2ce7fa8ebbcb5296af2f766ae3b9fdae220c6ee2deaf91c",
+    "Manifest.toml": "1067a17611543610f61bc0ba6d3389712c974497c826bf4a82fffa88324470b8"
+  },
+  "generated": {
+    "rk_bridge.c": "0a7d22cf36cd01ec96059d80029e6c8e7d23dbb35cefa5074168981d9b97bb24",
+    "rk_kernel.c": "40ff74bbd145fcd4ebbf6073044762acb208a52e9f50d1cd53c13bdc7294151d",
+    "rk_model_abi.h": "0482179dddeb287341a14afc076fbaf1f20acdb08de878ad46b6ebe5d034582d",
+    "rk_rmath.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee"
+  },
+  "generator": {
+    "NOTICE": "503d97411aefbf41e239b27f7c77fd4374c9c9a38af0ea73ba7b301cf1c5cde9",
+    "README.md": "47c2f3606c2f30b459e2e8976b61b531fb68b48765f4e1a9fbdd5add4880aba8",
+    "attribute_builders.R": "13c6cd7833be06cc1e5117d0624c89c760a1738e6d24b5cfbc75ad18f2415836",
+    "build_check.sh": "28ae678f905117ac2d1bc0d2044b2e95bb0ecf1a5e4af61391f2d8f696253bd2",
+    "builder_points.R": "30033ce99075d03f541f2417be451981ccc321125a41572c41dfbb1d39eb0262",
+    "check_binary.py": "f44dc4caa1820d44923d486438deacc8e122f1ba944f3a80cae8d8f6554627dd",
+    "check_builder_library.py": "13e3c71dd671b47eba7eba391297799d152502b6b8a9616ad3f8f389f267ed1e",
+    "check_installed.R": "84fae8a21caa496eea47df0350b9f9a6f51c54a250198cdefc9f3a9022d81227",
+    "developer_points.py": "3f74ed53815cdc3807fca4be3b4ca8f11ad53d795714ee244c350ed7c068f3c2",
+    "emit.jl": "561cfb45a5e51918987fe24ff4c12596a0368f1bebbf35c72613d85a23d70787",
+    "make_bridge.py": "f9e6a75bbd1d39057502a0192d58879bc1d830d341cff300489ec0b42cd4dd5c",
+    "make_wrapper.py": "6ad648a017a9243a991a8c62ee527d14d8744653011428afc87576dcd03d40d7",
+    "measure_compile.py": "858bf6c37d9032f420877fd938a7b10b43f3236578bd3b68b524a78d9fa6cd93",
+    "readers.c.in": "39d4a3e15c65a8f1f2ffbe2bee71c9efeb11d3b5f6fd6b9cc385ea0ebfef45d7",
+    "regenerate.py": "26d7ef740872bc181bb5616df2782db7205d31325cff544aa2eab33c3f3673d6",
+    "tool_inventory.py": "7e9d44eec2d0a9353434bbbf997f3f5238d312356032b2d58d362220a1c0843d"
+  },
+  "runtime_activity": false
+}

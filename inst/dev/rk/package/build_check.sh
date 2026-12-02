@@ -3,6 +3,7 @@
 set -euo pipefail
 task_root=$PWD
 task_out=$(realpath -m "${1:?new output directory}")
+task_developer=$(realpath "${2:?accepted developer points JSON}")
 test ! -e "$task_out"
 mkdir -p "$task_out/library" "$task_out/check"
 test -s src/rk_kernel.c
@@ -24,8 +25,15 @@ task_source=$(realpath EpiNow2_*.tar.gz)
 export R_LIBS_USER="$task_out/library:${R_LIBS_USER:-$HOME/R/x86_64-pc-linux-gnu-library/4.5}"
 Rscript --vanilla "$task_root/inst/dev/rk/package/builder_points.R" \
   "$task_out/builder-points.rds" > builders.log 2>&1
-# Attribution and installed comparisons consume the resulting builder points
-# in a separate fixed-point step; an install does not establish those checks.
+(
+  cd "$task_root"
+  Rscript --vanilla inst/dev/rk/package/attribute_builders.R \
+    "$task_out/builder-points.rds" "$task_out/builder-attributed.rds"
+) > attribution.log 2>&1
+Rscript --vanilla "$task_root/inst/dev/rk/package/check_installed.R" \
+  "$task_developer" "$task_out/builder-attributed.rds" \
+  > installed-checks.log 2>&1
+# Complete the targeted numerical checks before the broader package check.
 set +e
 /usr/bin/time -v -o check.time R CMD check --as-cran --no-manual \
   --no-vignettes --no-build-vignettes --output="$task_out/check" \
