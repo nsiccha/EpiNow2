@@ -34,6 +34,9 @@
 
 ## Bug fixes
 
+- Fixed prior smoothing to retain the replacement of initial missing
+  observations with zeroes.
+
 - Fixed cancellation in susceptible depletion so tiny infections and their
   gradients remain accurate in the renewal equation and developer model.
 
