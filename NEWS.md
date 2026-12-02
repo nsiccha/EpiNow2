@@ -34,6 +34,14 @@
 
 ## Bug fixes
 
+- Fixed `fill_missing()` to complete dates within each observed group without
+  inventing combinations of grouping values or extending other groups' ranges.
+- Fixed prior smoothing to retain the replacement of initial missing
+  observations with zeroes.
+- Fixed `filter_leading_zeros()` to align missing observations with their
+  dates and apply filtering separately to the groups specified by `by`,
+  without modifying input data frames.
+
 - Fixed cancellation in susceptible depletion so tiny infections and their
   gradients remain accurate in the renewal equation and developer model.
 
