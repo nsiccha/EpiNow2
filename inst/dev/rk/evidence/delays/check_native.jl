@@ -28,6 +28,14 @@ function delay_layout(inputs)
     merge(Base.structdiff(inputs, NamedTuple{(:generation_pmf, :reporting_pmf)}), layout)
 end
 
+# Earlier data choose the kernel with gp_squared_exponential: upstream's
+# gp_type 0, or the Matérn 3/2 (gp_type 2, nu 1.5).
+function kernel_layout(inputs)
+    haskey(inputs, :gp_squared_exponential) && !haskey(inputs, :gp_type) || return inputs
+    merge(Base.structdiff(inputs, NamedTuple{(:gp_squared_exponential,)}),
+        (gp_type = inputs.gp_squared_exponential ? Int64(0) : Int64(2), nu = 1.5))
+end
+
 ordered(fixture, inputs) = NamedTuple{keys(fixture)}(Tuple(merge(fixture, inputs)[k] for k in keys(fixture)))
 
 function check_native(previous::AbstractString, points_files; tolerance = nothing)
@@ -53,6 +61,7 @@ function check_native(previous::AbstractString, points_files; tolerance = nothin
             a = Base.invokelatest(old_query, values(ordered(old_fixture, previous_inputs))...)
             full = ordered(old_fixture, previous_inputs)
             current = haskey(old_fixture, :generation_pmf) ? delay_layout(full) : full
+            haskey(new_fixture, :gp_type) && (current = kernel_layout(current))
             # Every component of earlier data is nonparametric.
             if haskey(new_fixture, :delay_types_p) && !haskey(current, :delay_types_p)
                 current = merge(current, (delay_types_p = zeros(Int64, length(current.delay_types_id)),))

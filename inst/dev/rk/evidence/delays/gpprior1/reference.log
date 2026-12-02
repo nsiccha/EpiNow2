@@ -1,0 +1,129 @@
+the number of chains is less than 1; sampling not done
+gt2_rep2_nb2_matern32: Stan-minus-oracle spread 3.552714e-14, transform Jacobian error 3.108624e-15
+the number of chains is less than 1; sampling not done
+rep3_poisson_gp_off: Stan-minus-oracle spread 1.136868e-13, transform Jacobian error 2.020606e-14
+the number of chains is less than 1; sampling not done
+no_reporting_nb2_SE: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 3.108624e-15
+the number of chains is less than 1; sampling not done
+shared_component_nb2_hold: Stan-minus-oracle spread 7.105427e-15, transform Jacobian error 2.664535e-15
+the number of chains is less than 1; sampling not done
+types_reversed_unit_nb2_more_basis: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 3.108624e-15
+the number of chains is less than 1; sampling not done
+all_composed_SE_length100_basis16: Stan-minus-oracle spread 9.094947e-13, transform Jacobian error 7.81597e-14
+the number of chains is less than 1; sampling not done
+est_gt_nb2_matern32: Stan-minus-oracle spread 3.552714e-14, transform Jacobian error 3.552714e-15
+the number of chains is less than 1; sampling not done
+est_reporting_poisson_gp_off: Stan-minus-oracle spread 0, transform Jacobian error 2.309264e-14
+the number of chains is less than 1; sampling not done
+est_both_composed_nb2_SE: Stan-minus-oracle spread 2.4869e-14, transform Jacobian error 2.664535e-15
+the number of chains is less than 1; sampling not done
+est_shared_partial_nb2_hold: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.88658e-15
+the number of chains is less than 1; sampling not done
+all_estimated_SE_length100_basis16: Stan-minus-oracle spread 1.818989e-12, transform Jacobian error 1.136868e-13
+the number of chains is less than 1; sampling not done
+trunc_nb2_matern32: Stan-minus-oracle spread 6.394885e-14, transform Jacobian error 3.108624e-15
+the number of chains is less than 1; sampling not done
+trunc_composed_poisson_gp_off: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.020606e-14
+the number of chains is less than 1; sampling not done
+trunc_no_reporting_nb2_SE: Stan-minus-oracle spread 0, transform Jacobian error 3.108624e-15
+the number of chains is less than 1; sampling not done
+trunc_longer_than_window_short_series: Stan-minus-oracle spread 3.552714e-15, transform Jacobian error 6.383782e-16
+the number of chains is less than 1; sampling not done
+trunc_estimated_nb2_hold: Stan-minus-oracle spread 6.394885e-14, transform Jacobian error 1.554312e-15
+the number of chains is less than 1; sampling not done
+all_truncated_SE_length100_basis16: Stan-minus-oracle spread 1.364242e-12, transform Jacobian error 1.136868e-13
+the number of chains is less than 1; sampling not done
+accumulate3_nb2_matern32: Stan-minus-oracle spread 2.4869e-14, transform Jacobian error 1.110223e-15
+the number of chains is less than 1; sampling not done
+accumulate2_truncated_poisson_gp_off: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 1.421085e-14
+the number of chains is less than 1; sampling not done
+accumulate7_week_estimated_nb2_SE: Stan-minus-oracle spread 1.421085e-14, transform Jacobian error 3.552714e-15
+the number of chains is less than 1; sampling not done
+all_accumulated_SE_length100_basis16: Stan-minus-oracle spread 2.046363e-12, transform Jacobian error 1.136868e-13
+the number of chains is less than 1; sampling not done
+lognormal_reporting_nb2_matern32: Stan-minus-oracle spread 4.263256e-14, transform Jacobian error 2.664535e-15
+the number of chains is less than 1; sampling not done
+lognormal_generation_poisson_gp_off: Stan-minus-oracle spread 3.410605e-13, transform Jacobian error 2.309264e-14
+the number of chains is less than 1; sampling not done
+lognormal_truncation_nb2_SE: Stan-minus-oracle spread 2.415845e-13, transform Jacobian error 7.105427e-15
+the number of chains is less than 1; sampling not done
+lognormal_fixed_sd_weight2_nb2_hold: Stan-minus-oracle spread 1.421085e-14, transform Jacobian error 2.664535e-15
+the number of chains is less than 1; sampling not done
+lognormal_all_SE_length100_basis16: Stan-minus-oracle spread 1.932676e-12, transform Jacobian error 8.526513e-14
+the number of chains is less than 1; sampling not done
+gamma_reporting_nb2_matern32: Stan-minus-oracle spread 4.263256e-14, transform Jacobian error 3.108624e-15
+the number of chains is less than 1; sampling not done
+gamma_generation_poisson_gp_off: Stan-minus-oracle spread 2.842171e-13, transform Jacobian error 1.931788e-14
+the number of chains is less than 1; sampling not done
+gamma_truncation_nb2_SE: Stan-minus-oracle spread 1.421085e-13, transform Jacobian error 3.552714e-15
+the number of chains is less than 1; sampling not done
+gamma_small_shape_fixed_rate_weight2_nb2_hold: Stan-minus-oracle spread 4.263256e-14, transform Jacobian error 2.220446e-15
+the number of chains is less than 1; sampling not done
+gamma_large_shape_all_SE_length100_basis16: Stan-minus-oracle spread 2.273737e-12, transform Jacobian error 8.526513e-14
+the number of chains is less than 1; sampling not done
+weibull_reporting_nb2_matern32: Stan-minus-oracle spread 1.065814e-13, transform Jacobian error 2.88658e-15
+the number of chains is less than 1; sampling not done
+weibull_generation_poisson_gp_off: Stan-minus-oracle spread 3.979039e-13, transform Jacobian error 2.176037e-14
+the number of chains is less than 1; sampling not done
+weibull_truncation_nb2_SE: Stan-minus-oracle spread 1.49214e-13, transform Jacobian error 7.105427e-15
+the number of chains is less than 1; sampling not done
+weibull_small_shape_fixed_scale_weight2_nb2_hold: Stan-minus-oracle spread 7.81597e-14, transform Jacobian error 3.552714e-15
+the number of chains is less than 1; sampling not done
+weibull_large_shape_all_SE_length100_basis16: Stan-minus-oracle spread 2.728484e-12, transform Jacobian error 8.526513e-14
+the number of chains is less than 1; sampling not done
+mixed_three_families_nb2_matern32: Stan-minus-oracle spread 4.121148e-13, transform Jacobian error 6.106227e-15
+the number of chains is less than 1; sampling not done
+mixed_shared_parametric_poisson_gp_off: Stan-minus-oracle spread 1.705303e-13, transform Jacobian error 1.421085e-14
+the number of chains is less than 1; sampling not done
+mixed_estimated_weights_nb2_hold: Stan-minus-oracle spread 9.237056e-14, transform Jacobian error 2.442491e-15
+the number of chains is less than 1; sampling not done
+mixed_no_breakpoints_nb2: Stan-minus-oracle spread 1.847411e-13, transform Jacobian error 1.887379e-15
+the number of chains is less than 1; sampling not done
+mixed_all_SE_length100_basis16: Stan-minus-oracle spread 2.387424e-12, transform Jacobian error 4.263256e-14
+the number of chains is less than 1; sampling not done
+pop_all_poisson_gp_off: Stan-minus-oracle spread 1.705303e-13, transform Jacobian error 2.020606e-14
+the number of chains is less than 1; sampling not done
+pop_forecast_into_window_nb2_matern32: Stan-minus-oracle spread 3.552714e-14, transform Jacobian error 3.108624e-15
+the number of chains is less than 1; sampling not done
+pop_estimated_nb2_SE: Stan-minus-oracle spread 4.973799e-14, transform Jacobian error 2.664535e-15
+the number of chains is less than 1; sampling not done
+pop_floor_reached_nb2_hold: Stan-minus-oracle spread 3.552714e-14, transform Jacobian error 2.664535e-15
+the number of chains is less than 1; sampling not done
+pop_all_SE_length100_basis16: Stan-minus-oracle spread 5.979928e-11, transform Jacobian error 1.723066e-13
+the number of chains is less than 1; sampling not done
+backcalc_fixed_nb2_estimated_dispersion: Stan-minus-oracle spread 4.973799e-14, transform Jacobian error 2.220446e-15
+the number of chains is less than 1; sampling not done
+backcalc_noise_only_nb2_matern32: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.442491e-14
+the number of chains is less than 1; sampling not done
+backcalc_shifted_cases_nb2_SE: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 3.108624e-15
+the number of chains is less than 1; sampling not done
+backcalc_random_walk_poisson_more_basis: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.442491e-14
+the number of chains is less than 1; sampling not done
+backcalc_breakpoints_nb2_matern32: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 1.776357e-15
+the number of chains is less than 1; sampling not done
+backcalc_parametric_gt_SE_length100_basis16: Stan-minus-oracle spread 1.136868e-12, transform Jacobian error 9.947598e-14
+the number of chains is less than 1; sampling not done
+renewal_growth_infectiousness_nb2_matern32: Stan-minus-oracle spread 4.973799e-14, transform Jacobian error 3.108624e-15
+the number of chains is less than 1; sampling not done
+population_mixed_three_families_nb2_matern32: Stan-minus-oracle spread 1.953993e-14, transform Jacobian error 8.881784e-16
+the number of chains is less than 1; sampling not done
+population_forecast_shared_parametric_poisson_gp_off: Stan-minus-oracle spread 1.421085e-13, transform Jacobian error 1.421085e-14
+the number of chains is less than 1; sampling not done
+population_mixed_all_SE_length100_basis16: Stan-minus-oracle spread 4.797585e-11, transform Jacobian error 3.241851e-14
+the number of chains is less than 1; sampling not done
+backcalc_mixed_three_families_nb2_matern32: Stan-minus-oracle spread 1.49214e-13, transform Jacobian error 8.881784e-16
+the number of chains is less than 1; sampling not done
+backcalc_random_walk_mixed_all_SE_length100_basis16: Stan-minus-oracle spread 2.700062e-13, transform Jacobian error 1.776357e-15
+the number of chains is less than 1; sampling not done
+alpha_gamma_rho_normal_bounded_nb2_matern32: Stan-minus-oracle spread 2.131628e-14, transform Jacobian error 2.664535e-15
+the number of chains is less than 1; sampling not done
+alpha_lognormal_bounded_rho_gamma_nb2_SE: Stan-minus-oracle spread 7.105427e-15, transform Jacobian error 1.776357e-15
+the number of chains is less than 1; sampling not done
+alpha_fixed_rho_lognormal_nb2_hold: Stan-minus-oracle spread 4.263256e-14, transform Jacobian error 3.552714e-15
+the number of chains is less than 1; sampling not done
+rho_fixed_alpha_normal_poisson_more_basis: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.575717e-14
+the number of chains is less than 1; sampling not done
+both_fixed_nb2_matern32: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 1.998401e-15
+the number of chains is less than 1; sampling not done
+gp_priors_all_SE_length100_basis16: Stan-minus-oracle spread 7.275958e-12, transform Jacobian error 1.136868e-13
+Evaluated 192 points in 64 groups; zero sampler chains

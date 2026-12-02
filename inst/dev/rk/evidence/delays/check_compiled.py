@@ -35,6 +35,10 @@ parser.add_argument("--output", required=True, type=Path)
 parser.add_argument("--regression", nargs=2, type=Path, action="append", default=[],
                     metavar=("REFERENCE", "SAVED"))
 parser.add_argument("--symbol", default="epinow2_observation", help="exported name of the cut")
+parser.add_argument("--depletion-gradient-tolerance", type=float, default=1e-12,
+                    help="regression gradient tolerance (scaled) for configurations with "
+                         "susceptible depletion (use_pop > 0), when a change of the depletion "
+                         "arithmetic is intended; every other configuration keeps 1e-12")
 options = parser.parse_args()
 
 lib = C.CDLL(str(options.library.resolve(strict=True)))
@@ -93,6 +97,11 @@ def with_defaults(data):
     d = dict(data)
     if "generation_pmf" in d:
         d = one_component_layout(d)
+    # Earlier data choose the kernel with gp_squared_exponential: upstream's
+    # gp_type 0, or the Matérn 3/2 (gp_type 2, nu 1.5).
+    if "gp_squared_exponential" in d and "gp_type" not in d:
+        d["gp_type"] = 0 if d.pop("gp_squared_exponential") else 2
+        d["nu"] = 1.5
     defaults = {"params_lower": [], "params_upper": [], "prior_dist": [],
                 "prior_dist_params": [], "overdispersion_index": 0, "week_effect": 1,
                 "day_of_week": [1] * int(d["n_time"]), "obs_scale": False,
@@ -104,7 +113,11 @@ def with_defaults(data):
                 "delay_params_sd": [], "delay_params_groups": [1], "delay_weight": [],
                 "use_pop": 0, "pop": 0.0, "pop_index": 0, "pop_floor": 1.0, "future_time": 0,
                 "estimate_r": 1, "backcalc_prior": 0, "shifted_cases": [], "rt_half_window": 0,
-                "growth_method": 0, "delay_params_sample": []}
+                "growth_method": 0, "delay_params_sample": [],
+                "alpha_estimated": True, "alpha_value": 0.0, "alpha_lower": 0.0,
+                "alpha_upper": float("inf"), "alpha_prior_dist": 2, "rho_estimated": True,
+                "rho_value": 0.0, "rho_prior_dist": 0, "rt_prior_dist": 0,
+                "rt_prior_lower": 0.0, "rt_prior_upper": float("inf")}
     for name, value in defaults.items():
         d.setdefault(name, value)
     return d
@@ -293,7 +306,28 @@ def undefined_inputs(d):
         value = f(123456.0)
         status = cut(*args, C.byref(value))
         out["unknown_delay_dist"] = (status, value.value, density_reads_delay(d, 1))
+    # A kernel upstream rejects: the periodic one (not here yet) and a Matérn
+    # order other than 0.5, 1.5 or 2.5.
+    if "gp_type" in typemap and d["gp_on"]:
+        for name, case in (("unsupported_gp_type", dict(d, gp_type=1)),
+                           ("unsupported_matern_nu", dict(d, gp_type=2, nu=1.0))):
+            args, arrays = bind(case)
+            value = f(123456.0)
+            status = cut(*args, C.byref(value))
+            out[name] = (status, value.value, True)
     return out
+
+
+def initial_rt_outside_prior(d):
+    """With the Rt path, an R0 prior whose upper bound lies below R[1] (it is
+    above 1e-3 at every point) truncates R[1] away: the density is -Inf, as
+    upstream's truncated prior sets it. Returns (status, value)."""
+    if d.get("estimate_r", 1) == 0 or "rt_prior_upper" not in typemap:
+        return None
+    args, arrays = bind(dict(d, rt_prior_upper=1e-3))
+    value = f(123456.0)
+    status = cut(*args, C.byref(value))
+    return status, value.value
 
 
 def last_day_zeroed(d):
@@ -389,6 +423,9 @@ for group in reference["groups"]:
     for name, (status, value, read) in undefined.items():
         assert status == 0 and (math.isnan(value) or value == -math.inf) == read, (
             group["name"], name, status, value)
+    outside = initial_rt_outside_prior(d)
+    if outside is not None:
+        assert outside[0] == 0 and outside[1] == -math.inf, (group["name"], "R0 bounds", outside)
     assert evaluate(d, repeats=1) == expected, (group["name"], "recovery")
     groups.append({"name": group["name"], "stage": group.get("stage"),
                    "stan_gradient_exception": group.get("stan_gradient_exception"),
@@ -404,7 +441,10 @@ assert worst["stan_minus_compiled_spread"] < 1e-9, worst
 regression = None
 if options.regression:
     regression = {"points": 0, "bit_identical_points": 0, "max_scaled_value_difference": 0.0,
-                  "max_scaled_gradient_difference": 0.0, "saved": []}
+                  "max_scaled_gradient_difference": 0.0,
+                  "max_scaled_gradient_difference_depleting": 0.0,
+                  "depletion_gradient_tolerance": options.depletion_gradient_tolerance,
+                  "saved": []}
     for reference_path, saved_path in options.regression:
         saved = json.loads(saved_path.read_text())
         accepted = {g["name"]: g for g in saved["results"]}
@@ -421,11 +461,12 @@ if options.regression:
                 same = same_value and bits(gradient) == old["gradient_bits"]
                 identical_group = identical_group and same
                 gradient_difference = scaled(gradient, old["gradient"])
+                depleting = int(data.get("use_pop", 0)) > 0
                 for counts in (regression, entry):
                     counts["points"] += 1
                     counts["bit_identical_points"] += same
-                    counts["max_scaled_gradient_difference"] = max(
-                        counts["max_scaled_gradient_difference"], gradient_difference)
+                    key = "max_scaled_gradient_difference" + ("_depleting" if depleting else "")
+                    counts[key] = max(counts.get(key, 0.0), gradient_difference)
                 entry["value_bit_identical_points"] += same_value
                 regression["max_scaled_value_difference"] = max(
                     regression["max_scaled_value_difference"],
@@ -434,7 +475,9 @@ if options.regression:
                 entry["groups_not_bit_identical"].append(group["name"])
         regression["saved"].append(entry)
     assert regression["max_scaled_value_difference"] < 1e-13 and \
-        regression["max_scaled_gradient_difference"] < 1e-12, regression
+        regression["max_scaled_gradient_difference"] < 1e-12 and \
+        regression["max_scaled_gradient_difference_depleting"] < \
+        max(options.depletion_gradient_tolerance, 1e-12), regression
 
 digest = hashlib.sha256(options.library.read_bytes()).hexdigest()
 record = {"status": "PASS", "library": str(options.library), "library_sha256": digest,

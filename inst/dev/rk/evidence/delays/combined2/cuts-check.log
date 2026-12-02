@@ -1,0 +1,5 @@
+R_adj: largest scaled difference from the oracle 2.345495850838546e-16 over 30 points
+infections: largest scaled difference from the oracle 3.9082932764540525e-15 over 30 points
+r: largest scaled difference from the oracle 2.0821685396191588e-15 over 48 points
+infections: largest scaled difference from the oracle 3.9082932764540525e-15 over 48 points
+gen_R: largest scaled difference from the oracle 8.775664047150442e-16 over 30 points

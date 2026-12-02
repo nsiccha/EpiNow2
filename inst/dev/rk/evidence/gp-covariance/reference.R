@@ -16,6 +16,49 @@ growth_reference <- function(R, gt_rev_pmf, tolerance, max_steps) {
   }
   r
 }
+# Stan's per-element transform for vector<lower = L, upper = U>.
+bounded_value <- function(u, lower, upper) {
+  if (is.finite(lower) && is.finite(upper)) lower + (upper - lower) * plogis(u)
+  else if (is.finite(lower)) lower + exp(u)
+  else if (is.finite(upper)) upper - exp(u)
+  else u
+}
+bounded_log_jacobian <- function(u, lower, upper) {
+  if (is.finite(lower) && is.finite(upper)) log(upper - lower) + dlogis(u, log = TRUE)
+  else if (is.finite(lower) || is.finite(upper)) u
+  else 0
+}
+# Upstream's prior families: 0 lognormal, 1 gamma (shape, rate), 2 normal.
+prior_log_density <- function(x, dist, a, b) {
+  switch(as.character(dist),
+    "0" = dlnorm(x, a, b, log = TRUE),
+    "1" = dgamma(x, shape = a, rate = b, log = TRUE),
+    "2" = dnorm(x, a, b, log = TRUE),
+    stop("dist must be 0, 1 or 2")
+  )
+}
+# The GP's alpha and rho: estimated (one coordinate each, in that order, with
+# bounds and a prior family) or fixed at alpha_value / rho_value. Older data
+# carry neither setting: both estimated, alpha half-normal and rho lognormal.
+gp_hyper_settings <- function(d) {
+  setting <- function(name, default) if (is.null(d[[name]])) default else d[[name]]
+  list(alpha_estimated = isTRUE(as.logical(setting("alpha_estimated", TRUE))),
+    rho_estimated = isTRUE(as.logical(setting("rho_estimated", TRUE))),
+    alpha_lower = setting("alpha_lower", 0), alpha_upper = as.numeric(setting("alpha_upper", Inf)),
+    alpha_prior_dist = setting("alpha_prior_dist", 2L), rho_prior_dist = setting("rho_prior_dist", 0L),
+    alpha_value = setting("alpha_value", 0), rho_value = setting("rho_value", 0))
+}
+# The kernel as upstream's gp_type (0 squared exponential, 2 Matérn) and nu;
+# older data choose with gp_squared_exponential (else the Matérn 3/2).
+gp_kernel <- function(d) {
+  list(type = if (!is.null(d$gp_type)) as.integer(d$gp_type) else
+      if (isTRUE(as.logical(d$gp_squared_exponential))) 0L else 2L,
+    nu = if (!is.null(d$nu)) as.numeric(d$nu) else 1.5)
+}
+gp_coordinates <- function(d) {
+  h <- gp_hyper_settings(d)
+  if (d$gp_on) h$alpha_estimated + h$rho_estimated + d$gp_M else 0L
+}
 primary_rt_delay_reference <- function(q, d) {
   # Back-calculation (upstream estimate_r = 0) has no R_mean or
   # initial_infections coordinates, no Rt and no renewal: the infections are
@@ -23,7 +66,7 @@ primary_rt_delay_reference <- function(q, d) {
   backcalc <- identical(as.integer(d$estimate_r), 0L)
   rt_n <- if (backcalc) 0L else 2L
   # Upstream removes day-zero generation mass and normalises the remainder.
-  stopifnot(d$bp_n >= 0, length(q) == rt_n + (if (d$bp_n > 0) 1L+d$bp_n else 0L) + (if(d$gp_on)2L+d$gp_M else 0L),
+  stopifnot(d$bp_n >= 0, length(q) == rt_n + (if (d$bp_n > 0) 1L+d$bp_n else 0L) + gp_coordinates(d),
             length(d$breakpoints) == d$n_time, d$n_centre >= 1,
             d$n_centre <= d$n_time, all(d$breakpoints >= 1),
             all(d$breakpoints <= d$bp_n + 1), d$seeding_time >= 1,
@@ -41,13 +84,14 @@ primary_rt_delay_reference <- function(q, d) {
   # Upstream setup_noise: back-calculation's noise covers every day.
   gp_noise_time <- if (backcalc) d$seeding_time+d$n_time else if(d$gp_stationary)d$n_time else d$n_time-1L
   gp_dimension <- if(d$gp_on) { if(d$gp_future_fixed)gp_noise_time-(d$n_time-d$n_centre)+d$gp_fixed_from else gp_noise_time } else 0L
-  gp_alpha <- if(d$gp_on)exp(q[gp_offset+1]) else 0
-  gp_rho <- if(d$gp_on) {
-    if(is.finite(d$rho_upper)) d$rho_lower+(d$rho_upper-d$rho_lower)*plogis(q[gp_offset+2]) else d$rho_lower+exp(q[gp_offset+2])
-  } else 1
-  gp_rho_log_jacobian <- if(d$gp_on) {
-    if(is.finite(d$rho_upper)) log(d$rho_upper-d$rho_lower)+dlogis(q[gp_offset+2],log=TRUE) else q[gp_offset+2]
-  } else 0
+  h <- gp_hyper_settings(d)
+  u_alpha <- q[gp_offset+1]
+  rho_at <- gp_offset+h$alpha_estimated+1
+  eta_offset <- gp_offset+h$alpha_estimated+h$rho_estimated
+  gp_alpha <- if(!d$gp_on) 0 else if (h$alpha_estimated) bounded_value(u_alpha, h$alpha_lower, h$alpha_upper) else h$alpha_value
+  gp_rho <- if(!d$gp_on) 1 else if (h$rho_estimated) bounded_value(q[rho_at], d$rho_lower, as.numeric(d$rho_upper)) else h$rho_value
+  gp_alpha_log_jacobian <- if(d$gp_on && h$alpha_estimated) bounded_log_jacobian(u_alpha, h$alpha_lower, h$alpha_upper) else 0
+  gp_rho_log_jacobian <- if(d$gp_on && h$rho_estimated) bounded_log_jacobian(q[rho_at], d$rho_lower, as.numeric(d$rho_upper)) else 0
   gp_path <- numeric(d$n_time)
   gp_x <- gp_spectral <- gp_noise <- numeric()
   gp_log_jacobian <- gp_log_prior <- 0
@@ -57,11 +101,18 @@ primary_rt_delay_reference <- function(q, d) {
     gp_x <- 2*(gp_x-mean(gp_x))/(max(gp_x)-1)
     rho <- 2*gp_rho/max(gp_dimension-1,1)
     indices <- (pi/(2*d$gp_L)*seq_len(d$gp_M))^2
-    gp_spectral <- if(d$gp_squared_exponential) {
+    kernel <- gp_kernel(d)
+    gp_spectral <- if (kernel$type == 0L) {
       gp_alpha*sqrt(sqrt(2*pi)*rho)*exp(-0.25*rho^2*indices)
-    } else 2*gp_alpha*(sqrt(3)/rho)^1.5/(3/rho^2+indices)
+    } else if (kernel$type == 2L && kernel$nu == 1.5) {
+      2*gp_alpha*(sqrt(3)/rho)^1.5/(3/rho^2+indices)
+    } else if (kernel$type == 2L && kernel$nu == 0.5) {
+      gp_alpha*sqrt(2/(1/rho+rho*indices))
+    } else if (kernel$type == 2L && kernel$nu == 2.5) {
+      gp_alpha*sqrt(16*(sqrt(5)/rho)^5/(3*(5/rho^2+indices)^3))
+    } else rep(NaN, d$gp_M)
     PHI <- sin(outer(pi/(2*d$gp_L)*(gp_x+d$gp_L),seq_len(d$gp_M)))/sqrt(d$gp_L)
-    eta <- q[gp_offset+2+seq_len(d$gp_M)]
+    eta <- q[eta_offset+seq_len(d$gp_M)]
     gp_noise <- as.vector(PHI %*% (gp_spectral*eta))
     raw_path <- if(d$gp_stationary)gp_noise else c(0,cumsum(gp_noise))
     gp_path <- raw_path[pmin(seq_len(d$n_time),length(raw_path))]
@@ -69,9 +120,10 @@ primary_rt_delay_reference <- function(q, d) {
       log_R <- log_R + gp_path
       if(!d$gp_stationary) log_R <- log_R-mean(head(gp_path,d$n_centre))
     }
-    gp_log_jacobian <- q[gp_offset+1]+gp_rho_log_jacobian
-    gp_log_prior <- dnorm(gp_alpha,d$alpha_prior_mean,d$alpha_prior_sd,log=TRUE)+
-      dlnorm(gp_rho,d$rho_prior_meanlog,d$rho_prior_sdlog,log=TRUE)+sum(dnorm(eta,log=TRUE))+gp_log_jacobian
+    gp_log_jacobian <- gp_alpha_log_jacobian+gp_rho_log_jacobian
+    gp_log_prior <- (if (h$alpha_estimated) prior_log_density(gp_alpha,h$alpha_prior_dist,d$alpha_prior_mean,d$alpha_prior_sd) else 0)+
+      (if (h$rho_estimated) prior_log_density(gp_rho,h$rho_prior_dist,d$rho_prior_meanlog,d$rho_prior_sdlog) else 0)+
+      sum(dnorm(eta,log=TRUE))+gp_log_jacobian
   }
   R <- exp(log_R)
   gt <- rev(c(0, d$generation_pmf[-1]/sum(d$generation_pmf[-1])))
@@ -139,7 +191,14 @@ primary_rt_delay_reference <- function(q, d) {
   # Keep upstream corrected factors explicit in the oracle to catch Jacobian errors.
   # Back-calculation has no initial-Rt prior and skips rt_lp (the breakpoint
   # and initial-infection priors); bp_sd keeps its Jacobian.
-  initial_rt_log_prior <- if (backcalc) 0 else dlnorm(R[1],d$rt_meanlog,d$rt_sdlog,log=TRUE)
+  # Upstream's init_priors_lp: the R0 prior on R[1], family rt_prior_dist
+  # (default lognormal) truncated to [rt_prior_lower, rt_prior_upper]; the
+  # truncation's data-only normaliser is left out.
+  rt_dist <- if (is.null(d$rt_prior_dist)) 0L else d$rt_prior_dist
+  rt_lower <- if (is.null(d$rt_prior_lower)) 0 else d$rt_prior_lower
+  rt_upper <- if (is.null(d$rt_prior_upper)) Inf else as.numeric(d$rt_prior_upper)
+  initial_rt_log_prior <- if (backcalc) 0 else if (R[1] < rt_lower || R[1] > rt_upper) -Inf else
+    prior_log_density(R[1],rt_dist,d$rt_meanlog,d$rt_sdlog)
   relative_logjac <- if (backcalc) 0 else log(R[1])-q[1]
   positive_logjac <- (if (backcalc) 0 else q[1]) + if(d$bp_n) q[rt_n+1] else 0
   bp_prior <- if(d$bp_n && !backcalc) dnorm(exp(q[rt_n+1]),0,d$bp_prior_sd,log=TRUE) +

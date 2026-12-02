@@ -3,6 +3,8 @@
 # oracle_infections. Relative errors must remain small even below 1e-12.
 using ReactiveKernels, Test
 include("../../generated/primary.jl")
+# kernel_layout: earlier data's gp_squared_exponential as gp_type and nu.
+include("../delays/check_native.jl")
 include(abspath(only(ARGS)))
 
 fixture = primary_rt_delay_fixture()
@@ -11,7 +13,7 @@ query = prepare(primary_rt_delay; have = Tuple(keys(fixture)),
 worst = 0.0
 @testset "Depletion retains small infections" begin
     for (group, point, inputs, expected) in points
-        full = merge(fixture, inputs)
+        full = merge(fixture, kernel_layout(inputs))
         args = Tuple(full[k] for k in keys(fixture))
         before = deepcopy(args)
         actual = query(args...)

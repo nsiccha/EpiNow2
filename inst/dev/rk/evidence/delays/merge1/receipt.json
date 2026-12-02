@@ -1,0 +1,302 @@
+{
+ "stage": "merge1",
+ "model_sha256": "b4addd0d6e54e9cf6761564df8513924df888fc6a65b7de0a529a97100555632",
+ "reactivekernels_commit": "06c4172c6da8bc98cfd7253901dd3b78cc86ebaf",
+ "observation_cpp_sha256": "d1a8e4c49733d5420c0d72685977fb39b86ee69febc57cad47c8b699ff786f75",
+ "enzyme_wrapper_sha256": "3a8b9656828ec9450d03c89863701e4ee7a1b7480934150af1f43b347216062a",
+ "enzyme_plugin": "/home/niko/scratch/kb-agent-artifacts/Enzyme/enzyme-static-71799732/LLVMEnzyme-21.so",
+ "enzyme_plugin_sha256": "c455823b3786d4915aff37e6a906b2c3b1034216f2245013cd934a7635b8f02b",
+ "llvm_cbe_sha256": "7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92",
+ "reference_sha256": "1c389fd3e397bc6311929afafc6bdf7ff699297cd70d3d4ef2bd0f94c118ee12",
+ "primal_ll_sha256": "de748d365fa2eb11523577599c30aa0990233ec0150aafbf7d59dd6dd616413f",
+ "enzyme_ll_sha256": "940a568237b6bfee239b18a63b26f1b9915ae01d70339d2a5ebf06850b442f28",
+ "optimized_ll_sha256": "45089a0135cc512f049e2937b93f32b44d0b87123ccd551c5c417cb87038af3d",
+ "kernel_c_sha256": "6597a3a107ba2f4b852a00b13603d5b829aa38ca4806b393f00fbd9e63206fbe",
+ "native_llvm": {
+  "library_sha256": "45730a0f61e3369223c69c0dcef20d982e2cc8a6b680ffb8e0f5179a2c601953",
+  "status": "PASS",
+  "points": 234,
+  "groups": 78,
+  "maxima": {
+   "oracle_abs_error": 3.865352482534945e-12,
+   "fd_scaled_error": 1.7909474081411848e-08,
+   "stan_raw_gradient_abs_difference": 0.015722646289077602,
+   "attribution_abs_residual": 5.0183933377678667e-08,
+   "attribution_scaled_residual": 4.3621843020939936e-08,
+   "stan_minus_compiled_spread": 5.854872142663226e-11,
+   "excepted_attribution_abs_residual": 0.0024283472556589913
+  },
+  "regression": {
+   "points": 321,
+   "bit_identical_points": 215,
+   "max_scaled_value_difference": 6.588897816251534e-14,
+   "max_scaled_gradient_difference": 6.960052221287219e-15,
+   "max_scaled_gradient_difference_depleting": 1.2587062730228362e-11,
+   "depletion_gradient_tolerance": 1e-10,
+   "saved": [
+    {
+     "reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json",
+     "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d",
+     "points": 30,
+     "bit_identical_points": 2,
+     "value_bit_identical_points": 30,
+     "max_scaled_gradient_difference": 6.960052221287219e-15,
+     "groups_not_bit_identical": [
+      "nb2_stationary_matern32",
+      "nb2_SE_stationary",
+      "nb2_nonstationary_hold",
+      "nb2_default_GP_phi4",
+      "nb2_weighted_more_basis",
+      "nb2_extended_held_forecast",
+      "nb2_SE_length100_basis16_phi100",
+      "nb2_empty_observations",
+      "nb2_gp_off",
+      "poisson_control_stationary_matern32"
+     ]
+    },
+    {
+     "reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
+     "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587",
+     "points": 57,
+     "bit_identical_points": 8,
+     "value_bit_identical_points": 57,
+     "max_scaled_gradient_difference": 6.960052221287219e-15,
+     "groups_not_bit_identical": [
+      "od_halfnormal_matern32",
+      "od_lognormal_SE",
+      "od_gamma_nonstationary_hold",
+      "od_bounded_default_GP",
+      "od_upper_only_gp_off",
+      "od_unbounded_weighted_more_basis",
+      "od_empty_observations",
+      "od_SE_length100_basis16",
+      "week7_nb2_matern32",
+      "week3_poisson_gp_off",
+      "week2_nb2_nonstationary_hold",
+      "week7_nb2_SE_length100_basis16",
+      "week7_nb2_empty_observations",
+      "scale_fixed_poisson_matern32",
+      "scale_estimated_nb2_SE",
+      "scale_estimated_lognormal_gp_off",
+      "all_matern32",
+      "all_reversed_nonstationary_hold",
+      "all_SE_length100_basis16"
+     ]
+    },
+    {
+     "reference": "inst/dev/rk/evidence/delays/combined2/reference.json",
+     "library_sha256": "fdc9d491d908106a5faae9cc2170413ba95c1a3099390cfc53f0b1b84e84c2d1",
+     "points": 234,
+     "bit_identical_points": 205,
+     "value_bit_identical_points": 215,
+     "max_scaled_gradient_difference": 0.0,
+     "groups_not_bit_identical": [
+      "pop_all_poisson_gp_off",
+      "pop_forecast_into_window_nb2_matern32",
+      "pop_estimated_nb2_SE",
+      "pop_floor_reached_nb2_hold",
+      "pop_all_SE_length100_basis16",
+      "population_mixed_three_families_nb2_matern32",
+      "population_forecast_shared_parametric_poisson_gp_off",
+      "population_mixed_all_SE_length100_basis16",
+      "priors_population_matern12_mixed_nb2",
+      "priors_population_forecast_SE_length100_basis16"
+     ],
+     "max_scaled_gradient_difference_depleting": 1.2587062730228362e-11
+    }
+   ]
+  }
+ },
+ "observation-c-clang": {
+  "library_sha256": "2b73b0e18cbceb0d09ed8c2c823fc79de85d146f0425033e84df79b2f5a0eac5",
+  "status": "PASS",
+  "points": 234,
+  "groups": 78,
+  "maxima": {
+   "oracle_abs_error": 3.865352482534945e-12,
+   "fd_scaled_error": 1.7909474081411848e-08,
+   "stan_raw_gradient_abs_difference": 0.015722646289077602,
+   "attribution_abs_residual": 5.0183933377678667e-08,
+   "attribution_scaled_residual": 4.3621843020939936e-08,
+   "stan_minus_compiled_spread": 5.854872142663226e-11,
+   "excepted_attribution_abs_residual": 0.0024283472556589913
+  },
+  "regression": {
+   "points": 321,
+   "bit_identical_points": 215,
+   "max_scaled_value_difference": 6.588897816251534e-14,
+   "max_scaled_gradient_difference": 6.960052221287219e-15,
+   "max_scaled_gradient_difference_depleting": 1.2587062730228362e-11,
+   "depletion_gradient_tolerance": 1e-10,
+   "saved": [
+    {
+     "reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json",
+     "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d",
+     "points": 30,
+     "bit_identical_points": 2,
+     "value_bit_identical_points": 30,
+     "max_scaled_gradient_difference": 6.960052221287219e-15,
+     "groups_not_bit_identical": [
+      "nb2_stationary_matern32",
+      "nb2_SE_stationary",
+      "nb2_nonstationary_hold",
+      "nb2_default_GP_phi4",
+      "nb2_weighted_more_basis",
+      "nb2_extended_held_forecast",
+      "nb2_SE_length100_basis16_phi100",
+      "nb2_empty_observations",
+      "nb2_gp_off",
+      "poisson_control_stationary_matern32"
+     ]
+    },
+    {
+     "reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
+     "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587",
+     "points": 57,
+     "bit_identical_points": 8,
+     "value_bit_identical_points": 57,
+     "max_scaled_gradient_difference": 6.960052221287219e-15,
+     "groups_not_bit_identical": [
+      "od_halfnormal_matern32",
+      "od_lognormal_SE",
+      "od_gamma_nonstationary_hold",
+      "od_bounded_default_GP",
+      "od_upper_only_gp_off",
+      "od_unbounded_weighted_more_basis",
+      "od_empty_observations",
+      "od_SE_length100_basis16",
+      "week7_nb2_matern32",
+      "week3_poisson_gp_off",
+      "week2_nb2_nonstationary_hold",
+      "week7_nb2_SE_length100_basis16",
+      "week7_nb2_empty_observations",
+      "scale_fixed_poisson_matern32",
+      "scale_estimated_nb2_SE",
+      "scale_estimated_lognormal_gp_off",
+      "all_matern32",
+      "all_reversed_nonstationary_hold",
+      "all_SE_length100_basis16"
+     ]
+    },
+    {
+     "reference": "inst/dev/rk/evidence/delays/combined2/reference.json",
+     "library_sha256": "fdc9d491d908106a5faae9cc2170413ba95c1a3099390cfc53f0b1b84e84c2d1",
+     "points": 234,
+     "bit_identical_points": 205,
+     "value_bit_identical_points": 215,
+     "max_scaled_gradient_difference": 0.0,
+     "groups_not_bit_identical": [
+      "pop_all_poisson_gp_off",
+      "pop_forecast_into_window_nb2_matern32",
+      "pop_estimated_nb2_SE",
+      "pop_floor_reached_nb2_hold",
+      "pop_all_SE_length100_basis16",
+      "population_mixed_three_families_nb2_matern32",
+      "population_forecast_shared_parametric_poisson_gp_off",
+      "population_mixed_all_SE_length100_basis16",
+      "priors_population_matern12_mixed_nb2",
+      "priors_population_forecast_SE_length100_basis16"
+     ],
+     "max_scaled_gradient_difference_depleting": 1.2587062730228362e-11
+    }
+   ]
+  }
+ },
+ "observation-c-gcc": {
+  "library_sha256": "ad0db0b2104ede46e2fa6e6b58b052e1d8fe3bd6caff0a34fce84fc788448c00",
+  "status": "PASS",
+  "points": 234,
+  "groups": 78,
+  "maxima": {
+   "oracle_abs_error": 3.865352482534945e-12,
+   "fd_scaled_error": 1.7909474081411848e-08,
+   "stan_raw_gradient_abs_difference": 0.015722646289077602,
+   "attribution_abs_residual": 5.0183933377678667e-08,
+   "attribution_scaled_residual": 4.3621843020939936e-08,
+   "stan_minus_compiled_spread": 5.854872142663226e-11,
+   "excepted_attribution_abs_residual": 0.0024283472556589913
+  },
+  "regression": {
+   "points": 321,
+   "bit_identical_points": 215,
+   "max_scaled_value_difference": 6.588897816251534e-14,
+   "max_scaled_gradient_difference": 6.960052221287219e-15,
+   "max_scaled_gradient_difference_depleting": 1.2587062730228362e-11,
+   "depletion_gradient_tolerance": 1e-10,
+   "saved": [
+    {
+     "reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json",
+     "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d",
+     "points": 30,
+     "bit_identical_points": 2,
+     "value_bit_identical_points": 30,
+     "max_scaled_gradient_difference": 6.960052221287219e-15,
+     "groups_not_bit_identical": [
+      "nb2_stationary_matern32",
+      "nb2_SE_stationary",
+      "nb2_nonstationary_hold",
+      "nb2_default_GP_phi4",
+      "nb2_weighted_more_basis",
+      "nb2_extended_held_forecast",
+      "nb2_SE_length100_basis16_phi100",
+      "nb2_empty_observations",
+      "nb2_gp_off",
+      "poisson_control_stationary_matern32"
+     ]
+    },
+    {
+     "reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
+     "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587",
+     "points": 57,
+     "bit_identical_points": 8,
+     "value_bit_identical_points": 57,
+     "max_scaled_gradient_difference": 6.960052221287219e-15,
+     "groups_not_bit_identical": [
+      "od_halfnormal_matern32",
+      "od_lognormal_SE",
+      "od_gamma_nonstationary_hold",
+      "od_bounded_default_GP",
+      "od_upper_only_gp_off",
+      "od_unbounded_weighted_more_basis",
+      "od_empty_observations",
+      "od_SE_length100_basis16",
+      "week7_nb2_matern32",
+      "week3_poisson_gp_off",
+      "week2_nb2_nonstationary_hold",
+      "week7_nb2_SE_length100_basis16",
+      "week7_nb2_empty_observations",
+      "scale_fixed_poisson_matern32",
+      "scale_estimated_nb2_SE",
+      "scale_estimated_lognormal_gp_off",
+      "all_matern32",
+      "all_reversed_nonstationary_hold",
+      "all_SE_length100_basis16"
+     ]
+    },
+    {
+     "reference": "inst/dev/rk/evidence/delays/combined2/reference.json",
+     "library_sha256": "fdc9d491d908106a5faae9cc2170413ba95c1a3099390cfc53f0b1b84e84c2d1",
+     "points": 234,
+     "bit_identical_points": 205,
+     "value_bit_identical_points": 215,
+     "max_scaled_gradient_difference": 0.0,
+     "groups_not_bit_identical": [
+      "pop_all_poisson_gp_off",
+      "pop_forecast_into_window_nb2_matern32",
+      "pop_estimated_nb2_SE",
+      "pop_floor_reached_nb2_hold",
+      "pop_all_SE_length100_basis16",
+      "population_mixed_three_families_nb2_matern32",
+      "population_forecast_shared_parametric_poisson_gp_off",
+      "population_mixed_all_SE_length100_basis16",
+      "priors_population_matern12_mixed_nb2",
+      "priors_population_forecast_SE_length100_basis16"
+     ],
+     "max_scaled_gradient_difference_depleting": 1.2587062730228362e-11
+    }
+   ]
+  }
+ },
+ "fits": 0,
+ "chains": 0
+}
