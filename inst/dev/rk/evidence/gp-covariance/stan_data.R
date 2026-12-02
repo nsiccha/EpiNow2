@@ -93,6 +93,7 @@ primary_rt_delay_stan_parameters <- function(q,d) {
 primary_gp_stan_data <- function(d) {
   s <- primary_rt_delay_stan_data(d)
   s$L <- d$gp_L; s$M <- as.integer(d$gp_M); kernel <- gp_kernel(d); s$gp_type <- kernel$type; s$nu <- if(kernel$type == 0L)Inf else kernel$nu
+  s$w0 <- if (is.null(d$w0)) 1 else d$w0
   s$fixed <- as.integer(!d$gp_on); s$stationary <- as.integer(d$gp_stationary)
   s$future_fixed <- as.integer(d$gp_future_fixed); s$fixed_from <- d$gp_fixed_from
   if(d$gp_on) {
@@ -142,7 +143,7 @@ primary_gp_stan_parameters <- function(q,d) {
       values <- c(values, bounded_value(q[at], d$rho_lower, as.numeric(d$rho_upper)))
     }
     p$params <- values
-    p$eta <- as.array(q[at+seq_len(d$gp_M)])
+    p$eta <- as.array(q[at+seq_len(gp_basis_count(d))])
   }
   p
 }

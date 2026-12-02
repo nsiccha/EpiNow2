@@ -7,8 +7,8 @@
 #   bash inst/dev/rk/evidence/delays/stage.sh STAGE OUTPUT_DIRECTORY
 #
 # STAGE is stage1 to stage4, parametric1 to parametric4, population1,
-# backcalc1, combined1, gpprior1, rtprior1, matern1, combined2 or merge1 (the
-# second combined stage after merging main's stable depletion); the reference
+# backcalc1, combined1, gpprior1, rtprior1, matern1, combined2, merge1 (the
+# combined stage after stable depletion), periodic1 or periodic2; the reference
 # points of every stage up to STAGE are checked, and
 # the previous stage's accepted points are the regression. The parametric,
 # population and back-calculation stages use ReactiveKernels 0.1.469 and
@@ -82,14 +82,24 @@ case $stage in
     # configurations with depletion (by up to 1.3e-11, scaled); every other
     # configuration stays bit-identical and keeps the 1e-12 bound.
     compiled_extra=(--depletion-gradient-tolerance 1e-10) ;;
+  periodic1) stages="periodic1"
+    previous=2e7680ef1b939e68dbbcbe04cfdc708994c2618d
+    earlier=(merge1) ;;
+  periodic2) stages="periodic1 periodic2"
+    previous=bf43f7047aa268d1ad6e4d0f431960b265c3a934
+    earlier=(merge1 periodic1) ;;
   *) echo "unknown stage $stage"; exit 64 ;;
 esac
 case $stage in
-  parametric*|population*|backcalc*|combined*|gpprior*|rtprior*|matern*|merge*)
+  parametric*|population*|backcalc*|combined*|gpprior*|rtprior*|matern*|\
+  merge*|periodic*)
     env=.cache/rk/rk0469/env # ReactiveKernels 06c4172c (0.1.469), RKDK 0.1.23, Julia 1.10
     export ENZYME_PLUGIN=/home/niko/scratch/kb-agent-artifacts/Enzyme/enzyme-static-71799732/LLVMEnzyme-21.so
     echo "c455823b3786d4915aff37e6a906b2c3b1034216f2245013cd934a7635b8f02b  $ENZYME_PLUGIN" \
       | sha256sum -c - ;;
+esac
+case $stage in
+  periodic*) env=.cache/rk/periodic/env ;;
 esac
 set -e
 echo "== emission"
@@ -128,11 +138,23 @@ Rscript "$here/make_reference.R" .cache/rk/reference-model.rds "$out/reference" 
   > "$out/reference/reference.log" 2>&1
 grep -E 'spread|Evaluated' "$out/reference/reference.log"
 case $stage in
-  population*|backcalc*|combined*|gpprior*|rtprior*|matern*|merge*)
+  periodic*)
+    echo "== scalar Stan Bessel diagnostic"
+    bash "$here/periodic-bessel/build.sh" "$out/bessel"
+    Rscript "$here/periodic-bessel/check.R" "$out/bessel/stan-bessel.so" \
+      "$out/reference/reference.json" "$out/bessel/attribution.json"
+    python3 "$here/periodic-bessel/check.py" "$out/bessel/attribution.json" \
+      "$out/bessel/high-precision.json" ;;
+esac
+case $stage in
+  population*|backcalc*|combined*|gpprior*|rtprior*|matern*|merge*|periodic*)
     echo "== native WANT cuts against the oracle"
     : > "$out/cuts-check.log"
     # Each set of cuts at the points that record all of them.
-    for cuts in "R_adj infections" "r infections" "gen_R"; do
+    cut_sets=("R_adj infections" "r infections" "gen_R")
+    [[ $stage == periodic1 ]] && cut_sets=("gp_spectral gp_noise")
+    [[ $stage == periodic2 ]] && cut_sets+=("gp_spectral gp_noise")
+    for cuts in "${cut_sets[@]}"; do
       fields=()
       for cut in $cuts; do fields+=("oracle_$cut"); done
       tag=${cuts// /_}

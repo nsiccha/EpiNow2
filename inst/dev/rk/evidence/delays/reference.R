@@ -117,6 +117,7 @@ with_delay_defaults <- function(d) {
   kernel <- gp_kernel(d)
   d$gp_type <- kernel$type
   d$nu <- kernel$nu
+  if (is.null(d$w0)) d$w0 <- 1
   d$gp_squared_exponential <- NULL
   d
 }

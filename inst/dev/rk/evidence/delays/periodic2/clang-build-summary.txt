@@ -1,0 +1,2 @@
+2 [-Wincompatible-library-redeclaration]
+1392 [-Wparentheses-equality]

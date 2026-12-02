@@ -48,16 +48,19 @@ gp_hyper_settings <- function(d) {
     alpha_prior_dist = setting("alpha_prior_dist", 2L), rho_prior_dist = setting("rho_prior_dist", 0L),
     alpha_value = setting("alpha_value", 0), rho_value = setting("rho_value", 0))
 }
-# The kernel as upstream's gp_type (0 squared exponential, 2 Matérn) and nu;
+# The kernel as upstream's gp_type (0 SE, 1 periodic, 2 Matérn) and nu;
 # older data choose with gp_squared_exponential (else the Matérn 3/2).
 gp_kernel <- function(d) {
   list(type = if (!is.null(d$gp_type)) as.integer(d$gp_type) else
       if (isTRUE(as.logical(d$gp_squared_exponential))) 0L else 2L,
     nu = if (!is.null(d$nu)) as.numeric(d$nu) else 1.5)
 }
+gp_basis_count <- function(d) {
+  if (gp_kernel(d)$type == 1L) 2L * d$gp_M else d$gp_M
+}
 gp_coordinates <- function(d) {
   h <- gp_hyper_settings(d)
-  if (d$gp_on) h$alpha_estimated + h$rho_estimated + d$gp_M else 0L
+  if (d$gp_on) h$alpha_estimated + h$rho_estimated + gp_basis_count(d) else 0L
 }
 primary_rt_delay_reference <- function(q, d) {
   # Back-calculation (upstream estimate_r = 0) has no R_mean or
@@ -104,6 +107,9 @@ primary_rt_delay_reference <- function(q, d) {
     kernel <- gp_kernel(d)
     gp_spectral <- if (kernel$type == 0L) {
       gp_alpha*sqrt(sqrt(2*pi)*rho)*exp(-0.25*rho^2*indices)
+    } else if (kernel$type == 1L) {
+      rep(gp_alpha * sqrt(2 * besselI(1 / rho^2,
+        seq_len(d$gp_M), expon.scaled = TRUE)), 2L)
     } else if (kernel$type == 2L && kernel$nu == 1.5) {
       2*gp_alpha*(sqrt(3)/rho)^1.5/(3/rho^2+indices)
     } else if (kernel$type == 2L && kernel$nu == 0.5) {
@@ -111,8 +117,12 @@ primary_rt_delay_reference <- function(q, d) {
     } else if (kernel$type == 2L && kernel$nu == 2.5) {
       gp_alpha*sqrt(16*(sqrt(5)/rho)^5/(3*(5/rho^2+indices)^3))
     } else rep(NaN, d$gp_M)
-    PHI <- sin(outer(pi/(2*d$gp_L)*(gp_x+d$gp_L),seq_len(d$gp_M)))/sqrt(d$gp_L)
-    eta <- q[eta_offset+seq_len(d$gp_M)]
+    PHI <- if (kernel$type == 1L) {
+      w0 <- if (is.null(d$w0)) 1 else d$w0
+      angle <- outer(w0 * gp_x, seq_len(d$gp_M))
+      cbind(cos(angle), sin(angle))
+    } else sin(outer(pi/(2*d$gp_L)*(gp_x+d$gp_L),seq_len(d$gp_M)))/sqrt(d$gp_L)
+    eta <- q[eta_offset+seq_len(gp_basis_count(d))]
     gp_noise <- as.vector(PHI %*% (gp_spectral*eta))
     raw_path <- if(d$gp_stationary)gp_noise else c(0,cumsum(gp_noise))
     gp_path <- raw_path[pmin(seq_len(d$n_time),length(raw_path))]
