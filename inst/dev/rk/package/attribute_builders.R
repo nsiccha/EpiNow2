@@ -25,6 +25,13 @@ for (name in names(groups)) {
     group$points[[j]]$oracle_value <- oracle$log_density
     group$points[[j]]$growth_attribution <-
       predicted_stan_minus_finite_newton(q, group$data)
+    # Back-calculation's generation-time draw is an explicit kernel input.
+    # Its deterministic cuts use the independent oracle at that same input.
+    group$points[[j]]$oracle_trajectories <- list(
+      R_adj = as.numeric(oracle$R_adj),
+      gen_R = as.numeric(oracle$gen_R),
+      r = as.numeric(oracle$r)
+    )
     for (port in c("R", "infections", "reports", "obs_reports")) {
       observed <- as.numeric(group$points[[j]]$trajectories[[port]])
       expected <- as.numeric(oracle[[port]])

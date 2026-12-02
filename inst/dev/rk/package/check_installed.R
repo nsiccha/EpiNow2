@@ -14,7 +14,11 @@ bits <- function(x) {
     collapse = ""
   )
 }
-scaled <- function(x, y) max(c(0, abs(x - y) / (1 + abs(y))))
+scaled <- function(x, y) {
+  stopifnot(length(x) == length(y), identical(is.nan(x), is.nan(y)))
+  defined <- !is.nan(y)
+  max(c(0, abs(x[defined] - y[defined]) / (1 + abs(y[defined]))))
+}
 reference <- jsonlite::fromJSON(args[1], simplifyVector = FALSE)
 schema <- reference$schema
 restore <- function(point) {
@@ -92,6 +96,14 @@ for (name in names(builders)) {
           as.numeric(point$trajectories[[port]])
         ) <= 1e-10
       )
+    }
+    stopifnot(identical(
+      names(point$oracle_trajectories), c("R_adj", "gen_R", "r")
+    ))
+    for (port in names(point$oracle_trajectories)) {
+      stopifnot(scaled(
+        trajectories[[port]], point$oracle_trajectories[[port]]
+      ) <= 1e-10)
     }
     stopifnot(
       identical(trajectory_cut(point$q, mapping$data), trajectories),

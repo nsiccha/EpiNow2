@@ -69,6 +69,11 @@ own Stan model, then records density, gradient and transformed parameters at
 fixed unconstrained points. `attribute_builders.R` records the established
 difference between Stan's implicit-root gradient and the finite Newton
 iteration differentiated by Enzyme. That attribution is validation only.
+The four transformed trajectories are compared directly with package Stan.
+The additional `R_adj`, `gen_R` and `r` cuts are compared with the independent
+oracle, including matching NaN positions for infectiousness-based growth.
+For back-calculation the generation-time draw is an explicit input to both
+the kernel and that oracle; it is not compared with an unrelated Stan draw.
 
 The nine builder configurations cover disabled GP, all five GP kernels,
 estimated and fixed generic priors, breakpoints, weekly effects, observation
