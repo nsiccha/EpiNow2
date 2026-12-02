@@ -34,6 +34,9 @@
 
 ## Bug fixes
 
+- Fixed the developer RK model to ignore retained breakpoint labels when
+  breakpoints are disabled.
+
 - Fixed cancellation in susceptible depletion so tiny infections and their
   gradients remain accurate in the renewal equation and developer model.
 

@@ -539,7 +539,9 @@ end
         # Rt exists only with estimate_r != 0.
         path = zeros(estimate_r != 0 ? n_time : 0)
         for t in eachindex(path)
-            path[t] = q[1] - centre + breakpoint_levels[breakpoints[t]] + gp_path[t]
+            # The builders retain labels even when breakpoints are disabled.
+            effect = bp_n > 0 ? breakpoint_levels[breakpoints[t]] : 0.0
+            path[t] = q[1] - centre + effect + gp_path[t]
         end
         path
     end

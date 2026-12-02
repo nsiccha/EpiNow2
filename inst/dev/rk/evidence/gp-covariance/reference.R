@@ -70,9 +70,11 @@ primary_rt_delay_reference <- function(q, d) {
   rt_n <- if (backcalc) 0L else 2L
   # Upstream removes day-zero generation mass and normalises the remainder.
   stopifnot(d$bp_n >= 0, length(q) == rt_n + (if (d$bp_n > 0) 1L+d$bp_n else 0L) + gp_coordinates(d),
-            length(d$breakpoints) == d$n_time, d$n_centre >= 1,
-            d$n_centre <= d$n_time, all(d$breakpoints >= 1),
-            all(d$breakpoints <= d$bp_n + 1), d$seeding_time >= 1,
+            d$bp_n == 0 || length(d$breakpoints) == d$n_time,
+            d$n_centre >= 1, d$n_centre <= d$n_time,
+            d$bp_n == 0 || all(d$breakpoints >= 1),
+            d$bp_n == 0 || all(d$breakpoints <= d$bp_n + 1),
+            d$seeding_time >= 1,
             length(d$generation_pmf) >= 2,
             sum(d$generation_pmf[-1]) > 0, all(d$generation_pmf >= 0),
             length(d$cases) == length(d$case_times), all(d$cases >= 0),
@@ -81,7 +83,8 @@ primary_rt_delay_reference <- function(q, d) {
               abs(sum(d$reporting_pmf)-1) < 1e-12)
   effects <- if (d$bp_n) q[rt_n+1+seq_len(d$bp_n)] else numeric()
   levels <- c(0,cumsum(effects))
-  log_R <- if (backcalc) numeric() else q[1] + levels[d$breakpoints]
+  log_R <- if (backcalc) numeric() else q[1] +
+    if (d$bp_n) levels[d$breakpoints] else rep(0, d$n_time)
   if (d$bp_n && !backcalc) log_R <- log_R - mean(levels[head(d$breakpoints,d$n_centre)])
   gp_offset <- rt_n + if(d$bp_n)1L+d$bp_n else 0L
   # Upstream setup_noise: back-calculation's noise covers every day.
