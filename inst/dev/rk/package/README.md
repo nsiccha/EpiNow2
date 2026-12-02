@@ -3,8 +3,8 @@
 This maintainer route cuts the one authored
 [primary model](../generated/primary.jl) through RK's public HAVE/WANT
 interface. The package entry points and exported functions stay unchanged.
-Integration acceptance is in progress; the completed builder and numerical
-preflight does not establish an installed-package result.
+Installed numerical acceptance has passed. Binary isolation, completion of
+the whole-package check and independent regeneration remain in progress.
 
 The generated sources contain the full and staged log density, their ordinary
 static-Enzyme gradients, the data-only GP basis, and the deterministic `R`,
@@ -36,7 +36,7 @@ and Manifest. The generation pins selected on 2 December 2026 are:
 | Eight-patch LLVM-CBE SHA-256 | `7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92` |
 
 The native Enzyme plugin is consumed directly; Enzyme.jl is not a package
-runtime dependency. The maintained compiler is LLVM 21. Record its executable
+runtime dependency. This generation uses LLVM 21. Record its executable
 hashes and version with the output. Future model increments should select
 then-current reviewed dependencies and repeat acceptance; these pins also
 identify this generation's reproducible evidence.
@@ -111,3 +111,38 @@ must remain disabled. No fit, chain, sampler validation, public binary release
 or CRAN submission is part of this acceptance. Build costs and all added
 warnings or check notes must be reported with the completed candidate.
 Platform scope is Linux x86_64.
+
+## Installed numerical results
+
+The source and binary built with the ordinary R toolchain on R 4.5.2.
+Both density cuts and their gradients match the accepted developer library
+bit for bit at all 354 retained points. All 27 points from the nine real
+builder configurations pass the package Stan comparisons, including the
+documented implicit-root gradient attribution. All seven trajectory cuts,
+repeat calls, input preservation and ten malformed-input recovery cases
+pass. These checks ran no fits or chains.
+
+The generated sources are recorded in commit `73cec09e`. Against the
+earlier periodic-kernel package at `e3877e1a`, the measured sizes are:
+
+| Artifact | Earlier package | Compiled-kernel package | Increase |
+| --- | ---: | ---: | ---: |
+| Source archive | 4,875,427 B | 8,924,345 B | 4,048,918 B |
+| Binary archive | 8,098,491 B | 8,664,586 B | 566,095 B |
+| Installed package | 14,800,868 B | 16,529,685 B | 1,728,817 B |
+| Shared library | 9,458,824 B | 11,150,568 B | 1,691,744 B |
+
+The unchanged generated C occupies 58,050,702 bytes. Compiling it with the
+package's default R flags took 314.67 seconds and peaked at 2,722,280 kB
+RSS. The complete install took 28 minutes 46 seconds on a shared host;
+its elapsed time is not a controlled comparison with the earlier build.
+The normalised compiler warnings match the earlier build. Three added
+notes report GCC's historical vector-argument ABI change and debug variable
+tracking limits in the two generated gradient functions.
+
+The first whole-package check stopped at missing suggested dependencies.
+It therefore establishes no result for the later check stages. The
+continuation installs those dependencies in a private library, exercises
+binary isolation and uses the successful install log with R's supported
+`--install=check:` mode. Independent regeneration compares the generated
+source bytes and tool identities without replacing the package sources.
