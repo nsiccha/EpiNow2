@@ -28,6 +28,9 @@ def main():
     parser.add_argument("--cbe", type=Path, required=True)
     parser.add_argument("--cbe-sha256", required=True)
     parser.add_argument("--llvm", type=Path, default=Path("/usr/lib/llvm-21/bin"))
+    parser.add_argument(
+        "--verify-against", type=Path,
+        help="compare with installed provenance without replacing package files")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[4]
     here = Path(__file__).resolve().parent
@@ -101,13 +104,38 @@ def main():
             here.parent / "evidence/gp-covariance/native_export.py"),
         "runtime_activity": False,
     }
+    (out / "provenance.json").write_text(
+        json.dumps(provenance, indent=2) + "\n")
+    if args.verify_against is not None:
+        expected = json.loads(args.verify_against.read_text())
+        for field in ("model_commit", "model_sha256", "emission", "generated",
+                      "cbe_sha256", "tool_inventory_sha256"):
+            if provenance[field] != expected[field]:
+                raise RuntimeError(f"regeneration differs in {field}")
+        for field in ("enzyme_plugin_sha256", "versions"):
+            if provenance["static_enzyme"][field] != \
+                    expected["static_enzyme"][field]:
+                raise RuntimeError(f"regeneration tool differs in {field}")
+        for name, tool in provenance["static_enzyme"]["tool_binaries"].items():
+            if tool["sha256"] != \
+                    expected["static_enzyme"]["tool_binaries"][name]["sha256"]:
+                raise RuntimeError(f"regeneration tool differs: {name}")
+        if sha(emitted / "schema.json") != sha(
+                args.verify_against.with_name("schema.json")):
+            raise RuntimeError("regeneration differs in schema.json")
+        (out / "reproduction.json").write_text(json.dumps({
+            "status": "PASS", "expected_sha256": sha(args.verify_against),
+            "generated": provenance["generated"],
+            "schema_sha256": sha(emitted / "schema.json"),
+        }, indent=2) + "\n")
+        print("REGENERATION_BYTE_IDENTITY_PASS", flush=True)
+        return
     for path in generated.iterdir():
         shutil.copyfile(path, root / "src" / path.name)
     installed = root / "inst/rk"
     installed.mkdir(exist_ok=True)
     shutil.copyfile(emitted / "schema.json", installed / "schema.json")
-    (installed / "provenance.json").write_text(
-        json.dumps(provenance, indent=2) + "\n")
+    shutil.copyfile(out / "provenance.json", installed / "provenance.json")
     licences = installed / "licences"
     licences.mkdir(exist_ok=True)
     for name in ("ReactiveKernels", "LLVM-CBE", "Apache-2.0"):

@@ -60,6 +60,11 @@ emitted C++, ordinary AD wrapper, LLVM IR, commands, logs and tool hashes.
 It copies the C, bridge and header into `src`, and records the schema and
 provenance under `inst/rk`. Building that source package requires only the
 ordinary R toolchain and the package's existing dependencies.
+To verify reproducibility, run the same command with another new output
+directory and `--verify-against inst/rk/provenance.json`. This checks the
+emitted C++, schema and generated source bytes without replacing package
+files. Environment paths and compiler log paths may differ between runs;
+they are retained as provenance rather than compared as generated code.
 
 ## Fixed-point acceptance
 
