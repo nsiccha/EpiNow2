@@ -117,7 +117,8 @@ def with_defaults(data):
                 "alpha_estimated": True, "alpha_value": 0.0, "alpha_lower": 0.0,
                 "alpha_upper": float("inf"), "alpha_prior_dist": 2, "rho_estimated": True,
                 "rho_value": 0.0, "rho_prior_dist": 0, "rt_prior_dist": 0,
-                "rt_prior_lower": 0.0, "rt_prior_upper": float("inf")}
+                "rt_prior_lower": 0.0, "rt_prior_upper": float("inf"),
+                "w0": 1.0}
     for name, value in defaults.items():
         d.setdefault(name, value)
     return d
@@ -306,10 +307,10 @@ def undefined_inputs(d):
         value = f(123456.0)
         status = cut(*args, C.byref(value))
         out["unknown_delay_dist"] = (status, value.value, density_reads_delay(d, 1))
-    # A kernel upstream rejects: the periodic one (not here yet) and a Matérn
+    # A kernel upstream rejects, and a Matérn
     # order other than 0.5, 1.5 or 2.5.
     if "gp_type" in typemap and d["gp_on"]:
-        for name, case in (("unsupported_gp_type", dict(d, gp_type=1)),
+        for name, case in (("unsupported_gp_type", dict(d, gp_type=3)),
                            ("unsupported_matern_nu", dict(d, gp_type=2, nu=1.0))):
             args, arrays = bind(case)
             value = f(123456.0)
@@ -404,7 +405,10 @@ for group in reference["groups"]:
                        "oracle_abs_error": oracle_error, "fd_scaled_error": fd_error,
                        "stan_minus_compiled_gradient": stan_difference,
                        "attribution_residual": residual})
-    track("stan_minus_compiled_spread", max(abs(x - offsets[0]) for x in offsets))
+    spread = max(abs(x - offsets[0]) for x in offsets)
+    key = ("excepted_stan_minus_compiled_spread"
+           if group.get("stan_value_exception") else "stan_minus_compiled_spread")
+    track(key, spread)
     d = dict(data, q=group["points"][0]["q"])
     expected = evaluate(d, repeats=1)
     statuses = malformed(d)
@@ -429,6 +433,8 @@ for group in reference["groups"]:
     assert evaluate(d, repeats=1) == expected, (group["name"], "recovery")
     groups.append({"name": group["name"], "stage": group.get("stage"),
                    "stan_gradient_exception": group.get("stan_gradient_exception"),
+                   "stan_value_exception": group.get("stan_value_exception"),
+                   "stan_minus_compiled_spread": spread,
                    "q_length": len(as_list(d["q"])), "malformed_statuses": statuses,
                    "undefined_inputs": {name: {"status": status, "value": repr(value),
                                                "density_reads_delay": read}

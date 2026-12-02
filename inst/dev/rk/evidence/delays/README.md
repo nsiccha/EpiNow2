@@ -986,10 +986,8 @@ the way upstream's `update_gp` chooses it, with `gp_type` and `nu` in place
 of `gp_squared_exponential`. Type 0 is `diagSPD_EQ`; type 2 is
 `diagSPD_Matern12`, `diagSPD_Matern32` or `diagSPD_Matern52` by `nu` of
 0.5, 1.5 or 2.5. Upstream rejects any other combination, so the spectral
-weights, and with them the density, are NaN. The periodic kernel (type 1)
-waits for its own row (todo `0mam5bx`): its spectral density needs a modified
-Bessel function that `cpp_source` does not emit yet. It will only add a case
-here.
+weights, and with them the density, are NaN. Type 1 is added in the periodic
+stage below, using RK's scaled modified Bessel function.
 
 Earlier data carry `gp_squared_exponential`. `check_native.jl`,
 `check_compiled.py` and the oracle's defaults map `true` to type 0 and
@@ -1103,6 +1101,62 @@ with that one line changed. Stage `merge1` re-runs every point on it
   bound before the allowance existed. The second ran past the fast lane's 600
   seconds under load. Their logs are in the durable copy (`earlier-runs/`).
 
+## Periodic stage: cosine and sine basis and scaled Bessel weights
+
+Model `ef7fd337`, C++ `955bdbde` (1381774 bytes), emitted with RK 0.1.479
+(`6b92d19e`) and differentiated with static Enzyme `71799732`. The shared
+model accepts `gp_type = 1`, runtime frequency `w0` and `2M` coefficients.
+The basis is cosine followed by sine, and each set has weights
+`alpha * sqrt(2 * besselix(k, 1 / rho^2))`, with the existing length-scale
+rescaling. A lazy zero arm handles underflow before taking the square root.
+All sizes and numeric settings remain inputs; no derivative rule is supplied.
+
+Seven configurations, three points each, cover stationary and increment
+processes, forecast holding, Poisson and NB2 observations, fixed and estimated
+hyperparameters, `M = 1` to `128`, and length scales `0.25` to `58`.
+The longest-scale configuration contains exactly zero spectral weights.
+
+- Density agrees with the independent R oracle within `6.9e-13`, and ordinary
+  Enzyme gradients with fourth-order finite differences within `1.9e-8`
+  scaled. Native LLVM, GCC C and Clang C are bit-identical at all 21 points.
+- Native `gp_spectral` and `gp_noise` cuts agree with R within `2.7e-17` and
+  `3.5e-18` scaled. Repeated calls preserve inputs, malformed inputs are
+  refused, and subsequent valid calls recover the original result.
+- Native Julia is exactly equal to the preceding model at all 321 earlier
+  points. The 234 most recent compiled points are bit-identical; the older
+  87 retain their already-recorded differences, at most `7e-15` scaled in
+  gradients and zero in values.
+- Eighteen points pass the Stan comparison with the established growth
+  derivative attribution: residual at most `1.9e-10`, density offset spread
+  `2e-13`. The three shortest-scale points have a measured **Stan Bessel
+  accuracy limitation**, described below. They pass the independent oracle
+  and finite differences; they are not reported as agreeing with Stan.
+
+At rescaled Bessel argument about `38416`, StanHeaders 2.39.1's
+`log_modified_bessel_first_kind` loses accuracy for higher harmonics. Across
+the three points and orders 1 to 16, R's scaled `besselI` agrees with 60-digit
+mpmath values within `1.3e-15` relative, while Stan's reconstructed scaled
+values differ by up to `8.8e-8`. The density offset varies by `8.7e-8`, and
+the gradient residual reaches `3.5e-6`. The first-harmonic configuration
+passes; the comment about derivatives in the order is not the observed issue.
+
+`periodic-bessel/` builds a scalar probe of the installed Stan header and
+substitutes those scalar values into an isolated copy of the R oracle.
+This explains the density discrepancy to `5.1e-12`. The model is unchanged
+by that diagnostic. The point-level results and 60-digit references are in
+`periodic1/bessel-*.json`; Stan Math snag `log-bessel-large-b616a456` carries
+the reproducer. Only this named configuration has `stan_value_exception`
+and `stan_gradient_exception`; its raw discrepancies remain recorded.
+The diagnostic still asserts the original `1e-9` bound after attribution.
+No tolerance has been widened.
+
+The first run stopped at the original Stan value assertion, after successful
+builds and native regression. The resumed run re-used those binaries and
+completed the references, scalar diagnostic, native cuts and compiled checks.
+Both logs are retained with the full outputs. GCC emitted no warnings; the
+Clang warning classes are recorded in `periodic1/clang-build-summary.txt`.
+No fits or sampler chains were run.
+
 ## Reproduce
 
 From the repository root, under a compute token:
@@ -1123,12 +1177,17 @@ the second combined stage after merging main's stable depletion; they
 need the RK 0.1.469 environment `.cache/rk/rk0469/env` (ReactiveKernels
 `06c4172c` and its RKDK, resolved by the repository resolver).
 
+`periodic1` uses `.cache/rk/periodic/env`, resolved with RK `6b92d19e`,
+RKDK 0.1.23 and SpecialFunctions. Its scalar diagnostic also needs the
+installed StanHeaders/RcppEigen/BH/RcppParallel headers and Python mpmath.
+
 Enzyme's output text varies between runs (snag `enzyme-plugin-de-611083fc`),
 so compare a rebuild by its outputs, not by library hashes. The full stage
 output, including the emitted C++, IR, `kernel.c` and libraries, is in the
 durable copies `~/scratch/kb-agent-artifacts/EpiNow2-rk/delays/stage1` to
 `stage4`, `parametric1` to `parametric4`, `population1`, `backcalc1`,
-`combined1`, `gpprior1`, `rtprior1`, `matern1`, `combined2` and `merge1`.
+`combined1`, `gpprior1`, `rtprior1`, `matern1`, `combined2`, `merge1` and
+`periodic1`.
 
 The earlier increments' drivers (`../observation-params/` and before) take
 the previous inputs. Run them against the model of their own commit

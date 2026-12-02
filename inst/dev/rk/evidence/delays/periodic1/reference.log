@@ -1,0 +1,16 @@
+the number of chains is less than 1; sampling not done
+periodic_one_harmonic_poisson: Stan-minus-oracle spread 1.776357e-15, transform Jacobian error 6.383782e-16
+the number of chains is less than 1; sampling not done
+periodic_short_scale_nb2: Stan-minus-oracle spread 1.421085e-14, transform Jacobian error 3.108624e-15
+the number of chains is less than 1; sampling not done
+periodic_stationary_poisson_basis12: Stan-minus-oracle spread 1.705303e-13, transform Jacobian error 2.020606e-14
+the number of chains is less than 1; sampling not done
+periodic_increment_hold_nb2: Stan-minus-oracle spread 4.263256e-14, transform Jacobian error 2.442491e-15
+the number of chains is less than 1; sampling not done
+periodic_lower_scale_length100: Stan-minus-oracle spread 8.683674e-08, transform Jacobian error 1.909584e-13
+the number of chains is less than 1; sampling not done
+periodic_upper_scale_underflow: Stan-minus-oracle spread 8.526513e-14, transform Jacobian error 1.776357e-15
+the number of chains is less than 1; sampling not done
+periodic_fixed_hyperparameters: Stan-minus-oracle spread 1.421085e-14, transform Jacobian error 3.13638e-15
+There were 50 or more warnings (use warnings() to see the first 50)
+Evaluated 21 points in 7 groups; zero sampler chains

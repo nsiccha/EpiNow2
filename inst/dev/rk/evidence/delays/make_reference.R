@@ -558,7 +558,41 @@ plan <- list(
     estimated = list(list(pos = 4:6, alpha = c(2, 5, 3), u = log(c(1.9, 5.3, 2.8)))),
     parametric = mixed_three, accumulate = list(every = 3L),
     backcalc = list(prior = 1L, window = 1L, growth = 0L,
-      sample = c(0.62, 0.42, 2.05, 0.92, 1.45, 2.1)))
+      sample = c(0.62, 0.42, 2.05, 0.92, 1.45, 2.1))),
+  # Periodic: both process forms, varying frequency, length scale and basis
+  # size, including a high harmonic whose scaled Bessel value underflows.
+  list(stage = "periodic1", name = "periodic_one_harmonic_poisson",
+    from = "one_basis_short_series", family = 0L,
+    kernel = list(type = 1L, nu = 1.5, w0 = 0.7)),
+  list(stage = "periodic1", name = "periodic_short_scale_nb2",
+    from = "stationary_matern32", od = 0.25,
+    kernel = list(type = 1L, nu = 1.5, w0 = 2.3),
+    gp = list(rho = list(dist = 0L, prior = c(log(1.2), 0.5),
+      lower = 0, upper = Inf, u = log(1.2)))),
+  list(stage = "periodic1", name = "periodic_stationary_poisson_basis12",
+    from = "more_basis", family = 0L,
+    kernel = list(type = 1L, nu = 1.5, w0 = 1)),
+  list(stage = "periodic1", name = "periodic_increment_hold_nb2",
+    from = "nonstationary_hold", od = 0.25,
+    kernel = list(type = 1L, nu = 1.5, w0 = 3.1),
+    gp = list(rho = list(dist = 0L, prior = c(log(20), 0.5),
+      lower = 0, upper = 60, u = 0))),
+  list(stage = "periodic1", name = "periodic_lower_scale_length100",
+    from = "SE_length100_basis16", family = 0L,
+    stan_value_exception = "Stan Math log Bessel accuracy at large arguments",
+    stan_gradient_exception = "Stan Math log Bessel accuracy at large arguments",
+    kernel = list(type = 1L, nu = 1.5, w0 = 4.2),
+    gp = list(rho = list(dist = 0L, prior = c(log(20), 0.5),
+      lower = 0, upper = 60, u = qlogis(0.25 / 60)))),
+  list(stage = "periodic1", name = "periodic_upper_scale_underflow",
+    from = "stationary_bounded", od = 0.25, expect_underflow = TRUE,
+    kernel = list(type = 1L, nu = 1.5, w0 = 1.3, M = 128L),
+    gp = list(rho = list(dist = 0L, prior = c(log(20), 0.5),
+      lower = 0, upper = 60, u = qlogis(58 / 60)))),
+  list(stage = "periodic1", name = "periodic_fixed_hyperparameters",
+    from = "nonstationary_no_breakpoints", od = 0.25,
+    kernel = list(type = 1L, nu = 1.5, w0 = 1.9, M = 8L),
+    gp = list(alpha = list(value = 0.1), rho = list(value = 7)))
 )
 
 offsets_for <- function(n) {
@@ -676,10 +710,18 @@ groups <- lapply(selected, function(item) {
     }
   }
   if (!is.null(item$growth)) d$growth_method <- item$growth
-  # The kernel: upstream's gp_type and nu.
+  # The kernel: upstream's gp_type and nu, with 2M periodic coordinates.
   if (!is.null(item$kernel)) {
     d$gp_type <- item$kernel$type
     d$nu <- item$kernel$nu
+    if (d$gp_type == 1L) {
+      eta_at <- (if (identical(as.integer(d$estimate_r), 0L)) 0L else 2L) +
+        (if (d$bp_n) 1L + d$bp_n else 0L) + 2L
+      if (!is.null(item$kernel$M)) d$gp_M <- item$kernel$M
+      d$w0 <- item$kernel$w0
+      base_q <- c(head(base_q, eta_at),
+        0.03 * cos(seq_len(2L * d$gp_M) / 3))
+    }
   }
   # The R0 prior: family, its two parameters and the truncation bounds.
   if (!is.null(item$rt)) {
@@ -743,6 +785,9 @@ groups <- lapply(selected, function(item) {
   points <- lapply(names(offsets), function(label) {
     q <- q0 + offsets[[label]]
     oracle <- delay_reference(q, d)
+    if (isTRUE(item$expect_underflow)) {
+      stopifnot(any(oracle$gp_spectral == 0))
+    }
     u <- numeric(length(q))
     u[rk_to_stan] <- q
     mapping_error <- max(abs(map_parameters(q)[rk_to_stan] - q))
@@ -759,6 +804,9 @@ groups <- lapply(selected, function(item) {
     # With back-calculation or the growth-rate cut: the oracle's infections,
     # growth rate and gen_R.
     cuts <- c(
+      if (d$gp_type == 1L) list(
+        oracle_gp_spectral = oracle$gp_spectral,
+        oracle_gp_noise = oracle$gp_noise),
       if (d$use_pop > 0L) list(
         oracle_infections = oracle$infections, oracle_R_adj = oracle$R_adj,
         susceptible_margin = oracle$susceptible_margin),
@@ -797,9 +845,13 @@ groups <- lapply(selected, function(item) {
     points = points
   )
   group$stan_gradient_exception <- item$stan_gradient_exception
+  group$stan_value_exception <- item$stan_value_exception
   group
 })
 spread <- max(vapply(groups, `[[`, 0, "stan_minus_oracle_spread"))
+checked_spread <- max(vapply(Filter(function(g) {
+  is.null(g$stan_value_exception)
+}, groups), `[[`, 0, "stan_minus_oracle_spread"))
 jacobian <- max(vapply(groups, `[[`, 0, "transform_jacobian_abs_error"))
 jsonlite::write_json(
   list(
@@ -818,11 +870,12 @@ jsonlite::write_json(
     rstan = as.character(packageVersion("rstan")),
     StanHeaders = as.character(packageVersion("StanHeaders")),
     stan_minus_oracle_max_spread = spread,
+    checked_stan_minus_oracle_max_spread = checked_spread,
     transform_jacobian_max_abs_error = jacobian, groups = groups
   ),
   file.path(args[[2]], "reference.json"),
   auto_unbox = TRUE, pretty = TRUE, digits = 17
 )
-stopifnot(spread < 1e-9, jacobian < 1e-10)
+stopifnot(checked_spread < 1e-9, jacobian < 1e-10)
 cat("Evaluated", sum(vapply(groups, function(g) length(g$points), 1L)),
   "points in", length(groups), "groups; zero sampler chains\n")

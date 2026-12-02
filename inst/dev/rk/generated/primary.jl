@@ -2,6 +2,7 @@
 # R_to_r's Newton method carries upstream Apache-2.0 CDCgov provenance.
 # Domain-specific source; intended owner is the downstream EpiNow2 RK port.
 using ReactiveKernels
+import SpecialFunctions
 using ReactiveKernelsDistributionKernels.DistributionKernelSources:
     normal, lognormal, gamma, weibull, poisson, negative_binomial2, loggamma
 
@@ -331,7 +332,7 @@ end
     alpha_upper::Float64, alpha_prior_dist::Int64, rho_estimated::Bool,
     rho_value::Float64, rho_prior_dist::Int64, rt_prior_dist::Int64,
     rt_prior_lower::Float64, rt_prior_upper::Float64, gp_type::Int64,
-    nu::Float64) = begin
+    nu::Float64, w0::Float64) = begin
 
     # q = [log(R_mean), initial_infections, log(bp_sd), bp_effects...,
     #      log(alpha), rho, eta..., params..., week..., log(delay_np_est_raw)...,
@@ -356,9 +357,11 @@ end
     rt_offset = estimate_r != 0 ? 2 : 0
     gp_offset = rt_offset + (bp_n > 0 ? bp_n + 1 : 0)
     gp_hyper_coordinates = (alpha_estimated ? 1 : 0) + (rho_estimated ? 1 : 0)
+    gp_basis_count = gp_type == 1 ? 2 * gp_M : gp_M
     eta_offset = gp_offset + gp_hyper_coordinates
     rho_coordinate = gp_offset + (alpha_estimated ? 1 : 0) + 1
-    params_offset = gp_offset + (gp_on ? gp_M + gp_hyper_coordinates : 0)
+    params_offset = gp_offset +
+        (gp_on ? gp_basis_count + gp_hyper_coordinates : 0)
     week_offset = params_offset + length(params_lower)
     delay_np_offset = week_offset + (week_effect > 1 ? week_effect - 1 : 0)
     delay_params_offset = delay_np_offset + length(delay_np_est_alpha)
@@ -391,19 +394,30 @@ end
         x
     end
     gp_spectral = begin
-        weights = zeros(gp_on ? gp_M : 0)
+        weights = zeros(gp_on ? gp_basis_count : 0)
         if gp_on
             rho = 2 * gp_rho / max(gp_dimension - 1, 1)
-            # Upstream update_gp's kernel: gp_type 0 the squared exponential,
+            # Upstream update_gp's kernel: 0 squared exponential, 1 periodic,
             # 2 the Matérn of order nu (0.5, 1.5 or 2.5). Upstream rejects any
             # other combination; the weights, and so the density, are then
-            # undefined (NaN). The periodic kernel (gp_type 1) is not here yet.
+            # undefined (NaN).
             if gp_type == 0
                 # EpiNow2 diagSPD_EQ: square root of the SE spectrum.
                 factor = gp_alpha * sqrt(sqrt(2 * pi) * rho)
                 exponent = -0.25 * (rho * pi / 2 / gp_L)^2
                 for j in 1:gp_M
                     weights[j] = factor * exp(exponent * j * j)
+                end
+            elseif gp_type == 1
+                a = 1 / (rho * rho)
+                for j in 1:gp_M
+                    scaled = SpecialFunctions.besselix(j, a)
+                    # A harmonic that underflows has no contribution. The
+                    # lazy arm avoids differentiating sqrt at exactly zero.
+                    weight = scaled == 0.0 ? 0.0 :
+                        gp_alpha * sqrt(2 * scaled)
+                    weights[j] = weight
+                    weights[gp_M + j] = weight
                 end
             elseif gp_type == 2 && nu == 1.5
                 # diagSPD_Matern32.
@@ -438,11 +452,19 @@ end
     # Data-only, time-major basis. A WANT query can prepare this once; a
     # later density query can supply it through HAVE without changing the model.
     gp_basis::Vector{Float64} = begin
-        table = zeros(gp_on ? gp_dimension * gp_M : 0)
+        table = zeros(gp_on ? gp_dimension * gp_basis_count : 0)
         if gp_on
             for t in 1:gp_dimension
                 for j in 1:gp_M
-                    table[(t - 1) * gp_M + j] = sin(pi / (2 * gp_L) * (gp_x[t] + gp_L) * j) / sqrt(gp_L)
+                    if gp_type == 1
+                        angle = (w0 * gp_x[t]) * j
+                        table[(t - 1) * gp_basis_count + j] = cos(angle)
+                        table[(t - 1) * gp_basis_count + gp_M + j] = sin(angle)
+                    else
+                        table[(t - 1) * gp_basis_count + j] =
+                            sin(pi / (2 * gp_L) * (gp_x[t] + gp_L) * j) /
+                            sqrt(gp_L)
+                    end
                 end
             end
         end
@@ -451,7 +473,7 @@ end
     # Upstream update_gp: noise = PHI * (diagSPD .* eta). Each coefficient is
     # formed once, so the reverse pass accumulates one adjoint per basis term.
     gp_coefficients = begin
-        coefficients = zeros(gp_on ? gp_M : 0)
+        coefficients = zeros(gp_on ? gp_basis_count : 0)
         for j in eachindex(coefficients)
             coefficients[j] = gp_spectral[j] * q[eta_offset + j]
         end
@@ -462,8 +484,9 @@ end
         if gp_on
             for t in 1:gp_dimension
                 value = 0.0
-                for j in 1:gp_M
-                    value += gp_basis[(t - 1) * gp_M + j] * gp_coefficients[j]
+                for j in 1:gp_basis_count
+                    value += gp_basis[(t - 1) * gp_basis_count + j] *
+                        gp_coefficients[j]
                 end
                 noise[t] = value
             end
@@ -919,7 +942,7 @@ end
                 total += prior_log_density(gp_rho, rho_prior_dist, rho_prior_meanlog,
                     rho_prior_sdlog)
             end
-            for j in 1:gp_M
+            for j in 1:gp_basis_count
                 total += normal(0.0, 1.0).logpdf(q[eta_offset + j])
             end
         end
@@ -1021,5 +1044,6 @@ function primary_rt_delay_fixture()
        alpha_estimated = true, alpha_value = 0.0, alpha_lower = 0.0,
        alpha_upper = Inf, alpha_prior_dist = Int64(2), rho_estimated = true,
        rho_value = 0.0, rho_prior_dist = Int64(0), rt_prior_dist = Int64(0),
-       rt_prior_lower = 0.0, rt_prior_upper = Inf, gp_type = Int64(2), nu = 1.5)
+       rt_prior_lower = 0.0, rt_prior_upper = Inf, gp_type = Int64(2),
+       nu = 1.5, w0 = 1.0)
 end

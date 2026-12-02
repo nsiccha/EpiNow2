@@ -58,6 +58,8 @@
 
 ## Documentation
 
+- Added the periodic GP kernel to the shared developer model, with native and
+  portable gradient checks and a measured Stan Bessel accuracy limitation.
 - Added squared-exponential covariance selection to the developer graph and
   retained its upstream gradient comparisons.
 - Consolidated the developer Rt, delay, GP and observation-family graph and
