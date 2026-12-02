@@ -1,0 +1,117 @@
+{
+  "root": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/periodic-bessel-fixed-20261202",
+  "files": {
+    "drivers/README.md": {
+      "bytes": 4047,
+      "sha256": "1c2300b726bc049d957a6f9dd1263e907785f12486e390d3bfc8627f722e53c2"
+    },
+    "drivers/compare.py": {
+      "bytes": 3933,
+      "sha256": "5c136ed7e4f6f17b05131091c43d6385e17e82118af7e7acc50f87d63b3970b4"
+    },
+    "drivers/evaluate.py": {
+      "bytes": 1697,
+      "sha256": "4899b3ab5d5715dbc004d953624b75c033cd6299c5901e98ef75dbbd27ab294d"
+    },
+    "drivers/native.cpp": {
+      "bytes": 967,
+      "sha256": "c3afe7d00b37fbd89b14972450dde0f6e1ebef2a3b9f02c6ba2f730c577e484c"
+    },
+    "drivers/prepare.R": {
+      "bytes": 2078,
+      "sha256": "c5c891517a9947c545232bc879c9ee4d16b05cb8d0af78671682cbc89f47bb19"
+    },
+    "drivers/prepare.sh": {
+      "bytes": 1739,
+      "sha256": "c6612b10e231de1fdf700c8faff59d9705bbb6e8668a7730dd194bdcf1d82de4"
+    },
+    "drivers/run.sh": {
+      "bytes": 1850,
+      "sha256": "f49c480be7ed3606781ec78f1709d25625ffc3ecc168201c539b350f98dac35b"
+    },
+    "input-hashes.json": {
+      "bytes": 1838331,
+      "sha256": "283aeb4e5f924189c1394f158ceff09a5e1af987e5e4073d4ff6c9be55502fbd"
+    },
+    "input.tar.gz": {
+      "bytes": 20398771,
+      "sha256": "18464d90589f015284a94e54b857764b43de7ed94621fc8155c0785544039d93"
+    },
+    "missing-rapidjson-build.log": {
+      "bytes": 833,
+      "sha256": "643ac31462544400b6d55457d054b0bc0a8de2fdde6d3149c97803d3c0c40da1"
+    },
+    "periodic-bessel-fixed-anywhere-v2.log": {
+      "bytes": 7935,
+      "sha256": "dc1961cd685dc2fe165cffa8f081bb3bcbecfb944a9cc22a8e234ad1fe579c0b"
+    },
+    "periodic-bessel-fixed-anywhere.log": {
+      "bytes": 8207,
+      "sha256": "2d8575dad5cd659cc3b653a4bc6dbe9577cd58ba3e4855c7e81254c53c4d3278"
+    },
+    "periodic-bessel-fixed-run.log": {
+      "bytes": 4450,
+      "sha256": "68da9d5ce1c3d47efd8ff82c15db280aa03d4ce7cba482ecad79fa8003556f88"
+    },
+    "preparation.json": {
+      "bytes": 814,
+      "sha256": "22c4c1b4379ce4b66c07eebff70ec50f2b6efa555ebd8f7d12339cddb0fa421d"
+    },
+    "receipt.json": {
+      "bytes": 3664,
+      "sha256": "57e4e00bb3321ddb3c8209a97187ae42cff7e807abb3d201c154c5aa59234b7a"
+    },
+    "results/SHA256SUMS": {
+      "bytes": 985,
+      "sha256": "525e89ffaf303084cdbaf6d4eff3a730d1d16c9850fe5eca77c15c37767342bc"
+    },
+    "results/comparison.json": {
+      "bytes": 13030,
+      "sha256": "9b4ad6591ec0bd6c515c864e6015c0360cd4983a0be43fddd105ce75306ef585"
+    },
+    "results/compiler.txt": {
+      "bytes": 239,
+      "sha256": "ac55452791ddd9d6e55f5e1f3dbcd5ee40f34b0b55ae18baade542748b008022"
+    },
+    "results/current-rk-results.json": {
+      "bytes": 188058,
+      "sha256": "c898918774eb65c45d44954de686bb7885a1c4d66373cf0776d3ef130837a171"
+    },
+    "results/fixed/build.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "results/fixed/build.time": {
+      "bytes": 1999,
+      "sha256": "4f61c41c7a88037f3c05d6f8a755d12e2360570e4d54f685401139875f28ccec"
+    },
+    "results/fixed/evaluator": {
+      "bytes": 2595736,
+      "sha256": "83eabc3b6e915ae0881300599b4e146034c60b5c02298d3bbfbc2b7ec7f9bb61"
+    },
+    "results/fixed/reference.json": {
+      "bytes": 438820,
+      "sha256": "c90de8d04d49c8e87db4824bd45a4f2785e30bb129b9921a95974f5923c9a098"
+    },
+    "results/original/build.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "results/original/build.time": {
+      "bytes": 2028,
+      "sha256": "8bba6bb7fc265976357c306eea8b93f0108772f01059be6f45b4325510e0a1ef"
+    },
+    "results/original/evaluator": {
+      "bytes": 2596528,
+      "sha256": "f5ecb2b945b79af06e685b77071777c64e86183502fba33f76dd7fbdfef96ff2"
+    },
+    "results/original/reference.json": {
+      "bytes": 438817,
+      "sha256": "d84a28d2882b75576e2129374358f97c93031ce8caf1f4b5a9e461a63e490dd5"
+    },
+    "results/reference-accepted.json": {
+      "bytes": 438978,
+      "sha256": "015559b557d405e958ac7d85a6bb2a1df1ed21748bb6b0e778e23a7971a2b343"
+    }
+  }
+}

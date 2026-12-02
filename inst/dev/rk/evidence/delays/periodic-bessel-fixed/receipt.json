@@ -1,0 +1,94 @@
+{
+  "status": "passed",
+  "points": 33,
+  "configurations": 11,
+  "fits": 0,
+  "chains": 0,
+  "rk_model_commit": "39277c1cbcdd7c564b1320f6c514a359fa465394",
+  "rk_model_sha256": "d6d0bfe897c0fb640c3b365f6355f0da912b6ca99abebaec2b01c6974bf22f63",
+  "rk_library_sha256": "020c6e9144dcea96b6f468cbd9618b9c39fb097c103b066c698376b21a10a21c",
+  "rk_values_and_gradients_bit_identical_to_periodic2_points": 33,
+  "math_commit": "f4a13d61fe7f63cb60b4b47a074feb1295c0133d",
+  "reviewed_math_commit": "d3a2b39f910b456502cef6ec9620c9a1717af7ed",
+  "fixed_header_sha256": "e1112121cebedea39b3c79c5d0b0d2e3636037ccce7130fc6c40058c404f9f35",
+  "installed_StanHeaders_changed": false,
+  "exception_removed_only_from": "reference-accepted.json",
+  "maxima": {
+    "oracle_abs_error": 8.526512829121202e-13,
+    "fd_scaled_error": 1.8624338096561766e-08,
+    "stan_raw_gradient_abs_difference": 0.6095193526998628,
+    "attribution_abs_residual": 9.656251374748955e-08,
+    "attribution_scaled_residual": 2.227315787371786e-08,
+    "stan_minus_compiled_spread": 1.0459189070388675e-11
+  },
+  "control_vs_saved_max_density_difference": 1.1368683772161603e-13,
+  "control_vs_saved_max_gradient_difference": 1.1368683772161603e-12,
+  "gradient_attribution": "Existing Stan implicit-root minus finite-Newton prediction",
+  "bounds": {
+    "density_offset_spread": 1e-09,
+    "gradient_residual_abs": 5e-07,
+    "gradient_residual_scaled": 2e-07
+  },
+  "fleet": {
+    "job": "17e3954fb6904a45",
+    "host": "strato2",
+    "exit": 0,
+    "held_seconds": 129,
+    "outer_elapsed_seconds": 398
+  },
+  "compiler": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "warnings": {
+    "original": 0,
+    "fixed": 0
+  },
+  "tools": {
+    "reference_model": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/reference-model.rds",
+    "reference_model_sha256": "6d7b1b2cff74b905281bac7e9424176c9fbc1e0b8759e5c97b693327c9b925c3",
+    "source_cpp_sha256": "262195b01332f6b25d1c33dd36b6ef509706e919c724fbcbcdc3eba6b9be99b7",
+    "changes": [
+      "Remove the RStan services include",
+      "Relocate the EpiNow2 external header include"
+    ],
+    "model_equations_changed": false,
+    "chains": 0,
+    "R": "4.5.2",
+    "packages": [
+      {
+        "name": "rstan",
+        "version": "2.32.7"
+      },
+      {
+        "name": "StanHeaders",
+        "version": "2.39.1"
+      },
+      {
+        "name": "BH",
+        "version": "1.90.0.1"
+      },
+      {
+        "name": "RcppEigen",
+        "version": "0.3.4.0.2"
+      },
+      {
+        "name": "RcppParallel",
+        "version": "6.2.1"
+      }
+    ]
+  },
+  "durable_artifacts": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/periodic-bessel-fixed-20261202",
+  "driver_sha256": {
+    "README.md": "1c2300b726bc049d957a6f9dd1263e907785f12486e390d3bfc8627f722e53c2",
+    "compare.py": "5c136ed7e4f6f17b05131091c43d6385e17e82118af7e7acc50f87d63b3970b4",
+    "evaluate.py": "4899b3ab5d5715dbc004d953624b75c033cd6299c5901e98ef75dbbd27ab294d",
+    "native.cpp": "c3afe7d00b37fbd89b14972450dde0f6e1ebef2a3b9f02c6ba2f730c577e484c",
+    "prepare.R": "c5c891517a9947c545232bc879c9ee4d16b05cb8d0af78671682cbc89f47bb19",
+    "prepare.sh": "c6612b10e231de1fdf700c8faff59d9705bbb6e8668a7730dd194bdcf1d82de4",
+    "run.sh": "f49c480be7ed3606781ec78f1709d25625ffc3ecc168201c539b350f98dac35b"
+  },
+  "control_density_offset_spread": 8.683718988322653e-08,
+  "control_gradient_residual_abs": 3.459117257184792e-06,
+  "control_gradient_residual_scaled": 4.62623128752473e-08,
+  "fixed_density_offset_spread": 1.0459189070388675e-11,
+  "fixed_gradient_residual_abs": 9.656251374748955e-08,
+  "fixed_gradient_residual_scaled": 2.227315787371786e-08
+}

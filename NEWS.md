@@ -61,6 +61,8 @@
 
 ## Documentation
 
+- Added developer evidence that the Stan Math Bessel repair restores periodic
+  GP agreement at the existing density and gradient tolerances.
 - Added the periodic GP kernel to the shared developer model, with native and
   portable gradient checks and a measured Stan Bessel accuracy limitation.
 - Added squared-exponential covariance selection to the developer graph and
