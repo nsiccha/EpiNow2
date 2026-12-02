@@ -1,14 +1,26 @@
-# Compiled EpiNow2 gradient experiment
+# Compiled EpiNow2 models
 
-This maintainer experiment packages an RK-generated fixed-Rt/Poisson density,
-its ordinary Enzyme gradient and RK-generated primal prediction kernels.
-The rerun drivers compare densities, gradients and deterministic transforms;
-they run no sampler chains. Earlier sampling evidence remains recorded for
-audit and is not an acceptance gate.
-`inst/dev` is excluded from EpiNow2 source packages. This directory does not
-add a public backend or change the model used by `estimate_infections()`.
+The current authored model is [primary.jl](generated/primary.jl). It covers
+the primary infection model, including its delay, observation, population,
+back-calculation and Gaussian process components. The
+[package integration](package/README.md) generates its private density,
+gradient, basis and trajectory cuts for EpiNow2's own package. Gradients use
+ordinary static Enzyme differentiation. Sizes and numerical settings remain
+runtime inputs. Validation uses fixed points, with no fits or sampler chains.
 
-The existing experimental package uses RStan's point-evaluation interface.
+`inst/dev` is excluded from EpiNow2 source packages. The package integration
+places generated C in the root `src` directory and provenance in `inst/rk`.
+It adds no exported function or backend option and does not change the model
+used by `estimate_infections()`.
+
+## Historical experiments
+
+The fixed-Rt/Poisson package and separate `rkgpeval` releases below are
+preserved evidence, with their original dependency pins and limitations.
+They are retired products, not the current generation or acceptance route.
+Earlier sampling evidence is retained for audit only; it is not rerun.
+
+The historical Poisson package uses RStan's point-evaluation interface.
 The external function records the Enzyme gradient using
 `stan::math::precomputed_gradients`; Stan does not differentiate the model
 equations. Evaluators are constructed with zero chains. The historical
@@ -43,15 +55,17 @@ generation-time and reporting PMFs with upstream's ragged nonparametric delay
 layout, composing several components per delay type.
 Its later stages add parametric delays, population depletion,
 back-calculation, generic priors and all upstream GP kernels, including the
-periodic kernel. The periodic evidence records a Stan Bessel precision
-limitation at the shortest tested length scale.
+periodic kernel. The [fixed-header follow-up](
+evidence/delays/periodic-bessel-fixed/README.md) resolves the shortest-scale
+Stan Bessel reference exception with the published Math repair. Installed
+StanHeaders and the older reference receipts retain their original behaviour.
 
 `predict_model(fit, data)` returns matrices of paired parameter draws, Rt,
 infections and expected reports. Infections include the seeding period first;
 the other trajectories span the observation and forecast grid. Expected
 reports do not include a further Poisson observation-noise draw.
 
-## Reproduce
+## Reproduce the historical Poisson package
 
 Run from the repository root. The maintainer needs R >= 4.3, the EpiNow2 R
 dependencies, rstantools, testthat, jsonlite and ordinary C/C++ compilers.
@@ -101,9 +115,10 @@ python3 "$RK_SOURCE/benchmark/cpp_export/export.py" \
 
 The resulting C pairs with `generated/density/epinow2_rk_adapter.c` and
 `model_api.h`. The adapter only validates and marshals data; it has no model
-equations or derivatives. Generation uses emitter `b8e459ecd`, ordinary
+equations or derivatives. This historical generation used emitter `b8e459ecd`,
 Enzyme runtime activity, post-AD LLVM optimisation and patched LLVM-CBE.
-Static activity mode remains a separate upstream defect. The bounds checks
+Its static-activity defect was repaired upstream; current generation uses
+ordinary static activity. The historical bounds checks
 exclude the huge dimensions affected by later generic emitter fixes.
 
 `manual/provenance.json` records the earlier manual-density proof. Generated
@@ -117,7 +132,7 @@ For that historical replay, retrieve the authored model from EpiNow2 commit
 runtime observation-family inputs. The old model's recorded SHA remains
 `84eacae95269f49cf21cfb540a7d9aff3a25e869e00e0f33a96c645ec725d421`.
 
-## Model and boundary
+## Historical model and boundary
 
 The two unconstrained parameters are `(log R_mean, initial_log_infections)`.
 The packed constant data contain these 12 entries, followed by `G` forward
@@ -142,7 +157,7 @@ accepts each vector as a pointer plus an `int64_t` runtime length, and the
 gradient writes into a caller-owned buffer. The C adapter preserves that
 ABI around the C backend's emitted signatures.
 
-## Evidence and limits
+## Historical evidence and limits
 
 `evidence/stan-reference.json` compares the full upstream
 `estimate_infections.stan` at commit
@@ -182,7 +197,7 @@ behaviour. Checks were not `--as-cran` or checks of the whole EpiNow2 package.
 `evidence/final-assembly.json` confirms that adding the RK licence notice
 changed only attribution files from the tested package assembly.
 
-This is not yet a full EpiNow2 backend. The package checkpoint covers fixed Rt
+The historical package checkpoint covers fixed Rt
 and Poisson observations; the additional graph increments and their receipts
 are linked above. Truncation, weekly effects, scaling and population depletion
 remain outside the checkpoint. The checked-in
@@ -208,7 +223,8 @@ runtime inputs. Automatic selection of these values and the associated prior
 quantile preprocessing remain unported; graph parity does not establish full
 default-option preprocessing coverage.
 
-The skeleton maintainer identity is a placeholder. The model transcription
+The historical skeleton's maintainer identity is a placeholder. The model
+transcription
 inherits EpiNow2's MIT attribution; the Newton iteration carries the upstream
 CDCgov/Rt-without-renewal Apache-2.0 attribution. The assembler includes both
 licence notices and the MIT notice for the RK runtime. rstantools bindings use

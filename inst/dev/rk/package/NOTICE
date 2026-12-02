@@ -1,0 +1,12 @@
+The compiled primary model is derived from EpiNow2 (MIT, EpiForecasts).
+The growth-rate Newton iteration follows R_to_r.hpp and
+CDCgov/Rt-without-renewal code under Apache-2.0.
+
+ReactiveKernels generated the primal source and its runtime helpers.
+Ordinary static Enzyme differentiation generated the parameter gradients;
+LLVM-CBE translated the result to C. Generated code is retained unchanged.
+The Rmath interface uses the package's existing R dependency.
+
+The corresponding ReactiveKernels, LLVM-CBE and Apache-2.0 licence texts
+are preserved in licences/. Exact model and tool provenance is recorded
+in provenance.json. There is no handwritten model derivative in the bridge.
