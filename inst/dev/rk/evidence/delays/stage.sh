@@ -8,7 +8,7 @@
 #
 # STAGE is stage1 to stage4, parametric1 to parametric4, population1,
 # backcalc1, combined1, gpprior1, rtprior1, matern1, combined2, merge1 (the
-# combined stage after stable depletion) or periodic1; the reference
+# combined stage after stable depletion), periodic1 or periodic2; the reference
 # points of every stage up to STAGE are checked, and
 # the previous stage's accepted points are the regression. The parametric,
 # population and back-calculation stages use ReactiveKernels 0.1.469 and
@@ -85,6 +85,9 @@ case $stage in
   periodic1) stages="periodic1"
     previous=2e7680ef1b939e68dbbcbe04cfdc708994c2618d
     earlier=(merge1) ;;
+  periodic2) stages="periodic1 periodic2"
+    previous=bf43f7047aa268d1ad6e4d0f431960b265c3a934
+    earlier=(merge1 periodic1) ;;
   *) echo "unknown stage $stage"; exit 64 ;;
 esac
 case $stage in
@@ -149,7 +152,8 @@ case $stage in
     : > "$out/cuts-check.log"
     # Each set of cuts at the points that record all of them.
     cut_sets=("R_adj infections" "r infections" "gen_R")
-    [[ $stage == periodic* ]] && cut_sets=("gp_spectral gp_noise")
+    [[ $stage == periodic1 ]] && cut_sets=("gp_spectral gp_noise")
+    [[ $stage == periodic2 ]] && cut_sets+=("gp_spectral gp_noise")
     for cuts in "${cut_sets[@]}"; do
       fields=()
       for cut in $cuts; do fields+=("oracle_$cut"); done

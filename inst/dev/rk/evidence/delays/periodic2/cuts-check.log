@@ -1,0 +1,7 @@
+R_adj: largest scaled difference from the oracle 1.9553302939880313e-16 over 6 points
+infections: largest scaled difference from the oracle 4.1966420173399105e-15 over 6 points
+r: largest scaled difference from the oracle 1.7715662761628352e-15 over 12 points
+infections: largest scaled difference from the oracle 4.1966420173399105e-15 over 12 points
+gen_R: largest scaled difference from the oracle 9.359582487960612e-16 over 6 points
+gp_spectral: largest scaled difference from the oracle 2.6106620458644296e-17 over 33 points
+gp_noise: largest scaled difference from the oracle 3.4520650646915046e-18 over 33 points

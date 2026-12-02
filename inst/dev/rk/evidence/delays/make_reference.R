@@ -595,6 +595,29 @@ plan <- list(
     gp = list(alpha = list(value = 0.1), rho = list(value = 7)))
 )
 
+# Exercise the same mixed settings as combined2, changing only the kernel.
+# This covers estimated mixed delays, population depletion and forecasting,
+# generic priors, weekly effects, truncation, accumulation and back-calculation.
+periodic_combinations <- list(
+  list(from = "priors_population_matern12_mixed_nb2",
+    name = "periodic_population_mixed_nb2", w0 = 0.9),
+  list(from = "priors_population_forecast_SE_length100_basis16",
+    name = "periodic_population_forecast_length100", w0 = 2.7),
+  list(from = "priors_backcalc_random_walk_matern52_length100_basis16",
+    name = "periodic_backcalc_random_walk_length100", w0 = 1.4),
+  list(from = "priors_backcalc_rho_fixed_matern12_mixed_nb2",
+    name = "periodic_backcalc_rho_fixed_mixed_nb2", w0 = 3.2)
+)
+plan <- c(plan, lapply(periodic_combinations, function(item) {
+  source <- Filter(function(p) p$name == item$from, plan)
+  stopifnot(length(source) == 1L)
+  p <- source[[1]]
+  p$stage <- "periodic2"
+  p$name <- item$name
+  p$kernel <- list(type = 1L, nu = 1.5, w0 = item$w0)
+  p
+}))
+
 offsets_for <- function(n) {
   rest <- max(0L, n - 3L)
   list(
@@ -810,7 +833,8 @@ groups <- lapply(selected, function(item) {
       if (d$use_pop > 0L) list(
         oracle_infections = oracle$infections, oracle_R_adj = oracle$R_adj,
         susceptible_margin = oracle$susceptible_margin),
-      if (item$stage %in% c("backcalc1", "combined1", "combined2")) list(
+      if (item$stage %in%
+          c("backcalc1", "combined1", "combined2", "periodic2")) list(
         oracle_infections = oracle$infections, oracle_r = oracle$r),
       if (d$estimate_r == 0L) list(oracle_gen_R = oracle$gen_R))
     cuts <- cuts[!duplicated(names(cuts))]

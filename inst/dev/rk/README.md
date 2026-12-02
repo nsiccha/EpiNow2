@@ -41,6 +41,10 @@ scaling to the shared graph and checks their gradients against upstream Stan.
 The [delay increment](evidence/delays/README.md) replaces the fixed
 generation-time and reporting PMFs with upstream's ragged nonparametric delay
 layout, composing several components per delay type.
+Its later stages add parametric delays, population depletion,
+back-calculation, generic priors and all upstream GP kernels, including the
+periodic kernel. The periodic evidence records a Stan Bessel precision
+limitation at the shortest tested length scale.
 
 `predict_model(fit, data)` returns matrices of paired parameter draws, Rt,
 infections and expected reports. Infections include the seeding period first;

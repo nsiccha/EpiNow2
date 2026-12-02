@@ -1157,6 +1157,33 @@ Both logs are retained with the full outputs. GCC emitted no warnings; the
 Clang warning classes are recorded in `periodic1/clang-build-summary.txt`.
 No fits or sampler chains were run.
 
+## Combined periodic stage
+
+The model is unchanged from the first periodic stage. Four configurations
+reuse the second combined stage's mixed settings, changing only the kernel
+and frequency: full population depletion, forecast-only depletion with an
+estimated population, random-walk back-calculation and shifted-case
+back-calculation with fixed length scale. These include mixed parametric and
+estimated nonparametric delays, generic GP and initial-Rt priors, weekly
+effects, reporting fractions, estimated dispersion, truncation and
+accumulated observations.
+
+`periodic2/` records 33 points: the first stage's 21 plus 12 combined points.
+Native LLVM, GCC C and Clang C are bit-identical throughout. Density agrees
+with the independent oracle within `8.6e-13`, and gradients with finite
+differences within `1.9e-8` scaled. The 30 points outside the known Bessel
+exception agree with Stan after growth attribution within `4.7e-9` absolute
+and `3.4e-9` scaled; their density offset spread is at most `2.9e-12`.
+The three exception points reproduce the first stage's discrepancy.
+
+The native GP, population and back-calculation cuts agree with R within
+`4.2e-15` scaled. Native Julia matches the preceding model exactly at all
+342 earlier points. The compiled regression preserves all 255 most recent
+points bit for bit; the older 87 keep their previously recorded differences.
+Malformed-input refusal, input preservation, repeated calls and recovery
+pass for every configuration. The complete run exited zero in 384 seconds
+on one CPU; there were no fits, chains or runtime-activity overrides.
+
 ## Reproduce
 
 From the repository root, under a compute token:
@@ -1177,7 +1204,8 @@ the second combined stage after merging main's stable depletion; they
 need the RK 0.1.469 environment `.cache/rk/rk0469/env` (ReactiveKernels
 `06c4172c` and its RKDK, resolved by the repository resolver).
 
-`periodic1` uses `.cache/rk/periodic/env`, resolved with RK `6b92d19e`,
+`periodic1` and `periodic2` use `.cache/rk/periodic/env`, resolved with RK
+`6b92d19e`,
 RKDK 0.1.23 and SpecialFunctions. Its scalar diagnostic also needs the
 installed StanHeaders/RcppEigen/BH/RcppParallel headers and Python mpmath.
 
@@ -1187,7 +1215,8 @@ output, including the emitted C++, IR, `kernel.c` and libraries, is in the
 durable copies `~/scratch/kb-agent-artifacts/EpiNow2-rk/delays/stage1` to
 `stage4`, `parametric1` to `parametric4`, `population1`, `backcalc1`,
 `combined1`, `gpprior1`, `rtprior1`, `matern1`, `combined2`, `merge1` and
-`periodic1`.
+`periodic1` and `periodic2`. The latter also preserves the environment setup
+script, resolver log, Project.toml and Manifest.toml under `environment/`.
 
 The earlier increments' drivers (`../observation-params/` and before) take
 the previous inputs. Run them against the model of their own commit
