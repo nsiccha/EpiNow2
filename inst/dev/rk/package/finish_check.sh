@@ -4,13 +4,15 @@ set -euo pipefail
 task_input=$(realpath "${1:?input archive}")
 task_out=$(realpath -m "${2:?new output directory}")
 task_env=$(realpath "${3:?prepared Julia environment}")
-task_enzyme=$(realpath "${4:?Enzyme plugin}")
-task_cbe=$(realpath "${5:?C backend}")
-task_inventory=$(realpath "${6:?tool inventory}")
+task_inventory=$(realpath "${4:?tool inventory}")
 test ! -e "$task_out"
 mkdir -p "$task_out/input" "$task_out/library" "$task_out/check"
 tar -xf "$task_input" -C "$task_out/input"
 task_source=$(realpath "$task_out"/input/EpiNow2_*.tar.gz)
+task_enzyme=$task_out/input/tools/LLVMEnzyme-21.so
+task_cbe=$task_out/input/tools/llvm-cbe
+test -x "$task_enzyme"
+test -x "$task_cbe"
 export NOT_CRAN=false EPINOW2_SKIP_INTEGRATION=true
 export _R_CHECK_DONTTEST_EXAMPLES_=false
 export R_PROFILE_USER=/dev/null R_ENVIRON_USER=/dev/null
