@@ -35,6 +35,10 @@ parser.add_argument("--output", required=True, type=Path)
 parser.add_argument("--regression", nargs=2, type=Path, action="append", default=[],
                     metavar=("REFERENCE", "SAVED"))
 parser.add_argument("--symbol", default="epinow2_observation", help="exported name of the cut")
+parser.add_argument("--depletion-gradient-tolerance", type=float, default=1e-12,
+                    help="regression gradient tolerance (scaled) for configurations with "
+                         "susceptible depletion (use_pop > 0), when a change of the depletion "
+                         "arithmetic is intended; every other configuration keeps 1e-12")
 options = parser.parse_args()
 
 lib = C.CDLL(str(options.library.resolve(strict=True)))
@@ -437,7 +441,10 @@ assert worst["stan_minus_compiled_spread"] < 1e-9, worst
 regression = None
 if options.regression:
     regression = {"points": 0, "bit_identical_points": 0, "max_scaled_value_difference": 0.0,
-                  "max_scaled_gradient_difference": 0.0, "saved": []}
+                  "max_scaled_gradient_difference": 0.0,
+                  "max_scaled_gradient_difference_depleting": 0.0,
+                  "depletion_gradient_tolerance": options.depletion_gradient_tolerance,
+                  "saved": []}
     for reference_path, saved_path in options.regression:
         saved = json.loads(saved_path.read_text())
         accepted = {g["name"]: g for g in saved["results"]}
@@ -454,11 +461,12 @@ if options.regression:
                 same = same_value and bits(gradient) == old["gradient_bits"]
                 identical_group = identical_group and same
                 gradient_difference = scaled(gradient, old["gradient"])
+                depleting = int(data.get("use_pop", 0)) > 0
                 for counts in (regression, entry):
                     counts["points"] += 1
                     counts["bit_identical_points"] += same
-                    counts["max_scaled_gradient_difference"] = max(
-                        counts["max_scaled_gradient_difference"], gradient_difference)
+                    key = "max_scaled_gradient_difference" + ("_depleting" if depleting else "")
+                    counts[key] = max(counts.get(key, 0.0), gradient_difference)
                 entry["value_bit_identical_points"] += same_value
                 regression["max_scaled_value_difference"] = max(
                     regression["max_scaled_value_difference"],
@@ -467,7 +475,9 @@ if options.regression:
                 entry["groups_not_bit_identical"].append(group["name"])
         regression["saved"].append(entry)
     assert regression["max_scaled_value_difference"] < 1e-13 and \
-        regression["max_scaled_gradient_difference"] < 1e-12, regression
+        regression["max_scaled_gradient_difference"] < 1e-12 and \
+        regression["max_scaled_gradient_difference_depleting"] < \
+        max(options.depletion_gradient_tolerance, 1e-12), regression
 
 digest = hashlib.sha256(options.library.read_bytes()).hexdigest()
 record = {"status": "PASS", "library": str(options.library), "library_sha256": digest,

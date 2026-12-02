@@ -1,0 +1,152 @@
+long lane: declared=2400s enforced, 1 CPU (a pool of 8 runs; the run's tree gets TERM at 2400s and KILL 10s later, or once it has used no CPU for 3600s; exit 124 or 137, with a status line naming which stop it was)
+QUEUE_WAIT ahead=4 eta≈5h (at the last hour's rate, 1 grant, counting half an interval to the next grant; a rough estimate, which from so few grants has mostly run long): end your turn now. You are woken when this command finishes (Claude: the harness task notice; Codex: the KB kb-compute-run notice), each poll of its output re-reads your whole context, and the KB keeps your prompt cache warm while you wait.
+queue progress: waited=5m06s ahead=4 (joined with 4 ahead) eta≈5h (at the last hour's rate, 1 grant, counting half an interval to the next grant; a rough estimate, which from so few grants has mostly run long)
+AUTO_MOVE skipped: it was started with --here=input, so it keeps its place here (start it with --anywhere to send it, naming its files in the worktree)
+queue progress: waited=10m12s ahead=4 (joined with 4 ahead) eta≈5h (at the last hour's rate, 1 grant, counting half an interval to the next grant; a rough estimate, which from so few grants has mostly run long)
+OTHER_HOST_HINT waited=10m12s; free long tokens now on: laptop-vm (7 of 8 free). Next time start the run with kb-acquire-compute-token --anywhere --long SECS --why '<what it is for>' -- <cmd> and the KB runs it wherever a token is free (dispatch-reference references/fleet-jobs.md). Do NOT migrate this agent; this run keeps its place here.
+queue progress: waited=15m30s ahead=4 (joined with 4 ahead) eta≈5h (at the last hour's rate, 1 grant, counting half an interval to the next grant; a rough estimate, which from so few grants has mostly run long)
+queue progress: waited=20m35s ahead=4 (joined with 4 ahead) eta≈4h (2m until the CPUs granted in the last 2m stop counting as busy, then an interval for each run ahead at the last hour's rate, 1 grant; a rough estimate, which from so few grants has mostly run long)
+queue progress: waited=25m39s ahead=4 (joined with 4 ahead) eta≈5h (at the last hour's rate, 1 grant, counting half an interval to the next grant; a rough estimate, which from so few grants has mostly run long)
+queue progress: waited=30m43s ahead=4 (joined with 4 ahead) eta≈5h (at the last hour's rate, 1 grant, counting half an interval to the next grant; a rough estimate, which from so few grants has mostly run long)
+queue progress: waited=35m46s ahead=4 (joined with 4 ahead) eta≈5h (at the last hour's rate, 1 grant, counting half an interval to the next grant; a rough estimate, which from so few grants has mostly run long)
+queue progress: waited=40m50s ahead=3 (joined with 4 ahead) eta≈2h (at the last hour's rate, 2 grants, counting half an interval to the next grant; a rough estimate, which from so few grants has mostly run long)
+OTHER_HOST_HINT none: waited=40m50s; no other fleet host can take this run now (laptop-vm: free=7/8 waiting=0 bound=cpu eta=?; it has no memory room; strato2: free=1/2 waiting=0 bound=cpu eta=?; it has no memory room). It keeps its place here. It asks again in 30m00s while it waits.
+CPU_WAIT load_1m=26.80 load_15m=47.82 limit=32.00 cpus=32 at=2026-12-02T01:44:30Z young=6 source=load (CPU saturated — queue head waiting for the 1- or 15-minute load to fall below 100% of the logical CPUs, no token held; 6 CPUs granted in the last 120s count as busy, since the load does not show them yet)
+queue progress: waited=49m54s queue HEAD waiting=cpu (joined with 4 ahead) eta≈8m (at the last hour's rate, 4 grants, counting half an interval to the next grant; an estimate) starve_in=55m00s force_in=1h10m (rule v115, counted from the lane's last grant: new fast runs on this host wait for this lane in 55m00s while ending the running ones could open the CPU gate, and this head starts past the CPU gate in 1h10m unless the load falls first; a grant from this lane's queue before then restarts both; the RAM and disk gates still apply)
+AUTO_MOVE skipped: it was started with --here=input, so it keeps its place here (start it with --anywhere to send it, naming its files in the worktree)
+queue progress: waited=54m54s queue HEAD waiting=cpu (joined with 4 ahead) eta≈8m (at the last hour's rate, 4 grants, counting half an interval to the next grant; an estimate) starve_in=50m00s force_in=1h05m (rule v115, counted from the lane's last grant: new fast runs on this host wait for this lane in 50m00s while ending the running ones could open the CPU gate, and this head starts past the CPU gate in 1h05m unless the load falls first; a grant from this lane's queue before then restarts both; the RAM and disk gates still apply)
+queue progress: waited=59m55s queue HEAD waiting=cpu (joined with 4 ahead) eta=? (no grant for 15m01s, longer than the last hour's rate of 4 grants implies, so that rate does not estimate this wait) starve_in=44m59s force_in=59m59s (rule v115, counted from the lane's last grant: new fast runs on this host wait for this lane in 44m59s while ending the running ones could open the CPU gate, and this head starts past the CPU gate in 59m59s unless the load falls first; a grant from this lane's queue before then restarts both; the RAM and disk gates still apply)
+MEM_OK mem_avail_kb=75184964 floor_kb=14652859 holders=8 reserve_kb=1024000
+TOKEN_ACQUIRED tok2 (long)
+HOST_LOAD at=grant load=26.70/38.16/44.60 cpus=32 cores=16 holders=10 (a token reserves no CPU: compare timings only at similar load)
+CPU_CAP cpus=1 (long lane; the run gets at most 1 CPU of time however many threads it starts; thread pools: OPENBLAS_NUM_THREADS=1 (lane), OMP_NUM_THREADS=1 (lane), PJRT_NPROC=1 (lane))
+/home/niko/scratch/kb-agent-artifacts/Enzyme/enzyme-static-71799732/LLVMEnzyme-21.so: OK
+== emission
+model_sha256 b4addd0d6e54e9cf6761564df8513924df888fc6a65b7de0a529a97100555632
+reactivekernels_commit 06c4172c6da8bc98cfd7253901dd3b78cc86ebaf
+reactivekernels_version 0.1.469
+distribution_kernels_version 0.1.23
+julia 1.10.12
+observation_cpp_sha256 d1a8e4c49733d5420c0d72685977fb39b86ee69febc57cad47c8b699ff786f75
+observation_cpp_bytes 1239848
+wrote /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/merge1-run/emit/enzyme-wrapper.cpp inputs 84
+== native Julia against the previous accepted model
+30 points written
+57 points written
+234 points written
+identical (===) to d45b33df0d65d1cabbaf612765be70d03d27fad5 at 321 of 321 points; inputs at their off values: none
+== builds
+/home/niko/scratch/kb-agent-artifacts/ReactiveKernels-cran-snag.llvm-cbe-is-fpcl-9c792a3f/llvm-cbe: OK
+== A: static Enzyme export and native LLVM library
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/merge1-run/export/manifest.json
+runtime_activity_mentions=0
+== B: portable C
+cbe_log_lines=0
+gcc build warnings: 0
+clang build warnings: 1346
+kernel-clang.su largest_frame=14920 total_frames=39096
+kernel-gcc.su largest_frame=33872 total_frames=61736
+BUILD_DONE
+build_status=0
+== references (stage1 stage2 stage3 stage4 parametric1 parametric2 parametric3 parametric4 population1 backcalc1 combined1 gpprior1 rtprior1 matern1 combined2)
+gt2_rep2_nb2_matern32: Stan-minus-oracle spread 3.552714e-14, transform Jacobian error 3.108624e-15
+rep3_poisson_gp_off: Stan-minus-oracle spread 1.136868e-13, transform Jacobian error 2.020606e-14
+no_reporting_nb2_SE: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 3.108624e-15
+shared_component_nb2_hold: Stan-minus-oracle spread 7.105427e-15, transform Jacobian error 2.664535e-15
+types_reversed_unit_nb2_more_basis: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 3.108624e-15
+all_composed_SE_length100_basis16: Stan-minus-oracle spread 9.094947e-13, transform Jacobian error 7.81597e-14
+est_gt_nb2_matern32: Stan-minus-oracle spread 3.552714e-14, transform Jacobian error 3.552714e-15
+est_reporting_poisson_gp_off: Stan-minus-oracle spread 0, transform Jacobian error 2.309264e-14
+est_both_composed_nb2_SE: Stan-minus-oracle spread 2.4869e-14, transform Jacobian error 2.664535e-15
+est_shared_partial_nb2_hold: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.88658e-15
+all_estimated_SE_length100_basis16: Stan-minus-oracle spread 1.818989e-12, transform Jacobian error 1.136868e-13
+trunc_nb2_matern32: Stan-minus-oracle spread 6.394885e-14, transform Jacobian error 3.108624e-15
+trunc_composed_poisson_gp_off: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.020606e-14
+trunc_no_reporting_nb2_SE: Stan-minus-oracle spread 0, transform Jacobian error 3.108624e-15
+trunc_longer_than_window_short_series: Stan-minus-oracle spread 3.552714e-15, transform Jacobian error 6.383782e-16
+trunc_estimated_nb2_hold: Stan-minus-oracle spread 6.394885e-14, transform Jacobian error 1.554312e-15
+all_truncated_SE_length100_basis16: Stan-minus-oracle spread 1.364242e-12, transform Jacobian error 1.136868e-13
+accumulate3_nb2_matern32: Stan-minus-oracle spread 2.4869e-14, transform Jacobian error 1.110223e-15
+accumulate2_truncated_poisson_gp_off: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 1.421085e-14
+accumulate7_week_estimated_nb2_SE: Stan-minus-oracle spread 1.421085e-14, transform Jacobian error 3.552714e-15
+all_accumulated_SE_length100_basis16: Stan-minus-oracle spread 2.046363e-12, transform Jacobian error 1.136868e-13
+lognormal_reporting_nb2_matern32: Stan-minus-oracle spread 4.263256e-14, transform Jacobian error 2.664535e-15
+lognormal_generation_poisson_gp_off: Stan-minus-oracle spread 3.410605e-13, transform Jacobian error 2.309264e-14
+lognormal_truncation_nb2_SE: Stan-minus-oracle spread 2.415845e-13, transform Jacobian error 7.105427e-15
+lognormal_fixed_sd_weight2_nb2_hold: Stan-minus-oracle spread 1.421085e-14, transform Jacobian error 2.664535e-15
+lognormal_all_SE_length100_basis16: Stan-minus-oracle spread 1.932676e-12, transform Jacobian error 8.526513e-14
+gamma_reporting_nb2_matern32: Stan-minus-oracle spread 4.263256e-14, transform Jacobian error 3.108624e-15
+gamma_generation_poisson_gp_off: Stan-minus-oracle spread 2.842171e-13, transform Jacobian error 1.931788e-14
+gamma_truncation_nb2_SE: Stan-minus-oracle spread 1.421085e-13, transform Jacobian error 3.552714e-15
+gamma_small_shape_fixed_rate_weight2_nb2_hold: Stan-minus-oracle spread 4.263256e-14, transform Jacobian error 2.220446e-15
+gamma_large_shape_all_SE_length100_basis16: Stan-minus-oracle spread 2.273737e-12, transform Jacobian error 8.526513e-14
+weibull_reporting_nb2_matern32: Stan-minus-oracle spread 1.065814e-13, transform Jacobian error 2.88658e-15
+weibull_generation_poisson_gp_off: Stan-minus-oracle spread 3.979039e-13, transform Jacobian error 2.176037e-14
+weibull_truncation_nb2_SE: Stan-minus-oracle spread 1.49214e-13, transform Jacobian error 7.105427e-15
+weibull_small_shape_fixed_scale_weight2_nb2_hold: Stan-minus-oracle spread 7.81597e-14, transform Jacobian error 3.552714e-15
+weibull_large_shape_all_SE_length100_basis16: Stan-minus-oracle spread 2.728484e-12, transform Jacobian error 8.526513e-14
+mixed_three_families_nb2_matern32: Stan-minus-oracle spread 4.121148e-13, transform Jacobian error 6.106227e-15
+mixed_shared_parametric_poisson_gp_off: Stan-minus-oracle spread 1.705303e-13, transform Jacobian error 1.421085e-14
+mixed_estimated_weights_nb2_hold: Stan-minus-oracle spread 9.237056e-14, transform Jacobian error 2.442491e-15
+mixed_no_breakpoints_nb2: Stan-minus-oracle spread 1.847411e-13, transform Jacobian error 1.887379e-15
+mixed_all_SE_length100_basis16: Stan-minus-oracle spread 2.387424e-12, transform Jacobian error 4.263256e-14
+pop_all_poisson_gp_off: Stan-minus-oracle spread 1.705303e-13, transform Jacobian error 2.020606e-14
+pop_forecast_into_window_nb2_matern32: Stan-minus-oracle spread 3.552714e-14, transform Jacobian error 3.108624e-15
+pop_estimated_nb2_SE: Stan-minus-oracle spread 4.973799e-14, transform Jacobian error 2.664535e-15
+pop_floor_reached_nb2_hold: Stan-minus-oracle spread 3.552714e-14, transform Jacobian error 2.664535e-15
+pop_all_SE_length100_basis16: Stan-minus-oracle spread 5.979928e-11, transform Jacobian error 1.723066e-13
+backcalc_fixed_nb2_estimated_dispersion: Stan-minus-oracle spread 4.973799e-14, transform Jacobian error 2.220446e-15
+backcalc_noise_only_nb2_matern32: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.442491e-14
+backcalc_shifted_cases_nb2_SE: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 3.108624e-15
+backcalc_random_walk_poisson_more_basis: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.442491e-14
+backcalc_breakpoints_nb2_matern32: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 1.776357e-15
+backcalc_parametric_gt_SE_length100_basis16: Stan-minus-oracle spread 1.136868e-12, transform Jacobian error 9.947598e-14
+renewal_growth_infectiousness_nb2_matern32: Stan-minus-oracle spread 4.973799e-14, transform Jacobian error 3.108624e-15
+population_mixed_three_families_nb2_matern32: Stan-minus-oracle spread 1.953993e-14, transform Jacobian error 8.881784e-16
+population_forecast_shared_parametric_poisson_gp_off: Stan-minus-oracle spread 1.421085e-13, transform Jacobian error 1.421085e-14
+population_mixed_all_SE_length100_basis16: Stan-minus-oracle spread 4.797585e-11, transform Jacobian error 3.241851e-14
+backcalc_mixed_three_families_nb2_matern32: Stan-minus-oracle spread 1.49214e-13, transform Jacobian error 8.881784e-16
+backcalc_random_walk_mixed_all_SE_length100_basis16: Stan-minus-oracle spread 2.700062e-13, transform Jacobian error 1.776357e-15
+alpha_gamma_rho_normal_bounded_nb2_matern32: Stan-minus-oracle spread 2.131628e-14, transform Jacobian error 2.664535e-15
+alpha_lognormal_bounded_rho_gamma_nb2_SE: Stan-minus-oracle spread 7.105427e-15, transform Jacobian error 1.776357e-15
+alpha_fixed_rho_lognormal_nb2_hold: Stan-minus-oracle spread 4.263256e-14, transform Jacobian error 3.552714e-15
+rho_fixed_alpha_normal_poisson_more_basis: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.575717e-14
+both_fixed_nb2_matern32: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 1.998401e-15
+gp_priors_all_SE_length100_basis16: Stan-minus-oracle spread 7.275958e-12, transform Jacobian error 1.136868e-13
+rt_gamma_prior_nb2_matern32: Stan-minus-oracle spread 4.263256e-14, transform Jacobian error 3.108624e-15
+rt_normal_prior_bounded_nb2_SE: Stan-minus-oracle spread 7.105427e-14, transform Jacobian error 3.108624e-15
+rt_lognormal_bounded_poisson_gp_off: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 2.020606e-14
+rt_normal_lower_bound_nb2_hold: Stan-minus-oracle spread 3.552714e-14, transform Jacobian error 2.664535e-15
+rt_priors_all_SE_length100_basis16: Stan-minus-oracle spread 3.865352e-12, transform Jacobian error 7.81597e-14
+matern12_stationary_nb2: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 3.108624e-15
+matern52_stationary_poisson_more_basis: Stan-minus-oracle spread 1.136868e-13, transform Jacobian error 2.020606e-14
+matern12_increment_nb2_hold: Stan-minus-oracle spread 2.842171e-14, transform Jacobian error 2.664535e-15
+matern52_increment_nb2_no_breakpoints: Stan-minus-oracle spread 5.684342e-14, transform Jacobian error 3.441691e-15
+matern52_all_length100_basis16: Stan-minus-oracle spread 5.684342e-12, transform Jacobian error 7.81597e-14
+priors_population_matern12_mixed_nb2: Stan-minus-oracle spread 4.085621e-14, transform Jacobian error 8.881784e-16
+priors_population_forecast_SE_length100_basis16: Stan-minus-oracle spread 2.614797e-12, transform Jacobian error 4.396483e-14
+priors_backcalc_random_walk_matern52_length100_basis16: Stan-minus-oracle spread 1.350031e-13, transform Jacobian error 3.552714e-15
+priors_backcalc_rho_fixed_matern12_mixed_nb2: Stan-minus-oracle spread 2.4869e-14, transform Jacobian error 8.881784e-16
+Evaluated 234 points in 78 groups; zero sampler chains
+== native WANT cuts against the oracle
+30 points written
+R_adj: largest scaled difference from the oracle 2.345495850838546e-16 over 30 points
+infections: largest scaled difference from the oracle 3.9082932764540525e-15 over 30 points
+48 points written
+r: largest scaled difference from the oracle 2.0821685396191588e-15 over 48 points
+infections: largest scaled difference from the oracle 3.9082932764540525e-15 over 48 points
+30 points written
+gen_R: largest scaled difference from the oracle 8.775664047150442e-16 over 30 points
+== compiled checks
+PASS 234 points in 78 groups; {"oracle_abs_error": 3.87e-12, "fd_scaled_error": 1.79e-08, "stan_raw_gradient_abs_difference": 0.0157, "attribution_abs_residual": 5.02e-08, "attribution_scaled_residual": 4.36e-08, "stan_minus_compiled_spread": 5.85e-11, "excepted_attribution_abs_residual": 0.00243}
+regression: {"points": 321, "bit_identical_points": 215, "max_scaled_value_difference": 6.588897816251534e-14, "max_scaled_gradient_difference": 6.960052221287219e-15, "max_scaled_gradient_difference_depleting": 1.2587062730228362e-11, "depletion_gradient_tolerance": 1e-10, "saved": [{"reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json", "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d", "points": 30, "bit_identical_points": 2, "value_bit_identical_points": 30, "max_scaled_gradient_difference": 6.960052221287219e-15, "groups_not_bit_identical": ["nb2_stationary_matern32", "nb2_SE_stationary", "nb2_nonstationary_hold", "nb2_default_GP_phi4", "nb2_weighted_more_basis", "nb2_extended_held_forecast", "nb2_SE_length100_basis16_phi100", "nb2_empty_observations", "nb2_gp_off", "poisson_control_stationary_matern32"]}, {"reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json", "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587", "points": 57, "bit_identical_points": 8, "value_bit_identical_points": 57, "max_scaled_gradient_difference": 6.960052221287219e-15, "groups_not_bit_identical": ["od_halfnormal_matern32", "od_lognormal_SE", "od_gamma_nonstationary_hold", "od_bounded_default_GP", "od_upper_only_gp_off", "od_unbounded_weighted_more_basis", "od_empty_observations", "od_SE_length100_basis16", "week7_nb2_matern32", "week3_poisson_gp_off", "week2_nb2_nonstationary_hold", "week7_nb2_SE_length100_basis16", "week7_nb2_empty_observations", "scale_fixed_poisson_matern32", "scale_estimated_nb2_SE", "scale_estimated_lognormal_gp_off", "all_matern32", "all_reversed_nonstationary_hold", "all_SE_length100_basis16"]}, {"reference": "inst/dev/rk/evidence/delays/combined2/reference.json", "library_sha256": "fdc9d491d908106a5faae9cc2170413ba95c1a3099390cfc53f0b1b84e84c2d1", "points": 234, "bit_identical_points": 205, "value_bit_identical_points": 215, "max_scaled_gradient_difference": 0.0, "groups_not_bit_identical": ["pop_all_poisson_gp_off", "pop_forecast_into_window_nb2_matern32", "pop_estimated_nb2_SE", "pop_floor_reached_nb2_hold", "pop_all_SE_length100_basis16", "population_mixed_three_families_nb2_matern32", "population_forecast_shared_parametric_poisson_gp_off", "population_mixed_all_SE_length100_basis16", "priors_population_matern12_mixed_nb2", "priors_population_forecast_SE_length100_basis16"], "max_scaled_gradient_difference_depleting": 1.2587062730228362e-11}]}
+PASS 234 points in 78 groups; {"oracle_abs_error": 3.87e-12, "fd_scaled_error": 1.79e-08, "stan_raw_gradient_abs_difference": 0.0157, "attribution_abs_residual": 5.02e-08, "attribution_scaled_residual": 4.36e-08, "stan_minus_compiled_spread": 5.85e-11, "excepted_attribution_abs_residual": 0.00243}
+regression: {"points": 321, "bit_identical_points": 215, "max_scaled_value_difference": 6.588897816251534e-14, "max_scaled_gradient_difference": 6.960052221287219e-15, "max_scaled_gradient_difference_depleting": 1.2587062730228362e-11, "depletion_gradient_tolerance": 1e-10, "saved": [{"reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json", "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d", "points": 30, "bit_identical_points": 2, "value_bit_identical_points": 30, "max_scaled_gradient_difference": 6.960052221287219e-15, "groups_not_bit_identical": ["nb2_stationary_matern32", "nb2_SE_stationary", "nb2_nonstationary_hold", "nb2_default_GP_phi4", "nb2_weighted_more_basis", "nb2_extended_held_forecast", "nb2_SE_length100_basis16_phi100", "nb2_empty_observations", "nb2_gp_off", "poisson_control_stationary_matern32"]}, {"reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json", "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587", "points": 57, "bit_identical_points": 8, "value_bit_identical_points": 57, "max_scaled_gradient_difference": 6.960052221287219e-15, "groups_not_bit_identical": ["od_halfnormal_matern32", "od_lognormal_SE", "od_gamma_nonstationary_hold", "od_bounded_default_GP", "od_upper_only_gp_off", "od_unbounded_weighted_more_basis", "od_empty_observations", "od_SE_length100_basis16", "week7_nb2_matern32", "week3_poisson_gp_off", "week2_nb2_nonstationary_hold", "week7_nb2_SE_length100_basis16", "week7_nb2_empty_observations", "scale_fixed_poisson_matern32", "scale_estimated_nb2_SE", "scale_estimated_lognormal_gp_off", "all_matern32", "all_reversed_nonstationary_hold", "all_SE_length100_basis16"]}, {"reference": "inst/dev/rk/evidence/delays/combined2/reference.json", "library_sha256": "fdc9d491d908106a5faae9cc2170413ba95c1a3099390cfc53f0b1b84e84c2d1", "points": 234, "bit_identical_points": 205, "value_bit_identical_points": 215, "max_scaled_gradient_difference": 0.0, "groups_not_bit_identical": ["pop_all_poisson_gp_off", "pop_forecast_into_window_nb2_matern32", "pop_estimated_nb2_SE", "pop_floor_reached_nb2_hold", "pop_all_SE_length100_basis16", "population_mixed_three_families_nb2_matern32", "population_forecast_shared_parametric_poisson_gp_off", "population_mixed_all_SE_length100_basis16", "priors_population_matern12_mixed_nb2", "priors_population_forecast_SE_length100_basis16"], "max_scaled_gradient_difference_depleting": 1.2587062730228362e-11}]}
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/merge1-run/observation-c-clang-results.json: bit-identical to native LLVM at 234 of 234 points
+PASS 234 points in 78 groups; {"oracle_abs_error": 3.87e-12, "fd_scaled_error": 1.79e-08, "stan_raw_gradient_abs_difference": 0.0157, "attribution_abs_residual": 5.02e-08, "attribution_scaled_residual": 4.36e-08, "stan_minus_compiled_spread": 5.85e-11, "excepted_attribution_abs_residual": 0.00243}
+regression: {"points": 321, "bit_identical_points": 215, "max_scaled_value_difference": 6.588897816251534e-14, "max_scaled_gradient_difference": 6.960052221287219e-15, "max_scaled_gradient_difference_depleting": 1.2587062730228362e-11, "depletion_gradient_tolerance": 1e-10, "saved": [{"reference": "inst/dev/rk/evidence/combined-nb2-gp/reference.json", "library_sha256": "e2f6c84e6f0c69507d00696d91fa9aaafe1face42ba5bfec41ab21a977db477d", "points": 30, "bit_identical_points": 2, "value_bit_identical_points": 30, "max_scaled_gradient_difference": 6.960052221287219e-15, "groups_not_bit_identical": ["nb2_stationary_matern32", "nb2_SE_stationary", "nb2_nonstationary_hold", "nb2_default_GP_phi4", "nb2_weighted_more_basis", "nb2_extended_held_forecast", "nb2_SE_length100_basis16_phi100", "nb2_empty_observations", "nb2_gp_off", "poisson_control_stationary_matern32"]}, {"reference": "inst/dev/rk/evidence/observation-params/stage3/reference.json", "library_sha256": "99aa52667e55dd375e42bef16867a812a642f1e0cc43cab7757d9709fd8b3587", "points": 57, "bit_identical_points": 8, "value_bit_identical_points": 57, "max_scaled_gradient_difference": 6.960052221287219e-15, "groups_not_bit_identical": ["od_halfnormal_matern32", "od_lognormal_SE", "od_gamma_nonstationary_hold", "od_bounded_default_GP", "od_upper_only_gp_off", "od_unbounded_weighted_more_basis", "od_empty_observations", "od_SE_length100_basis16", "week7_nb2_matern32", "week3_poisson_gp_off", "week2_nb2_nonstationary_hold", "week7_nb2_SE_length100_basis16", "week7_nb2_empty_observations", "scale_fixed_poisson_matern32", "scale_estimated_nb2_SE", "scale_estimated_lognormal_gp_off", "all_matern32", "all_reversed_nonstationary_hold", "all_SE_length100_basis16"]}, {"reference": "inst/dev/rk/evidence/delays/combined2/reference.json", "library_sha256": "fdc9d491d908106a5faae9cc2170413ba95c1a3099390cfc53f0b1b84e84c2d1", "points": 234, "bit_identical_points": 205, "value_bit_identical_points": 215, "max_scaled_gradient_difference": 0.0, "groups_not_bit_identical": ["pop_all_poisson_gp_off", "pop_forecast_into_window_nb2_matern32", "pop_estimated_nb2_SE", "pop_floor_reached_nb2_hold", "pop_all_SE_length100_basis16", "population_mixed_three_families_nb2_matern32", "population_forecast_shared_parametric_poisson_gp_off", "population_mixed_all_SE_length100_basis16", "priors_population_matern12_mixed_nb2", "priors_population_forecast_SE_length100_basis16"], "max_scaled_gradient_difference_depleting": 1.2587062730228362e-11}]}
+/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/delays/merge1-run/observation-c-gcc-results.json: bit-identical to native LLVM at 234 of 234 points
+STAGE_DONE build_status=0
+HOST_LOAD at=release load=38.54/40.75/44.15 held=461s
+MEM_PEAK anon=1.24GiB total=1.57GiB figure=none (anon: the highest anonymous memory read, every 1s, so a last burst can be missed, and what --memory compares; total: the kernel's peak, with file cache it can reclaim)
+LANE_LOAD lane=long limit=2400s elapsed=461s work=353s lock_wait=0s load_credit=108s peak_stretch=1.87x cpus=32 cap=4x (rule v106: while this host's 1-minute load was above its CPUs, a second held counted as CPUs/load of a second of work)

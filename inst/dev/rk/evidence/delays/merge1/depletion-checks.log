@@ -1,0 +1,20 @@
+14 points written
+Test Summary:                      | Pass  Total  Time
+Depletion retains small infections |   57     57  1.8s
+Maximum relative infection error: 4.440892098500626e-16
+model_sha256 b4addd0d6e54e9cf6761564df8513924df888fc6a65b7de0a529a97100555632
+reactivekernels_commit 06c4172c6da8bc98cfd7253901dd3b78cc86ebaf
+reactivekernels_version 0.1.469
+distribution_kernels_version 0.1.23
+julia 1.10.12
+observation_cpp_sha256 d1a8e4c49733d5420c0d72685977fb39b86ee69febc57cad47c8b699ff786f75
+observation_cpp_bytes 1239848
+wrote /home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/depletion-merged/emit/enzyme-wrapper.cpp inputs 84
+PASS 174 points in 58 groups; {"oracle_abs_error": 1.82e-12, "fd_scaled_error": 1.54e-08, "stan_raw_gradient_abs_difference": 0.0157, "attribution_abs_residual": 4.32e-08, "attribution_scaled_residual": 3.76e-08, "stan_minus_compiled_spread": 5.85e-11, "excepted_attribution_abs_residual": 0.00243}
+PASS 14 small-infection/control points; oracle gradient error 4.4215810723977816e-08 finite differences 1.4568145100442528e-07
+PASS 174 points in 58 groups; {"oracle_abs_error": 1.82e-12, "fd_scaled_error": 1.54e-08, "stan_raw_gradient_abs_difference": 0.0157, "attribution_abs_residual": 4.32e-08, "attribution_scaled_residual": 3.76e-08, "stan_minus_compiled_spread": 5.85e-11, "excepted_attribution_abs_residual": 0.00243}
+PASS 14 small-infection/control points; oracle gradient error 4.4215810723977816e-08 finite differences 1.4568145100442528e-07
+PASS 174 points in 58 groups; {"oracle_abs_error": 1.82e-12, "fd_scaled_error": 1.54e-08, "stan_raw_gradient_abs_difference": 0.0157, "attribution_abs_residual": 4.32e-08, "attribution_scaled_residual": 3.76e-08, "stan_minus_compiled_spread": 5.85e-11, "excepted_attribution_abs_residual": 0.00243}
+PASS 14 small-infection/control points; oracle gradient error 4.4215810723977816e-08 finite differences 1.4568145100442528e-07
+Native LLVM and both portable C builds agree exactly.
+FAST_ACCOUNTING elapsed=246.44s work=246.44s lock_wait=0.00s wait_budget=3600s observations=123 failed=0

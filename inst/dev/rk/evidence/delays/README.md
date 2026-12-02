@@ -1069,6 +1069,40 @@ delays with an estimated component, truncation and accumulation:
 prints no warnings; Clang prints 1345 `-Wparentheses-equality` and 2
 `-Wincompatible-library-redeclaration` (`combined2/clang-build-summary.txt`).
 
+## After merging main's stable depletion
+
+While these stages were accepted, main gained `fa554974` from another lane.
+It computes upstream's `1 - exp(-a)` in the depletion step as `-expm1(-a)`,
+in `inst/include/epinow2/renewal_infections.hpp` and in this model alike,
+with its own evidence in `../depletion/`. The lane merged main as `94bc2663`.
+The merged model (`b4addd0d`, C++ `d1a8e4c4`) is the second combined stage's
+with that one line changed. Stage `merge1` re-runs every point on it
+(`merge1/`).
+
+- Native Julia agrees exactly (`===`) with the pre-merge model (`d45b33df`)
+  at all 321 earlier points.
+- All 234 points pass against the oracle, finite differences and Stan as
+  before, and native LLVM, GCC C and Clang C are bit-identical.
+- Against the second combined stage's saved outputs, every configuration
+  without depletion is bit-identical. The 10 configurations with depletion
+  moved by at most 6.6e-14 in value and 1.3e-11 in gradient (scaled), from
+  the more accurate arithmetic. `check_compiled.py` keeps the 1e-12 gradient
+  bound for every other configuration. For this stage only, it allows the
+  configurations with depletion up to 1e-10
+  (`--depletion-gradient-tolerance`) and records their largest difference
+  separately.
+- The other lane's own checks pass on the merged model
+  (`merge1/depletion-checks.log`). All 57 native infection assertions pass,
+  with tiny infections within 4.4e-16 relative. Its 14 small-infection and
+  control points and the 174 combined points pass, and native LLVM and both
+  portable C builds agree exactly. Its `check_native.jl` now maps earlier
+  data's `gp_squared_exponential` the way `delays/check_native.jl` does, since
+  it would otherwise have run its squared-exponential configurations as
+  Matérn 3/2 after the Matérn stage.
+- Two earlier runs stopped without a model finding. The first hit the 1e-12
+  bound before the allowance existed. The second ran past the fast lane's 600
+  seconds under load. Their logs are in the durable copy (`earlier-runs/`).
+
 ## Reproduce
 
 From the repository root, under a compute token:
@@ -1084,7 +1118,8 @@ python3 inst/dev/rk/evidence/observation-params/write_receipt.py \
 the lognormal, gamma, Weibull and mixed stages, `population1` the population
 stage, `backcalc1` the back-calculation stage, `combined1` the combined stage,
 `gpprior1` the first GP prior stage, `rtprior1` the R0 prior stage,
-`matern1` the Matérn stage and `combined2` the second combined stage; they
+`matern1` the Matérn stage, `combined2` the second combined stage and `merge1`
+the second combined stage after merging main's stable depletion; they
 need the RK 0.1.469 environment `.cache/rk/rk0469/env` (ReactiveKernels
 `06c4172c` and its RKDK, resolved by the repository resolver).
 
@@ -1093,7 +1128,7 @@ so compare a rebuild by its outputs, not by library hashes. The full stage
 output, including the emitted C++, IR, `kernel.c` and libraries, is in the
 durable copies `~/scratch/kb-agent-artifacts/EpiNow2-rk/delays/stage1` to
 `stage4`, `parametric1` to `parametric4`, `population1`, `backcalc1`,
-`combined1`, `gpprior1`, `rtprior1`, `matern1` and `combined2`.
+`combined1`, `gpprior1`, `rtprior1`, `matern1`, `combined2` and `merge1`.
 
 The earlier increments' drivers (`../observation-params/` and before) take
 the previous inputs. Run them against the model of their own commit
