@@ -3,8 +3,6 @@
 set -euo pipefail
 task_input=$(realpath "${1:?input archive}")
 task_out=$(realpath -m "${2:?new output directory}")
-task_env=$(realpath "${3:?prepared Julia environment}")
-task_inventory=$(realpath "${4:?tool inventory}")
 test ! -e "$task_out"
 mkdir -p "$task_out/input" "$task_out/library" "$task_out/check"
 tar -xf "$task_input" -C "$task_out/input"
@@ -39,13 +37,4 @@ R CMD check --as-cran --no-manual --no-vignettes --no-build-vignettes \
 task_check_status=$?
 set -e
 printf '%s\n' "$task_check_status" > "$task_out/check.exit"
-python3 inst/dev/rk/package/regenerate.py \
-  39277c1cbcdd7c564b1320f6c514a359fa465394 "$task_out/regeneration" \
-  --env "$task_env" --tool-inventory "$task_inventory" \
-  --enzyme "$task_enzyme" \
-  --enzyme-sha256 685919a433e59e061f48dccaa09cee2640ecfda31f72fbc5ecac105d970f6b82 \
-  --cbe "$task_cbe" \
-  --cbe-sha256 7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92 \
-  --verify-against inst/rk/provenance.json \
-  > "$task_out/regeneration.log" 2>&1
 exit "$task_check_status"

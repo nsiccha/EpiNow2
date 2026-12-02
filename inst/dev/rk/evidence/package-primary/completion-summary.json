@@ -1,0 +1,79 @@
+{
+  "scope": "Linux x86_64; fixed-point package acceptance; no fits or chains",
+  "model_commit": "39277c1cbcdd7c564b1320f6c514a359fa465394",
+  "generated_source_commit": "73cec09e173abd6b7a26053376c7ab8d83170e6d",
+  "enzyme_baseline": "640ddd66ff106dec161cee5cd4dc349790e10964",
+  "binary_isolation": {
+    "status": "PASS",
+    "host": "strato2",
+    "compiler_and_generator_masks": true,
+    "separate_network_namespace": true,
+    "active_controls": true,
+    "execution_audit": true
+  },
+  "package_check": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 2,
+    "notes": 5,
+    "tests": "OK",
+    "examples": "OK",
+    "vignettes": "not built or executed",
+    "donttest_examples": false,
+    "install_mode": "check:successful-install.log",
+    "warnings_detail": [
+      "Files in vignettes but no files in inst/doc",
+      "Package vignettes without corresponding PDF/HTML"
+    ],
+    "notes_detail": [
+      "Incoming development version, cmdstanr repository, absent vignette index, external URL responses and source archive size",
+      "filter_leading_zeros: no visible binding for .I",
+      "S3 method usage markup in get_parameters_methods.Rd",
+      "Distribution compiler flag -mno-omit-leaf-frame-pointer",
+      "Stripped binary and absent object files limit native registration inspection"
+    ]
+  },
+  "regeneration": {
+    "status": "PASS",
+    "expected_sha256": "8f883ee0ce8d312289b9e0e637413e3cc7f3ee7bda77c335846edba57bbf35e5",
+    "generated": {
+      "rk_bridge.c": "0a7d22cf36cd01ec96059d80029e6c8e7d23dbb35cefa5074168981d9b97bb24",
+      "rk_kernel.c": "40ff74bbd145fcd4ebbf6073044762acb208a52e9f50d1cd53c13bdc7294151d",
+      "rk_model_abi.h": "0482179dddeb287341a14afc076fbaf1f20acdb08de878ad46b6ebe5d034582d",
+      "rk_rmath.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee"
+    },
+    "schema_sha256": "6ca86fa9777961a1e574ebef8ab3865937fb9d9d8351d4e176d72fe7aec1f8c1"
+  },
+  "current_enzyme_adoption": {
+    "native_commit": "fb66e8f3d71e82eebdf7c1a918cf1975a0cf775d",
+    "status": "blocked by static differentiation regression",
+    "exact_input_baseline_control_exit": 0,
+    "updated_exit": 1,
+    "error": "Illegal replace ficticious phi",
+    "snag": "Enzyme/fb66e8f3-epinow2-fa0c3cb0",
+    "timing": "not run"
+  },
+  "evidence": {
+    "complete-check.log": "ad905d06517d0a013d5847a8c78bec2e71a997eaa1f93d3f30cc682c80114b39",
+    "binary-isolation-receipt.json": "13aa108e1ea10f76bb0bbc59939b1a4bd823ef447b9ed51ca2981cf76df87f21",
+    "binary-isolation-numerical.log": "9860d555afa30549197272443d137ee806f3dc3cd95c6aeebb45ed2b59b5ab92",
+    "finish-v4.log": "3bacbb9514c803c25089d9e7755a001d144b1b9c4a202b643197390f015cb702",
+    "reproduce-baseline.log": "817b6de3d5b2a8d9e70c64f4975c0a95b52920fd329a6d52b97a2f3676349a85",
+    "reproduction.json": "6291585c2937e603f50f4d090d44974f3d80f26be4cc57427a4b543091515c7b"
+  },
+  "staged_generation": {
+    "status": "PASS",
+    "package_sources_unchanged": true,
+    "generated_bytes_identical": true,
+    "schema_bytes_identical": true
+  },
+  "native_registration": {
+    "status": "PASS",
+    "dynamic_lookup": false,
+    "registered_calls": [
+      "_EpiNow2_epinow2_rk_evaluate",
+      "_EpiNow2_epinow2_rk_basis",
+      "_EpiNow2_epinow2_rk_trajectories"
+    ]
+  }
+}

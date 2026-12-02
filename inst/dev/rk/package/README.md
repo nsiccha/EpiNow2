@@ -3,8 +3,11 @@
 This maintainer route cuts the one authored
 [primary model](../generated/primary.jl) through RK's public HAVE/WANT
 interface. The package entry points and exported functions stay unchanged.
-Installed numerical acceptance has passed. Binary isolation, completion of
-the whole-package check and independent regeneration remain in progress.
+Installed numerical acceptance, binary isolation and independent regeneration
+have passed for the generation below. The whole-package check completed with
+two warnings and five notes, detailed below. Adoption of the later Enzyme
+cache-reservation repair awaits an upstream fix: its full-model static
+differentiation fails with `Illegal replace ficticious phi`.
 
 The generated sources contain the full and staged log density, their ordinary
 static-Enzyme gradients, the data-only GP basis, and the deterministic `R`,
@@ -65,6 +68,11 @@ directory and `--verify-against inst/rk/provenance.json`. This checks the
 emitted C++, schema and generated source bytes without replacing package
 files. Environment paths and compiler log paths may differ between runs;
 they are retained as provenance rather than compared as generated code.
+For a tool update, use `--stage-only` to retain the new generation without
+replacing package sources, then check its numerical results before adoption.
+Generation first checks that the compiler executables launch. The recorded
+C backend also needs its LLVM 22 shared runtime; carrying the executable
+alone does not provide that runtime on another host.
 
 ## Fixed-point acceptance
 
@@ -140,9 +148,24 @@ The normalised compiler warnings match the earlier build. Three added
 notes report GCC's historical vector-argument ABI change and debug variable
 tracking limits in the two generated gradient functions.
 
-The first whole-package check stopped at missing suggested dependencies.
-It therefore establishes no result for the later check stages. The
-continuation installs those dependencies in a private library, exercises
-binary isolation and uses the successful install log with R's supported
-`--install=check:` mode. Independent regeneration compares the generated
-source bytes and tool identities without replacing the package sources.
+The continuation completed the whole-package check on R 4.5.2, with no
+errors, two warnings and five notes. Tests and enabled examples passed.
+Both warnings concern missing built vignettes, which were excluded to avoid
+fitting. The notes cover incoming metadata, external URLs and archive size;
+the `.I` binding in `filter_leading_zeros()`; S3 method markup in
+`get_parameters_methods.Rd`; the distribution's
+`-mno-omit-leaf-frame-pointer` compiler flag; and native-symbol inspection of
+the stripped binary without object files. The last note limits the compiled
+code check. A direct check of the loaded binary confirms that all three
+private RK routines are registered and dynamic lookup is disabled.
+
+Binary isolation passed in a fresh library, with compilers and generation
+tools blocked, a separate network namespace, active controls and an execution
+audit. Independent regeneration on the original toolchain reproduced every
+generated source and the schema byte for byte.
+
+`finish_check.sh INPUT_ARCHIVE NEW_OUTPUT_DIRECTORY` resumes binary isolation
+and the whole-package check from an accepted build, using its successful
+install log with R's supported `--install=check:` mode. Run regeneration
+separately on a host providing the exact recorded tools and their shared
+runtimes. Neither step rebuilds or replaces the accepted package.

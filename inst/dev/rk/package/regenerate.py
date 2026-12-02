@@ -28,9 +28,13 @@ def main():
     parser.add_argument("--cbe", type=Path, required=True)
     parser.add_argument("--cbe-sha256", required=True)
     parser.add_argument("--llvm", type=Path, default=Path("/usr/lib/llvm-21/bin"))
-    parser.add_argument(
+    destination = parser.add_mutually_exclusive_group()
+    destination.add_argument(
         "--verify-against", type=Path,
         help="compare with installed provenance without replacing package files")
+    destination.add_argument(
+        "--stage-only", action="store_true",
+        help="retain generated files for acceptance without installing them")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[4]
     here = Path(__file__).resolve().parent
@@ -60,6 +64,11 @@ def main():
             subprocess.run(command, cwd=root, stdout=stream,
                            stderr=subprocess.STDOUT, check=True)
         print("completed", log, flush=True)
+
+    # A carried executable still needs its host's shared runtime libraries.
+    for name, tool in (("clang", args.llvm / "clang++"),
+                       ("opt", args.llvm / "opt"), ("cbe", args.cbe)):
+        run([tool, "--version"], f"{name}-version.log")
 
     emitted = out / "emit"
     run(["julia", "--startup-file=no", f"--project={args.env.resolve()}",
@@ -129,6 +138,9 @@ def main():
             "schema_sha256": sha(emitted / "schema.json"),
         }, indent=2) + "\n")
         print("REGENERATION_BYTE_IDENTITY_PASS", flush=True)
+        return
+    if args.stage_only:
+        print("staged generated sources", provenance["generated"], flush=True)
         return
     for path in generated.iterdir():
         shutil.copyfile(path, root / "src" / path.name)
