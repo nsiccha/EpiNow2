@@ -19,6 +19,8 @@
 
 ## Package changes
 
+- Changed active RK package regeneration to use the shared ReactiveKernels
+  export driver and record its source and compiler provenance.
 - Added private compiled RK density, gradient, basis and trajectory interfaces
   for package integration checks, with reproducible maintainer generation and
   staged tool updates.

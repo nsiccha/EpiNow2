@@ -4,10 +4,10 @@ This maintainer route cuts the one authored
 [primary model](../generated/primary.jl) through RK's public HAVE/WANT
 interface. The package entry points and exported functions stay unchanged.
 Installed numerical acceptance, binary isolation and independent regeneration
-have passed for the generation below. The whole-package check completed with
-two warnings and five notes, detailed below. Adoption of the later Enzyme
-cache-reservation repair awaits an upstream fix: its full-model static
-differentiation fails with `Illegal replace ficticious phi`.
+have passed for the historical generation below. The whole-package check
+completed with two warnings and five notes, detailed below. Adoption of the
+later Enzyme cache-reservation repair awaits an upstream fix: its full-model
+static differentiation fails with `Illegal replace ficticious phi`.
 
 The generated sources contain the full and staged log density, their ordinary
 static-Enzyme gradients, the data-only GP basis, and the deterministic `R`,
@@ -27,7 +27,20 @@ The C source from LLVM-CBE is copied without modification.
 Run from the repository root under the host's compute allocation. Prepare a
 fresh Julia environment with the supported consumer resolver, declaring RK,
 its nested laws package and SpecialFunctions. Preserve the resolved Project
-and Manifest. The generation pins selected on 2 December 2026 are:
+and Manifest. Active generation uses the shared RK
+`benchmark/cpp_export/export.py` from that environment's RK source, verified
+against the same clean source inventory used for emission. It supplies the
+static-Enzyme pipeline, CBE invocation and retained third-party notices.
+EpiNow2 supplies the model cuts, wrapper, schema bridge and package assembly.
+
+The shared driver source was confirmed at published RK 0.1.493, commit
+`b1c4ff040628a86b3cc54087e1bb80ce07807404`, with SHA-256
+`8bd4a43f76eeeb2d5de3e05f91dc5367f8ec266e4b0fbfea78f7e87690935890`.
+Select current reviewed tools for a new generation; this records the inspected
+provider, not a dependency ceiling. Full-model acceptance of this generation
+route remains pending the upstream Enzyme repair described above.
+
+The accepted historical generation used these pins on 2 December 2026:
 
 | Component | Pin |
 | --- | --- |
@@ -51,25 +64,47 @@ python3 inst/dev/rk/package/regenerate.py \
   39277c1cbcdd7c564b1320f6c514a359fa465394 "$NEW_OUTPUT_DIRECTORY" \
   --env "$RK_ENV" --tool-inventory "$TOOL_INVENTORY" \
   --enzyme "$ENZYME_PLUGIN" \
-  --enzyme-sha256 685919a433e59e061f48dccaa09cee2640ecfda31f72fbc5ecac105d970f6b82 \
+  --enzyme-sha256 "$ENZYME_SHA256" \
   --cbe "$LLVM_CBE" \
-  --cbe-sha256 7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92
+  --cbe-sha256 "$LLVM_CBE_SHA256" --stage-only
 ```
 
 The inventory records a clean tool checkout and verifies its source bytes
 before and after emission. It also works when fleet placement carries package
-sources without Git metadata. The generation script retains the environment,
-emitted C++, ordinary AD wrapper, LLVM IR, commands, logs and tool hashes.
-It copies the C, bridge and header into `src`, and records the schema and
-provenance under `inst/rk`. Building that source package requires only the
-ordinary R toolchain and the package's existing dependencies.
-To verify reproducibility, run the same command with another new output
-directory and `--verify-against inst/rk/provenance.json`. This checks the
-emitted C++, schema and generated source bytes without replacing package
-files. Environment paths and compiler log paths may differ between runs;
-they are retained as provenance rather than compared as generated code.
-For a tool update, use `--stage-only` to retain the new generation without
-replacing package sources, then check its numerical results before adoption.
+sources without Git metadata. Emission writes `emit/exporter.toml` identifying
+the exporter in the loaded RK package. Regeneration checks that source against
+the inventory before and after invoking it, and copies `export/kernel.c`
+verbatim, including notices, into `generated/rk_kernel.c`.
+
+The generation retains the environment, emitted C++, ordinary AD wrapper,
+LLVM IR, commands and logs. Provenance records the exporter revision, version,
+relative path and source hash in `shared_exporter`, and the complete shared
+driver manifest in `export`, including CBE's binary hash and output hashes.
+Compiler paths may differ between runs; their versions and hashes must match.
+
+Set the tool and environment variables above to the selected current tools
+and their verified hashes. `--stage-only` retains the generation for numerical
+acceptance without replacing package sources. To verify reproducibility,
+replace `--stage-only` with `--verify-against` pointing to that generation's
+`provenance.json`, using another new output directory. This checks exporter
+and compiler identity, emitted C++, schema and generated source bytes.
+After acceptance, omitting both switches regenerates into `src` and records
+the schema and provenance under `inst/rk`. Building that source package
+requires only the ordinary R toolchain and existing package dependencies.
+
+The committed `inst/rk` provenance and generated C still describe the accepted
+historical toolchain. Replay that evidence with the generation scripts from
+commit `eb808b26b99ebe9b6bfc72cf57e7974505ace038`. The active script refuses
+historical provenance before starting tools: compiler-pipeline changes need
+new numerical acceptance, not byte identity with the earlier pipeline.
+Historical copies and their replay callers remain at their evidence revisions.
+
+Run the orchestration checks with
+`python3 -m unittest discover -s inst/dev/rk/package -p test_regenerate.py`.
+They use Julia and exporter test doubles, and run the actual wrapper and bridge
+generators. They check staging, provenance, refusal and package preservation;
+they do not establish numerical or compiler acceptance.
+
 Generation first checks that the compiler executables launch. The recorded
 C backend also needs its LLVM 22 shared runtime; carrying the executable
 alone does not provide that runtime on another host.

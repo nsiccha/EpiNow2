@@ -21,6 +21,16 @@ function emit_package(model, out, inventory_path)
         end
     end
     check_tools()
+    rk_root = dirname(dirname(pathof(ReactiveKernels)))
+    exporter_path = "benchmark/cpp_export/export.py"
+    exporter = Dict(
+        "source" => joinpath(rk_root, exporter_path),
+        "path" => exporter_path,
+        "commit" => inventory["commit"],
+        "version" => string(pkgversion(ReactiveKernels)),
+        "sha256" => inventory["packages"]["ReactiveKernels"]["files"][
+            exporter_path],
+    )
     model_hash = bytes2hex(sha256(read(model)))
     Base.include(Main, abspath(model))
     spec = Base.invokelatest(getfield, Main, :primary_rt_delay)
@@ -44,6 +54,9 @@ function emit_package(model, out, inventory_path)
     @assert model_hash == bytes2hex(sha256(read(model)))
     check_tools()
     mkpath(out)
+    open(joinpath(out, "exporter.toml"), "w") do io
+        TOML.print(io, exporter)
+    end
     for (name, source) in sources
         file = joinpath(out, name * ".cpp")
         isfile(file) && error("preserve existing artifact $file")
