@@ -95,6 +95,20 @@ test_that("filter_leading_zeros handles groups separately", {
   expect_equal(result, expected)
 })
 
+test_that("filter_leading_zeros handles groups named V1", {
+  for (groups in list(c("A", "B"), c(2L, 1L))) {
+    data <- data.table(
+      date = rep(as.Date("2020-01-01") + 0:2, 2),
+      V1 = rep(groups, each = 3),
+      region = "one",
+      confirm = c(0, 1, 2, 0, 0, 3)
+    )
+    for (by in list("V1", c("region", "V1"), c("V1", "region"))) {
+      expect_equal(filter_leading_zeros(data, by = by), data[c(2, 3, 6)])
+    }
+  }
+})
+
 test_that("filter_leading_zeros preserves input data frames", {
   data <- data.frame(
     date = as.Date("2020-01-01") + 0:2, confirm = c(0, 1, 0)

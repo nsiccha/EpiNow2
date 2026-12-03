@@ -289,17 +289,13 @@ filter_leading_zeros <- function(data, obs_column = "confirm", by = NULL) {
     must.include = c("date", by, obs_column)
   )
   reported_cases <- setDT(data[order(data$date), , drop = FALSE])
-  if (length(by) == 0L) {
-    return(reported_cases[
-      date >= min(date[!is.na(get(obs_column)) & get(obs_column) > 0])
-    ])
-  }
   keep <- reported_cases[
     ,
-    .I[date >= min(date[!is.na(get(obs_column)) & get(obs_column) > 0])],
+    list(.I[date >= min(date[!is.na(get(obs_column)) & get(obs_column) > 0])]),
     by = by
   ]
-  reported_cases[sort(keep[["V1"]])]
+  # Select by position because a grouping column can also be named V1.
+  reported_cases[sort(keep[[ncol(keep)]])]
 }
 
 ##' Convert zero case counts to `NA` (missing) if the 7-day average is above a
