@@ -96,7 +96,7 @@ test_that("filter_leading_zeros handles groups separately", {
 })
 
 test_that("filter_leading_zeros handles groups named V1", {
-  for (groups in list(c("A", "B"), c(2L, 1L))) {
+  for (groups in list(c("A", "B"), c(2L, 1L), factor(c("A", "B")))) {
     data <- data.table(
       date = rep(as.Date("2020-01-01") + 0:2, 2),
       V1 = rep(groups, each = 3),
