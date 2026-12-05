@@ -1010,7 +1010,7 @@ end
     end
     # The weighted normalisers read only data. As their own recipe a caller can
     # prepare them once per data set, as it does gp_basis.
-    count_log_normaliser = begin
+    count_log_normaliser::Float64 = begin
         total = 0.0
         for i in eachindex(cases)
             total += obs_weight * (observation_family == 1 ?
