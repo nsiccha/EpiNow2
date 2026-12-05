@@ -199,6 +199,13 @@ tools blocked, a separate network namespace, active controls and an execution
 audit. Independent regeneration on the original toolchain reproduced every
 generated source and the schema byte for byte.
 
+`check_dependencies.R LIBRARY RECEIPT` prepares a run-owned library for the
+checks. It installs every package of the strong dependency closure of the
+DESCRIPTION dependencies that is missing, and upgrades every one older than
+the current CRAN or Stan r-universe release, so an older installed version
+cannot survive final setup. The receipt records the replaced and resulting
+versions.
+
 `finish_check.sh INPUT_ARCHIVE NEW_OUTPUT_DIRECTORY` resumes binary isolation
 and the whole-package check from an accepted build, using its successful
 install log with R's supported `--install=check:` mode. Run regeneration
