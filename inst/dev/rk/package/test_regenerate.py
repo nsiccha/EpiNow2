@@ -65,7 +65,8 @@ class RegenerationTests(unittest.TestCase):
             emitted.mkdir()
             (emitted / "schema.json").write_text(json.dumps({
                 "inputs": [["q", "Vector{Float64}"], ["n_time", "Int64"]],
-                "basis_have": ["n_time"], "trajectories": ["R"],
+                "basis_have": ["n_time"], "normaliser_have": ["n_time"],
+                "trajectories": ["R"],
             }))
             (emitted / "emission.txt").write_text("fixture emission\n")
             descriptor = {"source": str(self.exporter), **self.identity}
@@ -132,8 +133,8 @@ class RegenerationTests(unittest.TestCase):
         self.assertEqual(
             self.installed.read_text(), "accepted package source\n")
 
-    def test_cuts_take_the_prepared_basis(self):
-        """No cut rebuilds the data-only GP basis on each call."""
+    def test_cuts_take_the_prepared_inputs(self):
+        """No cut rebuilds data-only work on each call."""
         output = self.generate("layout", "--stage-only")
         wrapper = (output / "emit/enzyme-wrapper.cpp").read_text()
         abi = (output / "generated/rk_model_abi.h").read_text()
@@ -143,10 +144,20 @@ class RegenerationTests(unittest.TestCase):
             "uint32_t epinow2_R(void *q, uint64_t q_n, uint64_t n_time, "
             "void *basis, uint64_t basis_n, void *result, uint64_t capacity, "
             "void *length);", abi)
-        self.assertIn("SEXP epinow2_rk_evaluate(SEXP q, SEXP data, SEXP basis)",
-                      exports)
         self.assertIn(
-            "SEXP epinow2_rk_trajectories(SEXP q, SEXP data, SEXP basis)",
+            "uint32_t gp_staged(void *q, uint64_t q_n, uint64_t n_time, "
+            "void *basis, uint64_t basis_n, double count_log_normaliser, "
+            "void *result);", abi)
+        self.assertIn(
+            "uint32_t count_log_normaliser(uint64_t n_time, void *result);",
+            abi)
+        self.assertIn('#include "count_log_normaliser.cpp"', wrapper)
+        self.assertIn("SEXP epinow2_rk_prepare(SEXP data)", exports)
+        self.assertIn(
+            "SEXP epinow2_rk_evaluate(SEXP q, SEXP data, SEXP prepared)",
+            exports)
+        self.assertIn(
+            "SEXP epinow2_rk_trajectories(SEXP q, SEXP data, SEXP prepared)",
             exports)
 
     def test_exporter_changes_are_refused_before_export(self):

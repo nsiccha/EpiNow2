@@ -10,19 +10,22 @@ later Enzyme cache-reservation repair awaits an upstream fix: its full-model
 static differentiation fails with `Illegal replace ficticious phi`.
 
 The generated sources contain the log density and its ordinary static-Enzyme
-gradient, the data-only GP basis, and the deterministic `R`, `infections`,
-`reports`, `obs_reports`, `R_adj`, `gen_R` and `r` trajectories. The basis is
-its own cut: a caller prepares it once per data set with `.rk_basis()`, and
-the density (`.rk_evaluate(q, data, basis)`, C symbol `gp_staged`) and the
-trajectories (`.rk_trajectories(q, data, basis)`) take it as an input, so no
-call rebuilds it. Native Stan likewise builds its basis once, in
-`transformed data`. The gradient differentiates only the unconstrained
-parameter vector. There are no handwritten derivatives or runtime-activity
-overrides.
+gradient, two data-only cuts (the GP basis and the weighted count normaliser
+`-log(y!)` of the observations), and the deterministic `R`, `infections`,
+`reports`, `obs_reports`, `R_adj`, `gen_R` and `r` trajectories. A caller
+prepares the data-only inputs once per data set with `.rk_prepare(data)`, which
+returns `list(basis, count_log_normaliser)`. The density
+(`.rk_evaluate(q, data, prepared)`, C symbol `gp_staged`) takes both, and the
+trajectories (`.rk_trajectories(q, data, prepared)`) take the basis, so no call
+rebuilds data-only work. Native Stan likewise builds its basis once, in
+`transformed data`, and drops the count normaliser from its sampling density.
+The gradient differentiates only the unconstrained parameter vector. There are
+no handwritten derivatives or runtime-activity overrides.
 
 Generations before this layout also compiled a full density cut that rebuilt
 the basis on every call, selected by a `mode` argument, and trajectories that
-rebuilt it too. No fit needs either, so the generator no longer emits them.
+rebuilt it too; the density also summed the count normaliser on every call. No
+fit needs any of that per call, so the generator no longer emits it.
 The sources under `src/` remain the earlier generation until the next
 regeneration is adopted; the installed results below describe that generation.
 

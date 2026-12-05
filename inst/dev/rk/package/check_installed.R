@@ -4,7 +4,7 @@ args <- commandArgs(trailingOnly = TRUE)
 stopifnot(length(args) == 2L)
 suppressPackageStartupMessages(library(EpiNow2))
 evaluate <- getFromNamespace(".rk_evaluate", "EpiNow2")
-basis_cut <- getFromNamespace(".rk_basis", "EpiNow2")
+prepare <- getFromNamespace(".rk_prepare", "EpiNow2")
 trajectory_cut <- getFromNamespace(".rk_trajectories", "EpiNow2")
 map_data <- getFromNamespace(".rk_stan_data", "EpiNow2")
 stopifnot(!any(grepl("^\\.rk_", getNamespaceExports("EpiNow2"))))
@@ -38,18 +38,18 @@ restore <- function(point) {
 for (point in reference$points) {
   x <- restore(point)
   before <- bytes(x)
-  basis <- basis_cut(x$data)
-  saved_basis <- bytes(basis)
-  result <- evaluate(x$q, x$data, basis)
+  prepared <- prepare(x$data)
+  saved_prepared <- bytes(prepared)
+  result <- evaluate(x$q, x$data, prepared)
   stopifnot(
     bits(result$value) == point$value_bits,
     bits(result$gradient) == point$gradient_bits
   )
   for (repeat_id in 1:3) {
     stopifnot(
-      identical(evaluate(x$q, x$data, basis), result),
+      identical(evaluate(x$q, x$data, prepared), result),
       identical(bytes(x), before),
-      identical(bytes(basis), saved_basis)
+      identical(bytes(prepared), saved_prepared)
     )
   }
 }
@@ -63,11 +63,11 @@ for (name in names(builders)) {
     identical(mapping$order, group$order),
     identical(mapping$data, group$data)
   )
-  basis <- basis_cut(mapping$data)
+  prepared <- prepare(mapping$data)
   offsets <- numeric()
   for (point in group$points) {
-    before <- bytes(list(point$q, mapping$data, basis))
-    result <- evaluate(point$q, mapping$data, basis)
+    before <- bytes(list(point$q, mapping$data, prepared))
+    result <- evaluate(point$q, mapping$data, prepared)
     offsets <- c(offsets, point$value - result$value)
     residual <- point$gradient - result$gradient - point$growth_attribution
     stopifnot(
@@ -75,7 +75,7 @@ for (name in names(builders)) {
       scaled(residual, numeric(length(residual))) <= 5e-7,
       max(c(0, abs(residual) / (1 + abs(point$gradient)))) <= 2e-7
     )
-    trajectories <- trajectory_cut(point$q, mapping$data, basis)
+    trajectories <- trajectory_cut(point$q, mapping$data, prepared)
     stopifnot(identical(
       names(trajectories),
       c(
@@ -102,9 +102,9 @@ for (name in names(builders)) {
       ) <= 1e-10)
     }
     stopifnot(
-      identical(trajectory_cut(point$q, mapping$data, basis), trajectories),
-      identical(evaluate(point$q, mapping$data, basis), result),
-      identical(bytes(list(point$q, mapping$data, basis)), before)
+      identical(trajectory_cut(point$q, mapping$data, prepared), trajectories),
+      identical(evaluate(point$q, mapping$data, prepared), result),
+      identical(bytes(list(point$q, mapping$data, prepared)), before)
     )
   }
   stopifnot(diff(range(offsets)) <= 1e-9)
@@ -116,8 +116,8 @@ for (name in names(builders)) {
 group <- builders$matern32
 q <- group$points[[1]]$q
 data <- group$data
-basis <- basis_cut(data)
-expected <- evaluate(q, data, basis)
+prepared <- prepare(data)
+expected <- evaluate(q, data, prepared)
 bad <- function(expr) {
   caught <- tryCatch(
     {
@@ -126,17 +126,18 @@ bad <- function(expr) {
     },
     error = function(e) TRUE
   )
-  stopifnot(caught, identical(evaluate(q, data, basis), expected))
+  stopifnot(caught, identical(evaluate(q, data, prepared), expected))
 }
-bad(evaluate("wrong type", data, basis))
-bad(evaluate(q[-length(q)], data, basis))
-bad(evaluate(q, NULL, basis))
-bad(evaluate(q, within(data, case_times <- integer()), basis))
-bad(evaluate(q, within(data, week_effect <- NA_integer_), basis))
-bad(evaluate(q, within(data, gp_on <- 2), basis))
-bad(evaluate(q, data, numeric()))
-bad(evaluate(q, data, "not a basis"))
-bad(basis_cut(within(data, gp_M <- -1)))
-bad(trajectory_cut(q[-length(q)], data, basis))
-bad(trajectory_cut(q, data, numeric()))
+short_basis <- within(prepared, basis <- numeric())
+bad(evaluate("wrong type", data, prepared))
+bad(evaluate(q[-length(q)], data, prepared))
+bad(evaluate(q, NULL, prepared))
+bad(evaluate(q, within(data, case_times <- integer()), prepared))
+bad(evaluate(q, within(data, week_effect <- NA_integer_), prepared))
+bad(evaluate(q, within(data, gp_on <- 2), prepared))
+bad(evaluate(q, data, short_basis))
+bad(evaluate(q, data, prepared["basis"]))
+bad(prepare(within(data, gp_M <- -1)))
+bad(trajectory_cut(q[-length(q)], data, prepared))
+bad(trajectory_cut(q, data, short_basis))
 cat("BOUNDARY_RECOVERY_PASS 11 cases; fits 0 chains 0\n")

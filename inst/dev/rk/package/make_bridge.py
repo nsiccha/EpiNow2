@@ -2,8 +2,9 @@
 """Generate private R marshalling, its Rcpp exports and the CBE ABI.
 
 The retained readers and density/basis bridge are from the accepted rkgpeval
-bridge. The density and every trajectory take the GP basis that the basis cut
-prepares once per data set. No model equation or derivative belongs here.
+bridge. One prepare call builds the data-only inputs once per data set: the GP
+basis and the weighted count normaliser. The density takes both and every
+trajectory takes the basis. No model equation or derivative belongs here.
 """
 import json
 import sys
@@ -12,6 +13,7 @@ from pathlib import Path
 schema_path, destination = sys.argv[1:]
 schema = json.loads(Path(schema_path).read_text())
 inputs, basis_have = schema["inputs"], schema["basis_have"]
+normaliser_have = schema["normaliser_have"]
 trajectories = schema["trajectories"]
 types = dict(inputs)
 source = Path(destination)
@@ -33,13 +35,15 @@ def cbe_params(names, extra):
 full = [n for n, _ in inputs]
 abi = ["/* Exact CBE scalar/pointer ABI; kernel.c remains verbatim exporter output. */",
        "#ifndef EPINOW2_RK_MODEL_ABI_H", "#define EPINOW2_RK_MODEL_ABI_H", "#include <stdint.h>"]
-prepared = ["void *basis", "uint64_t basis_n"]
+basis = ["void *basis", "uint64_t basis_n"]
+prepared = basis + ["double count_log_normaliser"]
 vector_out = ["void *result", "uint64_t capacity", "void *length"]
 abi.append(f"uint32_t gp_staged({cbe_params(full, prepared + ['void *result'])});")
 abi.append(f"void gp_staged_gradient({cbe_params(full, prepared + ['void *gradient'])});")
 abi.append(f"uint32_t gp_basis({cbe_params(basis_have, vector_out)});")
+abi.append(f"uint32_t count_log_normaliser({cbe_params(normaliser_have, ['void *result'])});")
 for name in trajectories:
-    abi.append(f"uint32_t epinow2_{name}({cbe_params(full, prepared + vector_out)});")
+    abi.append(f"uint32_t epinow2_{name}({cbe_params(full, basis + vector_out)});")
 abi.append("#endif")
 (source / "rk_model_abi.h").write_text("\n".join(abi) + "\n")
 
@@ -94,22 +98,37 @@ static model_args read_model(SEXP q, SEXP data, int *protections) {{
 {chr(10).join(readers(full, False))}
     return a;
 }}
-/* NULL stands for an empty basis, which a disabled GP never reads. */
-static double *read_basis(SEXP basis, uint64_t *n, int *protections) {{
-    *n = 0;
-    return basis == R_NilValue ? NULL : read_real_vector(basis, "basis", n, protections);
+typedef struct {{
+{chr(10).join(members(normaliser_have, False))}
+}} normaliser_args;
+static normaliser_args read_normaliser(SEXP data, int *protections) {{
+    normaliser_args a;
+{chr(10).join(readers(normaliser_have, False))}
+    return a;
+}}
+/* The list .rk_prepare() returns; both fields are required. */
+typedef struct {{
+    double *basis; uint64_t basis_n; double count_log_normaliser;
+}} prepared_args;
+static prepared_args read_prepared(SEXP prepared, int *protections) {{
+    prepared_args p;
+    if (TYPEOF(prepared) != VECSXP)
+        Rf_error("prepared must be the list that .rk_prepare() returns");
+    p.basis = read_real_vector(field(prepared, "basis"), "basis", &p.basis_n, protections);
+    p.count_log_normaliser = read_real_scalar(
+        field(prepared, "count_log_normaliser"), "count_log_normaliser");
+    return p;
 }}
 
-SEXP epinow2_rk_evaluate_bridge(SEXP q, SEXP data, SEXP basis) {{
+SEXP epinow2_rk_evaluate_bridge(SEXP q, SEXP data, SEXP prepared) {{
     int protections = 0;
     model_args a = read_model(q, data, &protections);
-    uint64_t bn = 0;
-    double *bp = read_basis(basis, &bn, &protections);
+    prepared_args p = read_prepared(prepared, &protections);
     double value = 0.0;
     /* Raw gradient has no status ABI; propagate the primal's error first. */
-    check_status(gp_staged({model_call}, bp, bn, &value));
+    check_status(gp_staged({model_call}, p.basis, p.basis_n, p.count_log_normaliser, &value));
     SEXP gradient = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)a.q_n)); ++protections;
-    gp_staged_gradient({model_call}, bp, bn, REAL(gradient));
+    gp_staged_gradient({model_call}, p.basis, p.basis_n, p.count_log_normaliser, REAL(gradient));
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 2)); ++protections;
     SEXP labels = PROTECT(Rf_allocVector(STRSXP, 2)); ++protections;
     SET_VECTOR_ELT(result, 0, Rf_ScalarReal(value));
@@ -118,24 +137,34 @@ SEXP epinow2_rk_evaluate_bridge(SEXP q, SEXP data, SEXP basis) {{
     Rf_setAttrib(result, R_NamesSymbol, labels);
     UNPROTECT(protections); return result;
 }}
-SEXP epinow2_rk_basis_bridge(SEXP data) {{
+SEXP epinow2_rk_prepare_bridge(SEXP data) {{
+    int protections = 0;
 {basis_read}
     uint64_t n = 0;
     check_status(gp_basis({basis_args}, NULL, 0, &n));
     if (n > (uint64_t)R_XLEN_T_MAX || n > SIZE_MAX / sizeof(double))
         Rf_error("basis length exceeds R allocation limits");
-    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n));
+    SEXP basis = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n)); ++protections;
     uint64_t filled = n;
-    check_status(gp_basis({basis_args}, REAL(result), n, &filled));
+    check_status(gp_basis({basis_args}, REAL(basis), n, &filled));
     if (filled != n) Rf_error("basis length changed between query and fill");
-    UNPROTECT(1); return result;
+    normaliser_args a = read_normaliser(data, &protections);
+    double normaliser = 0.0;
+    check_status(count_log_normaliser({call_args(normaliser_have)}, &normaliser));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2)); ++protections;
+    SEXP labels = PROTECT(Rf_allocVector(STRSXP, 2)); ++protections;
+    SET_VECTOR_ELT(result, 0, basis);
+    SET_VECTOR_ELT(result, 1, Rf_ScalarReal(normaliser));
+    SET_STRING_ELT(labels, 0, Rf_mkChar("basis"));
+    SET_STRING_ELT(labels, 1, Rf_mkChar("count_log_normaliser"));
+    Rf_setAttrib(result, R_NamesSymbol, labels);
+    UNPROTECT(protections); return result;
 }}
-typedef uint32_t (*trajectory_function)({cbe_params(full, prepared + vector_out)});
-SEXP epinow2_rk_trajectories_bridge(SEXP q, SEXP data, SEXP basis) {{
+typedef uint32_t (*trajectory_function)({cbe_params(full, basis + vector_out)});
+SEXP epinow2_rk_trajectories_bridge(SEXP q, SEXP data, SEXP prepared) {{
     int protections = 0;
     model_args a = read_model(q, data, &protections);
-    uint64_t bn = 0;
-    double *bp = read_basis(basis, &bn, &protections);
+    prepared_args p = read_prepared(prepared, &protections);
     const trajectory_function functions[] = {{
         {", ".join("epinow2_" + port for port in trajectories)}
     }};
@@ -148,13 +177,13 @@ SEXP epinow2_rk_trajectories_bridge(SEXP q, SEXP data, SEXP basis) {{
     ++protections;
     for (int j = 0; j < {len(trajectories)}; ++j) {{
         uint64_t n = 0;
-        check_status(functions[j]({model_call}, bp, bn, NULL, 0, &n));
+        check_status(functions[j]({model_call}, p.basis, p.basis_n, NULL, 0, &n));
         if (n > (uint64_t)R_XLEN_T_MAX || n > SIZE_MAX / sizeof(double))
             Rf_error("trajectory length exceeds R allocation limits");
         SEXP values = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n));
         ++protections;
         uint64_t filled = n;
-        check_status(functions[j]({model_call}, bp, bn, REAL(values), n, &filled));
+        check_status(functions[j]({model_call}, p.basis, p.basis_n, REAL(values), n, &filled));
         if (filled != n)
             Rf_error("trajectory length changed between query and fill");
         SET_VECTOR_ELT(result, j, values);
@@ -171,26 +200,27 @@ exports = """#include <Rcpp.h>
 
 extern "C" {
 SEXP epinow2_rk_evaluate_bridge(SEXP, SEXP, SEXP);
-SEXP epinow2_rk_basis_bridge(SEXP);
+SEXP epinow2_rk_prepare_bridge(SEXP);
 SEXP epinow2_rk_trajectories_bridge(SEXP, SEXP, SEXP);
 }
 
 // Generated with rk_bridge.c by inst/dev/rk/package/make_bridge.py.
 // Registration is generated together with the Stan modules by rstantools.
-// The density and trajectories take the basis that .rk_basis() prepares once.
+// .rk_prepare() builds the data-only inputs once per data set; the density
+// and trajectories take its result.
 // [[Rcpp::export(name = ".rk_evaluate")]]
-SEXP epinow2_rk_evaluate(SEXP q, SEXP data, SEXP basis) {
-    return epinow2_rk_evaluate_bridge(q, data, basis);
+SEXP epinow2_rk_evaluate(SEXP q, SEXP data, SEXP prepared) {
+    return epinow2_rk_evaluate_bridge(q, data, prepared);
 }
 
-// [[Rcpp::export(name = ".rk_basis")]]
-SEXP epinow2_rk_basis(SEXP data) {
-    return epinow2_rk_basis_bridge(data);
+// [[Rcpp::export(name = ".rk_prepare")]]
+SEXP epinow2_rk_prepare(SEXP data) {
+    return epinow2_rk_prepare_bridge(data);
 }
 
 // [[Rcpp::export(name = ".rk_trajectories")]]
-SEXP epinow2_rk_trajectories(SEXP q, SEXP data, SEXP basis) {
-    return epinow2_rk_trajectories_bridge(q, data, basis);
+SEXP epinow2_rk_trajectories(SEXP q, SEXP data, SEXP prepared) {
+    return epinow2_rk_trajectories_bridge(q, data, prepared);
 }
 """
 (source / "rk_exports.cpp").write_text(exports)

@@ -1,0 +1,106 @@
+{
+ "status": "PASS",
+ "gate": {
+  "new_library": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/normaliser-input/rk532-normaliser-input-9b12ed29.so",
+  "new_sha256": "3007125ea807d4ffa6bce436c9e607e4a82a6bce21189afe787a686b8fe36193",
+  "old_library": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/basis-input-layout/rk532-basis-input-9b12ed29.so",
+  "old_sha256": "c6087b7e56088300532eb19b3bd16bce7960fa48aea6c2335ca79ab637af39c6",
+  "reference_sha256": "2249318991c18c1ca6b8a88c1447adf335a91021e21846b0adfbc134f1f88663",
+  "value_tolerance": 1e-13,
+  "points": 354,
+  "nonzero_status": 0,
+  "old_status_mismatches": 0,
+  "repeat_failures": 0,
+  "input_mutations": 0,
+  "normaliser_nonzero_status": 0,
+  "normaliser_repeat_failures": 0,
+  "old_gradient_bit_mismatches": 0,
+  "old_value_identical": 54,
+  "old_value_beyond_tolerance": 0,
+  "reference_bit_identical": 34,
+  "trajectory_calls": 2478,
+  "trajectory_status_mismatches": 0,
+  "trajectory_length_mismatches": 0,
+  "trajectory_bit_mismatches": 0,
+  "max_normaliser_scaled_error": 3.840434717736446e-16,
+  "max_old_value_scaled_error": 5.3290362548912226e-15,
+  "max_value_scaled_error": 5.3290362548912226e-15,
+  "max_gradient_scaled_error": 8.231021983360045e-14
+ },
+ "staged_generation": {
+  "model_commit": "a8c186131907f407ff853d42fcdb7c98808a3bd4",
+  "model_sha256": "6261cf8be42ac7c5a75b27d48614d8eecd2850a36825f9c04556a984c889afb2",
+  "emission": [
+   "model_sha256 6261cf8be42ac7c5a75b27d48614d8eecd2850a36825f9c04556a984c889afb2",
+   "julia 1.10.12",
+   "tool_inventory_sha256 564530320d7458fe28d72614a7934b2e4e6b54314fe45cf0f5a4435f5bac3f19",
+   "ReactiveKernels_commit 21238e52894e9c7d22fb35df639c62e89e7cacf5",
+   "ReactiveKernels_version 0.1.532",
+   "ReactiveKernelsDistributionKernels_commit 21238e52894e9c7d22fb35df639c62e89e7cacf5",
+   "ReactiveKernelsDistributionKernels_version 0.1.23",
+   "gp_staged_cpp_sha256 c10969340b240bec0c7424bff88555716541c8de3a1d9a039116cf3739829bdb",
+   "gp_basis_cpp_sha256 7e372ba0b89e8df99e9f5cb3ba1c1539fae2e57362a123ab47b237a0f79c089d",
+   "count_log_normaliser_cpp_sha256 2cc397911d8403e50cb5406c83def5f6b4ee35aab7ac524aaf0bc6fb49b63cf1",
+   "epinow2_R_cpp_sha256 1252b28df75656ee7c229867afaebc201c8cf02359a99d32270a5ae337663c6f",
+   "epinow2_infections_cpp_sha256 fe9c98c3e036a643af5839e89e029b928e697f12a32d23a0040eccbcd4f1dd38",
+   "epinow2_reports_cpp_sha256 4d98f77b010db4d9c69997f795586028b52c047053c0bceb803d4269b348b447",
+   "epinow2_obs_reports_cpp_sha256 85c9d45d4d3f032ce360a8c1148afc27bcc2b3c33edfe59128c5b097b61f85bd",
+   "epinow2_R_adj_cpp_sha256 f30a6b140c69c9a0245536be22b41fcd4d83b29d6577f8defe2601a1736ee5a5",
+   "epinow2_gen_R_cpp_sha256 6747e3268fa1b755dc190698a9025c5ade3121ccd1f3f24db2af59ba735932ca",
+   "epinow2_r_cpp_sha256 199e09412e8d5fb1a47823b8bb1e9c9830392a0ffb92184c5d915e0bb1afb2cf"
+  ],
+  "generated": {
+   "rk_bridge.c": "550c40c5d98001317bb0e22fba7b660769236972686ce96a8dd783f47dbc7066",
+   "rk_exports.cpp": "7ef63a0f539fd2bae021d5613ae9353aeb7e16e285a82cc33dfccd79a6a0fa5e",
+   "rk_kernel.c": "248439ca0f59e5a1b7b8cec15384b9672661e865973b4d7f24ac8a65e19f7a12",
+   "rk_model_abi.h": "df3d2a12ce2a969f6cae87a0e492eae7c92e56c175f0ed10880ffed6a844d1c2",
+   "rk_rmath.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee"
+  },
+  "generator": {
+   "regenerate.py": "23afe396b6184b178401d79ead8aded3445084aa3a2f8083745d858aaf31faf4",
+   "emit.jl": "706e6ba76637c743d6c9bea5ebd3e32c6f16e6aea107a640d9be0ffe64f34456",
+   "make_wrapper.py": "dea59efcdca461d0f80b9a35b486f30bd92740964a3111e752cd166018b778c6",
+   "make_bridge.py": "5bf41e0a09077ac33a6ace9e7a08209f0751ecccc48ab375c47002566e8336be",
+   "readers.c.in": "39d4a3e15c65a8f1f2ffbe2bee71c9efeb11d3b5f6fd6b9cc385ea0ebfef45d7",
+   "tool_inventory.py": "7e9d44eec2d0a9353434bbbf997f3f5238d312356032b2d58d362220a1c0843d",
+   "NOTICE": "503d97411aefbf41e239b27f7c77fd4374c9c9a38af0ea73ba7b301cf1c5cde9"
+  },
+  "include_directories": [
+   {
+    "boost_lib_version": "1_90",
+    "r_package": {
+     "name": "BH",
+     "version": "1.90.0-1"
+    }
+   }
+  ],
+  "enzyme_plugin_sha256": "360900657d2c25db1cc295f260c37b40f8c8544d02fc06fc43d82c3efa7ef565",
+  "tool_binaries": {
+   "clang": {
+    "path": "/usr/lib/llvm-21/bin/clang",
+    "sha256": "412bbe8c60571a1eb06f48fde89635033621caeb01a9b4ee76d46711bae8e932"
+   },
+   "opt": {
+    "path": "/usr/lib/llvm-21/bin/opt",
+    "sha256": "f3a0c71473eb573797c003382bbe096e6a6468f4da5caf406246f2dbb5e86531"
+   },
+   "cbe": {
+    "path": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/package-integration/finish-current-v4/input/tools/llvm-cbe",
+    "sha256": "7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92"
+   }
+  }
+ },
+ "generated_kernel_c_bytes": {
+  "normaliser_input_layout": 24770720,
+  "basis_input_layout_same_tools": 24862095
+ },
+ "clang_shared_library_build": {
+  "elapsed": "1:07.07",
+  "max_rss_kb": 418720,
+  "warnings": 0
+ },
+ "bridge_exports_and_abi_compile": "gcc -fsyntax-only (rk_bridge.c) and g++ -fsyntax-only (rk_exports.cpp) with R and Rcpp headers, and gcc -fsyntax-only of rk_model_abi.h included before rk_kernel.c (a deliberately wrong prototype fails this check): OK",
+ "run_receipt": "[kb-run-compact] exit=0 elapsed=248s ended=2026-12-05T07:56:44Z log=/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/normaliser-input/run.log",
+ "fits": 0,
+ "chains": 0
+}

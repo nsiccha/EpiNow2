@@ -1,0 +1,42 @@
+repeats: 13 (r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13), five rounds each
+rep3_poisson_gp_off
+  normaliser_prepared / basis_staged: 0.970 (95% CI 0.927-1.015; quartiles 0.883-1.083; n=65)
+  basis_staged / rk532_staged: 1.013 (95% CI 0.968-1.034; quartiles 0.938-1.132; n=65)
+  normaliser_prepared / rk532_staged: 1.012 (95% CI 0.975-1.038; quartiles 0.939-1.076; n=65)
+  normaliser_prepared / Stan_cached_native: 1.812 (95% CI 1.706-1.915; quartiles 1.605-2.029; n=65)
+  basis_staged / Stan_cached_native: 1.854 (95% CI 1.747-1.978; quartiles 1.575-2.134; n=65)
+  Stan_cached_native: median 5.46 us over 65 rounds
+  RK_rk532_staged: median 9.69 us over 65 rounds
+  RK_basis_staged: median 10.88 us over 65 rounds
+  RK_normaliser_prepared: median 10.17 us over 65 rounds
+all_accumulated_SE_length100_basis16
+  normaliser_prepared / basis_staged: 0.970 (95% CI 0.937-1.033; quartiles 0.912-1.120; n=65)
+  basis_staged / rk532_staged: 0.997 (95% CI 0.935-1.053; quartiles 0.861-1.127; n=65)
+  normaliser_prepared / rk532_staged: 0.978 (95% CI 0.949-1.030; quartiles 0.857-1.072; n=65)
+  normaliser_prepared / Stan_cached_native: 1.606 (95% CI 1.528-1.695; quartiles 1.341-1.874; n=65)
+  basis_staged / Stan_cached_native: 1.629 (95% CI 1.550-1.723; quartiles 1.435-1.863; n=65)
+  Stan_cached_native: median 18.32 us over 65 rounds
+  RK_rk532_staged: median 30.60 us over 65 rounds
+  RK_basis_staged: median 29.44 us over 65 rounds
+  RK_normaliser_prepared: median 29.55 us over 65 rounds
+all_composed_SE_length100_basis16
+  normaliser_prepared / basis_staged: 0.875 (95% CI 0.849-0.933; quartiles 0.803-1.059; n=65)
+  basis_staged / rk532_staged: 0.992 (95% CI 0.974-1.030; quartiles 0.853-1.133; n=65)
+  normaliser_prepared / rk532_staged: 0.883 (95% CI 0.835-0.913; quartiles 0.785-0.995; n=65)
+  normaliser_prepared / Stan_cached_native: 1.541 (95% CI 1.410-1.615; quartiles 1.317-1.808; n=65)
+  basis_staged / Stan_cached_native: 1.689 (95% CI 1.599-1.796; quartiles 1.477-1.923; n=65)
+  Stan_cached_native: median 20.67 us over 65 rounds
+  RK_rk532_staged: median 35.73 us over 65 rounds
+  RK_basis_staged: median 35.14 us over 65 rounds
+  RK_normaliser_prepared: median 32.87 us over 65 rounds
+gt2_rep2_nb2_matern32
+  normaliser_prepared / basis_staged: 1.002 (95% CI 0.971-1.038; quartiles 0.908-1.108; n=65)
+  basis_staged / rk532_staged: 0.963 (95% CI 0.918-1.033; quartiles 0.862-1.098; n=65)
+  normaliser_prepared / rk532_staged: 1.003 (95% CI 0.938-1.058; quartiles 0.874-1.126; n=65)
+  normaliser_prepared / Stan_cached_native: 1.498 (95% CI 1.411-1.553; quartiles 1.284-1.629; n=65)
+  basis_staged / Stan_cached_native: 1.527 (95% CI 1.363-1.588; quartiles 1.195-1.676; n=65)
+  Stan_cached_native: median 8.04 us over 65 rounds
+  RK_rk532_staged: median 12.37 us over 65 rounds
+  RK_basis_staged: median 11.84 us over 65 rounds
+  RK_normaliser_prepared: median 11.64 us over 65 rounds
+1-minute load before each repeat: 31.2-33.4

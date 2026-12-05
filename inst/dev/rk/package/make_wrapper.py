@@ -3,13 +3,15 @@
 
 Usage: make_wrapper.py SCHEMA_JSON OUTPUT_CPP
 
-It includes gp_staged.cpp, gp_basis.cpp and the trajectory cuts. For the
-density gp_staged(inputs..., basis, double* value), which takes the prepared
-GP basis, it adds gp_staged_value(inputs..., basis), which returns NaN on a
-nonzero status, and gp_staged_gradient(inputs..., basis, double* dq), which
-zeroes dq and asks Enzyme for the reverse derivative with only q active
-(enzyme_dup) and every other argument, the basis included, constant
-(enzyme_const). No derivative is written by hand; no runtime activity.
+It includes the density, the two data-only cuts (gp_basis and
+count_log_normaliser) and the trajectory cuts. For the density
+gp_staged(inputs..., basis, normaliser, double* value), which takes both
+prepared inputs, it adds gp_staged_value(inputs..., basis, normaliser), which
+returns NaN on a nonzero status, and gp_staged_gradient(inputs..., basis,
+normaliser, double* dq), which zeroes dq and asks Enzyme for the reverse
+derivative with only q active (enzyme_dup) and every other argument, the
+prepared inputs included, constant (enzyme_const). No derivative is written
+by hand; no runtime activity.
 """
 import json
 import sys
@@ -44,9 +46,11 @@ def wrappers(name, fields):
 
 
 text = ('#include "gp_staged.cpp"\n#include "gp_basis.cpp"\n'
+        '#include "count_log_normaliser.cpp"\n'
         + ''.join(f'#include "epinow2_{port}.cpp"\n' for port in schema['trajectories'])
         + 'extern "C" {\nextern int enzyme_dup, enzyme_const;\nvoid __enzyme_autodiff(void*, ...);\n'
-        + wrappers("gp_staged", inputs + [["gp_basis", "Vector{Float64}"]])
+        + wrappers("gp_staged", inputs + [["gp_basis", "Vector{Float64}"],
+                                          ["count_log_normaliser", "Float64"]])
         + "}\n")
 with open(output_path, "w") as out:
     out.write(text)
