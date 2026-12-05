@@ -41,6 +41,7 @@
 
 - Fixed the developer RK model to ignore retained breakpoint labels when
   breakpoints are disabled.
+- Fixed `filter_leading_zeros()` to handle grouping columns named `V1`.
 - Fixed `fill_missing()` to complete dates within each observed group without
   inventing combinations of grouping values or extending other groups' ranges.
 - Fixed prior smoothing to retain the replacement of initial missing
