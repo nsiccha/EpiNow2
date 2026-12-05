@@ -40,19 +40,17 @@ for (point in reference$points) {
   before <- bytes(x)
   basis <- basis_cut(x$data)
   saved_basis <- bytes(basis)
-  for (mode in c("full", "staged")) {
-    result <- evaluate(x$q, x$data, mode, basis)
+  result <- evaluate(x$q, x$data, basis)
+  stopifnot(
+    bits(result$value) == point$value_bits,
+    bits(result$gradient) == point$gradient_bits
+  )
+  for (repeat_id in 1:3) {
     stopifnot(
-      bits(result$value) == point$value_bits,
-      bits(result$gradient) == point$gradient_bits
+      identical(evaluate(x$q, x$data, basis), result),
+      identical(bytes(x), before),
+      identical(bytes(basis), saved_basis)
     )
-    for (repeat_id in 1:3) {
-      stopifnot(
-        identical(evaluate(x$q, x$data, mode, basis), result),
-        identical(bytes(x), before),
-        identical(bytes(basis), saved_basis)
-      )
-    }
   }
 }
 cat("DEVELOPER_BIT_IDENTITY_PASS", length(reference$points), "points\n")
@@ -69,17 +67,15 @@ for (name in names(builders)) {
   offsets <- numeric()
   for (point in group$points) {
     before <- bytes(list(point$q, mapping$data, basis))
-    full <- evaluate(point$q, mapping$data, "full", NULL)
-    staged <- evaluate(point$q, mapping$data, "staged", basis)
-    stopifnot(identical(full, staged))
-    offsets <- c(offsets, point$value - full$value)
-    residual <- point$gradient - full$gradient - point$growth_attribution
+    result <- evaluate(point$q, mapping$data, basis)
+    offsets <- c(offsets, point$value - result$value)
+    residual <- point$gradient - result$gradient - point$growth_attribution
     stopifnot(
       max(c(0, abs(residual))) <= 5e-7,
       scaled(residual, numeric(length(residual))) <= 5e-7,
       max(c(0, abs(residual) / (1 + abs(point$gradient)))) <= 2e-7
     )
-    trajectories <- trajectory_cut(point$q, mapping$data)
+    trajectories <- trajectory_cut(point$q, mapping$data, basis)
     stopifnot(identical(
       names(trajectories),
       c(
@@ -106,8 +102,8 @@ for (name in names(builders)) {
       ) <= 1e-10)
     }
     stopifnot(
-      identical(trajectory_cut(point$q, mapping$data), trajectories),
-      identical(evaluate(point$q, mapping$data, "full", NULL), full),
+      identical(trajectory_cut(point$q, mapping$data, basis), trajectories),
+      identical(evaluate(point$q, mapping$data, basis), result),
       identical(bytes(list(point$q, mapping$data, basis)), before)
     )
   }
@@ -121,7 +117,7 @@ group <- builders$matern32
 q <- group$points[[1]]$q
 data <- group$data
 basis <- basis_cut(data)
-expected <- evaluate(q, data, "full", NULL)
+expected <- evaluate(q, data, basis)
 bad <- function(expr) {
   caught <- tryCatch(
     {
@@ -130,16 +126,17 @@ bad <- function(expr) {
     },
     error = function(e) TRUE
   )
-  stopifnot(caught, identical(evaluate(q, data, "full", NULL), expected))
+  stopifnot(caught, identical(evaluate(q, data, basis), expected))
 }
-bad(evaluate(q, data, "unknown", NULL))
-bad(evaluate("wrong type", data, "full", NULL))
-bad(evaluate(q[-length(q)], data, "full", NULL))
-bad(evaluate(q, NULL, "full", NULL))
-bad(evaluate(q, within(data, case_times <- integer()), "full", NULL))
-bad(evaluate(q, within(data, week_effect <- NA_integer_), "full", NULL))
-bad(evaluate(q, within(data, gp_on <- 2), "full", NULL))
-bad(evaluate(q, data, "staged", numeric()))
+bad(evaluate("wrong type", data, basis))
+bad(evaluate(q[-length(q)], data, basis))
+bad(evaluate(q, NULL, basis))
+bad(evaluate(q, within(data, case_times <- integer()), basis))
+bad(evaluate(q, within(data, week_effect <- NA_integer_), basis))
+bad(evaluate(q, within(data, gp_on <- 2), basis))
+bad(evaluate(q, data, numeric()))
+bad(evaluate(q, data, "not a basis"))
 bad(basis_cut(within(data, gp_M <- -1)))
-bad(trajectory_cut(q[-length(q)], data))
-cat("BOUNDARY_RECOVERY_PASS 10 cases; fits 0 chains 0\n")
+bad(trajectory_cut(q[-length(q)], data, basis))
+bad(trajectory_cut(q, data, numeric()))
+cat("BOUNDARY_RECOVERY_PASS 11 cases; fits 0 chains 0\n")

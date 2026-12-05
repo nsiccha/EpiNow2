@@ -9,18 +9,29 @@ completed with two warnings and five notes, detailed below. Adoption of the
 later Enzyme cache-reservation repair awaits an upstream fix: its full-model
 static differentiation fails with `Illegal replace ficticious phi`.
 
-The generated sources contain the full and staged log density, their ordinary
-static-Enzyme gradients, the data-only GP basis, and the deterministic `R`,
-`infections`, `reports`, `obs_reports`, `R_adj`, `gen_R` and `r` trajectories.
-The staged density accepts the basis as data. Both gradients differentiate
-only the unconstrained parameter vector. There are no handwritten derivatives
-or runtime-activity overrides.
+The generated sources contain the log density and its ordinary static-Enzyme
+gradient, the data-only GP basis, and the deterministic `R`, `infections`,
+`reports`, `obs_reports`, `R_adj`, `gen_R` and `r` trajectories. The basis is
+its own cut: a caller prepares it once per data set with `.rk_basis()`, and
+the density (`.rk_evaluate(q, data, basis)`, C symbol `gp_staged`) and the
+trajectories (`.rk_trajectories(q, data, basis)`) take it as an input, so no
+call rebuilds it. Native Stan likewise builds its basis once, in
+`transformed data`. The gradient differentiates only the unconstrained
+parameter vector. There are no handwritten derivatives or runtime-activity
+overrides.
+
+Generations before this layout also compiled a full density cut that rebuilt
+the basis on every call, selected by a `mode` argument, and trajectories that
+rebuilt it too. No fit needs either, so the generator no longer emits them.
+The sources under `src/` remain the earlier generation until the next
+regeneration is adopted; the installed results below describe that generation.
 
 `R/rk.R` maps the package's own Stan data to the kernel inputs and permutes
 unconstrained coordinates. It contains no model equation or derivative.
-`src/rk_exports.cpp` registers private calls alongside the Stan modules through
-rstantools and Rcpp. The schema generates the C marshalling and ABI header.
-The C source from LLVM-CBE is copied without modification.
+`rk_exports.cpp` is generated with the bridge and registers private calls
+alongside the Stan modules through rstantools and Rcpp. The schema generates
+the C marshalling, the exports and the ABI header. The C source from LLVM-CBE
+is copied without modification.
 
 ## Regeneration
 

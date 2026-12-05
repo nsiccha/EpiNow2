@@ -132,6 +132,23 @@ class RegenerationTests(unittest.TestCase):
         self.assertEqual(
             self.installed.read_text(), "accepted package source\n")
 
+    def test_cuts_take_the_prepared_basis(self):
+        """No cut rebuilds the data-only GP basis on each call."""
+        output = self.generate("layout", "--stage-only")
+        wrapper = (output / "emit/enzyme-wrapper.cpp").read_text()
+        abi = (output / "generated/rk_model_abi.h").read_text()
+        exports = (output / "generated/rk_exports.cpp").read_text()
+        self.assertNotIn("gp_full", wrapper + abi + exports)
+        self.assertIn(
+            "uint32_t epinow2_R(void *q, uint64_t q_n, uint64_t n_time, "
+            "void *basis, uint64_t basis_n, void *result, uint64_t capacity, "
+            "void *length);", abi)
+        self.assertIn("SEXP epinow2_rk_evaluate(SEXP q, SEXP data, SEXP basis)",
+                      exports)
+        self.assertIn(
+            "SEXP epinow2_rk_trajectories(SEXP q, SEXP data, SEXP basis)",
+            exports)
+
     def test_exporter_changes_are_refused_before_export(self):
         self.exporter.write_text("# changed source\n")
         with self.assertRaisesRegex(RuntimeError, "exporter differs"):

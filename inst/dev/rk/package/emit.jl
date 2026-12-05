@@ -1,5 +1,7 @@
 # Emit private package cuts of the one authored model through the public RK
 # HAVE/WANT interface. Every dimension and numeric setting stays a runtime input.
+# The data-only GP basis is its own cut; the density and every trajectory take
+# it as a HAVE, so it is built once per data set rather than on every call.
 using ReactiveKernels, ReactiveKernelsDistributionKernels, SHA, TOML
 
 const BASIS_HAVE = (:gp_on, :gp_M, :gp_L, :n_time, :n_centre, :gp_stationary,
@@ -36,10 +38,9 @@ function emit_package(model, out, inventory_path)
     spec = Base.invokelatest(getfield, Main, :primary_rt_delay)
     fixture = Base.invokelatest(getfield(Main, :primary_rt_delay_fixture))
     inputs = Tuple(keys(fixture))
+    prepared = (inputs..., :gp_basis)
     sources = Pair{String, String}[
-        "gp_full" => cpp_source(spec; have = inputs, want = :log_density,
-            name = :gp_full, runtime = :portable),
-        "gp_staged" => cpp_source(spec; have = (inputs..., :gp_basis),
+        "gp_staged" => cpp_source(spec; have = prepared,
             want = :log_density, name = :gp_staged, runtime = :portable),
         "gp_basis" => cpp_source(spec; have = BASIS_HAVE, want = :gp_basis,
             name = :gp_basis, runtime = :portable),
@@ -48,7 +49,7 @@ function emit_package(model, out, inventory_path)
         println("emitting trajectory ", port)
         flush(stdout)
         name = Symbol("epinow2_", port)
-        push!(sources, string(name) => cpp_source(spec; have = inputs,
+        push!(sources, string(name) => cpp_source(spec; have = prepared,
             want = port, name, runtime = :portable))
     end
     @assert model_hash == bytes2hex(sha256(read(model)))
