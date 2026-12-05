@@ -993,6 +993,7 @@ end
         end
         out
     end
+    # Each observation's log-density without its count normaliser -log(y!).
     log_lik = begin
         terms = zeros(length(cases))
         for i in eachindex(cases)
@@ -1000,14 +1001,25 @@ end
             terms[i] = obs_weight * if observation_family == 1
                 # Upstream reporting_phi has no density clamp or RNG fallback.
                 phi = 1.0 / (dispersion * dispersion)
-                negative_binomial2(rate, phi).logpdf(cases[i])
+                negative_binomial2(rate, phi).logkernel(cases[i])
             else
-                poisson(rate).logpdf(cases[i])
+                poisson(rate).logkernel(cases[i])
             end
         end
         terms
     end
-    log_density = log_prior + sum(log_lik)
+    # The weighted normalisers read only data. As their own recipe a caller can
+    # prepare them once per data set, as it does gp_basis.
+    count_log_normaliser = begin
+        total = 0.0
+        for i in eachindex(cases)
+            total += obs_weight * (observation_family == 1 ?
+                negative_binomial2(;).lognormalizer(cases[i]) :
+                poisson(;).lognormalizer(cases[i]))
+        end
+        total
+    end
+    log_density = log_prior + sum(log_lik) + count_log_normaliser
     return log_density
 end
 
