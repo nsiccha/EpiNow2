@@ -53,6 +53,11 @@ are bit-identical to `nat-olm` at 354/354 points (66,795 values per build),
 including `epinow2_r`'s `long double` check, which is fp128 on wasm. Against
 `nat-pkg` they differ by at most 1.2e-14.
 
+**ReactiveKernels 0.1.539** (`../rk0539-long-double/`), which removes `long
+double`: its wasm32 build (Enzyme `d446e665`, 464 `realloc` calls renamed)
+needs no fp128 helpers, is 560 KB (167 KB gzip -9), and its density, gradient
+and trajectory outputs are byte-identical to the 0.1.532 module's.
+
 **Browsers** (`browsers.txt`, `run_browsers.sh`, `browser.html`,
 `serve.py`): one page runs `core.mjs`, the same driver Node uses. Each
 browser's density, gradient and trajectory output is byte-identical to
