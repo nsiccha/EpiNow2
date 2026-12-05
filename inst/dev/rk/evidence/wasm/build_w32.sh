@@ -3,10 +3,12 @@
 # commands as the staged generation (export/commands.json) with
 # --target=wasm32-wasip1 against the wasi-sdk 34 sysroot, then the same
 # Enzyme pass and O2 pipeline, then wasm32 code generation. No llvm-cbe step.
-# Enzyme up to d446e665 declares realloc(ptr, i64) on wasm32 (size_t is 32
-# bits there), which wasm-ld turns into traps; for measurement only, its calls
-# are then renamed to realloc64_shim.c's rk_measure_realloc64 (see the README).
-# A plugin that declares realloc(ptr, i32) is linked without the shim.
+# Enzyme bd648461 and later declare its cache-growth realloc with wasm32's
+# size_t, realloc(ptr, i32), and the build links it as it is. Enzyme up to
+# d446e665 declares realloc(ptr, i64), which wasm-ld turns into traps: such a
+# plugin is refused unless RK_MEASURE_REALLOC_SHIM=1, which renames its calls
+# to realloc64_shim.c's rk_measure_realloc64. That shim only reproduces the
+# earlier measurements (see the README); it is not part of any delivery.
 # Usage: build_w32.sh STAGED_DIR ENZYME_PLUGIN SYSROOT OUT_DIR WORK_DIR CRT_SRC
 #   WORK_DIR holds harness.c, rk_model_abi.h, digamma.c and the wasm32
 #   openlibm (olm/w32) and compiler-rt tf builtins (crt/libtf-wasm32.a);
@@ -31,14 +33,21 @@ grep -m1 '^target datalayout' "$O/primal.ll"
 echo "realloc call sites: $(grep -c 'call .*@realloc(' "$O/optimized.ll" || true)"
 SHIM=()
 if grep -qx 'declare ptr @realloc(ptr, i64) local_unnamed_addr' "$O/optimized.ll"; then
-  echo "realloc declared (ptr, i64): renamed to the measurement shim"
+  if [ "${RK_MEASURE_REALLOC_SHIM:-0}" != 1 ]; then
+    echo "realloc declared (ptr, i64): this Enzyme predates bd648461; use bd648461 or later," >&2
+    echo "or set RK_MEASURE_REALLOC_SHIM=1 to reproduce a measurement with the shim" >&2
+    exit 1
+  fi
+  echo "realloc declared (ptr, i64): renamed to the measurement shim (RK_MEASURE_REALLOC_SHIM=1)"
   sed 's/@realloc(/@rk_measure_realloc64(/g' "$O/optimized.ll" > "$O/kernel-input.ll"
   clang-21 "${T[@]}" -O2 -c "$HERE/realloc64_shim.c" -o "$O/realloc64-shim.o"
   SHIM=("$O/realloc64-shim.o")
+  REALLOC=measurement-shim
 elif grep -qE '^declare [^@]*ptr @realloc\(ptr[^,]*, i32[^)]*\)' "$O/optimized.ll" \
   || ! grep -q '@realloc(' "$O/optimized.ll"; then
   echo "realloc declared with wasm32's size type, or not used: no shim"
   cp "$O/optimized.ll" "$O/kernel-input.ll"
+  REALLOC=$(grep -q '@realloc(' "$O/optimized.ll" && echo size_t || echo unused)
 else
   grep '^declare.*@realloc' "$O/optimized.ll"
   echo "unexpected realloc declaration" >&2
@@ -60,3 +69,16 @@ wasm-ld-21 --no-entry -z stack-size=8388608 \
   "$W/olm/w32/libopenlibm.a" "$W/crt/libtf-wasm32.a" "$SYSROOT/lib/wasm32-wasip1/libc.a"
 ls -la "$O/epinow2-w32.wasm"
 sha256sum "$O/epinow2-w32.wasm"
+# What the module was built from, for ../../browser/build_page.sh.
+python3 - "$S/provenance.json" "$ENZ" "$REALLOC" "$O/epinow2-w32.wasm" "$O/build.json" <<'PY'
+import hashlib, json, sys
+provenance, plugin, realloc, wasm, out = sys.argv[1:]
+p = json.load(open(provenance))
+sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
+json.dump({"model_commit": p["model_commit"],
+           "rk_version": p["shared_exporter"]["version"],
+           "rk_commit": p["shared_exporter"]["commit"],
+           "enzyme_plugin_sha256": sha(plugin), "realloc": realloc,
+           "wasm_sha256": sha(wasm)}, open(out, "w"), indent=1)
+PY
+cat "$O/build.json"

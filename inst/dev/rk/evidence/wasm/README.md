@@ -26,14 +26,17 @@ gives wasm32 IR, with no change to ReactiveKernels. The sysroot is
 Neither module imports anything. Sizes: wasm32 566 KB (169 KB gzip -9),
 wasm64 748 KB (214 KB).
 
-**One Enzyme defect, worked around for measurement only.** Enzyme's cache
-growth declares `realloc(ptr, i64)` on every target. On wasm32, `size_t` is
-32 bits, so wasm-ld replaces all 457 calls with traps. A 20-line reproducer
-shows the same declaration on i686 and armv7 and the trap on wasm32
-(`~/scratch/kb-agent-artifacts/EpiNow2-rk/enzyme-realloc-wasm32/`); it is
-reported to Enzyme. `build_w32.sh` renames the calls to
-`realloc64_shim.c`'s wrapper, and checks that the declaration is still the
-defective one. Two compiler-rt 21.1.8 builtins (`ashlti3`, `lshrti3`) and
+**One Enzyme defect, fixed in Enzyme `bd648461`.** Up to `d446e665`,
+Enzyme's cache growth declares `realloc(ptr, i64)` on every target. On
+wasm32, `size_t` is 32 bits, so wasm-ld replaces all 457 calls with traps. A
+20-line reproducer shows the same declaration on i686 and armv7 and the trap
+on wasm32 (`~/scratch/kb-agent-artifacts/EpiNow2-rk/enzyme-realloc-wasm32/`).
+The fix landed on public `nsiccha/Enzyme` `dogfood` as `bd648461`, on top of
+`d446e665`. It declares the size with the target's `size_t`. With a plugin
+from before the fix, `build_w32.sh` stops, unless `RK_MEASURE_REALLOC_SHIM=1`
+asks it to rename the calls to `realloc64_shim.c`'s wrapper. That only
+reproduces the measurements below that used the shim. `build_w32.sh` also
+writes `build.json` beside the module, recording what it was built from. Two compiler-rt 21.1.8 builtins (`ashlti3`, `lshrti3`) and
 `fp_mode` complete the `long double` (fp128) helpers that `epinow2_r` needs.
 
 ## Results (`results/`)
@@ -58,15 +61,19 @@ double`: its wasm32 build (Enzyme `d446e665`, 464 `realloc` calls renamed)
 needs no fp128 helpers, is 560 KB (167 KB gzip -9), and its density, gradient
 and trajectory outputs are byte-identical to the 0.1.532 module's.
 
-**Enzyme's fix, ahead of landing** (`enzyme-bd648461.txt`). Enzyme `bd648461` is
-the snag handler's unlanded fix on `d446e665`. With its plugin (SHA-256
-`23cc32dc…`), all 464 cache-growth calls in the 0.1.539 build declare
-`realloc(ptr, i32)`. `build_w32.sh` then links without the shim, and `wasm-ld`
-gives no warning. The module's density, gradient and trajectory outputs are
-byte-identical to the shimmed module's (354 points, 2,478 trajectory calls). The
-browser page gives identical values and gradient bits in Chrome, Firefox and
-WebKit. `build_w32.sh` uses the shim only when it finds the defective `i64`
-declaration.
+**Enzyme's fix** (`enzyme-bd648461.txt`). It was measured before it landed,
+with a plugin (SHA-256 `23cc32dc…`) built from `bd648461`, the same commit
+that was then published. With it, all 464 cache-growth calls in the 0.1.539
+build declare `realloc(ptr, i32)`. The module links without the shim, and
+`wasm-ld` gives no warning. Its density, gradient and trajectory outputs are
+byte-identical to the shimmed module's (354 points, 2,478 trajectory calls).
+The browser page gives identical values and gradient bits in Chrome, Firefox
+and WebKit.
+
+**ReactiveKernels 0.1.541 with Enzyme `bd648461`** (`../rk0541-shared-slot/`).
+This build (`ef5a46d6…`, 546 KB, 158 KB gzip -9) is the browser page's
+module. Its density, gradient and trajectory outputs are byte-identical to
+the 0.1.539 module's.
 
 **Browsers** (`browsers.txt`, `run_browsers.sh`, `browser.html`,
 `serve.py`): one page runs `core.mjs`, the same driver Node uses. Each

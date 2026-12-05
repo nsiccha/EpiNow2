@@ -44,6 +44,13 @@ These match RK's figures exactly: 25 `malloc` calls per gradient fewer than
 and their sizes are unchanged from 0.1.539. Timing was not measured; the host
 load was about 18–21 on 16 cores.
 
+**Enzyme's landed `realloc` fix** (`bd648461`, on `d446e665`) leaves this
+native build unchanged. Re-running the staging's Enzyme pass and O2 on its
+`primal.ll` with the `bd648461` plugin (SHA-256 `23cc32dc…`) gives
+`enzyme.ll` and `optimized.ll` identical to the staged ones, apart from the
+ModuleID line. On x86_64, `size_t` is already 64 bits. The package can take
+`bd648461` without staging again.
+
 The staged output is in `.cache/rk/package-integration/rk0541/`. Its durable
 archive is `~/scratch/kb-agent-artifacts/EpiNow2-rk/rk0541-shared-slot/staged-normaliser-input.tar.zst`
 (SHA-256 `bc9be299…`).

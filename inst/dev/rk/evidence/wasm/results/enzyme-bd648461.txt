@@ -15,3 +15,5 @@ browser page (../../browser/run_page_check.sh) with this module:
   chrome: values and gradient bits identical to the shimmed module's: True; worst scaled difference from Stan 1.637e-13
   firefox: values and gradient bits identical to the shimmed module's: True; worst scaled difference from Stan 1.637e-13
   webkit: values and gradient bits identical to the shimmed module's: True; worst scaled difference from Stan 1.637e-13
+# landed: bd648461 was published unchanged on public nsiccha/Enzyme dogfood (5 December 2026);
+# the plugin above was built from that commit, so this measurement applies to the landed fix.
