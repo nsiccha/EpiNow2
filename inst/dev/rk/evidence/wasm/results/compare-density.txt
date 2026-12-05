@@ -1,0 +1,8 @@
+out-nat-pkg.txt: statuses [0]; vs developer reference: max value scaled error 5.33e-15, max gradient scaled error 8.23e-14, bit-identical points 34/354
+out-nat-olm.txt: statuses [0]; vs developer reference: max value scaled error 4.93e-15, max gradient scaled error 2.93e-13, bit-identical points 9/354; vs out-nat-pkg.txt: bit-identical points 12/354, max value scaled difference 4.06e-15, max gradient scaled difference 2.93e-13
+out-w64.txt: statuses [0]; vs developer reference: max value scaled error 4.93e-15, max gradient scaled error 2.93e-13, bit-identical points 9/354; vs out-nat-pkg.txt: bit-identical points 12/354, max value scaled difference 4.06e-15, max gradient scaled difference 2.93e-13
+out-w32cpp.txt: statuses [0]; vs developer reference: max value scaled error 4.93e-15, max gradient scaled error 2.93e-13, bit-identical points 7/354; vs out-nat-pkg.txt: bit-identical points 9/354, max value scaled difference 4.06e-15, max gradient scaled difference 2.93e-13
+
+# against the native build with the same libm (openlibm 0.8.8, test digamma.c)
+out-w64.txt: statuses [0]; vs developer reference: max value scaled error 4.93e-15, max gradient scaled error 2.93e-13, bit-identical points 9/354; vs out-nat-olm.txt: bit-identical points 354/354, max value scaled difference 0, max gradient scaled difference 0
+out-w32cpp.txt: statuses [0]; vs developer reference: max value scaled error 4.93e-15, max gradient scaled error 2.93e-13, bit-identical points 7/354; vs out-nat-olm.txt: bit-identical points 122/354, max value scaled difference 0, max gradient scaled difference 4.82e-15

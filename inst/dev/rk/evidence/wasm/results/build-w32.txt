@@ -1,0 +1,7 @@
+Ubuntu clang version 21.1.8 (6ubuntu1)
+360900657d2c25db1cc295f260c37b40f8c8544d02fc06fc43d82c3efa7ef565  /home/niko/scratch/kb-agent-artifacts/Enzyme-snag.fb66e8f3-epinow2-fa0c3cb0/verify-9b12ed29/LLVMEnzyme-21-9b12ed29.so
+enzyme: 1.35 s, 163392 KB
+O2: 2.90 s, 110280 KB
+realloc(ptr, i64) call sites: 457
+codegen: 17.82 s, 328292 KB
+ee4394fa0c833aa74f1fb67bdfeea419b3a1fd872e96778ef5bd1c9001a7e2fe  /home/niko/scratch/kb-agent-tmp/EpiNow2-rk/claude-1000/s/850121360904/scratchpad/wasm/w32cpp/epinow2-w32.wasm

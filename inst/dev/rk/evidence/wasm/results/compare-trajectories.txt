@@ -1,0 +1,24 @@
+traj-w64.txt against traj-nat-olm.txt:
+  epinow2_R: 354/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 0
+  epinow2_infections: 354/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 0
+  epinow2_reports: 354/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 0
+  epinow2_obs_reports: 354/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 0
+  epinow2_R_adj: 354/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 0
+  epinow2_gen_R: 354/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 0
+  epinow2_r: 354/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 0
+traj-w32cpp.txt against traj-nat-olm.txt:
+  epinow2_R: 354/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 0
+  epinow2_infections: 354/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 0
+  epinow2_reports: 354/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 0
+  epinow2_obs_reports: 354/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 0
+  epinow2_R_adj: 354/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 0
+  epinow2_gen_R: 354/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 0
+  epinow2_r: 354/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 0
+traj-nat-pkg.txt against traj-nat-olm.txt:
+  epinow2_R: 153/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 1.11e-16
+  epinow2_infections: 114/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 4.75e-15
+  epinow2_reports: 115/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 1.17e-14
+  epinow2_obs_reports: 114/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 1.17e-14
+  epinow2_R_adj: 105/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 9.98e-16
+  epinow2_gen_R: 325/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 1e-15
+  epinow2_r: 89/354 bit-identical, status mismatches 0, length mismatches 0, max scaled difference 3.46e-15
