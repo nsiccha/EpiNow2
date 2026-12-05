@@ -1,10 +1,9 @@
 # A browser page for the emitted EpiNow2 model
 
 Development page for todo `0jmoxph` (decision `11ktae0`: the inputs are
-prepared once in R; no sampler yet). Not a release: the wasm32 module still
-needs the measurement shim for Enzyme's `realloc(ptr, i64)` declaration (snag
-`static-enzyme-de-f52ae73a`, see `../evidence/wasm/README.md`). Built and
-checked on gordito on 5 December 2026. No fit or chain ran.
+prepared once in R; no sampler yet). It is not a release: making it public
+needs its own decision. Built and checked on gordito on 5 December 2026. No
+fit or chain ran.
 
 **What it shows.** The data and settings of EpiNow2's documented
 `estimate_infections` example (`example_confirmed[1:40]`, its generation
@@ -33,7 +32,11 @@ counts as orange dots. A table view lists every value. The page also shows:
 - `build_page.sh STAGED_DIR WASM_MODULE INPUTS_JSON SITE_DIR` assembles the
   static site. It writes `model.json`, which holds the input schema and the
   trajectory ports in the ABI order, and is checked against the staged
-  `schema.json`.
+  `schema.json`. `model.json` also carries the `build.json` that
+  `build_w32.sh` writes beside the module: the model commit, the RK version
+  and commit, the Enzyme plugin's SHA-256, and how `realloc` is linked. Its
+  module hash must match. The page's About section shows these facts, and
+  says so if a measurement shim was used.
 - `model.mjs` serialises each draw in `make_harness.py`'s `points.bin` layout
   and calls the harness's exports (`run_point`, `run_trajectory`,
   `repeat_gradient`). The module computes the basis and count normaliser
@@ -47,10 +50,18 @@ counts as orange dots. A table view lists every value. The page also shows:
   MiniBrowser under Xvfb. It uses `../evidence/wasm/serve.py` and launches
   the browsers as `run_browsers.sh` does.
 
-The module is the wasm32 build of the RK 0.1.539 staging
-(`../rk0539-long-double/`), made by `../evidence/wasm/build_w32.sh`:
-`epinow2.wasm`, SHA-256 `c60ac900…`, 547 KB. A durable copy is
-`~/scratch/kb-agent-artifacts/EpiNow2-rk/wasm-check/round2-20261205/epinow2-w32cpp539.wasm`.
+The module is the wasm32 build of the RK 0.1.541 staging
+(`../evidence/rk0541-shared-slot/`), made by `../evidence/wasm/build_w32.sh`
+with Enzyme `bd648461`. That commit is Enzyme's landed `realloc` fix, so no
+shim is used. The module is `epinow2.wasm`, SHA-256 `ef5a46d6…`, 546 KB
+(158 KB gzip -9). A durable copy is
+`~/scratch/kb-agent-artifacts/EpiNow2-rk/wasm-check/round2-20261205/epinow2-w32cpp541-enzyme-bd648461.wasm`.
+
+The page was first built on the RK 0.1.539 module with Enzyme `d446e665` and
+the measurement shim (`c60ac900…`, `epinow2-w32cpp539.wasm` in the same
+folder). The current module gives the same values and gradient bits in every
+browser. Its density, gradient and trajectory outputs at the 354 developer
+points are byte-identical to that module's.
 
 ## Results (`results/`)
 
@@ -60,17 +71,22 @@ trajectories agree with Stan's to at most 1.6e-13 scaled
 accepts 1e-10.
 
 **Browsers.** Chrome, Firefox and WebKit give the same 12 log densities and
-gradient bits, and Node gives the same values and gradient bits. Warm gradient time at draw 1 (47
-days, 60 parameters) is 74–140 µs, depending on browser and run. That spread
-reflects the host load on gordito (load ~15 on 16 cores) as much as the
-engines, so the figures are not a benchmark.
+gradient bits, and Node gives the same values and gradient bits. Warm
+gradient time at draw 1 (47 days, 60 parameters) was 57–295 µs, depending on
+browser and run. That spread reflects the host load on gordito (15–22 on 16
+cores) as much as the engines, so the figures are not a benchmark.
 
 **Screenshots** (Chrome for Testing, CDP driver of the screenshot-app skill):
-- light 1400 px and dark 980 px are kept here;
-- all eight captures (light and dark at 1400 and 980 px, before and after the
-  interaction) are in the durable folder. The interaction selects draw 3,
-  moves the crosshair to 19 March, which shows the tooltip, and opens the
-  table, which has 61 rows.
+- light 1400 px (current module, About section included) and dark 980 px
+  (the interaction, captured on the earlier module) are kept here;
+- all the captures are in the durable folder
+  `~/scratch/kb-agent-artifacts/EpiNow2-rk/browser-page-20261205/`:
+  - `shots/` has eight from the earlier module: light and dark at 1400 and
+    980 px, before and after the interaction. The interaction selects draw 3,
+    moves the crosshair to 19 March, which shows the tooltip, and opens the
+    table, which has 61 rows.
+  - `shots541/` has eight from the current module: the same widths and
+    themes, with the About section scrolled into view.
 
 At both widths the page fits the window, and the theme controls agreed with
 the requested theme.
@@ -86,5 +102,5 @@ without R or Stan. `prepare.log` is its preparation run: one compute token,
   also needs an explicit lifting of the no-fits rule for runs in the
   browser. Decision `11ktae0` was answered "no preference", which does not
   lift a stated rule.
-- **Publication.** It needs the Enzyme fix, or a decision, and a separate
-  decision to make the page public.
+- **Publication.** Enzyme's fix has landed, so no workaround is left in the
+  build. Making the page public needs a separate decision.

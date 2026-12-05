@@ -406,15 +406,19 @@ async function main() {
 
 function writeAbout(model, inputs) {
   const about = $('about');
+  const build = model.build;
   const heading = document.createElement('h2');
   heading.textContent = 'About this page';
   const list = document.createElement('ul');
   for (const text of [
     `Data and settings: ${inputs.description}`,
     `EpiNow2 ${inputs.epinow2_version} prepared the data; ${inputs.observed_days} days of data from ${inputs.first_date}, a ${inputs.horizon}-day forecast and ${inputs.seeding_time} seeding days.`,
-    `Model: the ReactiveKernels 0.1.539 emission with static Enzyme gradients, compiled to wasm32 (${(model.wasm_bytes / 1024).toFixed(0)} KB, SHA-256 ${model.wasm_sha256.slice(0, 12)}…). It imports nothing: the maths library (openlibm) and the allocator are compiled in.`,
+    `Model: the ReactiveKernels ${build.rk_version} emission with static Enzyme gradients (plugin SHA-256 ${build.enzyme_plugin_sha256.slice(0, 12)}…), compiled to wasm32 (${(model.wasm_bytes / 1024).toFixed(0)} KB, SHA-256 ${model.wasm_sha256.slice(0, 12)}…). It imports nothing: the maths library (openlibm) and the allocator are compiled in.`,
     'The comparison with Stan uses Stan\'s own trajectories (R, infections, reports, obs_reports) at the same parameter values, recorded when the inputs were prepared.',
-    'Development build: Enzyme\'s gradient code declares realloc with a 64-bit size, which 32-bit WebAssembly rejects; this build routes those calls through a labelled measurement shim until Enzyme is fixed. Its digamma is a test implementation, not R\'s.',
+    ...(build.realloc === 'measurement-shim'
+      ? ['Measurement build: this Enzyme declares realloc with a 64-bit size, which 32-bit WebAssembly rejects, so those calls go through a labelled measurement shim.']
+      : []),
+    'Development build: its digamma is a test implementation, not R\'s.',
   ]) {
     const item = document.createElement('li');
     item.textContent = text;
