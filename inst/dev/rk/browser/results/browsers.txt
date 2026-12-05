@@ -10,3 +10,4 @@ log density per draw (up to a constant): -52325.25860600395 -234876.7306891434 -
 trajectory lengths: {"R": 47, "infections": 61, "reports": 47, "obs_reports": 40, "R_adj": 47, "gen_R": 0, "r": 46}
 sha256 of the concatenated gradient bits (all draws): c18b68149177981297e2577a75f7f81dd8ff4a61e6423e74c5a3c38321352566
 values and gradient bits identical to the earlier module's (RK 0.1.539, Enzyme d446e665 with the measurement shim, SHA-256 c60ac900...) in every browser: True
+fit worker (fit_worker.mjs, same module, rerun of run_page_check.sh): it evaluated the 12 draws with the page's values and gradient bits, per browser: chrome True (451 ms), firefox True (533 ms), webkit True (547 ms); values, gradient bits and the Stan difference unchanged; the fit control is switched off

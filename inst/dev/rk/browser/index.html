@@ -124,6 +124,11 @@ th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--gr
 th:first-child, td:first-child { text-align: left; }
 th { color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; background: var(--surface-1); }
 .about { color: var(--text-secondary); font-size: 13px; margin-top: 24px; max-width: 80ch; }
+.fit { margin-top: 24px; max-width: 80ch; }
+.fit h2 { margin: 0 0 6px; }
+.fit p { color: var(--text-secondary); font-size: 13px; margin: 0 0 8px; }
+.toggle:disabled { cursor: not-allowed; color: var(--text-secondary); }
+.fit progress { width: 100%; max-width: 420px; }
 .about h2 { color: var(--text-primary); margin: 16px 0 6px; }
 .about ul { margin: 0; padding-left: 20px; }
 .status { color: var(--text-secondary); }
@@ -171,6 +176,15 @@ th { color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; b
 
   <p><button class="toggle" id="table-toggle" type="button" aria-expanded="false" hidden>Show the values as a table</button></p>
   <div class="table-wrap" id="table-wrap" hidden></div>
+
+  <section class="fit" id="fit" aria-labelledby="fit-heading" hidden>
+    <h2 id="fit-heading">Fit in this browser</h2>
+    <p id="fit-note"></p>
+    <p><button class="toggle" id="fit-button" type="button" disabled>Fit in this browser</button></p>
+    <progress id="fit-progress" max="1" value="0" hidden></progress>
+    <p id="fit-status" role="status"></p>
+    <p id="worker-note"></p>
+  </section>
 
   <section class="about" id="about"></section>
 </main>

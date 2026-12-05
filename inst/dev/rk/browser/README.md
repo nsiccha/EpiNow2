@@ -45,6 +45,15 @@ counts as orange dots. A table view lists every value. The page also shows:
   dataviz validator: light and dark pass, and the orange is below 3:1 on
   white, so it has a direct label and the table view. `?report=<tag>` posts a
   summary for the automated check.
+- `fit_worker.mjs` is the Web Worker behind the "Fit in this browser"
+  control, one per chain. It writes no sampler code: it loads the sampler
+  module and the JavaScript driver that ReactiveKernelMethods will ship
+  (named in `model.json`'s `fit`), relays each segment's progress and draws
+  to the page, and stops between segments. The control is switched off until
+  that sampler exists. On every load the page asks the worker to evaluate the
+  twelve draws and checks that it returns the same status, value and
+  gradient bits as the page's own evaluation; the summary's `workerCheck`
+  records it.
 - `run_page_check.sh SITE_DIR OUT_DIR` opens the page in Chrome for Testing
   158 (headless shell), Firefox 161 (headless) and the WebKitGTK 2.52.6
   MiniBrowser under Xvfb. It uses `../evidence/wasm/serve.py` and launches
@@ -77,8 +86,9 @@ browser and run. That spread reflects the host load on gordito (15–22 on 16
 cores) as much as the engines, so the figures are not a benchmark.
 
 **Screenshots** (Chrome for Testing, CDP driver of the screenshot-app skill):
-- light 1400 px (current module, About section included) and dark 980 px
-  (the interaction, captured on the earlier module) are kept here;
+- light 1400 px (current module, with the switched-off fit control and the
+  About section) and dark 980 px (the interaction, captured on the earlier
+  module) are kept here;
 - all the captures are in the durable folder
   `~/scratch/kb-agent-artifacts/EpiNow2-rk/browser-page-20261205/`:
   - `shots/` has eight from the earlier module: light and dark at 1400 and
@@ -87,6 +97,13 @@ cores) as much as the engines, so the figures are not a benchmark.
     table, which has 61 rows.
   - `shots541/` has eight from the current module: the same widths and
     themes, with the About section scrolled into view.
+  - `shots-worker/` has four with the fit worker: light and dark at 1400
+    and 980 px, after clicking the switched-off control, which stays
+    disabled and starts nothing. `check-worker/` and `site-worker/` hold the
+    three browsers' summaries and the site they checked.
+
+**Fit worker** (`browsers.txt`, last line). In every browser the worker
+evaluated the twelve draws with the page's own values and gradient bits.
 
 At both widths the page fits the window, and the theme controls agreed with
 the requested theme.
@@ -97,10 +114,13 @@ without R or Stan. `prepare.log` is its preparation run: one compute token,
 
 ## Not yet
 
-- **A fit in the page.** It needs RKM's portable C initialisation and
-  warm-up (`ReactiveKernelMethods:c-sampler`, waiting on PreWarmupHMC). It
-  also needs an explicit lifting of the no-fits rule for runs in the
-  browser. Decision `11ktae0` was answered "no preference", which does not
-  lift a stated rule.
+- **A fit in the page.** It runs our own sampler, emitted from
+  ReactiveKernelMethods: the resumable segment of transitions with warm-up
+  (`ReactiveKernelMethods:c-sampler`, todo `04cd14b`) and a way for it to
+  call this model's Enzyme gradient (decision `02p810r`, open with the
+  user). Under decision `1ioi6xj` it runs at EpiNow2's defaults (4 chains of
+  500 warm-up and 500 kept transitions, tree depth at most 12) on the
+  reader's CPU, and its draws are compared with the same sampler run
+  natively and with EpiNow2's own Stan fit of the example.
 - **Publication.** Enzyme's fix has landed, so no workaround is left in the
   build. Making the page public needs a separate decision.

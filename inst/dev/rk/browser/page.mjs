@@ -386,6 +386,8 @@ async function main() {
   writeAbout(model, inputs);
   new ResizeObserver(() => render()).observe(charts);
   select(0);
+  const workerCheck = await checkWorker(draws);
+  setUpFit(model, workerCheck);
 
   if (reportTag) {
     await new Promise((r) => setTimeout(r, 100));
@@ -399,9 +401,101 @@ async function main() {
       trajectoryLengths: Object.fromEntries(Object.entries(draws[0].traj).map(([k, v]) => [k, v.length])),
       gradientMicroseconds: t.us, gradientRepeats: t.iters,
       chartWidth: charts.clientWidth,
+      workerCheck,
+      fitEnabled: Boolean(model.fit?.enabled),
     }, null, 1));
     await post('done', '');
   }
+}
+
+// The fit's worker evaluates the same fixed draws off the main thread, with no
+// sampling, and must give the same status, value and gradient bits as the
+// page's own evaluation.
+function checkWorker(draws) {
+  const hex = (x) =>
+    Array.from(new Uint8Array(x.buffer, x.byteOffset, x.byteLength), (b) => b.toString(16).padStart(2, '0')).join('');
+  const started = performance.now();
+  return new Promise((resolve) => {
+    let worker;
+    const finish = (result) => { worker?.terminate(); resolve({ ...result, ms: performance.now() - started }); };
+    const timer = setTimeout(() => finish({ ok: false, error: 'no answer within 60 s' }), 60000);
+    try {
+      worker = new Worker('fit_worker.mjs', { type: 'module' });
+    } catch (e) {
+      clearTimeout(timer);
+      finish({ ok: false, error: String(e.message || e) });
+      return;
+    }
+    worker.onerror = (e) => { clearTimeout(timer); finish({ ok: false, error: e.message || 'worker failed to load' }); };
+    worker.onmessage = ({ data }) => {
+      clearTimeout(timer);
+      if (data.type !== 'checked') return finish({ ok: false, error: data.message || data.type });
+      const mismatches = data.results
+        .map((r, i) => (r.status === draws[i].status && Object.is(r.value, draws[i].value)
+          && r.gradientBits === hex(draws[i].gradient) ? null : i + 1))
+        .filter(Boolean);
+      finish({ ok: mismatches.length === 0, draws: data.results.length, mismatches });
+    };
+    worker.postMessage({ type: 'check' });
+  });
+}
+
+// "Fit in this browser": one worker per chain, each running segments of
+// transitions and returning their draws. Switched off unless model.json says
+// otherwise, which build_page.sh does not do yet.
+function setUpFit(model, workerCheck) {
+  const fit = model.fit ?? { enabled: false, reason: 'this build has no sampler module' };
+  const button = $('fit-button');
+  const progress = $('fit-progress');
+  const status = $('fit-status');
+  $('fit').hidden = false;
+  $('fit-note').textContent = fit.enabled
+    ? `Runs ${fit.plan.chains} chains of ${fit.plan.warmup} warm-up and ${fit.plan.kept} kept transitions on this computer, one Web Worker per chain.`
+    : `Switched off: ${fit.reason}`;
+  $('worker-note').textContent = workerCheck.ok
+    ? `The fit's worker loads here: it evaluated all ${workerCheck.draws} draws with the same values and gradient bits as this page (${workerCheck.ms.toFixed(0)} ms).`
+    : `The fit's worker does not work here: ${workerCheck.error ?? `draws ${workerCheck.mismatches.join(', ')} differ from this page`}.`;
+  button.disabled = !(fit.enabled && workerCheck.ok);
+  if (button.disabled) return;
+  const draws = [];
+  let running = [];
+  button.addEventListener('click', () => {
+    if (running.length) {
+      running.forEach((w) => w.postMessage({ type: 'stop' }));
+      return;
+    }
+    const plan = fit.plan;
+    const total = plan.chains * (plan.warmup + plan.kept);
+    const done = new Array(plan.chains).fill(0);
+    let finished = 0;
+    draws.length = 0;
+    progress.hidden = false;
+    progress.value = 0;
+    button.textContent = 'Stop the fit';
+    running = Array.from({ length: plan.chains }, (_, chain) => {
+      const w = new Worker('fit_worker.mjs', { type: 'module' });
+      w.onmessage = ({ data }) => {
+        if (data.type === 'segment') {
+          done[chain] = data.done;
+          if (data.phase === 'sampling') draws.push({ chain, positions: data.positions, stats: data.stats });
+          const sum = done.reduce((a, b) => a + b, 0);
+          progress.value = sum / total;
+          status.textContent = `${sum.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} transitions (chain ${chain + 1}: ${data.phase}).`;
+        } else if (data.type === 'finished' || data.type === 'error') {
+          if (data.type === 'error') status.textContent = `Chain ${chain + 1} stopped: ${data.message}`;
+          w.terminate();
+          if (++finished === plan.chains) {
+            running = [];
+            button.textContent = 'Fit in this browser';
+            if (data.type === 'finished')
+              status.textContent = `${data.stopped ? 'Stopped' : 'Done'}: ${draws.length} segments of kept draws from ${plan.chains} chains.`;
+          }
+        }
+      };
+      w.postMessage({ type: 'fit', chain, plan: { ...plan, seed: plan.seed + chain } });
+      return w;
+    });
+  });
 }
 
 function writeAbout(model, inputs) {
