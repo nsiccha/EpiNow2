@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tomllib
@@ -34,6 +35,27 @@ def shared_exporter(emitted, inventory):
     return source, recorded
 
 
+def include_directory(path):
+    """Identify a system include directory without recording host paths."""
+    path = path.resolve(strict=True)
+    record = {}
+    version = path / "boost/version.hpp"
+    if version.is_file():
+        found = re.search(r'#define BOOST_LIB_VERSION "([^"]+)"',
+                          version.read_text())
+        if found is None:
+            raise RuntimeError(f"unrecognised Boost version header: {version}")
+        record["boost_lib_version"] = found.group(1)
+    description = path.parent / "DESCRIPTION"
+    if description.is_file():
+        fields = dict(line.split(": ", 1) for line in
+                      description.read_text().splitlines()
+                      if ": " in line and not line[0].isspace())
+        record["r_package"] = {"name": fields.get("Package"),
+                               "version": fields.get("Version")}
+    return record
+
+
 def read_provenance(path):
     expected = json.loads(path.read_text())
     if "shared_exporter" not in expected:
@@ -49,6 +71,9 @@ def verify_provenance(provenance, expected):
                   "shared_exporter", "tool_inventory_sha256"):
         if provenance[field] != expected[field]:
             raise RuntimeError(f"regeneration differs in {field}")
+    if provenance["include_directories"] != \
+            expected.get("include_directories", []):
+        raise RuntimeError("regeneration differs in include_directories")
     for field in ("input_sha256", "enzyme_plugin_sha256", "versions"):
         if provenance["export"][field] != expected["export"][field]:
             raise RuntimeError(f"regeneration tool differs in {field}")
@@ -76,6 +101,10 @@ def main():
     parser.add_argument("--cbe", type=Path, required=True)
     parser.add_argument("--cbe-sha256", required=True)
     parser.add_argument("--llvm", type=Path, default=Path("/usr/lib/llvm-21/bin"))
+    parser.add_argument(
+        "--isystem", type=Path, action="append", default=[],
+        help="system include directory for the emitted C++, such as the "
+             "Boost headers of the BH package; may be repeated")
     destination = parser.add_mutually_exclusive_group()
     destination.add_argument(
         "--verify-against", type=Path,
@@ -132,7 +161,9 @@ def main():
     export = out / "export"
     run(["python3", exporter, emitted / "enzyme-wrapper.cpp", export,
          "--clang", args.llvm / "clang++", "--opt", args.llvm / "opt",
-         "--enzyme", args.enzyme, "--cbe", args.cbe], "export.log")
+         "--enzyme", args.enzyme, "--cbe", args.cbe,
+         *[flag for directory in args.isystem
+           for flag in ("--isystem", directory)]], "export.log")
     shared_exporter(emitted, inventory)
     export_manifest = json.loads((export / "manifest.json").read_text())
     if export_manifest["enzyme_plugin_sha256"] != args.enzyme_sha256 or \
@@ -163,6 +194,7 @@ def main():
         "emission": (emitted / "emission.txt").read_text().splitlines(),
         "shared_exporter": exporter_provenance,
         "export": export_manifest,
+        "include_directories": [include_directory(d) for d in args.isystem],
         "tool_inventory_sha256": sha(out / "tool-inventory.toml"),
         "environment": {name: sha(out / name)
                         for name in ("Project.toml", "Manifest.toml")},

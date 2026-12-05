@@ -189,6 +189,27 @@ class RegenerationTests(unittest.TestCase):
         recovered = self.generate("recovered", "--stage-only")
         self.assertTrue((recovered / "provenance.json").is_file())
 
+    def test_include_directories_reach_the_exporter_and_provenance(self):
+        package = self.root / "library/BH"
+        version = package / "include/boost/version.hpp"
+        version.parent.mkdir(parents=True)
+        (package / "DESCRIPTION").write_text(
+            "Package: BH\nVersion: 1.90.0.1\nTitle: Boost C++ Header Files\n")
+        version.write_text('#define BOOST_LIB_VERSION "1_90"\n')
+        include = package / "include"
+        output = self.generate("boost", "--stage-only", "--isystem", include)
+        call = next(c for c in self.commands if str(self.exporter) in c)
+        self.assertEqual(call[-2:], ["--isystem", str(include)])
+        provenance = regenerate.read_provenance(output / "provenance.json")
+        self.assertEqual(provenance["include_directories"], [{
+            "boost_lib_version": "1_90",
+            "r_package": {"name": "BH", "version": "1.90.0.1"},
+        }])
+        version.write_text('#define BOOST_LIB_VERSION "1_91"\n')
+        with self.assertRaisesRegex(RuntimeError, "include_directories"):
+            self.generate("changed-boost", "--verify-against",
+                          output / "provenance.json", "--isystem", include)
+
     def test_changed_export_artifact_is_refused_before_assembly(self):
         successful_run = self.run_command
 
