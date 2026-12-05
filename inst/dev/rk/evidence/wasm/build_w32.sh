@@ -3,9 +3,10 @@
 # commands as the staged generation (export/commands.json) with
 # --target=wasm32-wasip1 against the wasi-sdk 34 sysroot, then the same
 # Enzyme pass and O2 pipeline, then wasm32 code generation. No llvm-cbe step.
-# Enzyme declares realloc(ptr, i64) on wasm32 (size_t is 32 bits there), which
-# wasm-ld turns into traps; for measurement only, its calls are renamed to
-# realloc64_shim.c's rk_measure_realloc64 (see the README).
+# Enzyme up to d446e665 declares realloc(ptr, i64) on wasm32 (size_t is 32
+# bits there), which wasm-ld turns into traps; for measurement only, its calls
+# are then renamed to realloc64_shim.c's rk_measure_realloc64 (see the README).
+# A plugin that declares realloc(ptr, i32) is linked without the shim.
 # Usage: build_w32.sh STAGED_DIR ENZYME_PLUGIN SYSROOT OUT_DIR WORK_DIR CRT_SRC
 #   WORK_DIR holds harness.c, rk_model_abi.h, digamma.c and the wasm32
 #   openlibm (olm/w32) and compiler-rt tf builtins (crt/libtf-wasm32.a);
@@ -27,11 +28,23 @@ clang++-21 "${CXXT[@]}" "${FLAGS[@]}" -isystem "$BH" -E -C "$S/emit/enzyme-wrapp
 grep -m1 '^target datalayout' "$O/primal.ll"
 /usr/bin/time -f 'enzyme: %e s, %M KB' opt-21 -load-pass-plugin="$ENZ" -passes=preserve-nvvm,enzyme -S "$O/primal.ll" -o "$O/enzyme.ll"
 /usr/bin/time -f 'O2: %e s, %M KB' opt-21 -passes='default<O2>' -S "$O/enzyme.ll" -o "$O/optimized.ll"
-grep -qx 'declare ptr @realloc(ptr, i64) local_unnamed_addr' "$O/optimized.ll"
-echo "realloc(ptr, i64) call sites: $(grep -c 'call .*@realloc(' "$O/optimized.ll")"
-sed 's/@realloc(/@rk_measure_realloc64(/g' "$O/optimized.ll" > "$O/optimized-shim.ll"
-/usr/bin/time -f 'codegen: %e s, %M KB' clang-21 "${T[@]}" -O2 -c "$O/optimized-shim.ll" -o "$O/kernel-w32.o"
-clang-21 "${T[@]}" -O2 -c "$HERE/realloc64_shim.c" -o "$O/realloc64-shim.o"
+echo "realloc call sites: $(grep -c 'call .*@realloc(' "$O/optimized.ll" || true)"
+SHIM=()
+if grep -qx 'declare ptr @realloc(ptr, i64) local_unnamed_addr' "$O/optimized.ll"; then
+  echo "realloc declared (ptr, i64): renamed to the measurement shim"
+  sed 's/@realloc(/@rk_measure_realloc64(/g' "$O/optimized.ll" > "$O/kernel-input.ll"
+  clang-21 "${T[@]}" -O2 -c "$HERE/realloc64_shim.c" -o "$O/realloc64-shim.o"
+  SHIM=("$O/realloc64-shim.o")
+elif grep -qE '^declare [^@]*ptr @realloc\(ptr[^,]*, i32[^)]*\)' "$O/optimized.ll" \
+  || ! grep -q '@realloc(' "$O/optimized.ll"; then
+  echo "realloc declared with wasm32's size type, or not used: no shim"
+  cp "$O/optimized.ll" "$O/kernel-input.ll"
+else
+  grep '^declare.*@realloc' "$O/optimized.ll"
+  echo "unexpected realloc declaration" >&2
+  exit 1
+fi
+/usr/bin/time -f 'codegen: %e s, %M KB' clang-21 "${T[@]}" -O2 -c "$O/kernel-input.ll" -o "$O/kernel-w32.o"
 # 128-bit shifts and the default rounding mode, which the tf builtins need.
 for f in ashlti3 lshrti3 fp_mode; do
   clang-21 --target=wasm32-unknown-unknown -O2 -I "$CRT" -c "$CRT/$f.c" -o "$O/crt-$f.o"
@@ -43,7 +56,7 @@ wasm-ld-21 --no-entry -z stack-size=8388608 \
   --export=run_point --export=repeat_gradient --export=run_trajectory --export=trajectory_count \
   --export=malloc --export=free \
   -o "$O/epinow2-w32.wasm" "$O/kernel-w32.o" "$O/harness-w32.o" "$O/digamma-w32.o" \
-  "$O/realloc64-shim.o" "$O"/crt-*.o \
+  "${SHIM[@]}" "$O"/crt-*.o \
   "$W/olm/w32/libopenlibm.a" "$W/crt/libtf-wasm32.a" "$SYSROOT/lib/wasm32-wasip1/libc.a"
 ls -la "$O/epinow2-w32.wasm"
 sha256sum "$O/epinow2-w32.wasm"

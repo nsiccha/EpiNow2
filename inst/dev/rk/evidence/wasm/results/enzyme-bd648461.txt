@@ -1,0 +1,17 @@
+# wasm32 build of the RK 0.1.539 staging with the fixed static Enzyme plugin, no shim (5 December 2026, gordito)
+# plugin: Enzyme bd648461 (unlanded fix on d446e665 for snag static-enzyme-de-f52ae73a), LLVMEnzyme-21.so SHA-256 23cc32dce9266df8cd9260b7dc8fc643de28aa2406db9c4568f0bf572d1e3b24
+# build: build_w32.sh <rk0539 staging> <plugin> <wasi-sysroot-34.0> ...
+declare noalias noundef ptr @realloc(ptr allocptr captures(none), i32 noundef) local_unnamed_addr #22
+enzyme: 2.02 s, 163332 KB
+O2: 4.26 s, 108152 KB
+realloc call sites: 464
+realloc declared with wasm32's size type, or not used: no shim
+codegen: 24.60 s, 323472 KB
+wasm-ld signature-mismatch warnings: 0
+module: 563579 bytes, SHA-256 80068d57104ab403b22f71aacf22c42f8e5a91bc585cd37c99f6bcbb53093421
+node run.mjs check, 354 developer points: nonzero status 0; output byte-identical to the shimmed 0.1.539 module's
+node run.mjs traj, 2478 trajectory calls: byte-identical to the shimmed module's
+browser page (../../browser/run_page_check.sh) with this module:
+  chrome: values and gradient bits identical to the shimmed module's: True; worst scaled difference from Stan 1.637e-13
+  firefox: values and gradient bits identical to the shimmed module's: True; worst scaled difference from Stan 1.637e-13
+  webkit: values and gradient bits identical to the shimmed module's: True; worst scaled difference from Stan 1.637e-13

@@ -58,6 +58,16 @@ double`: its wasm32 build (Enzyme `d446e665`, 464 `realloc` calls renamed)
 needs no fp128 helpers, is 560 KB (167 KB gzip -9), and its density, gradient
 and trajectory outputs are byte-identical to the 0.1.532 module's.
 
+**Enzyme's fix, ahead of landing** (`enzyme-bd648461.txt`). Enzyme `bd648461` is
+the snag handler's unlanded fix on `d446e665`. With its plugin (SHA-256
+`23cc32dc…`), all 464 cache-growth calls in the 0.1.539 build declare
+`realloc(ptr, i32)`. `build_w32.sh` then links without the shim, and `wasm-ld`
+gives no warning. The module's density, gradient and trajectory outputs are
+byte-identical to the shimmed module's (354 points, 2,478 trajectory calls). The
+browser page gives identical values and gradient bits in Chrome, Firefox and
+WebKit. `build_w32.sh` uses the shim only when it finds the defective `i64`
+declaration.
+
 **Browsers** (`browsers.txt`, `run_browsers.sh`, `browser.html`,
 `serve.py`): one page runs `core.mjs`, the same driver Node uses. Each
 browser's density, gradient and trajectory output is byte-identical to
