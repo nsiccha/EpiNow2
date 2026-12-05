@@ -1,6 +1,6 @@
 # Test oracle: reuse the reviewed latent trajectory and R's standard NB2 law.
 # No sampler chains are run by this harness.
-source("inst/dev/rk/manual/primary_fixed_rt_reference.R")
+source("inst/dev/rk/nb2/primary_fixed_rt_reference.R")
 source("inst/dev/rk/fixed_rt_stan_data.R")
 
 nb2_reference <- function(q, data) {

@@ -60,102 +60,18 @@ evidence/delays/periodic-bessel-fixed/README.md) resolves the shortest-scale
 Stan Bessel reference exception with the published Math repair. Installed
 StanHeaders and the older reference receipts retain their original behaviour.
 
-`predict_model(fit, data)` returns matrices of paired parameter draws, Rt,
-infections and expected reports. Infections include the seeding period first;
-the other trajectories span the observation and forecast grid. Expected
-reports do not include a further Poisson observation-noise draw.
+## Removed: the historical Poisson package and its manual model
 
-## Reproduce the historical Poisson package
-
-Run from the repository root. The maintainer needs R >= 4.3, the EpiNow2 R
-dependencies, rstantools, testthat, jsonlite and ordinary C/C++ compilers.
-No Julia, LLVM, Enzyme plugin or C backend is needed to build the checked-in
-C source. `SystemRequirements: USE_C17` selects C17 through R's build system.
-The checked-in RK prediction C++ uses the ordinary target C++17 compiler.
-The maintainer assembler uses Git to retrieve the matching historical model
-source for the Poisson package's provenance; this is not an end-user dependency.
-
-```sh
-# Linux: assemble, build, check and compare numerical outputs from the binary.
-bwrap --bind / / --dev /dev --unshare-net -- \
-  bash inst/dev/rk/check_package.sh .cache/rk/reproduction
-
-# The earlier manual-density checkpoint remains separately reproducible.
-bash inst/dev/rk/check_package.sh .cache/rk/manual-reproduction manual
-
-# Independently compile and compare the full upstream Stan reference.
-Rscript inst/dev/rk/check_reference.R .cache/rk/reference-reproduction
-
-# Also compare changed observation, forecast, seed and generation lengths.
-Rscript inst/dev/rk/check_reference.R .cache/rk/runtime-reference \
-  inst/dev/rk/runtime_stan_fixture.json
-```
-
-The first command needs a new output directory. It tests the binary in a
-fresh R process and library, with compilers disabled and networking
-unavailable. Calls to `rstan::stanc()`, `stanc_builder()`, `stan_model()` or
-`download.file()` during binary use cause failure. Installed R dependencies
-are still required. This is a same-host Linux test, not a cross-platform
-binary distribution test. `check_native_bridge.R` also supports the earlier
-shared-library experiment; it is not needed for the source-package route.
-
-To regenerate the preserved RK density C, use the generic ReactiveKernels
-maintainer exporter with matching LLVM/Enzyme toolchains and the preserved
-LLVM-CBE compatibility patch. The emitted primal, ordinary Enzyme wrapper,
-generation recipe and exact tool hashes are in `generated/density`.
-
-```sh
-python3 "$RK_SOURCE/benchmark/cpp_export/export.py" \
-  inst/dev/rk/generated/density/enzyme-wrapper.cpp "$NEW_EXPORT_DIRECTORY" \
-  --clang "$CLANG" --opt "$OPT" --enzyme "$ENZYME_PLUGIN" --cbe "$LLVM_CBE" \
-  --define portable_epinow2=rk_epinow2_status_raw \
-  --define epinow2_logdensity_portable=rk_epinow2_density_raw \
-  --define epinow2_gradient=rk_epinow2_gradient_raw
-```
-
-The resulting C pairs with `generated/density/epinow2_rk_adapter.c` and
-`model_api.h`. The adapter only validates and marshals data; it has no model
-equations or derivatives. This historical generation used emitter `b8e459ecd`,
-Enzyme runtime activity, post-AD LLVM optimisation and patched LLVM-CBE.
-Its static-activity defect was repaired upstream; current generation uses
-ordinary static activity. The historical bounds checks
-exclude the huge dimensions affected by later generic emitter fixes.
-
-`manual/provenance.json` records the earlier manual-density proof. Generated
-files are kept byte-for-byte rather than restyled. The preserved Enzyme
-wrapper changes only its include path to the local primal. Prediction sources
-come from emitter `c66661230`, with exact hashes and the owner-supplied replay
-script recorded in `generated/prediction-provenance.json` and
-`reproduce_predictions.jl`; they are not labelled as `b8e459ecd` output.
-For that historical replay, retrieve the authored model from EpiNow2 commit
-`c1c5cae70c304be005f3cac641765a8411d1e47d`; the working model has since gained
-runtime observation-family inputs. The old model's recorded SHA remains
-`84eacae95269f49cf21cfb540a7d9aff3a25e869e00e0f33a96c645ec725d421`.
-
-## Historical model and boundary
-
-The two unconstrained parameters are `(log R_mean, initial_log_infections)`.
-The packed constant data contain these 12 entries, followed by `G` forward
-generation probabilities, `N` counts and `N` one-based observation times:
-
-1. Forecast-inclusive observation-grid length `T`.
-2. Observed-grid length, at most `T`.
-3. Seeding length.
-4. Generation-PMF length `G`, including zero lag with zero probability.
-5. Number of observations `N`, which can be zero.
-6. Number of initial counts used for the initial-infections prior.
-7. Maximum Newton iterations.
-8. Newton tolerance.
-9. Prior mean of log Rt.
-10. Prior standard deviation of log Rt.
-11. Prior standard deviation of initial log infections.
-12. Observation likelihood weight.
-
-`package_api.R` checks lengths, finite values, non-negative integer counts
-and valid observation times before calling the pointer interface. The ABI
-accepts each vector as a pointer plus an `int64_t` runtime length, and the
-gradient writes into a caller-owned buffer. The C adapter preserves that
-ABI around the C backend's emitted signatures.
+The fixed-Rt/Poisson package assembly, which ran the RK density inside
+Stan's sampler, its hand-written C++ model (`manual/`), its first RK++
+density export (`generated/density/`), its prediction sources and its
+`.Call` checks were removed after commit `777b13f3`. They duplicated the
+current route: the one authored model, its emitted cuts and EpiNow2's own
+package integration (`package/`). They are still in that commit's history.
+The NB2 evidence keeps the fixed-Rt R reference it uses, now at
+`nb2/primary_fixed_rt_reference.R`. The archival
+[gradient benchmark](benchmark/README.md) still describes measurements made
+with the removed manual model; its replay scripts refer to those paths.
 
 ## Historical evidence and limits
 
