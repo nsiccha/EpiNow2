@@ -1,0 +1,58 @@
+## rep3_poisson_gp_off
+kind | function | rk532_prepared | rk538_prepared | rk538_norules
+realloc | augmented__ZN6rk_cpp10release_toIJEEEvRNS_7contextEPNS_5ownerEDpRKT_ | 0 | 2 | 2
+calloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.10 | 6 | 0 | 0
+malloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.10 | 2 | 0 | 0
+calloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.13 | 0 | 0 | 6
+malloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.13 | 0 | 0 | 2
+calloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.9 | 0 | 6 | 0
+malloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.9 | 0 | 2 | 0
+calloc | augmented_gp_staged | 15 | 14 | 14
+malloc | augmented_gp_staged | 129 | 130 | 107
+realloc | augmented_gp_staged | 8 | 8 | 9
+malloc total | | 157 | 158 | 135
+
+## gt2_rep2_nb2_matern32
+kind | function | rk532_prepared | rk538_prepared | rk538_norules
+realloc | augmented__ZN6rk_cpp10release_toIJEEEvRNS_7contextEPNS_5ownerEDpRKT_ | 0 | 2 | 2
+calloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.10 | 6 | 0 | 0
+malloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.10 | 2 | 0 | 0
+calloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.13 | 0 | 0 | 6
+malloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.13 | 0 | 0 | 2
+calloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.9 | 0 | 6 | 0
+malloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.9 | 0 | 2 | 0
+calloc | augmented_gp_staged | 16 | 15 | 15
+malloc | augmented_gp_staged | 139 | 139 | 116
+realloc | augmented_gp_staged | 8 | 8 | 9
+malloc total | | 171 | 171 | 148
+
+## all_composed_SE_length100_basis16
+kind | function | rk532_prepared | rk538_prepared | rk538_norules
+realloc | augmented__ZN6rk_cpp10release_toIJEEEvRNS_7contextEPNS_5ownerEDpRKT_ | 0 | 2 | 2
+calloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.10 | 6 | 0 | 0
+malloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.10 | 2 | 0 | 0
+calloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.13 | 0 | 0 | 6
+malloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.13 | 0 | 0 | 2
+calloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.9 | 0 | 6 | 0
+malloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.9 | 0 | 2 | 0
+calloc | augmented_gp_staged | 16 | 15 | 15
+malloc | augmented_gp_staged | 189 | 189 | 166
+realloc | augmented_gp_staged | 56 | 56 | 58
+malloc | rk_gp_staged_rule_rk_affine_logistic_augment(rk_cpp::context&, rk_cpp::context&, double const*, double const*, double const*, double const*, double const*, double const*, double*, double*) | 2 | 0 | 0
+malloc total | | 236 | 234 | 211
+
+## all_accumulated_SE_length100_basis16
+kind | function | rk532_prepared | rk538_prepared | rk538_norules
+realloc | augmented__ZN6rk_cpp10release_toIJEEEvRNS_7contextEPNS_5ownerEDpRKT_ | 0 | 2 | 2
+calloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.10 | 9 | 0 | 0
+malloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.10 | 3 | 0 | 0
+calloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.13 | 0 | 0 | 9
+malloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.13 | 0 | 0 | 3
+calloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.9 | 0 | 9 | 0
+malloc | augmented__ZN6rk_cpp6filledIdEENS_5arrayIT_EERNS_7contextElS2_.9 | 0 | 3 | 0
+calloc | augmented_gp_staged | 21 | 20 | 20
+malloc | augmented_gp_staged | 223 | 225 | 202
+realloc | augmented_gp_staged | 46 | 46 | 47
+malloc | rk_gp_staged_rule_rk_affine_logistic_augment(rk_cpp::context&, rk_cpp::context&, double const*, double const*, double const*, double const*, double const*, double const*, double*, double*) | 2 | 0 | 0
+malloc total | | 276 | 276 | 253
+
