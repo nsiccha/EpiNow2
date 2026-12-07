@@ -8,7 +8,7 @@
 # the first one's class needs another source, which a package shipping one
 # source cannot choose.
 #
-# In a session with primary.jl (and undotted.jl) loaded:
+# In a session with primary.jl loaded:
 #   emit_cpp(model, [data, other_data, ...], dir; labels)
 # or, with the reference points (no GROUP: every reference group):
 #   julia --project=ENV emit_cpp.jl POINTS.jl MODEL DIR [GROUP...]
@@ -88,7 +88,6 @@ end
 
 if abspath(PROGRAM_FILE) == @__FILE__
     include(joinpath(@__DIR__, "../../generated/primary.jl"))
-    include(joinpath(@__DIR__, "undotted.jl"))
     include(abspath(ARGS[1]))
     model = getfield(Main, Symbol(ARGS[2]))
     groups = Dict(g.name => g for g in REFERENCE_GROUPS)

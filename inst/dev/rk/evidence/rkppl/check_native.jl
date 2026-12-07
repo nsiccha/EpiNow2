@@ -127,7 +127,7 @@ function check_native(model, groups, output; pattern = r"")
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
-    include(ARGS[1])
+    include(abspath(ARGS[1]))
     check_native(epinow2, REFERENCE_GROUPS, ARGS[2];
         pattern = length(ARGS) >= 3 ? Regex(ARGS[3]) : r"")
 end

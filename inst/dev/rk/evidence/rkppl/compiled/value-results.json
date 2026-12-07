@@ -2,7 +2,7 @@
   "gradient_checked": false,
   "worst": {
     "native_value_scaled": 2.02493341474963e-14,
-    "stan_minus_model_spread": 3.18323145620525e-12,
+    "stan_minus_model_spread": 3.41060513164848e-12,
     "cut_R_adj_scaled": 2.33516165789427e-16,
     "cut_infections_scaled": 6.93720932327154e-15,
     "cut_gen_R_scaled": 1.08388235915174e-15,
@@ -12,7 +12,7 @@
   "results": [
     {
       "name": "od_halfnormal_matern32",
-      "spread": 9.9475983006414e-14,
+      "spread": 9.2370555648813e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -100,7 +100,7 @@
     },
     {
       "name": "od_gamma_nonstationary_hold",
-      "spread": 2.1316282072803e-14,
+      "spread": 2.8421709430404e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -144,7 +144,7 @@
     },
     {
       "name": "od_bounded_default_GP",
-      "spread": 1.27897692436818e-13,
+      "spread": 1.20792265079217e-13,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -188,7 +188,7 @@
     },
     {
       "name": "od_upper_only_gp_off",
-      "spread": 2.8421709430404e-14,
+      "spread": 3.5527136788005e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -232,7 +232,7 @@
     },
     {
       "name": "od_unbounded_weighted_more_basis",
-      "spread": 2.66453525910038e-14,
+      "spread": 2.30926389122033e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -276,7 +276,7 @@
     },
     {
       "name": "od_empty_observations",
-      "spread": 1.77635683940025e-15,
+      "spread": 8.88178419700125e-16,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -320,7 +320,7 @@
     },
     {
       "name": "od_SE_length100_basis16",
-      "spread": 3.18323145620525e-12,
+      "spread": 3.41060513164848e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -523,7 +523,7 @@
     },
     {
       "name": "scale_estimated_nb2_SE",
-      "spread": 4.2632564145606e-14,
+      "spread": 2.8421709430404e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -724,7 +724,7 @@
     },
     {
       "name": "nb2_SE_stationary",
-      "spread": 7.8159700933611e-14,
+      "spread": 8.5265128291212e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -944,7 +944,7 @@
     },
     {
       "name": "nb2_SE_length100_basis16_phi100",
-      "spread": 9.09494701772928e-13,
+      "spread": 1.36424205265939e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -988,7 +988,7 @@
     },
     {
       "name": "nb2_empty_observations",
-      "spread": 8.88178419700125e-16,
+      "spread": 1.77635683940025e-15,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -1208,7 +1208,7 @@
     },
     {
       "name": "no_reporting_nb2_SE",
-      "spread": 1.27897692436818e-13,
+      "spread": 1.35003119794419e-13,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -1495,7 +1495,7 @@
     },
     {
       "name": "est_shared_partial_nb2_hold",
-      "spread": 1.4210854715202e-13,
+      "spread": 1.35003119794419e-13,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -1525,7 +1525,7 @@
         },
         {
           "point": "perturbed_b",
-          "value": -43.4245572132597,
+          "value": -43.4245572132596,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -1650,7 +1650,7 @@
     },
     {
       "name": "trunc_no_reporting_nb2_SE",
-      "spread": 2.8421709430404e-14,
+      "spread": 3.5527136788005e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -1680,7 +1680,7 @@
         },
         {
           "point": "perturbed_b",
-          "value": -46.1499768154975,
+          "value": -46.1499768154976,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -1694,7 +1694,7 @@
     },
     {
       "name": "trunc_longer_than_window_short_series",
-      "spread": 0,
+      "spread": 1.77635683940025e-15,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -1738,7 +1738,7 @@
     },
     {
       "name": "trunc_estimated_nb2_hold",
-      "spread": 1.13686837721616e-13,
+      "spread": 1.06581410364015e-13,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -1939,7 +1939,7 @@
     },
     {
       "name": "lognormal_reporting_nb2_matern32",
-      "spread": 4.9737991503207e-14,
+      "spread": 5.6843418860808e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -2138,7 +2138,7 @@
     },
     {
       "name": "gamma_reporting_nb2_matern32",
-      "spread": 7.105427357601e-14,
+      "spread": 6.3948846218409e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -2226,13 +2226,13 @@
     },
     {
       "name": "gamma_truncation_nb2_SE",
-      "spread": 8.5265128291212e-14,
+      "spread": 7.105427357601e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -64.2987064285384,
+          "value": -64.2987064285383,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -2270,7 +2270,7 @@
     },
     {
       "name": "gamma_small_shape_fixed_rate_weight2_nb2_hold",
-      "spread": 6.3948846218409e-14,
+      "spread": 5.6843418860808e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -2337,7 +2337,7 @@
     },
     {
       "name": "weibull_reporting_nb2_matern32",
-      "spread": 1.70530256582424e-13,
+      "spread": 1.77635683940025e-13,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -2404,7 +2404,7 @@
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 1.91380262858426e-16,
             "gradient": null
           },
           "cut_differences": []
@@ -3828,7 +3828,7 @@
     },
     {
       "name": "rt_gamma_prior_nb2_matern32",
-      "spread": 6.3948846218409e-14,
+      "spread": 7.105427357601e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -3839,7 +3839,7 @@
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.18133021317561e-15,
+            "value": 1.3500916722007e-15,
             "gradient": null
           },
           "cut_differences": []
@@ -3863,7 +3863,7 @@
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.14988170650305e-15,
+            "value": 1.31415052171777e-15,
             "gradient": null
           },
           "cut_differences": []
@@ -3872,7 +3872,7 @@
     },
     {
       "name": "rt_normal_prior_bounded_nb2_SE",
-      "spread": 7.105427357601e-14,
+      "spread": 7.8159700933611e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -4159,7 +4159,7 @@
     },
     {
       "name": "matern52_increment_nb2_no_breakpoints",
-      "spread": 6.3948846218409e-14,
+      "spread": 7.105427357601e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -4639,7 +4639,7 @@
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 2.04507199607786e-16,
             "gradient": null
           },
           "cut_differences": []
@@ -4716,7 +4716,7 @@
     },
     {
       "name": "periodic_population_mixed_nb2",
-      "spread": 3.19744231092045e-14,
+      "spread": 3.5527136788005e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
@@ -4727,7 +4727,7 @@
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 5.12525271336619e-16,
+            "value": 6.83367028448826e-16,
             "gradient": null
           },
           "cut_differences": {
@@ -4743,7 +4743,7 @@
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 1.65883927159221e-16,
             "gradient": null
           },
           "cut_differences": {
@@ -4759,7 +4759,7 @@
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 6.916125339084e-16,
+            "value": 1.0374188008626e-15,
             "gradient": null
           },
           "cut_differences": {

@@ -8,7 +8,6 @@
 # Usage: julia --project=ENV compiled_inputs.jl POINTS.jl MODEL OUTPUT.json
 using ReactiveKernels, ReactiveKernelsPPL, JSON
 include(joinpath(@__DIR__, "../../generated/primary.jl"))
-include(joinpath(@__DIR__, "undotted.jl"))
 
 # check_native.jl's mapping from the earlier kernel's coordinates, by name.
 function coordinate_map(names, coordinates)

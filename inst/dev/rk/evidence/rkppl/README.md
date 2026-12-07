@@ -20,7 +20,7 @@ fixed value beside it.
 
 ## What RKPPL cannot state yet
 
-Two gaps are snags on ReactiveKernels and `depends_on` edges of todo
+One gap is a snag on ReactiveKernels and a `depends_on` edge of todo
 `1uuejyw`:
 
 - **The simplex** (`rkppl-simplex-co-e8d1963b`): RKPPL's simplex samples
@@ -28,16 +28,12 @@ Two gaps are snags on ReactiveKernels and `depends_on` edges of todo
   sum-to-zero map. A point with a day-of-week effect (`week_effect > 1`)
   therefore cannot be compared with Stan pointwise. The shape of the fix is
   the user's decision `1a8gypm` on ReactiveKernels.
-- **The initial-Rt Jacobian** (`rkppl-caller-own-ad0a4fed`): Stan adds
-  `log(R[1]) - log(R_mean)` because the user's prior is on the derived
-  `R[1]` while the sampler moves `R_mean`. RKPPL accepts a density factor on
-  a definition that reads parameters only through a built-in family; the
-  dotted `LogDensity` factor `primary.jl` states is refused at
-  `build_kernel`; the rule is the user's decision `1bbkgdx` on the snag.
-  `undotted.jl` derives the variant `epinow2_undotted`, which states the
-  term as one undotted `LogDensity` observation of its sum. It builds, gives
-  the same sampler density, and counts the term as likelihood, so it serves
-  only these comparisons.
+
+The initial-Rt Jacobian, `log(R[1]) - log(R_mean)` (Stan adds it because the
+user's prior is on the derived `R[1]` while the sampler moves `R_mean`), is
+the dotted `LogDensity` factor `primary.jl` states. RKPPL 0.1.365 builds it
+as a caller-owned prior factor (snag `rkppl-caller-own-ad0a4fed`, decision
+`1bbkgdx`), so `epinow2` itself is checked below.
 
 Two adjustments stay inside RKPPL's documented surface: the weighted delay
 prior is the normal with `sd / sqrt(w)` (equal to `w` times the normal log
@@ -46,7 +42,7 @@ density up to a data constant; `weighted` applies to responses only), and
 
 ## Native acceptance against Stan
 
-RK `4f23b536c` (RK 0.1.553, RKPPL 0.1.354), Enzyme.jl dogfood `0dfbbbbc`
+RK `5d0335b19` (RK 0.1.562, RKPPL 0.1.365), Enzyme.jl dogfood `0dfbbbbc`
 (libEnzyme `710a638b`), Julia 1.10.12. `setup.sh` resolves the environment;
 `rkppl_points.py` writes the 354 developer points (stage 3 observation
 parameters, the combined NB2/GP check, `merge1`, `periodic2`) as the
@@ -56,7 +52,7 @@ each point, mapped by name, and compares with Stan under
 `delays/check_compiled.py`'s thresholds.
 
 - **The 90 groups without a day-of-week effect (270 points) pass.** Stan
-  minus the model's density is constant per group within 3.2e-12 (bound
+  minus the model's density is constant per group within 3.4e-12 (bound
   1e-9); the gradient's attribution residual is at most 2.9e-9 absolute
   (bound 5e-7) and 3.2e-10 scaled (2e-7).
 - **The 28 groups with a day-of-week effect fail**, as their simplex
@@ -73,12 +69,15 @@ Bessel at large arguments) at 3.459e-6 and spread 8.68e-8. Each equals the
 residual the earlier compiled kernel recorded in `delays/merge1` and
 `delays/periodic2`.
 
-`native/stan-points.json` and `native/oracle-trajectories.json` hold every
-point's value, gradient and residuals.
+`native/stan-points.json` holds every point's value, gradient, residuals and
+trajectory differences. Before RKPPL 0.1.365 built the dotted factor, the
+same check ran on a variant that stated it as one undotted observation (RK
+`4f23b536c`, RKPPL 0.1.354): `epinow2` gives the same values and gradients
+within 3.1e-16 scaled, 283 of the 354 values bit-identical.
 
 ## Compiled C++ against Stan
 
-RK `9ede13135` (RK 0.1.559, RKPPL 0.1.364), the same Enzyme.jl and Julia.
+RK `5d0335b19` (RK 0.1.562, RKPPL 0.1.365), the same Enzyme.jl and Julia.
 `emit_cpp.jl` translates nine entries once each with `cpp_entry`: the sampler
 density `epinow2_lp` (with `gradient = :unconstrained`), the data entry
 `epinow2_data` and upstream's seven trajectories. It writes them with
@@ -97,13 +96,13 @@ thresholds, repeats each call, and checks that inputs are unchanged.
   one source for the 90 bindings with `week_effect = 1` and another for the
   28 with a day-of-week effect: a length-1 Dirichlet is folded to a
   constant when the program is bound (snag `rkppl-cpp-simple-93bbe419`).
-  The written source is the `week_effect = 1` one. The gradient unit is
-  byte-identical at RK `45ce698b2`.
+  The written source is the `week_effect = 1` one. Emitting the nine
+  entries from the 118 bindings took 27.5 minutes and 2.2 GB.
 - **Values, value-only library** (`compiled/value-check.log`): in the 90
   groups without a day-of-week effect (270 points), Stan minus the compiled
-  density is constant per group within 3.18e-12 (bound 1e-9), apart from the
+  density is constant per group within 3.41e-12 (bound 1e-9), apart from the
   recorded exception `periodic_lower_scale_length100` (8.68e-8). The values
-  are within 2.0e-14 of the native ones above (46 of 270 bit-identical).
+  are within 2.0e-14 of the native ones above (43 of 270 bit-identical).
   Every repeat returns the same bits, and no input changes. The 28
   day-of-week groups return status 3 (bounds) from the density, because the
   folded simplex has one entry.
@@ -122,6 +121,4 @@ thresholds, repeats each call, and checks that inputs are unchanged.
 
 The day-of-week groups wait on Stan's simplex coordinates
 (`rkppl-simplex-co-e8d1963b`) and on one source for the simplex; the compiled
-gradients wait on the Enzyme repair. Since RKPPL 0.1.365, the dotted
-initial-Rt factor builds (`rkppl-caller-own-ad0a4fed`), so `epinow2`
-replaces `epinow2_undotted` in the next run and `undotted.jl` goes.
+gradients wait on the Enzyme repair.

@@ -2,15 +2,20 @@
  "worst": {
   "attribution_abs_residual": 62723.89943846158,
   "attribution_scaled_residual": 350.87348959242456,
+  "cut_R_adj_scaled": 3.063231197548851e-16,
+  "cut_gen_R_scaled": 9.359582487960612e-16,
+  "cut_gp_noise_scaled": 3.4520650646915046e-18,
+  "cut_infections_scaled": 4.1966420173399105e-15,
+  "cut_r_scaled": 2.0821685396191588e-15,
   "excepted_attribution_abs_residual": 84.86483024317657,
   "excepted_stan_minus_model_spread": 8.682354746269993e-8,
-  "stan_minus_model_spread": 1661.4240298119585
+  "stan_minus_model_spread": 1661.4240298119594
  },
  "results": [
   {
    "name": "od_halfnormal_matern32",
    "source": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
-   "spread": 9.947598300641403e-14,
+   "spread": 9.237055564881302e-14,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -60,7 +65,8 @@
       -4.519596529992324
      ],
      "residual_abs": 1.209143329638446e-10,
-     "residual_scaled": 1.4479585770570056e-11
+     "residual_scaled": 1.4479585770570056e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -80,11 +86,12 @@
       -5.0541224945389125
      ],
      "residual_abs": 7.365758103564823e-11,
-     "residual_scaled": 7.318254715767547e-12
+     "residual_scaled": 7.318254715767547e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -43.70095845467474,
+     "value": -43.70095845467475,
      "gradient": [
       64.57950443586536,
       16.726931024695638,
@@ -100,7 +107,8 @@
       -2.7908887124156685
      ],
      "residual_abs": 1.4025676646571654e-10,
-     "residual_scaled": 2.683095513304422e-11
+     "residual_scaled": 2.683095513304422e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -141,7 +149,7 @@
    "points": [
     {
      "point": "original",
-     "value": -42.46986263093693,
+     "value": -42.46986263093692,
      "gradient": [
       34.27905279131148,
       11.498124735980285,
@@ -157,7 +165,8 @@
       -5.583452731941949
      ],
      "residual_abs": 2.942855086091296e-12,
-     "residual_scaled": 3.3641530355821677e-13
+     "residual_scaled": 3.3641530355821677e-13,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -177,7 +186,8 @@
       -6.15605681829719
      ],
      "residual_abs": 1.8509203335460985e-10,
-     "residual_scaled": 1.8096829589221345e-11
+     "residual_scaled": 1.8096829589221345e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -197,14 +207,15 @@
       -3.7457121170154095
      ],
      "residual_abs": 9.598529313075465e-11,
-     "residual_scaled": 1.6148046585989374e-11
+     "residual_scaled": 1.6148046585989374e-11,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "od_gamma_nonstationary_hold",
    "source": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
-   "spread": 2.1316282072803006e-14,
+   "spread": 2.842170943040401e-14,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -254,11 +265,12 @@
       -3.507103116550999
      ],
      "residual_abs": 1.0709900205726174e-10,
-     "residual_scaled": 6.215510688561446e-11
+     "residual_scaled": 6.215510688561446e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -43.83922729332036,
+     "value": -43.839227293320356,
      "gradient": [
       -41.81640826712596,
       -10.604027757677276,
@@ -274,7 +286,8 @@
       -3.117063453689234
      ],
      "residual_abs": 9.804466673214371e-11,
-     "residual_scaled": 2.6827647625663897e-11
+     "residual_scaled": 2.6827647625663897e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -294,14 +307,15 @@
       -3.465530371997744
      ],
      "residual_abs": 9.333441199001636e-12,
-     "residual_scaled": 2.025581090809398e-12
+     "residual_scaled": 2.025581090809398e-12,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "od_bounded_default_GP",
    "source": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
-   "spread": 1.2789769243681803e-13,
+   "spread": 1.2079226507921703e-13,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -351,7 +365,8 @@
       -7.861561225882005
      ],
      "residual_abs": 1.1882949839250966e-11,
-     "residual_scaled": 6.811458851377481e-12
+     "residual_scaled": 6.811458851377481e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -371,11 +386,12 @@
       -7.741677497169805
      ],
      "residual_abs": 1.271458474883416e-11,
-     "residual_scaled": 2.4784115926079447e-12
+     "residual_scaled": 2.4784115926079447e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -46.135162990408425,
+     "value": -46.13516299040843,
      "gradient": [
       10.656241522587239,
       2.613689341866409,
@@ -391,14 +407,15 @@
       -7.6094312037617255
      ],
      "residual_abs": 1.4117492804630866e-11,
-     "residual_scaled": 1.7806656903515487e-12
+     "residual_scaled": 1.7806656903515487e-12,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "od_upper_only_gp_off",
    "source": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
-   "spread": 2.842170943040401e-14,
+   "spread": 3.552713678800501e-14,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -420,7 +437,7 @@
    "points": [
     {
      "point": "original",
-     "value": -33.921107845589894,
+     "value": -33.92110784558989,
      "gradient": [
       2.923393138275329,
       3.1773849812936485,
@@ -430,7 +447,8 @@
       61.15606209726017
      ],
      "residual_abs": 1.4720465411709742e-11,
-     "residual_scaled": 3.751973202973371e-12
+     "residual_scaled": 3.751973202973371e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -444,7 +462,8 @@
       56.12210682227343
      ],
      "residual_abs": 1.9014733499237963e-11,
-     "residual_scaled": 1.773243936734037e-12
+     "residual_scaled": 1.773243936734037e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -458,14 +477,15 @@
       58.39882003789377
      ],
      "residual_abs": 1.8357930445096797e-11,
-     "residual_scaled": 2.3087632056725023e-12
+     "residual_scaled": 2.3087632056725023e-12,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "od_unbounded_weighted_more_basis",
    "source": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
-   "spread": 2.6645352591003757e-14,
+   "spread": 2.3092638912203256e-14,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -539,11 +559,12 @@
       -7.6894217105739004
      ],
      "residual_abs": 8.876284648036272e-12,
-     "residual_scaled": 8.640861275174849e-13
+     "residual_scaled": 8.640861275174849e-13,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -27.99541937153526,
+     "value": -27.995419371535263,
      "gradient": [
       7.691394339911566,
       4.283005687712199,
@@ -567,7 +588,8 @@
       -10.006331434582632
      ],
      "residual_abs": 1.9197648579111507e-11,
-     "residual_scaled": 2.2088111402408787e-12
+     "residual_scaled": 2.2088111402408787e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -595,14 +617,15 @@
       -2.4228000086297987
      ],
      "residual_abs": 7.280307053151051e-11,
-     "residual_scaled": 8.740195387484205e-12
+     "residual_scaled": 8.740195387484205e-12,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "od_empty_observations",
    "source": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
-   "spread": 1.7763568394002505e-15,
+   "spread": 8.881784197001252e-16,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -652,7 +675,8 @@
       0.0
      ],
      "residual_abs": 8.881784197001252e-16,
-     "residual_scaled": 4.847547469557992e-16
+     "residual_scaled": 4.847547469557992e-16,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -672,11 +696,12 @@
       -0.0387312328784975
      ],
      "residual_abs": 8.881784197001252e-16,
-     "residual_scaled": 3.09897684194297e-16
+     "residual_scaled": 3.09897684194297e-16,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -10.156110169527913,
+     "value": -10.156110169527912,
      "gradient": [
       0.03909293168265947,
       -0.6038962732485115,
@@ -692,14 +717,15 @@
       0.0525678934982015
      ],
      "residual_abs": 1.1102230246251565e-16,
-     "residual_scaled": 7.565078862770794e-17
+     "residual_scaled": 7.565078862770794e-17,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "od_SE_length100_basis16",
    "source": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
-   "spread": 3.183231456205249e-12,
+   "spread": 3.410605131648481e-12,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -757,7 +783,7 @@
    "points": [
     {
      "point": "original",
-     "value": -1285.5954385317723,
+     "value": -1285.5954385317725,
      "gradient": [
       -41601.97919387262,
       -1890.543560667268,
@@ -785,7 +811,8 @@
       676.4787541998729
      ],
      "residual_abs": 2.8595163993562402e-9,
-     "residual_scaled": 1.4686183602772303e-12
+     "residual_scaled": 1.4686183602772303e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -817,11 +844,12 @@
       2846.9367104532716
      ],
      "residual_abs": 1.0693253645836093e-9,
-     "residual_scaled": 2.7869213262113614e-13
+     "residual_scaled": 2.7869213262113614e-13,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -411.5801892075958,
+     "value": -411.5801892075959,
      "gradient": [
       1575.0083155510458,
       -202.72963798845623,
@@ -849,7 +877,8 @@
       47.083008965161596
      ],
      "residual_abs": 2.813819094035103e-10,
-     "residual_scaled": 1.0920118758898258e-12
+     "residual_scaled": 1.0920118758898258e-12,
+     "cut_differences": {}
     }
    ]
   },
@@ -921,11 +950,12 @@
       -2.548521305061058
      ],
      "residual_abs": 276.2912042397374,
-     "residual_scaled": 56.326520488752216
+     "residual_scaled": 56.326520488752216,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -452.6237552901348,
+     "value": -452.62375529013485,
      "gradient": [
       306.0738214193299,
       98.64586772585868,
@@ -946,7 +976,8 @@
       -2.393378170982708
      ],
      "residual_abs": 287.72045720064204,
-     "residual_scaled": 57.63404926397684
+     "residual_scaled": 57.63404926397684,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -971,7 +1002,8 @@
       -2.7684778397316276
      ],
      "residual_abs": 256.2266038893484,
-     "residual_scaled": 51.88461303152378
+     "residual_scaled": 51.88461303152378,
+     "cut_differences": {}
     }
    ]
   },
@@ -1002,7 +1034,7 @@
    "points": [
     {
      "point": "original",
-     "value": -60.03577647910737,
+     "value": -60.03577647910736,
      "gradient": [
       -35.54704742295647,
       1.6249996254823422,
@@ -1013,7 +1045,8 @@
       -8.31899712161395
      ],
      "residual_abs": 70.28253135206661,
-     "residual_scaled": 3.146572696890233
+     "residual_scaled": 3.146572696890233,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -1028,7 +1061,8 @@
       -7.453559610595793
      ],
      "residual_abs": 69.32444638142141,
-     "residual_scaled": 9.537687869324179
+     "residual_scaled": 9.537687869324179,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -1043,7 +1077,8 @@
       -9.595170851936764
      ],
      "residual_abs": 71.69089509376957,
-     "residual_scaled": 2.6594898959604865
+     "residual_scaled": 2.6594898959604865,
+     "cut_differences": {}
     }
    ]
   },
@@ -1100,7 +1135,8 @@
       5.218862641830945
      ],
      "residual_abs": 5.959120714727712,
-     "residual_scaled": 0.4893355936078142
+     "residual_scaled": 0.4893355936078142,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -1120,7 +1156,8 @@
       5.065728775147101
      ],
      "residual_abs": 5.556731865697196,
-     "residual_scaled": 0.4781028766119818
+     "residual_scaled": 0.4781028766119818,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -1140,14 +1177,15 @@
       5.486456920761977
      ],
      "residual_abs": 6.634694705827101,
-     "residual_scaled": 0.5056488100009732
+     "residual_scaled": 0.5056488100009732,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "week7_nb2_SE_length100_basis16",
    "source": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
-   "spread": 1660.4306697859197,
+   "spread": 1660.4306697859188,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -1248,11 +1286,12 @@
       -19.216477280866677
      ],
      "residual_abs": 37955.56190838231,
-     "residual_scaled": 96.13174453129237
+     "residual_scaled": 96.13174453129237,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -4824.392855152115,
+     "value": -4824.392855152116,
      "gradient": [
       -15044.709844543457,
       -493.0992072949417,
@@ -1285,7 +1324,8 @@
       -17.1310384825478
      ],
      "residual_abs": 62723.89943846158,
-     "residual_scaled": 62.02189029272099
+     "residual_scaled": 62.02189029272099,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -1322,7 +1362,8 @@
       -22.332793373755873
      ],
      "residual_abs": 10490.452218721832,
-     "residual_scaled": 39.45537006865936
+     "residual_scaled": 39.45537006865936,
+     "cut_differences": {}
     }
    ]
   },
@@ -1394,11 +1435,12 @@
       -0.12435300177159613
      ],
      "residual_abs": 5.003376153790574,
-     "residual_scaled": 3.881653373588532
+     "residual_scaled": 3.881653373588532,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -36.74294331641975,
+     "value": -36.74294331641974,
      "gradient": [
       -0.48046640832427,
       -0.5553962732485115,
@@ -1419,7 +1461,8 @@
       -0.11498912627521155
      ],
      "residual_abs": 5.003212448951778,
-     "residual_scaled": 3.9426532407572963
+     "residual_scaled": 3.9426532407572963,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -1444,7 +1487,8 @@
       -0.13762116207839226
      ],
      "residual_abs": 5.00346700841889,
-     "residual_scaled": 3.7972650167127973
+     "residual_scaled": 3.7972650167127973,
+     "cut_differences": {}
     }
    ]
   },
@@ -1498,7 +1542,8 @@
       -0.3585599001638597
      ],
      "residual_abs": 2.279768260157961e-10,
-     "residual_scaled": 3.2969578649434193e-11
+     "residual_scaled": 3.2969578649434193e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -1517,7 +1562,8 @@
       -0.155240805574248
      ],
      "residual_abs": 1.3713260896652775e-10,
-     "residual_scaled": 1.41695090112272e-11
+     "residual_scaled": 1.41695090112272e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -1536,14 +1582,15 @@
       -0.6787957513106696
      ],
      "residual_abs": 2.5253189040546956e-10,
-     "residual_scaled": 9.079683966641932e-11
+     "residual_scaled": 9.079683966641932e-11,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "scale_estimated_nb2_SE",
    "source": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
-   "spread": 2.1316282072803006e-14,
+   "spread": 2.842170943040401e-14,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -1577,7 +1624,7 @@
    "points": [
     {
      "point": "original",
-     "value": -40.684539611320616,
+     "value": -40.68453961132061,
      "gradient": [
       41.65280506992299,
       13.836317675558652,
@@ -1593,7 +1640,8 @@
       0.19999999999999996
      ],
      "residual_abs": 3.5147881637754224e-12,
-     "residual_scaled": 4.116334219366447e-13
+     "residual_scaled": 4.116334219366447e-13,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -1613,11 +1661,12 @@
       -0.2493487794970485
      ],
      "residual_abs": 2.2599896724480035e-10,
-     "residual_scaled": 2.194128105863616e-11
+     "residual_scaled": 2.194128105863616e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -41.89390522524642,
+     "value": -41.89390522524643,
      "gradient": [
       65.39220640964295,
       17.179452522524468,
@@ -1633,7 +1682,8 @@
       0.8298429373987591
      ],
      "residual_abs": 1.119202774083151e-10,
-     "residual_scaled": 2.017999726308324e-11
+     "residual_scaled": 2.017999726308324e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -1672,7 +1722,8 @@
       -0.30000000000000415
      ],
      "residual_abs": 1.7287582905444215e-11,
-     "residual_scaled": 3.783172815491744e-12
+     "residual_scaled": 3.783172815491744e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -1686,7 +1737,8 @@
       -0.534762195705169
      ],
      "residual_abs": 1.8930731185421577e-11,
-     "residual_scaled": 1.778971584449246e-12
+     "residual_scaled": 1.778971584449246e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -1700,14 +1752,15 @@
       0.04039917699240719
      ],
      "residual_abs": 2.955378926606032e-11,
-     "residual_scaled": 3.903880917932866e-12
+     "residual_scaled": 3.903880917932866e-12,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "all_matern32",
    "source": "inst/dev/rk/evidence/observation-params/stage3/reference.json",
-   "spread": 7.921009207285351,
+   "spread": 7.921009207285408,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -1755,7 +1808,7 @@
    "points": [
     {
      "point": "original",
-     "value": -456.13933335800255,
+     "value": -456.1393333580025,
      "gradient": [
       308.47714739310413,
       98.3822396929177,
@@ -1778,7 +1831,8 @@
       -2.5485213050610613
      ],
      "residual_abs": 276.29120423973734,
-     "residual_scaled": 56.326520488752195
+     "residual_scaled": 56.326520488752195,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -1805,7 +1859,8 @@
       -2.3932862895975036
      ],
      "residual_abs": 288.42557601038254,
-     "residual_scaled": 58.20646921458644
+     "residual_scaled": 58.20646921458644,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -1832,7 +1887,8 @@
       -2.768559574698563
      ],
      "residual_abs": 254.41862991791794,
-     "residual_scaled": 51.21865839093783
+     "residual_scaled": 51.21865839093783,
+     "cut_differences": {}
     }
    ]
   },
@@ -1910,7 +1966,8 @@
       -5.349471221330968
      ],
      "residual_abs": 363.11815775051116,
-     "residual_scaled": 92.86797345476357
+     "residual_scaled": 92.86797345476357,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -1937,7 +1994,8 @@
       -5.020832279713203
      ],
      "residual_abs": 377.1880849607986,
-     "residual_scaled": 79.08600072392504
+     "residual_scaled": 79.08600072392504,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -1964,7 +2022,8 @@
       -5.815222141267649
      ],
      "residual_abs": 339.625389837465,
-     "residual_scaled": 66.76983961007097
+     "residual_scaled": 66.76983961007097,
+     "cut_differences": {}
     }
    ]
   },
@@ -2078,7 +2137,8 @@
       -28.346980334340703
      ],
      "residual_abs": 35613.8576029704,
-     "residual_scaled": 74.04024307208432
+     "residual_scaled": 74.04024307208432,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -2117,7 +2177,8 @@
       -26.186789677294314
      ],
      "residual_abs": 58294.00421544796,
-     "residual_scaled": 36.51307169502284
+     "residual_scaled": 36.51307169502284,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -2156,7 +2217,8 @@
       -31.380487403010672
      ],
      "residual_abs": 9626.080043672693,
-     "residual_scaled": 59.022684203255636
+     "residual_scaled": 59.022684203255636,
+     "cut_differences": {}
     }
    ]
   },
@@ -2210,7 +2272,8 @@
       -0.044383608180172764
      ],
      "residual_abs": 1.2091435194669998e-10,
-     "residual_scaled": 1.447958804339379e-11
+     "residual_scaled": 1.447958804339379e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -2229,7 +2292,8 @@
       0.06324447190128707
      ],
      "residual_abs": 7.487971046015086e-11,
-     "residual_scaled": 7.44245626033988e-12
+     "residual_scaled": 7.44245626033988e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -2248,14 +2312,15 @@
       -0.2351174771444116
      ],
      "residual_abs": 1.3683995966800852e-10,
-     "residual_scaled": 2.581969523825505e-11
+     "residual_scaled": 2.581969523825505e-11,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "nb2_SE_stationary",
    "source": "inst/dev/rk/evidence/combined-nb2-gp/reference.json",
-   "spread": 7.815970093361102e-14,
+   "spread": 8.526512829121202e-14,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -2287,7 +2352,7 @@
    "points": [
     {
      "point": "original",
-     "value": -41.33421699602979,
+     "value": -41.33421699602978,
      "gradient": [
       41.652805069923055,
       13.836317675558666,
@@ -2302,7 +2367,8 @@
       0.13093293732976202
      ],
      "residual_abs": 3.5147881637754224e-12,
-     "residual_scaled": 4.1132355803070175e-13
+     "residual_scaled": 4.1132355803070175e-13,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -2321,11 +2387,12 @@
       0.18063828969517315
      ],
      "residual_abs": 2.2600969361434066e-10,
-     "residual_scaled": 2.194064109865088e-11
+     "residual_scaled": 2.194064109865088e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -42.52965606820538,
+     "value": -42.529656068205384,
      "gradient": [
       65.39220640964298,
       17.17945252252448,
@@ -2340,7 +2407,8 @@
       0.05216523716697067
      ],
      "residual_abs": 1.1190606529664933e-10,
-     "residual_scaled": 2.0174231942006102e-11
+     "residual_scaled": 2.0174231942006102e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -2394,7 +2462,8 @@
       0.42746228508471995
      ],
      "residual_abs": 1.0709900205726174e-10,
-     "residual_scaled": 6.215510688561446e-11
+     "residual_scaled": 6.215510688561446e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -2413,7 +2482,8 @@
       0.5123686672937025
      ],
      "residual_abs": 1.005099951293005e-10,
-     "residual_scaled": 2.825498443597449e-11
+     "residual_scaled": 2.825498443597449e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -2432,7 +2502,8 @@
       0.3112080882092309
      ],
      "residual_abs": 9.089718181701928e-12,
-     "residual_scaled": 2.0686628069169725e-12
+     "residual_scaled": 2.0686628069169725e-12,
+     "cut_differences": {}
     }
    ]
   },
@@ -2486,7 +2557,8 @@
       0.300801911646837
      ],
      "residual_abs": 1.1880618370899253e-11,
-     "residual_scaled": 6.810122423894759e-12
+     "residual_scaled": 6.810122423894759e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -2505,7 +2577,8 @@
       0.3205306873851756
      ],
      "residual_abs": 1.2930740795903532e-11,
-     "residual_scaled": 2.476643353003365e-12
+     "residual_scaled": 2.476643353003365e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -2524,7 +2597,8 @@
       0.27287609025910814
      ],
      "residual_abs": 1.3657276595767568e-11,
-     "residual_scaled": 1.7216657121047915e-12
+     "residual_scaled": 1.7216657121047915e-12,
+     "cut_differences": {}
     }
    ]
   },
@@ -2602,7 +2676,8 @@
       -0.4945328308008944
      ],
      "residual_abs": 8.87628458824807e-12,
-     "residual_scaled": 8.640861216922649e-13
+     "residual_scaled": 8.640861216922649e-13,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -2629,7 +2704,8 @@
       -0.47547600976915894
      ],
      "residual_abs": 2.0507956388847058e-11,
-     "residual_scaled": 2.2074004784619612e-12
+     "residual_scaled": 2.2074004784619612e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -2656,7 +2732,8 @@
       -0.5211901158210219
      ],
      "residual_abs": 6.590184099453567e-11,
-     "residual_scaled": 7.859749061309917e-12
+     "residual_scaled": 7.859749061309917e-12,
+     "cut_differences": {}
     }
    ]
   },
@@ -2710,7 +2787,8 @@
       0.048256400697179555
      ],
      "residual_abs": 2.7931639432153115e-11,
-     "residual_scaled": 3.020164281098558e-12
+     "residual_scaled": 3.020164281098558e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -2729,7 +2807,8 @@
       0.0729409455974402
      ],
      "residual_abs": 1.7977877596236425e-10,
-     "residual_scaled": 1.633164525725844e-11
+     "residual_scaled": 1.633164525725844e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -2748,14 +2827,15 @@
       -0.009367507360943463
      ],
      "residual_abs": 5.5100728871429194e-11,
-     "residual_scaled": 9.028179528031325e-12
+     "residual_scaled": 9.028179528031325e-12,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "nb2_SE_length100_basis16_phi100",
    "source": "inst/dev/rk/evidence/combined-nb2-gp/reference.json",
-   "spread": 9.094947017729282e-13,
+   "spread": 1.3642420526593924e-12,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -2838,11 +2918,12 @@
       -0.1999463503428319
      ],
      "residual_abs": 2.8667931782806744e-9,
-     "residual_scaled": 1.47120412999675e-12
+     "residual_scaled": 1.47120412999675e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -3286.291161432074,
+     "value": -3286.2911614320737,
      "gradient": [
       -78346.08919094875,
       -3254.595028143811,
@@ -2869,11 +2950,12 @@
       -0.18080696187682094
      ],
      "residual_abs": 1.1083537377817865e-9,
-     "residual_scaled": 2.877733519516292e-13
+     "residual_scaled": 2.877733519516292e-13,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -410.5777186824214,
+     "value": -410.57771868242145,
      "gradient": [
       1610.2425711334217,
       -198.47514565597373,
@@ -2900,14 +2982,15 @@
       -0.22702193093690842
      ],
      "residual_abs": 2.8104568601132765e-10,
-     "residual_scaled": 1.1055516649791225e-12
+     "residual_scaled": 1.1055516649791225e-12,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "nb2_empty_observations",
    "source": "inst/dev/rk/evidence/combined-nb2-gp/reference.json",
-   "spread": 8.881784197001252e-16,
+   "spread": 1.7763568394002505e-15,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -2954,7 +3037,8 @@
       0.2903433645988311
      ],
      "residual_abs": 8.881784197001252e-16,
-     "residual_scaled": 4.847547469557992e-16
+     "residual_scaled": 4.847547469557992e-16,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -2973,11 +3057,12 @@
       0.30193791391328967
      ],
      "residual_abs": 8.881784197001252e-16,
-     "residual_scaled": 3.09897684194297e-16
+     "residual_scaled": 3.09897684194297e-16,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -8.73645558307234,
+     "value": -8.736455583072342,
      "gradient": [
       0.03909293168265947,
       -0.6038962732485115,
@@ -2992,7 +3077,8 @@
       0.27426617488051847
      ],
      "residual_abs": 1.1102230246251565e-16,
-     "residual_scaled": 7.565078862770794e-17
+     "residual_scaled": 7.565078862770794e-17,
+     "cut_differences": {}
     }
    ]
   },
@@ -3028,7 +3114,8 @@
       9.092551523630323
      ],
      "residual_abs": 1.7290691529913165e-11,
-     "residual_scaled": 3.78385309934921e-12
+     "residual_scaled": 3.78385309934921e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -3041,7 +3128,8 @@
       10.194656073813443
      ],
      "residual_abs": 1.8941389326457978e-11,
-     "residual_scaled": 1.7799731585491008e-12
+     "residual_scaled": 1.7799731585491008e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -3054,7 +3142,8 @@
       6.1917741082647035
      ],
      "residual_abs": 2.956444740709672e-11,
-     "residual_scaled": 3.903179046353214e-12
+     "residual_scaled": 3.903179046353214e-12,
+     "cut_differences": {}
     }
    ]
   },
@@ -3108,7 +3197,8 @@
       -0.35855990016385925
      ],
      "residual_abs": 2.2789156088750488e-10,
-     "residual_scaled": 3.296726661356743e-11
+     "residual_scaled": 3.296726661356743e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -3127,7 +3217,8 @@
       -0.15524080557424835
      ],
      "residual_abs": 1.3729603379575257e-10,
-     "residual_scaled": 1.417060968671887e-11
+     "residual_scaled": 1.417060968671887e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -3146,7 +3237,8 @@
       -0.6787957513106707
      ],
      "residual_abs": 2.5247504698660875e-10,
-     "residual_scaled": 9.080450471377526e-11
+     "residual_scaled": 9.080450471377526e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -3200,7 +3292,8 @@
       -0.15711925013042546
      ],
      "residual_abs": 1.613957916054413e-10,
-     "residual_scaled": 7.929946661600974e-11
+     "residual_scaled": 7.929946661600974e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -3219,7 +3312,8 @@
       -0.07001763129483364
      ],
      "residual_abs": 1.4614068875010905e-10,
-     "residual_scaled": 7.369809486736045e-11
+     "residual_scaled": 7.369809486736045e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -3238,7 +3332,8 @@
       -0.3199440135928111
      ],
      "residual_abs": 1.1087742225065879e-10,
-     "residual_scaled": 5.917877548612334e-11
+     "residual_scaled": 5.917877548612334e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -3274,7 +3369,8 @@
       4.862627918599704
      ],
      "residual_abs": 1.0230239412786498e-10,
-     "residual_scaled": 1.7449920288175994e-11
+     "residual_scaled": 1.7449920288175994e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -3287,7 +3383,8 @@
       7.828097319308177
      ],
      "residual_abs": 1.47437592404075e-10,
-     "residual_scaled": 1.860803572754639e-11
+     "residual_scaled": 1.860803572754639e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -3300,14 +3397,15 @@
       -1.0670490321459845
      ],
      "residual_abs": 1.263571643014543e-10,
-     "residual_scaled": 6.112925378491678e-11
+     "residual_scaled": 6.112925378491678e-11,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "no_reporting_nb2_SE",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 1.2789769243681803e-13,
+   "spread": 1.3500311979441904e-13,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -3339,7 +3437,7 @@
    "points": [
     {
      "point": "original",
-     "value": -41.28646567871788,
+     "value": -41.286465678717875,
      "gradient": [
       43.79984085682612,
       10.136196043924642,
@@ -3354,7 +3452,8 @@
       0.23738807928924827
      ],
      "residual_abs": 1.0245710324286066e-10,
-     "residual_scaled": 4.1808852613958517e-11
+     "residual_scaled": 4.1808852613958517e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -3373,11 +3472,12 @@
       0.30211800855852355
      ],
      "residual_abs": 7.612228829437302e-11,
-     "residual_scaled": 3.9411996890914224e-11
+     "residual_scaled": 3.9411996890914224e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -43.11008942995266,
+     "value": -43.110089429952666,
      "gradient": [
       77.43799750491992,
       16.330336390643012,
@@ -3392,7 +3492,8 @@
       0.14028095611373753
      ],
      "residual_abs": 2.3621676920744653e-10,
-     "residual_scaled": 9.716446422415e-11
+     "residual_scaled": 9.716446422415e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -3446,7 +3547,8 @@
       0.42651694348986857
      ],
      "residual_abs": 1.0650781944699056e-10,
-     "residual_scaled": 3.9009488402474444e-11
+     "residual_scaled": 3.9009488402474444e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -3465,7 +3567,8 @@
       0.5110602420851639
      ],
      "residual_abs": 1.2091940041489627e-10,
-     "residual_scaled": 5.158465644449551e-11
+     "residual_scaled": 5.158465644449551e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -3484,7 +3587,8 @@
       0.3108674847487207
      ],
      "residual_abs": 5.683840357025699e-11,
-     "residual_scaled": 1.9971980798538627e-11
+     "residual_scaled": 1.9971980798538627e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -3562,7 +3666,8 @@
       -0.4863332957821379
      ],
      "residual_abs": 1.6790732928016216e-10,
-     "residual_scaled": 9.743636426141986e-11
+     "residual_scaled": 9.743636426141986e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -3589,7 +3694,8 @@
       -0.46720222133390005
      ],
      "residual_abs": 8.108772285133598e-11,
-     "residual_scaled": 7.682583849081744e-11
+     "residual_scaled": 7.682583849081744e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -3616,7 +3722,8 @@
       -0.5124373338159751
      ],
      "residual_abs": 2.0215461546937966e-10,
-     "residual_scaled": 1.2169317170317827e-10
+     "residual_scaled": 1.2169317170317827e-10,
+     "cut_differences": {}
     }
    ]
   },
@@ -3730,7 +3837,8 @@
       -28.346168059569116
      ],
      "residual_abs": 34814.95027111457,
-     "residual_scaled": 76.04744124516516
+     "residual_scaled": 76.04744124516516,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -3769,7 +3877,8 @@
       -26.184587236555398
      ],
      "residual_abs": 56581.97909238169,
-     "residual_scaled": 37.266224011851406
+     "residual_scaled": 37.266224011851406,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -3808,7 +3917,8 @@
       -31.380233020726312
      ],
      "residual_abs": 9565.233710013317,
-     "residual_scaled": 62.03715212391083
+     "residual_scaled": 62.03715212391083,
+     "cut_differences": {}
     }
    ]
   },
@@ -3871,11 +3981,12 @@
       -0.5175973539062613
      ],
      "residual_abs": 1.347517096462853e-10,
-     "residual_scaled": 9.064068050004026e-11
+     "residual_scaled": 9.064068050004026e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -42.44544490898284,
+     "value": -42.445444908982836,
      "gradient": [
       26.48135511161613,
       11.858659394876327,
@@ -3893,11 +4004,12 @@
       -0.499247327931887
      ],
      "residual_abs": 1.539815839304185e-10,
-     "residual_scaled": 8.504596420637606e-11
+     "residual_scaled": 8.504596420637606e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -43.54475145934517,
+     "value": -43.54475145934518,
      "gradient": [
       62.89919811481654,
       16.37447559629792,
@@ -3915,7 +4027,8 @@
       -0.32603084925198955
      ],
      "residual_abs": 1.795270478254377e-10,
-     "residual_scaled": 7.435297737540963e-11
+     "residual_scaled": 7.435297737540963e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -3960,7 +4073,8 @@
       0.2997147154358946
      ],
      "residual_abs": 3.898200238701042e-11,
-     "residual_scaled": 3.699597055226062e-12
+     "residual_scaled": 3.699597055226062e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -3976,7 +4090,8 @@
       0.19442820521422316
      ],
      "residual_abs": 1.992541865393749e-11,
-     "residual_scaled": 1.971997343654102e-12
+     "residual_scaled": 1.971997343654102e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -3992,7 +4107,8 @@
       0.5057595853573119
      ],
      "residual_abs": 8.869310393039147e-11,
-     "residual_scaled": 1.7507919270795575e-11
+     "residual_scaled": 1.7507919270795575e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -4061,7 +4177,8 @@
       -0.24285100624307956
      ],
      "residual_abs": 1.8636042824304296e-10,
-     "residual_scaled": 1.2150011118673069e-10
+     "residual_scaled": 1.2150011118673069e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -4085,11 +4202,12 @@
       -0.42500328625028405
      ],
      "residual_abs": 1.6780653657937403e-10,
-     "residual_scaled": 9.685213815847307e-11
+     "residual_scaled": 9.685213815847307e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -44.06978264494447,
+     "value": -44.069782644944475,
      "gradient": [
       60.131721320226916,
       18.139210425277913,
@@ -4109,14 +4227,15 @@
       0.032190783050575135
      ],
      "residual_abs": 1.737893532902766e-10,
-     "residual_scaled": 1.2238267728318415e-10
+     "residual_scaled": 1.2238267728318415e-10,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "est_shared_partial_nb2_hold",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 1.4210854715202004e-13,
+   "spread": 1.3500311979441904e-13,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -4169,11 +4288,12 @@
       0.9934638249910529
      ],
      "residual_abs": 9.766649808757151e-11,
-     "residual_scaled": 3.639185901003833e-11
+     "residual_scaled": 3.639185901003833e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -45.023909568793286,
+     "value": -45.02390956879328,
      "gradient": [
       -42.37170744431999,
       -10.451779021588685,
@@ -4190,11 +4310,12 @@
       0.8656827506969809
      ],
      "residual_abs": 1.102122470435056e-10,
-     "residual_scaled": 4.624998726648177e-11
+     "residual_scaled": 4.624998726648177e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -43.42455721325971,
+     "value": -43.4245572132597,
      "gradient": [
       -7.314403781708994,
       -6.574339498330384,
@@ -4211,14 +4332,15 @@
       1.2287172792694605
      ],
      "residual_abs": 5.314529791184098e-11,
-     "residual_scaled": 1.8956502666650733e-11
+     "residual_scaled": 1.8956502666650733e-11,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "all_estimated_SE_length100_basis16",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 1560.6522688739128,
+   "spread": 1560.652268873912,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -4340,11 +4462,12 @@
       1.0855578186714312
      ],
      "residual_abs": 35271.94184114063,
-     "residual_scaled": 76.36998202841738
+     "residual_scaled": 76.36998202841738,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -4742.070576708992,
+     "value": -4742.070576708993,
      "gradient": [
       -17544.719720134253,
       -574.393030895195,
@@ -4384,7 +4507,8 @@
       2.988687533549739
      ],
      "residual_abs": 57723.999988289135,
-     "residual_scaled": 37.09894065503243
+     "residual_scaled": 37.09894065503243,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -4428,7 +4552,8 @@
       5.416132410857435
      ],
      "residual_abs": 9575.119909353678,
-     "residual_scaled": 61.86112985409693
+     "residual_scaled": 61.86112985409693,
+     "cut_differences": {}
     }
    ]
   },
@@ -4482,7 +4607,8 @@
       -0.17300249170636786
      ],
      "residual_abs": 2.377574294813827e-10,
-     "residual_scaled": 7.921557555555931e-11
+     "residual_scaled": 7.921557555555931e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -4501,7 +4627,8 @@
       -0.07266729726452593
      ],
      "residual_abs": 2.0449983715646695e-10,
-     "residual_scaled": 6.634261580152995e-11
+     "residual_scaled": 6.634261580152995e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -4520,7 +4647,8 @@
       -0.3523889471855982
      ],
      "residual_abs": 3.1348667425771003e-10,
-     "residual_scaled": 9.435577775533562e-11
+     "residual_scaled": 9.435577775533562e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -4556,7 +4684,8 @@
       8.653663647203397
      ],
      "residual_abs": 1.6988251058180209e-10,
-     "residual_scaled": 2.4530127519302503e-11
+     "residual_scaled": 2.4530127519302503e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -4569,7 +4698,8 @@
       11.247602026694711
      ],
      "residual_abs": 2.47919607253895e-10,
-     "residual_scaled": 1.315343542321608e-10
+     "residual_scaled": 1.315343542321608e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -4582,14 +4712,15 @@
       3.3283781893376627
      ],
      "residual_abs": 2.0420314012151542e-10,
-     "residual_scaled": 4.717774891135797e-11
+     "residual_scaled": 4.717774891135797e-11,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "trunc_no_reporting_nb2_SE",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 2.842170943040401e-14,
+   "spread": 3.552713678800501e-14,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -4621,7 +4752,7 @@
    "points": [
     {
      "point": "original",
-     "value": -43.45783647344364,
+     "value": -43.457836473443635,
      "gradient": [
       66.11871111569064,
       14.420306249881676,
@@ -4636,7 +4767,8 @@
       0.23302725630577745
      ],
      "residual_abs": 1.6030791714981652e-10,
-     "residual_scaled": 6.320492177378311e-11
+     "residual_scaled": 6.320492177378311e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -4655,11 +4787,12 @@
       0.29770742026285096
      ],
      "residual_abs": 1.4394870031900686e-10,
-     "residual_scaled": 6.418028885029052e-11
+     "residual_scaled": 6.418028885029052e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -46.1499768154976,
+     "value": -46.14997681549761,
      "gradient": [
       98.96941850926287,
       20.50171635262734,
@@ -4674,14 +4807,15 @@
       0.13618974941850337
      ],
      "residual_abs": 2.565571335413538e-10,
-     "residual_scaled": 5.3027045739995566e-11
+     "residual_scaled": 5.3027045739995566e-11,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "trunc_longer_than_window_short_series",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 0.0,
+   "spread": 1.7763568394002505e-15,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -4710,11 +4844,12 @@
       -0.6982074056104536
      ],
      "residual_abs": 1.0847836773947725e-11,
-     "residual_scaled": 5.59525974234519e-12
+     "residual_scaled": 5.59525974234519e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -12.52925419215376,
+     "value": -12.529254192153758,
      "gradient": [
       0.556605179168199,
       -3.1318997575844385,
@@ -4723,7 +4858,8 @@
       -0.6798125211403382
      ],
      "residual_abs": 7.1214169842295504e-12,
-     "residual_scaled": 3.288424405019793e-12
+     "residual_scaled": 3.288424405019793e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -4736,14 +4872,15 @@
       -0.7242047597432871
      ],
      "residual_abs": 1.4947648054026607e-11,
-     "residual_scaled": 2.9341992910404204e-12
+     "residual_scaled": 2.9341992910404204e-12,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "trunc_estimated_nb2_hold",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 1.1368683772161603e-13,
+   "spread": 1.0658141036401503e-13,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -4799,11 +4936,12 @@
       -2.5197481777266484
      ],
      "residual_abs": 7.955734010751717e-12,
-     "residual_scaled": 3.08720577321557e-12
+     "residual_scaled": 3.08720577321557e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -48.31349936409698,
+     "value": -48.31349936409697,
      "gradient": [
       0.15200903905543428,
       -1.7489111119328207,
@@ -4821,7 +4959,8 @@
       -2.173720788443534
      ],
      "residual_abs": 1.9681708811282363e-11,
-     "residual_scaled": 7.895260168808133e-12
+     "residual_scaled": 7.895260168808133e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -4843,14 +4982,15 @@
       -3.0912989354078304
      ],
      "residual_abs": 1.7850987807075913e-11,
-     "residual_scaled": 6.967499796177514e-12
+     "residual_scaled": 6.967499796177514e-12,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "all_truncated_SE_length100_basis16",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 1527.8005073198728,
+   "spread": 1527.800507319872,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -4972,11 +5112,12 @@
       1.2277528118127115
      ],
      "residual_abs": 34357.899231389296,
-     "residual_scaled": 350.87348959242456
+     "residual_scaled": 350.87348959242456,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -4698.727132057768,
+     "value": -4698.727132057769,
      "gradient": [
       -16106.959535441989,
       -535.5781883251797,
@@ -5016,7 +5157,8 @@
       3.023532991389181
      ],
      "residual_abs": 57057.2527777813,
-     "residual_scaled": 244.4456493511341
+     "residual_scaled": 244.4456493511341,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -5060,7 +5202,8 @@
       5.539419304684152
      ],
      "residual_abs": 9494.618343233218,
-     "residual_scaled": 94.67333487953528
+     "residual_scaled": 94.67333487953528,
+     "cut_differences": {}
     }
    ]
   },
@@ -5114,7 +5257,8 @@
       1.1959235679547604
      ],
      "residual_abs": 2.9602298006504867e-10,
-     "residual_scaled": 9.667163230888202e-11
+     "residual_scaled": 9.667163230888202e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -5133,7 +5277,8 @@
       1.274216387043777
      ],
      "residual_abs": 2.73793525322988e-10,
-     "residual_scaled": 8.214515900784574e-11
+     "residual_scaled": 8.214515900784574e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -5152,7 +5297,8 @@
       1.0736286760996587
      ],
      "residual_abs": 3.2920865633426885e-10,
-     "residual_scaled": 9.383447177636244e-11
+     "residual_scaled": 9.383447177636244e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -5188,7 +5334,8 @@
       47.13110186192635
      ],
      "residual_abs": 4.0156743965085995e-10,
-     "residual_scaled": 2.5534099761423233e-11
+     "residual_scaled": 2.5534099761423233e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -5201,7 +5348,8 @@
       50.1976947765535
      ],
      "residual_abs": 6.537865604017807e-10,
-     "residual_scaled": 1.0646009483414851e-10
+     "residual_scaled": 1.0646009483414851e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -5214,7 +5362,8 @@
       41.09324817285217
      ],
      "residual_abs": 3.9352909887369155e-10,
-     "residual_scaled": 3.188447002645691e-11
+     "residual_scaled": 3.188447002645691e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -5295,7 +5444,8 @@
       0.5532155206355392
      ],
      "residual_abs": 97.23754207431104,
-     "residual_scaled": 27.721045368023955
+     "residual_scaled": 27.721045368023955,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -5323,7 +5473,8 @@
       0.3983049824301156
      ],
      "residual_abs": 99.8530056383741,
-     "residual_scaled": 26.963336022569813
+     "residual_scaled": 26.963336022569813,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -5351,7 +5502,8 @@
       0.7797854966431165
      ],
      "residual_abs": 92.6904007070487,
-     "residual_scaled": 27.697758026810213
+     "residual_scaled": 27.697758026810213,
+     "cut_differences": {}
     }
    ]
   },
@@ -5480,7 +5632,8 @@
       5.471373556542693
      ],
      "residual_abs": 36.445346827052624,
-     "residual_scaled": 1.5613759309631494
+     "residual_scaled": 1.5613759309631494,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -5524,7 +5677,8 @@
       9.08529478109434
      ],
      "residual_abs": 61.252393846716984,
-     "residual_scaled": 1.264394517154383
+     "residual_scaled": 1.264394517154383,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -5568,7 +5722,8 @@
       1.7436987024658315
      ],
      "residual_abs": 22.77219434124086,
-     "residual_scaled": 3.7234211357393123
+     "residual_scaled": 3.7234211357393123,
+     "cut_differences": {}
     }
    ]
   },
@@ -5628,7 +5783,8 @@
       -11.422784367306459
      ],
      "residual_abs": 2.772462397616643e-10,
-     "residual_scaled": 7.406032892826871e-11
+     "residual_scaled": 7.406032892826871e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -5649,11 +5805,12 @@
       -9.108825541781323
      ],
      "residual_abs": 2.721385230870644e-10,
-     "residual_scaled": 4.3425707504259786e-11
+     "residual_scaled": 4.3425707504259786e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -40.92222457252583,
+     "value": -40.922224572525835,
      "gradient": [
       46.5859033425287,
       22.87087930234781,
@@ -5670,7 +5827,8 @@
       -14.797388559532957
      ],
      "residual_abs": 3.0018524980761807e-10,
-     "residual_scaled": 1.1526999317401686e-10
+     "residual_scaled": 1.1526999317401686e-10,
+     "cut_differences": {}
     }
    ]
   },
@@ -5712,7 +5870,8 @@
       -24.472529809519603
      ],
      "residual_abs": 2.1272855263181936e-10,
-     "residual_scaled": 4.704479618079655e-11
+     "residual_scaled": 4.704479618079655e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -5727,7 +5886,8 @@
       -22.687210984749683
      ],
      "residual_abs": 2.782978214307044e-10,
-     "residual_scaled": 5.755189088942288e-11
+     "residual_scaled": 5.755189088942288e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -5742,7 +5902,8 @@
       -27.4118023850323
      ],
      "residual_abs": 6.344480348157423e-10,
-     "residual_scaled": 4.371064160127692e-11
+     "residual_scaled": 4.371064160127692e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -5802,7 +5963,8 @@
       34.166210470262925
      ],
      "residual_abs": 4.6397555983323e-10,
-     "residual_scaled": 1.9855632422552013e-10
+     "residual_scaled": 1.9855632422552013e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -5823,7 +5985,8 @@
       37.25264652030413
      ],
      "residual_abs": 5.299938231106125e-10,
-     "residual_scaled": 1.277445968529488e-10
+     "residual_scaled": 1.277445968529488e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -5844,7 +6007,8 @@
       29.951027249712677
      ],
      "residual_abs": 5.371433674858755e-10,
-     "residual_scaled": 1.809360347805906e-10
+     "residual_scaled": 1.809360347805906e-10,
+     "cut_differences": {}
     }
    ]
   },
@@ -5904,7 +6068,8 @@
       0.7955779893645172
      ],
      "residual_abs": 1.3659289459847827e-11,
-     "residual_scaled": 6.1396627507534695e-12
+     "residual_scaled": 6.1396627507534695e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -5925,7 +6090,8 @@
       0.6924679333797225
      ],
      "residual_abs": 3.864993874196066e-12,
-     "residual_scaled": 2.0874623428093135e-12
+     "residual_scaled": 2.0874623428093135e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -5946,14 +6112,15 @@
       0.9818181841318324
      ],
      "residual_abs": 1.0819462075813308e-11,
-     "residual_scaled": 4.379321496447906e-12
+     "residual_scaled": 4.379321496447906e-12,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "lognormal_all_SE_length100_basis16",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 1.6115970473201742,
+   "spread": 1.6115970473199468,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -6072,11 +6239,12 @@
       4.401866360529612
      ],
      "residual_abs": 24.089032554339624,
-     "residual_scaled": 1.4460054044259494
+     "residual_scaled": 1.4460054044259494,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -1631.0840151346029,
+     "value": -1631.084015134603,
      "gradient": [
       -14453.839900032628,
       -813.5714231244184,
@@ -6115,11 +6283,12 @@
       8.701201229777123
      ],
      "residual_abs": 48.48034237028184,
-     "residual_scaled": 1.2307258633007605
+     "residual_scaled": 1.2307258633007605,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -683.8299783115618,
+     "value": -683.8299783115617,
      "gradient": [
       -8729.692646261257,
       -608.797686969286,
@@ -6158,7 +6327,8 @@
       -2.37744605519619
      ],
      "residual_abs": 18.202710840358733,
-     "residual_scaled": 2.3310845006488505
+     "residual_scaled": 2.3310845006488505,
+     "cut_differences": {}
     }
    ]
   },
@@ -6218,11 +6388,12 @@
       3.34048766734685
      ],
      "residual_abs": 2.754121146693945e-10,
-     "residual_scaled": 7.261013763190951e-11
+     "residual_scaled": 7.261013763190951e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -42.18867445571993,
+     "value": -42.18867445571992,
      "gradient": [
       28.993211323133888,
       25.61824996121759,
@@ -6239,7 +6410,8 @@
       7.533775951510989
      ],
      "residual_abs": 2.7391454857225787e-10,
-     "residual_scaled": 4.216274500093998e-11
+     "residual_scaled": 4.216274500093998e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -6260,7 +6432,8 @@
       -2.5514498014581504
      ],
      "residual_abs": 2.960438996109409e-10,
-     "residual_scaled": 1.0766123534017884e-10
+     "residual_scaled": 1.0766123534017884e-10,
+     "cut_differences": {}
     }
    ]
   },
@@ -6302,7 +6475,8 @@
       55.28571690619321
      ],
      "residual_abs": 2.4791144170932327e-10,
-     "residual_scaled": 4.615433169310113e-11
+     "residual_scaled": 4.615433169310113e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -6317,11 +6491,12 @@
       63.558677208629746
      ],
      "residual_abs": 2.622805484404819e-10,
-     "residual_scaled": 4.548570524181132e-11
+     "residual_scaled": 4.548570524181132e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -37.421141073994534,
+     "value": -37.42114107399453,
      "gradient": [
       127.18597627464092,
       50.9644393963712,
@@ -6332,14 +6507,15 @@
       44.50072168211357
      ],
      "residual_abs": 3.5029163972933937e-10,
-     "residual_scaled": 6.271521977559293e-11
+     "residual_scaled": 6.271521977559293e-11,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "gamma_truncation_nb2_SE",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 1.6342482922482304e-13,
+   "spread": 1.7763568394002505e-13,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -6375,7 +6551,7 @@
    "points": [
     {
      "point": "original",
-     "value": -64.29870642853835,
+     "value": -64.29870642853834,
      "gradient": [
       143.82359406613392,
       36.764820535144686,
@@ -6392,7 +6568,8 @@
       39.39913422950489
      ],
      "residual_abs": 4.1559505290986854e-10,
-     "residual_scaled": 1.8468394448123606e-10
+     "residual_scaled": 1.8468394448123606e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -6413,7 +6590,8 @@
       40.43923514926203
      ],
      "residual_abs": 4.763258440135112e-10,
-     "residual_scaled": 1.2441302884871694e-10
+     "residual_scaled": 1.2441302884871694e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -6434,14 +6612,15 @@
       38.14443571838023
      ],
      "residual_abs": 4.81726286588212e-10,
-     "residual_scaled": 2.41530318168001e-10
+     "residual_scaled": 2.41530318168001e-10,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "gamma_small_shape_fixed_rate_weight2_nb2_hold",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 6.394884621840902e-14,
+   "spread": 5.684341886080802e-14,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -6494,11 +6673,12 @@
       0.43952649390051735
      ],
      "residual_abs": 6.852674154957846e-11,
-     "residual_scaled": 2.8286820997712768e-11
+     "residual_scaled": 2.8286820997712768e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -42.973152570375476,
+     "value": -42.97315257037547,
      "gradient": [
       -35.90210212897309,
       -7.2252474531768645,
@@ -6515,7 +6695,8 @@
       0.767363855077233
      ],
      "residual_abs": 7.417477000453906e-11,
-     "residual_scaled": 3.0637804767687504e-11
+     "residual_scaled": 3.0637804767687504e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -6536,14 +6717,15 @@
       -0.1074781078046809
      ],
      "residual_abs": 3.561904365198399e-11,
-     "residual_scaled": 1.3657688280574429e-11
+     "residual_scaled": 1.3657688280574429e-11,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "gamma_large_shape_all_SE_length100_basis16",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 0.9131823343473116,
+   "spread": 0.9131823343469705,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -6623,7 +6805,7 @@
    "points": [
     {
      "point": "original",
-     "value": -1214.9687537633706,
+     "value": -1214.9687537633708,
      "gradient": [
       -13272.005228234904,
       -767.7074469486897,
@@ -6662,11 +6844,12 @@
       -96.13051642584227
      ],
      "residual_abs": 29.15724618045944,
-     "residual_scaled": 1.3617087214416241
+     "residual_scaled": 1.3617087214416241,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -1617.174639075993,
+     "value": -1617.1746390759931,
      "gradient": [
       -14328.250967131338,
       -798.4445619202405,
@@ -6705,11 +6888,12 @@
       -135.07795583774165
      ],
      "residual_abs": 29.38124527690543,
-     "residual_scaled": 1.2086771032048833
+     "residual_scaled": 1.2086771032048833,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -677.1288333698377,
+     "value": -677.1288333698376,
      "gradient": [
       -8736.576076691143,
       -601.958214875993,
@@ -6748,14 +6932,15 @@
       -61.46598119168702
      ],
      "residual_abs": 54.62273984843226,
-     "residual_scaled": 4.209452127071437
+     "residual_scaled": 4.209452127071437,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "weibull_reporting_nb2_matern32",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 9.947598300641403e-14,
+   "spread": 9.237055564881302e-14,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -6808,11 +6993,12 @@
       -23.28630097917517
      ],
      "residual_abs": 3.8126796066622644e-10,
-     "residual_scaled": 1.0023995882086249e-10
+     "residual_scaled": 1.0023995882086249e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -44.95622801417226,
+     "value": -44.956228014172254,
      "gradient": [
       28.131316471513546,
       33.02610977191498,
@@ -6829,11 +7015,12 @@
       -22.162354887641765
      ],
      "residual_abs": 3.625097115952182e-10,
-     "residual_scaled": 6.979871229029067e-11
+     "residual_scaled": 6.979871229029067e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -42.99824503328638,
+     "value": -42.99824503328639,
      "gradient": [
       39.678329117094876,
       30.83084592589815,
@@ -6850,14 +7037,15 @@
       -24.851644581915604
      ],
      "residual_abs": 4.1919295512746534e-10,
-     "residual_scaled": 1.767532249135638e-10
+     "residual_scaled": 1.767532249135638e-10,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "weibull_generation_poisson_gp_off",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 1.0800249583553523e-12,
+   "spread": 1.0231815394945443e-12,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -6881,7 +7069,7 @@
    "points": [
     {
      "point": "original",
-     "value": -72.89718996195293,
+     "value": -72.89718996195292,
      "gradient": [
       143.66064503979374,
       97.15903220347242,
@@ -6892,11 +7080,12 @@
       -98.59795973759087
      ],
      "residual_abs": 5.884524794897642e-10,
-     "residual_scaled": 3.2183650659529033e-10
+     "residual_scaled": 3.2183650659529033e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -73.25454695772125,
+     "value": -73.25454695772126,
      "gradient": [
       145.13802493185923,
       98.4808286753086,
@@ -6907,7 +7096,8 @@
       -99.87667675445427
      ],
      "residual_abs": 7.236233670066004e-10,
-     "residual_scaled": 7.768248723889668e-11
+     "residual_scaled": 7.768248723889668e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -6922,7 +7112,8 @@
       -97.36580771962522
      ],
      "residual_abs": 4.5656027569673796e-10,
-     "residual_scaled": 2.4085999237708985e-10
+     "residual_scaled": 2.4085999237708985e-10,
+     "cut_differences": {}
     }
    ]
   },
@@ -6982,7 +7173,8 @@
       -33.52009039224204
      ],
      "residual_abs": 4.871694159191975e-10,
-     "residual_scaled": 1.885845402760374e-10
+     "residual_scaled": 1.885845402760374e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -7003,7 +7195,8 @@
       -30.309833316284042
      ],
      "residual_abs": 5.312870143825421e-10,
-     "residual_scaled": 1.252655169435008e-10
+     "residual_scaled": 1.252655169435008e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -7024,7 +7217,8 @@
       -38.480316295901524
      ],
      "residual_abs": 5.23608697850005e-10,
-     "residual_scaled": 1.3528382286968252e-10
+     "residual_scaled": 1.3528382286968252e-10,
+     "cut_differences": {}
     }
    ]
   },
@@ -7084,7 +7278,8 @@
       1.0988880652325923
      ],
      "residual_abs": 5.0949466867677984e-11,
-     "residual_scaled": 2.0541583119306774e-11
+     "residual_scaled": 2.0541583119306774e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -7105,7 +7300,8 @@
       0.9865513098768554
      ],
      "residual_abs": 5.400814269819563e-11,
-     "residual_scaled": 2.2292915784514792e-11
+     "residual_scaled": 2.2292915784514792e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -7126,7 +7322,8 @@
       1.2828884708824062
      ],
      "residual_abs": 7.23776594213632e-11,
-     "residual_scaled": 7.177615669775934e-12
+     "residual_scaled": 7.177615669775934e-12,
+     "cut_differences": {}
     }
    ]
   },
@@ -7252,7 +7449,8 @@
       -13.996386665171949
      ],
      "residual_abs": 77.80096942043487,
-     "residual_scaled": 17.249216290361765
+     "residual_scaled": 17.249216290361765,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -7295,7 +7493,8 @@
       76.7235843388805
      ],
      "residual_abs": 73.61998472672624,
-     "residual_scaled": 6.865095036258608
+     "residual_scaled": 6.865095036258608,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -7338,14 +7537,15 @@
       -123.83951607498507
      ],
      "residual_abs": 84.86483024317657,
-     "residual_scaled": 17.52179534620574
+     "residual_scaled": 17.52179534620574,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "mixed_three_families_nb2_matern32",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 1.4210854715202004e-13,
+   "spread": 1.5631940186722204e-13,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -7410,11 +7610,12 @@
       -48.96198092679851
      ],
      "residual_abs": 4.5627134076534296e-10,
-     "residual_scaled": 2.012625999929713e-10
+     "residual_scaled": 2.012625999929713e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -91.5420197011516,
+     "value": -91.54201970115159,
      "gradient": [
       95.34386705026269,
       78.65932768414542,
@@ -7435,7 +7636,8 @@
       -47.92575037423996
      ],
      "residual_abs": 5.7856575200422e-10,
-     "residual_scaled": 1.3525038144742675e-10
+     "residual_scaled": 1.3525038144742675e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -7460,7 +7662,8 @@
       -50.89409582025711
      ],
      "residual_abs": 4.808643140047238e-10,
-     "residual_scaled": 1.186646819218036e-10
+     "residual_scaled": 1.186646819218036e-10,
+     "cut_differences": {}
     }
    ]
   },
@@ -7502,7 +7705,8 @@
       12.142251708935461
      ],
      "residual_abs": 2.4542005664620326e-10,
-     "residual_scaled": 6.733753576282534e-11
+     "residual_scaled": 6.733753576282534e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -7517,11 +7721,12 @@
       17.73001081052816
      ],
      "residual_abs": 4.1162193394503154e-10,
-     "residual_scaled": 1.3816663895434897e-10
+     "residual_scaled": 1.3816663895434897e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -45.2467406382113,
+     "value": -45.24674063821129,
      "gradient": [
       128.09061553136024,
       38.987864184809055,
@@ -7532,7 +7737,8 @@
       4.428059051217579
      ],
      "residual_abs": 2.446904394572568e-10,
-     "residual_scaled": 9.249666640724953e-11
+     "residual_scaled": 9.249666640724953e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -7607,11 +7813,12 @@
       -0.035343290910482494
      ],
      "residual_abs": 0.00040287515283139204,
-     "residual_scaled": 5.904839256969825e-5
+     "residual_scaled": 5.904839256969825e-5,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -50.28515257781792,
+     "value": -50.28515257781791,
      "gradient": [
       29.06143156440128,
       44.068301705656,
@@ -7633,7 +7840,8 @@
       -0.15327770405856064
      ],
      "residual_abs": 0.0016902743308322326,
-     "residual_scaled": 0.0006788907885992446
+     "residual_scaled": 0.0006788907885992446,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -7659,7 +7867,8 @@
       0.1397326031861271
      ],
      "residual_abs": 3.815234429777183e-5,
-     "residual_scaled": 2.722704959051361e-6
+     "residual_scaled": 2.722704959051361e-6,
+     "cut_differences": {}
     }
    ]
   },
@@ -7716,7 +7925,8 @@
       -0.01897927992054038
      ],
      "residual_abs": 4.4265452770524675e-10,
-     "residual_scaled": 1.2346106205796231e-10
+     "residual_scaled": 1.2346106205796231e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -7736,7 +7946,8 @@
       -2.257096707000503
      ],
      "residual_abs": 3.797200491924418e-10,
-     "residual_scaled": 1.4559736916870058e-10
+     "residual_scaled": 1.4559736916870058e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -7756,14 +7967,15 @@
       3.034686060376153
      ],
      "residual_abs": 3.2671712092829256e-10,
-     "residual_scaled": 1.8389349772086686e-10
+     "residual_scaled": 1.8389349772086686e-10,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "mixed_all_SE_length100_basis16",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 0.4140018216764929,
+   "spread": 0.4140018216766066,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -7851,7 +8063,7 @@
    "points": [
     {
      "point": "original",
-     "value": -581.9810320718642,
+     "value": -581.9810320718643,
      "gradient": [
       -4578.060740391351,
       -544.9568271683509,
@@ -7894,7 +8106,8 @@
       33.03932148318093
      ],
      "residual_abs": 8.035344657636738,
-     "residual_scaled": 1.75913474284352
+     "residual_scaled": 1.75913474284352,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -7941,7 +8154,8 @@
       43.827899209770635
      ],
      "residual_abs": 7.154036210368495,
-     "residual_scaled": 1.5858267758739746
+     "residual_scaled": 1.5858267758739746,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -7988,7 +8202,8 @@
       19.255170859012324
      ],
      "residual_abs": 12.48866214155416,
-     "residual_scaled": 2.0729261815579614
+     "residual_scaled": 2.0729261815579614,
+     "cut_differences": {}
     }
    ]
   },
@@ -8024,7 +8239,11 @@
       6.4511601108413
      ],
      "residual_abs": 8.049365686010074e-11,
-     "residual_scaled": 1.0802835207684548e-11
+     "residual_scaled": 1.0802835207684548e-11,
+     "cut_differences": {
+      "R_adj": 9.850290152867757e-17,
+      "infections": 2.376778208912862e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -8037,7 +8256,11 @@
       8.711657439475422
      ],
      "residual_abs": 9.533308883757532e-11,
-     "residual_scaled": 1.0313449713348771e-11
+     "residual_scaled": 1.0313449713348771e-11,
+     "cut_differences": {
+      "R_adj": 2.1718612562253813e-16,
+      "infections": 7.614001221373281e-16
+     }
     },
     {
      "point": "perturbed_b",
@@ -8050,7 +8273,11 @@
       1.6634673451808268
      ],
      "residual_abs": 1.217195315220591e-10,
-     "residual_scaled": 4.5699652121377414e-11
+     "residual_scaled": 4.5699652121377414e-11,
+     "cut_differences": {
+      "R_adj": 5.617654228756508e-17,
+      "infections": 2.2462194679766514e-16
+     }
     }
    ]
   },
@@ -8104,7 +8331,11 @@
       -0.06881770097193379
      ],
      "residual_abs": 1.5486299700742903e-10,
-     "residual_scaled": 5.6625995630092195e-11
+     "residual_scaled": 5.6625995630092195e-11,
+     "cut_differences": {
+      "R_adj": 1.1049872224045801e-16,
+      "infections": 4.720396131118006e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -8123,7 +8354,11 @@
       0.027545137720063093
      ],
      "residual_abs": 1.304035301342788e-10,
-     "residual_scaled": 2.1539999696242943e-11
+     "residual_scaled": 2.1539999696242943e-11,
+     "cut_differences": {
+      "R_adj": 2.1799168823120093e-16,
+      "infections": 8.235785473164668e-16
+     }
     },
     {
      "point": "perturbed_b",
@@ -8142,7 +8377,11 @@
       -0.24450126974905637
      ],
      "residual_abs": 2.1619470007288237e-10,
-     "residual_scaled": 5.6089271608551125e-11
+     "residual_scaled": 5.6089271608551125e-11,
+     "cut_differences": {
+      "R_adj": 1.162086163966798e-16,
+      "infections": 6.439868979049662e-16
+     }
     }
    ]
   },
@@ -8183,7 +8422,7 @@
    "points": [
     {
      "point": "original",
-     "value": -41.672265917031496,
+     "value": -41.67226591703149,
      "gradient": [
       53.82473817918578,
       16.990086327506532,
@@ -8199,7 +8438,11 @@
       2.3917488184844795
      ],
      "residual_abs": 1.9123744430215026e-10,
-     "residual_scaled": 8.639873250646528e-11
+     "residual_scaled": 8.639873250646528e-11,
+     "cut_differences": {
+      "R_adj": 1.0329133838167806e-16,
+      "infections": 2.394713366710793e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -8219,11 +8462,15 @@
       1.5906211268055066
      ],
      "residual_abs": 2.0335319056801549e-10,
-     "residual_scaled": 9.432843210765713e-11
+     "residual_scaled": 9.432843210765713e-11,
+     "cut_differences": {
+      "R_adj": 2.0126512438224052e-16,
+      "infections": 9.745134526543628e-16
+     }
     },
     {
      "point": "perturbed_b",
-     "value": -43.358017417416335,
+     "value": -43.35801741741634,
      "gradient": [
       76.34068593809548,
       19.83883669411102,
@@ -8239,7 +8486,11 @@
       3.6320773225161784
      ],
      "residual_abs": 2.5230299692540955e-10,
-     "residual_scaled": 1.114385618509116e-10
+     "residual_scaled": 1.114385618509116e-10,
+     "cut_differences": {
+      "R_adj": 1.1713499539272903e-16,
+      "infections": 4.036788253592352e-16
+     }
     }
    ]
   },
@@ -8293,7 +8544,11 @@
       0.24203745957680628
      ],
      "residual_abs": 4.121065690839607e-12,
-     "residual_scaled": 1.6893333775340433e-12
+     "residual_scaled": 1.6893333775340433e-12,
+     "cut_differences": {
+      "R_adj": 1.9145709244532071e-16,
+      "infections": 4.125913171119083e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -8312,7 +8567,11 @@
       0.32641614274793984
      ],
      "residual_abs": 3.4934556468338776e-11,
-     "residual_scaled": 1.6344280214655454e-11
+     "residual_scaled": 1.6344280214655454e-11,
+     "cut_differences": {
+      "R_adj": 1.9603365194571237e-16,
+      "infections": 4.405396865397454e-16
+     }
     },
     {
      "point": "perturbed_b",
@@ -8331,14 +8590,18 @@
       0.11524458888318942
      ],
      "residual_abs": 3.733230197592999e-11,
-     "residual_scaled": 1.485982714929352e-11
+     "residual_scaled": 1.485982714929352e-11,
+     "cut_differences": {
+      "R_adj": 1.833303815540744e-16,
+      "infections": 3.532382478319154e-16
+     }
     }
    ]
   },
   {
    "name": "pop_all_SE_length100_basis16",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 1431.0362837275588,
+   "spread": 1431.036283727558,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -8412,7 +8675,7 @@
    "points": [
     {
      "point": "original",
-     "value": -4356.562038015016,
+     "value": -4356.562038015015,
      "gradient": [
       -4686.328992975667,
       -124.19577264527746,
@@ -8448,7 +8711,11 @@
       -28.34768380153615
      ],
      "residual_abs": 33268.06397676128,
-     "residual_scaled": 77.45280149717813
+     "residual_scaled": 77.45280149717813,
+     "cut_differences": {
+      "R_adj": 1.7115380631536695e-16,
+      "infections": 1.2018243606463722e-15
+     }
     },
     {
      "point": "perturbed_a",
@@ -8488,7 +8755,11 @@
       -30.45715023529991
      ],
      "residual_abs": 51206.32448062138,
-     "residual_scaled": 105.57293266804788
+     "residual_scaled": 105.57293266804788,
+     "cut_differences": {
+      "R_adj": 2.2199809268493247e-16,
+      "infections": 3.379567573099946e-15
+     }
     },
     {
      "point": "perturbed_b",
@@ -8528,7 +8799,11 @@
       -25.319979064784633
      ],
      "residual_abs": 9454.635052723377,
-     "residual_scaled": 107.22842234537511
+     "residual_scaled": 107.22842234537511,
+     "cut_differences": {
+      "R_adj": 1.7591218881289096e-16,
+      "infections": 2.004826999811028e-15
+     }
     }
    ]
   },
@@ -8552,7 +8827,12 @@
       0.8705109512887563
      ],
      "residual_abs": 1.162847595992389e-12,
-     "residual_scaled": 6.216737705761519e-13
+     "residual_scaled": 6.216737705761519e-13,
+     "cut_differences": {
+      "gen_R": 1.1467563588721383e-16,
+      "infections": 0.0,
+      "r": 0.0
+     }
     },
     {
      "point": "perturbed_a",
@@ -8561,7 +8841,12 @@
       0.842876135677323
      ],
      "residual_abs": 6.546985176214548e-13,
-     "residual_scaled": 3.552591001353774e-13
+     "residual_scaled": 3.552591001353774e-13,
+     "cut_differences": {
+      "gen_R": 1.1467563588721383e-16,
+      "infections": 0.0,
+      "r": 0.0
+     }
     },
     {
      "point": "perturbed_b",
@@ -8570,7 +8855,12 @@
       0.9071513647326658
      ],
      "residual_abs": 7.214229214014267e-13,
-     "residual_scaled": 3.7827250355811417e-13
+     "residual_scaled": 3.7827250355811417e-13,
+     "cut_differences": {
+      "gen_R": 1.1467563588721383e-16,
+      "infections": 0.0,
+      "r": 0.0
+     }
     }
    ]
   },
@@ -8609,7 +8899,12 @@
       1.0396865809431453
      ],
      "residual_abs": 8.43769498715119e-15,
-     "residual_scaled": 4.530324031872346e-15
+     "residual_scaled": 4.530324031872346e-15,
+     "cut_differences": {
+      "gen_R": 1.1317203863625111e-16,
+      "infections": 5.738335128699901e-17,
+      "r": 1.0919979478277154e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -8623,7 +8918,12 @@
       1.1008301356047019
      ],
      "residual_abs": 3.9968028886505635e-15,
-     "residual_scaled": 1.928063437098134e-15
+     "residual_scaled": 1.928063437098134e-15,
+     "cut_differences": {
+      "gen_R": 1.0863322766596917e-16,
+      "infections": 0.0,
+      "r": 0.0
+     }
     },
     {
      "point": "perturbed_b",
@@ -8637,7 +8937,12 @@
       0.9568752154403688
      ],
      "residual_abs": 3.552713678800501e-15,
-     "residual_scaled": 5.578207910744942e-16
+     "residual_scaled": 5.578207910744942e-16,
+     "cut_differences": {
+      "gen_R": 1.1246511827667562e-16,
+      "infections": 0.0,
+      "r": 0.0
+     }
     }
    ]
   },
@@ -8676,7 +8981,12 @@
       0.8213042977712643
      ],
      "residual_abs": 4.440892098500626e-16,
-     "residual_scaled": 1.8646922256199142e-16
+     "residual_scaled": 1.8646922256199142e-16,
+     "cut_differences": {
+      "gen_R": 1.1037549069414653e-16,
+      "infections": 1.0788546211938418e-16,
+      "r": 4.334354163728143e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -8690,7 +9000,12 @@
       0.9402650550904289
      ],
      "residual_abs": 6.661338147750939e-16,
-     "residual_scaled": 3.0119900488682185e-16
+     "residual_scaled": 3.0119900488682185e-16,
+     "cut_differences": {
+      "gen_R": 1.0506177099541404e-16,
+      "infections": 0.0,
+      "r": 0.0
+     }
     },
     {
      "point": "perturbed_b",
@@ -8704,7 +9019,12 @@
       0.6748528960360661
      ],
      "residual_abs": 6.661338147750939e-16,
-     "residual_scaled": 2.840476365824811e-16
+     "residual_scaled": 2.840476365824811e-16,
+     "cut_differences": {
+      "gen_R": 1.1019181489834089e-16,
+      "infections": 0.0,
+      "r": 0.0
+     }
     }
    ]
   },
@@ -8767,7 +9087,12 @@
       -0.22434599353493637
      ],
      "residual_abs": 3.375077994860476e-14,
-     "residual_scaled": 6.356469322518617e-15
+     "residual_scaled": 6.356469322518617e-15,
+     "cut_differences": {
+      "gen_R": 1.1706697809013143e-16,
+      "infections": 4.246969929621427e-16,
+      "r": 4.3831605940431117e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -8789,7 +9114,12 @@
       -0.2177455417457531
      ],
      "residual_abs": 2.220446049250313e-14,
-     "residual_scaled": 4.628738488306832e-15
+     "residual_scaled": 4.628738488306832e-15,
+     "cut_differences": {
+      "gen_R": 5.814116144521962e-17,
+      "infections": 1.9658569103706671e-16,
+      "r": 0.0
+     }
     },
     {
      "point": "perturbed_b",
@@ -8811,7 +9141,12 @@
       -0.24336010568910954
      ],
      "residual_abs": 1.4210854715202004e-14,
-     "residual_scaled": 2.3013256163796597e-16
+     "residual_scaled": 2.3013256163796597e-16,
+     "cut_differences": {
+      "gen_R": 5.86416498751089e-17,
+      "infections": 2.252397474399146e-16,
+      "r": 2.1674670182595388e-16
+     }
     }
    ]
   },
@@ -8859,7 +9194,12 @@
       1.0616075091209174
      ],
      "residual_abs": 5.551115123125783e-16,
-     "residual_scaled": 3.0499398744058613e-16
+     "residual_scaled": 3.0499398744058613e-16,
+     "cut_differences": {
+      "gen_R": 1.0955050948929479e-16,
+      "infections": 1.092227792161922e-16,
+      "r": 4.2827761438321033e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -8876,7 +9216,12 @@
       1.1081967422053167
      ],
      "residual_abs": 6.661338147750939e-16,
-     "residual_scaled": 3.0087413693672333e-16
+     "residual_scaled": 3.0087413693672333e-16,
+     "cut_differences": {
+      "gen_R": 1.0611318909214935e-16,
+      "infections": 0.0,
+      "r": 0.0
+     }
     },
     {
      "point": "perturbed_b",
@@ -8893,7 +9238,12 @@
       0.996700259600472
      ],
      "residual_abs": 4.440892098500626e-16,
-     "residual_scaled": 2.494265542197582e-16
+     "residual_scaled": 2.494265542197582e-16,
+     "cut_differences": {
+      "gen_R": 1.0992121898558703e-16,
+      "infections": 0.0,
+      "r": 0.0
+     }
     }
    ]
   },
@@ -8998,7 +9348,12 @@
       11.999999999999986
      ],
      "residual_abs": 1126.8434270218797,
-     "residual_scaled": 65.32409240834349
+     "residual_scaled": 65.32409240834349,
+     "cut_differences": {
+      "gen_R": 8.775664047150442e-16,
+      "infections": 1.8011654327998618e-16,
+      "r": 1.7464414207840498e-15
+     }
     },
     {
      "point": "perturbed_a",
@@ -9034,7 +9389,12 @@
       9.845498439199607
      ],
      "residual_abs": 1126.9348278008913,
-     "residual_scaled": 39.65574017332018
+     "residual_scaled": 39.65574017332018,
+     "cut_differences": {
+      "gen_R": 7.800315842785169e-16,
+      "infections": 1.6210018298380416e-16,
+      "r": 1.091499161997164e-15
+     }
     },
     {
      "point": "perturbed_b",
@@ -9070,7 +9430,12 @@
       14.844398994494838
      ],
      "residual_abs": 1126.6954694272329,
-     "residual_scaled": 325.9955565801956
+     "residual_scaled": 325.9955565801956,
+     "cut_differences": {
+      "gen_R": 6.825775413018797e-16,
+      "infections": 0.0,
+      "r": 1.746488488109795e-15
+     }
     }
    ]
   },
@@ -9124,7 +9489,11 @@
       -0.044383608180172764
      ],
      "residual_abs": 1.4486259704761854e-10,
-     "residual_scaled": 5.4208946024589984e-11
+     "residual_scaled": 5.4208946024589984e-11,
+     "cut_differences": {
+      "infections": 4.3714275596209844e-16,
+      "r": 4.432856708031301e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -9143,7 +9512,11 @@
       0.06324447190128707
      ],
      "residual_abs": 1.181263191536586e-10,
-     "residual_scaled": 2.1188241667704254e-11
+     "residual_scaled": 2.1188241667704254e-11,
+     "cut_differences": {
+      "infections": 7.25864013217677e-16,
+      "r": 4.397735476644379e-16
+     }
     },
     {
      "point": "perturbed_b",
@@ -9162,7 +9535,11 @@
       -0.2351174771444116
      ],
      "residual_abs": 2.105499656850837e-10,
-     "residual_scaled": 5.701336963635875e-11
+     "residual_scaled": 5.701336963635875e-11,
+     "cut_differences": {
+      "infections": 6.057914768691658e-16,
+      "r": 4.322341224492692e-16
+     }
     }
    ]
   },
@@ -9243,7 +9620,12 @@
       -13.24853879979337
      ],
      "residual_abs": 3.39899626085203e-11,
-     "residual_scaled": 2.572609773933135e-11
+     "residual_scaled": 2.572609773933135e-11,
+     "cut_differences": {
+      "R_adj": 2.0595686329109431e-16,
+      "infections": 2.9024416619879058e-15,
+      "r": 1.6099890085967412e-15
+     }
     },
     {
      "point": "perturbed_a",
@@ -9271,7 +9653,12 @@
       -15.73755254927018
      ],
      "residual_abs": 2.491672138543139e-11,
-     "residual_scaled": 1.8745673776845186e-11
+     "residual_scaled": 1.8745673776845186e-11,
+     "cut_differences": {
+      "R_adj": 3.063231197548851e-16,
+      "infections": 3.4643540328787846e-15,
+      "r": 1.55535373315059e-15
+     }
     },
     {
      "point": "perturbed_b",
@@ -9299,14 +9686,19 @@
       -9.984831267163976
      ],
      "residual_abs": 4.876361400719841e-11,
-     "residual_scaled": 4.402928233318101e-11
+     "residual_scaled": 4.402928233318101e-11,
+     "cut_differences": {
+      "R_adj": 2.0798711020738915e-16,
+      "infections": 2.2113555923859596e-15,
+      "r": 1.3150144134231454e-15
+     }
     }
    ]
   },
   {
    "name": "population_forecast_shared_parametric_poisson_gp_off",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 1.9895196601282805e-13,
+   "spread": 1.7053025658242404e-13,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -9341,11 +9733,16 @@
       -24.25566602186212
      ],
      "residual_abs": 2.9347755865006977e-10,
-     "residual_scaled": 1.9238195640798272e-11
+     "residual_scaled": 1.9238195640798272e-11,
+     "cut_differences": {
+      "R_adj": 0.0,
+      "infections": 1.8610594929351863e-16,
+      "r": 4.4033787463199186e-16
+     }
     },
     {
      "point": "perturbed_a",
-     "value": -25.542805906438716,
+     "value": -25.54280590643872,
      "gradient": [
       -103.10303285255296,
       -45.87978262741556,
@@ -9356,7 +9753,12 @@
       -22.67606458040445
      ],
      "residual_abs": 4.3756644882087583e-10,
-     "residual_scaled": 6.314470050591391e-11
+     "residual_scaled": 6.314470050591391e-11,
+     "cut_differences": {
+      "R_adj": 2.2089941296243806e-16,
+      "infections": 6.552186856578176e-16,
+      "r": 8.75265994576192e-16
+     }
     },
     {
      "point": "perturbed_b",
@@ -9371,14 +9773,19 @@
       -26.168066480870635
      ],
      "residual_abs": 3.2182772724817724e-10,
-     "residual_scaled": 3.162125410709464e-11
+     "residual_scaled": 3.162125410709464e-11,
+     "cut_differences": {
+      "R_adj": 1.0163960562633354e-16,
+      "infections": 2.323567310904864e-16,
+      "r": 4.3429901424284564e-16
+     }
     }
    ]
   },
   {
    "name": "population_mixed_all_SE_length100_basis16",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 1.0303567468158121,
+   "spread": 1.0303567468159258,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -9468,7 +9875,7 @@
    "points": [
     {
      "point": "original",
-     "value": -577.5856957341381,
+     "value": -577.5856957341382,
      "gradient": [
       -4539.264038094376,
       -540.1611551901233,
@@ -9512,7 +9919,12 @@
       32.86756506043364
      ],
      "residual_abs": 8.03586172974881,
-     "residual_scaled": 1.7640609139080292
+     "residual_scaled": 1.7640609139080292,
+     "cut_differences": {
+      "R_adj": 2.0888400882888747e-16,
+      "infections": 2.7456430771683826e-15,
+      "r": 8.88164059818543e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -9560,7 +9972,12 @@
       34.42893410704903
      ],
      "residual_abs": 6.718340999437476,
-     "residual_scaled": 1.620958505199309
+     "residual_scaled": 1.620958505199309,
+     "cut_differences": {
+      "R_adj": 2.2347117569672264e-16,
+      "infections": 1.982059806649011e-15,
+      "r": 8.88022408045814e-16
+     }
     },
     {
      "point": "perturbed_b",
@@ -9608,7 +10025,12 @@
       31.97906296638844
      ],
      "residual_abs": 10.082540986243389,
-     "residual_scaled": 4.905181716906329
+     "residual_scaled": 4.905181716906329,
+     "cut_differences": {
+      "R_adj": 1.7666857551644702e-16,
+      "infections": 3.5050966005412334e-15,
+      "r": 1.3028589745290992e-15
+     }
     }
    ]
   },
@@ -9674,7 +10096,12 @@
       -9.795061638936087
      ],
      "residual_abs": 4.844125101044483e-12,
-     "residual_scaled": 3.382163426135837e-12
+     "residual_scaled": 3.382163426135837e-12,
+     "cut_differences": {
+      "gen_R": 7.543365675180751e-16,
+      "infections": 0.0,
+      "r": 4.4129981602579023e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -9697,7 +10124,12 @@
       -7.265266435789895
      ],
      "residual_abs": 6.796341267545358e-12,
-     "residual_scaled": 5.791343071265132e-13
+     "residual_scaled": 5.791343071265132e-13,
+     "cut_differences": {
+      "gen_R": 7.549270422816122e-16,
+      "infections": 0.0,
+      "r": 4.2685890477279514e-16
+     }
     },
     {
      "point": "perturbed_b",
@@ -9720,7 +10152,12 @@
       -13.571836217709215
      ],
      "residual_abs": 1.872280108727864e-12,
-     "residual_scaled": 9.381949931189454e-14
+     "residual_scaled": 9.381949931189454e-14,
+     "cut_differences": {
+      "gen_R": 8.605233182262389e-16,
+      "infections": 0.0,
+      "r": 4.418796827097989e-16
+     }
     }
    ]
   },
@@ -9843,7 +10280,12 @@
       -4.370595270607513
      ],
      "residual_abs": 13.301559139243926,
-     "residual_scaled": 3.7121342741594865
+     "residual_scaled": 3.7121342741594865,
+     "cut_differences": {
+      "gen_R": 4.760487143041345e-16,
+      "infections": 8.469627410980121e-16,
+      "r": 4.436138415103555e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -9885,7 +10327,12 @@
       -9.039544712883597
      ],
      "residual_abs": 12.377439670326684,
-     "residual_scaled": 3.7270990635556047
+     "residual_scaled": 3.7270990635556047,
+     "cut_differences": {
+      "gen_R": 5.868472553137118e-16,
+      "infections": 5.086522178614773e-16,
+      "r": 4.4393917563963965e-16
+     }
     },
     {
      "point": "perturbed_b",
@@ -9927,7 +10374,12 @@
       1.7405373419153791
      ],
      "residual_abs": 14.686243294754938,
-     "residual_scaled": 3.693793944087811
+     "residual_scaled": 3.693793944087811,
+     "cut_differences": {
+      "gen_R": 5.070473050794134e-16,
+      "infections": 5.035240039516677e-16,
+      "r": 2.2201208126769763e-16
+     }
     }
    ]
   },
@@ -9981,7 +10433,8 @@
       -0.12587804189464896
      ],
      "residual_abs": 2.404719081396333e-10,
-     "residual_scaled": 9.957517203899778e-11
+     "residual_scaled": 9.957517203899778e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -10000,7 +10453,8 @@
       -0.020662433693652706
      ],
      "residual_abs": 1.3906595056646897e-10,
-     "residual_scaled": 6.398590493608735e-11
+     "residual_scaled": 6.398590493608735e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -10019,7 +10473,8 @@
       -0.31446185585012487
      ],
      "residual_abs": 1.9498038158621904e-10,
-     "residual_scaled": 6.471848753328625e-11
+     "residual_scaled": 6.471848753328625e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -10073,7 +10528,8 @@
       0.22787037490879705
      ],
      "residual_abs": 1.3845912557021001e-10,
-     "residual_scaled": 1.1276363436493106e-10
+     "residual_scaled": 1.1276363436493106e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -10092,7 +10548,8 @@
       0.25774870372563313
      ],
      "residual_abs": 1.712434769303614e-10,
-     "residual_scaled": 9.363402685482133e-11
+     "residual_scaled": 9.363402685482133e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -10111,7 +10568,8 @@
       0.18379512569132744
      ],
      "residual_abs": 1.7288347483564293e-10,
-     "residual_scaled": 1.2337323312610168e-10
+     "residual_scaled": 1.2337323312610168e-10,
+     "cut_differences": {}
     }
    ]
   },
@@ -10162,7 +10620,8 @@
       0.39851399837308843
      ],
      "residual_abs": 7.262079010174663e-11,
-     "residual_scaled": 2.1191932514036558e-11
+     "residual_scaled": 2.1191932514036558e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -10180,11 +10639,12 @@
       0.4243344107536653
      ],
      "residual_abs": 7.015690379173507e-11,
-     "residual_scaled": 2.0651953442236454e-11
+     "residual_scaled": 2.0651953442236454e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -39.46850412844333,
+     "value": -39.46850412844332,
      "gradient": [
       2.517132044844182,
       -3.301352482626074,
@@ -10198,7 +10658,8 @@
       0.3551453748556491
      ],
      "residual_abs": 4.1871798576683696e-11,
-     "residual_scaled": 3.0162636610599866e-11
+     "residual_scaled": 3.0162636610599866e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -10273,11 +10734,12 @@
       -0.4805815409170843
      ],
      "residual_abs": 2.9605633023417695e-10,
-     "residual_scaled": 2.561428905819675e-10
+     "residual_scaled": 2.561428905819675e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -45.125872551755876,
+     "value": -45.12587255175589,
      "gradient": [
       47.91201697159842,
       21.961736911495404,
@@ -10299,7 +10761,8 @@
       -0.49982853834550595
      ],
      "residual_abs": 2.0217066744042796e-10,
-     "residual_scaled": 1.331562353153451e-10
+     "residual_scaled": 1.331562353153451e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -10325,7 +10788,8 @@
       -0.4522393385670945
      ],
      "residual_abs": 3.231381914706264e-10,
-     "residual_scaled": 1.1254661095068916e-10
+     "residual_scaled": 1.1254661095068916e-10,
+     "cut_differences": {}
     }
    ]
   },
@@ -10373,7 +10837,8 @@
       -0.04438360818017319
      ],
      "residual_abs": 1.4486792486209276e-10,
-     "residual_scaled": 5.420940508364537e-11
+     "residual_scaled": 5.420940508364537e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -10390,7 +10855,8 @@
       0.07737705479575195
      ],
      "residual_abs": 1.4014645902687425e-10,
-     "residual_scaled": 7.734757825717341e-11
+     "residual_scaled": 7.734757825717341e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -10407,14 +10873,15 @@
       -0.2703101359250547
      ],
      "residual_abs": 1.698269298314328e-10,
-     "residual_scaled": 1.3368934459573529e-10
+     "residual_scaled": 1.3368934459573529e-10,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "gp_priors_all_SE_length100_basis16",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 1661.4240298119585,
+   "spread": 1661.4240298119594,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -10521,11 +10988,12 @@
       -28.347357259247268
      ],
      "residual_abs": 39766.40190365302,
-     "residual_scaled": 214.16033596699367
+     "residual_scaled": 214.16033596699367,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -4822.687949346795,
+     "value": -4822.687949346794,
      "gradient": [
       -19459.305629359354,
       -697.6625827646964,
@@ -10560,7 +11028,8 @@
       -26.18782264492491
      ],
      "residual_abs": 61709.46253365174,
-     "residual_scaled": 43.30677923021822
+     "residual_scaled": 43.30677923021822,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -10599,14 +11068,15 @@
       -31.380614412592696
      ],
      "residual_abs": 12211.696338399255,
-     "residual_scaled": 81.40727457786
+     "residual_scaled": 81.40727457786,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "rt_gamma_prior_nb2_matern32",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 6.394884621840902e-14,
+   "spread": 7.105427357601002e-14,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -10638,7 +11108,7 @@
    "points": [
     {
      "point": "original",
-     "value": -41.103377149309495,
+     "value": -41.1033771493095,
      "gradient": [
       39.486972262109724,
       12.972225881943446,
@@ -10653,11 +11123,12 @@
       -0.03663882236722705
      ],
      "residual_abs": 1.4486259579157456e-10,
-     "residual_scaled": 5.4613917887275645e-11
+     "residual_scaled": 5.4613917887275645e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -41.141868090957345,
+     "value": -41.14186809095734,
      "gradient": [
       25.966028017101667,
       11.601448829499944,
@@ -10672,11 +11143,12 @@
       0.06911044053267722
      ],
      "residual_abs": 1.181263191536586e-10,
-     "residual_scaled": 2.1029568358397255e-11
+     "residual_scaled": 2.1029568358397255e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -42.25487675986003,
+     "value": -42.25487675986004,
      "gradient": [
       63.343492916732195,
       16.32490870103519,
@@ -10691,14 +11163,15 @@
       -0.22511193967423426
      ],
      "residual_abs": 2.1055040976631727e-10,
-     "residual_scaled": 5.707377262908184e-11
+     "residual_scaled": 5.707377262908184e-11,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "rt_normal_prior_bounded_nb2_SE",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 7.105427357601002e-14,
+   "spread": 7.815970093361102e-14,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -10745,11 +11218,12 @@
       0.1409106889324275
      ],
      "residual_abs": 1.5610139536664452e-10,
-     "residual_scaled": 6.651056835985655e-11
+     "residual_scaled": 6.651056835985655e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -40.91601286435327,
+     "value": -40.91601286435328,
      "gradient": [
       28.560770903434026,
       12.471784370059233,
@@ -10764,11 +11238,12 @@
       0.1863666243908771
      ],
      "residual_abs": 1.599963090023124e-10,
-     "residual_scaled": 8.215575172566441e-11
+     "residual_scaled": 8.215575172566441e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
-     "value": -42.1571465842815,
+     "value": -42.157146584281506,
      "gradient": [
       66.46297316273613,
       17.17945252252448,
@@ -10783,7 +11258,8 @@
       0.06629084708129142
      ],
      "residual_abs": 2.1936264707626475e-10,
-     "residual_scaled": 6.396654347819306e-11
+     "residual_scaled": 6.396654347819306e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -10819,7 +11295,8 @@
       9.665760528826185
      ],
      "residual_abs": 3.776180276954321e-11,
-     "residual_scaled": 3.5404697440630816e-12
+     "residual_scaled": 3.5404697440630816e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -10832,7 +11309,8 @@
       12.373158262203882
      ],
      "residual_abs": 1.7122498551137332e-11,
-     "residual_scaled": 1.6914422226352209e-12
+     "residual_scaled": 1.6914422226352209e-12,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -10845,7 +11323,8 @@
       4.183448089276869
      ],
      "residual_abs": 8.809078334499516e-11,
-     "residual_scaled": 1.6994630160694967e-11
+     "residual_scaled": 1.6994630160694967e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -10899,7 +11378,8 @@
       0.42220390635551946
      ],
      "residual_abs": 1.0169784806878505e-10,
-     "residual_scaled": 3.7072871213547155e-11
+     "residual_scaled": 3.7072871213547155e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -10918,7 +11398,8 @@
       0.5074274232684226
      ],
      "residual_abs": 1.1439674516911316e-10,
-     "residual_scaled": 4.674380811162127e-11
+     "residual_scaled": 4.674380811162127e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -10937,14 +11418,15 @@
       0.3055709545302572
      ],
      "residual_abs": 5.509903141314126e-11,
-     "residual_scaled": 1.9212983842092515e-11
+     "residual_scaled": 1.9212983842092515e-11,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "rt_priors_all_SE_length100_basis16",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 1563.5116864444776,
+   "spread": 1563.5116864444767,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -11016,7 +11498,7 @@
    "points": [
     {
      "point": "original",
-     "value": -4367.38848674674,
+     "value": -4367.3884867467395,
      "gradient": [
       -5537.092229686216,
       -159.68212381603325,
@@ -11051,7 +11533,8 @@
       -28.346980334340703
      ],
      "residual_abs": 35613.857602969816,
-     "residual_scaled": 74.04024307208432
+     "residual_scaled": 74.04024307208432,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -11090,7 +11573,8 @@
       -26.186789677294314
      ],
      "residual_abs": 58294.004215443274,
-     "residual_scaled": 36.51307169502284
+     "residual_scaled": 36.51307169502284,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -11129,7 +11613,8 @@
       -31.380487403010672
      ],
      "residual_abs": 9626.08004367308,
-     "residual_scaled": 59.022684203255636
+     "residual_scaled": 59.022684203255636,
+     "cut_differences": {}
     }
    ]
   },
@@ -11183,7 +11668,8 @@
       -0.051038633487924326
      ],
      "residual_abs": 8.808349575369712e-11,
-     "residual_scaled": 3.931657305509372e-11
+     "residual_scaled": 3.931657305509372e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -11202,7 +11688,8 @@
       0.0766507379304834
      ],
      "residual_abs": 1.1421297259427741e-10,
-     "residual_scaled": 5.851889142045439e-11
+     "residual_scaled": 5.851889142045439e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -11221,7 +11708,8 @@
       -0.2822271793097701
      ],
      "residual_abs": 1.1593813987243252e-10,
-     "residual_scaled": 5.2540151737192426e-11
+     "residual_scaled": 5.2540151737192426e-11,
+     "cut_differences": {}
     }
    ]
   },
@@ -11299,7 +11787,8 @@
       -0.48968771617225204
      ],
      "residual_abs": 3.420847146981275e-10,
-     "residual_scaled": 2.6112732930427044e-10
+     "residual_scaled": 2.6112732930427044e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -11326,7 +11815,8 @@
       -0.4707779199530127
      ],
      "residual_abs": 1.9146960516702075e-10,
-     "residual_scaled": 1.3276085192095446e-10
+     "residual_scaled": 1.3276085192095446e-10,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -11353,7 +11843,8 @@
       -0.5162672917784972
      ],
      "residual_abs": 2.6228681412106963e-10,
-     "residual_scaled": 1.5882531630123697e-10
+     "residual_scaled": 1.5882531630123697e-10,
+     "cut_differences": {}
     }
    ]
   },
@@ -11407,7 +11898,8 @@
       0.49397611602367536
      ],
      "residual_abs": 1.4486414269150312e-10,
-     "residual_scaled": 4.6373899374833747e-11
+     "residual_scaled": 4.6373899374833747e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -11426,7 +11918,8 @@
       0.607310735611514
      ],
      "residual_abs": 1.4339393675615584e-10,
-     "residual_scaled": 4.828070500625492e-11
+     "residual_scaled": 4.828070500625492e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -11445,14 +11938,15 @@
       0.33513241274744804
      ],
      "residual_abs": 7.539846628244599e-11,
-     "residual_scaled": 3.213960640663475e-11
+     "residual_scaled": 3.213960640663475e-11,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "matern52_increment_nb2_no_breakpoints",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 4.263256414560601e-14,
+   "spread": 3.552713678800501e-14,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -11478,7 +11972,7 @@
    "points": [
     {
      "point": "original",
-     "value": -40.4135072633514,
+     "value": -40.413507263351406,
      "gradient": [
       -20.858080838610213,
       -6.621982206907143,
@@ -11490,7 +11984,8 @@
       0.06690069090318597
      ],
      "residual_abs": 4.149240290747861e-11,
-     "residual_scaled": 3.880851175330646e-11
+     "residual_scaled": 3.880851175330646e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
@@ -11506,7 +12001,8 @@
       0.09123678032461809
      ],
      "residual_abs": 1.0358950469181775e-10,
-     "residual_scaled": 1.5116657473667644e-11
+     "residual_scaled": 1.5116657473667644e-11,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -11522,14 +12018,15 @@
       0.016546828868124634
      ],
      "residual_abs": 2.634407975366449e-11,
-     "residual_scaled": 1.1491821603978351e-11
+     "residual_scaled": 1.1491821603978351e-11,
+     "cut_differences": {}
     }
    ]
   },
   {
    "name": "matern52_all_length100_basis16",
    "source": "inst/dev/rk/evidence/delays/merge1/reference.json",
-   "spread": 1553.4908125746647,
+   "spread": 1553.4908125746638,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -11636,11 +12133,12 @@
       -28.34691039651356
      ],
      "residual_abs": 35223.825282953425,
-     "residual_scaled": 70.19555822301447
+     "residual_scaled": 70.19555822301447,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_a",
-     "value": -4725.715027821148,
+     "value": -4725.715027821149,
      "gradient": [
       -17354.300206511336,
       -574.1524384015222,
@@ -11675,7 +12173,8 @@
       -26.186582315667003
      ],
      "residual_abs": 57939.302157264705,
-     "residual_scaled": 35.78228728545465
+     "residual_scaled": 35.78228728545465,
+     "cut_differences": {}
     },
     {
      "point": "perturbed_b",
@@ -11714,7 +12213,8 @@
       -31.38046445463014
      ],
      "residual_abs": 9381.774751469597,
-     "residual_scaled": 57.22061818798695
+     "residual_scaled": 57.22061818798695,
+     "cut_differences": {}
     }
    ]
   },
@@ -11795,7 +12295,12 @@
       -13.297826268424128
      ],
      "residual_abs": 3.100832172480335e-11,
-     "residual_scaled": 2.6077052318688488e-11
+     "residual_scaled": 2.6077052318688488e-11,
+     "cut_differences": {
+      "R_adj": 2.175342768287279e-16,
+      "infections": 3.2449473377009005e-15,
+      "r": 1.2319445758602365e-15
+     }
     },
     {
      "point": "perturbed_a",
@@ -11823,7 +12328,12 @@
       -15.787287259558337
      ],
      "residual_abs": 1.5883728192825864e-11,
-     "residual_scaled": 1.513745961945619e-11
+     "residual_scaled": 1.513745961945619e-11,
+     "cut_differences": {
+      "R_adj": 2.0414292933778752e-16,
+      "infections": 3.235898219917621e-15,
+      "r": 1.1676437364062427e-15
+     }
     },
     {
      "point": "perturbed_b",
@@ -11851,7 +12361,12 @@
       -10.03267606442239
      ],
      "residual_abs": 7.274859409653354e-11,
-     "residual_scaled": 3.9620647559917187e-11
+     "residual_scaled": 3.9620647559917187e-11,
+     "cut_differences": {
+      "R_adj": 1.177169710270884e-16,
+      "infections": 2.2121742192750256e-15,
+      "r": 1.5765700871086062e-15
+     }
     }
    ]
   },
@@ -11989,7 +12504,12 @@
       32.80484716359053
      ],
      "residual_abs": 7.3981218679270455,
-     "residual_scaled": 1.7642179332625656
+     "residual_scaled": 1.7642179332625656,
+     "cut_differences": {
+      "R_adj": 2.1925647530924112e-16,
+      "infections": 2.9434411026714098e-15,
+      "r": 8.881009667059194e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -12036,7 +12556,12 @@
       44.98029042476537
      ],
      "residual_abs": 7.227189409308463,
-     "residual_scaled": 1.5661182535883709
+     "residual_scaled": 1.5661182535883709,
+     "cut_differences": {
+      "R_adj": 2.2847775075841874e-16,
+      "infections": 2.760925858650881e-15,
+      "r": 1.7718912091957968e-15
+     }
     },
     {
      "point": "perturbed_b",
@@ -12083,7 +12608,12 @@
       18.35508210744706
      ],
      "residual_abs": 11.588320132240684,
-     "residual_scaled": 2.1097757270534205
+     "residual_scaled": 2.1097757270534205,
+     "cut_differences": {
+      "R_adj": 2.3351616578942676e-16,
+      "infections": 3.9082932764540525e-15,
+      "r": 2.0821685396191588e-15
+     }
     }
    ]
   },
@@ -12206,7 +12736,12 @@
       -4.302480666394432
      ],
      "residual_abs": 13.304326947397287,
-     "residual_scaled": 3.716469837055761
+     "residual_scaled": 3.716469837055761,
+     "cut_differences": {
+      "gen_R": 6.743554096289663e-16,
+      "infections": 4.611672442660056e-16,
+      "r": 4.4344704592607515e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -12248,7 +12783,12 @@
       -9.000256758112366
      ],
      "residual_abs": 12.380008117629078,
-     "residual_scaled": 3.728862984304018
+     "residual_scaled": 3.728862984304018,
+     "cut_differences": {
+      "gen_R": 6.133168552442592e-16,
+      "infections": 3.497949532795027e-16,
+      "r": 8.87359705810427e-16
+     }
     },
     {
      "point": "perturbed_b",
@@ -12290,7 +12830,12 @@
       1.8435238399609177
      ],
      "residual_abs": 14.688786637134541,
-     "residual_scaled": 3.7010840401840683
+     "residual_scaled": 3.7010840401840683,
+     "cut_differences": {
+      "gen_R": 6.181256366322083e-16,
+      "infections": 1.9376272280087167e-16,
+      "r": 8.865366904352599e-16
+     }
     }
    ]
   },
@@ -12353,7 +12898,12 @@
       -9.738490043151321
      ],
      "residual_abs": 4.877875880993088e-12,
-     "residual_scaled": 3.283680996314396e-12
+     "residual_scaled": 3.283680996314396e-12,
+     "cut_differences": {
+      "gen_R": 7.518074279314548e-16,
+      "infections": 0.0,
+      "r": 0.0
+     }
     },
     {
      "point": "perturbed_a",
@@ -12375,7 +12925,12 @@
       -12.473920742196533
      ],
      "residual_abs": 7.860379014346108e-13,
-     "residual_scaled": 2.4762980809886253e-13
+     "residual_scaled": 2.4762980809886253e-13,
+     "cut_differences": {
+      "gen_R": 7.234131274715147e-16,
+      "infections": 0.0,
+      "r": 0.0
+     }
     },
     {
      "point": "perturbed_b",
@@ -12397,7 +12952,12 @@
       -6.077730744727236
      ],
      "residual_abs": 6.495248783267016e-12,
-     "residual_scaled": 1.889855830365637e-12
+     "residual_scaled": 1.889855830365637e-12,
+     "cut_differences": {
+      "gen_R": 6.948393218045784e-16,
+      "infections": 0.0,
+      "r": 0.0
+     }
     }
    ]
   },
@@ -12436,7 +12996,10 @@
       -0.02383206071249914
      ],
      "residual_abs": 3.286639502289065e-11,
-     "residual_scaled": 3.167193997348511e-11
+     "residual_scaled": 3.167193997348511e-11,
+     "cut_differences": {
+      "gp_noise": 2.710313586370963e-20
+     }
     },
     {
      "point": "perturbed_a",
@@ -12450,7 +13013,10 @@
       -0.04234750462475555
      ],
      "residual_abs": 2.8397938788371494e-11,
-     "residual_scaled": 9.165929329083615e-12
+     "residual_scaled": 9.165929329083615e-12,
+     "cut_differences": {
+      "gp_noise": 2.7103637296668676e-20
+     }
     },
     {
      "point": "perturbed_b",
@@ -12464,7 +13030,10 @@
       0.0024444399039455205
      ],
      "residual_abs": 3.0527840862609234e-11,
-     "residual_scaled": 2.3814836581070337e-11
+     "residual_scaled": 2.3814836581070337e-11,
+     "cut_differences": {
+      "gp_noise": 2.7102382109399053e-20
+     }
     }
    ]
   },
@@ -12530,11 +13099,14 @@
       -0.005742458015427663
      ],
      "residual_abs": 3.258061019879418e-11,
-     "residual_scaled": 3.047281240601462e-11
+     "residual_scaled": 3.047281240601462e-11,
+     "cut_differences": {
+      "gp_noise": 8.672482967082448e-19
+     }
     },
     {
      "point": "perturbed_a",
-     "value": -44.069625454600626,
+     "value": -44.06962545460062,
      "gradient": [
       -10.647654424196851,
       2.2756759248337355,
@@ -12553,7 +13125,10 @@
       0.02847544611417234
      ],
      "residual_abs": 2.5522670357534172e-11,
-     "residual_scaled": 1.3467772165465191e-11
+     "residual_scaled": 1.3467772165465191e-11,
+     "cut_differences": {
+      "gp_noise": 4.33028705710453e-19
+     }
     },
     {
      "point": "perturbed_b",
@@ -12576,7 +13151,10 @@
       -0.06466335418767466
      ],
      "residual_abs": 5.940576703201494e-11,
-     "residual_scaled": 5.2894451394931466e-11
+     "residual_scaled": 5.2894451394931466e-11,
+     "cut_differences": {
+      "gp_noise": 8.635779517116735e-19
+     }
     }
    ]
   },
@@ -12690,7 +13268,10 @@
       0.004364340005004598
      ],
      "residual_abs": 7.328031781982058e-11,
-     "residual_scaled": 7.115308244211916e-11
+     "residual_scaled": 7.115308244211916e-11,
+     "cut_differences": {
+      "gp_noise": 8.635151464397481e-19
+     }
     },
     {
      "point": "perturbed_a",
@@ -12729,7 +13310,10 @@
       0.023368495770788134
      ],
      "residual_abs": 5.4903606359462135e-12,
-     "residual_scaled": 5.3649889151702815e-12
+     "residual_scaled": 5.3649889151702815e-12,
+     "cut_differences": {
+      "gp_noise": 2.590749177863244e-18
+     }
     },
     {
      "point": "perturbed_b",
@@ -12768,7 +13352,10 @@
       -0.02263954192890395
      ],
      "residual_abs": 1.2464436275214392e-10,
-     "residual_scaled": 1.0837932642821564e-10
+     "residual_scaled": 1.0837932642821564e-10,
+     "cut_differences": {
+      "gp_noise": 4.3327915335838004e-19
+     }
     }
    ]
   },
@@ -12834,7 +13421,10 @@
       0.02668450817332166
      ],
      "residual_abs": 3.8863300467776246e-11,
-     "residual_scaled": 3.688753817391582e-11
+     "residual_scaled": 3.688753817391582e-11,
+     "cut_differences": {
+      "gp_noise": 1.0838874976956938e-19
+     }
     },
     {
      "point": "perturbed_a",
@@ -12857,11 +13447,14 @@
       0.04567894145084133
      ],
      "residual_abs": 3.144688110485883e-11,
-     "residual_scaled": 3.107552375780155e-11
+     "residual_scaled": 3.107552375780155e-11,
+     "cut_differences": {
+      "gp_noise": 6.497299245958755e-19
+     }
     },
     {
      "point": "perturbed_b",
-     "value": -44.32022118205093,
+     "value": -44.320221182050936,
      "gradient": [
       27.09793315861056,
       6.842666008678075,
@@ -12880,7 +13473,10 @@
       -0.00030617460797968703
      ],
      "residual_abs": 6.255014619782275e-11,
-     "residual_scaled": 6.253100079316923e-11
+     "residual_scaled": 6.253100079316923e-11,
+     "cut_differences": {
+      "gp_noise": 1.0835552026815471e-19
+     }
     }
    ]
   },
@@ -13018,7 +13614,10 @@
       -0.24164104038061457
      ],
      "residual_abs": 5.871696027939669e-7,
-     "residual_scaled": 2.7018711599197608e-8
+     "residual_scaled": 2.7018711599197608e-8,
+     "cut_differences": {
+      "gp_noise": 2.709340909553205e-19
+     }
     },
     {
      "point": "perturbed_a",
@@ -13065,7 +13664,10 @@
       -0.884024885179834
      ],
      "residual_abs": 3.4591174419259033e-6,
-     "residual_scaled": 4.626231329308674e-8
+     "residual_scaled": 4.626231329308674e-8,
+     "cut_differences": {
+      "gp_noise": 1.0840417284315524e-19
+     }
     },
     {
      "point": "perturbed_b",
@@ -13112,7 +13714,10 @@
       0.0741269459807697
      ],
      "residual_abs": 1.1958855157204882e-7,
-     "residual_scaled": 6.592531963823905e-9
+     "residual_scaled": 6.592531963823905e-9,
+     "cut_differences": {
+      "gp_noise": 2.167275749896823e-19
+     }
     }
    ]
   },
@@ -13922,7 +14527,10 @@
       0.026177476136487455
      ],
      "residual_abs": 4.1079715061303575e-11,
-     "residual_scaled": 4.096208943373599e-11
+     "residual_scaled": 4.096208943373599e-11,
+     "cut_differences": {
+      "gp_noise": 3.250779078883747e-19
+     }
     },
     {
      "point": "perturbed_a",
@@ -14193,7 +14801,10 @@
       0.045177476136487454
      ],
      "residual_abs": 2.7985107083600777e-11,
-     "residual_scaled": 1.910562412802429e-11
+     "residual_scaled": 1.910562412802429e-11,
+     "cut_differences": {
+      "gp_noise": 4.332277227988931e-19
+     }
     },
     {
      "point": "perturbed_b",
@@ -14464,7 +15075,10 @@
       -0.0008225238635125448
      ],
      "residual_abs": 6.463643730166357e-11,
-     "residual_scaled": 6.451765092733891e-11
+     "residual_scaled": 6.451765092733891e-11,
+     "cut_differences": {
+      "gp_noise": 4.065358327687748e-20
+     }
     }
    ]
   },
@@ -14539,7 +15153,10 @@
       -0.017509166629917697
      ],
      "residual_abs": 1.3770527748890256e-10,
-     "residual_scaled": 1.3730827341188e-10
+     "residual_scaled": 1.3730827341188e-10,
+     "cut_differences": {
+      "gp_noise": 1.7314079753895863e-18
+     }
     },
     {
      "point": "perturbed_a",
@@ -14565,7 +15182,10 @@
       -0.036502168760866364
      ],
      "residual_abs": 1.044303503619996e-10,
-     "residual_scaled": 1.0259669718775086e-10
+     "residual_scaled": 1.0259669718775086e-10,
+     "cut_differences": {
+      "gp_noise": 3.4520650646915046e-18
+     }
     },
     {
      "point": "perturbed_b",
@@ -14591,14 +15211,17 @@
       0.009470668180613451
      ],
      "residual_abs": 1.8019092500227326e-10,
-     "residual_scaled": 1.7694034594393056e-10
+     "residual_scaled": 1.7694034594393056e-10,
+     "cut_differences": {
+      "gp_noise": 6.497370888903844e-19
+     }
     }
    ]
   },
   {
    "name": "periodic_population_mixed_nb2",
    "source": "inst/dev/rk/evidence/delays/periodic2/reference.json",
-   "spread": 2.3092638912203256e-14,
+   "spread": 2.6645352591003757e-14,
    "gradient_exception": false,
    "value_exception": false,
    "coordinate_names": [
@@ -14656,7 +15279,7 @@
    "points": [
     {
      "point": "original",
-     "value": -19.79534733693431,
+     "value": -19.795347336934313,
      "gradient": [
       3.7789256490609358,
       -6.632668872092567,
@@ -14684,7 +15307,13 @@
       -12.496430242665102
      ],
      "residual_abs": 7.641871112775269e-11,
-     "residual_scaled": 7.330975427141961e-11
+     "residual_scaled": 7.330975427141961e-11,
+     "cut_differences": {
+      "R_adj": 1.9553302939880313e-16,
+      "gp_noise": 8.657271523818983e-19,
+      "infections": 3.3687713706476405e-15,
+      "r": 1.61236974740148e-15
+     }
     },
     {
      "point": "perturbed_a",
@@ -14716,7 +15345,13 @@
       -14.969251959334672
      ],
      "residual_abs": 3.417416713472273e-11,
-     "residual_scaled": 3.175991801121598e-11
+     "residual_scaled": 3.175991801121598e-11,
+     "cut_differences": {
+      "R_adj": 2.1430946398024143e-16,
+      "gp_noise": 2.5880275670238736e-18,
+      "infections": 3.6189571793677955e-15,
+      "r": 1.2460400936534426e-15
+     }
     },
     {
      "point": "perturbed_b",
@@ -14748,7 +15383,13 @@
       -9.260942155589175
      ],
      "residual_abs": 6.182477876951744e-11,
-     "residual_scaled": 6.101276909660164e-11
+     "residual_scaled": 6.101276909660164e-11,
+     "cut_differences": {
+      "R_adj": 1.1180345803744419e-16,
+      "gp_noise": 1.7276732614980847e-18,
+      "infections": 2.554878181014743e-15,
+      "r": 1.611983677593425e-15
+     }
     }
    ]
   },
@@ -14934,7 +15575,13 @@
       33.42395938179502
      ],
      "residual_abs": 9.930716284649183,
-     "residual_scaled": 1.7498091974775882
+     "residual_scaled": 1.7498091974775882,
+     "cut_differences": {
+      "R_adj": 1.0985478011730812e-16,
+      "gp_noise": 4.3317336807321036e-19,
+      "infections": 2.455728211355888e-15,
+      "r": 8.829777194447368e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -14997,7 +15644,13 @@
       45.20072286409193
      ],
      "residual_abs": 8.1494286056834,
-     "residual_scaled": 1.5601710418563104
+     "residual_scaled": 1.5601710418563104,
+     "cut_differences": {
+      "R_adj": 2.1646461646065505e-16,
+      "gp_noise": 2.1674614452418146e-19,
+      "infections": 1.6857251992366333e-15,
+      "r": 8.830556973971883e-16
+     }
     },
     {
      "point": "perturbed_b",
@@ -15060,7 +15713,13 @@
       19.502980824632377
      ],
      "residual_abs": 13.954530251743847,
-     "residual_scaled": 2.9934239251911663
+     "residual_scaled": 2.9934239251911663,
+     "cut_differences": {
+      "R_adj": 1.1368685961055446e-16,
+      "gp_noise": 4.330005977823876e-19,
+      "infections": 4.1966420173399105e-15,
+      "r": 1.7715662761628352e-15
+     }
     }
    ]
   },
@@ -15231,7 +15890,13 @@
       -4.618975220411472
      ],
      "residual_abs": 13.290181759455905,
-     "residual_scaled": 3.699630061150482
+     "residual_scaled": 3.699630061150482,
+     "cut_differences": {
+      "gen_R": 7.503800947973576e-16,
+      "gp_noise": 2.1659883104092978e-19,
+      "infections": 8.985178021240627e-16,
+      "r": 6.637880499215362e-16
+     }
     },
     {
      "point": "perturbed_a",
@@ -15289,7 +15954,13 @@
       -9.243185143852896
      ],
      "residual_abs": 12.364794097426062,
-     "residual_scaled": 3.7190087121649675
+     "residual_scaled": 3.7190087121649675,
+     "cut_differences": {
+      "gen_R": 5.202808851413674e-16,
+      "gp_noise": 4.333058299007341e-19,
+      "infections": 7.217592339978846e-16,
+      "r": 1.1060421490970185e-15
+     }
     },
     {
      "point": "perturbed_b",
@@ -15347,7 +16018,13 @@
       1.4536266284181942
      ],
      "residual_abs": 14.67735496323591,
-     "residual_scaled": 3.6777070194045245
+     "residual_scaled": 3.6777070194045245,
+     "cut_differences": {
+      "gen_R": 5.239485187207566e-16,
+      "gp_noise": 3.2496828843225733e-19,
+      "infections": 6.262482848432877e-16,
+      "r": 6.658733247142132e-16
+     }
     }
    ]
   },
@@ -15422,7 +16099,13 @@
       -9.12067330714075
      ],
      "residual_abs": 5.218936394157936e-12,
-     "residual_scaled": 2.585661880122187e-12
+     "residual_scaled": 2.585661880122187e-12,
+     "cut_differences": {
+      "gen_R": 7.323500614807484e-16,
+      "gp_noise": 2.1656956857335253e-19,
+      "infections": 0.0,
+      "r": 0.0
+     }
     },
     {
      "point": "perturbed_a",
@@ -15448,7 +16131,13 @@
       -11.798322119242705
      ],
      "residual_abs": 9.343636975245317e-13,
-     "residual_scaled": 1.8965786633308834e-13
+     "residual_scaled": 1.8965786633308834e-13,
+     "cut_differences": {
+      "gen_R": 7.359542089078567e-16,
+      "gp_noise": 6.497404581020188e-19,
+      "infections": 2.173560650243678e-16,
+      "r": 0.0
+     }
     },
     {
      "point": "perturbed_b",
@@ -15474,10 +16163,127 @@
       -5.536725660172416
      ],
      "residual_abs": 6.132427898819515e-12,
-     "residual_scaled": 2.0025247437510715e-12
+     "residual_scaled": 2.0025247437510715e-12,
+     "cut_differences": {
+      "gen_R": 9.359582487960612e-16,
+      "gp_noise": 0.0,
+      "infections": 0.0,
+      "r": 0.0
+     }
     }
    ]
   }
  ],
- "skipped": []
+ "skipped": [],
+ "failures": [
+  "week7_nb2_matern32 original attribution",
+  "week7_nb2_matern32 perturbed_a attribution",
+  "week7_nb2_matern32 perturbed_b attribution",
+  "week7_nb2_matern32 spread",
+  "week3_poisson_gp_off original attribution",
+  "week3_poisson_gp_off perturbed_a attribution",
+  "week3_poisson_gp_off perturbed_b attribution",
+  "week3_poisson_gp_off spread",
+  "week2_nb2_nonstationary_hold original attribution",
+  "week2_nb2_nonstationary_hold perturbed_a attribution",
+  "week2_nb2_nonstationary_hold perturbed_b attribution",
+  "week2_nb2_nonstationary_hold spread",
+  "week7_nb2_SE_length100_basis16 original attribution",
+  "week7_nb2_SE_length100_basis16 perturbed_a attribution",
+  "week7_nb2_SE_length100_basis16 perturbed_b attribution",
+  "week7_nb2_SE_length100_basis16 spread",
+  "week7_nb2_empty_observations original attribution",
+  "week7_nb2_empty_observations perturbed_a attribution",
+  "week7_nb2_empty_observations perturbed_b attribution",
+  "week7_nb2_empty_observations spread",
+  "all_matern32 original attribution",
+  "all_matern32 perturbed_a attribution",
+  "all_matern32 perturbed_b attribution",
+  "all_matern32 spread",
+  "all_reversed_nonstationary_hold original attribution",
+  "all_reversed_nonstationary_hold perturbed_a attribution",
+  "all_reversed_nonstationary_hold perturbed_b attribution",
+  "all_reversed_nonstationary_hold spread",
+  "all_SE_length100_basis16 original attribution",
+  "all_SE_length100_basis16 perturbed_a attribution",
+  "all_SE_length100_basis16 perturbed_b attribution",
+  "all_SE_length100_basis16 spread",
+  "all_composed_SE_length100_basis16 original attribution",
+  "all_composed_SE_length100_basis16 perturbed_a attribution",
+  "all_composed_SE_length100_basis16 perturbed_b attribution",
+  "all_composed_SE_length100_basis16 spread",
+  "all_estimated_SE_length100_basis16 original attribution",
+  "all_estimated_SE_length100_basis16 perturbed_a attribution",
+  "all_estimated_SE_length100_basis16 perturbed_b attribution",
+  "all_estimated_SE_length100_basis16 spread",
+  "all_truncated_SE_length100_basis16 original attribution",
+  "all_truncated_SE_length100_basis16 perturbed_a attribution",
+  "all_truncated_SE_length100_basis16 perturbed_b attribution",
+  "all_truncated_SE_length100_basis16 spread",
+  "accumulate7_week_estimated_nb2_SE original attribution",
+  "accumulate7_week_estimated_nb2_SE perturbed_a attribution",
+  "accumulate7_week_estimated_nb2_SE perturbed_b attribution",
+  "accumulate7_week_estimated_nb2_SE spread",
+  "all_accumulated_SE_length100_basis16 original attribution",
+  "all_accumulated_SE_length100_basis16 perturbed_a attribution",
+  "all_accumulated_SE_length100_basis16 perturbed_b attribution",
+  "all_accumulated_SE_length100_basis16 spread",
+  "lognormal_all_SE_length100_basis16 original attribution",
+  "lognormal_all_SE_length100_basis16 perturbed_a attribution",
+  "lognormal_all_SE_length100_basis16 perturbed_b attribution",
+  "lognormal_all_SE_length100_basis16 spread",
+  "gamma_large_shape_all_SE_length100_basis16 original attribution",
+  "gamma_large_shape_all_SE_length100_basis16 perturbed_a attribution",
+  "gamma_large_shape_all_SE_length100_basis16 perturbed_b attribution",
+  "gamma_large_shape_all_SE_length100_basis16 spread",
+  "weibull_large_shape_all_SE_length100_basis16 spread",
+  "mixed_all_SE_length100_basis16 original attribution",
+  "mixed_all_SE_length100_basis16 perturbed_a attribution",
+  "mixed_all_SE_length100_basis16 perturbed_b attribution",
+  "mixed_all_SE_length100_basis16 spread",
+  "pop_all_SE_length100_basis16 original attribution",
+  "pop_all_SE_length100_basis16 perturbed_a attribution",
+  "pop_all_SE_length100_basis16 perturbed_b attribution",
+  "pop_all_SE_length100_basis16 spread",
+  "backcalc_parametric_gt_SE_length100_basis16 original attribution",
+  "backcalc_parametric_gt_SE_length100_basis16 perturbed_a attribution",
+  "backcalc_parametric_gt_SE_length100_basis16 perturbed_b attribution",
+  "backcalc_parametric_gt_SE_length100_basis16 spread",
+  "population_mixed_all_SE_length100_basis16 original attribution",
+  "population_mixed_all_SE_length100_basis16 perturbed_a attribution",
+  "population_mixed_all_SE_length100_basis16 perturbed_b attribution",
+  "population_mixed_all_SE_length100_basis16 spread",
+  "backcalc_random_walk_mixed_all_SE_length100_basis16 original attribution",
+  "backcalc_random_walk_mixed_all_SE_length100_basis16 perturbed_a attribution",
+  "backcalc_random_walk_mixed_all_SE_length100_basis16 perturbed_b attribution",
+  "backcalc_random_walk_mixed_all_SE_length100_basis16 spread",
+  "gp_priors_all_SE_length100_basis16 original attribution",
+  "gp_priors_all_SE_length100_basis16 perturbed_a attribution",
+  "gp_priors_all_SE_length100_basis16 perturbed_b attribution",
+  "gp_priors_all_SE_length100_basis16 spread",
+  "rt_priors_all_SE_length100_basis16 original attribution",
+  "rt_priors_all_SE_length100_basis16 perturbed_a attribution",
+  "rt_priors_all_SE_length100_basis16 perturbed_b attribution",
+  "rt_priors_all_SE_length100_basis16 spread",
+  "matern52_all_length100_basis16 original attribution",
+  "matern52_all_length100_basis16 perturbed_a attribution",
+  "matern52_all_length100_basis16 perturbed_b attribution",
+  "matern52_all_length100_basis16 spread",
+  "priors_population_forecast_SE_length100_basis16 original attribution",
+  "priors_population_forecast_SE_length100_basis16 perturbed_a attribution",
+  "priors_population_forecast_SE_length100_basis16 perturbed_b attribution",
+  "priors_population_forecast_SE_length100_basis16 spread",
+  "priors_backcalc_random_walk_matern52_length100_basis16 original attribution",
+  "priors_backcalc_random_walk_matern52_length100_basis16 perturbed_a attribution",
+  "priors_backcalc_random_walk_matern52_length100_basis16 perturbed_b attribution",
+  "priors_backcalc_random_walk_matern52_length100_basis16 spread",
+  "periodic_population_forecast_length100 original attribution",
+  "periodic_population_forecast_length100 perturbed_a attribution",
+  "periodic_population_forecast_length100 perturbed_b attribution",
+  "periodic_population_forecast_length100 spread",
+  "periodic_backcalc_random_walk_length100 original attribution",
+  "periodic_backcalc_random_walk_length100 perturbed_a attribution",
+  "periodic_backcalc_random_walk_length100 perturbed_b attribution",
+  "periodic_backcalc_random_walk_length100 spread"
+ ]
 }
