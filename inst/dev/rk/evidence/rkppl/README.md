@@ -122,3 +122,10 @@ thresholds, repeats each call, and checks that inputs are unchanged.
 The day-of-week groups wait on Stan's simplex coordinates
 (`rkppl-simplex-co-e8d1963b`) and on one source for the simplex; the compiled
 gradients wait on the Enzyme repair.
+
+The results above are of the GP noise as an index loop (`aebadfa3`). Since
+`c87903e0` the model writes it as `gp_basis * gp_coefficients`, with the same
+native values and gradients. Its basis is a data `Matrix`, so `cpp_entry`
+puts the sampler density on the record ABI, which has no gradient entry yet
+(snag `cpp-source-gradi-ca37cee2`): `emit_cpp.jl` refuses there until that
+lands, and the value entries are emitted and checked again then.
