@@ -207,6 +207,12 @@ Results at EpiNow2 `534709ae`, with the environment above:
   1.7e-10. The lognormal incubation masses stay within 1.1e-11 there.
   FlatPPL avoids the cancellation by taking second differences of
   upper-tail moments above the mean.
+- **Normalised truncation and Enzyme.** With two or more of the scalar
+  priors written `truncated(…)` instead of `restricted(…)`, native Enzyme
+  reverse fails at the program's first gradient with `EnzymeNoTypeError`;
+  any one of them alone differentiates, and the values are right either
+  way. The example needs `restricted` anyway. ReactiveKernels snag
+  `rkppl-truncated-bc9fa82c`.
 - **Simplex coordinates.** RKPPL's stick-breaking coordinates for
   `Dirichlet` differ from FlatPPL's (Stan's classic transform) by
   `2 log(K - k)` in coordinate `k`, so `u = 0` maps to `[0.857, 0.119, …]`
