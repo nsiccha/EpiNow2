@@ -363,15 +363,18 @@ end
     return terms
 end
 
-# Upstream setup_gp: the data-only, time-major basis of gp_dimension rows,
-# over times rescaled to [-1, 1]. The periodic kernel (gp_type 1) has a
-# cosine and a sine column per harmonic of w0, the others the Hilbert-space
-# eigenfunctions of [-L, L].
+# Upstream setup_gp: the data-only basis PHI, a Matrix with one row per time
+# (gp_dimension rows, times rescaled to [-1, 1]) and one column per
+# coefficient. The periodic kernel (gp_type 1) has a cosine and a sine column
+# per harmonic of w0, the others the Hilbert-space eigenfunctions of [-L, L].
+# The model states the noise as the product PHI * coefficients, which runs as
+# BLAS gemv natively and under Enzyme, and which cpp_source translates
+# (rkppl-use §11).
 @kernel gp_basis_table(gp_on::Bool, gp_type::Int64, gp_M::Int64,
     gp_L::Float64, w0::Float64, gp_dimension::Int64) = begin
     table = begin
         count = gp_type == 1 ? 2 * gp_M : gp_M
-        out = zeros(gp_on ? gp_dimension * count : 0)
+        out = zeros(gp_on ? gp_dimension : 0, gp_on ? count : 0)
         if gp_on
             x = zeros(gp_dimension)
             centre = 0.0
@@ -383,14 +386,14 @@ end
             for t in 1:gp_dimension
                 x[t] = 2 * (x[t] - centre) / (gp_dimension - 1)
             end
-            for t in 1:gp_dimension
-                for j in 1:gp_M
+            for j in 1:gp_M
+                for t in 1:gp_dimension
                     if gp_type == 1
                         angle = (w0 * x[t]) * j
-                        out[(t - 1) * count + j] = cos(angle)
-                        out[(t - 1) * count + gp_M + j] = sin(angle)
+                        out[t, j] = cos(angle)
+                        out[t, gp_M + j] = sin(angle)
                     else
-                        out[(t - 1) * count + j] =
+                        out[t, j] =
                             sin(pi / (2 * gp_L) * (x[t] + gp_L) * j) /
                             sqrt(gp_L)
                     end
@@ -462,24 +465,6 @@ end
         out
     end
     return weights
-end
-
-# Upstream update_gp: noise = PHI * coefficients, PHI the time-major basis.
-@kernel gp_noise_values(gp_basis::AbstractVector{Float64},
-    gp_coefficients::AbstractVector{Float64}, gp_dimension::Int64) = begin
-    noise = begin
-        count = length(gp_coefficients)
-        out = zeros(gp_dimension)
-        for t in 1:gp_dimension
-            value = 0.0
-            for j in 1:count
-                value += gp_basis[(t - 1) * count + j] * gp_coefficients[j]
-            end
-            out[t] = value
-        end
-        out
-    end
-    return noise
 end
 
 # Upstream update_Rt: log R is log R_mean, centred over the first n_centre
@@ -917,7 +902,8 @@ epinow2 = @rkppl begin
     gp_weights = gp_spectral_weights(gp_on, gp_type, nu, gp_M, gp_L, gp_alpha,
         gp_rho, gp_dimension)
     gp_coefficients = gp_weights .* eta
-    gp_noise = gp_noise_values(gp_basis, gp_coefficients, gp_dimension)
+    # Upstream update_gp: noise = PHI * coefficients.
+    gp_noise = gp_basis * gp_coefficients
 
     # Rt: R_mean and the initial infections exist with estimate_r. The
     # breakpoint scale and effects exist with bp_n > 0; rt_lp scores them
