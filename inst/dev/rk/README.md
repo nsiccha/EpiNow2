@@ -1,12 +1,18 @@
 # Compiled EpiNow2 models
 
-The current authored model is [primary.jl](generated/primary.jl). It covers
-the primary infection model, including its delay, observation, population,
-back-calculation and Gaussian process components. The
+The current authored model is [primary.jl](generated/primary.jl): one
+ReactiveKernelsPPL program, `epinow2`, over EpiNow2's own epidemiology
+kernels. It covers the primary infection model, including its delay,
+observation, population, back-calculation and Gaussian process components.
+Its [native check against Stan](evidence/rkppl/README.md) records what it
+matches and the two gaps RKPPL has yet to close. The
 [package integration](package/README.md) generates its private density,
-gradient, basis and trajectory cuts for EpiNow2's own package. Gradients use
-ordinary static Enzyme differentiation. Sizes and numerical settings remain
-runtime inputs. Validation uses fixed points, with no fits or sampler chains.
+gradient, basis and trajectory cuts for EpiNow2's own package. It, the NB2
+generator and the depletion check still read the hand-written kernel
+`primary_rt_delay`, so they regenerate only from `dd5fd4a1` until they move
+to the program's C++. Gradients use ordinary static Enzyme differentiation.
+Sizes and numerical settings remain runtime inputs. Validation uses fixed
+points, with no fits or sampler chains.
 
 `inst/dev` is excluded from EpiNow2 source packages. The package integration
 places generated C in the root `src` directory and provenance in `inst/rk`.
