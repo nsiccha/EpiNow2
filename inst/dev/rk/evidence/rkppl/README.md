@@ -40,9 +40,12 @@ prior is the normal with `sd / sqrt(w)` (equal to `w` times the normal log
 density up to a data constant; `weighted` applies to responses only), and
 `obs_weight` is filled to the response's length (weights are arrays).
 
+The GP noise is the data basis `Matrix` times its coefficients,
+`gp_basis * gp_coefficients` (`c87903e0`), not an index loop over the basis.
+
 ## Native acceptance against Stan
 
-RK `5d0335b19` (RK 0.1.562, RKPPL 0.1.365), Enzyme.jl dogfood `0dfbbbbc`
+RK `e2b99c2cd` (RK 0.1.564, RKPPL 0.1.365), Enzyme.jl dogfood `0dfbbbbc`
 (libEnzyme `710a638b`), Julia 1.10.12. `setup.sh` resolves the environment;
 `rkppl_points.py` writes the 354 developer points (stage 3 observation
 parameters, the combined NB2/GP check, `merge1`, `periodic2`) as the
@@ -52,7 +55,7 @@ each point, mapped by name, and compares with Stan under
 `delays/check_compiled.py`'s thresholds.
 
 - **The 90 groups without a day-of-week effect (270 points) pass.** Stan
-  minus the model's density is constant per group within 3.4e-12 (bound
+  minus the model's density is constant per group within 2.5e-12 (bound
   1e-9); the gradient's attribution residual is at most 2.9e-9 absolute
   (bound 5e-7) and 3.2e-10 scaled (2e-7).
 - **The 28 groups with a day-of-week effect fail**, as their simplex
@@ -73,11 +76,13 @@ residual the earlier compiled kernel recorded in `delays/merge1` and
 trajectory differences. Before RKPPL 0.1.365 built the dotted factor, the
 same check ran on a variant that stated it as one undotted observation (RK
 `4f23b536c`, RKPPL 0.1.354): `epinow2` gives the same values and gradients
-within 3.1e-16 scaled, 283 of the 354 values bit-identical.
+within 3.1e-16 scaled, 283 of the 354 values bit-identical. Against the
+index loop over the basis (RK `5d0335b19`), the product gives 347 of the 354
+values bit-identical and every value and gradient within 6.7e-14 scaled.
 
 ## Compiled C++ against Stan
 
-RK `5d0335b19` (RK 0.1.562, RKPPL 0.1.365), the same Enzyme.jl and Julia.
+RK `e2b99c2cd` (RK 0.1.564, RKPPL 0.1.365), the same Enzyme.jl and Julia.
 `emit_cpp.jl` translates nine entries once each with `cpp_entry`: the sampler
 density `epinow2_lp` (with `gradient = :unconstrained`), the data entry
 `epinow2_data` and upstream's seven trajectories. It writes them with
@@ -97,13 +102,17 @@ thresholds, repeats each call, and checks that inputs are unchanged.
   28 with a day-of-week effect: a length-1 Dirichlet is folded to a
   constant when the program is bound (snag `rkppl-cpp-simple-93bbe419`).
   The written source is the `week_effect = 1` one. Emitting the nine
-  entries from the 118 bindings took 27.5 minutes and 2.2 GB.
+  entries from the 118 bindings took 20.9 minutes and 2.2 GB. The basis
+  `Matrix`, which the data entry returns, puts the density on the record
+  ABI; its gradient entry `epinow2_lp_gradient` takes the same input record
+  (RK 0.1.564).
 - **Values, value-only library** (`compiled/value-check.log`): in the 90
   groups without a day-of-week effect (270 points), Stan minus the compiled
   density is constant per group within 3.41e-12 (bound 1e-9), apart from the
   recorded exception `periodic_lower_scale_length100` (8.68e-8). The values
-  are within 2.0e-14 of the native ones above (43 of 270 bit-identical).
-  Every repeat returns the same bits, and no input changes. The 28
+  are within 2.0e-14 of the native ones above (41 of 270 bit-identical).
+  The data entry's basis `Matrix` passes through R into the density. Every
+  repeat returns the same bits, and no input, the basis included, changes. The 28
   day-of-week groups return status 3 (bounds) from the density, because the
   folded simplex has one entry.
 - **Trajectories**: `R_adj`, `gen_R`, `infections` and `r` are within
@@ -122,10 +131,3 @@ thresholds, repeats each call, and checks that inputs are unchanged.
 The day-of-week groups wait on Stan's simplex coordinates
 (`rkppl-simplex-co-e8d1963b`) and on one source for the simplex; the compiled
 gradients wait on the Enzyme repair.
-
-The results above are of the GP noise as an index loop (`aebadfa3`). Since
-`c87903e0` the model writes it as `gp_basis * gp_coefficients`, with the same
-native values and gradients. Its basis is a data `Matrix`, so `cpp_entry`
-puts the sampler density on the record ABI, which has no gradient entry yet
-(snag `cpp-source-gradi-ca37cee2`): `emit_cpp.jl` refuses there until that
-lands, and the value entries are emitted and checked again then.
