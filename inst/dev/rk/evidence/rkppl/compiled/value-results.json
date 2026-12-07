@@ -331,7 +331,7 @@
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 3.53450150115105e-16,
             "gradient": null
           },
           "cut_differences": []
@@ -343,7 +343,7 @@
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 1.40662705878579e-16,
             "gradient": null
           },
           "cut_differences": []
@@ -967,7 +967,7 @@
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.38334978118689e-16,
+            "value": 2.76669956237377e-16,
             "gradient": null
           },
           "cut_differences": []
@@ -4363,7 +4363,7 @@
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 5.68224034212527e-16,
+            "value": 0,
             "gradient": null
           },
           "cut_differences": {
@@ -4519,7 +4519,7 @@
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 1.00194766186387e-15,
             "gradient": null
           },
           "cut_differences": []

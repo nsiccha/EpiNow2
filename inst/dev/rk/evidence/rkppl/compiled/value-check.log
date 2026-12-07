@@ -1,5 +1,5 @@
 gradient entry: FALSE 
-od_halfnormal_matern32                           spread 9.24e-14 attribution NA seconds 0.1
+od_halfnormal_matern32                           spread 9.24e-14 attribution NA seconds 0.0
 od_lognormal_SE                                  spread 2.13e-14 attribution NA seconds 0.0
 od_gamma_nonstationary_hold                      spread 2.84e-14 attribution NA seconds 0.0
 od_bounded_default_GP                            spread 1.21e-13 attribution NA seconds 0.0
