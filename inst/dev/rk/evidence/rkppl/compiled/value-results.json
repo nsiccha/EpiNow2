@@ -2,7 +2,7 @@
   "gradient_checked": false,
   "worst": {
     "native_value_scaled": 2.02493341474963e-14,
-    "stan_minus_model_spread": 3.41060513164848e-12,
+    "stan_minus_model_spread": 1661.42402981196,
     "cut_R_adj_scaled": 2.33516165789427e-16,
     "cut_infections_scaled": 6.93720932327154e-15,
     "cut_gen_R_scaled": 1.08388235915174e-15,
@@ -364,115 +364,220 @@
     },
     {
       "name": "week7_nb2_matern32",
-      "spread": null,
+      "spread": 5.31103752258474,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -455.370072209507,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.49111071572251e-16,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -452.623755290135,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.25309616610469e-16,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -461.778494888831,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.22830726770186e-16,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
     },
     {
       "name": "week3_poisson_gp_off",
-      "spread": null,
+      "spread": 4.88306935748534,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -60.0357764791073,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 9.31313110766529e-16,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -63.2126110461648,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 8.85237618198412e-16,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -57.3878970744722,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 9.73547973277848e-16,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
     },
     {
       "name": "week2_nb2_nonstationary_hold",
-      "spread": null,
+      "spread": 0.136425838723348,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -44.2657555714822,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.25577090547053e-15,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -45.1657279163655,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.23129042747439e-15,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -43.6558547879074,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.2729219747508e-15,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
     },
     {
       "name": "week7_nb2_SE_length100_basis16",
-      "spread": null,
+      "spread": 1660.43066978592,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4500.69381646094,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4824.39285515212,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4744.37934178788,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
     },
     {
       "name": "week7_nb2_empty_observations",
-      "spread": null,
+      "spread": 0.083322536140237,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -36.3856474041807,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -36.7429433164197,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -35.9335542589989,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
@@ -611,69 +716,132 @@
     },
     {
       "name": "all_matern32",
-      "spread": null,
+      "spread": 7.92100920728535,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -456.139333358002,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -451.632755760207,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.25583970972976e-16,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -465.085688257822,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.21959159641401e-16,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
     },
     {
       "name": "all_reversed_nonstationary_hold",
-      "spread": null,
+      "spread": 2.16108433441514,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -576.535913119256,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.96848083624093e-16,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -576.81096542825,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -578.685546076254,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
     },
     {
       "name": "all_SE_length100_basis16",
-      "spread": null,
+      "spread": 1563.51168644448,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4367.61472621055,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4732.10956014927,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4557.54197759868,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.9951438557379e-16,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
@@ -1340,23 +1508,44 @@
     },
     {
       "name": "all_composed_SE_length100_basis16",
-      "spread": null,
+      "spread": 1518.47781288839,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4368.9037828088,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4724.80802166804,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4542.66191025566,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
@@ -1539,23 +1728,44 @@
     },
     {
       "name": "all_estimated_SE_length100_basis16",
-      "spread": null,
+      "spread": 1560.65226887391,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4372.45206768799,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4742.07057670899,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4544.77398826733,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
@@ -1782,23 +1992,44 @@
     },
     {
       "name": "all_truncated_SE_length100_basis16",
-      "spread": null,
+      "spread": 1527.80050731987,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4371.18548577008,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.08018325099201e-16,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4698.72713205777,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4580.79012057777,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.98502043489116e-16,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
@@ -1893,46 +2124,88 @@
     },
     {
       "name": "accumulate7_week_estimated_nb2_SE",
-      "spread": null,
+      "spread": 1.00382233859696,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -104.632921163207,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.69061094944931e-16,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -104.887370742353,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -104.703661995905,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
     },
     {
       "name": "all_accumulated_SE_length100_basis16",
-      "spread": null,
+      "spread": 2.8767405047538,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -1267.42531692552,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.79256651857402e-16,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -1700.19428262882,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.33655325417551e-16,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -700.117078171713,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.62151003393149e-16,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
@@ -2115,23 +2388,44 @@
     },
     {
       "name": "lognormal_all_SE_length100_basis16",
-      "spread": null,
+      "spread": 1.61159704731972,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -1224.13296897545,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.85591018445434e-16,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -1631.0840151346,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.39314933137483e-16,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -683.829978311562,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.66007390625494e-16,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
@@ -2314,23 +2608,44 @@
     },
     {
       "name": "gamma_large_shape_all_SE_length100_basis16",
-      "spread": null,
+      "spread": 0.913182334346857,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -1214.96875376337,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -1617.17463907599,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.40512445290248e-16,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -677.128833369837,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.67647845257766e-16,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
@@ -2513,23 +2828,44 @@
     },
     {
       "name": "weibull_large_shape_all_SE_length100_basis16",
-      "spread": null,
+      "spread": 0.613893559804865,
       "gradient_exception": true,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -1197.52122327312,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -1574.14702227538,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.88701527194305e-16,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -694.421552102252,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
@@ -2712,23 +3048,44 @@
     },
     {
       "name": "mixed_all_SE_length100_basis16",
-      "spread": null,
+      "spread": 0.41400182167655,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -581.981032071864,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -695.828588047494,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.63148928835089e-15,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -423.327047205089,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.33961337688036e-16,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
@@ -2947,13 +3304,20 @@
     },
     {
       "name": "pop_all_SE_length100_basis16",
-      "spread": null,
+      "spread": 1431.03628372756,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4356.56203801501,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": {
             "R_adj": 1.71153806315367e-16,
             "infections": 1.20182436064637e-15
@@ -2961,7 +3325,14 @@
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4662.56510793351,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.95021336836431e-16,
+            "gradient": null
+          },
           "cut_differences": {
             "R_adj": 2.21998092684932e-16,
             "infections": 3.37956757309995e-15
@@ -2969,7 +3340,14 @@
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4593.99726043197,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": {
             "R_adj": 1.75912188812891e-16,
             "infections": 2.00482699981103e-15
@@ -3259,13 +3637,20 @@
     },
     {
       "name": "backcalc_parametric_gt_SE_length100_basis16",
-      "spread": null,
+      "spread": 15.2031692550026,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -5557.02125000318,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": {
             "gen_R": 9.75073783016716e-16,
             "infections": 0,
@@ -3274,7 +3659,14 @@
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -5539.90412284245,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": {
             "gen_R": 9.75039480348146e-16,
             "infections": 0,
@@ -3283,7 +3675,14 @@
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -5581.93791071875,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": {
             "gen_R": 1.07262185061724e-15,
             "infections": 0,
@@ -3459,13 +3858,20 @@
     },
     {
       "name": "population_mixed_all_SE_length100_basis16",
-      "spread": null,
+      "spread": 1.03035674681587,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -577.585695734138,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.9649092357419e-16,
+            "gradient": null
+          },
           "cut_differences": {
             "R_adj": 2.08884008828887e-16,
             "infections": 3.84390030803574e-15,
@@ -3474,7 +3880,14 @@
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -702.666368312687,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.29250841411363e-15,
+            "gradient": null
+          },
           "cut_differences": {
             "R_adj": 2.21233154364292e-16,
             "infections": 6.93720932327154e-15,
@@ -3483,7 +3896,14 @@
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -413.548235228639,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.37121362558585e-16,
+            "gradient": null
+          },
           "cut_differences": {
             "R_adj": 2.15568287521658e-16,
             "infections": 2.59289962710403e-15,
@@ -3550,13 +3970,20 @@
     },
     {
       "name": "backcalc_random_walk_mixed_all_SE_length100_basis16",
-      "spread": null,
+      "spread": 0.6051041516114,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -97.3201384440891,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 5.78146245116739e-16,
+            "gradient": null
+          },
           "cut_differences": {
             "gen_R": 8.72755976224247e-16,
             "infections": 6.97821940496347e-16,
@@ -3565,7 +3992,14 @@
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -94.5234811218035,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.19014546357091e-15,
+            "gradient": null
+          },
           "cut_differences": {
             "gen_R": 7.54517899689058e-16,
             "infections": 5.08652217861477e-16,
@@ -3574,7 +4008,14 @@
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -101.287058851248,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 5.55724443533697e-16,
+            "gradient": null
+          },
           "cut_differences": {
             "gen_R": 7.6057095761912e-16,
             "infections": 5.03524003951668e-16,
@@ -3805,23 +4246,44 @@
     },
     {
       "name": "gp_priors_all_SE_length100_basis16",
-      "spread": null,
+      "spread": 1661.42402981196,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4409.70264074127,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4822.68794934679,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4510.92424132175,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
@@ -4004,23 +4466,44 @@
     },
     {
       "name": "rt_priors_all_SE_length100_basis16",
-      "spread": null,
+      "spread": 1563.51168644448,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4367.38848674674,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4731.88806784019,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4557.31545065395,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.99524300505014e-16,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
@@ -4203,23 +4686,44 @@
     },
     {
       "name": "matern52_all_length100_basis16",
-      "spread": null,
+      "spread": 1553.49081257466,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4365.72523180672,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4725.71502782115,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -4563.58803199976,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": []
         }
       ]
@@ -4282,13 +4786,20 @@
     },
     {
       "name": "priors_population_forecast_SE_length100_basis16",
-      "spread": null,
+      "spread": 0.509302642485295,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -623.526344628166,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.82036896761022e-16,
+            "gradient": null
+          },
           "cut_differences": {
             "R_adj": 2.19256475309241e-16,
             "infections": 3.36393268876733e-15,
@@ -4297,7 +4808,14 @@
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -788.637467339743,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.01562842941674e-15,
+            "gradient": null
+          },
           "cut_differences": {
             "R_adj": 2.29606828263694e-16,
             "infections": 4.47089935695267e-15,
@@ -4306,7 +4824,14 @@
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -421.042234059094,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.69373130333913e-16,
+            "gradient": null
+          },
           "cut_differences": {
             "R_adj": 2.33516165789427e-16,
             "infections": 3.90829327645405e-15,
@@ -4317,13 +4842,20 @@
     },
     {
       "name": "priors_backcalc_random_walk_matern52_length100_basis16",
-      "spread": null,
+      "spread": 0.604151371283812,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -97.6280398118711,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.72902408795413e-15,
+            "gradient": null
+          },
           "cut_differences": {
             "gen_R": 9.5395738981005e-16,
             "infections": 5.53400693119207e-16,
@@ -4332,7 +4864,14 @@
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -94.2925877133388,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.78954376908535e-15,
+            "gradient": null
+          },
           "cut_differences": {
             "gen_R": 7.00933548850582e-16,
             "infections": 3.49794953279503e-16,
@@ -4341,7 +4880,14 @@
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -102.205609757966,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 5.5077838301731e-16,
+            "gradient": null
+          },
           "cut_differences": {
             "gen_R": 7.06429299008238e-16,
             "infections": 1.93762722800872e-16,
@@ -4772,13 +5318,20 @@
     },
     {
       "name": "periodic_population_forecast_length100",
-      "spread": null,
+      "spread": 0.267746126961583,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -465.499107287782,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
           "cut_differences": {
             "R_adj": 1.09854780117308e-16,
             "infections": 2.79033436443625e-15,
@@ -4787,7 +5340,14 @@
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -598.5403157048,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.08585675088032e-15,
+            "gradient": null
+          },
           "cut_differences": {
             "R_adj": 2.16566576595117e-16,
             "infections": 5.86481395491557e-15,
@@ -4796,7 +5356,14 @@
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -311.284526395929,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 3.64048898079179e-16,
+            "gradient": null
+          },
           "cut_differences": {
             "R_adj": 1.13686859610554e-16,
             "infections": 4.19664201733991e-15,
@@ -4807,13 +5374,20 @@
     },
     {
       "name": "periodic_backcalc_random_walk_length100",
-      "spread": null,
+      "spread": 0.598379328102197,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -104.645755861456,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 5.38056814467328e-16,
+            "gradient": null
+          },
           "cut_differences": {
             "gen_R": 1.08388235915174e-15,
             "infections": 8.98517802124063e-16,
@@ -4822,7 +5396,14 @@
         },
         {
           "point": "perturbed_a",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -102.550765303975,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.09788505558492e-15,
+            "gradient": null
+          },
           "cut_differences": {
             "gen_R": 7.47871895191877e-16,
             "infections": 7.21759233997885e-16,
@@ -4831,7 +5412,14 @@
         },
         {
           "point": "perturbed_b",
-          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "value": -108.067666455959,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.04235142655704e-15,
+            "gradient": null
+          },
           "cut_differences": {
             "gen_R": 7.85922778081135e-16,
             "infections": 6.26248284843288e-16,
@@ -4897,91 +5485,6 @@
       ]
     }
   ],
-  "errors": {
-    "week7_nb2_matern32 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "week7_nb2_matern32 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "week7_nb2_matern32 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "week3_poisson_gp_off original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "week3_poisson_gp_off perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "week3_poisson_gp_off perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "week2_nb2_nonstationary_hold original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "week2_nb2_nonstationary_hold perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "week2_nb2_nonstationary_hold perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "week7_nb2_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "week7_nb2_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "week7_nb2_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "week7_nb2_empty_observations original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "week7_nb2_empty_observations perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "week7_nb2_empty_observations perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_matern32 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_matern32 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_matern32 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_reversed_nonstationary_hold original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_reversed_nonstationary_hold perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_reversed_nonstationary_hold perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_composed_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_composed_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_composed_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_estimated_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_estimated_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_estimated_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_truncated_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_truncated_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_truncated_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "accumulate7_week_estimated_nb2_SE original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "accumulate7_week_estimated_nb2_SE perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "accumulate7_week_estimated_nb2_SE perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_accumulated_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_accumulated_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "all_accumulated_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "lognormal_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "lognormal_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "lognormal_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "gamma_large_shape_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "gamma_large_shape_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "gamma_large_shape_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "weibull_large_shape_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "weibull_large_shape_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "weibull_large_shape_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "mixed_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "mixed_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "mixed_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "pop_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "pop_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "pop_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "backcalc_parametric_gt_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "backcalc_parametric_gt_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "backcalc_parametric_gt_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "population_mixed_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "population_mixed_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "population_mixed_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "backcalc_random_walk_mixed_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "backcalc_random_walk_mixed_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "backcalc_random_walk_mixed_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "gp_priors_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "gp_priors_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "gp_priors_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "rt_priors_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "rt_priors_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "rt_priors_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "matern52_all_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "matern52_all_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "matern52_all_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "priors_population_forecast_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "priors_population_forecast_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "priors_population_forecast_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "priors_backcalc_random_walk_matern52_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "priors_backcalc_random_walk_matern52_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "priors_backcalc_random_walk_matern52_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "periodic_population_forecast_length100 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "periodic_population_forecast_length100 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "periodic_population_forecast_length100 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "periodic_backcalc_random_walk_length100 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "periodic_backcalc_random_walk_length100 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
-    "periodic_backcalc_random_walk_length100 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)"
-  },
-  "failures": ["week7_nb2_matern32 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_matern32 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_matern32 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week3_poisson_gp_off original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week3_poisson_gp_off perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week3_poisson_gp_off perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week2_nb2_nonstationary_hold original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week2_nb2_nonstationary_hold perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week2_nb2_nonstationary_hold perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_empty_observations original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_empty_observations perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_empty_observations perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_matern32 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_matern32 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_matern32 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_reversed_nonstationary_hold original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_reversed_nonstationary_hold perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_reversed_nonstationary_hold perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_composed_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_composed_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_composed_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_estimated_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_estimated_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_estimated_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_truncated_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_truncated_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_truncated_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "accumulate7_week_estimated_nb2_SE original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "accumulate7_week_estimated_nb2_SE perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "accumulate7_week_estimated_nb2_SE perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_accumulated_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_accumulated_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_accumulated_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "lognormal_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "lognormal_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "lognormal_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "gamma_large_shape_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "gamma_large_shape_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "gamma_large_shape_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "weibull_large_shape_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "weibull_large_shape_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "weibull_large_shape_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "mixed_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "mixed_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "mixed_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "pop_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "pop_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "pop_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "backcalc_parametric_gt_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "backcalc_parametric_gt_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "backcalc_parametric_gt_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "population_mixed_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "population_mixed_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "population_mixed_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "backcalc_random_walk_mixed_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "backcalc_random_walk_mixed_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "backcalc_random_walk_mixed_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "gp_priors_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "gp_priors_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "gp_priors_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "rt_priors_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "rt_priors_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "rt_priors_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "matern52_all_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "matern52_all_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "matern52_all_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "priors_population_forecast_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "priors_population_forecast_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "priors_population_forecast_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "priors_backcalc_random_walk_matern52_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "priors_backcalc_random_walk_matern52_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "priors_backcalc_random_walk_matern52_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "periodic_population_forecast_length100 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "periodic_population_forecast_length100 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "periodic_population_forecast_length100 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "periodic_backcalc_random_walk_length100 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "periodic_backcalc_random_walk_length100 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "periodic_backcalc_random_walk_length100 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)"]
+  "errors": [],
+  "failures": ["week7_nb2_matern32 spread", "week3_poisson_gp_off spread", "week2_nb2_nonstationary_hold spread", "week7_nb2_SE_length100_basis16 spread", "week7_nb2_empty_observations spread", "all_matern32 spread", "all_reversed_nonstationary_hold spread", "all_SE_length100_basis16 spread", "all_composed_SE_length100_basis16 spread", "all_estimated_SE_length100_basis16 spread", "all_truncated_SE_length100_basis16 spread", "accumulate7_week_estimated_nb2_SE spread", "all_accumulated_SE_length100_basis16 spread", "lognormal_all_SE_length100_basis16 spread", "gamma_large_shape_all_SE_length100_basis16 spread", "weibull_large_shape_all_SE_length100_basis16 spread", "mixed_all_SE_length100_basis16 spread", "pop_all_SE_length100_basis16 spread", "backcalc_parametric_gt_SE_length100_basis16 spread", "population_mixed_all_SE_length100_basis16 spread", "backcalc_random_walk_mixed_all_SE_length100_basis16 spread", "gp_priors_all_SE_length100_basis16 spread", "rt_priors_all_SE_length100_basis16 spread", "matern52_all_length100_basis16 spread", "priors_population_forecast_SE_length100_basis16 spread", "priors_backcalc_random_walk_matern52_length100_basis16 spread", "periodic_population_forecast_length100 spread", "periodic_backcalc_random_walk_length100 spread"]
 }

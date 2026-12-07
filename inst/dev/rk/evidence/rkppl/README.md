@@ -45,7 +45,7 @@ The GP noise is the data basis `Matrix` times its coefficients,
 
 ## Native acceptance against Stan
 
-RK `e2b99c2cd` (RK 0.1.564, RKPPL 0.1.365), Enzyme.jl dogfood `0dfbbbbc`
+RK `cbc92f811` (RK 0.1.565, RKPPL 0.1.371), Enzyme.jl dogfood `0dfbbbbc`
 (libEnzyme `710a638b`), Julia 1.10.12. `setup.sh` resolves the environment;
 `rkppl_points.py` writes the 354 developer points (stage 3 observation
 parameters, the combined NB2/GP check, `merge1`, `periodic2`) as the
@@ -79,10 +79,12 @@ same check ran on a variant that stated it as one undotted observation (RK
 within 3.1e-16 scaled, 283 of the 354 values bit-identical. Against the
 index loop over the basis (RK `5d0335b19`), the product gives 347 of the 354
 values bit-identical and every value and gradient within 6.7e-14 scaled.
+RK `cbc92f811` gives every value and gradient bit-identical to RK
+`e2b99c2cd` (RK 0.1.564, RKPPL 0.1.365).
 
 ## Compiled C++ against Stan
 
-RK `e2b99c2cd` (RK 0.1.564, RKPPL 0.1.365), the same Enzyme.jl and Julia.
+RK `cbc92f811` (RK 0.1.565, RKPPL 0.1.371), the same Enzyme.jl and Julia.
 `emit_cpp.jl` translates nine entries once each with `cpp_entry`: the sampler
 density `epinow2_lp` (with `gradient = :unconstrained`), the data entry
 `epinow2_data` and upstream's seven trajectories. It writes them with
@@ -94,27 +96,27 @@ writes every group's data and points by the program's coordinate names.
 thresholds, repeats each call, and checks that inputs are unchanged.
 `compiled/` holds the results.
 
-- **One source per program, except the day-of-week simplex.** Each entry
-  was emitted from all 118 reference bindings (`compiled/variants.txt`).
-  The data entry and the trajectories `R`, `infections`, `R_adj`, `gen_R`
-  and `r` emit one source. `epinow2_lp`, `reports` and `obs_reports` emit
-  one source for the 90 bindings with `week_effect = 1` and another for the
-  28 with a day-of-week effect: a length-1 Dirichlet is folded to a
-  constant when the program is bound (snag `rkppl-cpp-simple-93bbe419`).
-  The written source is the `week_effect = 1` one. Emitting the nine
-  entries from the 118 bindings took 20.9 minutes and 2.2 GB. The basis
-  `Matrix`, which the data entry returns, puts the density on the record
-  ABI; its gradient entry `epinow2_lp_gradient` takes the same input record
-  (RK 0.1.564).
+- **One source per program.** Each entry was emitted from all 118
+  reference bindings, and each emits one source for all of them
+  (`compiled/variants.txt`). The day-of-week simplex, whose length is data,
+  is one program at every length, length 1 included (RKPPL 0.1.369, snag
+  `rkppl-cpp-simple-93bbe419`). Before, `epinow2_lp`, `reports` and
+  `obs_reports` folded a length-1 Dirichlet to a constant and emitted a
+  second source for the 28 bindings with a day-of-week effect. Emitting
+  the nine entries from the 118 bindings took 17.7 minutes and 2.2 GB. The
+  basis `Matrix`, which the data entry returns, puts the density on the
+  record ABI; its gradient entry `epinow2_lp_gradient` takes the same input
+  record (RK 0.1.564).
 - **Values, value-only library** (`compiled/value-check.log`): in the 90
   groups without a day-of-week effect (270 points), Stan minus the compiled
   density is constant per group within 3.41e-12 (bound 1e-9), apart from the
   recorded exception `periodic_lower_scale_length100` (8.68e-8). The values
   are within 2.0e-14 of the native ones above (41 of 270 bit-identical).
   The data entry's basis `Matrix` passes through R into the density. Every
-  repeat returns the same bits, and no input, the basis included, changes. The 28
-  day-of-week groups return status 3 (bounds) from the density, because the
-  folded simplex has one entry.
+  repeat returns the same bits, and no input, the basis included, changes.
+  The 28 day-of-week groups (84 points) compute, within 2.1e-15 of the
+  native values (38 of 84 bit-identical), and fail against Stan as natively,
+  their simplex coordinates differing from Stan's.
 - **Trajectories**: `R_adj`, `gen_R`, `infections` and `r` are within
   6.9e-15 of the R oracle at all 75 points of the 25 groups that have one,
   the 8 day-of-week groups included. The periodic groups' `gp_noise` oracle
@@ -129,5 +131,5 @@ thresholds, repeats each call, and checks that inputs are unchanged.
 ## Next
 
 The day-of-week groups wait on Stan's simplex coordinates
-(`rkppl-simplex-co-e8d1963b`) and on one source for the simplex; the compiled
-gradients wait on the Enzyme repair.
+(`rkppl-simplex-co-e8d1963b`); the compiled gradients wait on the Enzyme
+repair.
