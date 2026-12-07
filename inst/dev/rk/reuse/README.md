@@ -206,7 +206,10 @@ Results at EpiNow2 `534709ae`, with the environment above:
   errors up to 5.7 and 7.9, and the density relative errors of 2.0e-15 and
   1.7e-10. The lognormal incubation masses stay within 1.1e-11 there.
   FlatPPL avoids the cancellation by taking second differences of
-  upper-tail moments above the mean.
+  upper-tail moments above the mean. The loss comes with the formula from
+  primarycensored, where it is reported as
+  [epinowcast/primarycensored#436](https://github.com/epinowcast/primarycensored/issues/436);
+  the kernel would take a fix from there.
 - **Normalised truncation and Enzyme.** With two or more of the scalar
   priors written `truncated(…)` instead of `restricted(…)`, native Enzyme
   reverse fails at the program's first gradient with `EnzymeNoTypeError`;
