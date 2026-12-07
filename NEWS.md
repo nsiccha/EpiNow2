@@ -72,6 +72,9 @@
 - Rewrote the developer RK model as one ReactiveKernelsPPL program, checked
   against Stan's reference points natively and as compiled C++ called through
   ReactiveKernels' R bindings.
+- Documented how another ReactiveKernelsPPL program with its own priors
+  reuses the developer RK model's delay, GP, growth, renewal and reporting
+  kernels, with a worked example checked against a high-precision reference.
 - Added developer evidence that the Stan Math Bessel repair restores periodic
   GP agreement at the existing density and gradient tolerances.
 - Added the periodic GP kernel to the shared developer model, with native and
