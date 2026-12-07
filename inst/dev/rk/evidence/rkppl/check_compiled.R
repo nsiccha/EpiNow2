@@ -46,7 +46,10 @@ track <- function(key, value) {
   if (!is.na(value)) worst[[key]] <<- max(worst[[key]], value, 0)
 }
 failures <- character()
-fail <- function(...) failures <<- c(failures, paste(...))
+fail <- function(...) {
+  failures <<- c(failures, paste(...))
+  invisible(FALSE)
+}
 results <- list()
 errors <- list()
 
