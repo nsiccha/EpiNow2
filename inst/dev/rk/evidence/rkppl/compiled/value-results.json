@@ -1,0 +1,4987 @@
+{
+  "gradient_checked": false,
+  "worst": {
+    "native_value_scaled": 2.02493341474963e-14,
+    "stan_minus_model_spread": 3.18323145620525e-12,
+    "cut_R_adj_scaled": 2.33516165789427e-16,
+    "cut_infections_scaled": 6.93720932327154e-15,
+    "cut_gen_R_scaled": 1.08388235915174e-15,
+    "cut_r_scaled": 2.08216853961916e-15,
+    "excepted_stan_minus_model_spread": 8.6823092715349e-08
+  },
+  "results": [
+    {
+      "name": "od_halfnormal_matern32",
+      "spread": 9.9475983006414e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -42.6415205205447,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.30250775368948e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -42.7808020073401,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.29836403753586e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -43.7009584546747,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.27163758509664e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "od_lognormal_SE",
+      "spread": 2.1316282072803e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -42.4698626309369,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.30765121903913e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -42.6731700422603,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.30156383898406e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -43.275490403214,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.28385746477653e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "od_gamma_nonstationary_hold",
+      "spread": 2.1316282072803e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -42.876835454262,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.2955223017408e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -43.8392272933203,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.26771628977817e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -42.1784305673502,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.31647718812158e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "od_bounded_default_GP",
+      "spread": 1.27897692436818e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -46.6663181792604,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.19252799528243e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -47.3377027366393,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.17596442616462e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -46.1351629904084,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.20596631589828e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "od_upper_only_gp_off",
+      "spread": 2.8421709430404e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -33.9211078455898,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.62776676822945e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -33.4912641198757,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.64805263916238e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -35.3510449835875,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.56373548233545e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "od_unbounded_weighted_more_basis",
+      "spread": 2.66453525910038e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -27.5415325370124,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -27.9954193715353,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -27.5467538117048,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 9.95619663723393e-16,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "od_empty_observations",
+      "spread": 1.77635683940025e-15,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -10.5346324952491,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -10.8389743937985,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -10.1561101695279,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "od_SE_length100_basis16",
+      "spread": 3.18323145620525e-12,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -1285.59543853177,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -3231.89210204021,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -411.580189207596,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "week7_nb2_matern32",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "week3_poisson_gp_off",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "week2_nb2_nonstationary_hold",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "week7_nb2_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "week7_nb2_empty_observations",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "scale_fixed_poisson_matern32",
+      "spread": 0,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -38.5662435387878,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.43666453463248e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -38.1845745546504,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.45065805886265e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -41.1536974124623,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34848002310712e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "scale_estimated_nb2_SE",
+      "spread": 4.2632564145606e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -40.6845396113206,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -40.7014367110457,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.36310456770789e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -41.8939052252464,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.32520969033501e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "scale_estimated_lognormal_gp_off",
+      "spread": 8.5265128291212e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -33.9321651110748,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.62725152248827e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -34.6608954389623,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.59399864083901e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -33.8514968003968,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.63101800724268e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "all_matern32",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "all_reversed_nonstationary_hold",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "all_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "nb2_stationary_matern32",
+      "spread": 7.105427357601e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -41.22258198734,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34628002801562e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.2673006050951,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34485566967945e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -42.360221319382,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.31095776569293e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "nb2_SE_stationary",
+      "spread": 7.8159700933611e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -41.3342169960297,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34272989780675e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.3506530305072,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34220879238535e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -42.5296560682053,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.30585499622928e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "nb2_nonstationary_hold",
+      "spread": 1.4210854715202e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -42.2631298153819,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.31389982886993e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -43.1678945544708,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 3.86095507387417e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -41.6613153858981,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.3324347443726e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "nb2_default_GP_phi4",
+      "spread": 1.49213974509621e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -45.4553330318759,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.22361449484829e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -45.980328800415,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.20994084784493e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -45.1310709358519,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.23221546145877e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "nb2_weighted_more_basis",
+      "spread": 3.37507799486048e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -28.9251790968018,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -29.2077777783487,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -29.039172342419,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 4.73077438792631e-16,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "nb2_extended_held_forecast",
+      "spread": 7.8159700933611e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -41.3725214446425,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34151607982713e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.3717246091881,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34154130815062e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -42.6202230163204,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.30314370102005e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "nb2_SE_length100_basis16_phi100",
+      "spread": 9.09494701772928e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -1285.88047280289,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 3.53371863585746e-16,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -3286.29116143207,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.38334978118689e-16,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -410.577718682421,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "nb2_empty_observations",
+      "spread": 8.88178419700125e-16,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -9.11569396204438,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -9.41967024415455,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -8.73645558307234,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "nb2_gp_off",
+      "spread": 9.9475983006414e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -34.2659895463654,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.61184811746382e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -34.9867833657171,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.57956376048213e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -34.1888437329873,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.61538183215497e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "poisson_control_stationary_matern32",
+      "spread": 1.13686837721616e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -38.5662435387878,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.43666453463248e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -38.1845745546504,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.45065805886265e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -41.1536974124623,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34848002310712e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "gt2_rep2_nb2_matern32",
+      "spread": 7.105427357601e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -41.4001758457742,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34064111119655e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.6290465490041,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.33344335523582e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -42.2139742608351,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.31539437955202e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "rep3_poisson_gp_off",
+      "spread": 1.70530256582424e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -31.2160971873651,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.76444150047764e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -32.3877648601258,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.70252243895172e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -31.1999550926759,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.76532602909553e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "no_reporting_nb2_SE",
+      "spread": 1.27897692436818e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -41.2864656787178,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34424615414044e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.009388922119,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.35311225226793e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -43.1100894299526,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.28867158501404e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "shared_component_nb2_hold",
+      "spread": 7.105427357601e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -42.3375883673423,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.31164241025565e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -43.2100985207612,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.28575643942784e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -41.794732685272,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.32828073209044e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "types_reversed_unit_nb2_more_basis",
+      "spread": 5.6843418860808e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -48.4352661680682,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.14985562467801e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -48.6487742738919,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.14491081989711e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -49.3281858056011,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.12945495552677e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "all_composed_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "est_gt_nb2_matern32",
+      "spread": 2.1316282072803e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -42.4062592224349,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.30956732690358e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -42.4454449089828,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.30838616061807e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -43.5447514593451,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.27609689129566e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "est_reporting_poisson_gp_off",
+      "spread": 5.6843418860808e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -30.7763137421208,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.78886132992385e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -31.782401344016,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.73396141009615e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -31.1703129351877,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.76695262415781e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "est_both_composed_nb2_SE",
+      "spread": 6.75015598972095e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -43.1883681909469,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.28638873051786e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -43.3664772653917,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.28122452726597e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -44.0697826449444,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.26123126238738e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "est_shared_partial_nb2_hold",
+      "spread": 1.4210854715202e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -44.0941492046822,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.26054975785874e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -45.0239095687932,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.23508453309127e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -43.4245572132597,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.27954947503318e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "all_estimated_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "trunc_nb2_matern32",
+      "spread": 1.4210854715202e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -46.4984910205028,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.196741573038e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -45.6865715656587,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.21755393370158e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -49.0674634517301,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.13533650282904e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "trunc_composed_poisson_gp_off",
+      "spread": 5.6843418860808e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -44.3850561445935,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.25246994692942e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -43.1487665098471,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.28754262813049e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -48.1558724115223,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.15639121171377e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "trunc_no_reporting_nb2_SE",
+      "spread": 2.8421709430404e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -43.4578364734436,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.27859165829544e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -42.6605601962826,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.30193975077873e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -46.1499768154975,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.20558741912518e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "trunc_longer_than_window_short_series",
+      "spread": 0,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -12.8051211146062,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -12.5292541921538,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -13.2496176558612,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "trunc_estimated_nb2_hold",
+      "spread": 1.13686837721616e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -48.4211626049633,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.1501837646996e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -48.3134993640969,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.15269489275371e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -49.556417803509,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.12435614172139e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "all_truncated_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "accumulate3_nb2_matern32",
+      "spread": 2.8421709430404e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -31.330130442712,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -31.9603195043488,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -30.3455802731339,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "accumulate2_truncated_poisson_gp_off",
+      "spread": 2.8421709430404e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -34.3544222059685,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -36.1444804642582,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -31.9190710462552,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "accumulate7_week_estimated_nb2_SE",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "all_accumulated_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "lognormal_reporting_nb2_matern32",
+      "spread": 4.9737991503207e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -40.9782293274323,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 4.06234992077152e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.914845784538,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.32456304622882e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -40.9222245725257,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.71185126459443e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "lognormal_generation_poisson_gp_off",
+      "spread": 5.6843418860808e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -42.8484751047528,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.29636022062365e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -44.027168727791,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.52484979477397e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -42.9374802250142,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 3.88120246561928e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "lognormal_truncation_nb2_SE",
+      "spread": 1.4210854715202e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -80.4496498084604,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 6.97896418148915e-16,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -79.5968445610813,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 7.0528094704413e-16,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -83.5093320152483,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 6.7262889796066e-16,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "lognormal_fixed_sd_weight2_nb2_hold",
+      "spread": 7.105427357601e-15,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -41.9765333814816,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.32266179675864e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -43.2971286105562,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.28323032764841e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -40.7895509968926,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.36023042853547e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "lognormal_all_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "gamma_reporting_nb2_matern32",
+      "spread": 7.105427357601e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -41.0065485759319,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.35320374531739e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -42.1886744557199,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -40.7036453541641,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.72606475419934e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "gamma_generation_poisson_gp_off",
+      "spread": 5.6843418860808e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -38.6627866705133,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 4.29950265469374e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.1076207593487,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.02493341474963e-14,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -37.4211410739946,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.95896567732512e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "gamma_truncation_nb2_SE",
+      "spread": 8.5265128291212e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -64.2987064285384,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -63.7761432438937,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.63260898291439e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -66.7102832506404,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 8.39509394022072e-16,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "gamma_small_shape_fixed_rate_weight2_nb2_hold",
+      "spread": 6.3948846218409e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -42.29615145199,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.31289772773084e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -42.9731525703754,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.29268463910643e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -42.0760326237778,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.63921328861797e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "gamma_large_shape_all_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "weibull_reporting_nb2_matern32",
+      "spread": 1.70530256582424e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -43.7856578158857,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.26923264350592e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -44.9562280141721,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 3.71071047279674e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -42.9982450332863,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.29194741330714e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "weibull_generation_poisson_gp_off",
+      "spread": 9.66338120633736e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -72.8971899619528,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.5384460191267e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -73.2545469577212,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -73.6115643800916,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.21897283528291e-14,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "weibull_truncation_nb2_SE",
+      "spread": 7.105427357601e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -65.6503768041022,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -63.4618463602352,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 8.81814935041531e-16,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -70.7332444590661,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 3.16971129854554e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "weibull_small_shape_fixed_scale_weight2_nb2_hold",
+      "spread": 5.6843418860808e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -40.6331371540557,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.36534075369986e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.3995984458214,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34065936811744e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -40.2046180982475,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.37954000023181e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "weibull_large_shape_all_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": true,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "mixed_three_families_nb2_matern32",
+      "spread": 1.4210854715202e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -88.8044070157528,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 6.32969146501206e-16,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -91.5420197011517,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.22848883230286e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -87.0663749998348,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.29092219047087e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "mixed_shared_parametric_poisson_gp_off",
+      "spread": 5.6843418860808e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -43.5638503782023,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.55109997804911e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -43.8627590031597,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 5.06820535552031e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -45.2467406382113,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "mixed_estimated_weights_nb2_hold",
+      "spread": 1.20792265079217e-13,
+      "gradient_exception": true,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -47.9733307493415,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.16070150816876e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -50.2851525778179,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.1083796382307e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -45.7396999461398,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.21616995672439e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "mixed_no_breakpoints_nb2",
+      "spread": 1.56319401867222e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -43.4048616407725,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.28011701332753e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -43.9853929712439,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.26359725027064e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -43.7401695289232,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.54104619894479e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "mixed_all_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "pop_all_poisson_gp_off",
+      "spread": 1.13686837721616e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -30.9325765593356,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.78010749477682e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 9.85029015286776e-17,
+            "infections": 2.37677820891286e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -31.4692312489923,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.75068570071464e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 2.17186125622538e-16,
+            "infections": 7.61400122137328e-16
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -32.0100090892758,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.72200555010677e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 5.61765422875651e-17,
+            "infections": 2.24621946797665e-16
+          }
+        }
+      ]
+    },
+    {
+      "name": "pop_forecast_into_window_nb2_matern32",
+      "spread": 7.105427357601e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -41.66898534906,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.33219523257448e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 1.10498722240458e-16,
+            "infections": 4.72039613111801e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.5976837832218,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.33442510982715e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 2.17991688231201e-16,
+            "infections": 8.23578547316467e-16
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -42.9602052175329,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.2930653662676e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 1.1620861639668e-16,
+            "infections": 6.43986897904966e-16
+          }
+        }
+      ]
+    },
+    {
+      "name": "pop_estimated_nb2_SE",
+      "spread": 2.1316282072803e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -41.6722659170314,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.33209281577242e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 1.03291338381678e-16,
+            "infections": 2.39471336671079e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.4104544256028,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34031619398287e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 2.01265124382241e-16,
+            "infections": 9.74513452654363e-16
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -43.3580174174163,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.28146887914088e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 1.17134995392729e-16,
+            "infections": 4.03678825359235e-16
+          }
+        }
+      ]
+    },
+    {
+      "name": "pop_floor_reached_nb2_hold",
+      "spread": 1.13686837721616e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -49.9528008380745,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.11560930755217e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 1.91457092445321e-16,
+            "infections": 4.12591317111908e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -48.977663739999,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.13737647194809e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 1.96033651945712e-16,
+            "infections": 4.40539686539745e-16
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -52.5718440625952,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.06106892259281e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 1.83330381554074e-16,
+            "infections": 3.90701941641727e-16
+          }
+        }
+      ]
+    },
+    {
+      "name": "pop_all_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "R_adj": 1.71153806315367e-16,
+            "infections": 1.20182436064637e-15
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "R_adj": 2.21998092684932e-16,
+            "infections": 3.37956757309995e-15
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "R_adj": 1.75912188812891e-16,
+            "infections": 2.00482699981103e-15
+          }
+        }
+      ]
+    },
+    {
+      "name": "backcalc_fixed_nb2_estimated_dispersion",
+      "spread": 6.3948846218409e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -36.2768333904559,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.52489934607379e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 1.14675635887214e-16,
+            "infections": 0,
+            "r": 0
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -36.2451237553235,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.52619761003434e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 1.14675635887214e-16,
+            "infections": 0,
+            "r": 0
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -36.329316247276,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.52275542590352e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 1.14675635887214e-16,
+            "infections": 0,
+            "r": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "backcalc_noise_only_nb2_matern32",
+      "spread": 5.6843418860808e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -324.808064640733,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.74469035698944e-16,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 1.10332488850154e-16,
+            "infections": 0,
+            "r": 0
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -324.129273969969,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 3.49666569034066e-16,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 1.08633227665969e-16,
+            "infections": 0,
+            "r": 0
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -325.097627991866,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 1.12465118276676e-16,
+            "infections": 0,
+            "r": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "backcalc_shifted_cases_nb2_SE",
+      "spread": 6.3948846218409e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -41.958297005535,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.32322328451437e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 1.10375490694147e-16,
+            "infections": 0,
+            "r": 4.33435416372814e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -42.1083763597934,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.31861655809948e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 1.05061770995414e-16,
+            "infections": 0,
+            "r": 0
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -41.7534572463769,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.32956309318412e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 1.10191814898341e-16,
+            "infections": 0,
+            "r": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "backcalc_random_walk_poisson_more_basis",
+      "spread": 1.13686837721616e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -75.3028197381094,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 7.44971405459313e-16,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 1.17066978090131e-16,
+            "infections": 4.24696992962143e-16,
+            "r": 4.38316059404311e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -70.9197134329006,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 7.90373266904651e-16,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 5.81411614452196e-17,
+            "infections": 1.96585691037067e-16,
+            "r": 0
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -78.4535475611721,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 7.15429588805253e-16,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 5.86416498751089e-17,
+            "infections": 2.25239747439915e-16,
+            "r": 2.16746701825954e-16
+          }
+        }
+      ]
+    },
+    {
+      "name": "backcalc_breakpoints_nb2_matern32",
+      "spread": 3.5527136788005e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -43.8960220256172,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.26611259296812e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 1.09550509489295e-16,
+            "infections": 0,
+            "r": 0
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -43.8915376002681,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.26623907086819e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 1.06113189092149e-16,
+            "infections": 0,
+            "r": 0
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -43.915054426739,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.26557608771298e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 1.09921218985587e-16,
+            "infections": 0,
+            "r": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "backcalc_parametric_gt_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "gen_R": 9.75073783016716e-16,
+            "infections": 0,
+            "r": 1.74644142078405e-15
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "gen_R": 9.75039480348146e-16,
+            "infections": 0,
+            "r": 1.52809882679603e-15
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "gen_R": 1.07262185061724e-15,
+            "infections": 0,
+            "r": 1.30986636608235e-15
+          }
+        }
+      ]
+    },
+    {
+      "name": "renewal_growth_infectiousness_nb2_matern32",
+      "spread": 7.105427357601e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -41.22258198734,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34628002801562e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "infections": 4.37142755962098e-16,
+            "r": 4.4328567080313e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.2673006050951,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34485566967945e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "infections": 7.25864013217677e-16,
+            "r": 4.39773547664438e-16
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -42.360221319382,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.31095776569293e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "infections": 6.05791476869166e-16,
+            "r": 4.32234122449269e-16
+          }
+        }
+      ]
+    },
+    {
+      "name": "population_mixed_three_families_nb2_matern32",
+      "spread": 5.32907051820075e-15,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -17.3890613232728,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 7.72788478181701e-16,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 2.08864029163609e-16,
+            "infections": 2.56097793704815e-15,
+            "r": 1.60998900859674e-15
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -18.0524673666191,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 7.45880018674124e-16,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 2.05218719682948e-16,
+            "infections": 3.55169674120398e-15,
+            "r": 1.55535373315059e-15
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -17.0834768098072,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 7.85847481912055e-16,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 2.16180837881907e-16,
+            "infections": 2.21135559238596e-15,
+            "r": 2.06011519406517e-15
+          }
+        }
+      ]
+    },
+    {
+      "name": "population_forecast_shared_parametric_poisson_gp_off",
+      "spread": 2.8421709430404e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -25.8015296533651,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.12090203790554e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 0,
+            "infections": 1.86105949293519e-16,
+            "r": 4.40337874631992e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -25.5428059064388,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 4.28315070088494e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 2.20899412962438e-16,
+            "infections": 6.55218685657818e-16,
+            "r": 8.75265994576192e-16
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -26.3296686271037,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 1.01639605626334e-16,
+            "infections": 2.32356731090486e-16,
+            "r": 4.34299014242846e-16
+          }
+        }
+      ]
+    },
+    {
+      "name": "population_mixed_all_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "R_adj": 2.08884008828887e-16,
+            "infections": 3.84390030803574e-15,
+            "r": 8.88164059818543e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "R_adj": 2.21233154364292e-16,
+            "infections": 6.93720932327154e-15,
+            "r": 1.30182385623842e-15
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "R_adj": 2.15568287521658e-16,
+            "infections": 2.59289962710403e-15,
+            "r": 8.81784276600944e-16
+          }
+        }
+      ]
+    },
+    {
+      "name": "backcalc_mixed_three_families_nb2_matern32",
+      "spread": 1.24344978758018e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -24.4510498912807,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 9.69861301094668e-16,
+            "infections": 0,
+            "r": 8.67717100716372e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -23.9585251329189,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.13875756997024e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 8.99257771192902e-16,
+            "infections": 0,
+            "r": 4.33484676586942e-16
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -25.7133689690609,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.06395076799641e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 9.68088733004519e-16,
+            "infections": 0,
+            "r": 4.26322717813811e-16
+          }
+        }
+      ]
+    },
+    {
+      "name": "backcalc_random_walk_mixed_all_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "gen_R": 8.72755976224247e-16,
+            "infections": 6.97821940496347e-16,
+            "r": 4.43613841510355e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "gen_R": 7.54517899689058e-16,
+            "infections": 5.08652217861477e-16,
+            "r": 4.4393917563964e-16
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "gen_R": 7.6057095761912e-16,
+            "infections": 5.03524003951668e-16,
+            "r": 2.22012081267698e-16
+          }
+        }
+      ]
+    },
+    {
+      "name": "alpha_gamma_rho_normal_bounded_nb2_matern32",
+      "spread": 7.105427357601e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -41.1352502400189,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34907039917896e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.0268067850633,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.35255145963197e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -42.5435309318649,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.30543889400596e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "alpha_lognormal_bounded_rho_gamma_nb2_SE",
+      "spread": 7.105427357601e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -40.5943334899062,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.36661449027912e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -40.6247721925541,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.36561513412862e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -41.798573796437,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.32816152078274e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "alpha_fixed_rho_lognormal_nb2_hold",
+      "spread": 6.3948846218409e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -40.0367223097773,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.38518418775528e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.0107499472974,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.35306841539649e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -39.4685041284433,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.40463355602155e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "rho_fixed_alpha_normal_poisson_more_basis",
+      "spread": 5.6843418860808e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -45.0810883925498,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.23355200243053e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -45.1258725517558,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.23235433209478e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -46.8445538812616,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.18808546113481e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "both_fixed_nb2_matern32",
+      "spread": 9.2370555648813e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -39.2824928970051,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.41111968929396e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -39.2902277084897,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.41084878626363e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -40.5186065926653,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.36910709500665e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "gp_priors_all_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "rt_gamma_prior_nb2_matern32",
+      "spread": 6.3948846218409e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -41.1033771493094,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.18133021317561e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.1418680909573,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34885854462169e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -42.25487675986,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.14988170650305e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "rt_normal_prior_bounded_nb2_SE",
+      "spread": 7.105427357601e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -40.915933340247,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.35612914543472e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -40.9160128643532,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.35612657255265e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -42.1571465842814,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.31712644045636e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "rt_lognormal_bounded_poisson_gp_off",
+      "spread": 5.6843418860808e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -30.5394214681011,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.80229744918749e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -31.5692631154897,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.74530871819982e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -30.8954032354209,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.78218216716826e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "rt_normal_lower_bound_nb2_hold",
+      "spread": 7.105427357601e-15,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -41.804535582928,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.32797653535293e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -42.6674868154906,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 3.90519970391174e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -41.2823629354791,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.344376589065e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "rt_priors_all_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "matern12_stationary_nb2",
+      "spread": 3.5527136788005e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -41.0282181386526,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.3525060394728e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.1448991914924,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.34876153345463e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -42.0340968896097,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.32089257052661e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "matern52_stationary_poisson_more_basis",
+      "spread": 1.70530256582424e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -45.6248207978071,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.2191664844636e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -45.5237900199688,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.22181401894407e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -47.8789664961199,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.16294232336767e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "matern12_increment_nb2_hold",
+      "spread": 2.1316282072803e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -42.053546673009,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.3202958467634e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -42.9748039463098,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.29263609521056e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -41.4372068666896,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.33947125783686e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "matern52_increment_nb2_no_breakpoints",
+      "spread": 6.3948846218409e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -40.4135072633514,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -41.0782901473258,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.35089659446204e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -40.293151675583,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.37658223105358e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "matern52_all_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "priors_population_matern12_mixed_nb2",
+      "spread": 3.01980662698043e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -16.7563180690922,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 2.40097997680133e-15,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 2.17534276828728e-16,
+            "infections": 2.66187705987484e-15,
+            "r": 1.21647758376493e-15
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -17.4103649752124,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 7.71894241875997e-16,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 1.99338456253255e-16,
+            "infections": 3.59049096774279e-15,
+            "r": 1.16764373640624e-15
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -16.4675243442352,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 8.13558603677688e-16,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 1.17716971027088e-16,
+            "infections": 2.38234146691157e-15,
+            "r": 2.0643627872398e-15
+          }
+        }
+      ]
+    },
+    {
+      "name": "priors_population_forecast_SE_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "R_adj": 2.19256475309241e-16,
+            "infections": 3.36393268876733e-15,
+            "r": 8.88100966705919e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "R_adj": 2.29606828263694e-16,
+            "infections": 4.47089935695267e-15,
+            "r": 1.74517123211544e-15
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "R_adj": 2.33516165789427e-16,
+            "infections": 3.90829327645405e-15,
+            "r": 2.08216853961916e-15
+          }
+        }
+      ]
+    },
+    {
+      "name": "priors_backcalc_random_walk_matern52_length100_basis16",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "gen_R": 9.5395738981005e-16,
+            "infections": 5.53400693119207e-16,
+            "r": 8.8689409185215e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "gen_R": 7.00933548850582e-16,
+            "infections": 3.49794953279503e-16,
+            "r": 8.87359705810427e-16
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "gen_R": 7.06429299008238e-16,
+            "infections": 1.93762722800872e-16,
+            "r": 6.64902517826445e-16
+          }
+        }
+      ]
+    },
+    {
+      "name": "priors_backcalc_rho_fixed_matern12_mixed_nb2",
+      "spread": 9.59232693276135e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -24.0092461064167,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 5.68224034212527e-16,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 8.66570735492531e-16,
+            "infections": 0,
+            "r": 0
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -24.9383974519485,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 8.98709322980372e-16,
+            "infections": 0,
+            "r": 0
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -23.1789452196311,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 8.6449396701929e-16,
+            "infections": 0,
+            "r": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "periodic_one_harmonic_poisson",
+      "spread": 1.77635683940025e-15,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -14.0642888205227,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -13.7192227902104,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -14.5584906707959,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "periodic_short_scale_nb2",
+      "spread": 1.56319401867222e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -43.3381726269399,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -44.0696254546006,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.26123566121195e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -43.2743717028697,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.28388990457709e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "periodic_stationary_poisson_basis12",
+      "spread": 2.27373675443232e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -54.5265057644338,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.02371683717973e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -55.7329223115958,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -54.7517719586281,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.01958048800655e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "periodic_increment_hold_nb2",
+      "spread": 2.1316282072803e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -44.356989272055,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.25324497443727e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -45.0440236489371,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.23454499316157e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -44.3202211820509,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.25426172640395e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "periodic_lower_scale_length100",
+      "spread": 8.6823092715349e-08,
+      "gradient_exception": true,
+      "value_exception": true,
+      "points": [
+        {
+          "point": "original",
+          "value": -783.229099394914,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -3764.3188601831,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.20772600614321e-16,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -458.824484596225,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "periodic_upper_scale_underflow",
+      "spread": 2.8421709430404e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -276.953142822478,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -277.698534379375,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 4.07920472114364e-16,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -277.009716131557,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 4.08931167239559e-16,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "periodic_fixed_hyperparameters",
+      "spread": 4.2632564145606e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -48.4062324130704,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.15053134158374e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_a",
+          "value": -48.5924415406991,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.14621133976955e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        },
+        {
+          "point": "perturbed_b",
+          "value": -49.1046462223861,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 1.13449396705671e-15,
+            "gradient": null
+          },
+          "cut_differences": []
+        }
+      ]
+    },
+    {
+      "name": "periodic_population_mixed_nb2",
+      "spread": 3.19744231092045e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -19.7953473369343,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 5.12525271336619e-16,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 2.18480460307978e-16,
+            "infections": 2.80684906608661e-15,
+            "r": 1.61236974740148e-15
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -20.4168650311159,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 2.15285953485529e-16,
+            "infections": 4.03568200398091e-15,
+            "r": 1.14766415242575e-15
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -19.5474221742259,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 6.916125339084e-16,
+            "gradient": null
+          },
+          "cut_differences": {
+            "R_adj": 1.0723644780673e-16,
+            "infections": 2.30290388122151e-15,
+            "r": 2.01497959699178e-15
+          }
+        }
+      ]
+    },
+    {
+      "name": "periodic_population_forecast_length100",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "R_adj": 1.09854780117308e-16,
+            "infections": 2.79033436443625e-15,
+            "r": 8.82692384479753e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "R_adj": 2.16566576595117e-16,
+            "infections": 5.86481395491557e-15,
+            "r": 1.76611139479438e-15
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "R_adj": 1.13686859610554e-16,
+            "infections": 4.19664201733991e-15,
+            "r": 1.77156627616284e-15
+          }
+        }
+      ]
+    },
+    {
+      "name": "periodic_backcalc_random_walk_length100",
+      "spread": null,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "gen_R": 1.08388235915174e-15,
+            "infections": 8.98517802124063e-16,
+            "r": 6.66120834219843e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "gen_R": 7.47871895191877e-16,
+            "infections": 7.21759233997885e-16,
+            "r": 1.10604214909702e-15
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "error": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+          "cut_differences": {
+            "gen_R": 7.85922778081135e-16,
+            "infections": 6.26248284843288e-16,
+            "r": 6.65866514329499e-16
+          }
+        }
+      ]
+    },
+    {
+      "name": "periodic_backcalc_rho_fixed_mixed_nb2",
+      "spread": 7.46069872548105e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -27.759947188258,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 8.36971498835141e-16,
+            "infections": 0,
+            "r": 0
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -28.7231989335572,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 0,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 8.41090524466122e-16,
+            "infections": 0,
+            "r": 0
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -26.8467521712601,
+          "gradient": "NA",
+          "residual_abs": "NA",
+          "residual_scaled": "NA",
+          "native_difference": {
+            "value": 5.10323596367862e-16,
+            "gradient": null
+          },
+          "cut_differences": {
+            "gen_R": 1.0399536097734e-15,
+            "infections": 0,
+            "r": 0
+          }
+        }
+      ]
+    }
+  ],
+  "errors": {
+    "week7_nb2_matern32 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "week7_nb2_matern32 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "week7_nb2_matern32 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "week3_poisson_gp_off original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "week3_poisson_gp_off perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "week3_poisson_gp_off perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "week2_nb2_nonstationary_hold original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "week2_nb2_nonstationary_hold perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "week2_nb2_nonstationary_hold perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "week7_nb2_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "week7_nb2_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "week7_nb2_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "week7_nb2_empty_observations original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "week7_nb2_empty_observations perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "week7_nb2_empty_observations perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_matern32 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_matern32 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_matern32 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_reversed_nonstationary_hold original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_reversed_nonstationary_hold perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_reversed_nonstationary_hold perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_composed_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_composed_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_composed_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_estimated_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_estimated_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_estimated_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_truncated_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_truncated_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_truncated_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "accumulate7_week_estimated_nb2_SE original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "accumulate7_week_estimated_nb2_SE perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "accumulate7_week_estimated_nb2_SE perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_accumulated_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_accumulated_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "all_accumulated_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "lognormal_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "lognormal_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "lognormal_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "gamma_large_shape_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "gamma_large_shape_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "gamma_large_shape_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "weibull_large_shape_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "weibull_large_shape_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "weibull_large_shape_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "mixed_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "mixed_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "mixed_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "pop_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "pop_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "pop_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "backcalc_parametric_gt_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "backcalc_parametric_gt_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "backcalc_parametric_gt_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "population_mixed_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "population_mixed_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "population_mixed_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "backcalc_random_walk_mixed_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "backcalc_random_walk_mixed_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "backcalc_random_walk_mixed_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "gp_priors_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "gp_priors_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "gp_priors_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "rt_priors_all_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "rt_priors_all_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "rt_priors_all_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "matern52_all_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "matern52_all_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "matern52_all_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "priors_population_forecast_SE_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "priors_population_forecast_SE_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "priors_population_forecast_SE_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "priors_backcalc_random_walk_matern52_length100_basis16 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "priors_backcalc_random_walk_matern52_length100_basis16 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "priors_backcalc_random_walk_matern52_length100_basis16 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "periodic_population_forecast_length100 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "periodic_population_forecast_length100 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "periodic_population_forecast_length100 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "periodic_backcalc_random_walk_length100 original": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "periodic_backcalc_random_walk_length100 perturbed_a": "RK entry 'epinow2_lp' failed with status 3 (bounds)",
+    "periodic_backcalc_random_walk_length100 perturbed_b": "RK entry 'epinow2_lp' failed with status 3 (bounds)"
+  },
+  "failures": ["week7_nb2_matern32 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_matern32 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_matern32 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week3_poisson_gp_off original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week3_poisson_gp_off perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week3_poisson_gp_off perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week2_nb2_nonstationary_hold original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week2_nb2_nonstationary_hold perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week2_nb2_nonstationary_hold perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_empty_observations original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_empty_observations perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "week7_nb2_empty_observations perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_matern32 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_matern32 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_matern32 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_reversed_nonstationary_hold original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_reversed_nonstationary_hold perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_reversed_nonstationary_hold perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_composed_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_composed_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_composed_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_estimated_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_estimated_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_estimated_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_truncated_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_truncated_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_truncated_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "accumulate7_week_estimated_nb2_SE original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "accumulate7_week_estimated_nb2_SE perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "accumulate7_week_estimated_nb2_SE perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_accumulated_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_accumulated_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "all_accumulated_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "lognormal_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "lognormal_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "lognormal_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "gamma_large_shape_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "gamma_large_shape_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "gamma_large_shape_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "weibull_large_shape_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "weibull_large_shape_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "weibull_large_shape_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "mixed_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "mixed_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "mixed_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "pop_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "pop_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "pop_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "backcalc_parametric_gt_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "backcalc_parametric_gt_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "backcalc_parametric_gt_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "population_mixed_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "population_mixed_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "population_mixed_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "backcalc_random_walk_mixed_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "backcalc_random_walk_mixed_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "backcalc_random_walk_mixed_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "gp_priors_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "gp_priors_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "gp_priors_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "rt_priors_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "rt_priors_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "rt_priors_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "matern52_all_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "matern52_all_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "matern52_all_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "priors_population_forecast_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "priors_population_forecast_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "priors_population_forecast_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "priors_backcalc_random_walk_matern52_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "priors_backcalc_random_walk_matern52_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "priors_backcalc_random_walk_matern52_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "periodic_population_forecast_length100 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "periodic_population_forecast_length100 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "periodic_population_forecast_length100 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "periodic_backcalc_random_walk_length100 original error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "periodic_backcalc_random_walk_length100 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds)", "periodic_backcalc_random_walk_length100 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds)"]
+}

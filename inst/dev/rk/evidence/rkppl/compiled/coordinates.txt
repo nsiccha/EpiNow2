@@ -1,0 +1,12 @@
+params.1
+params.2
+params.3
+eta.1
+eta.2
+eta.3
+eta.4
+R_mean.1
+initial_infections.1
+bp_sd.1
+bp_effects.1
+bp_effects.2

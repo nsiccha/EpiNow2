@@ -1,0 +1,212 @@
+gradient entry: FALSE 
+od_halfnormal_matern32                           spread 9.95e-14 attribution NA seconds 0.1
+od_lognormal_SE                                  spread 2.13e-14 attribution NA seconds 0.0
+od_gamma_nonstationary_hold                      spread 2.13e-14 attribution NA seconds 0.0
+od_bounded_default_GP                            spread 1.28e-13 attribution NA seconds 0.0
+od_upper_only_gp_off                             spread 2.84e-14 attribution NA seconds 0.0
+od_unbounded_weighted_more_basis                 spread 2.66e-14 attribution NA seconds 0.0
+od_empty_observations                            spread 1.78e-15 attribution NA seconds 0.0
+od_SE_length100_basis16                          spread 3.18e-12 attribution NA seconds 0.0
+week7_nb2_matern32                               spread NA attribution NA seconds 0.0
+week3_poisson_gp_off                             spread NA attribution NA seconds 0.0
+week2_nb2_nonstationary_hold                     spread NA attribution NA seconds 0.0
+week7_nb2_SE_length100_basis16                   spread NA attribution NA seconds 0.0
+week7_nb2_empty_observations                     spread NA attribution NA seconds 0.0
+scale_fixed_poisson_matern32                     spread 0 attribution NA seconds 0.0
+scale_estimated_nb2_SE                           spread 4.26e-14 attribution NA seconds 0.0
+scale_estimated_lognormal_gp_off                 spread 8.53e-14 attribution NA seconds 0.0
+all_matern32                                     spread NA attribution NA seconds 0.0
+all_reversed_nonstationary_hold                  spread NA attribution NA seconds 0.0
+all_SE_length100_basis16                         spread NA attribution NA seconds 0.0
+nb2_stationary_matern32                          spread 7.11e-14 attribution NA seconds 0.0
+nb2_SE_stationary                                spread 7.82e-14 attribution NA seconds 0.0
+nb2_nonstationary_hold                           spread 1.42e-14 attribution NA seconds 0.0
+nb2_default_GP_phi4                              spread 1.49e-13 attribution NA seconds 0.0
+nb2_weighted_more_basis                          spread 3.38e-14 attribution NA seconds 0.0
+nb2_extended_held_forecast                       spread 7.82e-14 attribution NA seconds 0.0
+nb2_SE_length100_basis16_phi100                  spread 9.09e-13 attribution NA seconds 0.0
+nb2_empty_observations                           spread 8.88e-16 attribution NA seconds 0.0
+nb2_gp_off                                       spread 9.95e-14 attribution NA seconds 0.0
+poisson_control_stationary_matern32              spread 1.14e-13 attribution NA seconds 0.0
+gt2_rep2_nb2_matern32                            spread 7.11e-14 attribution NA seconds 0.0
+rep3_poisson_gp_off                              spread 1.71e-13 attribution NA seconds 0.0
+no_reporting_nb2_SE                              spread 1.28e-13 attribution NA seconds 0.0
+shared_component_nb2_hold                        spread 7.11e-14 attribution NA seconds 0.0
+types_reversed_unit_nb2_more_basis               spread 5.68e-14 attribution NA seconds 0.0
+all_composed_SE_length100_basis16                spread NA attribution NA seconds 0.0
+est_gt_nb2_matern32                              spread 2.13e-14 attribution NA seconds 0.0
+est_reporting_poisson_gp_off                     spread 5.68e-14 attribution NA seconds 0.0
+est_both_composed_nb2_SE                         spread 6.75e-14 attribution NA seconds 0.0
+est_shared_partial_nb2_hold                      spread 1.42e-13 attribution NA seconds 0.0
+all_estimated_SE_length100_basis16               spread NA attribution NA seconds 0.0
+trunc_nb2_matern32                               spread 1.42e-14 attribution NA seconds 0.0
+trunc_composed_poisson_gp_off                    spread 5.68e-14 attribution NA seconds 0.0
+trunc_no_reporting_nb2_SE                        spread 2.84e-14 attribution NA seconds 0.0
+trunc_longer_than_window_short_series            spread 0 attribution NA seconds 0.0
+trunc_estimated_nb2_hold                         spread 1.14e-13 attribution NA seconds 0.0
+all_truncated_SE_length100_basis16               spread NA attribution NA seconds 0.0
+accumulate3_nb2_matern32                         spread 2.84e-14 attribution NA seconds 0.0
+accumulate2_truncated_poisson_gp_off             spread 2.84e-14 attribution NA seconds 0.0
+accumulate7_week_estimated_nb2_SE                spread NA attribution NA seconds 0.0
+all_accumulated_SE_length100_basis16             spread NA attribution NA seconds 0.0
+lognormal_reporting_nb2_matern32                 spread 4.97e-14 attribution NA seconds 0.0
+lognormal_generation_poisson_gp_off              spread 5.68e-14 attribution NA seconds 0.0
+lognormal_truncation_nb2_SE                      spread 1.42e-14 attribution NA seconds 0.0
+lognormal_fixed_sd_weight2_nb2_hold              spread 7.11e-15 attribution NA seconds 0.0
+lognormal_all_SE_length100_basis16               spread NA attribution NA seconds 0.0
+gamma_reporting_nb2_matern32                     spread 7.11e-14 attribution NA seconds 0.0
+gamma_generation_poisson_gp_off                  spread 5.68e-13 attribution NA seconds 0.0
+gamma_truncation_nb2_SE                          spread 8.53e-14 attribution NA seconds 0.0
+gamma_small_shape_fixed_rate_weight2_nb2_hold    spread 6.39e-14 attribution NA seconds 0.0
+gamma_large_shape_all_SE_length100_basis16       spread NA attribution NA seconds 0.0
+weibull_reporting_nb2_matern32                   spread 1.71e-13 attribution NA seconds 0.0
+weibull_generation_poisson_gp_off                spread 9.66e-13 attribution NA seconds 0.0
+weibull_truncation_nb2_SE                        spread 7.11e-14 attribution NA seconds 0.0
+weibull_small_shape_fixed_scale_weight2_nb2_hold spread 5.68e-14 attribution NA seconds 0.0
+weibull_large_shape_all_SE_length100_basis16     spread NA attribution NA seconds 0.0
+mixed_three_families_nb2_matern32                spread 1.42e-13 attribution NA seconds 0.0
+mixed_shared_parametric_poisson_gp_off           spread 5.68e-14 attribution NA seconds 0.0
+mixed_estimated_weights_nb2_hold                 spread 1.21e-13 attribution NA seconds 0.0
+mixed_no_breakpoints_nb2                         spread 1.56e-13 attribution NA seconds 0.0
+mixed_all_SE_length100_basis16                   spread NA attribution NA seconds 0.0
+pop_all_poisson_gp_off                           spread 1.14e-13 attribution NA seconds 0.0
+pop_forecast_into_window_nb2_matern32            spread 7.11e-14 attribution NA seconds 0.0
+pop_estimated_nb2_SE                             spread 2.13e-14 attribution NA seconds 0.0
+pop_floor_reached_nb2_hold                       spread 1.14e-13 attribution NA seconds 0.0
+pop_all_SE_length100_basis16                     spread NA attribution NA seconds 0.0
+backcalc_fixed_nb2_estimated_dispersion          spread 6.39e-14 attribution NA seconds 0.0
+backcalc_noise_only_nb2_matern32                 spread 5.68e-14 attribution NA seconds 0.0
+backcalc_shifted_cases_nb2_SE                    spread 6.39e-14 attribution NA seconds 0.0
+backcalc_random_walk_poisson_more_basis          spread 1.14e-13 attribution NA seconds 0.0
+backcalc_breakpoints_nb2_matern32                spread 3.55e-14 attribution NA seconds 0.0
+backcalc_parametric_gt_SE_length100_basis16      spread NA attribution NA seconds 0.0
+renewal_growth_infectiousness_nb2_matern32       spread 7.11e-14 attribution NA seconds 0.0
+population_mixed_three_families_nb2_matern32     spread 5.33e-15 attribution NA seconds 0.0
+population_forecast_shared_parametric_poisson_gp_off spread 2.84e-14 attribution NA seconds 0.0
+population_mixed_all_SE_length100_basis16        spread NA attribution NA seconds 0.0
+backcalc_mixed_three_families_nb2_matern32       spread 1.24e-14 attribution NA seconds 0.0
+backcalc_random_walk_mixed_all_SE_length100_basis16 spread NA attribution NA seconds 0.0
+alpha_gamma_rho_normal_bounded_nb2_matern32      spread 7.11e-14 attribution NA seconds 0.0
+alpha_lognormal_bounded_rho_gamma_nb2_SE         spread 7.11e-14 attribution NA seconds 0.0
+alpha_fixed_rho_lognormal_nb2_hold               spread 6.39e-14 attribution NA seconds 0.0
+rho_fixed_alpha_normal_poisson_more_basis        spread 5.68e-14 attribution NA seconds 0.0
+both_fixed_nb2_matern32                          spread 9.24e-14 attribution NA seconds 0.0
+gp_priors_all_SE_length100_basis16               spread NA attribution NA seconds 0.0
+rt_gamma_prior_nb2_matern32                      spread 6.39e-14 attribution NA seconds 0.0
+rt_normal_prior_bounded_nb2_SE                   spread 7.11e-14 attribution NA seconds 0.0
+rt_lognormal_bounded_poisson_gp_off              spread 5.68e-14 attribution NA seconds 0.0
+rt_normal_lower_bound_nb2_hold                   spread 7.11e-15 attribution NA seconds 0.0
+rt_priors_all_SE_length100_basis16               spread NA attribution NA seconds 0.0
+matern12_stationary_nb2                          spread 3.55e-14 attribution NA seconds 0.0
+matern52_stationary_poisson_more_basis           spread 1.71e-13 attribution NA seconds 0.0
+matern12_increment_nb2_hold                      spread 2.13e-14 attribution NA seconds 0.0
+matern52_increment_nb2_no_breakpoints            spread 6.39e-14 attribution NA seconds 0.0
+matern52_all_length100_basis16                   spread NA attribution NA seconds 0.0
+priors_population_matern12_mixed_nb2             spread 3.02e-14 attribution NA seconds 0.0
+priors_population_forecast_SE_length100_basis16  spread NA attribution NA seconds 0.0
+priors_backcalc_random_walk_matern52_length100_basis16 spread NA attribution NA seconds 0.0
+priors_backcalc_rho_fixed_matern12_mixed_nb2     spread 9.59e-14 attribution NA seconds 0.0
+periodic_one_harmonic_poisson                    spread 1.78e-15 attribution NA seconds 0.0
+periodic_short_scale_nb2                         spread 1.56e-13 attribution NA seconds 0.0
+periodic_stationary_poisson_basis12              spread 2.27e-13 attribution NA seconds 0.0
+periodic_increment_hold_nb2                      spread 2.13e-14 attribution NA seconds 0.0
+periodic_lower_scale_length100                   spread 8.68e-08 attribution NA seconds 0.0
+periodic_upper_scale_underflow                   spread 2.84e-14 attribution NA seconds 0.0
+periodic_fixed_hyperparameters                   spread 4.26e-14 attribution NA seconds 0.0
+periodic_population_mixed_nb2                    spread 3.2e-14 attribution NA seconds 0.0
+periodic_population_forecast_length100           spread NA attribution NA seconds 0.0
+periodic_backcalc_random_walk_length100          spread NA attribution NA seconds 0.0
+periodic_backcalc_rho_fixed_mixed_nb2            spread 7.46e-14 attribution NA seconds 0.0
+List of 7
+ $ native_value_scaled             : num 2.02e-14
+ $ stan_minus_model_spread         : num 3.18e-12
+ $ cut_R_adj_scaled                : num 2.34e-16
+ $ cut_infections_scaled           : num 6.94e-15
+ $ cut_gen_R_scaled                : num 1.08e-15
+ $ cut_r_scaled                    : num 2.08e-15
+ $ excepted_stan_minus_model_spread: num 8.68e-08
+118 groups checked, 84 failures
+FAIL week7_nb2_matern32 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL week7_nb2_matern32 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL week7_nb2_matern32 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL week3_poisson_gp_off original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL week3_poisson_gp_off perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL week3_poisson_gp_off perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL week2_nb2_nonstationary_hold original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL week2_nb2_nonstationary_hold perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL week2_nb2_nonstationary_hold perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL week7_nb2_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL week7_nb2_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL week7_nb2_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL week7_nb2_empty_observations original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL week7_nb2_empty_observations perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL week7_nb2_empty_observations perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_matern32 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_matern32 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_matern32 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_reversed_nonstationary_hold original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_reversed_nonstationary_hold perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_reversed_nonstationary_hold perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_composed_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_composed_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_composed_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_estimated_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_estimated_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_estimated_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_truncated_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_truncated_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_truncated_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL accumulate7_week_estimated_nb2_SE original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL accumulate7_week_estimated_nb2_SE perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL accumulate7_week_estimated_nb2_SE perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_accumulated_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_accumulated_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL all_accumulated_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL lognormal_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL lognormal_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL lognormal_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL gamma_large_shape_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL gamma_large_shape_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL gamma_large_shape_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL weibull_large_shape_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL weibull_large_shape_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL weibull_large_shape_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL mixed_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL mixed_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL mixed_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL pop_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL pop_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL pop_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL backcalc_parametric_gt_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL backcalc_parametric_gt_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL backcalc_parametric_gt_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL population_mixed_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL population_mixed_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL population_mixed_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL backcalc_random_walk_mixed_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL backcalc_random_walk_mixed_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL backcalc_random_walk_mixed_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL gp_priors_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL gp_priors_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL gp_priors_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL rt_priors_all_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL rt_priors_all_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL rt_priors_all_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL matern52_all_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL matern52_all_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL matern52_all_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL priors_population_forecast_SE_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL priors_population_forecast_SE_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL priors_population_forecast_SE_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL priors_backcalc_random_walk_matern52_length100_basis16 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL priors_backcalc_random_walk_matern52_length100_basis16 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL priors_backcalc_random_walk_matern52_length100_basis16 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL periodic_population_forecast_length100 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL periodic_population_forecast_length100 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL periodic_population_forecast_length100 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL periodic_backcalc_random_walk_length100 original error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL periodic_backcalc_random_walk_length100 perturbed_a error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
+FAIL periodic_backcalc_random_walk_length100 perturbed_b error: RK entry 'epinow2_lp' failed with status 3 (bounds) 
