@@ -33,11 +33,6 @@ CRAN-RELEASE
 inst/include/*.o
 # avoid rstantools generated files
 src
-!/src/
-/src/*
-!/src/rk_*.c
-!/src/rk_*.h
-!/src/rk_exports.cpp
 inst/dev/rk/package/__pycache__/
 # keep the C sources of the preserved developer evaluator
 !inst/dev/rk/evidence/gp-r-package/source/rkgpeval/src

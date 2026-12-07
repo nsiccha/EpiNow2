@@ -19,11 +19,6 @@
 
 ## Package changes
 
-- Changed active RK package regeneration to use the shared ReactiveKernels
-  export driver and record its source and compiler provenance.
-- Added private compiled RK density, gradient, basis and trajectory interfaces
-  for package integration checks, with reproducible maintainer generation and
-  staged tool updates.
 - `epinow()` and `regional_epinow()` now expect `target_date` to be a `<Date>` rather than a character string. Passing a character string still works but is deprecated and triggers a warning.
 - Moved the probability distribution interface (`Gamma()`, `LogNormal()`, `NonParametric()`, `discretise()`, `get_pmf()`, `convert_to_logmean()`, `convert_to_logsd()`, and related functions) to the standalone `distspec` package, which EpiNow2 now depends on. These functions are attached when EpiNow2 is loaded, so existing code continues to work unchanged. They are also re-exported from EpiNow2 (deprecated) so that the `EpiNow2::` form keeps resolving; the re-exports will be removed in a future release.
 - Adapted the internal nonparametric-delay handling to `distspec`'s revised representation of estimated (Dirichlet-backed) distributions, which now hold their Dirichlet prior in `$pmf` rather than a separate `$estimated`/`$alpha` and a cached mean PMF. Behaviour for estimated nonparametric delays is unchanged.
@@ -74,6 +69,9 @@
 
 ## Documentation
 
+- Rewrote the developer RK model as one ReactiveKernelsPPL program, checked
+  against Stan's reference points natively and as compiled C++ called through
+  ReactiveKernels' R bindings.
 - Added developer evidence that the Stan Math Bessel repair restores periodic
   GP agreement at the existing density and gradient tolerances.
 - Added the periodic GP kernel to the shared developer model, with native and
