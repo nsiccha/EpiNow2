@@ -34,6 +34,8 @@
 
 ## Bug fixes
 
+- Fixed the developer RK model to ignore retained breakpoint labels when
+  breakpoints are disabled.
 - Fixed `filter_leading_zeros()` to handle grouping columns named `V1`.
 - Fixed `fill_missing()` to complete dates within each observed group without
   inventing combinations of grouping values or extending other groups' ranges.
@@ -67,6 +69,11 @@
 
 ## Documentation
 
+- Rewrote the developer RK model as one ReactiveKernelsPPL program, checked
+  against Stan's reference points natively and as compiled C++ called through
+  ReactiveKernels' R bindings.
+- Added developer evidence that the Stan Math Bessel repair restores periodic
+  GP agreement at the existing density and gradient tolerances.
 - Added the periodic GP kernel to the shared developer model, with native and
   portable gradient checks and a measured Stan Bessel accuracy limitation.
 - Added squared-exponential covariance selection to the developer graph and

@@ -1,0 +1,90 @@
+{
+ "status": "PASS",
+ "gate": {
+  "new_library": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/basis-input-layout/rk532-basis-input-9b12ed29.so",
+  "new_sha256": "c6087b7e56088300532eb19b3bd16bce7960fa48aea6c2335ca79ab637af39c6",
+  "old_library": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/rk0532-retime/lib/rk532-9b12ed29.so",
+  "old_sha256": "ce2c1af62af0eea9b3f331ed862ba4212f246b171f291a2809fb9ece842606ff",
+  "reference_sha256": "2249318991c18c1ca6b8a88c1447adf335a91021e21846b0adfbc134f1f88663",
+  "new_has_no_full_cut": true,
+  "points": 354,
+  "nonzero_status": 0,
+  "repeat_failures": 0,
+  "input_mutations": 0,
+  "reference_mismatches": 191,
+  "old_staged_mismatches": 0,
+  "trajectory_calls": 2478,
+  "trajectory_status_mismatches": 0,
+  "trajectory_length_mismatches": 0,
+  "trajectory_bit_mismatches": 0,
+  "max_value_scaled_error": 0.0,
+  "max_gradient_scaled_error": 8.231021983360045e-14,
+  "max_trajectory_scaled_error": 0.0
+ },
+ "staged_generation": {
+  "model_commit": "39277c1cbcdd7c564b1320f6c514a359fa465394",
+  "model_sha256": "d6d0bfe897c0fb640c3b365f6355f0da912b6ca99abebaec2b01c6974bf22f63",
+  "emission": [
+   "model_sha256 d6d0bfe897c0fb640c3b365f6355f0da912b6ca99abebaec2b01c6974bf22f63",
+   "julia 1.10.12",
+   "tool_inventory_sha256 564530320d7458fe28d72614a7934b2e4e6b54314fe45cf0f5a4435f5bac3f19",
+   "ReactiveKernels_commit 21238e52894e9c7d22fb35df639c62e89e7cacf5",
+   "ReactiveKernels_version 0.1.532",
+   "ReactiveKernelsDistributionKernels_commit 21238e52894e9c7d22fb35df639c62e89e7cacf5",
+   "ReactiveKernelsDistributionKernels_version 0.1.23",
+   "gp_staged_cpp_sha256 16a698813f5b38fcb88ab5c25fc6022d35777bf58a56d6e3ced2cd801da99457",
+   "gp_basis_cpp_sha256 7e372ba0b89e8df99e9f5cb3ba1c1539fae2e57362a123ab47b237a0f79c089d",
+   "epinow2_R_cpp_sha256 1252b28df75656ee7c229867afaebc201c8cf02359a99d32270a5ae337663c6f",
+   "epinow2_infections_cpp_sha256 fe9c98c3e036a643af5839e89e029b928e697f12a32d23a0040eccbcd4f1dd38",
+   "epinow2_reports_cpp_sha256 4d98f77b010db4d9c69997f795586028b52c047053c0bceb803d4269b348b447",
+   "epinow2_obs_reports_cpp_sha256 85c9d45d4d3f032ce360a8c1148afc27bcc2b3c33edfe59128c5b097b61f85bd",
+   "epinow2_R_adj_cpp_sha256 f30a6b140c69c9a0245536be22b41fcd4d83b29d6577f8defe2601a1736ee5a5",
+   "epinow2_gen_R_cpp_sha256 6747e3268fa1b755dc190698a9025c5ade3121ccd1f3f24db2af59ba735932ca",
+   "epinow2_r_cpp_sha256 199e09412e8d5fb1a47823b8bb1e9c9830392a0ffb92184c5d915e0bb1afb2cf"
+  ],
+  "generated": {
+   "rk_bridge.c": "7be65177492a64e17437c2150f76361bd2c7e9a32b907774d5bb3455eef8b97b",
+   "rk_exports.cpp": "06215d20d4f497fd72447fb728cb24eb57b3b7447bf6b6524c21fae4716228cd",
+   "rk_kernel.c": "0d7a884be5e2c289bce9467afdd1bbfe40006049ac1185a1b653588772c5656f",
+   "rk_model_abi.h": "858f743a8eadf2e39440b79637fa438624529d6b41dd4e9a00a2fcd7bdb3d8f2",
+   "rk_rmath.c": "f6de0fc2cdf1f00b3e690f94019ed70fc92f79a5f57138ad26676500c0bde2ee"
+  },
+  "generator": {
+   "regenerate.py": "23afe396b6184b178401d79ead8aded3445084aa3a2f8083745d858aaf31faf4",
+   "emit.jl": "c0607bffa8fa5d58690fe0f2764f52ea849028e9fda73d54afa114979ff874fe",
+   "make_wrapper.py": "a0379eb356ebf1a8d779d50491c0f6277ecae24d9ca0a304138b2158360566ef",
+   "make_bridge.py": "0402079da88957da60c5794e4805b10ada08a5f5bade0b7f2292348309a18418",
+   "readers.c.in": "39d4a3e15c65a8f1f2ffbe2bee71c9efeb11d3b5f6fd6b9cc385ea0ebfef45d7",
+   "tool_inventory.py": "7e9d44eec2d0a9353434bbbf997f3f5238d312356032b2d58d362220a1c0843d",
+   "NOTICE": "503d97411aefbf41e239b27f7c77fd4374c9c9a38af0ea73ba7b301cf1c5cde9"
+  },
+  "enzyme_plugin_sha256": "360900657d2c25db1cc295f260c37b40f8c8544d02fc06fc43d82c3efa7ef565",
+  "tool_binaries": {
+   "clang": "412bbe8c60571a1eb06f48fde89635033621caeb01a9b4ee76d46711bae8e932",
+   "opt": "f3a0c71473eb573797c003382bbe096e6a6468f4da5caf406246f2dbb5e86531",
+   "cbe": "7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92"
+  },
+  "include_directories": [
+   {
+    "boost_lib_version": "1_90",
+    "r_package": {
+     "name": "BH",
+     "version": "1.90.0-1"
+    }
+   }
+  ]
+ },
+ "generated_kernel_c_bytes": {
+  "basis_input_layout": 24862095,
+  "earlier_layout_same_tools": 49954289
+ },
+ "clang_shared_library_build": {
+  "elapsed": "0:47.44",
+  "max_rss_kb": 425116,
+  "warnings": 0
+ },
+ "bridge_and_exports_compile": "gcc -fsyntax-only and g++ -fsyntax-only with R and Rcpp headers: OK",
+ "run_receipt": "[kb-run-compact] exit=0 elapsed=206s ended=2026-12-05T07:39:08Z log=/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/basis-input-layout/run.log",
+ "fits": 0,
+ "chains": 0
+}

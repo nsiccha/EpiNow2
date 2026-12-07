@@ -204,7 +204,9 @@ def malformed(d):
     # without the GP and with backcalc_prior 1; prior 0 reads none and prior 2
     # only the first.
     if d.get("estimate_r", 1) != 0:
-        cases["short_breakpoints"] = dict(d, breakpoints=as_list(d["breakpoints"])[:-1])
+        if d["bp_n"] > 0:
+            cases["short_breakpoints"] = dict(
+                d, breakpoints=as_list(d["breakpoints"])[:-1])
     elif not d["gp_on"] or d["backcalc_prior"] == 1:
         cases["short_shifted_cases"] = dict(d, shifted_cases=as_list(d["shifted_cases"])[:-1])
     n_params = len(as_list(d["params_lower"])) if d["params_lower"] != [] else 0
@@ -411,6 +413,10 @@ for group in reference["groups"]:
     track(key, spread)
     d = dict(data, q=group["points"][0]["q"])
     expected = evaluate(d, repeats=1)
+    if d["bp_n"] == 0:
+        # Stan ignores labels whenever breakpoint effects are disabled.
+        for labels in ([], [0, -1, 1000000]):
+            assert evaluate(dict(d, breakpoints=labels), repeats=1) == expected
     statuses = malformed(d)
     for name, status in statuses.items():
         assert status != 0, (group["name"], name, "accepted malformed input")

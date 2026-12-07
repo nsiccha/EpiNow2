@@ -6,6 +6,11 @@ evaluator construction are excluded from timings. Numerical parity is checked
 first; upstream's implicit growth derivative differs slightly from ordinary
 AD through the finite Newton iteration.
 
+The manual C++ model (`../manual/`) and the first RK++ density
+(`../generated/density/`) that these scripts build were removed after commit
+`777b13f3`, as duplicates of the current route. The recorded results stay;
+replaying them needs that commit.
+
 `results.json` records seven randomised batches of warm calls from R.
 `results-native.json` records repeated native gradient calls for all three
 implementations, excluding R overhead per gradient. `results-initial.json`

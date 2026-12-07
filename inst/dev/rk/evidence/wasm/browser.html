@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>EpiNow2 WebAssembly check</title>
+<pre id="log">running…</pre>
+<script type="module">
+// Runs core.mjs's check, trajectory and timing modes on both modules and posts
+// each output to serve.py. ?tag=<browser> names the result files.
+import { load } from './core.mjs';
+const tag = new URLSearchParams(location.search).get('tag');
+const log = document.getElementById('log');
+const post = (kind, body) =>
+  fetch(`/result?tag=${encodeURIComponent(tag)}&kind=${kind}`, { method: 'POST', body });
+try {
+  await post('ua', navigator.userAgent + '\ncrossOriginIsolated=' + self.crossOriginIsolated + '\n');
+  const points = new Uint8Array(await (await fetch('points.bin')).arrayBuffer());
+  for (const [file, wide, name] of [['epinow2-w32cpp.wasm', false, 'wasm32'],
+                                    ['epinow2-w64.wasm', true, 'wasm64']]) {
+    let m;
+    try {
+      const bytes = await (await fetch(file)).arrayBuffer();
+      const a = performance.now();
+      m = await load(bytes, points, wide);
+      await post(`${name}-load`, `${(performance.now() - a).toFixed(1)} ms\n`);
+    } catch (e) {
+      await post(`${name}-error`, String(e) + '\n');
+      continue;
+    }
+    await post(`${name}-check`, m.check());
+    await post(`${name}-traj`, m.traj());
+    const t = [];
+    for (let round = 1; round <= 5; round++)
+      for (const [i, iters] of [[24, 20000], [102, 8000]])
+        t.push(`${round} ${i} ${name} ${m.time(i, iters, 3, () => performance.now()).join(' ')}`);
+    await post(`${name}-time`, t.join('\n') + '\n');
+  }
+} catch (e) {
+  await post('error', String(e.stack || e) + '\n');
+}
+await post('done', '');
+log.textContent = 'done';
+</script>

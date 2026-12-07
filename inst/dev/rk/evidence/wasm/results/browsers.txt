@@ -1,0 +1,25 @@
+== chrome
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.91 Safari/537.36
+crossOriginIsolated=true
+wasm32 instantiate+load: 4.2 ms
+wasm32 check sha256 50e8b5e0fe06a563, trajectories sha256 328a9cb63b478974
+wasm64 instantiate+load: 2.6 ms
+wasm64 check sha256 3a89b8d6798735fc, trajectories sha256 328a9cb63b478974
+== firefox
+Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0
+crossOriginIsolated=true
+wasm32 instantiate+load: 7.9 ms
+wasm32 check sha256 50e8b5e0fe06a563, trajectories sha256 328a9cb63b478974
+wasm64 instantiate+load: 56.2 ms
+wasm64 check sha256 3a89b8d6798735fc, trajectories sha256 328a9cb63b478974
+== webkit
+Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15
+crossOriginIsolated=true
+wasm32 instantiate+load: 37.6 ms
+wasm32 check sha256 50e8b5e0fe06a563, trajectories sha256 328a9cb63b478974
+wasm64 error: CompileError: WebAssembly.Module doesn't parse at byte 952: Memory64 is not enabled
+== node
+out-w32cpp sha256 50e8b5e0fe06a563
+traj-w32cpp sha256 328a9cb63b478974
+out-nat-olm sha256 3a89b8d6798735fc
+traj-nat-olm sha256 328a9cb63b478974

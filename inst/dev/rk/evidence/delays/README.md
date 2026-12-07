@@ -22,6 +22,11 @@ involved, and the cached upstream model (`.cache/rk/reference-model.rds`,
 main `5f089a4d`, rstan 2.32.7 with StanHeaders 2.39.1) was evaluated with zero
 chains.
 
+The [fixed-header periodic comparison](periodic-bessel-fixed/README.md)
+subsequently verifies all 33 periodic points with the published Stan Math
+Bessel repair. Its reference passes without the Bessel exception; the
+historical references using the original installed header retain it.
+
 ## Model inputs
 
 Six inputs replace `generation_pmf` and `reporting_pmf`, with upstream's names

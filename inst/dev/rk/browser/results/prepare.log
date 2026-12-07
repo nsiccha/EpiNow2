@@ -1,0 +1,4 @@
+# Rscript --vanilla inst/dev/rk/browser/prepare_inputs.R . inputs.json <stan cache> 12
+# under one compute token (standard lane, 1 CPU, 134 s, peak 5.7 GiB during the Stan compile)
+the number of chains is less than 1; sampling not done
+wrote inputs.json with 12 draws of 60 parameters and 84 inputs

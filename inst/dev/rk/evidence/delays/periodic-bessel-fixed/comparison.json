@@ -1,0 +1,338 @@
+{
+  "groups": [
+    {
+      "name": "periodic_one_harmonic_poisson",
+      "density_offset_spread": {
+        "control": 1.7763568394002505e-15,
+        "fixed": 1.7763568394002505e-15
+      },
+      "points": [
+        {
+          "point": "original",
+          "control_gradient_residual_abs": 3.2866401961784556e-11,
+          "control_gradient_residual_scaled": 3.1671946660200555e-11,
+          "fixed_gradient_residual_abs": 3.2866401961784556e-11,
+          "fixed_gradient_residual_scaled": 3.1671946660200555e-11
+        },
+        {
+          "point": "perturbed_a",
+          "control_gradient_residual_abs": 2.8397938788371494e-11,
+          "control_gradient_residual_scaled": 9.165925923455228e-12,
+          "fixed_gradient_residual_abs": 2.8397938788371494e-11,
+          "fixed_gradient_residual_scaled": 9.165925923455228e-12
+        },
+        {
+          "point": "perturbed_b",
+          "control_gradient_residual_abs": 3.0527840862609234e-11,
+          "control_gradient_residual_scaled": 2.3814836581070337e-11,
+          "fixed_gradient_residual_abs": 3.0527840862609234e-11,
+          "fixed_gradient_residual_scaled": 2.3814836581070337e-11
+        }
+      ]
+    },
+    {
+      "name": "periodic_short_scale_nb2",
+      "density_offset_spread": {
+        "control": 7.105427357601002e-15,
+        "fixed": 7.105427357601002e-15
+      },
+      "points": [
+        {
+          "point": "original",
+          "control_gradient_residual_abs": 3.2580568565430756e-11,
+          "control_gradient_residual_scaled": 3.047277346611552e-11,
+          "fixed_gradient_residual_abs": 3.2580568565430756e-11,
+          "fixed_gradient_residual_scaled": 3.047277346611552e-11
+        },
+        {
+          "point": "perturbed_a",
+          "control_gradient_residual_abs": 2.563990990893459e-11,
+          "control_gradient_residual_scaled": 1.346482966210283e-11,
+          "fixed_gradient_residual_abs": 2.563990990893459e-11,
+          "fixed_gradient_residual_scaled": 1.346482966210283e-11
+        },
+        {
+          "point": "perturbed_b",
+          "control_gradient_residual_abs": 5.940546172068317e-11,
+          "control_gradient_residual_scaled": 5.289450353455947e-11,
+          "fixed_gradient_residual_abs": 5.940546172068317e-11,
+          "fixed_gradient_residual_scaled": 5.289450353455947e-11
+        }
+      ]
+    },
+    {
+      "name": "periodic_stationary_poisson_basis12",
+      "density_offset_spread": {
+        "control": 1.1368683772161603e-13,
+        "fixed": 1.1368683772161603e-13
+      },
+      "points": [
+        {
+          "point": "original",
+          "control_gradient_residual_abs": 7.328031781982058e-11,
+          "control_gradient_residual_scaled": 7.115308244211916e-11,
+          "fixed_gradient_residual_abs": 7.328031781982058e-11,
+          "fixed_gradient_residual_scaled": 7.115308244211916e-11
+        },
+        {
+          "point": "perturbed_a",
+          "control_gradient_residual_abs": 5.4903606359462135e-12,
+          "control_gradient_residual_scaled": 5.3649889151702815e-12,
+          "fixed_gradient_residual_abs": 5.4903606359462135e-12,
+          "fixed_gradient_residual_scaled": 5.3649889151702815e-12
+        },
+        {
+          "point": "perturbed_b",
+          "control_gradient_residual_abs": 1.2464613910898332e-10,
+          "control_gradient_residual_scaled": 1.0837932642821564e-10,
+          "fixed_gradient_residual_abs": 1.2464613910898332e-10,
+          "fixed_gradient_residual_scaled": 1.0837932642821564e-10
+        }
+      ]
+    },
+    {
+      "name": "periodic_increment_hold_nb2",
+      "density_offset_spread": {
+        "control": 5.684341886080802e-14,
+        "fixed": 5.684341886080802e-14
+      },
+      "points": [
+        {
+          "point": "original",
+          "control_gradient_residual_abs": 3.8863314345564054e-11,
+          "control_gradient_residual_scaled": 3.6887551346174e-11,
+          "fixed_gradient_residual_abs": 3.8863314345564054e-11,
+          "fixed_gradient_residual_scaled": 3.6887551346174e-11
+        },
+        {
+          "point": "perturbed_a",
+          "control_gradient_residual_abs": 3.144688110485883e-11,
+          "control_gradient_residual_scaled": 3.107552375780155e-11,
+          "fixed_gradient_residual_abs": 3.144688110485883e-11,
+          "fixed_gradient_residual_scaled": 3.107552375780155e-11
+        },
+        {
+          "point": "perturbed_b",
+          "control_gradient_residual_abs": 6.255014619782275e-11,
+          "control_gradient_residual_scaled": 6.253100079316923e-11,
+          "fixed_gradient_residual_abs": 6.255014619782275e-11,
+          "fixed_gradient_residual_scaled": 6.253100079316923e-11
+        }
+      ]
+    },
+    {
+      "name": "periodic_lower_scale_length100",
+      "density_offset_spread": {
+        "control": 8.683718988322653e-08,
+        "fixed": 1.0459189070388675e-11
+      },
+      "points": [
+        {
+          "point": "original",
+          "control_gradient_residual_abs": 5.871695885831122e-07,
+          "control_gradient_residual_scaled": 2.701871094528265e-08,
+          "fixed_gradient_residual_abs": 1.6445834280552976e-08,
+          "fixed_gradient_residual_scaled": 8.870256574019756e-09
+        },
+        {
+          "point": "perturbed_a",
+          "control_gradient_residual_abs": 3.459117257184792e-06,
+          "control_gradient_residual_scaled": 4.62623128752473e-08,
+          "fixed_gradient_residual_abs": 9.656251374748955e-08,
+          "fixed_gradient_residual_scaled": 2.227315787371786e-08
+        },
+        {
+          "point": "perturbed_b",
+          "control_gradient_residual_abs": 1.195887718402969e-07,
+          "control_gradient_residual_scaled": 6.59254410650351e-09,
+          "fixed_gradient_residual_abs": 5.515030651852505e-09,
+          "fixed_gradient_residual_scaled": 4.487181267783618e-09
+        }
+      ]
+    },
+    {
+      "name": "periodic_upper_scale_underflow",
+      "density_offset_spread": {
+        "control": 1.9895196601282805e-13,
+        "fixed": 1.9895196601282805e-13
+      },
+      "points": [
+        {
+          "point": "original",
+          "control_gradient_residual_abs": 4.1079715061303575e-11,
+          "control_gradient_residual_scaled": 4.096208943373599e-11,
+          "fixed_gradient_residual_abs": 4.1079715061303575e-11,
+          "fixed_gradient_residual_scaled": 4.096208943373599e-11
+        },
+        {
+          "point": "perturbed_a",
+          "control_gradient_residual_abs": 2.7985107083600777e-11,
+          "control_gradient_residual_scaled": 1.910565842667761e-11,
+          "fixed_gradient_residual_abs": 2.7985107083600777e-11,
+          "fixed_gradient_residual_scaled": 1.910565842667761e-11
+        },
+        {
+          "point": "perturbed_b",
+          "control_gradient_residual_abs": 6.463643730166357e-11,
+          "control_gradient_residual_scaled": 6.451765092733891e-11,
+          "fixed_gradient_residual_abs": 6.463643730166357e-11,
+          "fixed_gradient_residual_scaled": 6.451765092733891e-11
+        }
+      ]
+    },
+    {
+      "name": "periodic_fixed_hyperparameters",
+      "density_offset_spread": {
+        "control": 1.4210854715202004e-14,
+        "fixed": 1.4210854715202004e-14
+      },
+      "points": [
+        {
+          "point": "original",
+          "control_gradient_residual_abs": 1.3770527662154082e-10,
+          "control_gradient_residual_scaled": 1.3730827254701886e-10,
+          "fixed_gradient_residual_abs": 1.3770527662154082e-10,
+          "fixed_gradient_residual_scaled": 1.3730827254701886e-10
+        },
+        {
+          "point": "perturbed_a",
+          "control_gradient_residual_abs": 1.0443034689255265e-10,
+          "control_gradient_residual_scaled": 1.0259669377922262e-10,
+          "fixed_gradient_residual_abs": 1.0443034689255265e-10,
+          "fixed_gradient_residual_scaled": 1.0259669377922262e-10
+        },
+        {
+          "point": "perturbed_b",
+          "control_gradient_residual_abs": 1.801909284717202e-10,
+          "control_gradient_residual_scaled": 1.7694034935078995e-10,
+          "fixed_gradient_residual_abs": 1.801909284717202e-10,
+          "fixed_gradient_residual_scaled": 1.7694034935078995e-10
+        }
+      ]
+    },
+    {
+      "name": "periodic_population_mixed_nb2",
+      "density_offset_spread": {
+        "control": 1.7763568394002505e-14,
+        "fixed": 1.7763568394002505e-14
+      },
+      "points": [
+        {
+          "point": "original",
+          "control_gradient_residual_abs": 7.641932175041623e-11,
+          "control_gradient_residual_scaled": 7.331034005200608e-11,
+          "fixed_gradient_residual_abs": 7.641932175041623e-11,
+          "fixed_gradient_residual_scaled": 7.331034005200608e-11
+        },
+        {
+          "point": "perturbed_a",
+          "control_gradient_residual_abs": 3.412132051875057e-11,
+          "control_gradient_residual_scaled": 3.176046378975394e-11,
+          "fixed_gradient_residual_abs": 3.412132051875057e-11,
+          "fixed_gradient_residual_scaled": 3.176046378975394e-11
+        },
+        {
+          "point": "perturbed_b",
+          "control_gradient_residual_abs": 6.182486377096777e-11,
+          "control_gradient_residual_scaled": 6.101285298163875e-11,
+          "fixed_gradient_residual_abs": 6.182486377096777e-11,
+          "fixed_gradient_residual_scaled": 6.101285298163875e-11
+        }
+      ]
+    },
+    {
+      "name": "periodic_population_forecast_length100",
+      "density_offset_spread": {
+        "control": 3.0127011996228248e-12,
+        "fixed": 3.0127011996228248e-12
+      },
+      "points": [
+        {
+          "point": "original",
+          "control_gradient_residual_abs": 4.682986793682622e-09,
+          "control_gradient_residual_scaled": 3.38556113450428e-09,
+          "fixed_gradient_residual_abs": 4.682986793682622e-09,
+          "fixed_gradient_residual_scaled": 3.38556113450428e-09
+        },
+        {
+          "point": "perturbed_a",
+          "control_gradient_residual_abs": 3.6192161352742225e-09,
+          "control_gradient_residual_scaled": 3.224978565247956e-09,
+          "fixed_gradient_residual_abs": 3.6192161352742225e-09,
+          "fixed_gradient_residual_scaled": 3.224978565247956e-09
+        },
+        {
+          "point": "perturbed_b",
+          "control_gradient_residual_abs": 3.368593378087967e-09,
+          "control_gradient_residual_scaled": 2.0644994204957793e-09,
+          "fixed_gradient_residual_abs": 3.368593378087967e-09,
+          "fixed_gradient_residual_scaled": 2.0644994204957793e-09
+        }
+      ]
+    },
+    {
+      "name": "periodic_backcalc_random_walk_length100",
+      "density_offset_spread": {
+        "control": 7.105427357601002e-14,
+        "fixed": 7.105427357601002e-14
+      },
+      "points": [
+        {
+          "point": "original",
+          "control_gradient_residual_abs": 9.020340030474472e-12,
+          "control_gradient_residual_scaled": 9.905064821125228e-13,
+          "fixed_gradient_residual_abs": 9.020340030474472e-12,
+          "fixed_gradient_residual_scaled": 9.905064821125228e-13
+        },
+        {
+          "point": "perturbed_a",
+          "control_gradient_residual_abs": 1.928679438378822e-11,
+          "control_gradient_residual_scaled": 2.9355681881463233e-12,
+          "fixed_gradient_residual_abs": 1.928679438378822e-11,
+          "fixed_gradient_residual_scaled": 2.9355681881463233e-12
+        },
+        {
+          "point": "perturbed_b",
+          "control_gradient_residual_abs": 5.74473801862041e-12,
+          "control_gradient_residual_scaled": 4.4120564336747163e-13,
+          "fixed_gradient_residual_abs": 5.74473801862041e-12,
+          "fixed_gradient_residual_scaled": 4.4120564336747163e-13
+        }
+      ]
+    },
+    {
+      "name": "periodic_backcalc_rho_fixed_mixed_nb2",
+      "density_offset_spread": {
+        "control": 8.881784197001252e-14,
+        "fixed": 8.881784197001252e-14
+      },
+      "points": [
+        {
+          "point": "original",
+          "control_gradient_residual_abs": 5.227818178354937e-12,
+          "control_gradient_residual_scaled": 2.588941789483864e-12,
+          "fixed_gradient_residual_abs": 5.227818178354937e-12,
+          "fixed_gradient_residual_scaled": 2.588941789483864e-12
+        },
+        {
+          "point": "perturbed_a",
+          "control_gradient_residual_abs": 9.521272659185342e-13,
+          "control_gradient_residual_scaled": 1.914127970195809e-13,
+          "fixed_gradient_residual_abs": 9.521272659185342e-13,
+          "fixed_gradient_residual_scaled": 1.914127970195809e-13
+        },
+        {
+          "point": "perturbed_b",
+          "control_gradient_residual_abs": 6.1457505751150165e-12,
+          "control_gradient_residual_scaled": 2.0068752211435354e-12,
+          "fixed_gradient_residual_abs": 6.1457505751150165e-12,
+          "fixed_gradient_residual_scaled": 2.0068752211435354e-12
+        }
+      ]
+    }
+  ],
+  "points": 33,
+  "all_fixed_points_pass": true,
+  "sampler_chains": 0,
+  "installed_StanHeaders_changed": false
+}
