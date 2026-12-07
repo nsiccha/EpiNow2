@@ -13,7 +13,9 @@ RK_SHA=$(git -C "$MIRRORS/ReactiveKernels.jl.git" \
 ENZYME_SHA=$(git -C "$MIRRORS/Enzyme.jl.git" \
   rev-parse "${2:?Enzyme dogfood commit}^{commit}")
 W=$(git rev-parse --show-toplevel)
-D=$W/.cache/rk/rkppl
+# One environment per ReactiveKernels commit, so a newer one never
+# replaces the environment an earlier result was measured in.
+D=$W/.cache/rk/rkppl-${RK_SHA:0:9}
 PPL=$D/rk/packages/ReactiveKernelsPPL
 DK=$D/rk/packages/ReactiveKernelsDistributionKernels
 mkdir -p "$D"
