@@ -26,8 +26,10 @@ Generations before this layout also compiled a full density cut that rebuilt
 the basis on every call, selected by a `mode` argument, and trajectories that
 rebuilt it too; the density also summed the count normaliser on every call. No
 fit needs any of that per call, so the generator no longer emits it.
-The sources under `src/` remain the earlier generation until the next
-regeneration is adopted; the installed results below describe that generation.
+The earlier generation, which the installed results below describe, was
+withdrawn from `src/`, `R/rk.R` and `inst/rk` (`194243bc`) until the
+ReactiveKernelsPPL model's C++ entries are adopted. Commit `4e276633` is the
+last that carries it.
 
 `R/rk.R` maps the package's own Stan data to the kernel inputs and permutes
 unconstrained coordinates. It contains no model equation or derivative.
@@ -106,7 +108,7 @@ After acceptance, omitting both switches regenerates into `src` and records
 the schema and provenance under `inst/rk`. Building that source package
 requires only the ordinary R toolchain and existing package dependencies.
 
-The committed `inst/rk` provenance and generated C still describe the accepted
+The `inst/rk` provenance and generated C at `4e276633` describe the accepted
 historical toolchain. Replay that evidence with the generation scripts from
 commit `eb808b26b99ebe9b6bfc72cf57e7974505ace038`. The active script refuses
 historical provenance before starting tools: compiler-pipeline changes need

@@ -17,7 +17,9 @@ points, with no fits or sampler chains.
 `inst/dev` is excluded from EpiNow2 source packages. The package integration
 places generated C in the root `src` directory and provenance in `inst/rk`.
 It adds no exported function or backend option and does not change the model
-used by `estimate_infections()`.
+used by `estimate_infections()`. The earlier generation was withdrawn from the
+package (`194243bc`) until the ReactiveKernelsPPL model's C++ entries are
+adopted; commit `4e276633` is the last that carries it.
 
 ## Historical experiments
 
