@@ -4,10 +4,10 @@ The current authored model is [primary.jl](generated/primary.jl): one
 ReactiveKernelsPPL program, `epinow2`, over EpiNow2's own epidemiology
 kernels. It covers the primary infection model, including its delay,
 observation, population, back-calculation and Gaussian process components.
-Its [native check against Stan](evidence/rkppl/README.md) records what it
-matches and the two gaps RKPPL has yet to close. Another `@rkppl` program
-with its own priors [reuses its kernels](reuse/README.md) by including the
-file into a module. The
+Its [check against Stan](evidence/rkppl/README.md) covers the program
+natively and compiled, with its static-Enzyme gradient. Another `@rkppl`
+program with its own priors [reuses its kernels](reuse/README.md) by
+including the file into a module. The
 [package integration](package/README.md) generates its private density,
 gradient, basis and trajectory cuts for EpiNow2's own package. It, the NB2
 generator and the depletion check still read the hand-written kernel

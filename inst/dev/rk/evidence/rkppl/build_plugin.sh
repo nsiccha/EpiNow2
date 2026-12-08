@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build the LLVM 21 static Enzyme plugin (LLVMEnzyme-21.so) from Enzyme's
 # native dogfood line, as enzyme-use prescribes for C and C++ consumers, into
-# .cache/rk/rkppl/enzyme-native. RK's portable C++ needs libEnzyme cb5597b1 or
-# later at -O2 (ReactiveKernels docs/src/cpp-gradient.md).
+# .cache/rk/rkppl/enzyme-native. RK 0.1.565 and later allocate each array as
+# one block, which needs libEnzyme 8d0630fb or later.
 # Usage, from the worktree root: build_plugin.sh NATIVE_COMMIT
 set -euo pipefail
 SHA=${1:?native Enzyme commit}
