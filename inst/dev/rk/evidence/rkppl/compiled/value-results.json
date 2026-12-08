@@ -2,7 +2,7 @@
   "gradient_checked": false,
   "worst": {
     "native_value_scaled": 2.02493341474963e-14,
-    "stan_minus_model_spread": 1661.42402981196,
+    "stan_minus_model_spread": 5.89466253586579e-11,
     "cut_R_adj_scaled": 2.33516165789427e-16,
     "cut_infections_scaled": 6.93720932327154e-15,
     "cut_gen_R_scaled": 1.08388235915174e-15,
@@ -364,42 +364,42 @@
     },
     {
       "name": "week7_nb2_matern32",
-      "spread": 5.31103752258474,
+      "spread": 9.9475983006414e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -455.370072209507,
+          "value": -47.6647483823346,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 2.49111071572251e-16,
+            "value": 1.168061497292e-15,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "value": -452.623755290135,
+          "value": -47.7752903724036,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.25309616610469e-16,
+            "value": 1.16541425846578e-15,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "value": -461.778494888831,
+          "value": -48.7621335390739,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.22830726770186e-16,
+            "value": 1.14230268716621e-15,
             "gradient": null
           },
           "cut_differences": []
@@ -408,42 +408,42 @@
     },
     {
       "name": "week3_poisson_gp_off",
-      "spread": 4.88306935748534,
+      "spread": 1.13686837721616e-13,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -60.0357764791073,
+          "value": -37.639209964348,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 9.31313110766529e-16,
+            "value": 1.47113305145878e-15,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "value": -63.2126110461648,
+          "value": -37.5312348513462,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 8.85237618198412e-16,
+            "value": 1.47525557071063e-15,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "value": -57.3878970744722,
+          "value": -39.874399917198,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 9.73547973277848e-16,
+            "value": 1.39068509815335e-15,
             "gradient": null
           },
           "cut_differences": []
@@ -452,42 +452,42 @@
     },
     {
       "name": "week2_nb2_nonstationary_hold",
-      "spread": 0.136425838723348,
+      "spread": 9.2370555648813e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -44.2657555714822,
+          "value": -44.7338236424724,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.25577090547053e-15,
+            "value": 1.24291857390245e-15,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "value": -45.1657279163655,
+          "value": -45.5505446631199,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.23129042747439e-15,
+            "value": 1.22111178874869e-15,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "value": -43.6558547879074,
+          "value": -44.2603486976209,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.2729219747508e-15,
+            "value": 1.25592092187739e-15,
             "gradient": null
           },
           "cut_differences": []
@@ -496,37 +496,37 @@
     },
     {
       "name": "week7_nb2_SE_length100_basis16",
-      "spread": 1660.43066978592,
+      "spread": 1.36424205265939e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -4500.69381646094,
+          "value": -1299.19445983037,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 3.49753336855313e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "value": -4824.39285515212,
+          "value": -3283.32416830747,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 1.38459947186277e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "value": -4744.37934178788,
+          "value": -435.393794619966,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -540,13 +540,13 @@
     },
     {
       "name": "week7_nb2_empty_observations",
-      "spread": 0.083322536140237,
+      "spread": 3.5527136788005e-15,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -36.3856474041807,
+          "value": -15.290521683098,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -558,7 +558,7 @@
         },
         {
           "point": "perturbed_a",
-          "value": -36.7429433164197,
+          "value": -15.5898337183265,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -570,7 +570,7 @@
         },
         {
           "point": "perturbed_b",
-          "value": -35.9335542589989,
+          "value": -14.9217510740564,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -716,42 +716,42 @@
     },
     {
       "name": "all_matern32",
-      "spread": 7.92100920728535,
+      "spread": 1.13686837721616e-13,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -456.139333358002,
+          "value": -48.4340095308301,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 1.14988485458289e-15,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "value": -451.632755760207,
+          "value": -48.6419957528166,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.25583970972976e-16,
+            "value": 1.14506715531442e-15,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "value": -465.085688257822,
+          "value": -49.4593552233644,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.21959159641401e-16,
+            "value": 1.12651893012076e-15,
             "gradient": null
           },
           "cut_differences": []
@@ -760,25 +760,25 @@
     },
     {
       "name": "all_reversed_nonstationary_hold",
-      "spread": 2.16108433441514,
+      "spread": 6.3948846218409e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -576.535913119256,
+          "value": -50.1290996608129,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.96848083624093e-16,
+            "value": 1.11176256257011e-15,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "value": -576.81096542825,
+          "value": -50.7436693411908,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -790,12 +790,12 @@
         },
         {
           "point": "perturbed_b",
-          "value": -578.685546076254,
+          "value": -50.1176482833956,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 1.11201161965959e-15,
             "gradient": null
           },
           "cut_differences": []
@@ -804,13 +804,13 @@
     },
     {
       "name": "all_SE_length100_basis16",
-      "spread": 1563.51168644448,
+      "spread": 2.04636307898909e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -4367.61472621055,
+          "value": -1299.75948015634,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -822,7 +822,7 @@
         },
         {
           "point": "perturbed_a",
-          "value": -4732.10956014927,
+          "value": -3227.76600053954,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -834,12 +834,12 @@
         },
         {
           "point": "perturbed_b",
-          "value": -4557.54197759868,
+          "value": -440.650156171495,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.9951438557379e-16,
+            "value": 0,
             "gradient": null
           },
           "cut_differences": []
@@ -1508,37 +1508,37 @@
     },
     {
       "name": "all_composed_SE_length100_basis16",
-      "spread": 1518.47781288839,
+      "spread": 3.41060513164848e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -4368.9037828088,
+          "value": -1291.10001877589,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 7.03888776841413e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "value": -4724.80802166804,
+          "value": -3165.48207052351,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 1.43612798291096e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "value": -4542.66191025566,
+          "value": -434.517293389848,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -1728,37 +1728,37 @@
     },
     {
       "name": "all_estimated_SE_length100_basis16",
-      "spread": 1560.65226887391,
+      "spread": 2.38742359215394e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -4372.45206768799,
+          "value": -1307.83710238709,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 3.47443811041942e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "value": -4742.07057670899,
+          "value": -3238.10788028201,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 1.40392777176311e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "value": -4544.77398826733,
+          "value": -436.33722788898,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -1992,42 +1992,42 @@
     },
     {
       "name": "all_truncated_SE_length100_basis16",
-      "spread": 1527.80050731987,
+      "spread": 2.50111042987555e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -4371.18548577008,
+          "value": -1280.69517686057,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 2.08018325099201e-16,
+            "value": 3.5480148407856e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "value": -4698.72713205777,
+          "value": -3136.03733046813,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 1.44960771256937e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "value": -4580.79012057777,
+          "value": -471.969623273331,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.98502043489116e-16,
+            "value": 0,
             "gradient": null
           },
           "cut_differences": []
@@ -2124,42 +2124,42 @@
     },
     {
       "name": "accumulate7_week_estimated_nb2_SE",
-      "spread": 1.00382233859696,
+      "spread": 2.1316282072803e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -104.632921163207,
+          "value": -38.2207376642893,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 2.69061094944931e-16,
+            "value": 3.62330123335265e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "value": -104.887370742353,
+          "value": -38.7863459027949,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 5.35768781704218e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "value": -104.703661995905,
+          "value": -37.2876561583901,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 3.71160215616592e-16,
             "gradient": null
           },
           "cut_differences": []
@@ -2168,42 +2168,42 @@
     },
     {
       "name": "all_accumulated_SE_length100_basis16",
-      "spread": 2.8767405047538,
+      "spread": 4.54747350886464e-13,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -1267.42531692552,
+          "value": -1232.50385992548,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.79256651857402e-16,
+            "value": 1.84331547577782e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "value": -1700.19428262882,
+          "value": -1667.82049134539,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.33655325417551e-16,
+            "value": 1.36248132511799e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "value": -700.117078171713,
+          "value": -662.318880666926,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.62151003393149e-16,
+            "value": 1.71390926800261e-16,
             "gradient": null
           },
           "cut_differences": []
@@ -2388,42 +2388,42 @@
     },
     {
       "name": "lognormal_all_SE_length100_basis16",
-      "spread": 1.61159704731972,
+      "spread": 1.81898940354586e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -1224.13296897545,
+          "value": -1199.07813816647,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.85591018445434e-16,
+            "value": 0,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "value": -1631.0840151346,
+          "value": -1607.64078137295,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.39314933137483e-16,
+            "value": 1.41345213969506e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "value": -683.829978311562,
+          "value": -657.221923596745,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.66007390625494e-16,
+            "value": 3.45436193010385e-16,
             "gradient": null
           },
           "cut_differences": []
@@ -2608,42 +2608,42 @@
     },
     {
       "name": "gamma_large_shape_all_SE_length100_basis16",
-      "spread": 0.913182334346857,
+      "spread": 1.81898940354586e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -1214.96875376337,
+          "value": -1198.08806160871,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 1.89622165980191e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "value": -1617.17463907599,
+          "value": -1600.43951525432,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.40512445290248e-16,
+            "value": 1.41980807440687e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "value": -677.128833369837,
+          "value": -659.334958880831,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.67647845257766e-16,
+            "value": 3.44330816330846e-16,
             "gradient": null
           },
           "cut_differences": []
@@ -2828,13 +2828,13 @@
     },
     {
       "name": "weibull_large_shape_all_SE_length100_basis16",
-      "spread": 0.613893559804865,
+      "spread": 4.54747350886464e-13,
       "gradient_exception": true,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -1197.52122327312,
+          "value": -1155.85393622772,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -2846,24 +2846,24 @@
         },
         {
           "point": "perturbed_a",
-          "value": -1574.14702227538,
+          "value": -1532.82367104348,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 2.88701527194305e-16,
+            "value": 2.96479549423757e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "value": -694.421552102252,
+          "value": -653.368158616654,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 1.73735283761288e-16,
             "gradient": null
           },
           "cut_differences": []
@@ -3048,42 +3048,42 @@
     },
     {
       "name": "mixed_all_SE_length100_basis16",
-      "spread": 0.41400182167655,
+      "spread": 3.63797880709171e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -581.981032071864,
+          "value": -561.059510152226,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 2.02268328652291e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "value": -695.828588047494,
+          "value": -674.593191532147,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.63148928835089e-15,
+            "value": 1.51449356257442e-15,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "value": -423.327047205089,
+          "value": -402.819527107126,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.33961337688036e-16,
+            "value": 1.40764413420078e-16,
             "gradient": null
           },
           "cut_differences": []
@@ -3304,18 +3304,18 @@
     },
     {
       "name": "pop_all_SE_length100_basis16",
-      "spread": 1431.03628372756,
+      "spread": 5.89466253586579e-11,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -4356.56203801501,
+          "value": -1226.12459234702,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 3.70579608397144e-16,
             "gradient": null
           },
           "cut_differences": {
@@ -3325,12 +3325,12 @@
         },
         {
           "point": "perturbed_a",
-          "value": -4662.56510793351,
+          "value": -2963.16394599306,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.95021336836431e-16,
+            "value": 0,
             "gradient": null
           },
           "cut_differences": {
@@ -3340,7 +3340,7 @@
         },
         {
           "point": "perturbed_b",
-          "value": -4593.99726043197,
+          "value": -436.719044644281,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -3637,13 +3637,13 @@
     },
     {
       "name": "backcalc_parametric_gt_SE_length100_basis16",
-      "spread": 15.2031692550026,
+      "spread": 1.36424205265939e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -5557.02125000318,
+          "value": -1065.21504539334,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -3659,7 +3659,7 @@
         },
         {
           "point": "perturbed_a",
-          "value": -5539.90412284245,
+          "value": -1058.96840905548,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -3675,12 +3675,12 @@
         },
         {
           "point": "perturbed_b",
-          "value": -5581.93791071875,
+          "value": -1074.92853685391,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 4.22655720440484e-16,
             "gradient": null
           },
           "cut_differences": {
@@ -3858,18 +3858,18 @@
     },
     {
       "name": "population_mixed_all_SE_length100_basis16",
-      "spread": 1.03035674681587,
+      "spread": 4.854427970713e-11,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -577.585695734138,
+          "value": -556.668472408774,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.9649092357419e-16,
+            "value": 0,
             "gradient": null
           },
           "cut_differences": {
@@ -3880,12 +3880,12 @@
         },
         {
           "point": "perturbed_a",
-          "value": -702.666368312687,
+          "value": -681.37867435221,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.29250841411363e-15,
+            "value": 1.16622616439e-15,
             "gradient": null
           },
           "cut_differences": {
@@ -3896,12 +3896,12 @@
         },
         {
           "point": "perturbed_b",
-          "value": -413.548235228639,
+          "value": -393.661368650066,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.37121362558585e-16,
+            "value": 2.88061732797614e-16,
             "gradient": null
           },
           "cut_differences": {
@@ -3970,18 +3970,18 @@
     },
     {
       "name": "backcalc_random_walk_mixed_all_SE_length100_basis16",
-      "spread": 0.6051041516114,
+      "spread": 8.5265128291212e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -97.3201384440891,
+          "value": -73.6634090247726,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 5.78146245116739e-16,
+            "value": 0,
             "gradient": null
           },
           "cut_differences": {
@@ -3992,12 +3992,12 @@
         },
         {
           "point": "perturbed_a",
-          "value": -94.5234811218035,
+          "value": -71.2603467605,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.19014546357091e-15,
+            "value": 2.35994240586238e-15,
             "gradient": null
           },
           "cut_differences": {
@@ -4008,12 +4008,12 @@
         },
         {
           "point": "perturbed_b",
-          "value": -101.287058851248,
+          "value": -77.0252252803197,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 5.55724443533697e-16,
+            "value": 1.45705234830371e-15,
             "gradient": null
           },
           "cut_differences": {
@@ -4246,25 +4246,25 @@
     },
     {
       "name": "gp_priors_all_SE_length100_basis16",
-      "spread": 1661.42402981196,
+      "spread": 4.09272615797818e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -4409.70264074127,
+          "value": -1659.25201663453,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 5.47805208281905e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_a",
-          "value": -4822.68794934679,
+          "value": -3733.66135505201,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -4276,7 +4276,7 @@
         },
         {
           "point": "perturbed_b",
-          "value": -4510.92424132175,
+          "value": -548.682050902575,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -4466,13 +4466,13 @@
     },
     {
       "name": "rt_priors_all_SE_length100_basis16",
-      "spread": 1563.51168644448,
+      "spread": 2.27373675443232e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -4367.38848674674,
+          "value": -1299.53324069253,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -4484,7 +4484,7 @@
         },
         {
           "point": "perturbed_a",
-          "value": -4731.88806784019,
+          "value": -3227.54450823045,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -4496,12 +4496,12 @@
         },
         {
           "point": "perturbed_b",
-          "value": -4557.31545065395,
+          "value": -440.423629226765,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.99524300505014e-16,
+            "value": 0,
             "gradient": null
           },
           "cut_differences": []
@@ -4686,13 +4686,13 @@
     },
     {
       "name": "matern52_all_length100_basis16",
-      "spread": 1553.49081257466,
+      "spread": 2.95585778076202e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -4365.72523180672,
+          "value": -1266.56832132827,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -4704,19 +4704,19 @@
         },
         {
           "point": "perturbed_a",
-          "value": -4725.71502782115,
+          "value": -3180.04892991737,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 4.28865472589518e-16,
             "gradient": null
           },
           "cut_differences": []
         },
         {
           "point": "perturbed_b",
-          "value": -4563.58803199976,
+          "value": -430.525927705094,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
@@ -4786,18 +4786,18 @@
     },
     {
       "name": "priors_population_forecast_SE_length100_basis16",
-      "spread": 0.509302642485295,
+      "spread": 3.75166564481333e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -623.526344628166,
+          "value": -602.490784199892,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.82036896761022e-16,
+            "value": 3.76764121998456e-16,
             "gradient": null
           },
           "cut_differences": {
@@ -4808,12 +4808,12 @@
         },
         {
           "point": "perturbed_a",
-          "value": -788.637467339743,
+          "value": -767.146990211526,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 2.01562842941674e-15,
+            "value": 1.92401833140559e-15,
             "gradient": null
           },
           "cut_differences": {
@@ -4824,12 +4824,12 @@
         },
         {
           "point": "perturbed_b",
-          "value": -421.042234059094,
+          "value": -400.515976273304,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 2.69373130333913e-16,
+            "value": 0,
             "gradient": null
           },
           "cut_differences": {
@@ -4842,18 +4842,18 @@
     },
     {
       "name": "priors_backcalc_random_walk_matern52_length100_basis16",
-      "spread": 0.604151371283812,
+      "spread": 8.5265128291212e-14,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -97.6280398118711,
+          "value": -73.9847124046259,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.72902408795413e-15,
+            "value": 0,
             "gradient": null
           },
           "cut_differences": {
@@ -4864,12 +4864,12 @@
         },
         {
           "point": "perturbed_a",
-          "value": -94.2925877133388,
+          "value": -71.040542689808,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.78954376908535e-15,
+            "value": 3.15619048599145e-15,
             "gradient": null
           },
           "cut_differences": {
@@ -4880,12 +4880,12 @@
         },
         {
           "point": "perturbed_b",
-          "value": -102.205609757966,
+          "value": -77.958130979437,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 5.5077838301731e-16,
+            "value": 1.43983699096453e-15,
             "gradient": null
           },
           "cut_differences": {
@@ -5318,18 +5318,18 @@
     },
     {
       "name": "periodic_population_forecast_length100",
-      "spread": 0.267746126961583,
+      "spread": 3.01270119962282e-12,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -465.499107287782,
+          "value": -445.001929892422,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 0,
+            "value": 2.54902120600774e-16,
             "gradient": null
           },
           "cut_differences": {
@@ -5340,12 +5340,12 @@
         },
         {
           "point": "perturbed_a",
-          "value": -598.5403157048,
+          "value": -577.775392182475,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 2.08585675088032e-15,
+            "value": 2.16069174990685e-15,
             "gradient": null
           },
           "cut_differences": {
@@ -5356,12 +5356,12 @@
         },
         {
           "point": "perturbed_b",
-          "value": -311.284526395929,
+          "value": -291.035474437057,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 3.64048898079179e-16,
+            "value": 0,
             "gradient": null
           },
           "cut_differences": {
@@ -5374,18 +5374,18 @@
     },
     {
       "name": "periodic_backcalc_random_walk_length100",
-      "spread": 0.598379328102197,
+      "spread": 1.27897692436818e-13,
       "gradient_exception": false,
       "value_exception": false,
       "points": [
         {
           "point": "original",
-          "value": -104.645755861456,
+          "value": -80.9239180076961,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 5.38056814467328e-16,
+            "value": 2.08156861548546e-15,
             "gradient": null
           },
           "cut_differences": {
@@ -5396,12 +5396,12 @@
         },
         {
           "point": "perturbed_a",
-          "value": -102.550765303975,
+          "value": -79.2194195418768,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.09788505558492e-15,
+            "value": 7.0859922928181e-16,
             "gradient": null
           },
           "cut_differences": {
@@ -5412,12 +5412,12 @@
         },
         {
           "point": "perturbed_b",
-          "value": -108.067666455959,
+          "value": -83.7474492740969,
           "gradient": "NA",
           "residual_abs": "NA",
           "residual_scaled": "NA",
           "native_difference": {
-            "value": 1.04235142655704e-15,
+            "value": 1.34147798777897e-15,
             "gradient": null
           },
           "cut_differences": {
@@ -5486,5 +5486,5 @@
     }
   ],
   "errors": [],
-  "failures": ["week7_nb2_matern32 spread", "week3_poisson_gp_off spread", "week2_nb2_nonstationary_hold spread", "week7_nb2_SE_length100_basis16 spread", "week7_nb2_empty_observations spread", "all_matern32 spread", "all_reversed_nonstationary_hold spread", "all_SE_length100_basis16 spread", "all_composed_SE_length100_basis16 spread", "all_estimated_SE_length100_basis16 spread", "all_truncated_SE_length100_basis16 spread", "accumulate7_week_estimated_nb2_SE spread", "all_accumulated_SE_length100_basis16 spread", "lognormal_all_SE_length100_basis16 spread", "gamma_large_shape_all_SE_length100_basis16 spread", "weibull_large_shape_all_SE_length100_basis16 spread", "mixed_all_SE_length100_basis16 spread", "pop_all_SE_length100_basis16 spread", "backcalc_parametric_gt_SE_length100_basis16 spread", "population_mixed_all_SE_length100_basis16 spread", "backcalc_random_walk_mixed_all_SE_length100_basis16 spread", "gp_priors_all_SE_length100_basis16 spread", "rt_priors_all_SE_length100_basis16 spread", "matern52_all_length100_basis16 spread", "priors_population_forecast_SE_length100_basis16 spread", "priors_backcalc_random_walk_matern52_length100_basis16 spread", "periodic_population_forecast_length100 spread", "periodic_backcalc_random_walk_length100 spread"]
+  "failures": []
 }
