@@ -8,20 +8,21 @@ Its [check against Stan](evidence/rkppl/README.md) covers the program
 natively and compiled, with its static-Enzyme gradient. Another `@rkppl`
 program with its own priors [reuses its kernels](reuse/README.md) by
 including the file into a module. The
-[package integration](package/README.md) generates its private density,
-gradient, basis and trajectory cuts for EpiNow2's own package. It, the NB2
-generator and the depletion check still read the hand-written kernel
+[package integration](package/README.md) vendors the program's compiled
+density, gradient, data entry and trajectories into EpiNow2's own package.
+The NB2 generator and the depletion check still read the hand-written kernel
 `primary_rt_delay`, so they regenerate only from `dd5fd4a1` until they move
-to the program's C++. Gradients use ordinary static Enzyme differentiation.
-Sizes and numerical settings remain runtime inputs. Validation uses fixed
-points, with no fits or sampler chains.
+to the program's C++. Static Enzyme differentiates the program, applying the
+derivative rules ReactiveKernels registers for six functions. Sizes
+and numerical settings remain runtime inputs. Validation uses fixed points,
+with no fits or sampler chains.
 
 `inst/dev` is excluded from EpiNow2 source packages. The package integration
 places generated C in the root `src` directory and provenance in `inst/rk`.
 It adds no exported function or backend option and does not change the model
-used by `estimate_infections()`. The earlier generation was withdrawn from the
-package (`194243bc`) until the ReactiveKernelsPPL model's C++ entries are
-adopted; commit `4e276633` is the last that carries it.
+used by `estimate_infections()`. It replaces an earlier generation from the
+hand-written kernel, withdrawn in `194243bc`; commit `4e276633` is the last
+that carries it.
 
 ## Historical experiments
 
