@@ -46,6 +46,16 @@ counts as orange dots. A table view lists every value. The page also shows:
     (`accumulate` mask and `accumulate_span`), and cumulative series with
     printed 24h counts (`harmonisation_breaks` preserving cumulative
     conservation without spiking recent $R_t$).
+    It also reads spreadsheet exports in other locales, such as French Excel:
+    the delimiter (`,`, `;` or tab) is sniffed from the header or taken from
+    a `sep=` line, dates may be `DD/MM/YYYY` or `MM/DD/YYYY`, a `;`-separated
+    file uses decimal commas, and French column names (`cas_confirmes`,
+    `cumul_confirmes`, accents optional) are recognised. A day/month order
+    that no date proves (every field at most 12) throws an error with
+    `code === "ambiguous_date_order"` until the caller passes
+    `{ dateOrder: "dmy" }` or `{ dateOrder: "mdy" }`. The returned
+    `detected` field says how the file was read, for example
+    "semicolon-separated, day/month/year dates, decimal comma".
   - `prepareEpiNow2Data(...)`, `prepareInputs(...)` and `presetToOptions(...)`
     expose both the full option-builder surface and the `{ data, axis }`
     WebAssembly runner input record for parametric or pre-discretized delay

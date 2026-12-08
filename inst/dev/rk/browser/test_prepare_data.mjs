@@ -219,6 +219,114 @@ const sumCases = obsCum.cases.reduce((a, b) => a + b, 0);
 const sumBacklog = obsCum.harmonisation_breaks.reduce((a, b) => a + b.harmonisation_backlog, 0);
 assert.equal(sumCases + sumBacklog, 285 - 140, "cumulative conservation identity");
 
+// 2d. Spreadsheet exports in other locales read as the ISO comma-separated files above
+const withoutDetected = ({ detected, ...ob }) => ob;
+assert.deepEqual(obsCum.detected, {
+  delimiter: ",",
+  decimalSeparator: ".",
+  dateOrder: "ymd",
+  columns: { date: "date", count: "new_confirmed_24h", cumulative: "cumulative_confirmed" },
+  summary: "comma-separated, year-month-day dates",
+});
+
+// French-locale Excel ("CSV UTF-8"): byte-order mark, `;`, DD/MM/YYYY, accented
+// headers, decimal commas and thousands grouped with (narrow) no-break spaces.
+const frenchCumCsv = [
+  "﻿Date;Cumul confirmés;Cas confirmés",
+  "18/11/2026;140;11",
+  "19/11/2026;148;8,0",
+  "22/11/2026;182;",
+  "23/11/2026;294;16",
+  "24/11/2026;290;4",
+  "26/11/2026;285;",
+].join("\r\n");
+const obsFrenchCum = csvToEpiNow2Obs(frenchCumCsv);
+assert.deepEqual(withoutDetected(obsFrenchCum), withoutDetected(obsCum), "French cumulative CSV");
+assert.deepEqual(obsFrenchCum.detected, {
+  delimiter: ";",
+  decimalSeparator: ",",
+  dateOrder: "dmy",
+  columns: { date: "Date", count: "Cas confirmés", cumulative: "Cumul confirmés" },
+  summary: "semicolon-separated, day/month/year dates, decimal comma",
+});
+const frenchGroupedCsv = [
+  "date;cas_confirmes;cumul_confirmes",
+  "30/11/2026;12;1 234",
+  "01/12/2026;7;1 241",
+  "02/12/2026;3;1 244",
+].join("\n");
+assert.deepEqual(csvToEpiNow2Obs(frenchGroupedCsv).raw_cum_steps, [7, 3]);
+
+// Excel's `sep=` line, DD-MM-YYYY with a time of day, and quoted fields.
+const sepLineCsv = [
+  "sep=;",
+  "jour;confirmes",
+  "28-11-2026 00:00;12",
+  '"30-11-2026";"25"',
+  "03-12-2026;39",
+  "05-12-2026;22",
+].join("\n");
+const obsSepLine = csvToEpiNow2Obs(sepLineCsv);
+assert.deepEqual(withoutDetected(obsSepLine), withoutDetected(obsDailyGap), "sep= line CSV");
+assert.equal(obsSepLine.detected.delimiter, ";");
+
+// Tab-separated, and US month/day/year inferred from a day above 12.
+const tabCsv = sitrepCsv.replaceAll(",", "\t");
+assert.deepEqual(withoutDetected(csvToEpiNow2Obs(tabCsv)), withoutDetected(obsDailyGap));
+assert.equal(csvToEpiNow2Obs(tabCsv).detected.summary, "tab-separated, year-month-day dates");
+const usCsv = ["date,cases", "11/28/2026,12", "11/30/2026,25", "12/3/2026,39", "12/5/2026,22"].join(
+  "\n",
+);
+const obsUs = csvToEpiNow2Obs(usCsv);
+assert.deepEqual(withoutDetected(obsUs), withoutDetected(obsDailyGap), "MM/DD/YYYY CSV");
+assert.equal(obsUs.detected.dateOrder, "mdy");
+
+// An order no date proves is refused until `dateOrder` says which.
+const ambiguousCsv = ["date;cas", "01/11/2026;5", "02/11/2026;7", "03/11/2026;4"].join("\n");
+assert.throws(
+  () => csvToEpiNow2Obs(ambiguousCsv),
+  (err) => err.code === "ambiguous_date_order" && /dateOrder/.test(err.message),
+);
+const obsDmy = csvToEpiNow2Obs(ambiguousCsv, { dateOrder: "dmy" });
+assert.deepEqual(obsDmy.dates, ["2026-11-01", "2026-11-02", "2026-11-03"]);
+assert.equal(obsDmy.detected.dateOrder, "dmy");
+const obsMdy = csvToEpiNow2Obs(ambiguousCsv, { dateOrder: "mdy" });
+assert.equal(obsMdy.dates[0], "2026-01-11");
+assert.equal(obsMdy.t_length, 60);
+assert.deepEqual(
+  parseCaseSeriesCsv(ambiguousCsv, { dateOrder: "dmy", fillGaps: "drop" }).map((r) => r.date),
+  ["2026-11-01", "2026-11-02", "2026-11-03"],
+);
+
+// Refusals: contradictory day/month order, dates that are not calendar dates
+// in the given order, two-digit years, `.`-grouped thousands beside a decimal
+// comma, and unknown options.
+assert.throws(
+  () => csvToEpiNow2Obs(["date,cases", "13/11/2026,1", "11/14/2026,2"].join("\n")),
+  /mix day\/month\/year \(row 2: "13\/11\/2026"\) and month\/day\/year \(row 3: "11\/14\/2026"\)/,
+);
+assert.throws(
+  () => csvToEpiNow2Obs(["date;cas", "13/11/2026;1"].join("\n"), { dateOrder: "mdy" }),
+  /row 2: date "13\/11\/2026" is not a calendar date when read as month\/day\/year/,
+);
+assert.throws(
+  () => csvToEpiNow2Obs(["date;cas", "31/02/2026;1"].join("\n")),
+  /not a calendar date when read as day\/month\/year/,
+);
+assert.throws(
+  () => csvToEpiNow2Obs(["date;cas", "13/11/26;1"].join("\n")),
+  /row 2: date "13\/11\/26" is not YYYY-MM-DD, DD\/MM\/YYYY or MM\/DD\/YYYY/,
+);
+assert.throws(
+  () => csvToEpiNow2Obs(["date;cas", "13/11/2026;1.234"].join("\n")),
+  /row 2: count "1\.234" is ambiguous in a semicolon-separated file/,
+);
+assert.throws(
+  () => csvToEpiNow2Obs(["date;deces", "13/11/2026;1"].join("\n")),
+  /columns found \(read as semicolon-separated\): date, deces/,
+);
+assert.throws(() => csvToEpiNow2Obs(sitrepCsv, { dateOrder: "dm" }), /dateOrder must be/);
+
 // 3. Direct consumption of `epinow2_obs` by `prepareEpiNow2Data`, `presetToOptions`, and `prepareInputs`
 const grid = parseCaseSeriesCsv(sitrepCsv);
 assert.equal(grid.length, 8);
