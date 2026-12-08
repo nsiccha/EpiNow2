@@ -165,6 +165,11 @@
 
 - Added developer checks for RK/Enzyme densities and gradients in source and
   binary R packages.
+- The developer browser CSV reader, `csvToEpiNow2Obs()` in
+  `inst/dev/rk/browser/prepare_data.mjs`, now reads French-locale spreadsheet
+  exports (`;` delimiters, day/month/year dates, decimal commas and French
+  column names), refuses a day/month order no date proves, and reports how it
+  read the file.
 - Pinned the `stan-model-benchmark` workflow to Ubuntu 24.04, as already done for the touchstone workflow. The benchmark chains failed on the newer `ubuntu-latest` image.
 - Removed redundant namespace qualification (`pkg::fn`) on imported functions across the package, and excluded `data-raw` from linting, so `lintr` passes cleanly.
 - Shortened verbose inline comments across the package, moving rationale worth keeping into roxygen documentation instead.
