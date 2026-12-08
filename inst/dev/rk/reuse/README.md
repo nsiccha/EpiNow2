@@ -32,8 +32,9 @@ end
   ReactiveKernelsPPL, ReactiveKernelsDistributionKernels and
   SpecialFunctions, which the consumer's environment must provide.
   [`../evidence/rkppl/setup.sh`](../evidence/rkppl/setup.sh) resolves one;
-  the check below ran with `setup.sh cbc92f811 0dfbbbbc` (RK 0.1.565, RKPPL
-  0.1.371, Enzyme.jl dogfood `0dfbbbbc`) on Julia 1.10.12.
+  the checks below ran with `setup.sh cbc92f811 0dfbbbbc` (RK 0.1.565, RKPPL
+  0.1.371) and `setup.sh ac64db57b 0dfbbbbc` (RK 0.1.575, RKPPL 0.1.377),
+  both with Enzyme.jl dogfood `0dfbbbbc`, on Julia 1.10.12.
 - **Pin it by commit.** Outside a checkout, fetch the one file at an EpiNow2
   commit,
   `https://raw.githubusercontent.com/nsiccha/EpiNow2/<commit>/inst/dev/rk/generated/primary.jl`,
@@ -161,8 +162,14 @@ mathematics directly in 256-bit BigFloat: primary-censored masses from
 closed-form integrals of the delay CDF, the HSGP, Newton's growth rate,
 renewal, report convolution and the negative binomial. It shares no code
 with the kernels or with FlatPPL. Its gradient is central differences at
-`h = 1e-30`. Points are in FlatPPL's coordinates; each is mapped onto the
-program's coordinates through its constrained value.
+`h = 1e-30`. The program samples Stan 2.37+'s simplex coordinates (RKPPL
+0.1.377 and later); FlatPPL samples the weekday share's stick-breaking ones.
+The referee evaluates either (`simplex = :isometric` or `:stick_breaking`),
+and a point moves between them through its constrained value. Gated points
+are in the program's coordinates, and the check requires the program's
+coordinates of the referee's constrained point to equal the referee's.
+FlatPPL's probes are in FlatPPL's coordinates and are compared with the
+referee there.
 
 ```sh
 julia --project=ENV inst/dev/rk/reuse/check.jl \
@@ -175,7 +182,9 @@ julia --project=ENV inst/dev/rk/reuse/check.jl \
 points in its coordinates. [`results.json`](results.json) holds the gated
 run below.
 
-Results at EpiNow2 `534709ae`, with the environment above:
+Results at EpiNow2 `534709ae`, RK `cbc92f811` (RKPPL 0.1.371, whose simplex
+was stick-breaking with a constant offset from FlatPPL's), before the
+referee took Stan's simplex transform:
 
 - **Gated: FlatPPL's initial point and four seeded points around it** (the
   initial coordinates plus 0.5 times standard normal draws). Against the
@@ -191,6 +200,25 @@ Results at EpiNow2 `534709ae`, with the environment above:
   referee within 2.0e-15 relative in value and 2.2e-12 in gradient at the
   first point, and within 1.7e-10 and 4.5e-7 at the second, for the reason
   below.
+
+At RK `ac64db57b` (RKPPL 0.1.377, Stan's simplex coordinates), with the
+referee's Stan transform, everything except the program's gradient is
+checked: native Enzyme reverse cannot yet take the program's gradient on
+current RK (below).
+
+- **Gated points:** the program's coordinates equal the referee's within
+  2.7e-16 relative to 1 + |coordinate|, so the referee's sum-to-zero map is
+  the program's. The log density agrees within 1.2e-13 relative, and R, the
+  infections and the reports within 1.9e-13. The growth rate agrees within
+  9.0e-15.
+- **FlatPPL's probes, in FlatPPL's coordinates:** FlatPPL agrees with the
+  referee within 8.8e-11 absolute in value and 1.8e-13 in gradient, as
+  before. The program, at the same constrained points, agrees within
+  2.0e-15 and 1.7e-10 relative in value.
+
+`results.json` holds the complete gated run at RK `cbc92f811`, gradient
+included; the complete run at RKPPL 0.1.377 replaces it once the gradient
+can be taken.
 
 ## Known limitations
 
@@ -216,10 +244,22 @@ Results at EpiNow2 `534709ae`, with the environment above:
   any one of them alone differentiates, and the values are right either
   way. The example needs `restricted` anyway. ReactiveKernels snag
   `rkppl-truncated-bc9fa82c`.
-- **Simplex coordinates.** RKPPL's stick-breaking coordinates for
-  `Dirichlet` differ from FlatPPL's (Stan's classic transform) by
-  `2 log(K - k)` in coordinate `k`, so `u = 0` maps to `[0.857, 0.119, …]`
-  rather than the uniform simplex. Map points by their constrained value
-  (`unconstrain`). The log-Jacobians agree at the same simplex, and the
-  gradients agree entry by entry, as the offset is constant. RKPPL's simplex
-  coordinates are ReactiveKernels snag `rkppl-simplex-co-e8d1963b`.
+- **Simplex coordinates.** From RKPPL 0.1.377 a `Dirichlet` samples Stan
+  2.37+'s coordinates: the softmax of the isometric sum-to-zero map, with
+  log-Jacobian `sum(log p) + log(K) / 2` (ReactiveKernels snag
+  `rkppl-simplex-co-e8d1963b`). FlatPPL samples Stan's classic
+  stick-breaking ones. The two are no longer a translation of each other:
+  map points by their constrained value (`unconstrain`), and compare
+  densities and gradients each in its own coordinates. `u = 0` is the
+  uniform simplex in both. RKPPL 0.1.376 and earlier sampled stick-breaking
+  coordinates offset from FlatPPL's by `2 log(K - k)` in coordinate `k`.
+- **Native Enzyme reverse on current RK.** At RK 0.1.569 and 0.1.575 the
+  program's first gradient throws `EnzymeNoTypeError`, on Enzyme.jl dogfood
+  `0dfbbbbc` and `8c0e6a99` alike; RK `cbc92f811` (0.1.565) differentiates
+  it. Enzyme's handler traced it with verbose errors to "Cannot deduce type
+  of memset": LLVM zeroes a run of the program's context fields with one
+  `memset` addressed past a field, which libEnzyme cannot type. The fix is
+  Enzyme snag `reverse-memset-a-6680a30f` (libEnzyme `79fcbd73`, user GO
+  `17yn9oq`), followed here by ReactiveKernels snag
+  `rkppl-truncated-bc9fa82c`. EpiNow2's own `epinow2` program
+  differentiates at RK 0.1.575.
