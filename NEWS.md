@@ -72,6 +72,8 @@
 - Rewrote the developer RK model as one ReactiveKernelsPPL program, checked
   against Stan's reference points natively and as compiled C++ called through
   ReactiveKernels' R bindings.
+- Extended the developer RK model's checks against Stan to the day-of-week
+  effect, now that ReactiveKernelsPPL samples Stan's simplex coordinates.
 - Documented how another ReactiveKernelsPPL program with its own priors
   reuses the developer RK model's delay, GP, growth, renewal and reporting
   kernels, with a worked example checked against a high-precision reference.
