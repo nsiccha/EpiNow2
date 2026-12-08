@@ -8,7 +8,7 @@
 // - Truncated / untruncated prior quantiles call `@kernel truncated_prior_quantiles`
 // - Riutort-Mayol (2023) HSGP `(M, L)` settings call `@kernel gp_basis_settings`
 //
-// Also provides the single shared `csvToEpiNow2Obs(csvText)` parser implementing
+// Also provides the single shared `csvToEpiNow2Obs(csvText, options)` parser implementing
 // the `epinow2_obs` multi-day reporting accumulation and cumulative-vs-24h
 // harmonisation-break contract, plus `prepareInputs(...)` for compiled
 // WebAssembly model runners.
@@ -624,16 +624,172 @@ function addDayOfWeek(isoDates, weekEffect) {
 
 // --- Shared `csvToEpiNow2Obs` (`epinow2_obs` multi-day & cumulative series parser) ---
 
+const CSV_DELIMITER_NAMES = { ",": "comma", ";": "semicolon", "\t": "tab" };
+const DATE_ORDER_NAMES = {
+  ymd: "year-month-day",
+  dmy: "day/month/year",
+  mdy: "month/day/year",
+};
+
+// Column aliases, compared after `normaliseCsvHeader` (case, accents, spaces
+// and hyphens ignored); the first alias present in the header wins.
+const DATE_HEADERS = ["date", "report_date", "day", "jour", "date_rapport", "date_notification"];
+const COUNT_HEADERS = [
+  "confirm",
+  "cases",
+  "count",
+  "confirmed",
+  "new_confirmed_24h",
+  "new_cases",
+  "cases_24h",
+  "cas_confirmes",
+  "confirmes",
+  "nouveaux_cas_confirmes",
+  "nouveaux_cas",
+  "cas",
+];
+const CUMULATIVE_HEADERS = [
+  "cumulative_confirmed",
+  "cum_confirmed",
+  "confirmed_cum",
+  "cumulative",
+  "total_cases",
+  "cases_cum",
+  "cumul_confirmes",
+  "cas_confirmes_cumules",
+  "cas_cumules",
+  "cumul_cas",
+  "cumul",
+  "total_cas",
+];
+
+const YEAR_FIRST_DATE = /^(\d{4})([-/.])(\d{1,2})\2(\d{1,2})$/;
+const YEAR_LAST_DATE = /^(\d{1,2})([-/.])(\d{1,2})\2(\d{4})$/;
+// Spreadsheet and ISO date-time cells keep only their calendar date.
+const TIME_OF_DAY = /[ T]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/;
+// Thousands grouped with a space, no-break space or narrow no-break space, as
+// French-locale spreadsheets write them.
+const SPACE_GROUPED = /^\d{1,3}(?:[   ]\d{3})+(?:[.,]\d+)?$/;
+const DOT_GROUPED = /^\d{1,3}(?:\.\d{3})+$/;
+
+function normaliseCsvHeader(name) {
+  return name
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[\s-]+/g, "_");
+}
+
+// Splits one CSV record, honouring double-quoted fields (`""` is a literal quote).
+function splitCsvLine(line, delimiter) {
+  const fields = [];
+  let field = "";
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quoted) {
+      if (c !== '"') {
+        field += c;
+      } else if (line[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else {
+        quoted = false;
+      }
+    } else if (c === '"') {
+      quoted = true;
+    } else if (c === delimiter) {
+      fields.push(field.trim());
+      field = "";
+    } else {
+      field += c;
+    }
+  }
+  fields.push(field.trim());
+  return fields;
+}
+
+// The candidate splitting the header into the most columns; ties keep the
+// earlier candidate.
+function sniffCsvDelimiter(header) {
+  let best = ",";
+  let bestColumns = 1;
+  for (const d of [",", ";", "\t"]) {
+    const n = splitCsvLine(header, d).length;
+    if (n > bestColumns) {
+      best = d;
+      bestColumns = n;
+    }
+  }
+  return best;
+}
+
+function splitCsvDate(raw) {
+  const s = raw.replace(TIME_OF_DAY, "");
+  let m = YEAR_FIRST_DATE.exec(s);
+  if (m) return { y: Number(m[1]), m: Number(m[3]), d: Number(m[4]) };
+  m = YEAR_LAST_DATE.exec(s);
+  if (m) return { y: Number(m[4]), a: Number(m[1]), b: Number(m[3]) };
+  return null;
+}
+
+// Day/month order of the year-last dates: the caller's `dateOrder`, else the
+// order any field above 12 proves. An order the data cannot prove is refused,
+// because reading 01/11 as 11 January instead of 1 November moves the series
+// by months without any other sign.
+function resolveDateOrder(rows, dateOrder) {
+  const yearLast = rows.filter((r) => r.parts.a !== undefined);
+  if (yearLast.length === 0) return "ymd";
+  if (dateOrder) return dateOrder;
+  const dayFirst = yearLast.find((r) => r.parts.a > 12);
+  const monthFirst = yearLast.find((r) => r.parts.b > 12);
+  if (dayFirst && monthFirst) {
+    throw new Error(
+      `dates mix day/month/year (row ${dayFirst.lineNo}: "${dayFirst.rawDate}") ` +
+        `and month/day/year (row ${monthFirst.lineNo}: "${monthFirst.rawDate}")`,
+    );
+  }
+  if (dayFirst) return "dmy";
+  if (monthFirst) return "mdy";
+  const err = new Error(
+    `every date (such as "${yearLast[0].rawDate}") reads as both day/month/year and ` +
+      `month/day/year; say which with { dateOrder: "dmy" } (day/month) or ` +
+      `{ dateOrder: "mdy" } (month/day)`,
+  );
+  err.code = "ambiguous_date_order";
+  throw err;
+}
+
+function csvDateToIso({ parts, rawDate, lineNo }, order) {
+  let { y, m, d } = parts;
+  if (parts.a !== undefined) {
+    [d, m] = order === "dmy" ? [parts.a, parts.b] : [parts.b, parts.a];
+  }
+  const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  try {
+    parseIsoDateUtc(iso);
+  } catch {
+    throw new Error(
+      `row ${lineNo}: date "${rawDate}" is not a calendar date when read as ` +
+        DATE_ORDER_NAMES[order],
+    );
+  }
+  return iso;
+}
+
 /**
  * Parses a case-count CSV into the `epinow2_obs` observation contract
  * (`{ dates, t_length, case_times, cases, accumulate, any_accumulate,
- * accumulate_span, raw_cum_steps, harmonisation_breaks }`):
+ * accumulate_span, raw_cum_steps, harmonisation_breaks, detected }`):
  *
  * - Daily series (`confirm` / `cases` / `count` / `confirmed` / `new_confirmed_24h` /
- *   `new_cases`): blank / `NA` cells or omitted calendar dates mark unreported days
+ *   `new_cases`, or French `cas_confirmes` / `confirmes` / `nouveaux_cas` / `cas`):
+ *   blank / `NA` cells or omitted calendar dates mark unreported days
  *   (`accumulate[t - 1] = 1`), rolling their modelled reports into the next report.
  * - Cumulative series (`cumulative_confirmed` / `cum_confirmed` / `confirmed_cum` /
- *   `cumulative`, with optional printed 24h count):
+ *   `cumulative`, or French `cumul_confirmes` / `cas_cumules` / `cumul_cas`, with
+ *   optional printed 24h count):
  *   1. Single-day step (`gap === 1`) with a printed 24h count observes that count,
  *      recording any excess/deficit `step - obs` in `harmonisation_breaks`.
  *   2. Multi-day step (`gap > 1`) observes `step` unless a printed 24h count exceeds
@@ -642,64 +798,118 @@ function addDayOfWeek(isoDates, weekEffect) {
  *   3. Step without a printed 24h count observes `max(0, step)`, recording a
  *      `downward_correction` break when `step < 0`.
  *   Conserves `cum_end - cum_baseline === sum(cases) + sum(harmonisation_backlog)`.
+ *
+ * Spreadsheet exports in other locales read as well:
+ * - The delimiter (`,`, `;` or tab) is sniffed from the header, or taken from an
+ *   Excel `sep=` first line or the `delimiter` option. Quoted fields and a UTF-8
+ *   byte-order mark are accepted.
+ * - Header names ignore case, accents, spaces and hyphens (`Cas confirmés`
+ *   matches `cas_confirmes`).
+ * - Dates are `YYYY-MM-DD` (or `/`, `.` separated), `DD/MM/YYYY` or `MM/DD/YYYY`
+ *   (or `-`, `.` separated), optionally followed by a time of day. Day/month
+ *   order is inferred from any field above 12; when no date proves it, the
+ *   parser throws an error with `code === "ambiguous_date_order"` unless the
+ *   `dateOrder` option (`"dmy"` or `"mdy"`) says which.
+ * - In a `;`-separated file `,` is the decimal separator. Thousands grouped with
+ *   spaces are accepted in any file; `.`-grouped thousands in a `;`-separated
+ *   file are refused as ambiguous.
+ *
+ * `detected` records how the file was read: `{ delimiter, decimalSeparator,
+ * dateOrder, columns: { date, count, cumulative }, summary }`, where `summary`
+ * reads, for example, "semicolon-separated, day/month/year dates, decimal comma".
  */
-export function csvToEpiNow2Obs(csvText, { source = "local" } = {}) {
+export function csvToEpiNow2Obs(
+  csvText,
+  { source = "local", delimiter: delimiterOption = null, dateOrder = null } = {},
+) {
+  if (dateOrder !== null && dateOrder !== "dmy" && dateOrder !== "mdy") {
+    throw new Error(`dateOrder must be "dmy" or "mdy", got ${JSON.stringify(dateOrder)}`);
+  }
+  const oneChar = typeof delimiterOption === "string" && delimiterOption.length === 1;
+  if (delimiterOption !== null && !oneChar) {
+    throw new Error(`delimiter must be one character, got ${JSON.stringify(delimiterOption)}`);
+  }
   const lines = String(csvText ?? "")
+    .replace(/^﻿/, "")
     .split(/\r?\n/)
-    .map((s) => s.trim())
-    .filter((s) => s && !s.startsWith("#"));
+    .map((text, i) => ({ text, lineNo: i + 1 }))
+    .filter(({ text }) => text.trim() && !text.trim().startsWith("#"));
+  const sepLine = lines.length > 0 ? /^sep=(.)$/i.exec(lines[0].text.replace(/ +$/, "")) : null;
+  if (sepLine) lines.shift();
   if (lines.length < 2) {
     throw new Error("need a header line and at least one row");
   }
-  const head = lines[0].toLowerCase().split(",").map((s) => s.trim());
-  const col = (...names) => names.map((n) => head.indexOf(n)).find((i) => i >= 0);
-  const di = col("date", "report_date", "day");
-  const ci = col(
-    "confirm",
-    "cases",
-    "count",
-    "confirmed",
-    "new_confirmed_24h",
-    "new_cases",
-    "cases_24h",
-  );
-  const ki = col(
-    "cumulative_confirmed",
-    "cum_confirmed",
-    "confirmed_cum",
-    "cumulative",
-    "total_cases",
-    "cases_cum",
-  );
+  const delimiter = delimiterOption ?? sepLine?.[1] ?? sniffCsvDelimiter(lines[0].text);
+  const delimiterName = CSV_DELIMITER_NAMES[delimiter] ?? `"${delimiter}"`;
+  const decimalSeparator = delimiter === ";" ? "," : ".";
+
+  const headRaw = splitCsvLine(lines[0].text, delimiter);
+  const head = headRaw.map(normaliseCsvHeader);
+  const col = (names) => names.map((n) => head.indexOf(n)).find((i) => i >= 0);
+  const di = col(DATE_HEADERS);
+  const ci = col(COUNT_HEADERS);
+  const ki = col(CUMULATIVE_HEADERS);
   if (di === undefined || (ci === undefined && ki === undefined)) {
     throw new Error(
-      `columns found: ${head.join(", ")}; need date and confirm (daily counts) or cumulative_confirmed`,
+      `columns found (read as ${delimiterName}-separated): ${headRaw.join(", ")}; need date and ` +
+        `confirm (daily counts) or cumulative_confirmed (French: cas_confirmes or cumul_confirmes)`,
     );
   }
 
-  const parseCell = (fields, idx, rowIdx, what) => {
-    const raw = idx === undefined ? "" : (fields[idx] ?? "").trim();
+  const parseCell = (fields, idx, lineNo, what) => {
+    const raw = idx === undefined ? "" : (fields[idx] ?? "");
     if (raw === "" || /^na$/i.test(raw)) return null;
-    const x = Number(raw);
+    let s = SPACE_GROUPED.test(raw) ? raw.replace(/[   ]/g, "") : raw;
+    if (decimalSeparator === ",") {
+      if (DOT_GROUPED.test(s)) {
+        throw new Error(
+          `row ${lineNo}: ${what} "${raw}" is ambiguous in a ${delimiterName}-separated file ` +
+            `("." may group thousands); write it without a thousands separator`,
+        );
+      }
+      s = s.replace(",", ".");
+    }
+    const x = Number(s);
     if (!Number.isFinite(x) || x < 0) {
-      throw new Error(`row ${rowIdx + 2}: ${what} "${raw}" is not a non-negative number`);
+      throw new Error(`row ${lineNo}: ${what} "${raw}" is not a non-negative number`);
     }
     return Math.round(x);
   };
 
-  const rows = lines
-    .slice(1)
-    .map((line, n) => {
-      const f = line.split(",");
-      const date = (f[di] ?? "").trim();
-      parseIsoDateUtc(date);
-      return {
-        date,
-        count: parseCell(f, ci, n, "count"),
-        cum: parseCell(f, ki, n, "cumulative count"),
-      };
-    })
+  const parsed = lines.slice(1).map(({ text, lineNo }) => {
+    const f = splitCsvLine(text, delimiter);
+    const rawDate = f[di] ?? "";
+    const parts = splitCsvDate(rawDate);
+    if (parts === null) {
+      throw new Error(
+        `row ${lineNo}: date "${rawDate}" is not YYYY-MM-DD, DD/MM/YYYY or MM/DD/YYYY`,
+      );
+    }
+    return {
+      lineNo,
+      rawDate,
+      parts,
+      count: parseCell(f, ci, lineNo, "count"),
+      cum: parseCell(f, ki, lineNo, "cumulative count"),
+    };
+  });
+  const order = resolveDateOrder(parsed, dateOrder);
+  const rows = parsed
+    .map((r) => ({ date: csvDateToIso(r, order), count: r.count, cum: r.cum }))
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const detected = {
+    delimiter,
+    decimalSeparator,
+    dateOrder: order,
+    columns: {
+      date: headRaw[di],
+      count: ci === undefined ? null : headRaw[ci],
+      cumulative: ki === undefined ? null : headRaw[ki],
+    },
+    summary:
+      `${delimiterName}-separated, ${DATE_ORDER_NAMES[order]} dates` +
+      (decimalSeparator === "," ? ", decimal comma" : ""),
+  };
 
   const reports = [];
   const breaks = [];
@@ -790,6 +1000,7 @@ export function csvToEpiNow2Obs(csvText, { source = "local" } = {}) {
     any_accumulate: accumulate.some((a) => a !== 0) ? 1 : 0,
     accumulate_span,
     harmonisation_breaks: breaks,
+    detected,
   };
   if (raw_cum_steps.length > 0) out.raw_cum_steps = raw_cum_steps;
   return out;
@@ -844,8 +1055,8 @@ export function obsToDailyGrid(obs) {
   }));
 }
 
-export function parseCaseSeriesCsv(csvText, { fillGaps = "accumulate" } = {}) {
-  const obs = csvToEpiNow2Obs(csvText);
+export function parseCaseSeriesCsv(csvText, { fillGaps = "accumulate", ...csvOptions } = {}) {
+  const obs = csvToEpiNow2Obs(csvText, csvOptions);
   const grid = obsToDailyGrid(obs);
   if (fillGaps === "accumulate") return grid;
   return grid.filter((r) => r.confirm !== null);
