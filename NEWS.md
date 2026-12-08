@@ -74,6 +74,8 @@
   ReactiveKernels' R bindings.
 - Extended the developer RK model's checks against Stan to the day-of-week
   effect, now that ReactiveKernelsPPL samples Stan's simplex coordinates.
+- Checked the developer RK model's compiled gradient, from static Enzyme
+  through portable C called from R, against Stan's reference points.
 - Documented how another ReactiveKernelsPPL program with its own priors
   reuses the developer RK model's delay, GP, growth, renewal and reporting
   kernels, with a worked example checked against a high-precision reference.
