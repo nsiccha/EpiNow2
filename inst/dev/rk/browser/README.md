@@ -29,6 +29,31 @@ counts as orange dots. A table view lists every value. The page also shows:
     It also records Stan's `R`, `infections`, `reports` and `obs_reports` at
     those vectors.
   - It writes `inputs.json`.
+- `prepare_data.mjs`, `epinow2_prepare.wasm`, `epinow2_prepare.bindings.mjs`,
+  `build_prepare_wasm.jl` and `test_prepare_data.mjs` assemble the `@rkppl`
+  model's 74-field data record (`../generated/primary.jl`) and deterministic
+  unconstrained starting draws directly in JavaScript (browser or Node, zero
+  R/Stan runtime and zero duplicated special-function math in JS):
+  - Fixed primary-censored lognormal/gamma/Weibull delay PMFs, truncated prior
+    quantiles (`default_cdf_max` and `gp_ls_quantiles`), and Riutort-Mayol
+    (2023) HSGP `(gp_M, gp_L)` settings execute EpiNow2's own `@kernel`s
+    (`parametric_delay_pmf` in `../generated/primary.jl` and
+    `truncated_prior_quantiles` / `gp_basis_settings` in
+    `../generated/prepare_data.jl`) compiled to `epinow2_prepare.wasm` via
+    `ReactiveKernels.cpp_entry` and `cpp_wasm_bindings`.
+  - `csvToEpiNow2Obs(csvText)` implements the shared `epinow2_obs` observation
+    contract across daily series, blank-day / multi-day SitRep gaps
+    (`accumulate` mask and `accumulate_span`), and cumulative series with
+    printed 24h counts (`harmonisation_breaks` preserving cumulative
+    conservation without spiking recent $R_t$).
+  - `prepareEpiNow2Data(...)`, `prepareInputs(...)` and `presetToOptions(...)`
+    expose both the full option-builder surface and the `{ data, axis }`
+    WebAssembly runner input record for parametric or pre-discretized delay
+    presets.
+  - `node inst/dev/rk/browser/test_prepare_data.mjs` verifies parity against
+    `results/inputs.json` (`< 1e-11` across scalars and `< 1e-13` across
+    discretized delay PMFs, identical 60-coordinate unconstrained dimension),
+    cumulative/gap `epinow2_obs` conservation, and `prepareInputs` formatting.
 - `build_page.sh STAGED_DIR WASM_MODULE INPUTS_JSON SITE_DIR` assembles the
   static site. It writes `model.json`, which holds the input schema and the
   trajectory ports in the ABI order, and is checked against the staged
