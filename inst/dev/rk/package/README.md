@@ -122,6 +122,15 @@ closure of DESCRIPTION.
 | `backcalc_infections` | Infections prior, squared-exponential GP and NB2 observations |
 | `backcalc_none` | Back-calculation without a GP or incidence prior |
 
+Together they cover a disabled GP and all five GP kernels, estimated and
+fixed priors, breakpoints, day-of-week effects, observation scaling and
+dispersion, parametric and nonparametric composed delays, truncation,
+population depletion, accumulated reports and back-calculation. The program's
+Weibull delay is the one component no configuration reaches: the package's
+builders refuse Weibull delays ("Distributions passed to the model need to
+be lognormal, gamma, fixed, or nonparametric"). The developer points still
+cover it.
+
 ## Results
 
 `build_check.sh` passed on Linux x86_64 with R 4.5.2 and GCC 15.2, running
@@ -170,8 +179,10 @@ The vendored files add about 2.2 MB to the source archive. Repacked at
 gzip's highest level, the same archive takes 7,119,821 bytes with them and
 4,910,152 without; `rk_kernel.c` alone compresses to 2,168,851. That puts
 the archive over the 5 MB at which `R CMD check --as-cran` reports its size.
-The kernel's object code is 1,040,912 bytes of the shared library; the Stan
-models make up most of the rest.
+The installed package grows by about 1.15 MB. Of that, the kernel's object
+code is 1,040,912 bytes of the shared library, the bindings about 81 KB and
+`inst/rk` about 30 KB. The Stan models make up most of the rest of the
+library.
 
 R's compilation of `rk_kernel.c`, repeated alone, took 2 minutes 43 seconds
 (127 seconds of CPU) and peaked at 2,462,044 kB. The whole install took
