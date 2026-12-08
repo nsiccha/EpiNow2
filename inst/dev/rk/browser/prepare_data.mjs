@@ -1,0 +1,1395 @@
+// R-free browser and Node input builder for EpiNow2's @rkppl `estimate_infections`
+// model (`inst/dev/rk/generated/primary.jl`), backed by EpiNow2's compiled
+// WebAssembly data-preparation kernels (`epinow2_prepare.wasm`, built from
+// `inst/dev/rk/generated/prepare_data.jl` and `primary.jl`).
+//
+// Zero special-function or statistical equation code is duplicated in JavaScript:
+// - Fixed parametric delay PMFs call `@kernel parametric_delay_pmf` (`primary.jl`)
+// - Truncated / untruncated prior quantiles call `@kernel truncated_prior_quantiles`
+// - Riutort-Mayol (2023) HSGP `(M, L)` settings call `@kernel gp_basis_settings`
+//
+// Also provides the single shared `csvToEpiNow2Obs(csvText)` parser implementing
+// the `epinow2_obs` multi-day reporting accumulation and cumulative-vs-24h
+// harmonisation-break contract, plus `prepareInputs(...)` for compiled
+// WebAssembly model runners.
+
+import { bind as bindPrepare } from "./epinow2_prepare.bindings.mjs";
+
+const INF = Infinity;
+let prepareRk = null;
+
+/**
+ * Asynchronously loads and binds `epinow2_prepare.wasm` (recommended at Web Worker
+ * startup in browsers; also works in Node). Subsequent calls return the cached
+ * bound module.
+ */
+export async function loadPrepareWasm({ wasmUrl = null, wasmBytes = null } = {}) {
+  if (prepareRk) return prepareRk;
+  let bytes = wasmBytes;
+  if (!bytes) {
+    const resolved = wasmUrl
+      ? new URL(wasmUrl, import.meta.url)
+      : new URL("./epinow2_prepare.wasm", import.meta.url);
+    if (resolved.protocol === "file:") {
+      const { readFile } = await import("node:fs/promises");
+      bytes = new Uint8Array(await readFile(resolved));
+    } else {
+      const resp = await fetch(resolved);
+      if (!resp.ok) {
+        throw new Error(`Failed to fetch ${resolved.href}: ${resp.status} ${resp.statusText}`);
+      }
+      bytes = new Uint8Array(await resp.arrayBuffer());
+    }
+  }
+  const { instance } = await WebAssembly.instantiate(bytes, {});
+  prepareRk = bindPrepare(instance.exports);
+  return prepareRk;
+}
+
+function getPrepareRk() {
+  if (prepareRk) return prepareRk;
+  if (typeof process !== "undefined" && typeof process.getBuiltinModule === "function") {
+    const fs = process.getBuiltinModule("node:fs");
+    const wasmPath = new URL("./epinow2_prepare.wasm", import.meta.url);
+    const bytes = fs.readFileSync(wasmPath);
+    const mod = new WebAssembly.Module(bytes);
+    const instance = new WebAssembly.Instance(mod, {});
+    prepareRk = bindPrepare(instance.exports);
+    return prepareRk;
+  }
+  throw new Error(
+    "epinow2_prepare.wasm is not loaded yet; call `await loadPrepareWasm()` before preparing parametric delays or GP basis settings in the browser",
+  );
+}
+
+// --- Thin wrappers over EpiNow2's compiled @kernel wasm entries ---
+
+/**
+ * Primary-censored discrete PMF on lags `0 .. n-1` via `@kernel parametric_delay_pmf`
+ * in `primary.jl` (`distCode`: 1 = lognormal, 2 = gamma, 3 = weibull).
+ */
+export function discretisePrimaryCensored(distCode, a, b, n) {
+  const bins = Math.round(n);
+  if (bins <= 1) return [1.0];
+  const rk = getPrepareRk();
+  // In primary.jl, `parametric_delay_pmf` returns `delay_max + 1` bins (0 .. delay_max),
+  // whereas R's `distspec::discretise` with `max = n` produces `n` bins (0 .. n - 1).
+  const out = rk.parametric_delay_pmf({
+    delay_params: Float64Array.of(a, b),
+    delay_max: [bins - 1],
+    delay_dist: [distCode],
+    delay_params_groups: [1, 3],
+  });
+  return Array.from(out);
+}
+
+/**
+ * Quantiles of a prior truncated to `(0, upper]` via `@kernel truncated_prior_quantiles`
+ * in `prepare_data.jl` (`distCode`: 0 = lognormal, 1 = gamma, 2 = normal).
+ */
+export function truncatedPriorQuantiles(distCode, p1, p2, upper, probs) {
+  const rk = getPrepareRk();
+  const out = rk.truncated_prior_quantiles({
+    dist_code: distCode,
+    p1: Number(p1),
+    p2: Number(p2),
+    upper: Number.isFinite(upper) ? Number(upper) : INF,
+    probs: Float64Array.from(probs, Number),
+  });
+  return Array.from(out);
+}
+
+// --- Distribution constructors matching distspec / EpiNow2 ---
+
+export function Fixed(value) {
+  return { kind: "dist_spec", dist: "fixed", value: Number(value), max: Number(value) };
+}
+
+export function Normal({ mean = 0, sd = 1, max = INF } = {}) {
+  return { kind: "dist_spec", dist: "normal", params: { mean, sd }, max };
+}
+
+export function LogNormal({ mean, sd, meanlog, sdlog, max = INF } = {}) {
+  if (meanlog === undefined || sdlog === undefined) {
+    if (mean === undefined || sd === undefined) {
+      throw new Error("LogNormal requires either (meanlog, sdlog) or (mean, sd)");
+    }
+    const s2 = Math.log(1 + (sd * sd) / (mean * mean));
+    sdlog = Math.sqrt(s2);
+    meanlog = Math.log(mean) - 0.5 * s2;
+  }
+  return { kind: "dist_spec", dist: "lognormal", params: { meanlog, sdlog }, max };
+}
+
+export function Gamma({ mean, sd, shape, rate, scale, max = INF } = {}) {
+  if (shape === undefined || (rate === undefined && scale === undefined)) {
+    if (mean === undefined || sd === undefined) {
+      throw new Error("Gamma requires either (shape, rate/scale) or (mean, sd)");
+    }
+    shape = (mean * mean) / (sd * sd);
+    rate = mean / (sd * sd);
+  } else if (rate === undefined) {
+    rate = 1 / scale;
+  }
+  return { kind: "dist_spec", dist: "gamma", params: { shape, rate }, max };
+}
+
+export function Weibull({ shape, scale, max = INF } = {}) {
+  return { kind: "dist_spec", dist: "weibull", params: { shape, scale }, max };
+}
+
+export function NonParametric(pmf, { alpha = null } = {}) {
+  const arr = Array.from(pmf, Number);
+  return {
+    kind: "dist_spec",
+    dist: "nonparametric",
+    pmf: arr,
+    alpha: alpha ? Array.from(alpha, Number) : null,
+    max: arr.length - 1,
+  };
+}
+
+export function convolveSpecs(...specs) {
+  const flat = [];
+  for (const s of specs) {
+    if (!s) continue;
+    if (s.kind === "multi_dist_spec") flat.push(...s.components);
+    else flat.push(s);
+  }
+  if (flat.length === 1) return flat[0];
+  return { kind: "multi_dist_spec", components: flat };
+}
+
+function paramMean(p) {
+  return typeof p === "number" ? p : Number(p.params.mean);
+}
+
+function paramSd(p) {
+  return typeof p === "number" ? 0 : Number(p.params.sd);
+}
+
+function isParamUncertain(spec) {
+  if (spec.dist === "nonparametric") return Array.isArray(spec.alpha);
+  if (spec.dist === "fixed") return false;
+  return Object.values(spec.params || {}).some((v) => typeof v === "object" && v !== null);
+}
+
+function distCodeAndParams(spec) {
+  if (spec.dist === "lognormal") {
+    return { code: 0, p1: paramMean(spec.params.meanlog), p2: paramMean(spec.params.sdlog) };
+  }
+  if (spec.dist === "gamma") {
+    return { code: 1, p1: paramMean(spec.params.shape), p2: paramMean(spec.params.rate) };
+  }
+  if (spec.dist === "normal") {
+    return { code: 2, p1: paramMean(spec.params.mean), p2: paramMean(spec.params.sd) };
+  }
+  throw new Error(`Unsupported prior distribution family: ${spec.dist}`);
+}
+
+function untruncatedQuantile(spec, p) {
+  if (spec.dist === "weibull") {
+    const a = paramMean(spec.params.shape);
+    const b = paramMean(spec.params.scale);
+    return b * Math.pow(-Math.log(1 - p), 1 / a);
+  }
+  const { code, p1, p2 } = distCodeAndParams(spec);
+  return truncatedPriorQuantiles(code, p1, p2, INF, [p])[0];
+}
+
+export function gpLsQuantiles(ls, probs = [0.05, 0.95]) {
+  const { code, p1, p2 } = distCodeAndParams(ls);
+  const upper = Number.isFinite(ls.max) ? Number(ls.max) : INF;
+  return truncatedPriorQuantiles(code, p1, p2, upper, probs);
+}
+
+function distMeanIgnoreUncertainty(spec) {
+  if (!spec) return 0;
+  if (spec.kind === "multi_dist_spec") {
+    return spec.components.reduce((acc, c) => acc + distMeanIgnoreUncertainty(c), 0);
+  }
+  if (spec.dist === "fixed") return spec.value;
+  if (spec.dist === "nonparametric") {
+    return spec.pmf.reduce((acc, p, i) => acc + p * i, 0);
+  }
+  if (spec.dist === "lognormal") {
+    const mu = paramMean(spec.params.meanlog);
+    const sig = paramMean(spec.params.sdlog);
+    const pmf = Number.isFinite(spec.max)
+      ? discretisePrimaryCensored(1, mu, sig, Math.round(spec.max))
+      : null;
+    return pmf ? pmf.reduce((acc, p, i) => acc + p * i, 0) : Math.exp(mu + 0.5 * sig * sig);
+  }
+  if (spec.dist === "gamma") {
+    const a = paramMean(spec.params.shape);
+    const b = paramMean(spec.params.rate);
+    const pmf = Number.isFinite(spec.max)
+      ? discretisePrimaryCensored(2, a, b, Math.round(spec.max))
+      : null;
+    return pmf ? pmf.reduce((acc, p, i) => acc + p * i, 0) : a / b;
+  }
+  if (spec.dist === "weibull") {
+    const a = paramMean(spec.params.shape);
+    const b = paramMean(spec.params.scale);
+    const maxBins = Number.isFinite(spec.max)
+      ? Math.round(spec.max)
+      : Math.max(1, Math.ceil(untruncatedQuantile(spec, 0.9999)));
+    const pmf = discretisePrimaryCensored(3, a, b, maxBins);
+    return pmf.reduce((acc, p, i) => acc + p * i, 0);
+  }
+  if (spec.dist === "normal") return paramMean(spec.params.mean);
+  return 0;
+}
+
+function distStdUnbounded(spec) {
+  if (spec.dist === "fixed") return 0;
+  if (spec.dist === "normal") return paramMean(spec.params.sd);
+  if (spec.dist === "lognormal") {
+    const mu = paramMean(spec.params.meanlog);
+    const s2 = Math.pow(paramMean(spec.params.sdlog), 2);
+    return Math.sqrt((Math.exp(s2) - 1) * Math.exp(2 * mu + s2));
+  }
+  if (spec.dist === "gamma") {
+    const a = paramMean(spec.params.shape);
+    const b = paramMean(spec.params.rate);
+    return Math.sqrt(a) / b;
+  }
+  return 0.1;
+}
+
+function distMeanUnbounded(spec) {
+  if (spec.dist === "fixed") return spec.value;
+  if (spec.dist === "normal") return paramMean(spec.params.mean);
+  if (spec.dist === "lognormal") {
+    const mu = paramMean(spec.params.meanlog);
+    const s2 = Math.pow(paramMean(spec.params.sdlog), 2);
+    return Math.exp(mu + 0.5 * s2);
+  }
+  if (spec.dist === "gamma") {
+    return paramMean(spec.params.shape) / paramMean(spec.params.rate);
+  }
+  return 1.0;
+}
+
+function distMaxTotal(spec) {
+  if (spec.kind === "multi_dist_spec") {
+    return spec.components.reduce((acc, c) => acc + distMaxTotal(c), 0);
+  }
+  return Number(spec.max || 0);
+}
+
+function applyDefaultCdfMaxSingle(spec, defaultCdfMax) {
+  if (spec.dist === "fixed" || spec.dist === "nonparametric" || Number.isFinite(spec.max)) {
+    return spec;
+  }
+  const q = Math.ceil(untruncatedQuantile(spec, defaultCdfMax));
+  return { ...spec, max: Math.max(1, q) };
+}
+
+function applyDefaultCdfMax(spec, defaultCdfMax) {
+  if (spec.kind === "multi_dist_spec") {
+    return {
+      ...spec,
+      components: spec.components.map((c) => applyDefaultCdfMaxSingle(c, defaultCdfMax)),
+    };
+  }
+  return applyDefaultCdfMaxSingle(spec, defaultCdfMax);
+}
+
+// --- Option constructors matching R/opts.R ---
+
+export function gtOpts(dist = Fixed(1), { defaultCdfMax = 0.999, weightPrior = true } = {}) {
+  return { optType: "gt_opts", spec: applyDefaultCdfMax(dist, defaultCdfMax), weightPrior };
+}
+
+export function delayOpts(dist = Fixed(0), { defaultCdfMax = 0.999, weightPrior = true } = {}) {
+  return {
+    optType: "delay_opts",
+    spec: dist === null ? null : applyDefaultCdfMax(dist, defaultCdfMax),
+    weightPrior,
+  };
+}
+
+export function truncOpts(dist = Fixed(0), { defaultCdfMax = 0.999, weightPrior = false } = {}) {
+  return {
+    optType: "trunc_opts",
+    spec: dist === null ? null : applyDefaultCdfMax(dist, defaultCdfMax),
+    weightPrior,
+  };
+}
+
+export function rtOpts({
+  prior = LogNormal({ mean: 1, sd: 1 }),
+  useRt = true,
+  rw = 0,
+  useBreakpoints = true,
+  future = "latest",
+  gpOn = "R_t-1",
+  pop = Fixed(0),
+  popPeriod = "forecast",
+  popFloor = 1.0,
+  growthMethod = "infections",
+} = {}) {
+  return {
+    optType: "rt_opts",
+    prior,
+    useRt,
+    rw,
+    useBreakpoints: rw > 0 ? true : useBreakpoints,
+    future,
+    gpOn,
+    pop,
+    popPeriod,
+    popFloor,
+    growthMethod,
+  };
+}
+
+export function gpOpts({
+  basisProp = null,
+  boundaryScale = null,
+  ls = LogNormal({ mean: 21, sd: 7, max: 60 }),
+  alpha = Normal({ mean: 0, sd: 0.01 }),
+  kernel = "matern",
+  maternOrder = 1.5,
+  w0 = 1.0,
+} = {}) {
+  if (kernel === "se") maternOrder = INF;
+  else if (kernel === "ou") maternOrder = 0.5;
+  return { optType: "gp_opts", basisProp, boundaryScale, ls, alpha, kernel, maternOrder, w0 };
+}
+
+export function obsOpts({
+  family = "negbin",
+  dispersion = Normal({ mean: 0, sd: 0.25 }),
+  weight = 1.0,
+  weekEffect = true,
+  weekLength = 7,
+  scale = Fixed(1),
+} = {}) {
+  return {
+    optType: "obs_opts",
+    family,
+    dispersion: family === "negbin" ? dispersion : null,
+    weight,
+    weekEffect,
+    weekLength,
+    scale,
+  };
+}
+
+export function backcalcOpts({ prior = "reports", priorWindow = 14, rtWindow = 1 } = {}) {
+  return { optType: "backcalc_opts", prior, priorWindow, rtWindow };
+}
+
+export function forecastOpts({ horizon = 7, accumulate = null } = {}) {
+  return { optType: "forecast_opts", horizon, accumulate };
+}
+
+// --- Delay flattening and primary.jl layout (R/create.R create_stan_delays) ---
+
+function discretiseFixedComponent(comp) {
+  if (comp.dist === "nonparametric") return comp;
+  if (comp.dist === "fixed") {
+    const v = Math.max(0, Math.round(comp.value));
+    const pmf = new Array(v + 1).fill(0);
+    pmf[v] = 1.0;
+    return NonParametric(pmf);
+  }
+  if (isParamUncertain(comp)) return comp;
+  const n = Math.max(1, Math.round(comp.max));
+  if (comp.dist === "lognormal") {
+    return NonParametric(
+      discretisePrimaryCensored(1, paramMean(comp.params.meanlog), paramMean(comp.params.sdlog), n),
+    );
+  }
+  if (comp.dist === "gamma") {
+    return NonParametric(
+      discretisePrimaryCensored(2, paramMean(comp.params.shape), paramMean(comp.params.rate), n),
+    );
+  }
+  if (comp.dist === "weibull") {
+    return NonParametric(
+      discretisePrimaryCensored(3, paramMean(comp.params.shape), paramMean(comp.params.scale), n),
+    );
+  }
+  throw new Error(`Unsupported delay distribution: ${comp.dist}`);
+}
+
+function flattenAndDiscretiseDelayOpt(opt) {
+  if (!opt || opt.spec === null) {
+    return { components: [], weightPrior: Boolean(opt?.weightPrior) };
+  }
+  const raw = opt.spec.kind === "multi_dist_spec" ? opt.spec.components : [opt.spec];
+  const disc = raw.map(discretiseFixedComponent);
+  const collapsed = [];
+  for (const c of disc) {
+    const prev = collapsed[collapsed.length - 1];
+    if (
+      prev &&
+      prev.dist === "nonparametric" &&
+      !prev.alpha &&
+      c.dist === "nonparametric" &&
+      !c.alpha
+    ) {
+      const conv = new Array(prev.pmf.length + c.pmf.length - 1).fill(0);
+      for (let i = 0; i < prev.pmf.length; i++) {
+        for (let j = 0; j < c.pmf.length; j++) {
+          conv[i + j] += prev.pmf[i] * c.pmf[j];
+        }
+      }
+      collapsed[collapsed.length - 1] = NonParametric(conv);
+    } else {
+      collapsed.push(c);
+    }
+  }
+  return { components: collapsed, weightPrior: Boolean(opt.weightPrior) };
+}
+
+function buildDelaysBlock(namedOpts, timePoints) {
+  const entries = [
+    ["generation_time", flattenAndDiscretiseDelayOpt(namedOpts.generation_time)],
+    ["reporting", flattenAndDiscretiseDelayOpt(namedOpts.reporting)],
+    ["truncation", flattenAndDiscretiseDelayOpt(namedOpts.truncation)],
+  ];
+  const delayIds = {};
+  let activeTypeCount = 0;
+  const typeCounts = [];
+  const flat = [];
+  for (const [name, entry] of entries) {
+    const nComp = entry.components.length;
+    if (nComp > 0) {
+      activeTypeCount += 1;
+      delayIds[`delay_id_${name}`] = activeTypeCount;
+      typeCounts.push(nComp);
+      for (const comp of entry.components) {
+        flat.push({ comp, weightPrior: entry.weightPrior });
+      }
+    } else {
+      delayIds[`delay_id_${name}`] = 0;
+    }
+  }
+
+  const delayTypesGroups = [1];
+  for (const c of typeCounts) {
+    delayTypesGroups.push(delayTypesGroups[delayTypesGroups.length - 1] + c);
+  }
+
+  const delayTypesP = [];
+  const delayTypesId = [];
+  const delayNpPmf = [];
+  const delayNpPmfGroups = [1];
+  const delayNpEstAlpha = [];
+  const delayNpEstPos = [];
+  const delayNpEstGroups = [1];
+
+  const delayMax = [];
+  const delayDist = [];
+  const delayParamsMean = [];
+  const delayParamsSd = [];
+  const delayParamsLower = [];
+  const delayParamsGroups = [1];
+  const delayWeight = [];
+
+  let pIdx = 0;
+  let npIdx = 0;
+
+  for (const { comp, weightPrior } of flat) {
+    if (comp.dist === "nonparametric") {
+      npIdx += 1;
+      delayTypesP.push(0);
+      delayTypesId.push(npIdx);
+      const pmfStart = delayNpPmfGroups[delayNpPmfGroups.length - 1];
+      let pmf = comp.pmf;
+      if (comp.alpha) {
+        const sumA = comp.alpha.reduce((a, b) => a + b, 0);
+        pmf = comp.alpha.map((a) => (sumA > 0 ? a / sumA : 0));
+        let posCount = 0;
+        for (let j = 0; j < comp.alpha.length; j++) {
+          if (comp.alpha[j] > 0) {
+            delayNpEstAlpha.push(comp.alpha[j]);
+            delayNpEstPos.push(pmfStart + j);
+            posCount += 1;
+          }
+        }
+        if (posCount > 0) {
+          delayNpEstGroups.push(delayNpEstGroups[delayNpEstGroups.length - 1] + posCount);
+        }
+      }
+      delayNpPmf.push(...pmf);
+      delayNpPmfGroups.push(pmfStart + pmf.length);
+    } else {
+      pIdx += 1;
+      delayTypesP.push(1);
+      delayTypesId.push(pIdx);
+      delayMax.push(Math.round(comp.max));
+      let code;
+      let paramList;
+      let lowers;
+      if (comp.dist === "lognormal") {
+        code = 1;
+        paramList = [comp.params.meanlog, comp.params.sdlog];
+        lowers = [-INF, 0];
+      } else if (comp.dist === "gamma") {
+        code = 2;
+        paramList = [comp.params.shape, comp.params.rate];
+        lowers = [0, 0];
+      } else if (comp.dist === "weibull") {
+        code = 3;
+        paramList = [comp.params.shape, comp.params.scale];
+        lowers = [0, 0];
+      } else {
+        throw new Error(`Unsupported parametric delay dist: ${comp.dist}`);
+      }
+      delayDist.push(code);
+      for (let k = 0; k < paramList.length; k++) {
+        delayParamsMean.push(paramMean(paramList[k]));
+        delayParamsSd.push(paramSd(paramList[k]));
+        delayParamsLower.push(lowers[k]);
+      }
+      delayParamsGroups.push(delayParamsGroups[delayParamsGroups.length - 1] + paramList.length);
+      delayWeight.push(weightPrior ? timePoints : 1);
+    }
+  }
+
+  // Upstream R/create.R keeps one [1.0] sentinel in delay_np_pmf when all delays are parametric or empty
+  if (delayNpPmf.length === 0) {
+    delayNpPmf.push(1.0);
+    delayNpPmfGroups.push(2);
+  }
+
+  return {
+    ...delayIds,
+    delay_types_groups: delayTypesGroups,
+    delay_types_id: delayTypesId,
+    delay_types_p: delayTypesP,
+    delay_np_pmf: delayNpPmf,
+    delay_np_pmf_groups: delayNpPmfGroups,
+    delay_np_est_groups: delayNpEstGroups,
+    delay_np_est_alpha: delayNpEstAlpha,
+    delay_np_est_pos: delayNpEstPos,
+    delay_max: delayMax,
+    delay_dist: delayDist,
+    delay_params_lower: delayParamsLower,
+    delay_params_mean: delayParamsMean,
+    delay_params_sd: delayParamsSd,
+    delay_params_groups: delayParamsGroups,
+    delay_weight: delayWeight,
+  };
+}
+
+// --- Date helpers (UTC ISO YYYY-MM-DD, Monday = 1 .. Sunday = 7) ---
+
+function parseIsoDateUtc(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso ?? "")) {
+    throw new Error(`Date "${iso}" is not YYYY-MM-DD`);
+  }
+  const [y, m, d] = iso.split("-").map(Number);
+  const ms = Date.UTC(y, m - 1, d);
+  if (Number.isNaN(ms) || formatIsoDateUtc(ms) !== iso) {
+    throw new Error(`Invalid calendar date "${iso}"`);
+  }
+  return ms;
+}
+
+function formatIsoDateUtc(ms) {
+  const dt = new Date(ms);
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(dt.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function addDaysIso(iso, days) {
+  return formatIsoDateUtc(parseIsoDateUtc(iso) + days * 86400000);
+}
+
+function dayDiffIso(a, b) {
+  return Math.round((parseIsoDateUtc(b) - parseIsoDateUtc(a)) / 86400000);
+}
+
+function addDayOfWeek(isoDates, weekEffect) {
+  if (weekEffect === 7) {
+    return isoDates.map((iso) => {
+      const jsDay = new Date(parseIsoDateUtc(iso)).getUTCDay();
+      return jsDay === 0 ? 7 : jsDay;
+    });
+  }
+  const minMs = parseIsoDateUtc(isoDates[0]);
+  return isoDates.map((iso) => {
+    const rem = Math.round((parseIsoDateUtc(iso) - minMs) / 86400000) % weekEffect;
+    return rem === 0 ? weekEffect : rem;
+  });
+}
+
+// --- Shared `csvToEpiNow2Obs` (`epinow2_obs` multi-day & cumulative series parser) ---
+
+/**
+ * Parses a case-count CSV into the `epinow2_obs` observation contract
+ * (`{ dates, t_length, case_times, cases, accumulate, any_accumulate,
+ * accumulate_span, raw_cum_steps, harmonisation_breaks }`):
+ *
+ * - Daily series (`confirm` / `cases` / `count` / `confirmed` / `new_confirmed_24h` /
+ *   `new_cases`): blank / `NA` cells or omitted calendar dates mark unreported days
+ *   (`accumulate[t - 1] = 1`), rolling their modelled reports into the next report.
+ * - Cumulative series (`cumulative_confirmed` / `cum_confirmed` / `confirmed_cum` /
+ *   `cumulative`, with optional printed 24h count):
+ *   1. Single-day step (`gap === 1`) with a printed 24h count observes that count,
+ *      recording any excess/deficit `step - obs` in `harmonisation_breaks`.
+ *   2. Multi-day step (`gap > 1`) observes `step` unless a printed 24h count exceeds
+ *      `step` (a downward cumulative correction), in which case it observes the
+ *      printed count and records a `downward_correction` break.
+ *   3. Step without a printed 24h count observes `max(0, step)`, recording a
+ *      `downward_correction` break when `step < 0`.
+ *   Conserves `cum_end - cum_baseline === sum(cases) + sum(harmonisation_backlog)`.
+ */
+export function csvToEpiNow2Obs(csvText, { source = "local" } = {}) {
+  const lines = String(csvText ?? "")
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter((s) => s && !s.startsWith("#"));
+  if (lines.length < 2) {
+    throw new Error("need a header line and at least one row");
+  }
+  const head = lines[0].toLowerCase().split(",").map((s) => s.trim());
+  const col = (...names) => names.map((n) => head.indexOf(n)).find((i) => i >= 0);
+  const di = col("date", "report_date", "day");
+  const ci = col(
+    "confirm",
+    "cases",
+    "count",
+    "confirmed",
+    "new_confirmed_24h",
+    "new_cases",
+    "cases_24h",
+  );
+  const ki = col(
+    "cumulative_confirmed",
+    "cum_confirmed",
+    "confirmed_cum",
+    "cumulative",
+    "total_cases",
+    "cases_cum",
+  );
+  if (di === undefined || (ci === undefined && ki === undefined)) {
+    throw new Error(
+      `columns found: ${head.join(", ")}; need date and confirm (daily counts) or cumulative_confirmed`,
+    );
+  }
+
+  const parseCell = (fields, idx, rowIdx, what) => {
+    const raw = idx === undefined ? "" : (fields[idx] ?? "").trim();
+    if (raw === "" || /^na$/i.test(raw)) return null;
+    const x = Number(raw);
+    if (!Number.isFinite(x) || x < 0) {
+      throw new Error(`row ${rowIdx + 2}: ${what} "${raw}" is not a non-negative number`);
+    }
+    return Math.round(x);
+  };
+
+  const rows = lines
+    .slice(1)
+    .map((line, n) => {
+      const f = line.split(",");
+      const date = (f[di] ?? "").trim();
+      parseIsoDateUtc(date);
+      return {
+        date,
+        count: parseCell(f, ci, n, "count"),
+        cum: parseCell(f, ki, n, "cumulative count"),
+      };
+    })
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+
+  const reports = [];
+  const breaks = [];
+  const raw_cum_steps = [];
+  let first;
+
+  if (ki === undefined) {
+    for (const r of rows) {
+      if (r.count !== null) reports.push([r.date, r.count]);
+    }
+    if (reports.length === 0) throw new Error("no counts in the file");
+    // Unreported leading rows roll into the first reported count.
+    first = rows[0].date;
+  } else {
+    let last = null;
+    for (const r of rows) {
+      if (r.cum === null) continue;
+      if (last === null) {
+        last = r;
+        continue;
+      }
+      const gap = dayDiffIso(last.date, r.date);
+      if (gap <= 0) {
+        last = r;
+        continue;
+      }
+      const step = r.cum - last.cum;
+      let obs;
+      if (gap === 1 && r.count !== null) {
+        obs = r.count;
+      } else if (r.count !== null && step < r.count) {
+        obs = r.count;
+      } else {
+        obs = Math.max(0, step);
+      }
+      const backlog = step - obs;
+      if (reports.length === 0) {
+        // Grid begins on the day immediately after the cumulative baseline so
+        // even a multi-day first interval rolls all gap days into reports[0].
+        first = addDaysIso(last.date, 1);
+      }
+      reports.push([r.date, obs]);
+      raw_cum_steps.push(step);
+      if (backlog !== 0) {
+        breaks.push({
+          date: r.date,
+          t: 0,
+          gap_days: gap,
+          cum_step: step,
+          sitrep_new_24h: r.count,
+          harmonisation_backlog: backlog,
+          kind: backlog > 0 ? "backlog" : "downward_correction",
+          source,
+        });
+      }
+      last = r;
+    }
+    if (reports.length === 0) throw new Error("no cumulative intervals in the file");
+  }
+
+  const end = reports[reports.length - 1][0];
+  const T = dayDiffIso(first, end) + 1;
+  const dates = Array.from({ length: T }, (_, i) => addDaysIso(first, i));
+  const accumulate = new Array(T).fill(1);
+  const case_times = [];
+  const cases = [];
+  const accumulate_span = [];
+  let prev = 0;
+
+  for (const [date, count] of reports) {
+    const t = dayDiffIso(first, date) + 1;
+    accumulate[t - 1] = 0;
+    case_times.push(t);
+    cases.push(count);
+    accumulate_span.push(t - prev);
+    prev = t;
+  }
+  for (const b of breaks) {
+    b.t = dayDiffIso(first, b.date) + 1;
+  }
+
+  const out = {
+    dates,
+    t_length: T,
+    case_times,
+    cases,
+    accumulate,
+    any_accumulate: accumulate.some((a) => a !== 0) ? 1 : 0,
+    accumulate_span,
+    harmonisation_breaks: breaks,
+  };
+  if (raw_cum_steps.length > 0) out.raw_cum_steps = raw_cum_steps;
+  return out;
+}
+
+/**
+ * Converts an `epinow2_obs` object (from `csvToEpiNow2Obs` or a bundled JSON
+ * series) into the contiguous daily `[{ date, confirm, accumulate, breakpoint }]`
+ * array accepted by `prepareEpiNow2Data({ data })`.
+ */
+export function obsToDailyGrid(obs) {
+  if (Array.isArray(obs)) return obs;
+  if (!obs || !Array.isArray(obs.dates) || !Array.isArray(obs.case_times) || !Array.isArray(obs.cases)) {
+    throw new Error("Expected either a daily row array or an epinow2_obs object");
+  }
+  const T = obs.dates.length;
+  const countAt = new Map();
+  for (let i = 0; i < obs.case_times.length; i++) {
+    countAt.set(obs.case_times[i], obs.cases[i]);
+  }
+  // `obs.accumulate` can be either EpiNow2's length-T 0/1 mask
+  // or per-observation span counts (`accumulate.length === case_times.length`).
+  let mask;
+  if (
+    Array.isArray(obs.accumulate) &&
+    obs.accumulate.length === T &&
+    obs.case_times.every((t) => obs.accumulate[t - 1] === 0)
+  ) {
+    mask = obs.accumulate;
+  } else {
+    mask = new Array(T).fill(0);
+    const spans = Array.isArray(obs.accumulate_span)
+      ? obs.accumulate_span
+      : Array.isArray(obs.accumulate) && obs.accumulate.length === obs.case_times.length
+        ? obs.accumulate
+        : null;
+    if (spans) {
+      for (let i = 0; i < obs.case_times.length; i++) {
+        const ct = obs.case_times[i];
+        const span = Math.max(1, Math.round(spans[i] ?? 1));
+        for (let k = ct - span; k <= ct - 2; k++) {
+          if (k >= 0 && k < T) mask[k] = 1;
+        }
+      }
+    }
+  }
+  return obs.dates.map((date, idx) => ({
+    date,
+    confirm: countAt.has(idx + 1) ? countAt.get(idx + 1) : null,
+    accumulate: Boolean(mask[idx]),
+    breakpoint: 0,
+  }));
+}
+
+export function parseCaseSeriesCsv(csvText, { fillGaps = "accumulate" } = {}) {
+  const obs = csvToEpiNow2Obs(csvText);
+  const grid = obsToDailyGrid(obs);
+  if (fillGaps === "accumulate") return grid;
+  return grid.filter((r) => r.confirm !== null);
+}
+
+// --- Seeded PRNG & Unconstrain transforms matching Stan / RKPPL ---
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function randNormal(rng) {
+  const u1 = Math.max(1e-12, rng());
+  const u2 = rng();
+  return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+}
+
+function unconstrainBounded(x, lower, upper) {
+  const hasLow = Number.isFinite(lower);
+  const hasHigh = Number.isFinite(upper);
+  if (hasLow && hasHigh) {
+    const p = Math.min(1 - 1e-9, Math.max(1e-9, (x - lower) / (upper - lower)));
+    return Math.log(p / (1 - p));
+  }
+  if (hasLow) return Math.log(Math.max(1e-9, x - lower));
+  if (hasHigh) return Math.log(Math.max(1e-9, upper - x));
+  return x;
+}
+
+// --- Main R-free EpiNow2 data builder ---
+
+export function prepareEpiNow2Data({
+  data: rawData,
+  generationTime = gtOpts(),
+  delays = delayOpts(),
+  truncation = truncOpts(),
+  rt = rtOpts(),
+  gp = gpOpts(),
+  obs = obsOpts(),
+  backcalc = backcalcOpts(),
+  forecast = forecastOpts(),
+  seedingTimeOverride = null,
+} = {}) {
+  const data = obsToDailyGrid(rawData);
+  if (!Array.isArray(data) || data.length === 0) {
+    throw new Error("prepareEpiNow2Data requires non-empty observations");
+  }
+
+  const effectiveRt = rt && rt.useRt === false ? null : rt;
+  const horizon = forecast ? Number(forecast.horizon || 0) : 0;
+  const meanDelay = distMeanIgnoreUncertainty(delays.spec);
+  const maxGt = distMaxTotal(generationTime.spec);
+  const seedingTime = seedingTimeOverride !== null
+    ? Math.max(1, Math.round(seedingTimeOverride))
+    : Math.max(1, Math.round(effectiveRt ? Math.max(meanDelay, maxGt) : meanDelay));
+
+  const nCentre = data.length;
+  const nTime = nCentre + horizon;
+  const firstObservedDate = data[0].date;
+  const lastObservedDate = data[nCentre - 1].date;
+
+  const postSeedDates = [];
+  const accumulate = [];
+  const rawBp = [];
+  const cases = [];
+  const caseTimes = [];
+
+  for (let i = 0; i < nCentre; i++) {
+    const row = data[i];
+    postSeedDates.push(row.date);
+    const acc = Boolean(row.accumulate);
+    accumulate.push(acc ? 1 : 0);
+    rawBp.push(row.breakpoint ? 1 : 0);
+    if (row.confirm !== null && row.confirm !== undefined && !Number.isNaN(row.confirm)) {
+      cases.push(Math.round(Number(row.confirm)));
+      caseTimes.push(i + 1);
+    }
+  }
+  for (let h = 1; h <= horizon; h++) {
+    postSeedDates.push(addDaysIso(lastObservedDate, h));
+    accumulate.push(forecast && forecast.accumulate ? 1 : 0);
+    rawBp.push(0);
+  }
+  const anyAccumulate = accumulate.some((v) => v !== 0);
+
+  // Rt & breakpoints (R/create.R create_rt_data)
+  const rtUse = effectiveRt || rtOpts({ useRt: false, future: "project", gpOn: "R0", rw: 0 });
+  let futureFixed = false;
+  let fixedFrom = 0;
+  if (typeof rtUse.future === "string") {
+    if (rtUse.future !== "project") {
+      futureFixed = true;
+      fixedFrom = rtUse.future === "latest" ? 0 : -seedingTime;
+    }
+  } else if (typeof rtUse.future === "number") {
+    futureFixed = true;
+    fixedFrom = Math.trunc(rtUse.future);
+  }
+
+  let bpVec;
+  let useBreakpoints = Boolean(rtUse.useBreakpoints);
+  if (rtUse.rw > 0) {
+    bpVec = Array.from({ length: nTime }, (_, idx) => Math.floor((idx + 1) / rtUse.rw));
+    if (rtUse.future !== "project") {
+      const maxBps = nTime - horizon + fixedFrom;
+      if (maxBps >= 1 && maxBps < nTime) {
+        for (let idx = maxBps; idx < nTime; idx++) bpVec[idx] = bpVec[maxBps - 1];
+      }
+    }
+  } else {
+    let run = 0;
+    bpVec = rawBp.map((b) => {
+      run += b;
+      return run;
+    });
+  }
+  if (bpVec.every((b) => b === 0)) useBreakpoints = false;
+  const breakpoints = bpVec.map((b) => b + 1);
+  const bpN = useBreakpoints ? Math.max(...breakpoints) - 1 : 0;
+
+  const estimateR = effectiveRt ? 1 : 0;
+  const gpStationary = gp === null ? true : rtUse.gpOn === "R0";
+  const popNonZero = !(rtUse.pop.dist === "fixed" && rtUse.pop.value === 0);
+  const usePop = (popNonZero ? 1 : 0) + (rtUse.popPeriod === "all" ? 1 : 0);
+  const futureTime = horizon - fixedFrom;
+  const growthMethod = rtUse.growthMethod === "infectiousness" ? 1 : 0;
+
+  // GP settings via EpiNow2's compiled `@kernel gp_basis_settings`
+  const gpOn = gp !== null;
+  const gpUse = gp || gpOpts();
+  const gpType = gpUse.kernel === "se" ? 0 : gpUse.kernel === "periodic" ? 1 : 2;
+  const lsInfo = distCodeAndParams(gpUse.ls);
+  const nuArg = Number.isFinite(gpUse.maternOrder) ? Number(gpUse.maternOrder) : 1.5;
+  const gpSettingsVec = getPrepareRk().gp_basis_settings({
+    gp_on: gpOn,
+    estimate_r: estimateR,
+    gp_stationary: gpStationary,
+    gp_future_fixed: futureFixed,
+    n_time: nTime,
+    n_centre: nCentre,
+    seeding_time: seedingTime,
+    gp_fixed_from: fixedFrom,
+    gp_type: gpType === 2 && !Number.isFinite(gpUse.maternOrder) ? 0 : gpType,
+    nu: nuArg,
+    basis_prop: gpUse.basisProp === null || gpUse.basisProp === undefined ? -1.0 : Number(gpUse.basisProp),
+    boundary_scale:
+      gpUse.boundaryScale === null || gpUse.boundaryScale === undefined ? -1.0 : Number(gpUse.boundaryScale),
+    ls_dist: lsInfo.code,
+    ls_p1: lsInfo.p1,
+    ls_p2: lsInfo.p2,
+    ls_upper: Number.isFinite(gpUse.ls.max) ? Number(gpUse.ls.max) : INF,
+  });
+  const basis = { M: Math.round(gpSettingsVec[0]), L: Number(gpSettingsVec[1]) };
+
+  // Observation settings (R/create.R create_obs_model)
+  const observationFamily = obs.family === "negbin" ? 1 : 0;
+  const weekEffect = obs.weekEffect ? Math.round(obs.weekLength) : 1;
+  const dayOfWeek = addDayOfWeek(postSeedDates, weekEffect);
+  const obsScale = !(obs.scale.dist === "fixed" && obs.scale.value === 1);
+
+  // Back-calculation settings
+  const rtHalfWindow = Math.trunc((backcalc.rtWindow - 1) / 2);
+  const backcalcPrior = backcalc.prior === "none" ? 0 : backcalc.prior === "infections" ? 2 : 1;
+  const shiftedCases = [];
+  if (estimateR === 0) {
+    const avg = cases.length > 0 ? cases.reduce((a, b) => a + b, 0) / cases.length : 1.0;
+    for (let t = 0; t < seedingTime + nTime; t++) shiftedCases.push(Math.max(1, Math.ceil(avg)));
+  }
+
+  // Estimated vs fixed parameters in primary.jl (`params` vector order: alpha, rho, fraction, dispersion, pop)
+  const paramDefs = [
+    { key: "alpha", spec: gpOn ? gpUse.alpha : Fixed(0), fixedField: "alpha_value", idField: "param_id_alpha" },
+    { key: "rho", spec: gpOn ? gpUse.ls : Fixed(1), fixedField: "rho_value", idField: "param_id_rho" },
+    { key: "fraction", spec: obs.scale, fixedField: "fraction_observed", idField: "param_id_fraction" },
+    {
+      key: "dispersion",
+      spec: observationFamily === 1 && obs.dispersion ? obs.dispersion : Fixed(0.25),
+      fixedField: "reporting_overdispersion",
+      idField: "param_id_dispersion",
+    },
+    { key: "pop", spec: rtUse.pop, fixedField: "pop", idField: "param_id_pop" },
+  ];
+
+  const paramsLower = [];
+  const paramsUpper = [];
+  const priorDist = [];
+  const priorDistParams = [];
+  const paramMeta = [];
+  const paramScalars = {};
+
+  for (const def of paramDefs) {
+    if (!def.spec || def.spec.dist === "fixed") {
+      paramScalars[def.idField] = 0;
+      paramScalars[def.fixedField] = def.spec ? Number(def.spec.value) : 0;
+    } else {
+      const idx = paramsLower.length + 1;
+      paramScalars[def.idField] = idx;
+      paramScalars[def.fixedField] = 0;
+      const lower = 0.0;
+      const upper = Number.isFinite(def.spec.max) ? Number(def.spec.max) : INF;
+      const { code, p1, p2 } = distCodeAndParams(def.spec);
+      paramsLower.push(lower);
+      paramsUpper.push(upper);
+      priorDist.push(code);
+      priorDistParams.push(p1, p2);
+      paramMeta.push({
+        key: def.key,
+        index: idx,
+        lower,
+        upper,
+        mean: distMeanUnbounded(def.spec),
+        sd: distStdUnbounded(def.spec),
+      });
+    }
+  }
+
+  const rtPrior = effectiveRt ? distCodeAndParams(rtUse.prior) : { code: 0, p1: 0.0, p2: 1.0 };
+  const rtPriorLower = 0.0;
+  const rtPriorUpper = effectiveRt && Number.isFinite(rtUse.prior.max) ? Number(rtUse.prior.max) : INF;
+
+  const delaysBlock = buildDelaysBlock(
+    { generation_time: generationTime, reporting: delays, truncation },
+    nCentre,
+  );
+
+  const inputs = {
+    cases,
+    case_times: caseTimes,
+    delay_np_pmf_groups: delaysBlock.delay_np_pmf_groups,
+    delay_types_groups: delaysBlock.delay_types_groups,
+    delay_types_id: delaysBlock.delay_types_id,
+    breakpoints,
+    day_of_week: dayOfWeek,
+    delay_np_est_groups: delaysBlock.delay_np_est_groups,
+    delay_np_est_pos: delaysBlock.delay_np_est_pos,
+    accumulate,
+    delay_types_p: delaysBlock.delay_types_p,
+    delay_max: delaysBlock.delay_max,
+    delay_dist: delaysBlock.delay_dist,
+    delay_params_groups: delaysBlock.delay_params_groups,
+    delay_weight: delaysBlock.delay_weight,
+    prior_dist: priorDist,
+
+    delay_np_pmf: delaysBlock.delay_np_pmf,
+    params_lower: paramsLower,
+    params_upper: paramsUpper,
+    prior_dist_params: priorDistParams,
+    delay_np_est_alpha: delaysBlock.delay_np_est_alpha,
+    delay_params_lower: delaysBlock.delay_params_lower,
+    delay_params_mean: delaysBlock.delay_params_mean,
+    delay_params_sd: delaysBlock.delay_params_sd,
+    shifted_cases: shiftedCases,
+    delay_params_sample: [],
+
+    delay_id_generation_time: delaysBlock.delay_id_generation_time,
+    n_time: nTime,
+    seeding_time: seedingTime,
+    initial_window: 7,
+    growth_max_steps: 100,
+    bp_n: bpN,
+    n_centre: nCentre,
+    delay_id_reporting: delaysBlock.delay_id_reporting,
+    gp_M: basis.M,
+    gp_fixed_from: fixedFrom,
+    observation_family: observationFamily,
+    week_effect: weekEffect,
+    delay_id_truncation: delaysBlock.delay_id_truncation,
+    use_pop: usePop,
+    future_time: futureTime,
+    estimate_r: estimateR,
+    backcalc_prior: backcalcPrior,
+    rt_half_window: rtHalfWindow,
+    growth_method: growthMethod,
+    gp_type: gpType,
+    param_id_alpha: paramScalars.param_id_alpha,
+    param_id_rho: paramScalars.param_id_rho,
+    param_id_dispersion: paramScalars.param_id_dispersion,
+    param_id_fraction: paramScalars.param_id_fraction,
+    param_id_pop: paramScalars.param_id_pop,
+    rt_prior_dist: rtPrior.code,
+
+    initial_sd: 2.0,
+    growth_tolerance: 0.001,
+    obs_weight: Number(obs.weight),
+    bp_prior_sd: 0.1,
+    gp_L: basis.L,
+    rt_meanlog: rtPrior.p1,
+    rt_sdlog: rtPrior.p2,
+    rt_prior_lower: rtPriorLower,
+    rt_prior_upper: rtPriorUpper,
+    nu: nuArg,
+    w0: Number(gpUse.w0),
+    alpha_value: paramScalars.alpha_value,
+    rho_value: paramScalars.rho_value,
+    reporting_overdispersion: paramScalars.reporting_overdispersion,
+    fraction_observed: paramScalars.fraction_observed,
+    pop: paramScalars.pop,
+    pop_floor: Number(rtUse.popFloor),
+
+    gp_on: gpOn,
+    gp_future_fixed: futureFixed,
+    gp_stationary: gpStationary,
+    obs_scale: obsScale,
+    any_accumulate: anyAccumulate,
+  };
+
+  // Float64Array-backed view for direct ReactiveKernels `cpp_wasm_bindings` invocation
+  const wasmData = {
+    ...inputs,
+    delay_np_pmf: Float64Array.from(inputs.delay_np_pmf),
+    params_lower: Float64Array.from(inputs.params_lower),
+    params_upper: Float64Array.from(inputs.params_upper),
+    prior_dist_params: Float64Array.from(inputs.prior_dist_params),
+    delay_np_est_alpha: Float64Array.from(inputs.delay_np_est_alpha),
+    delay_params_lower: Float64Array.from(inputs.delay_params_lower),
+    delay_params_mean: Float64Array.from(inputs.delay_params_mean),
+    delay_params_sd: Float64Array.from(inputs.delay_params_sd),
+    shifted_cases: Float64Array.from(inputs.shifted_cases),
+    delay_params_sample: Float64Array.from(inputs.delay_params_sample),
+  };
+
+  const nEta = gpOn ? (gpType === 1 ? 2 * basis.M : basis.M) : 0;
+  const coordinates = [];
+  for (let i = 1; i <= paramsLower.length; i++) coordinates.push(`params.${i}`);
+  for (let i = 1; i <= nEta; i++) coordinates.push(`eta.${i}`);
+  if (estimateR === 1) {
+    coordinates.push("R_mean.1");
+    coordinates.push("initial_infections.1");
+  }
+  if (bpN > 0) {
+    coordinates.push("bp_sd.1");
+    for (let i = 1; i <= bpN; i++) coordinates.push(`bp_effects.${i}`);
+  }
+  for (let i = 1; i <= delaysBlock.delay_params_lower.length; i++) {
+    coordinates.push(`delay_params.${i}`);
+  }
+  for (let i = 1; i <= delaysBlock.delay_np_est_alpha.length; i++) {
+    coordinates.push(`delay_np_est_raw.${i}`);
+  }
+  for (let i = 1; i <= Math.max(0, weekEffect - 1); i++) {
+    coordinates.push(`day_of_week_simplex.${i}`);
+  }
+
+  const initCount = Math.min(cases.length, 7);
+  const initCaseMean = initCount > 0
+    ? cases.slice(0, initCount).reduce((a, b) => a + b, 0) / initCount
+    : 0;
+  const initialInfectionsGuess = initCount > 0 ? Math.max(0, Math.log(Math.max(1e-6, initCaseMean))) : 0;
+
+  function createInitialUnconstrainedDraw(seed = 1) {
+    const rng = mulberry32(seed);
+    const q = [];
+    for (const pm of paramMeta) {
+      let val = pm.mean + 0.1 * pm.sd * randNormal(rng);
+      const lo = Number.isFinite(pm.lower) ? pm.lower + 1e-4 : -INF;
+      const hi = Number.isFinite(pm.upper) ? pm.upper - 1e-4 : INF;
+      val = Math.min(hi, Math.max(lo, val));
+      q.push(unconstrainBounded(val, pm.lower, pm.upper));
+    }
+    for (let i = 0; i < nEta; i++) q.push(0.1 * randNormal(rng));
+    if (estimateR === 1) {
+      const r0Mean = effectiveRt ? distMeanUnbounded(rtUse.prior) : 1.0;
+      const r0Draw = Math.max(0.1, r0Mean * Math.exp(0.05 * randNormal(rng)));
+      q.push(Math.log(r0Draw));
+      q.push(initialInfectionsGuess + 0.25 * randNormal(rng));
+    }
+    if (bpN > 0) {
+      q.push(Math.log(Math.max(0.02, Math.abs(0.05 * randNormal(rng)))));
+      for (let i = 0; i < bpN; i++) q.push(0.05 * randNormal(rng));
+    }
+    for (let i = 0; i < delaysBlock.delay_params_lower.length; i++) {
+      const m = delaysBlock.delay_params_mean[i];
+      const s = delaysBlock.delay_params_sd[i];
+      const lo = delaysBlock.delay_params_lower[i];
+      let val = m + 0.1 * s * randNormal(rng);
+      if (Number.isFinite(lo)) val = Math.max(lo + 1e-4, val);
+      q.push(unconstrainBounded(val, lo, INF));
+    }
+    for (let i = 0; i < delaysBlock.delay_np_est_alpha.length; i++) {
+      const a = Math.max(0.1, delaysBlock.delay_np_est_alpha[i]);
+      q.push(Math.log(a * Math.exp(0.05 * randNormal(rng))));
+    }
+    for (let i = 0; i < Math.max(0, weekEffect - 1); i++) {
+      q.push(0.02 * randNormal(rng));
+    }
+    return q;
+  }
+
+  const seedingDates = Array.from({ length: seedingTime }, (_, i) =>
+    addDaysIso(firstObservedDate, -(seedingTime - i)),
+  );
+  const allDates = [...seedingDates, ...postSeedDates];
+
+  return {
+    inputs,
+    data: wasmData,
+    axis: {
+      dates: allDates,
+      seeding_time: seedingTime,
+      n_time: nTime,
+      n_centre: nCentre,
+      horizon,
+    },
+    meta: {
+      firstObservedDate,
+      lastObservedDate,
+      observedDays: nCentre,
+      seedingTime,
+      horizon,
+      nTime,
+      nCentre,
+      dimension: coordinates.length,
+      coordinates,
+      dates: postSeedDates,
+      seedingDates,
+      allDates,
+    },
+    createInitialUnconstrainedDraw,
+  };
+}
+
+/**
+ * Convenience wrapper producing `{ inputs, data, axis, meta, createInitialUnconstrainedDraw }`
+ * from `{ observations, generationTime, delays, truncation, horizon, weekEffect, ... }`
+ * where delays may be passed either as `dist_spec` / `*_opts` objects or as
+ * pre-discretized `{ pmf }` objects.
+ */
+export function prepareInputs({
+  observations,
+  generationTime,
+  delays = [],
+  truncation = null,
+  horizon = 7,
+  weekEffect = false,
+  rtPrior = { mean: 1, sd: 1 },
+  gp = {},
+  family = "negbin",
+  dispersionSd = 0.25,
+  seedingTime = null,
+} = {}) {
+  const toSpec = (d) => {
+    if (!d) return Fixed(0);
+    if (d.kind === "dist_spec" || d.kind === "multi_dist_spec") return d;
+    if (Array.isArray(d.pmf) || d.pmf instanceof Float64Array) return NonParametric(d.pmf);
+    throw new TypeError("delay specification must be a dist_spec or { pmf }");
+  };
+  const gtOpt = generationTime?.optType === "gt_opts" ? generationTime : gtOpts(toSpec(generationTime));
+  let delayOpt;
+  if (delays?.optType === "delay_opts") {
+    delayOpt = delays;
+  } else if (Array.isArray(delays)) {
+    delayOpt = delays.length === 0 ? delayOpts(null) : delayOpts(convolveSpecs(...delays.map(toSpec)));
+  } else {
+    delayOpt = delays ? delayOpts(toSpec(delays)) : delayOpts(null);
+  }
+  const truncOpt = truncation?.optType === "trunc_opts"
+    ? truncation
+    : truncation
+      ? truncOpts(toSpec(truncation))
+      : truncOpts(null);
+
+  const gpOption = gp === null
+    ? null
+    : gp?.optType === "gp_opts"
+      ? gp
+      : gpOpts({
+          basisProp: gp.basisProp ?? null,
+          boundaryScale: gp.boundaryScale ?? null,
+          ls: gp.ls?.kind === "dist_spec" ? gp.ls : LogNormal(gp.ls ?? { mean: 21, sd: 7, max: 60 }),
+          alpha: gp.alpha?.kind === "dist_spec" ? gp.alpha : Normal({ mean: 0, sd: gp.alphaSd ?? 0.01 }),
+          kernel: gp.kernel ?? "matern",
+          maternOrder: gp.maternOrder ?? 1.5,
+        });
+
+  const rtPriorSpec = rtPrior?.kind === "dist_spec" ? rtPrior : LogNormal(rtPrior);
+
+  return prepareEpiNow2Data({
+    data: observations,
+    generationTime: gtOpt,
+    delays: delayOpt,
+    truncation: truncOpt,
+    rt: rtOpts({ prior: rtPriorSpec, future: "latest" }),
+    gp: gpOption,
+    obs: obsOpts({
+      family,
+      dispersion: family === "negbin" ? Normal({ mean: 0, sd: dispersionSd }) : null,
+      weekEffect: Boolean(weekEffect),
+    }),
+    forecast: forecastOpts({ horizon }),
+    seedingTimeOverride: seedingTime,
+  });
+}
+
+export function dataToJSON(data) {
+  const out = {};
+  for (const [k, v] of Object.entries(data)) {
+    out[k] = ArrayBuffer.isView(v)
+      ? Array.from(v, (x) => (x === INF ? "Inf" : x === -INF ? "-Inf" : x))
+      : Array.isArray(v)
+        ? v.map((x) => (x === INF ? "Inf" : x === -INF ? "-Inf" : x))
+        : v === INF
+          ? "Inf"
+          : v === -INF
+            ? "-Inf"
+            : v;
+  }
+  return out;
+}
+
+/**
+ * Converts a JSON delay preset `{ generation_time: { pmf }, delays: [{ pmf }], truncation?: { pmf } | null }`
+ * into option objects accepted by `prepareEpiNow2Data`.
+ */
+export function presetToOptions(
+  preset,
+  {
+    weekEffect = false,
+    horizon = 7,
+    rtPrior = { mean: 1.2, sd: 0.4 },
+    gpLs = { mean: 21, sd: 7, max: 60 },
+    gpAlphaSd = 0.05,
+  } = {},
+) {
+  if (!preset || typeof preset !== "object" || !preset.generation_time?.pmf) {
+    throw new TypeError("presetToOptions expects { generation_time: { pmf }, delays?: [{ pmf }], truncation?: { pmf } | null }");
+  }
+  const gt = gtOpts(NonParametric(preset.generation_time.pmf));
+  const delComps = (preset.delays ?? []).map((d) => NonParametric(d.pmf));
+  const del = delComps.length ? delayOpts(convolveSpecs(...delComps)) : delayOpts(null);
+  const tr = preset.truncation?.pmf ? truncOpts(NonParametric(preset.truncation.pmf)) : truncOpts(null);
+  return {
+    generationTime: gt,
+    delays: del,
+    truncation: tr,
+    rt: rtOpts({ prior: rtPrior?.kind === "dist_spec" ? rtPrior : LogNormal(rtPrior), future: "latest" }),
+    gp: gpOpts({ ls: LogNormal(gpLs), alpha: Normal({ mean: 0, sd: gpAlphaSd }) }),
+    obs: obsOpts({ family: "negbin", weekEffect }),
+    forecast: forecastOpts({ horizon }),
+  };
+}
