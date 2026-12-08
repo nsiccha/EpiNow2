@@ -94,7 +94,8 @@ RK `cbc92f811` gives every value and gradient bit-identical to RK
 
 ## Compiled C++ against Stan
 
-RK `ac64db57b` (RK 0.1.575, RKPPL 0.1.377), the same Enzyme.jl and Julia.
+RK `ac64db57b` (RK 0.1.575, RKPPL 0.1.377), the same Enzyme.jl and Julia;
+static Enzyme is the LLVM 21 plugin of native `dogfood` `8d0630fb`.
 `emit_cpp.jl` translates nine entries once each with `cpp_entry`: the sampler
 density `epinow2_lp` (with `gradient = :unconstrained`), the data entry
 `epinow2_data` and upstream's seven trajectories. It writes them with
@@ -104,7 +105,8 @@ writes every group's data and points by the program's coordinate names.
 `build_library.sh` builds the entries and bindings with `R CMD SHLIB`.
 `check_compiled.R` calls them through `.Call` under `check_native.jl`'s
 thresholds, repeats each call, and checks that inputs are unchanged.
-`compiled/` holds the results.
+`compiled/` holds the results; `compiled/SHA256SUMS` names the sources,
+the plugin, the exported C and both libraries.
 
 - **One source per program.** Each entry was emitted from all 118
   reference bindings, and each emits one source for all of them
@@ -134,15 +136,41 @@ thresholds, repeats each call, and checks that inputs are unchanged.
   6.9e-15 of the R oracle at all 75 points of the 25 groups that have one,
   the 8 day-of-week groups included. The periodic groups' `gp_noise` oracle
   is checked natively only: no package entry computes it.
-- **Gradients: not compiled yet.** At RK `cbc92f811`, `export_c.sh`
-  stopped in the static Enzyme pass: Enzyme's type analysis rejects
-  `rk_cpp::filled<int64_t>`, whose owner node joins a list of `double`
-  arrays (snag `rkppl-cpp-gradie-4fefe0bf`, routed to Enzyme's
-  `static-enzyme-ty-c74d1b08`). RK 0.1.565 and later allocate each array as
-  one block, which needs Enzyme's follow-up repair (todo `0vp9aai`), so the
-  export was not rerun at `ac64db57b`. The gradient is checked natively
-  above; the compiled gradient check runs once a repaired plugin exists.
+- **Gradients, static Enzyme through portable C**
+  (`compiled/gradient-check.log`): all 118 groups pass, 0 failures.
+  `export_c.sh` differentiates `epinow2.cpp` with the LLVM 21 plugin of
+  Enzyme's native `dogfood` `8d0630fb`, which RK names as the minimum for
+  its one-block arrays (RK 0.1.565 and later; snag
+  `rkppl-cpp-gradie-4fefe0bf`). `build_plugin.sh 8d0630fb` builds that
+  commit. The plugin used here was built by Enzyme's own lane; its
+  checksum is in `compiled/SHA256SUMS`, and the export's commands and tool
+  versions are in `compiled/export-manifest.json`. The export took 4
+  minutes 9 seconds and 2.2 GB. `llvm-cbe` writes 33 MB of C, which gcc
+  compiles through `R CMD SHLIB`; R loads it with no Enzyme, LLVM or
+  Julia.
+  - The compiled gradient agrees with Stan as closely as the native one.
+    In the 90 groups without a day-of-week effect, the attribution
+    residual is at most 2.9e-9 absolute and 3.2e-10 scaled (bounds 5e-7
+    and 2e-7); in the 28 with one, at most 5.0e-8 and 4.4e-8. The three
+    recorded Stan exceptions above give the same residuals, 1.690e-3,
+    2.428e-3 and 3.459e-6.
+  - Against the native Enzyme gradient, every compiled gradient is within
+    2.2e-12 scaled (2 of 354 bit-identical). The largest gap is in
+    `periodic_lower_scale_length100`, the log-Bessel exception; every
+    other group's is within 2.1e-13.
+  - The gradient entry's values are bit-identical to the value-only
+    library's at all 354 points. Its trajectories differ from the R oracle
+    by exactly what the value-only library's do.
+  - Enzyme prints eleven warnings (`compiled/enzyme-warnings.log`). Five
+    are `Mismatched activity` on a `phi` whose constant arm is an empty
+    array or the sentinel pointer `-8`; Enzyme assumes a zero derivative
+    there. Six say it adapted the custom rules for the logistic, log rising
+    factorial and loggamma to constant arguments. The gradients above were
+    measured with them.
 
 ## Next
 
-The compiled gradients wait on the Enzyme repair (`rkppl-cpp-gradie-4fefe0bf`).
+The package adopts these entries: EpiNow2's own package builds the exported
+C with R's toolchain and compares it with its own Stan model. Any emission
+later than RK 0.1.575 needs RK 0.1.582 or later: RK 0.1.578 to 0.1.581
+cannot emit `R_adj` (snag `cpp-conditional-9ae31fcc`).
