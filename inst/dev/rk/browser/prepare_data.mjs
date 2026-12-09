@@ -1700,26 +1700,26 @@ export function prepareEpiNow2Data({
   };
 
   const nEta = gpOn ? (gpType === 1 ? 2 * basis.M : basis.M) : 0;
-  const coordinates = [];
-  for (let i = 1; i <= paramsLower.length; i++) coordinates.push(`params.${i}`);
-  for (let i = 1; i <= nEta; i++) coordinates.push(`eta.${i}`);
-  if (estimateR === 1) {
-    coordinates.push("R_mean.1");
-    coordinates.push("initial_infections.1");
-  }
-  if (bpN > 0) {
-    coordinates.push("bp_sd.1");
-    for (let i = 1; i <= bpN; i++) coordinates.push(`bp_effects.${i}`);
-  }
-  for (let i = 1; i <= delaysBlock.delay_params_lower.length; i++) {
-    coordinates.push(`delay_params.${i}`);
-  }
-  for (let i = 1; i <= delaysBlock.delay_np_est_alpha.length; i++) {
-    coordinates.push(`delay_np_est_raw.${i}`);
-  }
-  for (let i = 1; i <= Math.max(0, weekEffect - 1); i++) {
-    coordinates.push(`day_of_week_simplex.${i}`);
-  }
+  // The model's unconstrained coordinates as ReactiveKernelsPPL lays out
+  // `epinow2` (../generated/primary.jl): its parameter blocks in this order,
+  // with a block's coordinates named `<block>.<k>`. The estimated parameters
+  // and the delays are declared in submodels (`params ~ bounded_parameters()`,
+  // `delays ~ delay_distributions()`), so their names carry the call's path.
+  // results/coordinates.json holds the names the model gives them.
+  const blocks = [
+    ["day_of_week_simplex", Math.max(0, weekEffect - 1)],
+    ["params.params", paramsLower.length],
+    ["eta", nEta],
+    ["R_mean", estimateR],
+    ["initial_infections", estimateR],
+    ["bp_sd", bpN > 0 ? 1 : 0],
+    ["bp_effects", bpN],
+    ["delays.delay_params", delaysBlock.delay_params_lower.length],
+    ["delays.delay_np_est_raw", delaysBlock.delay_np_est_alpha.length],
+  ];
+  const coordinates = blocks.flatMap(([block, size]) =>
+    Array.from({ length: size }, (_, k) => `${block}.${k + 1}`),
+  );
 
   const initCount = Math.min(cases.length, 7);
   const initCaseMean = initCount > 0
@@ -1727,43 +1727,65 @@ export function prepareEpiNow2Data({
     : 0;
   const initialInfectionsGuess = initCount > 0 ? Math.max(0, Math.log(Math.max(1e-6, initCaseMean))) : 0;
 
+  // A starting point in the model's coordinates (`meta.coordinates`). The
+  // blocks are drawn from the seed's stream in an order of their own, the
+  // simplex last, and then laid out in the model's order.
   function createInitialUnconstrainedDraw(seed = 1) {
     const rng = mulberry32(seed);
-    const q = [];
-    for (const pm of paramMeta) {
+    const drawn = {};
+    drawn["params.params"] = paramMeta.map((pm) => {
       let val = pm.mean + 0.1 * pm.sd * randNormal(rng);
       const lo = Number.isFinite(pm.lower) ? pm.lower + 1e-4 : -INF;
       const hi = Number.isFinite(pm.upper) ? pm.upper - 1e-4 : INF;
       val = Math.min(hi, Math.max(lo, val));
-      q.push(unconstrainBounded(val, pm.lower, pm.upper));
-    }
-    for (let i = 0; i < nEta; i++) q.push(0.1 * randNormal(rng));
+      return unconstrainBounded(val, pm.lower, pm.upper);
+    });
+    drawn.eta = Array.from({ length: nEta }, () => 0.1 * randNormal(rng));
+    drawn.R_mean = [];
+    drawn.initial_infections = [];
     if (estimateR === 1) {
       const r0Mean = effectiveRt ? distMeanUnbounded(rtUse.prior) : 1.0;
       const r0Draw = Math.max(0.1, r0Mean * Math.exp(0.05 * randNormal(rng)));
-      q.push(Math.log(r0Draw));
-      q.push(initialInfectionsGuess + 0.25 * randNormal(rng));
+      drawn.R_mean.push(Math.log(r0Draw));
+      drawn.initial_infections.push(
+        initialInfectionsGuess + 0.25 * randNormal(rng),
+      );
     }
+    drawn.bp_sd = [];
+    drawn.bp_effects = [];
     if (bpN > 0) {
-      q.push(Math.log(Math.max(0.02, Math.abs(0.05 * randNormal(rng)))));
-      for (let i = 0; i < bpN; i++) q.push(0.05 * randNormal(rng));
+      const sd = Math.max(0.02, Math.abs(0.05 * randNormal(rng)));
+      drawn.bp_sd.push(Math.log(sd));
+      for (let i = 0; i < bpN; i++) {
+        drawn.bp_effects.push(0.05 * randNormal(rng));
+      }
     }
-    for (let i = 0; i < delaysBlock.delay_params_lower.length; i++) {
+    const { delay_params_lower: delayLower } = delaysBlock;
+    drawn["delays.delay_params"] = delayLower.map((lo, i) => {
       const m = delaysBlock.delay_params_mean[i];
       const s = delaysBlock.delay_params_sd[i];
-      const lo = delaysBlock.delay_params_lower[i];
       let val = m + 0.1 * s * randNormal(rng);
       if (Number.isFinite(lo)) val = Math.max(lo + 1e-4, val);
-      q.push(unconstrainBounded(val, lo, INF));
-    }
-    for (let i = 0; i < delaysBlock.delay_np_est_alpha.length; i++) {
-      const a = Math.max(0.1, delaysBlock.delay_np_est_alpha[i]);
-      q.push(Math.log(a * Math.exp(0.05 * randNormal(rng))));
-    }
-    for (let i = 0; i < Math.max(0, weekEffect - 1); i++) {
-      q.push(0.02 * randNormal(rng));
-    }
-    return q;
+      return unconstrainBounded(val, lo, INF);
+    });
+    drawn["delays.delay_np_est_raw"] = delaysBlock.delay_np_est_alpha.map(
+      (alpha) => {
+        const a = Math.max(0.1, alpha);
+        return Math.log(a * Math.exp(0.05 * randNormal(rng)));
+      },
+    );
+    drawn.day_of_week_simplex = Array.from(
+      { length: Math.max(0, weekEffect - 1) },
+      () => 0.02 * randNormal(rng),
+    );
+    return blocks.flatMap(([block, size]) => {
+      if (drawn[block].length !== size) {
+        throw new Error(
+          `${block}: ${drawn[block].length} values for ${size} coordinates`,
+        );
+      }
+      return Array.from(drawn[block]);
+    });
   }
 
   const seedingDates = Array.from({ length: seedingTime }, (_, i) =>

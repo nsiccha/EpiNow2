@@ -2,7 +2,8 @@
 // (backed by `epinow2_prepare.wasm` compiled from `prepare_data.jl` + `primary.jl`):
 // 1. The data fields and exact numerical parity (<1e-11 .. <1e-13) against
 //    upstream R `prepare_inputs.R` (`results/inputs.json`, written from the
-//    current `R/rk.R`; 60-dim coordinate layout), and exact parity of the
+//    current `R/rk.R`; 60-dim coordinate layout), the model's own coordinate
+//    names and order (`results/coordinates.json`), and exact parity of the
 //    observation inputs on reports covering several days (`prepare_accumulated.R`,
 //    `results/inputs_accumulated.json`).
 // 2. Shared `csvToEpiNow2Obs` contract verification across daily, blank-day gap,
@@ -168,6 +169,37 @@ assert.equal(built.meta.dimension, ref.draws[0].q.length, "unconstrained dimensi
 const q0 = built.createInitialUnconstrainedDraw(42);
 assert.equal(q0.length, ref.draws[0].q.length);
 assert.ok(q0.every(Number.isFinite), "all initial unconstrained coordinates finite");
+
+// The coordinates are the model's, by name and in its order:
+// results/coordinates.json holds the names ReactiveKernelsPPL gives
+// primary.jl's `epinow2` at the data .rk_stan_data writes for the example and
+// for a case where every parameter block has coordinates
+// (prepare_coordinates.R, then coordinate_names.jl). It is refused once a file
+// it was written from changes.
+const coordinatesRef = JSON.parse(
+  fs.readFileSync(path.join(here, "results", "coordinates.json"), "utf8"),
+);
+for (const [file, recorded] of Object.entries(coordinatesRef.sources)) {
+  assert.equal(sha256(path.join("..", "..", "..", "..", file)), recorded,
+    `${file} changed since results/coordinates.json was written from it; ` +
+    "rerun prepare_coordinates.R and coordinate_names.jl");
+}
+// prepare_coordinates.R's `every_block`: a weekly random walk, and an
+// estimated nonparametric delay as the only reporting delay.
+const everyBlock = prepareEpiNow2Data({
+  data: example40,
+  ...exampleOptions,
+  delays: delayOpts(NonParametric([0.2, 0.5, 0.3], { alpha: [2, 5, 3] })),
+  rt: rtOpts({ prior: LogNormal({ mean: 2, sd: 0.1 }), rw: 7 }),
+});
+const coordinateCases = [["example", built], ["every_block", everyBlock]];
+for (const [name, prepared] of coordinateCases) {
+  assert.deepEqual(prepared.meta.coordinates, coordinatesRef.cases[name],
+    `${name}: the model's coordinate names, in its order`);
+  assert.equal(prepared.createInitialUnconstrainedDraw(7).length,
+    prepared.meta.coordinates.length,
+    `${name}: one starting value per coordinate`);
+}
 
 // 1b. Reports covering several days: parity with upstream R on the same
 // example with reports covering 2, 3 and 7 days (prepare_accumulated.R,
@@ -454,5 +486,5 @@ assert.equal(runnerPrepared.axis.n_time, 15);
 assert.ok(runnerPrepared.data.delay_np_pmf instanceof Float64Array);
 
 console.log(
-  `PASS prepare_data.mjs (epinow2_prepare.wasm): R example40 fields (${Object.keys(built.inputs).length}) and parity (dim=${built.meta.dimension}, gp_M=${built.inputs.gp_M}, gp_L=${built.inputs.gp_L.toFixed(6)}) + R parity on reports covering 2, 3 and 7 days (filled rows and SitRep CSV) + epinow2_obs cumulative/gap conservation + preset pmf_support and truncation_enabled + prepareInputs runner contract`,
+  `PASS prepare_data.mjs (epinow2_prepare.wasm): R example40 fields (${Object.keys(built.inputs).length}) and parity (dim=${built.meta.dimension}, gp_M=${built.inputs.gp_M}, gp_L=${built.inputs.gp_L.toFixed(6)}) + the model's coordinate names (${built.meta.dimension} and ${everyBlock.meta.dimension}) + R parity on reports covering 2, 3 and 7 days (filled rows and SitRep CSV) + epinow2_obs cumulative/gap conservation + preset pmf_support and truncation_enabled + prepareInputs runner contract`,
 );

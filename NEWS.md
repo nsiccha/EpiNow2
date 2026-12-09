@@ -211,6 +211,14 @@
   out `initial_as_scale`, which the compiled model now reads. Its test now
   checks the data fields against those `.rk_stan_data()` writes, and refuses
   a reference written before `R/rk.R` last changed.
+- A bug was fixed where the developer browser's `prepareEpiNow2Data()` named
+  the estimated parameters and delays `params.k`, `delay_params.k` and
+  `delay_np_est_raw.k`. Since they became submodels the compiled model names
+  them `params.params.k`, `delays.delay_params.k` and
+  `delays.delay_np_est_raw.k`. The day-of-week simplex was also listed last
+  rather than first. Its coordinates and starting draws now follow the
+  model's layout, and its test compares them with the names the model gives
+  them.
 - Pinned the `stan-model-benchmark` workflow to Ubuntu 24.04, as already done for the touchstone workflow. The benchmark chains failed on the newer `ubuntu-latest` image.
 - Removed redundant namespace qualification (`pkg::fn`) on imported functions across the package, and excluded `data-raw` from linting, so `lintr` passes cleanly.
 - Shortened verbose inline comments across the package, moving rationale worth keeping into roxygen documentation instead.

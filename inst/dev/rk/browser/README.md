@@ -102,6 +102,24 @@ counts as orange dots. A table view lists every value. The page also shows:
     commit and the Enzyme plugin. `../evidence/rkppl/setup.sh` resolves `ENV`.
     The entries have no gradient, so the exporter's Enzyme pass changes nothing
     in them, but the exporter still needs the plugin.
+  - `meta.coordinates` names the model's unconstrained coordinates as
+    ReactiveKernelsPPL lays out `epinow2`, and `createInitialUnconstrainedDraw`
+    returns its values in the same order. The blocks come in this order:
+    `day_of_week_simplex`, `params.params`, `eta`, `R_mean`,
+    `initial_infections`, `bp_sd`, `bp_effects`, `delays.delay_params`,
+    `delays.delay_np_est_raw`. A coordinate is `<block>.<k>`, such as
+    `params.params.2`. The estimated parameters and the delays are declared in
+    submodels, so their names carry the call's path.
+  - `prepare_coordinates.R EPINOW2_SOURCE CASES_JL` writes the model's data
+    for two cases as Julia literals, typed by
+    `../evidence/secondary/julia_literals.R`. The cases are the example and a
+    variant in which every parameter block has coordinates: a weekly random
+    walk, and an estimated nonparametric reporting delay. Then
+    `julia --project=ENV coordinate_names.jl CASES_JL results/coordinates.json`
+    builds `epinow2` at each case's data and writes the model's
+    `coordinate_names`. It also records the RK version and the SHA-256 of
+    `primary.jl` and `prepare_coordinates.R`. `../evidence/rkppl/setup.sh`
+    resolves `ENV`. Neither step compiles a Stan model.
   - `prepare_accumulated.R EPINOW2_SOURCE OUTPUT_JSON` writes
     `results/inputs_accumulated.json`. It drops dates from the example, so
     that the next report covers 2, 3 or 7 days. It then restores the dropped
@@ -119,6 +137,10 @@ counts as orange dots. A table view lists every value. The page also shows:
       the discretized delay PMFs, the estimated parameters' ids, bounds and
       priors as `.rk_stan_data` lays them out, and the same 60-coordinate
       unconstrained dimension;
+    - `meta.coordinates` against `results/coordinates.json`, name for name and
+      in order, for both cases. After a change to `primary.jl` or
+      `prepare_coordinates.R` it fails until the two scripts write the file
+      again;
     - exact parity with `results/inputs_accumulated.json` in `cases`,
       `case_times`, `accumulate`, `any_accumulate` and `day_of_week`, both
       from the filled rows and from a SitRep CSV that leaves the covered days
