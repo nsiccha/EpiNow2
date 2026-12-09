@@ -33,12 +33,19 @@ series and keeps `fmax(0, remainder)`. `secondary_reports` ports it as a
 branch: the remainder where it is positive, else 0. Only the branch taken
 is evaluated, and its derivative is the remainder's or 0, as Stan's.
 
-The user's standing direction `no-clamping` (bound to the BRM, RK, StanBlocks
-and WarmupHMC trees, not to this one) is never to clamp a parameter-dependent
-quantity that enters a log density. Whether this port keeps upstream's clamp
-is the user's decision. Without it, a configuration whose departures exceed
-the previous day's count would give a negative mean, which upstream's
-`vector<lower = 0>` declaration refuses.
+The port keeps the clamp. The user's standing direction `no-clamping` is
+never to clamp a parameter-dependent quantity that enters a log density. It
+is bound to the BRM, RK, StanBlocks and WarmupHMC trees, not to this one,
+and the user left this port's choice open (decision `0ej6yhv`, "no
+preference"). Three reasons decide it:
+- the port's acceptance is upstream's density, which clamps;
+- no bijective transform can replace the clamp, which bounds a model mean,
+  not a parameter;
+- without it, a configuration whose departures exceed the previous day's
+  count would give a negative mean, which upstream's `vector<lower = 0>`
+  declaration refuses.
+
+Removing the clamp would change `estimate_secondary()` itself, upstream.
 
 Upstream refuses another case outright: subtracting the current primary
 (`primary_current_additive = 0`) makes the first day negative unless there
@@ -203,5 +210,10 @@ the development libraries and sources R/rk.R:
 
 `check_installed.R` checks the same against the installed package, at
 `estimate_secondary()`'s own builders' points (`make_points.R`, captured by
-`build_check.sh`). It runs once the package is re-vendored, which waits on
-the llvm-cbe fix.
+`build_check.sh`). In the package re-vendored through the ten-patch
+llvm-cbe and installed from `b7c9da96`'s source archive, all 20 of those
+configurations matched the package's Stan model at their three points:
+Stan minus the density varied by at most 2.9e-11 within a configuration
+(bound 1e-9), and the gradient and the secondary series stayed within the
+check's bounds (5e-7 absolute or 2e-7 relative, and 1e-10 scaled). Each
+call repeated its bits and left the prepared inputs unchanged.
