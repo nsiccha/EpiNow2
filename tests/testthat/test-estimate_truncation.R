@@ -136,7 +136,7 @@ options(mc.cores = ifelse(interactive(), 4, 1))
 
 # Run MCMC once and reuse across multiple tests to save time
 default_est <- estimate_truncation(example_truncated,
-  verbose = FALSE, chains = 2, iter = 1000, warmup = 250
+  verbose = FALSE
 )
 
 # Core test: Core functionality with default settings (always runs)
@@ -251,7 +251,7 @@ test_that("estimate_truncation can return values from simulated data with the
   skip_on_os("windows")
   output <- capture.output(suppressMessages(suppressWarnings(
     est <- estimate_truncation(example_truncated,
-      verbose = FALSE, chains = 2, iter = 1000, warmup = 250,
+      verbose = FALSE,
       stan = stan_opts(backend = "cmdstanr")
     )
   )))
@@ -275,12 +275,12 @@ test_that("estimate_truncation works with filter_leading_zeros set", {
   modified_data <- lapply(modified_data, filter_leading_zeros)
   modified_data_fit <- estimate_truncation(
     modified_data,
-    verbose = FALSE, chains = 2, iter = 1000, warmup = 250
+    verbose = FALSE
   )
   # fit model to original dataset
   original_data_fit <- estimate_truncation(
     example_truncated,
-    verbose = FALSE, chains = 2, iter = 1000, warmup = 250
+    verbose = FALSE
   )
   expect_named(
     modified_data_fit,
@@ -306,7 +306,7 @@ test_that("estimate_truncation works with zero_threshold set", {
   modified_data <- purrr::map(modified_data, function(x) x[sample(1:10, 6), confirm := 0])
   modified_data <- lapply(modified_data, apply_zero_threshold, threshold = 1)
   out <- estimate_truncation(modified_data,
-    verbose = FALSE, chains = 2, iter = 1000, warmup = 250
+    verbose = FALSE
   )
   expect_named(out, c("observations", "args", "fit"))
   expect_s3_class(get_parameters(out)$truncation, "dist_spec")
@@ -316,7 +316,7 @@ test_that("estimate_truncation works with Poisson observation model", {
   skip_integration()
   est <- estimate_truncation(example_truncated,
     obs = obs_opts(family = "poisson"),
-    verbose = FALSE, chains = 2, iter = 1000, warmup = 250
+    verbose = FALSE
   )
   expect_equal(
     names(est),
@@ -334,7 +334,7 @@ test_that("estimate_truncation accepts a non-default noise prior", {
   skip_integration()
   est <- estimate_truncation(example_truncated,
     noise = Fixed(0.1),
-    verbose = FALSE, chains = 2, iter = 1000, warmup = 250
+    verbose = FALSE
   )
   expect_equal(
     names(est),
@@ -381,7 +381,7 @@ test_that("estimate_truncation passes likelihood/return_likelihood to Stan", {
   skip_integration()
   est <- estimate_truncation(example_truncated,
     obs = obs_opts(return_likelihood = TRUE),
-    verbose = FALSE, chains = 2, iter = 500, warmup = 200
+    verbose = FALSE
   )
   expect_equal(est$args$likelihood, 1)
   expect_equal(est$args$return_likelihood, 1)
@@ -395,7 +395,7 @@ test_that("estimate_truncation runs with likelihood = FALSE (priors only)", {
   skip_integration()
   est <- estimate_truncation(example_truncated,
     obs = obs_opts(likelihood = FALSE),
-    verbose = FALSE, chains = 2, iter = 500, warmup = 200
+    verbose = FALSE
   )
   expect_equal(est$args$likelihood, 0)
   expect_s3_class(get_parameters(est)$truncation, "dist_spec")
@@ -411,7 +411,7 @@ test_that("estimate_truncation works with Gamma truncation distribution", {
         max = 10
       )
     ),
-    verbose = FALSE, chains = 2, iter = 1000, warmup = 250
+    verbose = FALSE
   )
   expect_equal(
     names(est),
@@ -426,9 +426,8 @@ test_that("estimate_truncation recovers true truncation parameters", {
   skip_integration()
   # example_truncated was generated with:
   # meanlog = 0.9, sdlog = 0.6, max = 10
-  # Use longer chains for reliable parameter recovery
   est <- estimate_truncation(example_truncated,
-    verbose = FALSE, chains = 4, iter = 2000, warmup = 500
+    verbose = FALSE
   )
 
   # Get posterior samples

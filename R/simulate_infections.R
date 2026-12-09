@@ -34,8 +34,9 @@
 #'   R given) of `seeding_time` days is assumed to have followed exponential
 #'   growth roughly in line with the growth rate implied by the first value of
 #'   R.
+#' @param CrIs `r lifecycle::badge("deprecated")` Has never had an effect:
+#'   the simulations are returned without summarising them.
 #' @inheritParams estimate_infections
-#' @inheritParams calc_CrIs
 #' @inheritParams rt_opts
 #' @inheritParams stan_opts
 #' @importFrom checkmate assert_numeric assert_integer
@@ -67,7 +68,7 @@ simulate_infections <- function(R,
                                 delays = delay_opts(),
                                 truncation = trunc_opts(),
                                 obs = obs_opts(),
-                                CrIs = c(0.2, 0.5, 0.9),
+                                CrIs = lifecycle::deprecated(),
                                 backend = "rstan",
                                 seeding_time = NULL,
                                 pop = Fixed(0),
@@ -75,6 +76,12 @@ simulate_infections <- function(R,
                                 pop_floor = 1.0,
                                 growth_method = c("infections",
                                                   "infectiousness")) {
+  if (lifecycle::is_present(CrIs)) {
+    deprecate_warn(
+      "1.10.0", "simulate_infections(CrIs)",
+      details = "It has never had an effect."
+    )
+  }
   if (is.numeric(pop)) {
     deprecate_stop(
       "1.9.0",

@@ -38,8 +38,12 @@
 #' with non-daily data. If any accumulation is done this happens after
 #' truncation as specified by the `truncation` argument.
 #'
-#' @param model A compiled stan model to override the default model. May be
-#' useful for package developers or those developing extensions.
+#' @param model `r lifecycle::badge("deprecated")` Has had no effect since
+#'   EpiNow2 1.5.0. Pass a compiled model to [stan_opts()] as `object`
+#'   instead.
+#'
+#' @param CrIs `r lifecycle::badge("deprecated")` Has had no effect since
+#'   EpiNow2 1.8.0. Pass `CrIs` to [summary()] instead.
 #'
 #' @param priors A `<data.frame>` of named priors to be used in model fitting
 #' rather than the defaults supplied from other arguments. This is typically
@@ -51,12 +55,9 @@
 #' This must be less than the number of observations in `data`; a `burn_in`
 #' greater than or equal to `nrow(data)` is rejected with an error.
 #'
-#' @param weigh_delay_priors Logical. If TRUE, all delay distribution priors
-#' will be weighted by the number of observation data points, in doing so
-#' approximately placing an independent prior at each time step and usually
-#' preventing the posteriors from shifting. If FALSE (default), no weight will
-#' be applied, i.e. delay distributions will be treated as a single
-#' parameters.
+#' @param weigh_delay_priors `r lifecycle::badge("deprecated")` Has had no
+#'   effect since EpiNow2 1.5.0. Set `weight_prior` in [delay_opts()] and
+#'   [trunc_opts()] instead.
 #'
 #' @param verbose Logical, should model fitting progress be returned. Defaults
 #' to [interactive()].
@@ -160,11 +161,32 @@ estimate_secondary <- function(data,
                                obs = obs_opts(),
                                stan = stan_opts(),
                                burn_in = 14,
-                               CrIs = c(0.2, 0.5, 0.9),
+                               CrIs = lifecycle::deprecated(),
                                priors = NULL,
-                               model = NULL,
-                               weigh_delay_priors = FALSE,
+                               model = lifecycle::deprecated(),
+                               weigh_delay_priors = lifecycle::deprecated(),
                                verbose = interactive()) {
+  if (lifecycle::is_present(CrIs)) {
+    deprecate_warn(
+      "1.10.0", "estimate_secondary(CrIs)", "summary(CrIs)",
+      details = "It has had no effect since EpiNow2 1.8.0."
+    )
+  }
+  if (lifecycle::is_present(model)) {
+    deprecate_warn(
+      "1.10.0", "estimate_secondary(model)", "stan_opts(object)",
+      details = "It has had no effect since EpiNow2 1.5.0."
+    )
+  }
+  if (lifecycle::is_present(weigh_delay_priors)) {
+    deprecate_warn(
+      "1.10.0", "estimate_secondary(weigh_delay_priors)",
+      details = c(
+        "It has had no effect since EpiNow2 1.5.0.",
+        "Set `weight_prior` in `delay_opts()` and `trunc_opts()` instead."
+      )
+    )
+  }
   # Validate the inputs
   check_reports_valid(data, model = "estimate_secondary")
   assert_class(secondary, "secondary_opts")
@@ -172,10 +194,7 @@ estimate_secondary <- function(data,
   assert_class(truncation, "trunc_opts")
   assert_class(obs, "obs_opts")
   assert_numeric(burn_in, lower = 0)
-  assert_numeric(CrIs, lower = 0, upper = 1)
   assert_data_frame(priors, null.ok = TRUE)
-  assert_class(model, "stanfit", null.ok = TRUE)
-  assert_logical(weigh_delay_priors)
   assert_logical(verbose)
 
   reports <- as.data.table(data)
@@ -248,6 +267,7 @@ estimate_secondary <- function(data,
     data = stan_data,
     init = create_initial_conditions(stan_data, params),
     model = "estimate_secondary",
+    verbose = verbose,
     time_points = stan_data$t
   )
 
@@ -588,6 +608,7 @@ convolve_and_scale <- function(data, type = c("incidence", "prevalence"),
 #' @importFrom lubridate days wday
 #' @importFrom utils tail
 #' @importFrom purrr map
+#' @inheritParams calc_CrIs
 #' @inheritParams estimate_secondary
 #' @inheritParams stan_opts
 #' @seealso [estimate_secondary()]
