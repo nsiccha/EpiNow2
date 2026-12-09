@@ -272,8 +272,8 @@ stopifnot(
   abs(m32_step$p0 - (log_prob(m32_prep, m32_u) + m32_step$log_new)) < 1e-13
 )
 
-# Disabled GP carry (fixed_rt: gp_on = FALSE, gp_L = 0) works cleanly.
-fixed_group <- builders$fixed_rt
+# Disabled GP carry (no_gp: gp_on = FALSE, gp_L = 0) works cleanly.
+fixed_group <- builders$no_gp
 fixed_prep <- prepare(fixed_group$stan_data, fixed_group$data$delay_params_sample)
 fixed_u <- fixed_group$points[[1]]$stan_q
 fixed_same <- daily_carry(fixed_prep, fixed_prep, fixed_u, new_normals = numeric(0))
