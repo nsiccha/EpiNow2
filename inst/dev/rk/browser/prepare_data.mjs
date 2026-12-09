@@ -778,6 +778,60 @@ function csvDateToIso({ parts, rawDate, lineNo }, order) {
   return iso;
 }
 
+// The spreadsheet-export reading both CSV parsers share: options checked, a
+// byte-order mark, blank and `#` lines and an Excel `sep=` line dropped, the
+// delimiter taken or sniffed, the header split and normalised. `col(names)`
+// is the index of the first alias present in the header.
+function readCsvTable(csvText, { delimiter: delimiterOption = null, dateOrder = null } = {}) {
+  if (dateOrder !== null && dateOrder !== "dmy" && dateOrder !== "mdy") {
+    throw new Error(`dateOrder must be "dmy" or "mdy", got ${JSON.stringify(dateOrder)}`);
+  }
+  const oneChar = typeof delimiterOption === "string" && delimiterOption.length === 1;
+  if (delimiterOption !== null && !oneChar) {
+    throw new Error(`delimiter must be one character, got ${JSON.stringify(delimiterOption)}`);
+  }
+  const lines = String(csvText ?? "")
+    .replace(/^﻿/, "")
+    .split(/\r?\n/)
+    .map((text, i) => ({ text, lineNo: i + 1 }))
+    .filter(({ text }) => text.trim() && !text.trim().startsWith("#"));
+  const sepLine = lines.length > 0 ? /^sep=(.)$/i.exec(lines[0].text.replace(/ +$/, "")) : null;
+  if (sepLine) lines.shift();
+  if (lines.length < 2) {
+    throw new Error("need a header line and at least one row");
+  }
+  const delimiter = delimiterOption ?? sepLine?.[1] ?? sniffCsvDelimiter(lines[0].text);
+  const delimiterName = CSV_DELIMITER_NAMES[delimiter] ?? `"${delimiter}"`;
+  const decimalSeparator = delimiter === ";" ? "," : ".";
+  const headRaw = splitCsvLine(lines[0].text, delimiter);
+  const head = headRaw.map(normaliseCsvHeader);
+  const col = (names) => names.map((n) => head.indexOf(n)).find((i) => i >= 0);
+  return { rows: lines.slice(1), delimiter, delimiterName, decimalSeparator, headRaw, col };
+}
+
+// One numeric cell: `null` when blank or `NA`; thousands grouped with spaces
+// accepted; in a `;`-separated file `,` is the decimal separator and
+// `.`-grouped thousands are refused as ambiguous. Throws on anything that is
+// not a non-negative number.
+function csvNumber(raw, { decimalSeparator, delimiterName }, lineNo, what) {
+  if (raw === "" || /^na$/i.test(raw)) return null;
+  let s = SPACE_GROUPED.test(raw) ? raw.replace(/[   ]/g, "") : raw;
+  if (decimalSeparator === ",") {
+    if (DOT_GROUPED.test(s)) {
+      throw new Error(
+        `row ${lineNo}: ${what} "${raw}" is ambiguous in a ${delimiterName}-separated file ` +
+          `("." may group thousands); write it without a thousands separator`,
+      );
+    }
+    s = s.replace(",", ".");
+  }
+  const x = Number(s);
+  if (!Number.isFinite(x) || x < 0) {
+    throw new Error(`row ${lineNo}: ${what} "${raw}" is not a non-negative number`);
+  }
+  return x;
+}
+
 /**
  * Parses a case-count CSV into the `epinow2_obs` observation contract
  * (`{ dates, t_length, case_times, cases, accumulate, any_accumulate,
@@ -822,30 +876,8 @@ export function csvToEpiNow2Obs(
   csvText,
   { source = "local", delimiter: delimiterOption = null, dateOrder = null } = {},
 ) {
-  if (dateOrder !== null && dateOrder !== "dmy" && dateOrder !== "mdy") {
-    throw new Error(`dateOrder must be "dmy" or "mdy", got ${JSON.stringify(dateOrder)}`);
-  }
-  const oneChar = typeof delimiterOption === "string" && delimiterOption.length === 1;
-  if (delimiterOption !== null && !oneChar) {
-    throw new Error(`delimiter must be one character, got ${JSON.stringify(delimiterOption)}`);
-  }
-  const lines = String(csvText ?? "")
-    .replace(/^﻿/, "")
-    .split(/\r?\n/)
-    .map((text, i) => ({ text, lineNo: i + 1 }))
-    .filter(({ text }) => text.trim() && !text.trim().startsWith("#"));
-  const sepLine = lines.length > 0 ? /^sep=(.)$/i.exec(lines[0].text.replace(/ +$/, "")) : null;
-  if (sepLine) lines.shift();
-  if (lines.length < 2) {
-    throw new Error("need a header line and at least one row");
-  }
-  const delimiter = delimiterOption ?? sepLine?.[1] ?? sniffCsvDelimiter(lines[0].text);
-  const delimiterName = CSV_DELIMITER_NAMES[delimiter] ?? `"${delimiter}"`;
-  const decimalSeparator = delimiter === ";" ? "," : ".";
-
-  const headRaw = splitCsvLine(lines[0].text, delimiter);
-  const head = headRaw.map(normaliseCsvHeader);
-  const col = (names) => names.map((n) => head.indexOf(n)).find((i) => i >= 0);
+  const table = readCsvTable(csvText, { delimiter: delimiterOption, dateOrder });
+  const { delimiter, delimiterName, decimalSeparator, headRaw, col } = table;
   const di = col(DATE_HEADERS);
   const ci = col(COUNT_HEADERS);
   const ki = col(CUMULATIVE_HEADERS);
@@ -857,26 +889,11 @@ export function csvToEpiNow2Obs(
   }
 
   const parseCell = (fields, idx, lineNo, what) => {
-    const raw = idx === undefined ? "" : (fields[idx] ?? "");
-    if (raw === "" || /^na$/i.test(raw)) return null;
-    let s = SPACE_GROUPED.test(raw) ? raw.replace(/[   ]/g, "") : raw;
-    if (decimalSeparator === ",") {
-      if (DOT_GROUPED.test(s)) {
-        throw new Error(
-          `row ${lineNo}: ${what} "${raw}" is ambiguous in a ${delimiterName}-separated file ` +
-            `("." may group thousands); write it without a thousands separator`,
-        );
-      }
-      s = s.replace(",", ".");
-    }
-    const x = Number(s);
-    if (!Number.isFinite(x) || x < 0) {
-      throw new Error(`row ${lineNo}: ${what} "${raw}" is not a non-negative number`);
-    }
-    return Math.round(x);
+    const x = csvNumber(idx === undefined ? "" : (fields[idx] ?? ""), table, lineNo, what);
+    return x === null ? null : Math.round(x);
   };
 
-  const parsed = lines.slice(1).map(({ text, lineNo }) => {
+  const parsed = table.rows.map(({ text, lineNo }) => {
     const f = splitCsvLine(text, delimiter);
     const rawDate = f[di] ?? "";
     const parts = splitCsvDate(rawDate);
