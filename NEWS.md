@@ -39,6 +39,7 @@
   compiled C, sharing its delay, observation and parameter components with
   the infections model. It adds no exported function or option, and
   `estimate_secondary()` still fits with Stan.
+- Deprecated arguments that had silently stopped having any effect, so that passing one now warns and names its replacement: `CrIs`, `filter_leading_zeros`, `zero_threshold` and sampler settings passed through `...` in `estimate_truncation()`; `CrIs`, `model` and `weigh_delay_priors` in `estimate_secondary()`; and `CrIs` in `simulate_infections()` and `simulate_secondary()`. For example, `estimate_truncation(data, chains = 2)` has fitted with the default sampler settings since EpiNow2 1.5.0; use `stan = stan_opts(chains = 2)` instead.
 
 ## Bug fixes
 
@@ -74,6 +75,7 @@
 - A bug was fixed where `estimate_infections()` errored while generating initial conditions when the model had no variable parameters, such as with `obs_opts(family = "poisson")` and `gp = NULL`.
 - A bug was fixed where the Stan growth rate functions no longer rejected a `seeding_time` too close to the length of the infections vector, instead silently returning a truncated or empty result, because the guard relied on Stan's implicit bounds checking of an out-of-range empty vector slice rather than an explicit check.
 - A bug was fixed where delay prior weights were assigned per delay option rather than per delay component, so with a composite delay (for example `delay_opts(example_incubation_period + example_reporting_delay)`) later components took the weight of the next option, such as the unweighted truncation prior, and adding an uncertain truncation stopped with an error. Combining more than one composite delay, or passing a single composite delay, also no longer errors.
+- A bug was fixed where `verbose` in `estimate_truncation()` and `estimate_secondary()` did not show sampling progress. `estimate_truncation()` now defaults to `verbose = interactive()`, like the other estimation functions.
 
 ## Documentation
 
@@ -175,6 +177,7 @@
 - Added worked examples to the Stan documentation for several observation-model, convolution, PMF, reproduction-number and infection helper functions, including `accumulate_reports()`.
 - Removed stray `# nolint` comments that were rendered as visible text in the `growth_to_R()`, `R_to_growth()`, `example_incubation_period`, `example_reporting_delay` and `example_truncated` documentation, moving the line-length exclusion outside the roxygen block instead.
 - Eight vignettes with many figures (`delays`, `epinow`, `estimate_dist_workflow`, `estimate_infections_options`, `estimate_infections_workflow`, `forecasting_multiple_data_streams`, `model_overview` and `prior_choice_guide`) are now articles on the package website only, and the example results in `inst/extdata` are saved with xz compression, which brings the source package under CRAN's 5 MB limit. References to these vignettes now link to the website.
+- The `estimate_infections()` workflow vignette now names `weight_prior` in `generation_time_opts()` as the way to weigh delay priors, instead of the `weigh_delay_priors` argument.
 
 ## Internal
 
