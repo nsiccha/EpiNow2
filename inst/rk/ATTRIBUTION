@@ -18,3 +18,11 @@ files are kept unchanged; rk_kernel.c needs only the C standard library.
 NOTICE carries the notice of the Boost.Math code the generated source uses.
 manifest.json and provenance.json record the exact inputs and tools;
 inst/dev/rk/package/vendor.sh in the source repository regenerates them.
+
+The daily-update carry kernels in src/rk_daily.cpp, src/rk_daily.h,
+src/rk_daily_bindings.c and src/rk_daily_exports.cpp are generated from
+inst/dev/rk/generated/daily.jl by ReactiveKernels (>= 0.1.609). They need no
+derivative and are compiled directly as C++17. Their Fourier transforms use
+pocketfft (BSD-3-Clause), whose full copyright and licence notice is carried
+in src/rk_daily.cpp and DAILY_NOTICE. daily_provenance.json records the exact
+inputs and tools; inst/dev/rk/package/vendor_daily.sh regenerates them.
