@@ -9,10 +9,15 @@
 # the first one's class needs another source, which a package shipping one
 # source cannot choose.
 #
+# Several programs share one source: each program's entries are emitted from
+# its own bindings and written together.
+#
 # In a session with primary.jl loaded:
-#   emit_cpp(model, [data, other_data, ...], dir; labels)
-# or, with the reference points (no GROUP: every reference group):
-#   julia --project=ENV emit_cpp.jl POINTS.jl MODEL DIR [GROUP...]
+#   emit_cpp(model, [data, other_data, ...], dir; labels, name = :epinow2)
+#   emit_cpp([(; name, model, datasets, labels), ...], dir)
+# or, with reference points (no GROUP: every group of the points file):
+#   julia --project=ENV emit_cpp.jl DIR POINTS.jl MODEL [GROUP...] \
+#       [-- POINTS.jl MODEL [GROUP...]]...
 using ReactiveKernels, ReactiveKernelsPPL
 
 # Entry name => what it computes: the log density a sampler targets, the
@@ -29,7 +34,20 @@ const EPINOW2_ENTRIES = (
     epinow2_r = :r,
 )
 
-# The sampler density takes `epinow2_lp_gradient` beside it; the data entry
+# estimate_secondary's density, data entry and upstream's `secondary`.
+const SECONDARY_ENTRIES = (
+    epinow2_secondary_lp = :sampler,
+    epinow2_secondary_data = :data,
+    epinow2_secondary = :secondary,
+)
+
+# Each program's entries, and its reference points' groups.
+const PROGRAM_ENTRIES = (epinow2 = EPINOW2_ENTRIES,
+    epinow2_secondary = SECONDARY_ENTRIES)
+const PROGRAM_GROUPS = (epinow2 = :REFERENCE_GROUPS,
+    epinow2_secondary = :SECONDARY_GROUPS)
+
+# The sampler density takes `<name>_lp_gradient` beside it; the data entry
 # and the trajectories are values only.
 entry_gradient(want) = want === :sampler ? :unconstrained : ()
 
@@ -47,15 +65,15 @@ function write_entries(dir, entries)
     write(joinpath(dir, "bindings.mjs"), wasm.js)
 end
 
-function emit_cpp(model, datasets, dir; labels = string.(eachindex(datasets)))
-    mkpath(dir)
+# One program's entries from every binding, the first binding's written;
+# `value` has its sampler density without the gradient.
+function program_entries(model, table, datasets, labels, variants)
     builds = map(datasets) do data
         binding = model(; data...)
         (binding, build_kernel(binding))
     end
     entries = ReactiveKernels.CppEntry[]
-    variants = IOBuffer()
-    for (name, want) in pairs(EPINOW2_ENTRIES)
+    for (name, want) in pairs(table)
         gradient = entry_gradient(want)
         started = time()
         classes = Dict{String, Vector{String}}()
@@ -78,28 +96,54 @@ function emit_cpp(model, datasets, dir; labels = string.(eachindex(datasets)))
                 ": ", join(classes[digest], " "))
         end
     end
-    write_entries(dir, entries)
-    # The same entries with the sampler density's value only: plain C++ that
-    # any C++17 compiler builds without the Enzyme plugin.
     binding, built = first(builds)
+    value = [want === :sampler ? cpp_entry(built, binding; want, name) : e
+        for (e, (name, want)) in zip(entries, pairs(table))]
+    (; entries, value, coordinates = coordinate_names(built.layout))
+end
+
+function emit_cpp(programs::AbstractVector, dir)
+    mkpath(dir)
+    variants = IOBuffer()
+    parts = [program_entries(p.model, PROGRAM_ENTRIES[p.name], p.datasets,
+        p.labels, variants) for p in programs]
+    write_entries(dir, reduce(vcat, [part.entries for part in parts]))
+    # The same entries with the sampler densities' values only: plain C++
+    # that any C++17 compiler builds without the Enzyme plugin.
     write_entries(joinpath(dir, "value"),
-        [e.name === :epinow2_lp ? cpp_entry(built, binding; want = :sampler,
-            name = :epinow2_lp) : e for e in entries])
+        reduce(vcat, [part.value for part in parts]))
     write(joinpath(dir, "variants.txt"), take!(variants))
-    write(joinpath(dir, "coordinates.txt"),
-        join(string.(coordinate_names(first(builds)[2].layout)), "\n") * "\n")
+    for (p, part) in zip(programs, parts)
+        file = p.name === :epinow2 ? "coordinates.txt" :
+            "coordinates-$(p.name).txt"
+        write(joinpath(dir, file),
+            join(string.(part.coordinates), "\n") * "\n")
+    end
     return dir
 end
 
+emit_cpp(model, datasets, dir; labels = string.(eachindex(datasets)),
+    name = :epinow2) = emit_cpp([(; name, model, datasets, labels)], dir)
+
 if abspath(PROGRAM_FILE) == @__FILE__
     include(joinpath(@__DIR__, "../../generated/primary.jl"))
-    include(abspath(ARGS[1]))
-    model = getfield(Main, Symbol(ARGS[2]))
-    groups = Dict(g.name => g for g in REFERENCE_GROUPS)
-    labels = length(ARGS) > 3 ? ARGS[4:end] : [g.name for g in REFERENCE_GROUPS]
-    println("ReactiveKernels ", pkgversion(ReactiveKernels),
-        ", ReactiveKernelsPPL ", pkgversion(ReactiveKernelsPPL), "; ",
-        ARGS[2], " bound to ", length(labels), " groups, the first ",
-        first(labels))
-    emit_cpp(model, [groups[name].data for name in labels], ARGS[3]; labels)
+    dir = ARGS[1]
+    specs = [String[]]
+    for arg in ARGS[2:end]
+        arg == "--" ? push!(specs, String[]) : push!(specs[end], arg)
+    end
+    programs = map(specs) do spec
+        include(abspath(spec[1]))
+        name = Symbol(spec[2])
+        groups = Dict(g.name => g for g in getfield(Main, PROGRAM_GROUPS[name]))
+        labels = length(spec) > 2 ? spec[3:end] :
+            [g.name for g in getfield(Main, PROGRAM_GROUPS[name])]
+        println("ReactiveKernels ", pkgversion(ReactiveKernels),
+            ", ReactiveKernelsPPL ", pkgversion(ReactiveKernelsPPL), "; ",
+            name, " bound to ", length(labels), " groups, the first ",
+            first(labels))
+        (; name, model = getfield(Main, name),
+            datasets = [groups[label].data for label in labels], labels)
+    end
+    emit_cpp(programs, dir)
 end

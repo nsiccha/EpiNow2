@@ -49,6 +49,11 @@ prevalence$secondary <- as.integer(round(
 # clamp in calculate_secondary is active on some days and not on others.
 depletion <- data.table::copy(incidence)
 depletion$secondary <- as.integer(round(70 + 45 * cos(seq_len(days) / 4)))
+# Weekend days reported with the following Monday: accumulated, unobserved.
+accumulated <- data.table::copy(incidence)
+accumulated$accumulate <- weekdays(accumulated$date) %in%
+  c("Saturday", "Sunday")
+accumulated$secondary[accumulated$accumulate] <- NA_integer_
 with_missing <- data.table::copy(incidence)
 with_missing$secondary[c(3, 11, 12, 25, 40)] <- NA_integer_
 
@@ -62,7 +67,8 @@ base <- list(
   delays = lognormal_delay, truncation = trunc_opts(),
   obs = quiet(family = "poisson"), burn_in = 7, verbose = FALSE
 )
-plans <- list(
+stages <- list()
+stages[[1]] <- list(
   incidence_poisson = list(),
   incidence_negbin_scaled = list(obs = quiet(
     scale = Normal(mean = 0.3, sd = 0.05)
@@ -103,7 +109,55 @@ plans <- list(
     burn_in = 0, obs = quiet(likelihood = FALSE)
   )
 )
-stopifnot(stage == 1L)
+scaled <- Normal(mean = 0.3, sd = 0.05)
+gamma_delay <- Gamma(shape = Normal(3, 0.3), rate = Normal(1, 0.1), max = 10)
+stages[[2]] <- list(
+  week_effect = list(obs = obs_opts(scale = scaled)),
+  week_effect_prevalence_poisson = list(
+    data = prevalence, secondary = secondary_opts("prevalence"),
+    delays = fixed_delay, obs = obs_opts(family = "poisson", scale = scaled)
+  ),
+  truncation_estimated = list(
+    truncation = trunc_opts(LogNormal(
+      meanlog = Normal(0.8, 0.1), sdlog = Normal(0.4, 0.05), max = 6
+    )),
+    obs = quiet(scale = scaled)
+  ),
+  truncation_fixed = list(
+    truncation = trunc_opts(NonParametric(c(0.4, 0.3, 0.2, 0.1))),
+    obs = quiet(family = "poisson")
+  ),
+  accumulated = list(data = accumulated, obs = quiet(scale = scaled)),
+  gamma_delay = list(delays = delay_opts(gamma_delay), obs = quiet()),
+  fixed_parametric_delay = list(
+    delays = delay_opts(LogNormal(meanlog = 1.2, sdlog = 0.5, max = 8)),
+    obs = quiet(scale = scaled)
+  ),
+  estimated_nonparametric_delay = list(
+    delays = delay_opts(NonParametric(Dirichlet(
+      prior = c(0.1, 0.3, 0.4, 0.2), concentration = 20
+    ))),
+    obs = quiet(scale = scaled)
+  ),
+  composed_delay_unweighted = list(
+    delays = delay_opts(gamma_delay + NonParametric(c(0.3, 0.5, 0.2)),
+      weight_prior = FALSE
+    ),
+    obs = quiet(scale = scaled)
+  ),
+  everything = list(
+    data = accumulated, secondary = secondary_opts("prevalence"),
+    delays = delay_opts(gamma_delay + NonParametric(Dirichlet(
+      prior = c(0.3, 0.5, 0.2), concentration = 10
+    ))),
+    truncation = trunc_opts(Gamma(
+      shape = Normal(2, 0.2), rate = Normal(1.5, 0.1), max = 5
+    )),
+    obs = obs_opts(scale = scaled)
+  )
+)
+stopifnot(stage %in% seq_along(stages))
+plans <- stages[[stage]]
 
 central_gradient <- function(f, x, h = 1e-6) {
   vapply(seq_along(x), function(k) {

@@ -1,0 +1,5 @@
+failures [] skipped 0
+groups 118 order 118 points 354 value 354 gradient 354 cuts 354
+BIT_IDENTICAL
+11b3eba0b2ac118fc340edd6ec56e44f6759eea9a48b9fdbc525dfb1b8778d5c  inst/dev/rk/evidence/rkppl/native/stan-points.json
+bbdd040b155a45bdfc9aa4b912ea885c5c81ea4c18b825e7ca977a57101953ac  inst/dev/rk/evidence/secondary/results/native-infections.json

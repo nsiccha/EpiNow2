@@ -11,18 +11,7 @@
 using ReactiveKernels, ReactiveKernelsPPL, Enzyme, ADTypes, JSON
 include(joinpath(@__DIR__, "../../generated/primary.jl"))
 
-# The program's coordinate for each of the earlier kernel's coordinates, by
-# parameter name and entry.
-function coordinate_map(names, coordinates)
-    position = Dict{Tuple{Symbol, Int}, Int}()
-    for (k, name) in enumerate(names)
-        s = string(name)
-        parts = split(s, '.')
-        entry = length(parts) == 1 ? 1 : parse(Int, parts[end])
-        position[(Symbol(join(parts[1:max(1, end - 1)], '.')), entry)] = k
-    end
-    [get(position, c, 0) for c in coordinates]
-end
+include(joinpath(@__DIR__, "coordinates.jl"))
 
 # Each point's oracle trajectories (rkppl_points.py `cuts`) agree within 1e-10
 # relative to 1 + |oracle|, NaN exactly where the oracle is, as
@@ -94,6 +83,14 @@ function check_native(model, groups, output; pattern = r"")
                     d <= 1e-10 ||
                         push!(failures, "$(group.name) $(point.point) $(name)")
                 end
+            end
+            # A point with the R oracle's log density, every constant
+            # included, agrees within 1e-10 relative to 1 + |oracle|.
+            if hasproperty(point, :oracle_value)
+                d = abs(value - point.oracle_value) / (1 + abs(point.oracle_value))
+                track("oracle_value_scaled", d)
+                d <= 1e-10 ||
+                    push!(failures, "$(group.name) $(point.point) oracle value")
             end
             push!(offsets, point.stan_value - value)
             push!(points, (; point = point.point, value,

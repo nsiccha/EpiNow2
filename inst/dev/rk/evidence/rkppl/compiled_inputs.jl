@@ -5,20 +5,12 @@
 # maps them. A non-finite number is written as the string "Inf", "-Inf" or
 # "NaN", which R's as.numeric reads back.
 #
-# Usage: julia --project=ENV compiled_inputs.jl POINTS.jl MODEL OUTPUT.json
+# Usage: julia --project=ENV compiled_inputs.jl POINTS.jl MODEL OUTPUT.json [GROUPS]
+# GROUPS names the points file's groups, REFERENCE_GROUPS by default.
 using ReactiveKernels, ReactiveKernelsPPL, JSON
 include(joinpath(@__DIR__, "../../generated/primary.jl"))
 
-# check_native.jl's mapping from the earlier kernel's coordinates, by name.
-function coordinate_map(names, coordinates)
-    position = Dict{Tuple{Symbol, Int}, Int}()
-    for (k, name) in enumerate(names)
-        parts = split(string(name), '.')
-        entry = length(parts) == 1 ? 1 : parse(Int, parts[end])
-        position[(Symbol(join(parts[1:max(1, end - 1)], '.')), entry)] = k
-    end
-    [get(position, c, 0) for c in coordinates]
-end
+include(joinpath(@__DIR__, "coordinates.jl"))
 
 encode(x::AbstractFloat) = isfinite(x) ? x : string(x)
 encode(x::Union{Integer, Bool}) = x
@@ -35,11 +27,14 @@ function compiled_inputs(model, groups, output)
         points = map(group.points) do point
             u = zeros(length(names))
             mapped && (u[map_old] .= point.q)
-            Dict("point" => point.point, "unconstrained" => encode(u),
+            fields = Dict("point" => point.point, "unconstrained" => encode(u),
                 "stan_value" => encode(point.stan_value),
                 "stan_gradient" => encode(point.stan_gradient),
                 "predicted" => encode(point.predicted),
                 "cuts" => encode(point.cuts))
+            hasproperty(point, :oracle_value) &&
+                (fields["oracle_value"] = encode(point.oracle_value))
+            fields
         end
         println(rpad(group.name, 48), mapped ? "" : " coordinates not mapped")
         Dict("name" => group.name, "source" => group.source,
@@ -54,5 +49,6 @@ end
 
 if abspath(PROGRAM_FILE) == @__FILE__
     include(abspath(ARGS[1]))
-    compiled_inputs(getfield(Main, Symbol(ARGS[2])), REFERENCE_GROUPS, ARGS[3])
+    groups = getfield(Main, Symbol(length(ARGS) > 3 ? ARGS[4] : "REFERENCE_GROUPS"))
+    compiled_inputs(getfield(Main, Symbol(ARGS[2])), groups, ARGS[3])
 end

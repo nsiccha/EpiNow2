@@ -49,6 +49,27 @@ convolve_reference <- function(x, pmf) {
   }, numeric(1))
 }
 
+# Upstream's log density minus the programs', a data constant from two
+# terms the programs write in another form:
+# - they score delays_lp's weight-w normal prior as a normal with sd /
+#   sqrt(w), which differs by (w - 1) (-log(sd) - log(2 pi) / 2) - log(w) / 2
+#   for each scored parameter;
+# - they declare the day-of-week simplex with a Dirichlet(1, ..., 1) prior,
+#   uniform as upstream's implicit one, whose density on the simplex is
+#   Gamma(week_effect) rather than 1.
+form_constant <- function(s) {
+  total <- -lgamma(s$week_effect)
+  for (k in seq_len(length(s$delay_params_groups) - 1L)) {
+    rows <- seq.int(s$delay_params_groups[k], s$delay_params_groups[k + 1L] - 1L)
+    for (j in rows[s$delay_params_sd[rows] > 0]) {
+      w <- s$delay_weight[k]
+      total <- total + (w - 1) * (-log(s$delay_params_sd[j]) - log(2 * pi) / 2) -
+        log(w) / 2
+    }
+  }
+  total
+}
+
 # f(u[k], lower[k], upper[k]) for each k, numeric also when u is empty.
 elementwise <- function(f, u, lower, upper) {
   vapply(seq_along(u), function(k) f(u[k], lower[k], upper[k]), numeric(1))

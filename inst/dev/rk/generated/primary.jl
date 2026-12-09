@@ -1,11 +1,13 @@
-# EpiNow2's estimate_infections model as one ReactiveKernelsPPL program,
-# derived from EpiNow2 main 5f089a4d, MIT EpiForecasts. R_to_r's Newton method
+# EpiNow2's estimate_infections and estimate_secondary models as two
+# ReactiveKernelsPPL programs, derived from EpiNow2 main 5f089a4d (and
+# 636d4b43 for estimate_secondary), MIT EpiForecasts. R_to_r's Newton method
 # carries upstream Apache-2.0 CDCgov provenance. Domain-specific source; the
 # owner is the downstream EpiNow2 RK port.
 #
 # ReactiveKernelsPPL declares the parameters, with Stan's transforms and
 # Jacobians, and scores the priors and the observations. The @kernel functions
-# below are EpiNow2's own epidemiology, which the program calls.
+# below are EpiNow2's own epidemiology, which the programs call; the @rkppl
+# submodels before the programs are the statements both programs share.
 using ReactiveKernels
 using ReactiveKernelsPPL
 import SpecialFunctions
@@ -705,41 +707,103 @@ end
     return r
 end
 
-# Upstream convolve_to_report, day_of_week_effect and scale_obs: the
-# infections convolved with the reversed reporting delay (or the infections
-# themselves without one), times week_effect times the simplex entry of the
-# day of the week when week_effect > 1, then times the fraction observed with
-# obs_scale.
-@kernel expected_reports(infections::AbstractVector{Float64},
-    reporting_rev_pmf::AbstractVector{Float64}, seeding_time::Int64,
-    n_time::Int64,
-    week_effect::Int64, week_simplex::AbstractVector{Float64},
-    day_of_week::AbstractVector{Int64}, obs_scale::Bool,
-    fraction::Float64) = begin
+# Upstream convolve_to_report: day d of n is the values at t = offset + d
+# convolved with the reversed delay PMF, or the value at t itself without a
+# delay.
+@kernel convolved_reports(values::AbstractVector{Float64},
+    rev_pmf::AbstractVector{Float64}, offset::Int64, n::Int64) = begin
     reports = begin
-        out = zeros(n_time)
-        for day in 1:n_time
-            t = seeding_time + day
-            if length(reporting_rev_pmf) == 0
-                out[day] = infections[t]
+        out = zeros(n)
+        for day in 1:n
+            t = offset + day
+            if length(rev_pmf) == 0
+                out[day] = values[t]
             else
                 total = 0.0
-                for lag in 0:min(length(reporting_rev_pmf) - 1, t - 1)
-                    total += infections[t - lag] *
-                        reporting_rev_pmf[length(reporting_rev_pmf) - lag]
+                for lag in 0:min(length(rev_pmf) - 1, t - 1)
+                    total += values[t - lag] * rev_pmf[length(rev_pmf) - lag]
                 end
                 out[day] = total
             end
+        end
+        out
+    end
+    return reports
+end
+
+# Upstream day_of_week_effect: with week_effect > 1, each day times
+# week_effect times the simplex entry of its day of the week.
+@kernel day_of_week_effect(reports::AbstractVector{Float64},
+    week_effect::Int64, week_simplex::AbstractVector{Float64},
+    day_of_week::AbstractVector{Int64}) = begin
+    weekly = begin
+        out = zeros(length(reports))
+        for day in eachindex(out)
+            out[day] = reports[day]
             if week_effect > 1
                 out[day] = out[day] * (week_effect * week_simplex[day_of_week[day]])
             end
+        end
+        out
+    end
+    return weekly
+end
+
+# Upstream scale_obs: with obs_scale, each day times the fraction observed.
+@kernel scaled_reports(reports::AbstractVector{Float64}, obs_scale::Bool,
+    fraction::Float64) = begin
+    scaled = begin
+        out = zeros(length(reports))
+        for day in eachindex(out)
+            out[day] = reports[day]
             if obs_scale
                 out[day] = out[day] * fraction
             end
         end
         out
     end
-    return reports
+    return scaled
+end
+
+# Upstream calculate_secondary. With cumulative, day i > 1 starts from the
+# previous observation, or from the previous day's value after `predict`;
+# historic adds the convolved primary, or subtracts it and keeps the
+# remainder if positive, else 0 (upstream's fmax(0, .)); current adds or
+# subtracts the scaled primary; every day adds 1e-6.
+@kernel secondary_reports(scaled::AbstractVector{Float64},
+    convolved::AbstractVector{Float64}, obs::AbstractVector{Int64},
+    cumulative::Bool, historic::Bool, primary_hist_additive::Bool,
+    current::Bool, primary_current_additive::Bool, predict::Int64) = begin
+    secondary = begin
+        out = zeros(length(scaled))
+        for i in eachindex(out)
+            if cumulative && i > 1
+                if i > predict
+                    out[i] = out[i - 1]
+                else
+                    out[i] = obs[i - 1]
+                end
+            end
+            if historic
+                if primary_hist_additive
+                    out[i] = out[i] + convolved[i]
+                else
+                    remaining = out[i] - convolved[i]
+                    out[i] = remaining > 0 ? remaining : 0.0
+                end
+            end
+            if current
+                if primary_current_additive
+                    out[i] = out[i] + scaled[i]
+                else
+                    out[i] = out[i] - scaled[i]
+                end
+            end
+            out[i] = 1e-6 + out[i]
+        end
+        out
+    end
+    return secondary
 end
 
 # Upstream truncate_obs and accumulate_reports: the observed window is the
@@ -857,20 +921,11 @@ end
     return value
 end
 
-"""
-EpiNow2's `estimate_infections` model. Data are upstream's Stan data under
-the names below; `params`, `params_lower`, `params_upper`, `prior_dist` and
-`prior_dist_params` are upstream's estimated parameters, and each
-`param_id_*` is the position of that parameter in `params`, or 0 when it is
-the fixed value beside it.
-"""
-epinow2 = @rkppl begin
-    # Upstream's estimated parameters (GP magnitude and length scale,
-    # reporting overdispersion, fraction observed, population), declared with
-    # Stan's bounds; params_lp scores each with the family prior_dist names
-    # (0 lognormal, 1 gamma with shape and rate, 2 normal).
-    params[1:length(params_lower)] .~
-        restricted.(Flat.(), params_lower, params_upper)
+# Upstream's estimated parameters, declared with Stan's bounds; params_lp
+# scores each with the family prior_dist names (0 lognormal, 1 gamma with
+# shape and rate, 2 normal).
+@rkppl bounded_parameters(lower, upper, prior_dist, prior_dist_params) = begin
+    params[1:length(lower)] .~ restricted.(Flat.(), lower, upper)
     lognormal_rows = family_rows(prior_dist, 0)
     gamma_rows = family_rows(prior_dist, 1)
     normal_rows = family_rows(prior_dist, 2)
@@ -883,6 +938,69 @@ epinow2 = @rkppl begin
     params_normal = params[normal_rows]
     params_normal .~ Normal.(prior_dist_params[2 .* normal_rows .- 1],
         prior_dist_params[2 .* normal_rows])
+    return params
+end
+
+# Upstream's delays, from the program's delay data under upstream's names:
+# the parametric delay parameters with Stan's lower bounds, scored by
+# delays_lp where their sd is positive, weighted by their delay's weight
+# (1 or the number of time points): w times a normal log density is the
+# normal with sd / sqrt(w), up to a data constant. Estimated nonparametric
+# delays are gamma(alpha, 1) raw values. The return is every component's
+# PMF, as composed_delay_pmf reads them.
+@rkppl delay_distributions() = begin
+    delay_params[1:length(delay_params_lower)] .~
+        restricted.(Flat.(), delay_params_lower, Inf)
+    delay_rows = delay_prior_rows(delay_params_sd)
+    delay_weights = delay_prior_weights(delay_rows, delay_params_groups,
+        delay_weight)
+    delay_params_scored = delay_params[delay_rows]
+    delay_params_scored .~ Normal.(delay_params_mean[delay_rows],
+        delay_params_sd[delay_rows] ./ sqrt.(delay_weights))
+    delay_np_est_raw[1:length(delay_np_est_alpha)] .~
+        Gamma.(delay_np_est_alpha, 1.0)
+    delay_np_pmf_use = combined_np_pmf(delay_np_pmf, delay_np_est_groups,
+        delay_np_est_pos, delay_np_est_raw)
+    delay_p_pmf = parametric_delay_pmf(delay_params, delay_max, delay_dist,
+        delay_params_groups)
+    n_np_values = delay_np_pmf_groups[length(delay_np_pmf_groups)] - 1
+    delay_component_pmf = delay_component_vector(delay_np_pmf_use, n_np_values,
+        delay_p_pmf)
+    return delay_component_pmf
+end
+
+# Upstream report_lp: negative binomial (family 1, phi = 1 / dispersion^2)
+# or Poisson counts at case_times of the expected reports, each
+# observation's log density times weight.
+@rkppl reported_counts(cases, case_times, expected, family, dispersion,
+    weight) = begin
+    negbin = family == 1
+    negbin_cases = family_observations(cases, negbin)
+    negbin_times = family_observations(case_times, negbin)
+    poisson_cases = family_observations(cases, !negbin)
+    poisson_times = family_observations(case_times, !negbin)
+    phi = 1 / (dispersion * dispersion)
+    negbin_weights = fill(weight, length(negbin_cases))
+    poisson_weights = fill(weight, length(poisson_cases))
+    negbin_cases .~ weighted.(
+        NegativeBinomial2.(expected[negbin_times], phi), negbin_weights)
+    poisson_cases .~ weighted.(Poisson.(expected[poisson_times]),
+        poisson_weights)
+    return phi
+end
+
+"""
+EpiNow2's `estimate_infections` model. Data are upstream's Stan data under
+the names below; `params`, `params_lower`, `params_upper`, `prior_dist` and
+`prior_dist_params` are upstream's estimated parameters, and each
+`param_id_*` is the position of that parameter in `params`, or 0 when it is
+the fixed value beside it.
+"""
+epinow2 = @rkppl begin
+    # Upstream's estimated parameters: GP magnitude and length scale,
+    # reporting overdispersion, fraction observed, population.
+    params ~ bounded_parameters(params_lower, params_upper, prior_dist,
+        prior_dist_params)
     # get_param: the estimated value, or the fixed one.
     gp_alpha = param_id_alpha > 0 ? params[param_id_alpha] : alpha_value
     gp_rho = param_id_rho > 0 ? params[param_id_rho] : rho_value
@@ -922,28 +1040,11 @@ epinow2 = @rkppl begin
         gp_on, gp_stationary, n_time)
     R = exp.(log_R)
 
-    # Delays: parametric delay parameters with Stan's lower bounds, scored by
-    # delays_lp where their sd is positive, weighted by their delay's weight
-    # (1 or the number of time points): w times a normal log density is the
-    # normal with sd / sqrt(w), up to a data constant. Estimated
-    # nonparametric delays are gamma(alpha, 1) raw values.
-    delay_params[1:length(delay_params_lower)] .~
-        restricted.(Flat.(), delay_params_lower, Inf)
-    delay_rows = delay_prior_rows(delay_params_sd)
-    delay_weights = delay_prior_weights(delay_rows, delay_params_groups,
-        delay_weight)
-    delay_params_scored = delay_params[delay_rows]
-    delay_params_scored .~ Normal.(delay_params_mean[delay_rows],
-        delay_params_sd[delay_rows] ./ sqrt.(delay_weights))
-    delay_np_est_raw[1:length(delay_np_est_alpha)] .~
-        Gamma.(delay_np_est_alpha, 1.0)
-    delay_np_pmf_use = combined_np_pmf(delay_np_pmf, delay_np_est_groups,
-        delay_np_est_pos, delay_np_est_raw)
-    delay_p_pmf = parametric_delay_pmf(delay_params, delay_max, delay_dist,
-        delay_params_groups)
-    n_np_values = delay_np_pmf_groups[length(delay_np_pmf_groups)] - 1
-    delay_component_pmf = delay_component_vector(delay_np_pmf_use, n_np_values,
-        delay_p_pmf)
+    # Delays: their parameters, priors and every component's PMF.
+    delays ~ delay_distributions()
+    delay_np_pmf_use = delays.delay_np_pmf_use
+    n_np_values = delays.n_np_values
+    delay_component_pmf = delays
     generation_pmf = composed_delay_pmf(delay_component_pmf, n_np_values,
         delay_np_pmf_groups, delay_max, delay_types_groups, delay_types_id,
         delay_types_p, delay_id_generation_time)
@@ -980,24 +1081,15 @@ epinow2 = @rkppl begin
         n_time, obs_scale, fraction, R, gt_rev_pmf, use_pop, future_time,
         population, pop_floor)
     day_of_week_simplex ~ Dirichlet(ones(week_effect))
-    reports = expected_reports(infections, reporting_pmf, seeding_time, n_time,
-        week_effect, day_of_week_simplex, day_of_week, obs_scale, fraction)
+    convolved = convolved_reports(infections, reporting_pmf, seeding_time,
+        n_time)
+    weekly = day_of_week_effect(convolved, week_effect, day_of_week_simplex,
+        day_of_week)
+    reports = scaled_reports(weekly, obs_scale, fraction)
     obs_reports = observed_reports(reports, n_centre, truncation_cmf,
         any_accumulate, accumulate)
-    # report_lp: negative binomial (model_type 1, phi = 1 / overdispersion^2)
-    # or Poisson, each observation's log density times obs_weight.
-    negbin = observation_family == 1
-    negbin_cases = family_observations(cases, negbin)
-    negbin_times = family_observations(case_times, negbin)
-    poisson_cases = family_observations(cases, !negbin)
-    poisson_times = family_observations(case_times, !negbin)
-    phi = 1 / (dispersion * dispersion)
-    negbin_weights = fill(obs_weight, length(negbin_cases))
-    poisson_weights = fill(obs_weight, length(poisson_cases))
-    negbin_cases .~ weighted.(
-        NegativeBinomial2.(obs_reports[negbin_times], phi), negbin_weights)
-    poisson_cases .~ weighted.(Poisson.(obs_reports[poisson_times]),
-        poisson_weights)
+    observations ~ reported_counts(cases, case_times, obs_reports,
+        observation_family, dispersion, obs_weight)
 
     # Generated quantities: R_adj with population depletion; with
     # back-calculation gen_R from a generation time rebuilt from the
@@ -1014,4 +1106,47 @@ epinow2 = @rkppl begin
         zeros(0)
     growth_gt_rev_pmf = estimate_r != 0 ? gt_rev_pmf : sampled_gt_rev_pmf
     r = growth_rates(infections, seeding_time, growth_gt_rev_pmf, growth_method)
+end
+
+"""
+EpiNow2's `estimate_secondary` model: the secondary series from the primary
+one, sharing the infections model's estimated parameters, delays, day of the
+week effect, truncation, accumulation and observation model. Data are
+upstream's Stan data under the infections model's names, with `primary`,
+the observed secondary series `obs` (its missing days filled as upstream
+fills them), the `secondary_opts` flags and `predict`, the last day whose
+previous observation a cumulative series starts from. `cases` are the
+observations at `case_times`, after the burn-in.
+"""
+epinow2_secondary = @rkppl begin
+    delays ~ delay_distributions()
+    params ~ bounded_parameters(params_lower, params_upper, prior_dist,
+        prior_dist_params)
+    # get_param: the estimated value, or the fixed one.
+    dispersion = param_id_dispersion > 0 ? params[param_id_dispersion] :
+        reporting_overdispersion
+    fraction = param_id_fraction > 0 ? params[param_id_fraction] :
+        fraction_observed
+    reporting_pmf = reporting_rev_pmf(delays, delays.n_np_values,
+        delay_np_pmf_groups, delay_max, delay_types_groups, delay_types_id,
+        delay_types_p, delay_id_reporting)
+    truncation_cmf = truncation_rev_cmf(delays, delays.n_np_values,
+        delay_np_pmf_groups, delay_max, delay_types_groups, delay_types_id,
+        delay_types_p, delay_id_truncation)
+
+    # The scaled primary, convolved with the reporting delay plus upstream's
+    # 1e-5, gives the secondary series' mean; then the day of the week
+    # effect, truncation and accumulation give upstream's `secondary`.
+    scaled = scaled_reports(primary, obs_scale, fraction)
+    convolved = convolved_reports(scaled, reporting_pmf, 0, n_time) .+ 1e-5
+    secondary_mean = secondary_reports(scaled, convolved, obs, cumulative,
+        historic, primary_hist_additive, current, primary_current_additive,
+        predict)
+    day_of_week_simplex ~ Dirichlet(ones(week_effect))
+    weekly = day_of_week_effect(secondary_mean, week_effect,
+        day_of_week_simplex, day_of_week)
+    secondary = observed_reports(weekly, n_time, truncation_cmf,
+        any_accumulate, accumulate)
+    observations ~ reported_counts(cases, case_times, secondary,
+        observation_family, dispersion, obs_weight)
 end
