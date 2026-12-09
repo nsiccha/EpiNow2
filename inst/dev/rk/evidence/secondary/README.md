@@ -81,3 +81,53 @@ write in another form:
 Before the constant was subtracted, the oracle's density differed from the
 program's by exactly these terms, within 1.9e-11: 138.1403826874 where
 w = 42, log(720) with a seven-day effect, 0 elsewhere.
+
+## Results, stage 1
+
+Stage 1 covers the secondary mean and its density: scaling, the reporting
+delay, every `calculate_secondary` variant, Poisson and negative binomial
+counts, `burn_in`, and missing observation times (nine configurations,
+[`points-stage1.jl`](points-stage1.jl), three points each).
+
+- **The infections program is unchanged, bit for bit.**
+  [`compare_native.py`](compare_native.py) finds every one of the 354
+  points of the 118 groups in [`results/native-infections.json`](results/native-infections.json)
+  identical to the run before the refactor,
+  [`rkppl/native/stan-points.json`](../rkppl/native/stan-points.json):
+  value, gradient, trajectory differences and coordinate order
+  ([`results/infections-unchanged.txt`](results/infections-unchanged.txt)).
+- **Native Julia** ([`results/native-secondary-stage1.json`](results/native-secondary-stage1.json),
+  `check_native.jl`), no failures:
+  - Stan minus the program is constant per configuration within 1.5e-11;
+  - the gradient's residual from Stan's is at most 2.5e-11, or 4.4e-12
+    scaled;
+  - the R oracle's density, less the form constant, within 3.7e-14 scaled;
+  - the secondary series within 1.1e-14 of the oracle's.
+- **Static Enzyme, native build** (`optimized.ll` through clang -O2, with
+  RK's R bindings; [`results/compiled-native-stage1.json`](results/compiled-native-stage1.json),
+  `check_compiled.R`):
+  - Stan spread at most 1.5e-11, gradient residual at most 2.5e-11;
+  - the oracle's density within 2.0e-13 scaled;
+  - central differences of the value entry within 2.0e-6 scaled;
+  - the native Julia values within 1.8e-13 and gradients within 1.1e-13;
+  - the secondary series within 8.2e-15 of the oracle's;
+  - every call repeats its bits and leaves its inputs unchanged.
+  - Twelve of the thirteen malformed inputs are refused, and the
+    well-formed call then returns the same bits. The exception is `cases`
+    emptied while `case_times` keeps its length: native `@rkppl` refuses it
+    (`ContractValidationError`, one observation axis), but the emitted
+    entry scores no observations and returns a finite density. Snagged as
+    ReactiveKernels `cpp-entry-observ-031a4007`.
+- **Portable C on GCC and Clang: blocked.** llvm-cbe lowers the loop
+  vectoriser's scalar-condition vector `select` (from `scaled_reports`'s
+  `obs_scale ? fraction * x : x`) to a call whose helper takes a vector of
+  booleans, so `kernel.c` does not compile. A five-line C loop reproduces
+  it without the model; snagged as ReactiveKernels
+  `cbe-scalar-condi-4a21c935`. The three-build bit-identity comparison
+  ([`compare_builds.R`](../rkppl/compare_builds.R)) waits on the fix.
+
+The emission: `emit_cpp.jl` at RK `ac64db57b` (0.1.575) for the secondary
+program over the nine stage-1 groups, one source for each of its three
+entries (`epinow2.cpp` sha256 `971c324c…`); static Enzyme with the LLVM 21
+plugin dogfood `8d0630fb` (sha256 `c1f47529…`), default options, O2
+(`optimized.ll` sha256 `bd83fd08…`); native library sha256 `a9111fd5…`.

@@ -15,12 +15,27 @@
 # entries (no `epinow2_lp_gradient`) checks the values and trajectories alone
 # and records the gradients as not checked.
 #
+# With a gradient entry, the gradient is also compared with central
+# differences (step 1e-6) of the value entry, within 1e-5 relative to
+# 1 + |gradient|. A point that carries the R oracle's log density
+# (`oracle_value`, every constant included) is compared with it within 1e-10
+# relative to 1 + |oracle|.
+#
+# Malformed input (an unconstrained vector of the wrong type or length, and
+# per program a few data fields emptied, missing, of the wrong type or out of
+# range) must raise an R error in the density, and a malformed unconstrained
+# vector in each trajectory too; after each, the well-formed call returns the
+# same bits.
+#
 # An entry's nonzero status is the R error the binding raises. In the density
 # it fails that point, whose trajectories are still compared; in the data
 # entry or a trajectory it fails the group. The check goes on either way.
 #
 # Usage: Rscript check_compiled.R LIBRARY INPUTS.json NATIVE.json OUTPUT.json
+#   [PROGRAM]
+# PROGRAM is the entries' prefix: epinow2 (the default) or epinow2_secondary.
 args <- commandArgs(trailingOnly = TRUE)
+program <- if (length(args) >= 5) args[[5]] else "epinow2"
 dll <- dyn.load(normalizePath(args[[1]]))
 groups <- jsonlite::fromJSON(args[[2]], simplifyVector = FALSE)
 native <- jsonlite::fromJSON(args[[3]], simplifyVector = FALSE)$results
@@ -34,13 +49,18 @@ number <- function(x) {
 call_entry <- function(name, inputs) {
   .Call(paste0("rk_r_", name), inputs, PACKAGE = dll[["name"]])
 }
-has_gradient <- is.loaded("rk_r_epinow2_lp_gradient", PACKAGE = dll[["name"]])
+lp <- paste0(program, "_lp")
+has_gradient <- is.loaded(paste0("rk_r_", lp, "_gradient"),
+                          PACKAGE = dll[["name"]])
 cat("gradient entry:", has_gradient, "\n")
 same_bits <- function(a, b) identical(serialize(a, NULL), serialize(b, NULL))
 scaled <- function(a, b) max(c(0, abs(a - b) / (1 + abs(b))))
 
-trajectories <- c(R_adj = "epinow2_R_adj", gen_R = "epinow2_gen_R",
-                  infections = "epinow2_infections", r = "epinow2_r")
+trajectories <- switch(program,
+  epinow2 = c(R_adj = "epinow2_R_adj", gen_R = "epinow2_gen_R",
+              infections = "epinow2_infections", r = "epinow2_r"),
+  epinow2_secondary = c(secondary = "epinow2_secondary"),
+  stop("unknown program ", program))
 worst <- list()
 track <- function(key, value) {
   if (!is.na(value)) worst[[key]] <<- max(worst[[key]], value, 0)
@@ -57,18 +77,38 @@ errors <- list()
 # at one point.
 check_density <- function(group, point, inputs, kept, map_old) {
   where <- paste(group$name, point$point)
-  value_only <- call_entry("epinow2_lp", inputs)
+  value_only <- call_entry(lp, inputs)
   evaluate <- function() {
-    if (has_gradient) call_entry("epinow2_lp_gradient", inputs) else
-      list(value = call_entry("epinow2_lp", inputs), gradient = NULL)
+    if (has_gradient) call_entry(paste0(lp, "_gradient"), inputs) else
+      list(value = call_entry(lp, inputs), gradient = NULL)
   }
   first <- evaluate()
   same_bits(first, evaluate()) || fail(where, "repeat differs")
   same_bits(inputs, kept) || fail(where, "input changed")
   identical(value_only, first$value) || fail(where, "value entry differs")
   out <- list(point = point$point, value = first$value, gradient = NA_real_,
-              residual_abs = NA_real_, residual_scaled = NA_real_)
+              residual_abs = NA_real_, residual_scaled = NA_real_,
+              fd_scaled = NA_real_, oracle_scaled = NA_real_)
+  if (!is.null(point$oracle_value)) {
+    out$oracle_scaled <- scaled(first$value, number(point$oracle_value))
+    track("oracle_value_scaled", out$oracle_scaled)
+    out$oracle_scaled <= 1e-10 || fail(where, "oracle value")
+  }
   if (has_gradient) {
+    full <- first$gradient$unconstrained
+    fd <- vapply(seq_along(full), function(k) {
+      step <- replace(numeric(length(full)), k, 1e-6)
+      at <- function(u) {
+        shifted <- inputs
+        shifted$unconstrained <- u
+        call_entry(lp, shifted)
+      }
+      (at(inputs$unconstrained + step) - at(inputs$unconstrained - step)) /
+        2e-6
+    }, 0.0)
+    out$fd_scaled <- max(c(0, abs(fd - full) / (1 + abs(full))))
+    track("finite_difference_scaled", out$fd_scaled)
+    out$fd_scaled <= 1e-5 || fail(where, "finite differences")
     out$gradient <- first$gradient$unconstrained[map_old]
     stan_gradient <- number(point$stan_gradient)
     residual <- stan_gradient - out$gradient - number(point$predicted)
@@ -123,7 +163,7 @@ check_group <- function(group) {
   }
   started <- Sys.time()
   data <- lapply(group$data, number)
-  inputs <- c(data, call_entry("epinow2_data", data))
+  inputs <- c(data, call_entry(paste0(program, "_data"), data))
   map_old <- unlist(group$old_to_program)
   offsets <- numeric()
   points <- list()
@@ -169,6 +209,54 @@ for (group in groups) {
     cat(sprintf("%-48s ERROR %s\n", group$name, message))
   })
 }
+# Malformed input, at the first group's first point: each case must raise an
+# R error, after which the well-formed call returns the same bits.
+refusals <- list(
+  `unconstrained of the wrong type` = list(unconstrained = "wrong type"),
+  `unconstrained one short` = function(u) list(unconstrained = u[-1]),
+  `unconstrained one long` = function(u) list(unconstrained = c(u, 0))
+)
+refusals <- c(refusals, switch(program,
+  epinow2 = list(),
+  epinow2_secondary = list(
+    `observed counts emptied` = list(cases = integer()),
+    `primary emptied` = list(primary = numeric()),
+    `week_effect missing` = list(week_effect = NA_integer_),
+    `cumulative not a flag` = list(cumulative = 2L),
+    `predict not an integer` = list(predict = 1.5),
+    `reporting delay out of range` = list(delay_id_reporting = 99L)
+  )))
+refusal_count <- 0L
+if (length(groups) > 0 && isTRUE(groups[[1]]$mapped)) {
+  group <- groups[[1]]
+  data <- lapply(group$data, number)
+  inputs <- c(data, call_entry(paste0(program, "_data"), data))
+  inputs$unconstrained <- number(group$points[[1]]$unconstrained)
+  entry <- if (has_gradient) paste0(lp, "_gradient") else lp
+  expected <- call_entry(entry, inputs)
+  refused <- function(label, name, malformed) {
+    caught <- tryCatch({
+      call_entry(name, malformed)
+      FALSE
+    }, error = function(e) TRUE)
+    caught || fail("refusal", label, "accepted by", name)
+    same_bits(call_entry(entry, inputs), expected) ||
+      fail("refusal", label, "changed the next result")
+    refusal_count <<- refusal_count + 1L
+  }
+  for (label in names(refusals)) {
+    change <- refusals[[label]]
+    if (is.function(change)) change <- change(inputs$unconstrained)
+    malformed <- inputs
+    malformed[names(change)] <- change
+    refused(label, entry, malformed)
+    if (identical(names(change), "unconstrained")) {
+      for (name in trajectories) refused(label, name, malformed)
+    }
+  }
+  refused("a data field removed", paste0(program, "_data"), data[-1])
+}
+cat("refusals checked:", refusal_count, "\n")
 str(worst)
 cat(length(results), "groups checked,", length(failures), "failures\n")
 for (f in failures) cat("FAIL", f, "\n")
