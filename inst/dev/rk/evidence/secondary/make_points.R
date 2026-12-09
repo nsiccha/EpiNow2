@@ -129,6 +129,19 @@ stages[[2]] <- list(
   ),
   accumulated = list(data = accumulated, obs = quiet(scale = scaled)),
   gamma_delay = list(delays = delay_opts(gamma_delay), obs = quiet()),
+  # Upstream's delay_opts() refuses a Weibull, but its Stan models take one
+  # (primarycensored's dist_id 3, shape and scale): the gamma's Stan data
+  # with delay_dist 3, as the infections model's Weibull stage was built.
+  weibull_delay = list(
+    delays = delay_opts(Gamma(
+      shape = Normal(1.8, 0.1), rate = Normal(3, 0.3), max = 10
+    )),
+    obs = quiet(scale = scaled),
+    stan_data = function(s) {
+      s$delay_dist[] <- 3L
+      s
+    }
+  ),
   fixed_parametric_delay = list(
     delays = delay_opts(LogNormal(meanlog = 1.2, sdlog = 0.5, max = 8)),
     obs = quiet(scale = scaled)
@@ -170,9 +183,12 @@ results <- list()
 for (i in seq_along(plans)) {
   name <- names(plans)[i]
   options <- base
+  edit <- plans[[i]]$stan_data
+  plans[[i]]$stan_data <- NULL
   options[names(plans[[i]])] <- plans[[i]]
   options$data <- data.table::copy(options$data)
   s <- capture(options)$data
+  if (!is.null(edit)) s <- edit(s)
   set.seed(3100 + i)
   initial <- capture(options)$init()
   evaluator <- rstan::sampling(model, data = s, chains = 0, refresh = 0)

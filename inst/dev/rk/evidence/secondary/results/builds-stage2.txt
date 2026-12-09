@@ -1,0 +1,2 @@
+33 points, 0 differ from the native build
+BUILDS_BIT_IDENTICAL

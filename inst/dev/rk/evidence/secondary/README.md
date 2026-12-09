@@ -143,33 +143,47 @@ llvm-cbe sha256 `2727015a…` (RK's canonical nine-patch build, upstream
 ## Results, stage 2
 
 Stage 2 adds the day-of-week effect, truncation, accumulation and each delay
-kind: gamma, fixed parametric, estimated nonparametric, and composed
-without weighting (ten configurations, [`points-stage2.jl`](points-stage2.jl),
+kind: gamma, Weibull, fixed parametric, estimated nonparametric, and composed
+without weighting (eleven configurations, [`points-stage2.jl`](points-stage2.jl),
 three points each; `everything` combines them with the clamped depletion).
 
-- **One source for both stages.** The emission over the ten stage-2
+Upstream's `delay_opts()` refuses a Weibull delay, but
+`estimate_secondary.stan` reads it (`delay_dist` 3). So the `weibull_delay`
+configuration is the gamma delay's, with `delay_dist` set to 3 in the
+captured Stan data. Its perturbations are seeded by configuration number, so
+the four configurations after it have new points.
+
+- **One source for both stages.** The emission over the eleven stage-2
   configurations gives the same three entry sources as over the nine of
   stage 1 ([`results/variants-stage1.txt`](results/variants-stage1.txt),
-  [`results/variants-stage2.txt`](results/variants-stage2.txt)): the same
-  `epinow2.cpp`, and the same `optimized.ll` but for its file name.
+  [`results/variants-stage2.txt`](results/variants-stage2.txt)). It is the
+  same `epinow2.cpp` (sha256 `971c324c…`), and the same `optimized.ll` but
+  for its file name.
 - **Native Julia** ([`results/native-secondary-stage2.json`](results/native-secondary-stage2.json)),
   no failures:
   - Stan spread at most 2.9e-11;
-  - gradient residual at most 2.0e-10, or 3.3e-12 scaled;
+  - gradient residual at most 1.8e-10, or 2.4e-12 scaled;
   - the oracle's density within 1.2e-13 scaled;
-  - the secondary series within 1.2e-14.
+  - the secondary series within 1.4e-14.
 - **Static Enzyme, native build** ([`results/compiled-native-stage2.json`](results/compiled-native-stage2.json)):
-  - Stan spread at most 2.9e-11, gradient residual at most 2.0e-10;
+  - Stan spread at most 2.9e-11, gradient residual at most 1.8e-10;
   - the oracle within 3.1e-13;
   - native Julia within 1.9e-13 (values) and 1.3e-13 (gradients);
-  - the secondary series within 1.2e-14.
+  - the secondary series within 1.3e-14.
   - Central differences within 8.2e-6 scaled. The largest gap is in
-    `week_effect_prevalence_poisson`, whose large Poisson counts make the
-    step's rounding error largest; its gradient agrees with Stan's within
-    5.5e-13.
+    `week_effect_prevalence_poisson`: its large Poisson counts give the
+    step's rounding error its largest effect. Its gradient agrees with
+    Stan's within 5.5e-13.
   - The refusals are as in stage 1: all thirteen.
-- **Portable C: blocked** by the same two llvm-cbe errors
-  (`cbe-scalar-condi-4a21c935`).
+- **Portable C on GCC and Clang**
+  ([`results/compiled-gcc-stage2.json`](results/compiled-gcc-stage2.json),
+  [`results/compiled-clang-stage2.json`](results/compiled-clang-stage2.json)):
+  - the same nine-patch llvm-cbe writes the same `kernel.c` as stage 1's
+    (sha256 `60ae5c05…`);
+  - each build passes every check above with the same worst values, and
+    refuses all thirteen malformed inputs;
+  - the three libraries are bit-identical at all 33 points
+    ([`results/builds-stage2.txt`](results/builds-stage2.txt)).
 
 ## The package's interface
 
