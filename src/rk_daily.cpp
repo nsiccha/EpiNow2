@@ -86,6 +86,8 @@ namespace rk_cpp {
 // `ws` is the caller's workspace the blocks come from, or null for `malloc`
 // and `free`.
 using workspace = ::rk_cpp_workspace;
+// An exception message: a string literal, which a conditional can select.
+using message = const char*;
 struct owner { void* data; owner* next; };
 struct context { int error; owner* first; workspace* ws; };
 constexpr size_t owner_header = (sizeof(owner) + alignof(std::max_align_t) - 1)
@@ -670,6 +672,8 @@ namespace rk_cpp {
 // `ws` is the caller's workspace the blocks come from, or null for `malloc`
 // and `free`.
 using workspace = ::rk_cpp_workspace;
+// An exception message: a string literal, which a conditional can select.
+using message = const char*;
 struct owner { void* data; owner* next; };
 struct context { int error; owner* first; workspace* ws; };
 constexpr size_t owner_header = (sizeof(owner) + alignof(std::max_align_t) - 1)
@@ -4987,12 +4991,14 @@ namespace rk_cpp {
 // storage of its own. `fft_r2c` writes the n / 2 + 1 nonnegative frequencies
 // of the real x; pocketfft's packed result is computed in y's storage, one
 // number in, and the imaginary parts of the zero and, for even n, last
-// frequency are zero.
+// frequency are zero. The real transforms name pocketfft's FORWARD and
+// BACKWARD: a source that defines them and reads neither draws Clang's
+// -Wunused-const-variable (in -Wall), since the header is inline here.
 template<class T> RK_CPP_NOINLINE void fft_r2c(const T* x, int64_t n, std::complex<T>* y) {
   if (n < 1) return;
   T* packed = reinterpret_cast<T*>(y);
   for (int64_t j = 0; j < n; ++j) packed[j + 1] = x[j];
-  pocketfft::detail::pocketfft_r<T>(static_cast<size_t>(n)).exec(packed + 1, T(1), true);
+  pocketfft::detail::pocketfft_r<T>(static_cast<size_t>(n)).exec(packed + 1, T(1), pocketfft::detail::FORWARD);
   packed[0] = packed[1];
   packed[1] = T(0);
   if (n % 2 == 0) packed[n + 1] = T(0);
@@ -5007,7 +5013,7 @@ template<class T> RK_CPP_NOINLINE void fft_c2r(const std::complex<T>* y, int64_t
     x[2 * k - 1] = y[k].real();
     if (2 * k < n) x[2 * k] = y[k].imag();
   }
-  pocketfft::detail::pocketfft_r<T>(static_cast<size_t>(n)).exec(x, scale, false);
+  pocketfft::detail::pocketfft_r<T>(static_cast<size_t>(n)).exec(x, scale, pocketfft::detail::BACKWARD);
 }
 // The forward (e^{-2 pi i jk / n}) or backward transform of z, times `scale`.
 template<class T> RK_CPP_NOINLINE void fft_c2c(const std::complex<T>* z, int64_t n, std::complex<T>* out,
@@ -5160,7 +5166,7 @@ static rk_cpp::array<double> rk_epinow2_daily_carry_rotation_generator(rk_cpp::c
   if (rk_context.error) return rk_cpp::array<double>{};
   auto rk_argument_23 = rk_n0;
   auto rk_argument_24 = int64_t(1);
-  if (((rk_argument_23 > rk_argument_24) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  if ((rk_argument_23 > rk_argument_24) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
   if (rk_context.error) return bool{};
   auto rk_argument_25 = rk_n1;
   auto rk_argument_26 = int64_t(1);
@@ -5175,7 +5181,7 @@ static rk_cpp::array<double> rk_epinow2_daily_carry_rotation_generator(rk_cpp::c
   return (rk_argument_29 > rk_argument_30);
 }()));
 }()));
-}()))) {
+}())) {
   if (rk_context.error) return rk_cpp::array<double>{};
     auto rk_argument_31 = rk_n0;
     auto rk_argument_32 = int64_t(1);
@@ -5228,7 +5234,7 @@ static rk_cpp::array<double> rk_epinow2_daily_carry_rotation_generator(rk_cpp::c
     auto rk_argument_75 = (rk_argument_73 - rk_argument_74);
     auto rk_argument_76 = std::abs(rk_argument_75);
     auto rk_argument_77 = 1.0e-12;
-    if ((rk_argument_76 < rk_argument_77)) {
+    if (rk_argument_76 < rk_argument_77) {
       auto rk_argument_78 = rk__mu;
       rk_cpp::store(rk_context, rk__out_2, int64_t(1), (-rk_argument_78));
       if (rk_context.error) return rk_cpp::array<double>{};
@@ -5288,7 +5294,7 @@ static bool rk_epinow2_daily_carry_rotation_fits(rk_cpp::context& rk_context, in
     if (rk_context.error) return bool{};
     auto rk_argument_98 = rk__b;
     auto rk_argument_99 = int64_t(3);
-    if (((rk_argument_98 != rk_argument_99) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+    if ((rk_argument_98 != rk_argument_99) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
   if (rk_context.error) return bool{};
   auto rk_argument_100 = rk__b;
   auto rk_argument_101 = int64_t(6);
@@ -5298,7 +5304,7 @@ static bool rk_epinow2_daily_carry_rotation_fits(rk_cpp::context& rk_context, in
   auto rk_argument_103 = int64_t(7);
   return (rk_argument_102 != rk_argument_103);
 }()));
-}()))) {
+}())) {
     if (rk_context.error) return bool{};
       rk__ok = (rk__ok && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
   if (rk_context.error) return bool{};
@@ -5591,7 +5597,7 @@ static rk_cpp::array<double> rk_epinow2_daily_carry_rotation_shifted(rk_cpp::con
   for (const int64_t rk__p : rk_sequence_6) {
     rk_cpp::release_to(rk_context, rk_loop_mark);
     auto rk_argument_151 = rk__converged;
-    if ((!rk_argument_151)) {
+    if (!rk_argument_151) {
       auto rk_argument_152 = rk__M;
       auto rk__weighted = rk_cpp::filled<double>(rk_context, rk_argument_152, 0);
       if (rk_context.error) return rk_cpp::array<double>{};
@@ -5695,7 +5701,7 @@ static rk_cpp::array<double> rk_epinow2_daily_carry_rotation_shifted(rk_cpp::con
   }
   rk_cpp::release_to(rk_context, rk_loop_mark);
   auto rk_argument_242 = rk__converged;
-  if ((!rk_argument_242)) {
+  if (!rk_argument_242) {
     auto rk_argument_243 = int64_t(1);
     auto rk_argument_244 = rk__M;
     const auto& rk_sequence_12 = rk_cpp::range{rk_argument_243, rk_argument_244};
@@ -5738,7 +5744,7 @@ static rk_cpp::array<double> rk_epinow2_daily_carry_rotation_carried(rk_cpp::con
     for (const int64_t rk__b_4 : rk_sequence_14) {
       auto rk_argument_256 = rk__b_4;
       auto rk_argument_257 = int64_t(3);
-      if ((rk_argument_256 == rk_argument_257)) {
+      if (rk_argument_256 == rk_argument_257) {
         auto rk_argument_258 = int64_t(1);
         auto rk_argument_259 = rk_cpp::get(rk_context, rk_dst_layout_3, int64_t(3));
         if (rk_context.error) return rk_cpp::array<double>{};
@@ -5754,14 +5760,14 @@ static rk_cpp::array<double> rk_epinow2_daily_carry_rotation_carried(rk_cpp::con
       } else {
         auto rk_argument_264 = rk__b_4;
         auto rk_argument_265 = int64_t(6);
-        if (((rk_argument_264 == rk_argument_265) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+        if ((rk_argument_264 == rk_argument_265) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
   if (rk_context.error) return bool{};
   auto rk_argument_266 = rk_cpp::get(rk_context, rk_src_layout_4, int64_t(6));
   if (rk_context.error) return bool{};
   auto rk_argument_267 = rk_cpp::get(rk_context, rk_dst_layout_3, int64_t(6));
   if (rk_context.error) return bool{};
   return (rk_argument_266 < rk_argument_267);
-}()))) {
+}())) {
         if (rk_context.error) return rk_cpp::array<double>{};
           auto rk_argument_268 = rk_bp_prior_sd_2;
           auto rk_argument_269 = rk_cpp::get(rk_context, rk_new_normals_4, rk__z_at);
@@ -5777,7 +5783,7 @@ static rk_cpp::array<double> rk_epinow2_daily_carry_rotation_carried(rk_cpp::con
         if (rk_context.error) return rk_cpp::array<double>{};
           auto rk_argument_274 = rk__b_4;
           auto rk_argument_275 = int64_t(7);
-          if ((rk_argument_274 == rk_argument_275)) {
+          if (rk_argument_274 == rk_argument_275) {
             auto rk_argument_276 = int64_t(1);
             auto rk_argument_277 = rk_cpp::get(rk_context, rk_src_layout_4, int64_t(7));
             if (rk_context.error) return rk_cpp::array<double>{};
@@ -5901,7 +5907,7 @@ static double rk_epinow2_daily_carry_rotation_log_new(rk_cpp::context& rk_contex
   if (rk_context.error) return double{};
   auto rk_argument_337 = rk_cpp::get(rk_context, rk_dst_layout_4, int64_t(6));
   if (rk_context.error) return double{};
-  if ((rk_argument_336 < rk_argument_337)) {
+  if (rk_argument_336 < rk_argument_337) {
     auto rk_argument_338 = rk_bp_prior_sd_3;
     auto rk_argument_339 = rk_cpp::get(rk_context, rk_new_normals_5, rk_z_at);
     if (rk_context.error) return double{};
@@ -5939,7 +5945,7 @@ static double rk_epinow2_daily_carry_rotation_log_new(rk_cpp::context& rk_contex
   if (rk_context.error) return double{};
   auto rk_argument_363 = rk_cpp::get(rk_context, rk_src_layout_5, int64_t(7));
   if (rk_context.error) return double{};
-  if ((rk_argument_362 > rk_argument_363)) {
+  if (rk_argument_362 > rk_argument_363) {
     auto rk_scale_at = int64_t(1);
     auto rk_argument_364 = int64_t(1);
     auto rk_argument_365 = int64_t(5);
@@ -6181,6 +6187,8 @@ namespace rk_cpp {
 // `ws` is the caller's workspace the blocks come from, or null for `malloc`
 // and `free`.
 using workspace = ::rk_cpp_workspace;
+// An exception message: a string literal, which a conditional can select.
+using message = const char*;
 struct owner { void* data; owner* next; };
 struct context { int error; owner* first; workspace* ws; };
 constexpr size_t owner_header = (sizeof(owner) + alignof(std::max_align_t) - 1)

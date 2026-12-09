@@ -3,9 +3,9 @@
   "package": "EpiNow2",
   "name": "rk_daily",
   "reactivekernels": {
-    "version": "0.1.609",
-    "rkppl_version": "0.1.392",
-    "commit": "58fe5999a8acd8523c5c8d447c9174f328e75e84",
+    "version": "0.1.614",
+    "rkppl_version": "0.1.393",
+    "commit": "22efaccbd0984e0327ce4de2b8f2ff7f4df8639a",
     "dirty": false
   },
   "entries": [
@@ -32,7 +32,7 @@
   ],
   "files": {
     "inst/rk/DAILY_NOTICE": "f40a53c73816af45688d1cb5c1a95c57363deb31cf076fde73eb1d7aa7489e98",
-    "src/rk_daily.cpp": "c8026b3666c071938a55439546a9d6ff40f8002f6d9e45422aec1795e495ba45",
+    "src/rk_daily.cpp": "89514e0bbad0b07819690194860ba6c304b31ecdd62807a8843e6e941576f27f",
     "src/rk_daily.h": "3bd2ae8c6924e0fad49d6718783ef0ed19a7cbc0f029342279f7206eac54793a",
     "src/rk_daily_bindings.c": "d861a0111be2899c692ae6e9a27f26cd9a11229b97aad1ccd67a46c04d8d16f5",
     "src/rk_daily_exports.cpp": "b24790bb581fe565577ac72f28996aafd8fda07c84e574fab15ce48e7e099d19"
