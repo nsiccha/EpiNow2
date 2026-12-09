@@ -14,61 +14,7 @@ source("R/rk.R")
 source("inst/dev/rk/evidence/secondary/reference.R")
 groups <- readRDS(args[1])
 
-int_vectors <- c(
-  "day_of_week", "delay_np_pmf_groups", "delay_types_groups",
-  "delay_types_id", "delay_np_est_groups", "delay_np_est_pos", "accumulate",
-  "delay_types_p", "delay_max", "delay_dist", "delay_params_groups",
-  "delay_weight", "prior_dist", "obs", "cases", "case_times"
-)
-float_vectors <- c(
-  "delay_np_pmf", "delay_np_est_alpha", "delay_params_lower",
-  "delay_params_mean", "delay_params_sd", "params_lower", "params_upper",
-  "prior_dist_params", "primary"
-)
-ints <- c(
-  "week_effect", "delay_id_reporting", "delay_id_truncation", "n_time",
-  "predict", "observation_family", "param_id_dispersion", "param_id_fraction"
-)
-floats <- c("obs_weight", "reporting_overdispersion", "fraction_observed")
-bools <- c(
-  "obs_scale", "any_accumulate", "cumulative", "historic",
-  "primary_hist_additive", "current", "primary_current_additive"
-)
-
-float_text <- function(x) {
-  vapply(as.numeric(x), function(v) {
-    if (is.nan(v)) return("NaN")
-    if (is.infinite(v)) return(if (v > 0) "Inf" else "-Inf")
-    text <- sprintf("%.17g", v)
-    if (grepl("^-?[0-9]+$", text)) paste0(text, ".0") else text
-  }, character(1))
-}
-int_text <- function(x) {
-  stopifnot(all(as.numeric(x) == round(as.numeric(x))))
-  sprintf("%d", as.integer(x))
-}
-field <- function(name, value) {
-  text <- if (name %in% int_vectors) {
-    paste0("Int64[", paste(int_text(value), collapse = ", "), "]")
-  } else if (name %in% float_vectors) {
-    paste0("Float64[", paste(float_text(value), collapse = ", "), "]")
-  } else if (name %in% ints) {
-    stopifnot(length(value) == 1L)
-    int_text(value)
-  } else if (name %in% floats) {
-    stopifnot(length(value) == 1L)
-    float_text(value)
-  } else if (name %in% bools) {
-    stopifnot(length(value) == 1L)
-    if (as.logical(value)) "true" else "false"
-  } else {
-    stop("no Julia type for ", name)
-  }
-  paste0(name, " = ", text)
-}
-floats_text <- function(x) {
-  paste0("Float64[", paste(float_text(x), collapse = ", "), "]")
-}
+source("inst/dev/rk/evidence/secondary/julia_literals.R")
 labels <- c("original", "perturbed_a", "perturbed_b")
 
 out <- file(args[2], "w")
