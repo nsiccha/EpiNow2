@@ -128,17 +128,22 @@ groups and 156 draws pass, with no failures.
   - within 1.5e-14 of the oracle's.
 - **The overdispersion** equals the oracle's wherever `report_rng` reads it,
   for negative binomial observations.
-- **Repeats and inputs.** Each call repeats its bits and leaves the given
-  values unchanged.
+- **Repeats and inputs.** Each call repeats its bits, also with another
+  `eta` (below), and leaves the given values unchanged.
 
-**The sampler's point in HAVE.** Each cut is prepared once per group by
-`simulation_cut`, with `ReactiveKernels.prepare(built.spec; have, want,
+**What a cut takes but does not read.** Each cut is prepared once per group
+by `simulation_cut`, with `ReactiveKernels.prepare(built.spec; have, want,
 bound)` over the bound plan's data.
-- The planner refuses a cut of `built.spec` that leaves the sampler's point
-  out of HAVE, although none of these outputs reads it. So the cut keeps it.
-  The outputs are bit-identical at two different points.
-- Snagged as ReactiveKernels `cut-without-unco-546cd716`. Its answer decides
-  the C++ entry's arguments.
+- RK requires every argument of a call the cut makes.
+  `latent_infections` takes the Gaussian process noise, which it reads only
+  when `estimate_r` is 0. So the infections cut also takes the process's
+  weights `eta` (8 numbers in these groups), which none of its outputs
+  reads. The secondary cut takes nothing it does not read.
+  `check_simulations.jl`'s `SIMULATION_UNREAD` names them.
+- The outputs are bit-identical with `eta` at 0 and at 0.3.
+- Snag ReactiveKernels `cut-without-unco-546cd716` found that `eta`
+  suffices, where the planner's message had suggested that the sampler's
+  whole point was needed. The message is fixed in RK 0.1.597.
 
 ### The cuts, compiled
 
@@ -151,10 +156,11 @@ built spec, beside its program's data entry, and writes them as
   infections cut, 40 for the secondary one. The secondary data entry is the
   same source as the estimating model's (`7b06fc1bcca4a0b4`,
   [`../secondary/results/variants-stage2.txt`](../secondary/results/variants-stage2.txt)).
-- **The pipeline.** The same exporter, plugin and nine-patch llvm-cbe as the
-  secondary model's stages, then `build_libraries.sh`: the native build
-  from `optimized.ll`, and the portable C (`kernel.c` sha256 `24ce5bab…`)
-  through R's GCC and through Clang 21.
+- **The pipeline.** The secondary model's exporter and plugin, with RK's
+  ten-patch llvm-cbe (`c57145d05`, which adds 64-bit Windows' 128-bit
+  types), then `build_libraries.sh`: the native build from `optimized.ll`,
+  and the portable C (`kernel.c` sha256 `f57bb51a…`) through R's GCC and
+  through Clang 21.
 
 [`check_cuts_compiled.R`](check_cuts_compiled.R) calls each build through
 RK's generated R bindings. The data entry runs on the group's data, and its
@@ -170,21 +176,25 @@ build ([`results/compiled-cuts-native.json`](results/compiled-cuts-native.json),
   - within 1.2e-14 of native Julia and of upstream;
   - within 1.4e-14 of the oracle.
 - **The overdispersion** equals both references.
-- **Repeats and inputs.** Each call repeats its bits at another sampler
-  point and leaves its inputs unchanged.
+- **Repeats and inputs.** Each call repeats its bits with another `eta` and
+  leaves its inputs unchanged.
 - **Builds.** GCC's and Clang's outputs are bit-identical to the native
   build's at all 156 draws
   ([`results/builds-cuts.txt`](results/builds-cuts.txt)).
-- **Malformed input.** A given vector one element short (bounds, status 3),
-  a given value as character, and a given value missing are refused. The
-  well-formed call then returns the same bits.
-  - A sampler point one element too long is refused by the infections cut
-    (length, status 2) but accepted by the secondary cut. No output reads
-    the point, so this is recorded, not required.
+- **Malformed input.** All seven cases are refused, and the well-formed
+  call then returns the same bits:
+  - a given vector one element short (bounds, status 3);
+  - a given value as character;
+  - a given value missing;
+  - for the infections cut, an `eta` one element too long (input shape,
+    status 1). No output reads `eta`, so this case is recorded, not
+    required.
 
 **What the caller supplies.** The entry is a cut of `built.spec`, not of the
 plan, so it needs three things beyond the documented plan-level inputs. All
-three are reported as a co-report on the same snag:
+three are reported as co-report `b4dff988` on the same snag. The user chose
+a plan-level cut (decision `0x3xoxd`), `cpp_entry(built, plan; have, want)`,
+whose entry takes the data by the model's own names. RK is building it.
 - **Internal ports.** It takes each scalar datum a second time, under
   RKPPL's internal name `_rkppl_value_<name>`. These are 49 ports for the
   infections cut and 18 for the secondary one, each equal to the datum of
@@ -198,4 +208,4 @@ three are reported as a co-report on the same snag:
   draw's given series.
 
 Environment: RK `ac64db57b` (0.1.575), Julia 1.10.12, clang and opt 21,
-static Enzyme plugin dogfood `8d0630fb`, llvm-cbe sha256 `2727015a…`.
+static Enzyme plugin dogfood `8d0630fb`, llvm-cbe sha256 `5ed0064f…`.

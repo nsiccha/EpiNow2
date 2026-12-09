@@ -4,20 +4,20 @@
 # group's data, and its record joins every cut call's inputs, with the plan's
 # `_rkppl_value_` ports emit_cuts.jl wrote (each a scalar datum under RKPPL's
 # internal name: snag cut-without-unco-546cd716), the draw's given values by
-# port and a sampler point of zeros, which no output reads.
+# port, and zeros for each value the cut takes but does not read (`unread`,
+# check_simulations.jl's SIMULATION_UNREAD).
 #
 # At each draw every output is compared with the native Julia cut's, the R
 # oracle's and upstream's (where the draw has it) within 1e-10 scaled by
 # max(1, |reference|), NaN exactly where the reference is, as
-# check_simulations.jl compares. Each call is repeated at another sampler
-# point, and must return the same bits and leave its inputs unchanged.
+# check_simulations.jl compares. Each call is repeated with other unread
+# values, and must return the same bits and leave its inputs unchanged.
 #
 # Malformed input, at each program's first group: the first given vector one
 # element short, a given value of the wrong type, and a given value missing,
-# must raise an R error. A sampler point of the wrong length is recorded but
-# not required to fail: the cut keeps the point only because the planner
-# requires it, and no output reads it (snag cut-without-unco-546cd716).
-# After each, the well-formed call returns the same bits.
+# must raise an R error. An unread vector one element too long is recorded
+# but not required to fail, since no output reads it. After each, the
+# well-formed call returns the same bits.
 #
 # With OUTPUTS.rds, every draw's outputs are saved there, so that builds can
 # be compared bit for bit.
@@ -98,15 +98,18 @@ for (group in groups) {
     # primary series).
     inputs <- base
     inputs[names(given)] <- given
-    inputs$unconstrained <- numeric(group$coordinates)
+    unread <- function(value, extra = 0L) {
+      lapply(group$unread, function(n) rep(value, n + extra))
+    }
+    inputs[names(group$unread)] <- unread(0)
     kept <- inputs
     value <- call_entry(names_[["cut"]], inputs)
     outputs[[where]] <- value
     moved <- inputs
-    moved$unconstrained <- rep(0.3, group$coordinates)
+    moved[names(group$unread)] <- unread(0.3)
     again <- call_entry(names_[["cut"]], moved)
     if (!same_bits(value, again)) {
-      fail(where, ": a repeat at another point changed the outputs")
+      fail(where, ": other unread values changed the outputs")
     }
     if (!same_bits(inputs, kept)) fail(where, ": the inputs changed")
     references <- list(
@@ -131,18 +134,23 @@ for (group in groups) {
       first <- names(draw$given)[vapply(given, length, 0L) > 1L][1]
       second <- names(draw$given)[2]
       cases <- list(
-        within(inputs, unconstrained <- numeric(group$coordinates + 1L)),
         replace(inputs, first, list(head(inputs[[first]], -1L))),
         replace(inputs, first, list(as.character(inputs[[first]]))),
         inputs[setdiff(names(inputs), second)]
       )
       names(cases) <- c(
-        "the sampler point one too long", paste(first, "one element short"),
-        paste(first, "as character"), paste(second, "missing")
+        paste(first, "one element short"), paste(first, "as character"),
+        paste(second, "missing")
       )
+      long <- character()
+      if (length(group$unread) > 0L) {
+        long <- paste(names(group$unread)[1], "one element too long")
+        cases[[long]] <- replace(inputs, names(group$unread)[1],
+                                 unread(0, 1L)[1])
+      }
       for (label in names(cases)) {
         refused(group, label, inputs, cases[[label]], value,
-                required = label != "the sampler point one too long")
+                required = !(label %in% long))
         refusals[[length(refusals)]]$program <- group$program
       }
     }

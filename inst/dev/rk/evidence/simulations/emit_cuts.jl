@@ -21,12 +21,13 @@ const CUT_ENTRIES = (
     epinow2_secondary = (cut = :epinow2_simulate_secondary,
         data = :epinow2_secondary_data))
 
-# The cut's entry, typed by the group's first draw and the plan's data. Its
-# record names each output by its graph port, such as `obs_reports` for the
-# cut's `reports`.
+# The cut's entry, typed by its unread vectors, the group's first draw and
+# the plan's data. Its record names each output by its graph port, such as
+# `obs_reports` for the cut's `reports`.
 function cut_entry(c, group, name)
     given = given_values(c.cut, group.draws[1].given)
-    types = (Vector{Float64}, map(typeof, given)...,
+    types = (map(_ -> Vector{Float64}, Tuple(c.unread))...,
+        map(typeof, given)...,
         map(n -> typeof(c.plan.columns[n]), c.data_ports)...)
     cpp_entry(c.built.spec; have = c.have, want = Tuple(values(c.cut.want)),
         types, name)
@@ -77,9 +78,10 @@ function emit_cuts(groups, dir)
     return dir
 end
 
-# A group's inputs for check_cuts_compiled.R: its data, the number of
-# coordinates, and per draw the given values by port with the native cut's
-# outputs and the references. `outputs` maps each output to its port, and
+# A group's inputs for check_cuts_compiled.R: its data, the length of each
+# value the cut takes but does not read (`unread`), and per draw the given
+# values by port with the native cut's outputs, at zero unread values, and
+# the references. `outputs` maps each output to its port, and
 # `bound` holds the plan's `_rkppl_value_` ports,
 # each a scalar datum under RKPPL's internal name, which the cut's entry
 # takes and no data entry produces (snag cut-without-unco-546cd716,
@@ -87,7 +89,8 @@ end
 function cut_inputs(c, group)
     draws = map(group.draws) do draw
         given = given_values(c.cut, draw.given)
-        value = Base.invokelatest(c.query, zeros(c.n), given...)
+        value = Base.invokelatest(c.query, map(zeros, Tuple(c.unread))...,
+            given...)
         Dict("given" => Dict(string(n) => encode(v)
                 for (n, v) in zip(c.cut.have, given)),
             "native" => encode(NamedTuple{keys(c.cut.want)}(Tuple(value))),
@@ -98,7 +101,8 @@ function cut_inputs(c, group)
     internal = filter(n -> startswith(String(n), "_rkppl_value_"),
         c.data_ports)
     Dict("name" => group.name, "program" => string(group.program),
-        "coordinates" => c.n, "data" => encode(group.data),
+        "unread" => Dict(string(k) => v for (k, v) in pairs(c.unread)),
+        "data" => encode(group.data),
         "outputs" => Dict(string(k) => string(v)
             for (k, v) in pairs(c.cut.want)),
         "bound" => Dict(string(n) => encode(c.plan.columns[n])

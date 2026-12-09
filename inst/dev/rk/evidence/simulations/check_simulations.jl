@@ -5,9 +5,10 @@
 # (simulate_infections.stan's own, or estimate_secondary.stan's `secondary`;
 # make_points.R) where the group has it, and with the R oracle's always, to
 # 1e-10 scaled by max(1, |reference|); undefined days (NaN) must be undefined
-# in both. Each call repeats its bits, at another sampler point too, and
-# leaves the given values unchanged. The overdispersion is compared where
-# report_rng reads it, for negative binomial observations.
+# in both. Each call repeats its bits, also with other values of what the
+# cut takes but does not read, and leaves the given values unchanged. The
+# overdispersion is compared where report_rng reads it, for negative binomial
+# observations.
 #
 # In a session with primary.jl loaded:
 #   check_simulations(SIMULATION_GROUPS, "OUTPUT.json")
@@ -16,6 +17,12 @@ using ReactiveKernels, ReactiveKernelsPPL, JSON
 
 const SIMULATION_CUTS = (epinow2 = SIMULATE_INFECTIONS,
     epinow2_secondary = SIMULATE_SECONDARY)
+
+# Values a cut takes although none of its outputs reads them. RK needs every
+# argument of a call the cut makes: `latent_infections` takes the Gaussian
+# process noise, which it reads only when `estimate_r` is 0, so the
+# infections cut takes the process's weights `eta`.
+const SIMULATION_UNREAD = (epinow2 = (:eta,), epinow2_secondary = ())
 
 function scaled_gap(value, reference)
     length(value) == length(reference) || return Inf
@@ -35,21 +42,26 @@ given_values(cut, given) = map(cut.have) do name
 end
 
 # A group's cut at its data: the bound plan, its built kernel, the cut's HAVE
-# and the native query, prepared once. HAVE keeps the sampler's point, which
-# none of the outputs reads (snag cut-without-unco-546cd716), before the given
-# values and the plan's data ports, which the query binds.
+# and the native query, prepared once. HAVE holds the values the cut takes
+# but does not read, the given values, then the plan's data ports, which the
+# query binds. `unread` gives each unread value's length, its number of
+# coordinates in the layout.
 function simulation_cut(group)
     cut = SIMULATION_CUTS[group.program]
     plan = bind_data(getfield(Main, group.program)(; group.data...))
     built = build_kernel(plan)
+    names = SIMULATION_UNREAD[group.program]
+    coordinates = String.(coordinate_names(built.layout))
+    unread = NamedTuple{names}(map(names) do name
+        count(startswith(String(name) * "."), coordinates)
+    end)
     data_ports = filter(n -> n !== :unconstrained && !(n in cut.have),
         collect(built.spec.have_names))
-    have = (:unconstrained, cut.have..., data_ports...)
+    have = (names..., cut.have..., data_ports...)
     bound = NamedTuple(n => plan.columns[n] for n in data_ports)
     query = ReactiveKernels.prepare(built.spec; have,
         want = Tuple(values(cut.want)), bound)
-    n = length(coordinate_names(built.layout))
-    (; cut, plan, built, have, data_ports, query, n)
+    (; cut, plan, built, have, data_ports, query, unread)
 end
 
 function check_simulations(groups, output; tolerance = 1e-10)
@@ -58,18 +70,18 @@ function check_simulations(groups, output; tolerance = 1e-10)
     fail(text) = (push!(failures, text); println("FAIL ", text))
     for group in groups
         started = time()
-        (; cut, query, n) = simulation_cut(group)
-        point = zeros(n)
+        (; cut, query, unread) = simulation_cut(group)
+        zero = map(zeros, Tuple(unread))
+        other = map(n -> fill(0.3, n), Tuple(unread))
         worst = Dict{String, Float64}()
         for (k, draw) in enumerate(group.draws)
             inputs = given_values(cut, draw.given)
             copies = deepcopy(inputs)
-            value = Base.invokelatest(query, point, inputs...)
-            again = Base.invokelatest(query, fill(0.3, length(point)),
-                inputs...)
+            value = Base.invokelatest(query, zero..., inputs...)
+            again = Base.invokelatest(query, other..., inputs...)
             outputs = NamedTuple{keys(cut.want)}(Tuple(value))
             isequal(Tuple(value), Tuple(again)) || fail("$(group.name) " *
-                "draw $k: a repeat at another point changed the outputs")
+                "draw $k: other unread values changed the outputs")
             isequal(inputs, copies) ||
                 fail("$(group.name) draw $k: the given values changed")
             for (reference, values) in (("oracle", draw.oracle),

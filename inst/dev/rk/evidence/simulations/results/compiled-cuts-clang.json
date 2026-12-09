@@ -685,14 +685,6 @@
   "refusals": [
     {
       "group": "poisson_plain_scale1",
-      "case": "the sampler point one too long",
-      "refused": true,
-      "message": "RK entry 'epinow2_simulate_infections' failed with status 2 (length)",
-      "recovered": true,
-      "program": "epinow2"
-    },
-    {
-      "group": "poisson_plain_scale1",
       "case": "R one element short",
       "refused": true,
       "message": "RK entry 'epinow2_simulate_infections' failed with status 3 (bounds)",
@@ -716,12 +708,12 @@
       "program": "epinow2"
     },
     {
-      "group": "incidence_poisson_horizon0",
-      "case": "the sampler point one too long",
-      "refused": false,
-      "message": "accepted",
+      "group": "poisson_plain_scale1",
+      "case": "eta one element too long",
+      "refused": true,
+      "message": "RK entry 'epinow2_simulate_infections' failed with status 1 (input shape)",
       "recovered": true,
-      "program": "epinow2_secondary"
+      "program": "epinow2"
     },
     {
       "group": "incidence_poisson_horizon0",
