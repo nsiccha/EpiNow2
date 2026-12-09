@@ -1,11 +1,13 @@
 # The simulation cuts' compiled entries (emit_cuts.jl), through
 # ReactiveKernels' generated R bindings, as check_compiled.R calls the
-# estimating entries. Per group the program's data entry runs once on the
-# group's data, and its record joins every cut call's inputs, with the plan's
-# `_rkppl_value_` ports emit_cuts.jl wrote (each a scalar datum under RKPPL's
-# internal name: snag cut-without-unco-546cd716), the draw's given values by
-# port, and zeros for each value the cut takes but does not read (`unread`,
-# check_simulations.jl's SIMULATION_UNREAD).
+# estimating entries. A cut's entry takes the model's data and the data
+# entry's values by the model's names (ReactiveKernelsPPL 0.1.390). At each
+# draw a given value that is a datum (the secondary model's primary series)
+# replaces the group's, the program's data entry runs on the draw's data,
+# and its record joins the call's inputs with the data, the other given
+# values by name, zeros for each value the cut takes but does not read
+# (`unread`, check_simulations.jl's SIMULATION_UNREAD) and an empty
+# `unconstrained`, which no cut reads.
 #
 # At each draw every output is compared with the native Julia cut's, the R
 # oracle's and upstream's (where the draw has it) within 1e-10 scaled by
@@ -87,17 +89,17 @@ refused <- function(group, label, inputs, bad, expected, required = TRUE) {
 for (group in groups) {
   names_ <- entries[[group$program]]
   data <- lapply(group$data, number)
-  record <- call_entry(names_[["data"]], data)
-  base <- c(data, record, lapply(group$bound, number))
   worst <- list()
   for (k in seq_along(group$draws)) {
     draw <- group$draws[[k]]
     where <- paste(group$name, "draw", k)
     given <- lapply(draw$given, number)
-    # A given value replaces the datum of its name (the secondary model's
-    # primary series).
-    inputs <- base
-    inputs[names(given)] <- given
+    datum <- intersect(names(given), names(data))
+    data_k <- data
+    data_k[datum] <- given[datum]
+    record <- call_entry(names_[["data"]], data_k)
+    inputs <- c(list(unconstrained = numeric(0)), data_k, record,
+                given[setdiff(names(given), datum)])
     unread <- function(value, extra = 0L) {
       lapply(group$unread, function(n) rep(value, n + extra))
     }

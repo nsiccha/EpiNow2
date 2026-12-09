@@ -12,7 +12,7 @@
         "upstream r": 8.881784197001252e-16,
         "upstream reports": 9.954992449182843e-16
       },
-      "seconds": 8.4
+      "seconds": 72.5
     },
     {
       "name": "poisson_plain_scale0",
@@ -26,7 +26,7 @@
         "upstream r": 8.881784197001252e-16,
         "upstream reports": 2.5679948586428305e-16
       },
-      "seconds": 7.1
+      "seconds": 1.7
     },
     {
       "name": "negbin_scaled_week_scale1",
@@ -41,7 +41,7 @@
         "upstream r": 8.881784197001252e-16,
         "upstream reports": 1.1521656581039116e-15
       },
-      "seconds": 1.8
+      "seconds": 1.9
     },
     {
       "name": "negbin_scaled_week_scale0",
@@ -56,7 +56,7 @@
         "upstream r": 1.7763568394002505e-15,
         "upstream reports": 9.395266494099278e-16
       },
-      "seconds": 1.4
+      "seconds": 4.6
     },
     {
       "name": "population_all_scale1",
@@ -71,7 +71,7 @@
         "upstream r": 1.3322676295501878e-15,
         "upstream reports": 2.5227588557676356e-15
       },
-      "seconds": 1.6
+      "seconds": 1.9
     },
     {
       "name": "population_all_scale0",
@@ -86,7 +86,7 @@
         "upstream r": 8.881784197001252e-16,
         "upstream reports": 3.438099173862662e-15
       },
-      "seconds": 1.7
+      "seconds": 1.8
     },
     {
       "name": "population_forecast_estimated_scale1",
@@ -101,7 +101,7 @@
         "upstream r": 8.881784197001252e-16,
         "upstream reports": 4.515032082270946e-15
       },
-      "seconds": 1.7
+      "seconds": 2.1
     },
     {
       "name": "population_forecast_estimated_scale0",
@@ -116,7 +116,7 @@
         "upstream r": 8.881784197001252e-16,
         "upstream reports": 6.333727978064494e-15
       },
-      "seconds": 1.8
+      "seconds": 1.9
     },
     {
       "name": "estimated_nonparametric_scale1",
@@ -131,7 +131,7 @@
         "upstream r": 8.881784197001252e-16,
         "upstream reports": 8.626296279830218e-16
       },
-      "seconds": 2.7
+      "seconds": 1.9
     },
     {
       "name": "estimated_nonparametric_scale0",
@@ -146,7 +146,7 @@
         "upstream r": 8.881784197001252e-16,
         "upstream reports": 1.2953762126165205e-15
       },
-      "seconds": 2.2
+      "seconds": 3.1
     },
     {
       "name": "weibull_generation_scale1",
@@ -160,7 +160,7 @@
         "upstream r": 8.881784197001252e-16,
         "upstream reports": 4.436857186118227e-15
       },
-      "seconds": 1.7
+      "seconds": 1.6
     },
     {
       "name": "weibull_generation_scale0",
@@ -174,7 +174,7 @@
         "upstream r": 8.881784197001252e-16,
         "upstream reports": 6.1972825632078744e-15
       },
-      "seconds": 1.9
+      "seconds": 2.0
     },
     {
       "name": "incidence_poisson_horizon0",
@@ -184,7 +184,7 @@
         "oracle secondary": 8.25923860739204e-15,
         "upstream secondary": 3.1540049026981006e-15
       },
-      "seconds": 2.2
+      "seconds": 9.9
     },
     {
       "name": "incidence_poisson_horizon7",
@@ -194,7 +194,7 @@
         "oracle secondary": 8.25923860739204e-15,
         "upstream secondary": 3.1540049026981006e-15
       },
-      "seconds": 0.7
+      "seconds": 1.0
     },
     {
       "name": "incidence_negbin_scaled_horizon0",
@@ -205,7 +205,7 @@
         "oracle secondary": 4.226540447971748e-15,
         "upstream secondary": 9.335929348694674e-15
       },
-      "seconds": 1.1
+      "seconds": 0.9
     },
     {
       "name": "incidence_negbin_scaled_horizon7",
@@ -227,7 +227,7 @@
         "oracle secondary": 1.7212855174795106e-16,
         "upstream secondary": 0.0
       },
-      "seconds": 1.0
+      "seconds": 1.1
     },
     {
       "name": "prevalence_negbin_horizon7",
@@ -237,7 +237,7 @@
         "oracle dispersion": 0.0,
         "oracle secondary": 1.7212855174795106e-16
       },
-      "seconds": 1.0
+      "seconds": 1.2
     },
     {
       "name": "no_delay_fixed_scale_horizon0",
@@ -248,7 +248,7 @@
         "oracle secondary": 0.0,
         "upstream secondary": 0.0
       },
-      "seconds": 0.8
+      "seconds": 0.9
     },
     {
       "name": "no_delay_fixed_scale_horizon7",
@@ -259,7 +259,7 @@
         "oracle secondary": 0.0,
         "upstream secondary": 0.0
       },
-      "seconds": 0.7
+      "seconds": 1.1
     },
     {
       "name": "depletion_clamped_horizon0",
@@ -270,7 +270,7 @@
         "oracle secondary": 1.6890393226526306e-15,
         "upstream secondary": 2.5998879754090686e-16
       },
-      "seconds": 0.7
+      "seconds": 0.8
     },
     {
       "name": "depletion_clamped_horizon7",
@@ -280,7 +280,7 @@
         "oracle dispersion": 0.0,
         "oracle secondary": 2.737594246970922e-15
       },
-      "seconds": 0.9
+      "seconds": 1.0
     },
     {
       "name": "current_only_horizon0",
@@ -291,7 +291,7 @@
         "oracle secondary": 0.0,
         "upstream secondary": 0.0
       },
-      "seconds": 0.7
+      "seconds": 0.8
     },
     {
       "name": "current_only_horizon7",
@@ -313,7 +313,7 @@
         "oracle secondary": 0.0,
         "upstream secondary": 0.0
       },
-      "seconds": 1.1
+      "seconds": 0.7
     },
     {
       "name": "current_subtracted_horizon7",
@@ -334,7 +334,7 @@
         "oracle secondary": 1.0979569853237494e-14,
         "upstream secondary": 1.1993068608920943e-14
       },
-      "seconds": 0.7
+      "seconds": 0.8
     },
     {
       "name": "missing_burn_in_horizon7",
@@ -345,7 +345,7 @@
         "oracle secondary": 1.0979569853237494e-14,
         "upstream secondary": 1.1993068608920943e-14
       },
-      "seconds": 0.7
+      "seconds": 0.8
     },
     {
       "name": "no_burn_in_no_likelihood_horizon0",
@@ -356,7 +356,7 @@
         "oracle secondary": 4.873151135238172e-15,
         "upstream secondary": 6.448662918033748e-15
       },
-      "seconds": 0.6
+      "seconds": 0.7
     },
     {
       "name": "no_burn_in_no_likelihood_horizon7",
@@ -378,7 +378,7 @@
         "oracle secondary": 8.079759504197325e-15,
         "upstream secondary": 3.193315935946809e-15
       },
-      "seconds": 0.9
+      "seconds": 0.7
     },
     {
       "name": "week_effect_horizon7",
@@ -389,7 +389,7 @@
         "oracle secondary": 8.079759504197325e-15,
         "upstream secondary": 3.193315935946809e-15
       },
-      "seconds": 0.8
+      "seconds": 0.7
     },
     {
       "name": "week_effect_prevalence_poisson_horizon0",
@@ -399,7 +399,7 @@
         "oracle secondary": 2.0350848245176535e-16,
         "upstream secondary": 3.652520805964275e-16
       },
-      "seconds": 0.6
+      "seconds": 0.7
     },
     {
       "name": "week_effect_prevalence_poisson_horizon7",
@@ -408,7 +408,7 @@
       "worst": {
         "oracle secondary": 2.0350848245176535e-16
       },
-      "seconds": 0.7
+      "seconds": 1.0
     },
     {
       "name": "truncation_estimated_horizon0",
@@ -419,7 +419,7 @@
         "oracle secondary": 8.501755335503437e-15,
         "upstream secondary": 8.864039531674073e-15
       },
-      "seconds": 0.6
+      "seconds": 0.7
     },
     {
       "name": "truncation_estimated_horizon7",
@@ -430,7 +430,7 @@
         "oracle secondary": 8.501755335503437e-15,
         "upstream secondary": 8.864039531674073e-15
       },
-      "seconds": 0.7
+      "seconds": 0.8
     },
     {
       "name": "truncation_fixed_horizon0",
@@ -450,7 +450,7 @@
         "oracle secondary": 1.2313761607770442e-14,
         "upstream secondary": 8.331084684954712e-15
       },
-      "seconds": 0.9
+      "seconds": 0.7
     },
     {
       "name": "accumulated_horizon0",
@@ -461,7 +461,7 @@
         "oracle secondary": 5.481036763327156e-15,
         "upstream secondary": 2.335270399220655e-15
       },
-      "seconds": 0.8
+      "seconds": 0.6
     },
     {
       "name": "accumulated_horizon7",
@@ -472,7 +472,7 @@
         "oracle secondary": 5.481036763327156e-15,
         "upstream secondary": 2.335270399220655e-15
       },
-      "seconds": 0.9
+      "seconds": 0.6
     },
     {
       "name": "gamma_delay_horizon0",
@@ -483,7 +483,7 @@
         "oracle secondary": 6.065495706272216e-15,
         "upstream secondary": 3.9285713202729455e-15
       },
-      "seconds": 0.7
+      "seconds": 0.6
     },
     {
       "name": "gamma_delay_horizon7",
@@ -494,7 +494,7 @@
         "oracle secondary": 6.065495706272216e-15,
         "upstream secondary": 3.9285713202729455e-15
       },
-      "seconds": 0.9
+      "seconds": 0.7
     },
     {
       "name": "weibull_delay_horizon0",
@@ -505,7 +505,7 @@
         "oracle secondary": 1.4983702540363695e-14,
         "upstream secondary": 4.7241315813684775e-15
       },
-      "seconds": 0.8
+      "seconds": 0.6
     },
     {
       "name": "weibull_delay_horizon7",
@@ -516,7 +516,7 @@
         "oracle secondary": 1.4983702540363695e-14,
         "upstream secondary": 4.7241315813684775e-15
       },
-      "seconds": 1.0
+      "seconds": 0.6
     },
     {
       "name": "fixed_parametric_delay_horizon0",
@@ -527,7 +527,7 @@
         "oracle secondary": 3.6943440396280387e-16,
         "upstream secondary": 0.0
       },
-      "seconds": 0.8
+      "seconds": 0.7
     },
     {
       "name": "fixed_parametric_delay_horizon7",
@@ -538,7 +538,7 @@
         "oracle secondary": 3.6943440396280387e-16,
         "upstream secondary": 0.0
       },
-      "seconds": 1.1
+      "seconds": 0.6
     },
     {
       "name": "estimated_nonparametric_delay_horizon0",
@@ -560,7 +560,7 @@
         "oracle secondary": 2.1224387773446323e-16,
         "upstream secondary": 0.0
       },
-      "seconds": 0.7
+      "seconds": 0.5
     },
     {
       "name": "composed_delay_unweighted_horizon0",
@@ -571,7 +571,7 @@
         "oracle secondary": 6.269337562108532e-15,
         "upstream secondary": 3.0732046873081138e-15
       },
-      "seconds": 0.8
+      "seconds": 0.6
     },
     {
       "name": "composed_delay_unweighted_horizon7",
@@ -582,7 +582,7 @@
         "oracle secondary": 6.269337562108532e-15,
         "upstream secondary": 3.0732046873081138e-15
       },
-      "seconds": 1.0
+      "seconds": 0.6
     },
     {
       "name": "everything_horizon0",
@@ -593,7 +593,7 @@
         "oracle secondary": 4.59103397521206e-15,
         "upstream secondary": 3.1427359785845092e-15
       },
-      "seconds": 0.8
+      "seconds": 2.0
     },
     {
       "name": "everything_horizon7",

@@ -7,7 +7,7 @@
 # Each entry is emitted from every group's binding and the first group's is
 # written; variants.txt records which groups emit which source, as emit_cpp.jl
 # does: one source must serve every group. The inputs hold per group its data
-# and per draw the given values by port, the native cut's outputs
+# and per draw the given values by name, the native cut's outputs
 # (check_simulations.jl's query) and the references.
 #
 # In a session with primary.jl, check_simulations.jl, ../rkppl/emit_cpp.jl
@@ -21,17 +21,14 @@ const CUT_ENTRIES = (
     epinow2_secondary = (cut = :epinow2_simulate_secondary,
         data = :epinow2_secondary_data))
 
-# The cut's entry, typed by its unread vectors, the group's first draw and
-# the plan's data. Its record names each output by its graph port, such as
-# `obs_reports` for the cut's `reports`.
-function cut_entry(c, group, name)
-    given = given_values(c.cut, group.draws[1].given)
-    types = (map(_ -> Vector{Float64}, Tuple(c.unread))...,
-        map(typeof, given)...,
-        map(n -> typeof(c.plan.columns[n]), c.data_ports)...)
-    cpp_entry(c.built.spec; have = c.have, want = Tuple(values(c.cut.want)),
-        types, name)
-end
+# The cut's entry (`cpp_entry`'s cut of the plan, ReactiveKernelsPPL
+# 0.1.390): it takes `unconstrained`, which it does not read, the model's
+# data and the data entry's values by the model's names, then the given
+# values and the unread values by their names. Its record names each output
+# by the program's value, such as `obs_reports` for the cut's `reports`.
+cut_entry(c, name) = cpp_entry(c.built, c.plan;
+    have = (c.given..., keys(c.unread)...), want = Tuple(values(c.cut.want)),
+    name)
 
 function emit_cuts(groups, dir)
     mkpath(dir)
@@ -47,7 +44,7 @@ function emit_cuts(groups, dir)
         started = time()
         for (k, group) in enumerate(members)
             c = simulation_cut(group)
-            emitted = (cut = cut_entry(c, group, names.cut),
+            emitted = (cut = cut_entry(c, names.cut),
                 data = cpp_entry(c.built, c.plan; want = :data,
                     name = names.data))
             for kind in (:cut, :data)
@@ -79,34 +76,26 @@ function emit_cuts(groups, dir)
 end
 
 # A group's inputs for check_cuts_compiled.R: its data, the length of each
-# value the cut takes but does not read (`unread`), and per draw the given
-# values by port with the native cut's outputs, at zero unread values, and
-# the references. `outputs` maps each output to its port, and
-# `bound` holds the plan's `_rkppl_value_` ports,
-# each a scalar datum under RKPPL's internal name, which the cut's entry
-# takes and no data entry produces (snag cut-without-unco-546cd716,
-# co-report b4dff988).
+# value the cut takes but does not read (`unread`), and per draw the cut's
+# given values by name (a datum among them, the secondary model's primary
+# series, replaces the group's) with the native cut's outputs, at zero
+# unread values, and the references. `outputs` maps each output to the
+# program's value the entry's record names it by.
 function cut_inputs(c, group)
     draws = map(group.draws) do draw
-        given = given_values(c.cut, draw.given)
-        value = Base.invokelatest(c.query, map(zeros, Tuple(c.unread))...,
-            given...)
-        Dict("given" => Dict(string(n) => encode(v)
-                for (n, v) in zip(c.cut.have, given)),
+        value = evaluate(c, draw, map(zeros, Tuple(c.unread)))
+        Dict("given" => Dict(string(n) => encode(v) for (n, v) in
+                zip(c.cut.have, draw_values(c.cut.have, draw.given))),
             "native" => encode(NamedTuple{keys(c.cut.want)}(Tuple(value))),
             "oracle" => encode(draw.oracle),
             "upstream" => draw.upstream === nothing ? nothing :
                 encode(draw.upstream))
     end
-    internal = filter(n -> startswith(String(n), "_rkppl_value_"),
-        c.data_ports)
     Dict("name" => group.name, "program" => string(group.program),
         "unread" => Dict(string(k) => v for (k, v) in pairs(c.unread)),
         "data" => encode(group.data),
         "outputs" => Dict(string(k) => string(v)
             for (k, v) in pairs(c.cut.want)),
-        "bound" => Dict(string(n) => encode(c.plan.columns[n])
-            for n in internal),
         "draws" => draws)
 end
 
