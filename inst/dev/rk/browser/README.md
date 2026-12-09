@@ -25,9 +25,8 @@ counts as orange dots. A table view lists every value. The page also shows:
   the point where fitting would start, captured as `builder_points.R` does.
   The loading of EpiNow2, the capture and the example's options are in
   `prepare_common.R`.
-  - `.rk_stan_data` maps the data list to the model's inputs. The package
-    withdrew it with `R/rk.R` in `194243bc`, so the script runs on a tree
-    before that commit, such as `b6d7e76a`, which recorded `inputs.json`.
+  - The package's `.rk_stan_data` (`R/rk.R`) maps the data list to the
+    model's inputs, in the layout `../generated/primary.jl` reads.
   - The full upstream Stan model, compiled with `check_reference.R`'s
     recipe, turns 12 draws of EpiNow2's `init()` into unconstrained vectors.
     It also records Stan's `R`, `infections`, `reports` and `obs_reports` at
@@ -84,8 +83,9 @@ counts as orange dots. A table view lists every value. The page also shows:
     describes, and that the kernel sources have not changed since the build:
     after a kernel change it fails until the module is rebuilt. It then checks:
     - parity with `results/inputs.json`: `< 1e-11` on the scalars, `< 1e-13` on
-      the discretized delay PMFs, and the same 60-coordinate unconstrained
-      dimension;
+      the discretized delay PMFs, the estimated parameters' ids, bounds and
+      priors as `.rk_stan_data` lays them out, and the same 60-coordinate
+      unconstrained dimension;
     - exact parity with `results/inputs_accumulated.json` in `cases`,
       `case_times`, `accumulate`, `any_accumulate` and `day_of_week`, both
       from the filled rows and from a SitRep CSV that leaves the covered days
