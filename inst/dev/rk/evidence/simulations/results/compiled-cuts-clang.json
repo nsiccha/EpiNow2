@@ -1,0 +1,744 @@
+{
+  "results": [
+    {
+      "name": "poisson_plain_scale1",
+      "program": "epinow2",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native infections": 1.17638651816949e-15,
+        "native r": 8.88178419700125e-16,
+        "native reports": 1.24407248629152e-15,
+        "oracle infections": 5.88553169772507e-16,
+        "oracle r": 8.88178419700125e-16,
+        "oracle reports": 5.65983469640681e-16,
+        "upstream infections": 6.28804767528457e-16,
+        "upstream r": 8.88178419700125e-16,
+        "upstream reports": 5.82220092110887e-16
+      }
+    },
+    {
+      "name": "poisson_plain_scale0",
+      "program": "epinow2",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native infections": 0,
+        "native r": 0,
+        "native reports": 0,
+        "oracle infections": 3.78840588182997e-16,
+        "oracle r": 8.88178419700125e-16,
+        "oracle reports": 3.15415222658353e-16,
+        "upstream infections": 3.78840588182997e-16,
+        "upstream r": 8.88178419700125e-16,
+        "upstream reports": 2.56799485864283e-16
+      }
+    },
+    {
+      "name": "negbin_scaled_week_scale1",
+      "program": "epinow2",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native infections": 0,
+        "native r": 0,
+        "native reports": 0,
+        "oracle dispersion": 0,
+        "oracle infections": 5.29916583653302e-16,
+        "oracle r": 8.88178419700125e-16,
+        "oracle reports": 6.20890817126206e-16,
+        "upstream infections": 1.13755519634209e-15,
+        "upstream r": 8.88178419700125e-16,
+        "upstream reports": 1.15216565810391e-15
+      }
+    },
+    {
+      "name": "negbin_scaled_week_scale0",
+      "program": "epinow2",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native infections": 0,
+        "native r": 0,
+        "native reports": 0,
+        "oracle dispersion": 0,
+        "oracle infections": 7.52221851357761e-16,
+        "oracle r": 8.88178419700125e-16,
+        "oracle reports": 7.85660114611201e-16,
+        "upstream infections": 8.0492584581641e-16,
+        "upstream r": 1.77635683940025e-15,
+        "upstream reports": 9.39526649409928e-16
+      }
+    },
+    {
+      "name": "population_all_scale1",
+      "program": "epinow2",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native infections": 1.54217274932864e-15,
+        "native r": 8.88178419700125e-16,
+        "native reports": 2.09053072959599e-15,
+        "oracle dispersion": 0,
+        "oracle infections": 2.18666062840391e-15,
+        "oracle r": 8.88178419700125e-16,
+        "oracle reports": 2.63982712508735e-15,
+        "upstream infections": 2.23581386360233e-15,
+        "upstream r": 8.88178419700125e-16,
+        "upstream reports": 2.09583845627135e-15
+      }
+    },
+    {
+      "name": "population_all_scale0",
+      "program": "epinow2",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native infections": 1.67659636569346e-15,
+        "native r": 8.88178419700125e-16,
+        "native reports": 1.30033523383289e-15,
+        "oracle dispersion": 0,
+        "oracle infections": 3.05984229173582e-15,
+        "oracle r": 8.88178419700125e-16,
+        "oracle reports": 3.17244115168064e-15,
+        "upstream infections": 2.10328433594158e-15,
+        "upstream r": 8.88178419700125e-16,
+        "upstream reports": 2.19609057678725e-15
+      }
+    },
+    {
+      "name": "population_forecast_estimated_scale1",
+      "program": "epinow2",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native infections": 3.92693558890404e-15,
+        "native r": 8.88178419700125e-16,
+        "native reports": 3.73657827498287e-15,
+        "oracle dispersion": 0,
+        "oracle infections": 2.39979397099691e-15,
+        "oracle r": 4.44089209850063e-16,
+        "oracle reports": 3.91046129902963e-15,
+        "upstream infections": 3.55508967923775e-15,
+        "upstream r": 4.44089209850063e-16,
+        "upstream reports": 3.64600290038304e-15
+      }
+    },
+    {
+      "name": "population_forecast_estimated_scale0",
+      "program": "epinow2",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native infections": 5.24409823217958e-15,
+        "native r": 4.44089209850063e-16,
+        "native reports": 4.85067481083843e-15,
+        "oracle dispersion": 0,
+        "oracle infections": 3.1057700257303e-15,
+        "oracle r": 8.88178419700125e-16,
+        "oracle reports": 4.75718600977138e-15,
+        "upstream infections": 4.98949410174964e-15,
+        "upstream r": 8.88178419700125e-16,
+        "upstream reports": 4.7044096060647e-15
+      }
+    },
+    {
+      "name": "estimated_nonparametric_scale1",
+      "program": "epinow2",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native infections": 0,
+        "native r": 0,
+        "native reports": 0,
+        "oracle dispersion": 0,
+        "oracle infections": 8.18095637128204e-16,
+        "oracle r": 8.88178419700125e-16,
+        "oracle reports": 8.62629627983022e-16,
+        "upstream infections": 8.18095637128204e-16,
+        "upstream r": 8.88178419700125e-16,
+        "upstream reports": 8.62629627983022e-16
+      }
+    },
+    {
+      "name": "estimated_nonparametric_scale0",
+      "program": "epinow2",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native infections": 0,
+        "native r": 0,
+        "native reports": 0,
+        "oracle dispersion": 0,
+        "oracle infections": 1.0474151242371e-15,
+        "oracle r": 8.88178419700125e-16,
+        "oracle reports": 1.07951366140013e-15,
+        "upstream infections": 1.25689814908452e-15,
+        "upstream r": 8.88178419700125e-16,
+        "upstream reports": 1.29537621261652e-15
+      }
+    },
+    {
+      "name": "weibull_generation_scale1",
+      "program": "epinow2",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native infections": 2.99933525294959e-15,
+        "native r": 8.88178419700125e-16,
+        "native reports": 3.01266403259526e-15,
+        "oracle infections": 1.79960115176976e-15,
+        "oracle r": 8.88178419700125e-16,
+        "oracle reports": 1.8407915055901e-15,
+        "upstream infections": 3.79625564416731e-15,
+        "upstream r": 8.88178419700125e-16,
+        "upstream reports": 3.86802934174409e-15
+      }
+    },
+    {
+      "name": "weibull_generation_scale0",
+      "program": "epinow2",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native infections": 4.09905318420232e-15,
+        "native r": 8.88178419700125e-16,
+        "native reports": 4.00906928186911e-15,
+        "oracle infections": 1.9909686894697e-15,
+        "oracle r": 8.88178419700125e-16,
+        "oracle reports": 2.00453464093456e-15,
+        "upstream infections": 5.34747725505353e-15,
+        "upstream r": 8.88178419700125e-16,
+        "upstream reports": 5.29036316371404e-15
+      }
+    },
+    {
+      "name": "incidence_poisson_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 1.4272436658917e-15,
+        "oracle secondary": 8.25923860739204e-15,
+        "upstream secondary": 3.1540049026981e-15
+      }
+    },
+    {
+      "name": "incidence_poisson_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 1.4272436658917e-15,
+        "oracle secondary": 8.25923860739204e-15,
+        "upstream secondary": 3.1540049026981e-15
+      }
+    },
+    {
+      "name": "incidence_negbin_scaled_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 6.56461268985376e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 7.52755194210746e-15,
+        "upstream secondary": 4.09470585469065e-15
+      }
+    },
+    {
+      "name": "incidence_negbin_scaled_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 6.56461268985376e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 7.52755194210746e-15,
+        "upstream secondary": 4.09470585469065e-15
+      }
+    },
+    {
+      "name": "prevalence_negbin_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 0,
+        "oracle dispersion": 0,
+        "oracle secondary": 1.72128551747951e-16,
+        "upstream secondary": 0
+      }
+    },
+    {
+      "name": "prevalence_negbin_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 0,
+        "oracle dispersion": 0,
+        "oracle secondary": 1.72128551747951e-16
+      }
+    },
+    {
+      "name": "no_delay_fixed_scale_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 0,
+        "oracle dispersion": 0,
+        "oracle secondary": 0,
+        "upstream secondary": 0
+      }
+    },
+    {
+      "name": "no_delay_fixed_scale_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 0,
+        "oracle dispersion": 0,
+        "oracle secondary": 0,
+        "upstream secondary": 0
+      }
+    },
+    {
+      "name": "depletion_clamped_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 2.05465500868491e-16,
+        "oracle dispersion": 0,
+        "oracle secondary": 1.68903932265263e-15,
+        "upstream secondary": 2.59988797540907e-16
+      }
+    },
+    {
+      "name": "depletion_clamped_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 2.05465500868491e-16,
+        "oracle dispersion": 0,
+        "oracle secondary": 2.73759424697092e-15
+      }
+    },
+    {
+      "name": "current_only_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 0,
+        "oracle dispersion": 0,
+        "oracle secondary": 0,
+        "upstream secondary": 0
+      }
+    },
+    {
+      "name": "current_only_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 0,
+        "oracle dispersion": 0,
+        "oracle secondary": 0,
+        "upstream secondary": 0
+      }
+    },
+    {
+      "name": "current_subtracted_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 0,
+        "oracle dispersion": 0,
+        "oracle secondary": 0,
+        "upstream secondary": 0
+      }
+    },
+    {
+      "name": "current_subtracted_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 0,
+        "oracle dispersion": 0,
+        "oracle secondary": 0
+      }
+    },
+    {
+      "name": "missing_burn_in_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 1.19930686089211e-14,
+        "oracle dispersion": 0,
+        "oracle secondary": 7.11754547671711e-15,
+        "upstream secondary": 3.72473879370716e-15
+      }
+    },
+    {
+      "name": "missing_burn_in_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 1.19930686089211e-14,
+        "oracle dispersion": 0,
+        "oracle secondary": 7.11754547671711e-15,
+        "upstream secondary": 3.72473879370716e-15
+      }
+    },
+    {
+      "name": "no_burn_in_no_likelihood_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 3.22979541412483e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 4.87315113523817e-15,
+        "upstream secondary": 6.0187520568315e-15
+      }
+    },
+    {
+      "name": "no_burn_in_no_likelihood_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 3.22979541412483e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 4.87315113523817e-15,
+        "upstream secondary": 6.0187520568315e-15
+      }
+    },
+    {
+      "name": "week_effect_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 1.38199828142186e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 8.07975950419732e-15,
+        "upstream secondary": 3.19331593594681e-15
+      }
+    },
+    {
+      "name": "week_effect_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 1.38199828142186e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 8.07975950419732e-15,
+        "upstream secondary": 3.19331593594681e-15
+      }
+    },
+    {
+      "name": "week_effect_prevalence_poisson_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 0,
+        "oracle secondary": 2.03508482451765e-16,
+        "upstream secondary": 3.65252080596427e-16
+      }
+    },
+    {
+      "name": "week_effect_prevalence_poisson_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 0,
+        "oracle secondary": 2.03508482451765e-16
+      }
+    },
+    {
+      "name": "truncation_estimated_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 3.69603245561267e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 1.19681050943648e-14,
+        "upstream secondary": 1.21880543560519e-14
+      }
+    },
+    {
+      "name": "truncation_estimated_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 3.69603245561267e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 1.19681050943648e-14,
+        "upstream secondary": 1.21880543560519e-14
+      }
+    },
+    {
+      "name": "truncation_fixed_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 3.28366976207216e-15,
+        "oracle secondary": 1.16225136292658e-14,
+        "upstream secondary": 8.33108468495471e-15
+      }
+    },
+    {
+      "name": "truncation_fixed_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 3.28366976207216e-15,
+        "oracle secondary": 1.16225136292658e-14,
+        "upstream secondary": 8.33108468495471e-15
+      }
+    },
+    {
+      "name": "accumulated_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 1.34064173568186e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 5.48103676332716e-15,
+        "upstream secondary": 2.33527039922065e-15
+      }
+    },
+    {
+      "name": "accumulated_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 1.34064173568186e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 5.48103676332716e-15,
+        "upstream secondary": 2.33527039922065e-15
+      }
+    },
+    {
+      "name": "gamma_delay_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 5.46184582890149e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 9.20282107158543e-15,
+        "upstream secondary": 3.47327939734173e-15
+      }
+    },
+    {
+      "name": "gamma_delay_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 5.46184582890149e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 9.20282107158543e-15,
+        "upstream secondary": 3.47327939734173e-15
+      }
+    },
+    {
+      "name": "weibull_delay_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 3.64279029880618e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 1.38052090821328e-14,
+        "upstream secondary": 3.18878881742372e-15
+      }
+    },
+    {
+      "name": "weibull_delay_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 3.64279029880618e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 1.38052090821328e-14,
+        "upstream secondary": 3.18878881742372e-15
+      }
+    },
+    {
+      "name": "fixed_parametric_delay_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 0,
+        "oracle dispersion": 0,
+        "oracle secondary": 3.69434403962804e-16,
+        "upstream secondary": 0
+      }
+    },
+    {
+      "name": "fixed_parametric_delay_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 0,
+        "oracle dispersion": 0,
+        "oracle secondary": 3.69434403962804e-16,
+        "upstream secondary": 0
+      }
+    },
+    {
+      "name": "estimated_nonparametric_delay_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 0,
+        "oracle dispersion": 0,
+        "oracle secondary": 2.12243877734463e-16,
+        "upstream secondary": 0
+      }
+    },
+    {
+      "name": "estimated_nonparametric_delay_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 0,
+        "oracle dispersion": 0,
+        "oracle secondary": 2.12243877734463e-16,
+        "upstream secondary": 0
+      }
+    },
+    {
+      "name": "composed_delay_unweighted_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 2.9502764998158e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 7.27163076097784e-15,
+        "upstream secondary": 1.42030987050055e-15
+      }
+    },
+    {
+      "name": "composed_delay_unweighted_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 2.9502764998158e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 7.27163076097784e-15,
+        "upstream secondary": 1.42030987050055e-15
+      }
+    },
+    {
+      "name": "everything_horizon0",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 2.39019786421284e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 4.59103397521206e-15,
+        "upstream secondary": 2.61850289949885e-15
+      }
+    },
+    {
+      "name": "everything_horizon7",
+      "program": "epinow2_secondary",
+      "draws": 3,
+      "worst": {
+        "native dispersion": 0,
+        "native secondary": 2.39019786421284e-15,
+        "oracle dispersion": 0,
+        "oracle secondary": 5.72718837121163e-15
+      }
+    }
+  ],
+  "refusals": [
+    {
+      "group": "poisson_plain_scale1",
+      "case": "R one element short",
+      "refused": true,
+      "message": "RK entry 'epinow2_simulate_infections' failed with status 3 (bounds)",
+      "recovered": true,
+      "program": "epinow2"
+    },
+    {
+      "group": "poisson_plain_scale1",
+      "case": "R as character",
+      "refused": true,
+      "message": "epinow2_simulate_infections: input 'R' must be a numeric vector",
+      "recovered": true,
+      "program": "epinow2"
+    },
+    {
+      "group": "poisson_plain_scale1",
+      "case": "day_of_week_simplex missing",
+      "refused": true,
+      "message": "epinow2_simulate_infections: missing input 'day_of_week_simplex'",
+      "recovered": true,
+      "program": "epinow2"
+    },
+    {
+      "group": "poisson_plain_scale1",
+      "case": "eta one element too long",
+      "refused": true,
+      "message": "RK entry 'epinow2_simulate_infections' failed with status 1 (input shape)",
+      "recovered": true,
+      "program": "epinow2"
+    },
+    {
+      "group": "incidence_poisson_horizon0",
+      "case": "delays.delay_params one element short",
+      "refused": true,
+      "message": "RK entry 'epinow2_simulate_secondary' failed with status 3 (bounds)",
+      "recovered": true,
+      "program": "epinow2_secondary"
+    },
+    {
+      "group": "incidence_poisson_horizon0",
+      "case": "delays.delay_params as character",
+      "refused": true,
+      "message": "epinow2_simulate_secondary: input 'delays.delay_params' must be a numeric vector",
+      "recovered": true,
+      "program": "epinow2_secondary"
+    },
+    {
+      "group": "incidence_poisson_horizon0",
+      "case": "delays.delay_np_pmf_use missing",
+      "refused": true,
+      "message": "epinow2_simulate_secondary: missing input 'delays.delay_np_pmf_use'",
+      "recovered": true,
+      "program": "epinow2_secondary"
+    }
+  ],
+  "failures": []
+}

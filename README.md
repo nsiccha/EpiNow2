@@ -225,7 +225,7 @@ features and information not yet available in the stable release.
 End-to-end workflows
 </summary>
 
-The workflow vignette (see `vignette("estimate_infections_workflow")`)
+The workflow vignette ([Workflow for Rt estimation and forecasting](https://epiforecasts.io/EpiNow2/articles/estimate_infections_workflow.html))
 provides guidance on the end-to-end process of estimating reproduction
 numbers and performing short-term forecasts for a disease spreading in a
 
@@ -239,7 +239,7 @@ Model definitions
 </summary>
 
 For an overview of how the package’s models connect see
-`vignette("model_overview")`. A quick reference to all modelling options
+[Model overview](https://epiforecasts.io/EpiNow2/articles/model_overview.html). A quick reference to all modelling options
 is in `vignette("model_features")`. Mathematical definitions of each
 model are in their own vignettes, e.g.
 `vignette("estimate_infections")`.

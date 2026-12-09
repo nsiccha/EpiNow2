@@ -87,7 +87,7 @@ articles:
   navbar: ~
   contents:
   - EpiNow2
-  - model_overview
+  - articles/model_overview
   - model_features
 - title: Model definitions
   navbar: Model definitions
@@ -96,23 +96,23 @@ articles:
   - estimate_secondary
   - estimate_truncation
   - estimate_dist
-  - delays
+  - articles/delays
   - gaussian_process_implementation_details
 - title: Estimating the reproduction number
   navbar: Estimating Rt
   contents:
-  - estimate_infections_workflow
-  - estimate_infections_options
-  - prior_choice_guide
+  - articles/estimate_infections_workflow
+  - articles/estimate_infections_options
+  - articles/prior_choice_guide
 - title: Auxiliary models
   navbar: Auxiliary models
   contents:
-  - estimate_dist_workflow
-  - forecasting_multiple_data_streams
+  - articles/estimate_dist_workflow
+  - articles/forecasting_multiple_data_streams
 - title: Production use
   navbar: Production
   contents:
-  - epinow
+  - articles/epinow
 - title: Case studies
   navbar: ~
   contents:

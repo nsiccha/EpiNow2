@@ -12,8 +12,8 @@
     "dirty": false
   },
   "export": {
-    "manifest_sha256": "bab8d3975ea10d9ccaeb99ae234090cf98d02f350deac766b9b3dbc53e093476",
-    "input_sha256": "c42d06decf60acf255fd4c65fa6901c5db4b24b832a79f5d3d982cb0964511c9",
+    "manifest_sha256": "db33023473d88189f7364dc79c881af1eeb1d8177c2c29e0a5c8eeb6d63a7c53",
+    "input_sha256": "d06349534367fe416d96f728ca3492e1f45cf09809d556aa74e75135f36f7e76",
     "enzyme_plugin_sha256": "c1f475292ab9b441572c939390c2e5ff10dc170d784f6189a26ed1a9c3e45cf9",
     "versions": {
       "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-21/bin\n",
@@ -23,15 +23,15 @@
     "tool_sha256": {
       "clang": "412bbe8c60571a1eb06f48fde89635033621caeb01a9b4ee76d46711bae8e932",
       "opt": "f3a0c71473eb573797c003382bbe096e6a6468f4da5caf406246f2dbb5e86531",
-      "cbe": "7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92"
+      "cbe": "5ed0064f600376f10f76cea196d0bc801f4977e6816f86cb9d3d111872158ff3"
     },
     "artifacts": {
-      "translation-unit.ii": "63a3577de8138db561d4767825b3f2541d7e96e059198552d2848f7f0ee70094",
-      "primal.ll": "414a216ba6b3408ffbcf7d2482958c5a8f0433d9e29250c84a89d0a9bdc693c1",
-      "enzyme.ll": "768075d5fa9edb7336d1b6427653100f86f80f133e00f158232cc577e51d515a",
-      "optimized.ll": "fcdfa9033f89ac0ac6bd076169111b0c91fa890f973db9c02641f4307c40b20b",
-      "kernel.c": "36d34cc438bf08c29fa77a5f7cbd22970e99eafdc0b00a2b376bbe0388df80b0",
-      "kernel.h": "bde0104859c528cbdcf7aa1f7c3aba243f9e27bd1ab8ccabddb424db0eef1534"
+      "translation-unit.ii": "4af16f9cab3e8d1f20b2e3de8f655c9008155d1a17b27c57325ac16cf9486ea7",
+      "primal.ll": "58c6be4e996aed7aa8fc9a44b63c3469e1854589ed593823bc423c59ff1fef83",
+      "enzyme.ll": "f0cd528345cb9844579abc5a17cd478587ae3366b6960cfb5215d013daad4c06",
+      "optimized.ll": "c49a7d79e4c7fea7b53e5870c7f060a53ab0f87d0266599894e259d67c8c456b",
+      "kernel.c": "015a8a4ace793a11eef9d799844c0b02e63971c4666f23446ee5cd002f4fc494",
+      "kernel.h": "47f6739894fd7abfaf829ba14756bb48ee88fa0fb047a2b77176480ba3d6be48"
     }
   },
   "files": {
@@ -39,20 +39,28 @@
     "inst/rk/licences/Apache-2.0-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "inst/rk/licences/LLVM-CBE-LICENSE.txt": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
     "inst/rk/licences/ReactiveKernels-LICENSE.txt": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
-    "inst/rk/manifest.json": "bab8d3975ea10d9ccaeb99ae234090cf98d02f350deac766b9b3dbc53e093476",
-    "src/rk_bindings.c": "182b3dc90d90e092ca7b60bf6acda4c02c063bc645592df15357eeecae9d3bfd",
-    "src/rk_exports.cpp": "b94d4dad83963816c265bda9ac29161131d1f6577ae15e0f450f403f645db59e",
-    "src/rk_kernel.c": "36d34cc438bf08c29fa77a5f7cbd22970e99eafdc0b00a2b376bbe0388df80b0",
-    "src/rk_kernel.h": "bde0104859c528cbdcf7aa1f7c3aba243f9e27bd1ab8ccabddb424db0eef1534"
+    "inst/rk/manifest.json": "db33023473d88189f7364dc79c881af1eeb1d8177c2c29e0a5c8eeb6d63a7c53",
+    "src/rk_bindings.c": "6ed11b9d1796e26a22752e34395b61e29862d8058d2b75214d68528e86394e14",
+    "src/rk_exports.cpp": "482cd584eec9f867736633dedd692a3ec214fe3197f35d9eb3f04de1693ecb33",
+    "src/rk_kernel.c": "015a8a4ace793a11eef9d799844c0b02e63971c4666f23446ee5cd002f4fc494",
+    "src/rk_kernel.h": "47f6739894fd7abfaf829ba14756bb48ee88fa0fb047a2b77176480ba3d6be48"
   },
   "consumer": {
     "model": {
       "path": "inst/dev/rk/generated/primary.jl",
-      "sha256": "25f807a578474eb9401e33716b75ce71d507bdc336b738608eea3e5c52619091",
-      "last_commit": "c87903e0a67a40e62769a4f0f4b3d785b6f42783"
+      "sha256": "1e305860f33a2be8304d57757bd61ef76ebf147c90d31e5ffffcb48687da9797",
+      "last_commit": "e28eeb389fe6d7c7e1006596b3ed05f27419202c"
     },
-    "program": "epinow2",
-    "bound_to": "od_halfnormal_matern32",
+    "programs": [
+      {
+        "name": "epinow2",
+        "bound_to": "od_halfnormal_matern32"
+      },
+      {
+        "name": "epinow2_secondary",
+        "bound_to": "incidence_negbin_scaled"
+      }
+    ],
     "enzyme_jl_dogfood": "0dfbbbbc30ef29e4a833c286f19b7ff1eb6394d1",
     "static_enzyme_plugin_sha256": "c1f475292ab9b441572c939390c2e5ff10dc170d784f6189a26ed1a9c3e45cf9"
   }

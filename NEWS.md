@@ -35,6 +35,10 @@
   preparation and trajectories to the package as private C, generated with
   ReactiveKernels and static Enzyme. It adds no exported function or option,
   and `estimate_infections()` still fits with Stan.
+- Added `estimate_secondary()`'s model to the developer RK model's private
+  compiled C, sharing its delay, observation and parameter components with
+  the infections model. It adds no exported function or option, and
+  `estimate_secondary()` still fits with Stan.
 - Deprecated arguments that had silently stopped having any effect, so that passing one now warns and names its replacement: `CrIs`, `filter_leading_zeros`, `zero_threshold` and sampler settings passed through `...` in `estimate_truncation()`; `CrIs`, `model` and `weigh_delay_priors` in `estimate_secondary()`; and `CrIs` in `simulate_infections()` and `simulate_secondary()`. For example, `estimate_truncation(data, chains = 2)` has fitted with the default sampler settings since EpiNow2 1.5.0; use `stan = stan_opts(chains = 2)` instead.
 
 ## Bug fixes
@@ -80,6 +84,10 @@
   ReactiveKernels' R bindings.
 - Extended the developer RK model's checks against Stan to the day-of-week
   effect, now that ReactiveKernelsPPL samples Stan's simplex coordinates.
+- Added developer evidence that the RK source's secondary model matches
+  `estimate_secondary()`'s Stan model in density and gradient, and that its
+  cuts reproduce the deterministic outputs of `simulate_infections()` and
+  `simulate_secondary()`.
 - Checked the developer RK model's compiled gradient, from static Enzyme
   through portable C called from R, against Stan's reference points.
 - Documented how another ReactiveKernelsPPL program with its own priors
@@ -168,6 +176,7 @@
 - Documented input consistency requirements that were previously only enforced in code but not spelled out in the function documentation, and what happens when they are not met: the distribution family and finite-maximum requirements checked by `gt_opts()`, `delay_opts()` and `trunc_opts()`; the zero-first-element requirement for nonparametric generation times; the rejection of `rt_opts(pop_period = "all")` without a non-zero `pop`, and the separate warning issued when a fixed `pop` is smaller than the cumulative case count; the requirement that `opts_list()` overrides be named by region, and that unmatched names are silently unused; and the requirement that truncation snapshots in `estimate_truncation()` cover a complete, gap-free range of dates, which is not currently checked.
 - Added worked examples to the Stan documentation for several observation-model, convolution, PMF, reproduction-number and infection helper functions, including `accumulate_reports()`.
 - Removed stray `# nolint` comments that were rendered as visible text in the `growth_to_R()`, `R_to_growth()`, `example_incubation_period`, `example_reporting_delay` and `example_truncated` documentation, moving the line-length exclusion outside the roxygen block instead.
+- Eight vignettes with many figures (`delays`, `epinow`, `estimate_dist_workflow`, `estimate_infections_options`, `estimate_infections_workflow`, `forecasting_multiple_data_streams`, `model_overview` and `prior_choice_guide`) are now articles on the package website only, and the example results in `inst/extdata` are saved with xz compression, to reduce the size of the source package. References to these vignettes now link to the website.
 - The `estimate_infections()` workflow vignette now names `weight_prior` in `generation_time_opts()` as the way to weigh delay priors, instead of the `weigh_delay_priors` argument.
 
 ## Internal

@@ -2,9 +2,11 @@
 # Regenerate the compiled entries EpiNow2's package ships from the @rkppl
 # model, inst/dev/rk/generated/primary.jl, at one ReactiveKernels commit.
 #
-# emit_cpp.jl translates the nine entries bound to one reference group (every
-# group emits the same source: evidence/rkppl/compiled/variants.txt), with
-# their R bindings and Rcpp registration. export_c.sh differentiates the
+# emit_cpp.jl translates both programs' entries, each bound to one reference
+# group (every group of a program emits the same source:
+# evidence/rkppl/compiled/variants.txt for estimate_infections' 118,
+# evidence/secondary/results/variants-*.txt for estimate_secondary's 20),
+# with their R bindings and Rcpp registration. export_c.sh differentiates the
 # density with the static Enzyme plugin and lowers everything to portable C
 # with llvm-cbe. ReactiveKernels' vendor.py then copies the C, the bindings
 # and the registration byte for byte into src/, and the notices, licences and
@@ -35,8 +37,10 @@ D=$W/.cache/rk/rkppl-${RK_SHA:0:9}
 OUT=$D/package-$(date -u +%Y%m%dT%H%M%SZ)
 mkdir -p "$OUT"
 python3 "$E/rkppl_points.py" "$OUT/points.jl"
-julia --startup-file=no --project="$D/env" "$E/emit_cpp.jl" \
-  "$OUT/points.jl" epinow2 "$OUT" od_halfnormal_matern32
+julia --startup-file=no --project="$D/env" "$E/emit_cpp.jl" "$OUT" \
+  "$OUT/points.jl" epinow2 od_halfnormal_matern32 -- \
+  "$W/inst/dev/rk/evidence/secondary/points-stage1.jl" epinow2_secondary \
+  incidence_negbin_scaled
 "$E/export_c.sh" "$D/rk" "$OUT" "$PLUGIN" "$CBE" "$BOOST"
 # rk_-prefixed names keep the vendored sources apart from rstantools' output.
 cp "$OUT/bindings_r.c" "$OUT/rk_bindings.c"
@@ -50,8 +54,10 @@ commit = subprocess.run(["git", "-C", root, "log", "-1", "--format=%H", "--",
                          model], capture_output=True, text=True, check=True)
 json.dump({"model": {"path": model, "sha256": digest(f"{root}/{model}"),
                      "last_commit": commit.stdout.strip()},
-           "program": "epinow2",
-           "bound_to": "od_halfnormal_matern32",
+           "programs": [
+               {"name": "epinow2", "bound_to": "od_halfnormal_matern32"},
+               {"name": "epinow2_secondary",
+                "bound_to": "incidence_negbin_scaled"}],
            "enzyme_jl_dogfood": enzyme,
            "static_enzyme_plugin_sha256": digest(plugin)},
           open(out, "w"), indent=2)

@@ -5,7 +5,7 @@ output:
   rmarkdown::html_vignette:
     toc: true
     number_sections: true
-bibliography: library.bib
+bibliography: ../library.bib
 csl: https://raw.githubusercontent.com/citation-style-language/styles/master/apa-numeric-superscript-brackets.csl
 vignette: >
   %\VignetteIndexEntry{Understanding delay distributions in EpiNow2}
@@ -13,15 +13,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>",
-  fig.width = 6.5,
-  fig.height = 4,
-  fig.path = "delays-"
-)
-```
+
 
 # What delay distributions represent
 
@@ -38,8 +30,14 @@ Each delay shifts and smooths the relationship between underlying infections and
 Delays are specified as `dist_spec` objects using the distribution constructors `LogNormal()`, `Gamma()`, `Normal()`, `Fixed()`, and `NonParametric()`.
 Parameters can be given as fixed values or with uncertainty expressed through `Normal()` priors on the natural parameters.
 
-```{r distributions}
+
+``` r
 library(EpiNow2)
+#> 
+#> Attaching package: 'EpiNow2'
+#> The following object is masked from 'package:stats':
+#> 
+#>     Gamma
 
 # Fixed lognormal delay
 incubation_period <- LogNormal(
@@ -63,10 +61,18 @@ known_pmf <- NonParametric(c(0.0, 0.1, 0.4, 0.3, 0.2))
 
 We can visualise any `dist_spec` object using `plot()`.
 
-```{r plot-distributions}
+
+``` r
 plot(incubation_period)
+```
+
+![plot of chunk plot-distributions](delays-plot-distributions-1.png)
+
+``` r
 plot(reporting_delay)
 ```
+
+![plot of chunk plot-distributions](delays-plot-distributions-2.png)
 
 The `max` argument right-truncates the distribution at a given value, discarding probability mass beyond that point and renormalising.
 Alternatively, `cdf_max` sets the truncation point at the value where the CDF reaches a given level (e.g. `cdf_max = 0.999` keeps the distribution up to its 99.9th percentile).
@@ -103,11 +109,14 @@ This is the PMF used internally by _EpiNow2_'s Stan model when computing the lik
 When the observation process involves more than one delay, the individual delay PMFs are convolved to produce a combined delay.
 In _EpiNow2_ this is done by adding `dist_spec` objects together with the `+` operator.
 
-```{r convolution}
+
+``` r
 # Combined delay from infection to report
 combined_delay <- incubation_period + reporting_delay
 plot(combined_delay)
 ```
+
+![plot of chunk convolution](delays-convolution-1.png)
 
 The `+` operator signals to the model that these delays should be convolved.
 The `c()` function, by contrast, collects independent delay distributions without convolving them (e.g. for separate delay and truncation distributions passed to different parts of the model).
@@ -122,7 +131,8 @@ Shorter distributions reduce the cost of the convolution step in the model, so c
 The `max` argument right-truncates the distribution at a given value, discarding probability mass beyond that point and renormalising.
 Alternatively, `cdf_max` sets the truncation point at the value where the CDF reaches a given level.
 
-```{r truncation}
+
+``` r
 # Long tail retained
 dist_long <- LogNormal(meanlog = 1.6, sdlog = 0.5, max = 30)
 
@@ -130,11 +140,18 @@ dist_long <- LogNormal(meanlog = 1.6, sdlog = 0.5, max = 30)
 dist_short <- LogNormal(meanlog = 1.6, sdlog = 0.5, max = 14)
 
 plot(dist_long)
+```
+
+![plot of chunk truncation](delays-truncation-1.png)
+
+``` r
 plot(dist_short)
 ```
 
+![plot of chunk truncation](delays-truncation-2.png)
+
 Right truncation is also important when estimating delay distributions from real-time data, because recent cases with long delays have not yet been observed.
-`estimate_dist()` accounts for this; see `vignette("estimate_dist")` for the model definition and `vignette("estimate_dist_workflow")` for a worked example.
+`estimate_dist()` accounts for this; see `vignette("estimate_dist")` for the model definition and [Fitting delay distributions with estimate_dist()](estimate_dist_workflow.html) for a worked example.
 
 Left truncation excludes delays below a threshold, which is useful when zero-day delays are epidemiologically implausible (e.g. generation times).
 A `NonParametric()` distribution can encode this directly by setting early entries to zero.
@@ -143,6 +160,6 @@ For parametric distributions, `primarycensored` handles left truncation analytic
 # Fitting delay distributions from data
 
 When line-list data with individual-level event dates are available, `estimate_dist()` can be used to fit a delay distribution that properly accounts for interval censoring and right truncation.
-See `vignette("estimate_dist")` for the model definition and `vignette("estimate_dist_workflow")` for a worked example.
+See `vignette("estimate_dist")` for the model definition and [Fitting delay distributions with estimate_dist()](estimate_dist_workflow.html) for a worked example.
 
 # References

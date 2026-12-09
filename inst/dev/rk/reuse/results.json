@@ -66,10 +66,11 @@
     {
       "name": "initial",
       "gated": true,
-      "value": -3283.3888001366745,
-      "referee_value": -3283.3888001367463,
-      "value_relative": 2.1882903857462425e-14,
-      "gradient_scaled": 5.008839626735315e-14,
+      "coordinates_scaled": 6.857295480311785e-17,
+      "value": -3282.415845062147,
+      "referee_value": -3282.415845062219,
+      "value_relative": 2.1889390263621333e-14,
+      "gradient_scaled": 4.777053594346886e-14,
       "R_relative": 0.0,
       "infections_relative": 5.836966367737507e-14,
       "reports_relative": 5.500852149408495e-14,
@@ -92,18 +93,19 @@
         2.3353677237785413e-12
       ],
       "flatppl": null,
-      "seconds": 4.4
+      "seconds": 8.3
     },
     {
       "name": "near initial, seed 1",
       "gated": true,
-      "value": -27007.864723996237,
-      "referee_value": -27007.864723996234,
-      "value_relative": 1.3470071937450883e-16,
-      "gradient_scaled": 4.300292604086406e-14,
+      "coordinates_scaled": 2.7214374536069653e-16,
+      "value": -26979.70814767961,
+      "referee_value": -26979.708147679816,
+      "value_relative": 7.685953860922713e-15,
+      "gradient_scaled": 4.080380928137684e-14,
       "R_relative": 2.2772392811942084e-16,
       "infections_relative": 1.9406467458127014e-13,
-      "reports_relative": 1.8701574487005471e-13,
+      "reports_relative": 1.8681113804603398e-13,
       "growth_relative": 4.150989500449129e-15,
       "incubation_relative": 1.5446083211398908e-12,
       "generation_relative_by_lag": [
@@ -123,18 +125,19 @@
         2.5734551337421587e-10
       ],
       "flatppl": null,
-      "seconds": 3.8
+      "seconds": 3.4
     },
     {
       "name": "near initial, seed 2",
       "gated": true,
-      "value": -5932.484433902209,
-      "referee_value": -5932.484433901903,
-      "value_relative": 5.1664647065223967e-14,
-      "gradient_scaled": 5.913868548690482e-14,
+      "coordinates_scaled": 2.4262789900889625e-16,
+      "value": -5937.648829946838,
+      "referee_value": -5937.648829946699,
+      "value_relative": 2.3435654980038145e-14,
+      "gradient_scaled": 5.3742722720312814e-14,
       "R_relative": 2.0880036700355602e-16,
       "infections_relative": 2.6393728422374136e-14,
-      "reports_relative": 2.8048705625424296e-14,
+      "reports_relative": 2.829788249192597e-14,
       "growth_relative": 8.03220454323615e-16,
       "incubation_relative": 2.3071776688769508e-12,
       "generation_relative_by_lag": [
@@ -154,18 +157,19 @@
         1.5141755020710461e-12
       ],
       "flatppl": null,
-      "seconds": 3.6
+      "seconds": 3.5
     },
     {
       "name": "near initial, seed 3",
       "gated": true,
-      "value": -4769.161250555869,
-      "referee_value": -4769.161250555875,
-      "value_relative": 1.3349229723923566e-15,
-      "gradient_scaled": 2.1847783284421428e-13,
+      "coordinates_scaled": 1.9208943900257384e-16,
+      "value": -4993.077980306141,
+      "referee_value": -4993.077980305553,
+      "value_relative": 1.1785176886243515e-13,
+      "gradient_scaled": 3.5988651380099935e-13,
       "R_relative": 3.2334759400928986e-16,
       "infections_relative": 3.399382688712773e-14,
-      "reports_relative": 2.4077120760038835e-14,
+      "reports_relative": 2.4022774887469365e-14,
       "growth_relative": 2.0574921827346288e-15,
       "incubation_relative": 1.9553031965679118e-13,
       "generation_relative_by_lag": [
@@ -190,13 +194,14 @@
     {
       "name": "near initial, seed 4",
       "gated": true,
-      "value": -17925.948274198203,
-      "referee_value": -17925.948274197937,
-      "value_relative": 1.4814973738374104e-14,
-      "gradient_scaled": 1.671207446105034e-12,
+      "coordinates_scaled": 1.7030416889450124e-16,
+      "value": -17888.152778404292,
+      "referee_value": -17888.152778403284,
+      "value_relative": 5.63344992659636e-14,
+      "gradient_scaled": 1.094583458059493e-12,
       "R_relative": 1.6370476004220638e-16,
       "infections_relative": 1.166724103265266e-13,
-      "reports_relative": 1.0248216011618915e-13,
+      "reports_relative": 1.0214463034660326e-13,
       "growth_relative": 9.01044558878744e-15,
       "incubation_relative": 4.163062268396579e-13,
       "generation_relative_by_lag": [
@@ -216,7 +221,77 @@
         4.171695678741672e-13
       ],
       "flatppl": null,
-      "seconds": 3.2
+      "seconds": 3.0
+    },
+    {
+      "name": "FlatPPL probe 2",
+      "gated": false,
+      "coordinates_scaled": 1.7331333599927253e-16,
+      "value": -96834.58999622813,
+      "referee_value": -96834.58999622794,
+      "value_relative": 1.953588051295907e-15,
+      "gradient_scaled": 2.2312620444636554e-12,
+      "R_relative": 2.116582476584949e-15,
+      "infections_relative": 5.713167126219825,
+      "reports_relative": 6.550242458990031e-8,
+      "growth_relative": 1.6928747546749948e-15,
+      "incubation_relative": 4.050477961012413e-12,
+      "generation_relative_by_lag": [
+        8.448759773703691e-15,
+        7.500848361940012e-14,
+        3.0208603820530184e-12,
+        2.2509973636771622e-11,
+        3.5822362779014503e-10,
+        3.1998714740860536e-9,
+        1.8336722413730578e-7,
+        1.6605960111507548e-6,
+        4.2994838387732436e-5,
+        0.0010893932529984643,
+        0.01307533742872299,
+        0.08609017103422086,
+        1.0,
+        20.648089002329165
+      ],
+      "flatppl": {
+        "value_minus_referee": 0.0,
+        "gradient_scaled": 1.5698275470777678e-13
+      },
+      "seconds": 7.8
+    },
+    {
+      "name": "FlatPPL probe 3",
+      "gated": false,
+      "coordinates_scaled": 1.5642248228693452e-16,
+      "value": -64658.4145223459,
+      "referee_value": -64658.41451150529,
+      "value_relative": 1.676596836210765e-10,
+      "gradient_scaled": 4.5343010471467686e-7,
+      "R_relative": 1.687842228378361e-14,
+      "infections_relative": 7.87162783753599,
+      "reports_relative": 0.0572050321413315,
+      "growth_relative": 6.248584026541367e-16,
+      "incubation_relative": 1.1053604797089782e-11,
+      "generation_relative_by_lag": [
+        2.7062638598175707e-14,
+        3.139779321746463e-14,
+        5.126905843240714e-13,
+        6.530312481976363e-12,
+        2.666348634578884e-11,
+        9.964751664611797e-10,
+        1.0464583027929051e-8,
+        1.328586442819156e-6,
+        1.842287253849725e-5,
+        0.0001811891407810743,
+        0.001918328201496096,
+        0.013850730335558096,
+        0.43267471738518587,
+        6.04160059825363
+      ],
+      "flatppl": {
+        "value_minus_referee": -8.731149137020111e-11,
+        "gradient_scaled": 1.781687708923051e-13
+      },
+      "seconds": 8.5
     }
   ],
   "failures": []

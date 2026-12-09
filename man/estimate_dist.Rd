@@ -189,8 +189,8 @@ Please cite \code{primarycensored} if you use this function;
 see \code{citation("primarycensored")}.
 }
 \seealso{
-\code{vignette("estimate_dist_workflow", package = "EpiNow2")} for
-a worked example, and
+\href{https://epiforecasts.io/EpiNow2/articles/estimate_dist_workflow.html}{Fitting delay distributions with estimate_dist()}
+for a worked example, and
 \link[primarycensored:primarycensored-package]{primarycensored::primarycensored-package} for the underlying
 censoring methodology.
 }

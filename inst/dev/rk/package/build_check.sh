@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Whole-package validation on Linux; never runs fitting examples or chains.
 # Builds and installs the package with its vendored compiled model, captures
-# real estimate_infections configurations and runs check_installed.R, then
+# real estimate_infections and estimate_secondary configurations and runs
+# check_installed.R, then
 # installs the binary again with compilers, Enzyme, llvm-cbe and the network
 # blocked (RK's check_binary.py) and repeats the check there, runs R CMD check
 # as CRAN runs it, and measures the generated C's compilation.
@@ -50,16 +51,26 @@ Rscript --vanilla "$task_root/inst/dev/rk/package/builder_points.R" \
   Rscript --vanilla inst/dev/rk/package/attribute_builders.R \
     "$task_out/builder-points.rds" "$task_out/builder-attributed.rds"
 ) > attribution.log 2>&1
+(
+  cd "$task_root"
+  for stage in 1 2; do
+    Rscript --vanilla inst/dev/rk/evidence/secondary/make_points.R \
+      "$task_out/secondary-stage$stage.rds" "$stage"
+  done
+) > secondary-points.log 2>&1
+task_secondary=("$task_out/secondary-stage1.rds" "$task_out/secondary-stage2.rds")
 task_check=$task_root/inst/dev/rk/package/check_installed.R
 task_helpers=$task_root/inst/dev/rk/package/developer_points.R
 Rscript --vanilla "$task_check" "$task_helpers" "$task_inputs" "$task_bits" \
-  "$task_out/builder-attributed.rds" > installed-checks.log 2>&1
+  "$task_out/builder-attributed.rds" "${task_secondary[@]}" \
+  > installed-checks.log 2>&1
 task_binary=$(realpath EpiNow2_*_R_*.tar.gz)
 R_LIBS_USER=$task_libraries python3 \
   "$task_rk/benchmark/cpp_export/check_binary.py" "$task_binary" \
   "$task_out/library/EpiNow2" "$task_out/isolation" --package EpiNow2 \
   --check "$task_check" --input "$task_helpers" --input "$task_inputs" \
   --input "$task_bits" --input "$task_out/builder-attributed.rds" \
+  --input "${task_secondary[0]}" --input "${task_secondary[1]}" \
   --block "$task_enzyme" --block "$task_cbe" > isolation.log 2>&1
 # Complete the targeted numerical checks before the broader package check.
 set +e

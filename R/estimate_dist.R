@@ -132,8 +132,9 @@
 #' Please cite `primarycensored` if you use this function;
 #' see `citation("primarycensored")`.
 #'
-#' @seealso `vignette("estimate_dist_workflow", package = "EpiNow2")` for
-#'   a worked example, and
+#' @seealso [Fitting delay distributions with estimate_dist()](
+#'   https://epiforecasts.io/EpiNow2/articles/estimate_dist_workflow.html)
+#'   for a worked example, and
 #'   [primarycensored::primarycensored-package] for the underlying
 #'   censoring methodology.
 #'
