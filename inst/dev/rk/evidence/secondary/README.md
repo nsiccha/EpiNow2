@@ -131,3 +131,56 @@ program over the nine stage-1 groups, one source for each of its three
 entries (`epinow2.cpp` sha256 `971c324c…`); static Enzyme with the LLVM 21
 plugin dogfood `8d0630fb` (sha256 `c1f47529…`), default options, O2
 (`optimized.ll` sha256 `bd83fd08…`); native library sha256 `a9111fd5…`.
+
+## Results, stage 2
+
+Stage 2 adds the day-of-week effect, truncation, accumulation and each delay
+kind: gamma, fixed parametric, estimated nonparametric, and composed
+without weighting (ten configurations, [`points-stage2.jl`](points-stage2.jl),
+three points each; `everything` combines them with the clamped depletion).
+
+- **One source for both stages.** The emission over the ten stage-2
+  configurations gives the same three entry sources as over the nine of
+  stage 1 ([`results/variants-stage1.txt`](results/variants-stage1.txt),
+  [`results/variants-stage2.txt`](results/variants-stage2.txt)): the same
+  `epinow2.cpp`, and the same `optimized.ll` but for its file name.
+- **Native Julia** ([`results/native-secondary-stage2.json`](results/native-secondary-stage2.json)),
+  no failures:
+  - Stan spread at most 2.9e-11;
+  - gradient residual at most 2.0e-10, or 3.3e-12 scaled;
+  - the oracle's density within 1.2e-13 scaled;
+  - the secondary series within 1.2e-14.
+- **Static Enzyme, native build** ([`results/compiled-native-stage2.json`](results/compiled-native-stage2.json)):
+  - Stan spread at most 2.9e-11, gradient residual at most 2.0e-10;
+  - the oracle within 3.1e-13;
+  - native Julia within 1.9e-13 (values) and 1.3e-13 (gradients);
+  - the secondary series within 1.2e-14.
+  - Central differences within 8.2e-6 scaled. The largest gap is in
+    `week_effect_prevalence_poisson`, whose large Poisson counts make the
+    step's rounding error largest; its gradient agrees with Stan's within
+    5.5e-13.
+  - The refusals are as in stage 1: twelve of thirteen, the emptied
+    `cases` being snag `cpp-entry-observ-031a4007`.
+- **Portable C: blocked** by the same two llvm-cbe errors
+  (`cbe-scalar-condi-4a21c935`).
+
+## The package's interface
+
+`.rk_prepare(stan_data, model = "estimate_secondary")`, `.rk_log_prob` and
+`.rk_trajectories` (R/rk.R) serve both programs through one table,
+`.rk_program`. [`check_interface.R`](check_interface.R) binds the entries to
+the development libraries and sources R/rk.R:
+
+- **estimate_secondary:** all 19 configurations match Stan (spread 2.9e-11,
+  gradient within 2.0e-10, secondary series within 1.2e-14). Each call
+  repeats its bits and leaves the prepared inputs unchanged.
+- **estimate_infections:** all 27 builder points give exactly the bits of
+  the interface before it covered both programs.
+- **Refusals:** an unknown model, an unknown trajectory, sampled delay
+  parameters for `estimate_secondary`, and a point of the wrong length are
+  all refused.
+
+`check_installed.R` checks the same against the installed package, at
+`estimate_secondary()`'s own builders' points (`make_points.R`, captured by
+`build_check.sh`). It runs once the package is re-vendored, which waits on
+the llvm-cbe fix.

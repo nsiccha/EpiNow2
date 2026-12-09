@@ -1,0 +1,768 @@
+{
+ "worst": {
+  "attribution_abs_residual": 1.9598189737735083e-10,
+  "attribution_scaled_residual": 3.279957834714843e-12,
+  "cut_secondary_scaled": 1.2197569366771674e-14,
+  "oracle_value_scaled": 1.2153677176842101e-13,
+  "stan_minus_model_spread": 2.9103830456733704e-11
+ },
+ "results": [
+  {
+   "name": "week_effect",
+   "source": "secondary/make_points.R",
+   "spread": 1.0231815394945443e-12,
+   "gradient_exception": false,
+   "value_exception": false,
+   "coordinate_names": [
+    "day_of_week_simplex.1",
+    "day_of_week_simplex.2",
+    "day_of_week_simplex.3",
+    "day_of_week_simplex.4",
+    "day_of_week_simplex.5",
+    "day_of_week_simplex.6",
+    "delays.delay_params.1",
+    "delays.delay_params.2",
+    "params.params.1",
+    "params.params.2"
+   ],
+   "old_to_program": [
+    7,
+    8,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    9,
+    10
+   ],
+   "points": [
+    {
+     "point": "original",
+     "value": -110.63409609191262,
+     "gradient": [
+      -38.200417533624154,
+      -23.844096156729453,
+      -21.1873741592301,
+      -17.18862129013571,
+      11.025343992389308,
+      -3.121881068646813,
+      0.2782479247908056,
+      -6.707382326672431,
+      -99.51974593138735,
+      -3.803531675242133
+     ],
+     "residual_abs": 5.3930193644191604e-12,
+     "residual_scaled": 1.1227196423434136e-12,
+     "cut_differences": {
+      "secondary": 3.976812103155542e-15
+     }
+    },
+    {
+     "point": "perturbed_a",
+     "value": -112.32525855891777,
+     "gradient": [
+      102.52529927491024,
+      123.46377189911134,
+      -20.01174970688982,
+      -21.744973735332046,
+      4.984179502169959,
+      -5.014025293922613,
+      4.412350293992662,
+      -0.19827819013281484,
+      -80.2455572143216,
+      -4.568728046383507
+     ],
+     "residual_abs": 2.921218822393712e-12,
+     "residual_scaled": 5.245755939346515e-13,
+     "cut_differences": {
+      "secondary": 8.054657336842024e-15
+     }
+    },
+    {
+     "point": "perturbed_b",
+     "value": -124.77993638880918,
+     "gradient": [
+      -214.1068057214208,
+      -232.01156470577538,
+      -22.650243669900757,
+      -11.435429155290832,
+      18.787573165675933,
+      -0.7510399507805458,
+      -4.960822524987656,
+      -14.832279939683986,
+      -123.95185506970967,
+      -2.1815652827138017
+     ],
+     "residual_abs": 3.567368622725553e-12,
+     "residual_scaled": 1.1212621165135012e-12,
+     "cut_differences": {
+      "secondary": 5.850457568299697e-15
+     }
+    }
+   ]
+  },
+  {
+   "name": "week_effect_prevalence_poisson",
+   "source": "secondary/make_points.R",
+   "spread": 2.9103830456733704e-11,
+   "gradient_exception": false,
+   "value_exception": false,
+   "coordinate_names": [
+    "day_of_week_simplex.1",
+    "day_of_week_simplex.2",
+    "day_of_week_simplex.3",
+    "day_of_week_simplex.4",
+    "day_of_week_simplex.5",
+    "day_of_week_simplex.6",
+    "params.params.1"
+   ],
+   "old_to_program": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "points": [
+    {
+     "point": "original",
+     "value": -148.69332545698393,
+     "gradient": [
+      -0.46022300201574295,
+      3.8657550618192955,
+      0.9084139980129872,
+      1.9824336774601847,
+      0.08711669665082726,
+      -1.9023388236915182,
+      5.549469392375655
+     ],
+     "residual_abs": 1.3700152123874432e-13,
+     "residual_scaled": 7.091552820441846e-14,
+     "cut_differences": {
+      "secondary": 2.921733991331648e-16
+     }
+    },
+    {
+     "point": "perturbed_a",
+     "value": -154.8238575933796,
+     "gradient": [
+      84.10770901050098,
+      86.24468302837397,
+      13.614989420489072,
+      -68.29834563729406,
+      -89.84824883563708,
+      -28.831360789281156,
+      6.1981551661776075
+     ],
+     "residual_abs": 5.329070518200751e-13,
+     "residual_scaled": 3.6463047388388836e-14,
+     "cut_differences": {
+      "secondary": 4.108480318491812e-16
+     }
+    },
+    {
+     "point": "perturbed_b",
+     "value": -157.55217078279495,
+     "gradient": [
+      -106.30165613876693,
+      -95.5366361980236,
+      -16.556800068953073,
+      88.24266425486921,
+      113.50725920951622,
+      29.51952581905952,
+      4.655803460047899
+     ],
+     "residual_abs": 4.263256414560601e-14,
+     "residual_scaled": 3.9731506185209145e-16,
+     "cut_differences": {
+      "secondary": 2.565518882165926e-16
+     }
+    }
+   ]
+  },
+  {
+   "name": "truncation_estimated",
+   "source": "secondary/make_points.R",
+   "spread": 2.8421709430404007e-13,
+   "gradient_exception": false,
+   "value_exception": false,
+   "coordinate_names": [
+    "delays.delay_params.1",
+    "delays.delay_params.2",
+    "delays.delay_params.3",
+    "delays.delay_params.4",
+    "params.params.1",
+    "params.params.2"
+   ],
+   "old_to_program": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "points": [
+    {
+     "point": "original",
+     "value": -305.7222416060637,
+     "gradient": [
+      1.724935729063212,
+      -28.938088811199886,
+      -419.82073835165863,
+      379.88435518828436,
+      61.67673176877489,
+      71.54540084200929
+     ],
+     "residual_abs": 3.410605131648481e-13,
+     "residual_scaled": 1.0593203477198327e-14,
+     "cut_differences": {
+      "secondary": 4.679730247702161e-15
+     }
+    },
+    {
+     "point": "perturbed_a",
+     "value": -293.5365160967164,
+     "gradient": [
+      143.4592049558217,
+      118.51630479569651,
+      -384.20754849682794,
+      348.57315699622313,
+      54.86261880405046,
+      67.52579362999295
+     ],
+     "residual_abs": 6.821210263296962e-13,
+     "residual_scaled": 1.7886888479702196e-15,
+     "cut_differences": {
+      "secondary": 8.276683036961981e-15
+     }
+    },
+    {
+     "point": "perturbed_b",
+     "value": -337.75653248204594,
+     "gradient": [
+      -175.32952728759093,
+      -237.1727239096456,
+      -465.86533134926844,
+      419.6824870693695,
+      69.93652851295786,
+      76.2829788429413
+     ],
+     "residual_abs": 6.821210263296962e-13,
+     "residual_scaled": 1.8388078368565613e-15,
+     "cut_differences": {
+      "secondary": 4.8711933199962336e-15
+     }
+    }
+   ]
+  },
+  {
+   "name": "truncation_fixed",
+   "source": "secondary/make_points.R",
+   "spread": 1.8189894035458565e-12,
+   "gradient_exception": false,
+   "value_exception": false,
+   "coordinate_names": [
+    "delays.delay_params.1",
+    "delays.delay_params.2"
+   ],
+   "old_to_program": [
+    1,
+    2
+   ],
+   "points": [
+    {
+     "point": "original",
+     "value": -1648.8005643888373,
+     "gradient": [
+      176.7325279630282,
+      -11.900782849894613
+     ],
+     "residual_abs": 8.242295734817162e-13,
+     "residual_scaled": 2.740105117291756e-14,
+     "cut_differences": {
+      "secondary": 4.867846377729833e-15
+     }
+    },
+    {
+     "point": "perturbed_a",
+     "value": -1659.5411492947135,
+     "gradient": [
+      320.5037528901832,
+      139.42275122477108
+     ],
+     "residual_abs": 8.526512829121202e-13,
+     "residual_scaled": 6.072030888693373e-15,
+     "cut_differences": {
+      "secondary": 4.374303450349101e-15
+     }
+    },
+    {
+     "point": "perturbed_b",
+     "value": -1650.4575470239001,
+     "gradient": [
+      -4.099048520812204,
+      -225.65362799591546
+     ],
+     "residual_abs": 1.56052948341312e-12,
+     "residual_scaled": 3.060432700422761e-13,
+     "cut_differences": {
+      "secondary": 1.2197569366771674e-14
+     }
+    }
+   ]
+  },
+  {
+   "name": "accumulated",
+   "source": "secondary/make_points.R",
+   "spread": 1.4210854715202004e-12,
+   "gradient_exception": false,
+   "value_exception": false,
+   "coordinate_names": [
+    "delays.delay_params.1",
+    "delays.delay_params.2",
+    "params.params.1",
+    "params.params.2"
+   ],
+   "old_to_program": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "points": [
+    {
+     "point": "original",
+     "value": -207.77404524101024,
+     "gradient": [
+      -69.56778415587459,
+      14.423718441589363,
+      24.965717810687696,
+      28.358264679744465
+     ],
+     "residual_abs": 1.0341949518988258e-11,
+     "residual_scaled": 3.5226705773680347e-13,
+     "cut_differences": {
+      "secondary": 1.6082161101088342e-15
+     }
+    },
+    {
+     "point": "perturbed_a",
+     "value": -210.2685737176222,
+     "gradient": [
+      71.89532985223498,
+      157.49961308900535,
+      30.126273037332936,
+      29.42777978483731
+     ],
+     "residual_abs": 5.364597654988756e-13,
+     "residual_scaled": 1.7630591824060504e-14,
+     "cut_differences": {
+      "secondary": 4.938443660867058e-15
+     }
+    },
+    {
+     "point": "perturbed_b",
+     "value": -219.15371102598408,
+     "gradient": [
+      -246.32584859504217,
+      -187.81238103955138,
+      18.349525333997548,
+      27.06536664080524
+     ],
+     "residual_abs": 2.2222224060897133e-11,
+     "residual_scaled": 7.918023785433058e-13,
+     "cut_differences": {
+      "secondary": 2.966763710445802e-15
+     }
+    }
+   ]
+  },
+  {
+   "name": "gamma_delay",
+   "source": "secondary/make_points.R",
+   "spread": 1.7053025658242404e-12,
+   "gradient_exception": false,
+   "value_exception": false,
+   "coordinate_names": [
+    "delays.delay_params.1",
+    "delays.delay_params.2",
+    "params.params.1"
+   ],
+   "old_to_program": [
+    1,
+    2,
+    3
+   ],
+   "points": [
+    {
+     "point": "original",
+     "value": -336.28267065294875,
+     "gradient": [
+      58.801647632538184,
+      -17.364820638904558,
+      350.1169785339044
+     ],
+     "residual_abs": 1.8900436771218665e-12,
+     "residual_scaled": 3.1605210758332854e-14,
+     "cut_differences": {
+      "secondary": 3.038917382021519e-15
+     }
+    },
+    {
+     "point": "perturbed_a",
+     "value": -344.5312494626299,
+     "gradient": [
+      189.27329681843005,
+      127.47087412034317,
+      353.2430166558582
+     ],
+     "residual_abs": 8.526512829121202e-13,
+     "residual_scaled": 3.136834795100214e-15,
+     "cut_differences": {
+      "secondary": 4.3398857057919055e-15
+     }
+    },
+    {
+     "point": "perturbed_b",
+     "value": -340.45653530538306,
+     "gradient": [
+      -124.03099329347468,
+      -222.06311375223686,
+      346.2313437964133
+     ],
+     "residual_abs": 6.821210263296962e-13,
+     "residual_scaled": 5.455615510696735e-15,
+     "cut_differences": {
+      "secondary": 4.7438620063273675e-15
+     }
+    }
+   ]
+  },
+  {
+   "name": "fixed_parametric_delay",
+   "source": "secondary/make_points.R",
+   "spread": 1.5916157281026244e-12,
+   "gradient_exception": false,
+   "value_exception": false,
+   "coordinate_names": [
+    "params.params.1",
+    "params.params.2"
+   ],
+   "old_to_program": [
+    1,
+    2
+   ],
+   "points": [
+    {
+     "point": "original",
+     "value": -112.04576447363321,
+     "gradient": [
+      78.83501087563839,
+      -7.574787915047119
+     ],
+     "residual_abs": 1.8127721546079556e-12,
+     "residual_scaled": 2.1140722925945523e-13,
+     "cut_differences": {
+      "secondary": 1.914231876917097e-16
+     }
+    },
+    {
+     "point": "perturbed_a",
+     "value": -115.07185496143092,
+     "gradient": [
+      114.92378177972284,
+      -5.1129240317829
+     ],
+     "residual_abs": 5.568878691519785e-13,
+     "residual_scaled": 9.110008013456457e-14,
+     "cut_differences": {
+      "secondary": 2.538874693910685e-16
+     }
+    },
+    {
+     "point": "perturbed_b",
+     "value": -110.05420925810061,
+     "gradient": [
+      35.09388698056457,
+      -9.81772787187835
+     ],
+     "residual_abs": 8.43769498715119e-13,
+     "residual_scaled": 7.799877282072396e-14,
+     "cut_differences": {
+      "secondary": 3.4703907894948723e-16
+     }
+    }
+   ]
+  },
+  {
+   "name": "estimated_nonparametric_delay",
+   "source": "secondary/make_points.R",
+   "spread": 1.1084466677857563e-12,
+   "gradient_exception": false,
+   "value_exception": false,
+   "coordinate_names": [
+    "delays.delay_np_est_raw.1",
+    "delays.delay_np_est_raw.2",
+    "delays.delay_np_est_raw.3",
+    "delays.delay_np_est_raw.4",
+    "params.params.1",
+    "params.params.2"
+   ],
+   "old_to_program": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "points": [
+    {
+     "point": "original",
+     "value": -160.08295864623753,
+     "gradient": [
+      -3.4728381014226946,
+      -5.7086015838971,
+      -1.1382205508784489,
+      1.708081710933449,
+      -345.6007299636588,
+      24.340876609961605
+     ],
+     "residual_abs": 5.787370582766016e-12,
+     "residual_scaled": 2.283808359056393e-13,
+     "cut_differences": {
+      "secondary": 1.9592498592966804e-16
+     }
+    },
+    {
+     "point": "perturbed_a",
+     "value": -173.52726529041527,
+     "gradient": [
+      -3.473302606988186,
+      -5.471436162652218,
+      -0.9832560509916463,
+      1.7741303337502634,
+      -392.08825197357453,
+      34.04515971127529
+     ],
+     "residual_abs": 2.0321522242738865e-12,
+     "residual_scaled": 5.798667322437547e-14,
+     "cut_differences": {
+      "secondary": 1.7891204604338533e-16
+     }
+    },
+    {
+     "point": "perturbed_b",
+     "value": -145.6590520819145,
+     "gradient": [
+      -3.4735045121084696,
+      -6.027187255878281,
+      -1.3460612246989938,
+      1.6318672702408137,
+      -287.45880203721373,
+      14.363950435711152
+     ],
+     "residual_abs": 7.409184377138445e-12,
+     "residual_scaled": 4.822447461112186e-13,
+     "cut_differences": {
+      "secondary": 2.1586675373480073e-16
+     }
+    }
+   ]
+  },
+  {
+   "name": "composed_delay_unweighted",
+   "source": "secondary/make_points.R",
+   "spread": 4.547473508864641e-13,
+   "gradient_exception": false,
+   "value_exception": false,
+   "coordinate_names": [
+    "delays.delay_params.1",
+    "delays.delay_params.2",
+    "params.params.1",
+    "params.params.2"
+   ],
+   "old_to_program": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "points": [
+    {
+     "point": "original",
+     "value": -117.84938221593148,
+     "gradient": [
+      0.18826428095440134,
+      -0.703351148235828,
+      -32.52483948812262,
+      -20.197197429834354
+     ],
+     "residual_abs": 2.3675506000131463e-13,
+     "residual_scaled": 1.992444473809381e-13,
+     "cut_differences": {
+      "secondary": 2.7658124128897137e-15
+     }
+    },
+    {
+     "point": "perturbed_a",
+     "value": -118.4057950093125,
+     "gradient": [
+      3.3075732700287412,
+      3.0846918251537323,
+      -28.302040965641986,
+      -21.002372478009267
+     ],
+     "residual_abs": 7.638334409421077e-13,
+     "residual_scaled": 1.7732337747022834e-13,
+     "cut_differences": {
+      "secondary": 4.667025658723692e-15
+     }
+    },
+    {
+     "point": "perturbed_b",
+     "value": -117.58694025174526,
+     "gradient": [
+      -4.184138366703074,
+      -6.041974362494411,
+      -38.18047756390488,
+      -19.141127120423832
+     ],
+     "residual_abs": 1.2434497875801753e-12,
+     "residual_scaled": 8.206522143948058e-14,
+     "cut_differences": {
+      "secondary": 4.195855868838704e-15
+     }
+    }
+   ]
+  },
+  {
+   "name": "everything",
+   "source": "secondary/make_points.R",
+   "spread": 1.0089706847793423e-12,
+   "gradient_exception": false,
+   "value_exception": false,
+   "coordinate_names": [
+    "day_of_week_simplex.1",
+    "day_of_week_simplex.2",
+    "day_of_week_simplex.3",
+    "day_of_week_simplex.4",
+    "day_of_week_simplex.5",
+    "day_of_week_simplex.6",
+    "delays.delay_params.1",
+    "delays.delay_params.2",
+    "delays.delay_params.3",
+    "delays.delay_params.4",
+    "delays.delay_np_est_raw.1",
+    "delays.delay_np_est_raw.2",
+    "delays.delay_np_est_raw.3",
+    "params.params.1",
+    "params.params.2"
+   ],
+   "old_to_program": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    14,
+    15
+   ],
+   "points": [
+    {
+     "point": "original",
+     "value": -148.43390633661753,
+     "gradient": [
+      35.40848167258013,
+      40.99817584910316,
+      -58.75134658819373,
+      35.58976768250381,
+      -1.6071623119762521,
+      1.2978409473903418,
+      0.5532398342836672,
+      -34.15019657723556,
+      5.874543154585643,
+      13.157346690482289,
+      3.2507466725953376,
+      16.368563456215945,
+      13.811182545476884,
+      -18.51125451100706,
+      75.51807161691112
+     ],
+     "residual_abs": 1.9598189737735083e-10,
+     "residual_scaled": 3.279957834714843e-12,
+     "cut_differences": {
+      "secondary": 1.3785132045454712e-15
+     }
+    },
+    {
+     "point": "perturbed_a",
+     "value": -154.70922816043858,
+     "gradient": [
+      166.17042245649154,
+      181.81585826370278,
+      -55.71261999456517,
+      27.331605173011088,
+      -1.764828578517703,
+      1.2482599949848534,
+      0.5739537602259357,
+      -34.48173940441668,
+      7.005400066336632,
+      12.38619524295717,
+      -1.2145226129873437,
+      17.145645417898013,
+      15.02462670622755,
+      -0.736727676516406,
+      73.70833262259964
+     ],
+     "residual_abs": 1.9745982626773184e-11,
+     "residual_scaled": 3.4817616658642004e-13,
+     "cut_differences": {
+      "secondary": 5.431844095752421e-15
+     }
+    },
+    {
+     "point": "perturbed_b",
+     "value": -156.6915036546914,
+     "gradient": [
+      -148.2038125695188,
+      -157.72225070844434,
+      -62.71616715047927,
+      45.07269836870127,
+      -1.3899475145398839,
+      1.3525970175218727,
+      0.5028132036930572,
+      -33.782372986086514,
+      5.411210976904924,
+      14.07720619921232,
+      7.836629784896912,
+      15.435352316375116,
+      12.365892984018785,
+      -43.19512647614178,
+      80.05979846670509
+     ],
+     "residual_abs": 1.3463363757182378e-10,
+     "residual_scaled": 2.1130216017792368e-12,
+     "cut_differences": {
+      "secondary": 2.376528169256796e-15
+     }
+    }
+   ]
+  }
+ ],
+ "skipped": [],
+ "failures": []
+}
