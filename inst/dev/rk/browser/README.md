@@ -23,7 +23,11 @@ counts as orange dots. A table view lists every value. The page also shows:
 
 - `prepare_inputs.R` takes the example through `estimate_infections` up to
   the point where fitting would start, captured as `builder_points.R` does.
-  - `.rk_stan_data` maps the data list to the model's inputs.
+  The loading of EpiNow2, the capture and the example's options are in
+  `prepare_common.R`.
+  - `.rk_stan_data` maps the data list to the model's inputs. The package
+    withdrew it with `R/rk.R` in `194243bc`, so the script runs on a tree
+    before that commit, such as `b6d7e76a`, which recorded `inputs.json`.
   - The full upstream Stan model, compiled with `check_reference.R`'s
     recipe, turns 12 draws of EpiNow2's `init()` into unconstrained vectors.
     It also records Stan's `R`, `infections`, `reports` and `obs_reports` at
@@ -60,10 +64,34 @@ counts as orange dots. A table view lists every value. The page also shows:
     expose both the full option-builder surface and the `{ data, axis }`
     WebAssembly runner input record for parametric or pre-discretized delay
     presets.
-  - `node inst/dev/rk/browser/test_prepare_data.mjs` verifies parity against
-    `results/inputs.json` (`< 1e-11` across scalars and `< 1e-13` across
-    discretized delay PMFs, identical 60-coordinate unconstrained dimension),
-    cumulative/gap `epinow2_obs` conservation, and `prepareInputs` formatting.
+  - `build_prepare_wasm.sh ENV RK_DIR PLUGIN SYSROOT BOOST_INCLUDE WORK_DIR`
+    rebuilds the module from the committed kernels:
+    `build_prepare_wasm.jl` emits the C++ entries and their bindings, and
+    ReactiveKernels' exporter (`benchmark/cpp_export/export.py --target
+    wasm32-wasip1 --link`) compiles and links them. The script writes
+    `epinow2_prepare.build.json`, which records the SHA-256 of the module, the
+    bindings, the emitted C++ and the kernel sources, plus the RK version and
+    commit and the Enzyme plugin. `../evidence/rkppl/setup.sh` resolves `ENV`.
+    The entries have no gradient, so the exporter's Enzyme pass changes nothing
+    in them, but the exporter still needs the plugin.
+  - `prepare_accumulated.R EPINOW2_SOURCE OUTPUT_JSON` writes
+    `results/inputs_accumulated.json`. It drops dates from the example, so
+    that the next report covers 2, 3 or 7 days. It then restores the dropped
+    dates with `fill_missing(missing_dates = "accumulate")` and records
+    upstream's Stan data for them. It runs on the current tree.
+  - `node inst/dev/rk/browser/test_prepare_data.mjs` first checks that
+    `epinow2_prepare.wasm` and its bindings are those `epinow2_prepare.build.json`
+    describes, and that the kernel sources have not changed since the build:
+    after a kernel change it fails until the module is rebuilt. It then checks:
+    - parity with `results/inputs.json`: `< 1e-11` on the scalars, `< 1e-13` on
+      the discretized delay PMFs, and the same 60-coordinate unconstrained
+      dimension;
+    - exact parity with `results/inputs_accumulated.json` in `cases`,
+      `case_times`, `accumulate`, `any_accumulate` and `day_of_week`, both
+      from the filled rows and from a SitRep CSV that leaves the covered days
+      out;
+    - the cumulative and gap conservation of `epinow2_obs`;
+    - the formatting of `prepareInputs`.
 - `build_page.sh STAGED_DIR WASM_MODULE INPUTS_JSON SITE_DIR` assembles the
   static site. It writes `model.json`, which holds the input schema and the
   trajectory ports in the ABI order, and is checked against the staged

@@ -172,6 +172,12 @@
   exports (`;` delimiters, day/month/year dates, decimal commas and French
   column names), refuses a day/month order no date proves, and reports how it
   read the file.
+- The developer browser's data-preparation module,
+  `inst/dev/rk/browser/epinow2_prepare.wasm`, is now rebuilt from the
+  repository by `build_prepare_wasm.sh`, which records what it was built
+  from. Its test now fails on a module that no longer matches the kernel
+  sources, and checks the preparation against upstream on reports that cover
+  several days.
 - Pinned the `stan-model-benchmark` workflow to Ubuntu 24.04, as already done for the touchstone workflow. The benchmark chains failed on the newer `ubuntu-latest` image.
 - Removed redundant namespace qualification (`pkg::fn`) on imported functions across the package, and excluded `data-raw` from linting, so `lintr` passes cleanly.
 - Shortened verbose inline comments across the package, moving rationale worth keeping into roxygen documentation instead.
