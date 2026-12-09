@@ -168,6 +168,25 @@ the plugin, the exported C and both libraries.
     factorial and loggamma to constant arguments. The gradients above were
     measured with them.
 
+## Re-checked at RK `0131568fe`
+
+RK `0131568fe` (RK 0.1.598) re-emitted both programs with the eleven-patch
+llvm-cbe and the plugin of native libEnzyme `2011d7dd`. `check_compiled.R`
+passed with no failures on native, GCC and Clang builds, for the 118
+infections groups and for 9, 10 and 11 secondary groups (stage 1, stage 2,
+and stage 2 with weights).
+- The worst spread of Stan minus the density is 5.94e-11 (was 5.89e-11).
+- The gap to the native gradient is at most 2.2e-12 for the infections
+  density and 9.6e-13 for the secondary density.
+- The three builds are bit-identical at all 354 + 27 + 30 + 33 points.
+- Against the accepted library, 283 of the 354 values and 247 of the
+  gradients are bit-identical, the rest within 2.7e-15 and 5.6e-15 scaled,
+  and all 2,478 trajectories are identical.
+
+The package vendors the same emission built with the plugin of libEnzyme
+`9423ee9f`, which returns the same bits at all 354 developer points
+([package README](../../package/README.md)).
+
 ## Next
 
 The package adopts these entries: EpiNow2's own package builds the exported

@@ -132,8 +132,11 @@ groups and 156 draws pass, with no failures.
   `eta` (below), and leaves the given values unchanged.
 
 **What a cut takes but does not read.** Each cut is prepared once per group
-by `simulation_cut`, with `ReactiveKernels.prepare(built.spec; have, want,
-bound)` over the bound plan's data.
+by `simulation_cut`, as a cut of the plan:
+`prepare_query(built, plan, want; have, inputs)` (ReactiveKernelsPPL
+0.1.390). The plan's data bind the cut. A datum among the given values (the
+secondary model's primary series) is a runtime input, from which the query
+derives what binding derives.
 - RK requires every argument of a call the cut makes.
   `latent_infections` takes the Gaussian process noise, which it reads only
   when `estimate_r` is 0. So the infections cut also takes the process's
@@ -147,25 +150,29 @@ bound)` over the bound plan's data.
 
 ### The cuts, compiled
 
-[`emit_cuts.jl`](emit_cuts.jl) translates each cut with `cpp_entry` over the
-built spec, beside its program's data entry, and writes them as
-`emit_cpp.jl` does.
+[`emit_cuts.jl`](emit_cuts.jl) translates each cut as a cut of the plan,
+`cpp_entry(built, plan; have, want)` (ReactiveKernelsPPL 0.1.390), beside
+its program's data entry, and writes them as `emit_cpp.jl` does. The entry
+takes the model's data and the data entry's values by the model's own
+names. Its record names each output by the program's value
+(`obs_reports` for upstream's `reports`), which the inputs map (`outputs`).
 - **One source per entry.** Each of the four entries gives one source over
   all of its program's groups
   ([`results/variants-cuts.txt`](results/variants-cuts.txt)): 12 for the
-  infections cut, 40 for the secondary one. The secondary data entry is the
-  same source as the estimating model's (`7b06fc1bcca4a0b4`,
-  [`../secondary/results/variants-stage2.txt`](../secondary/results/variants-stage2.txt)).
-- **The pipeline.** The secondary model's exporter and plugin, with RK's
-  ten-patch llvm-cbe (`c57145d05`, which adds 64-bit Windows' 128-bit
-  types), then `build_libraries.sh`: the native build from `optimized.ll`,
-  and the portable C (`kernel.c` sha256 `f57bb51a…`) through R's GCC and
-  through Clang 21.
+  infections cut, 40 for the secondary one. Both data entries are the same
+  source as the vendored package's (`b1bcb563de29af3e` and
+  `e1503b2bbe01e02c`).
+- **The pipeline.** The package's exporter, with RK's eleven-patch llvm-cbe
+  (`2fb3a6cdf`) and the plugin of libEnzyme `9423ee9f`, then
+  `build_libraries.sh`: the native build from `optimized.ll`, and the
+  portable C (`kernel.c` sha256 `826d0c3a…`) through R's GCC and through
+  Clang 21.
 
 [`check_cuts_compiled.R`](check_cuts_compiled.R) calls each build through
-RK's generated R bindings. The data entry runs on the group's data, and its
-record joins each draw's inputs. All 52 groups and 156 draws pass on every
-build ([`results/compiled-cuts-native.json`](results/compiled-cuts-native.json),
+RK's generated R bindings. The data entry runs on the draw's data, and its
+record joins each draw's inputs with the given values by name. All 52
+groups and 156 draws pass on every build
+([`results/compiled-cuts-native.json`](results/compiled-cuts-native.json),
 [`-gcc`](results/compiled-cuts-gcc.json),
 [`-clang`](results/compiled-cuts-clang.json)):
 - **`simulate_infections`:**
@@ -190,22 +197,13 @@ build ([`results/compiled-cuts-native.json`](results/compiled-cuts-native.json),
     status 1). No output reads `eta`, so this case is recorded, not
     required.
 
-**What the caller supplies.** The entry is a cut of `built.spec`, not of the
-plan, so it needs three things beyond the documented plan-level inputs. All
-three are reported as co-report `b4dff988` on the same snag. The user chose
-a plan-level cut (decision `0x3xoxd`), `cpp_entry(built, plan; have, want)`,
-whose entry takes the data by the model's own names. RK is building it.
-- **Internal ports.** It takes each scalar datum a second time, under
-  RKPPL's internal name `_rkppl_value_<name>`. These are 49 ports for the
-  infections cut and 18 for the secondary one, each equal to the datum of
-  that name. No data entry produces them, so `emit_cuts.jl` writes the
-  plan's bound values into the inputs (`bound`), and the check passes them.
-- **Output names.** The record names each output by its graph port
-  (`obs_reports` for upstream's `reports`). The inputs map the cut's names
-  to the ports (`outputs`).
-- **The given values replace the data of the same name.** The secondary
-  program's `primary` is both a datum, which its data entry reads, and the
-  draw's given series.
+The plan-level cut takes nothing beyond the plan's documented inputs.
+Before it, the entry was a cut of `built.spec` and needed three things
+more: each scalar datum a second time under RKPPL's internal name, outputs
+named by their graph ports, and the given values written over the data of
+the same name (co-report `b4dff988` on snag `cut-without-unco-546cd716`,
+decision `0x3xoxd`).
 
-Environment: RK `ac64db57b` (0.1.575), Julia 1.10.12, clang and opt 21,
-static Enzyme plugin dogfood `8d0630fb`, llvm-cbe sha256 `5ed0064f…`.
+Environment: RK `0131568fe` (0.1.598, ReactiveKernelsPPL 0.1.390), Julia
+1.10.12, clang and opt 21, static Enzyme plugin of libEnzyme `9423ee9f`,
+llvm-cbe sha256 `01dc62c8…`.

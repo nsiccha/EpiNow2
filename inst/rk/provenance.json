@@ -3,35 +3,35 @@
   "package": "EpiNow2",
   "name": "rk",
   "reactivekernels": {
-    "version": "0.1.575",
+    "version": "0.1.598",
     "tools": {
-      "export.py": "7412e9daaaefca448510306dba08fc90c4505d75a476c1d875737af4647b6004",
-      "vendor.py": "ac011f1b2a97feae55779081298d17991c2f587c3a711153c197024fe43b2f10"
+      "export.py": "f8d9a105b0decfa2bd1bdb4b865436c2709b03d1d945e1926fe2aac866b461b9",
+      "vendor.py": "7cba9975ab9326e3271b2020868aece6b7b90def06b18708ef82d268364d8fdf"
     },
-    "commit": "ac64db57b92291893ba41feb138014108c3c51dd",
+    "commit": "0131568fea963bbdff408ec22070516d19733c45",
     "dirty": false
   },
   "export": {
-    "manifest_sha256": "db33023473d88189f7364dc79c881af1eeb1d8177c2c29e0a5c8eeb6d63a7c53",
-    "input_sha256": "d06349534367fe416d96f728ca3492e1f45cf09809d556aa74e75135f36f7e76",
-    "enzyme_plugin_sha256": "c1f475292ab9b441572c939390c2e5ff10dc170d784f6189a26ed1a9c3e45cf9",
+    "manifest_sha256": "0e3ea0cc9d8db920c7c1009e6a0b7458bc0ce284b1bcd4262df15cb58b66027f",
+    "input_sha256": "8f3864524b3acc7e0ca709d02717a07958dfb190b18c27a7658c027272d0b415",
+    "enzyme_plugin_sha256": "9f20d0a8eee92335596ed6a3f1154241a6d154a19b2c5c40bb8b8528269d1854",
     "versions": {
-      "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-21/bin\n",
+      "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: ${clang_dir}\n",
       "opt": "Ubuntu LLVM version 21.1.8\n  Optimized build.\n  Default target: x86_64-pc-linux-gnu\n  Host CPU: znver5\n",
       "cbe": "Ubuntu LLVM version 22.1.2\n  Optimized build.\n\n  Registered Targets:\n    aarch64     - AArch64 (little endian)\n    aarch64_32  - AArch64 (little endian ILP32)\n    aarch64_be  - AArch64 (big endian)\n    amdgcn      - AMD GCN GPUs\n    arm         - ARM\n    arm64       - ARM64 (little endian)\n    arm64_32    - ARM64 (little endian ILP32)\n    armeb       - ARM (big endian)\n    avr         - Atmel AVR Microcontroller\n    bpf         - BPF (host endian)\n    bpfeb       - BPF (big endian)\n    bpfel       - BPF (little endian)\n    c           - C backend\n    hexagon     - Hexagon\n    lanai       - Lanai\n    loongarch32 - 32-bit LoongArch\n    loongarch64 - 64-bit LoongArch\n    m68k        - Motorola 68000 family\n    mips        - MIPS (32-bit big endian)\n    mips64      - MIPS (64-bit big endian)\n    mips64el    - MIPS (64-bit little endian)\n    mipsel      - MIPS (32-bit little endian)\n    msp430      - MSP430 [experimental]\n    nvptx       - NVIDIA PTX 32-bit\n    nvptx64     - NVIDIA PTX 64-bit\n    ppc32       - PowerPC 32\n    ppc32le     - PowerPC 32 LE\n    ppc64       - PowerPC 64\n    ppc64le     - PowerPC 64 LE\n    r600        - AMD GPUs HD2XXX-HD6XXX\n    riscv32     - 32-bit RISC-V\n    riscv32be   - 32-bit big endian RISC-V\n    riscv64     - 64-bit RISC-V\n    riscv64be   - 64-bit big endian RISC-V\n    sparc       - Sparc\n    sparcel     - Sparc LE\n    sparcv9     - Sparc V9\n    spirv       - SPIR-V Logical\n    spirv32     - SPIR-V 32-bit\n    spirv64     - SPIR-V 64-bit\n    systemz     - SystemZ\n    thumb       - Thumb\n    thumbeb     - Thumb (big endian)\n    ve          - VE\n    wasm32      - WebAssembly 32-bit\n    wasm64      - WebAssembly 64-bit\n    x86         - 32-bit X86: Pentium-Pro and above\n    x86-64      - 64-bit X86: EM64T and AMD64\n    xcore       - XCore\n    xtensa      - Xtensa 32\n"
     },
     "tool_sha256": {
       "clang": "412bbe8c60571a1eb06f48fde89635033621caeb01a9b4ee76d46711bae8e932",
       "opt": "f3a0c71473eb573797c003382bbe096e6a6468f4da5caf406246f2dbb5e86531",
-      "cbe": "5ed0064f600376f10f76cea196d0bc801f4977e6816f86cb9d3d111872158ff3"
+      "cbe": "01dc62c889cc3f0f4d9fdd04664439c10530bf47dbb5e7fca9853e28cea8ae0b"
     },
     "artifacts": {
-      "translation-unit.ii": "4af16f9cab3e8d1f20b2e3de8f655c9008155d1a17b27c57325ac16cf9486ea7",
-      "primal.ll": "58c6be4e996aed7aa8fc9a44b63c3469e1854589ed593823bc423c59ff1fef83",
-      "enzyme.ll": "f0cd528345cb9844579abc5a17cd478587ae3366b6960cfb5215d013daad4c06",
-      "optimized.ll": "c49a7d79e4c7fea7b53e5870c7f060a53ab0f87d0266599894e259d67c8c456b",
-      "kernel.c": "015a8a4ace793a11eef9d799844c0b02e63971c4666f23446ee5cd002f4fc494",
-      "kernel.h": "47f6739894fd7abfaf829ba14756bb48ee88fa0fb047a2b77176480ba3d6be48"
+      "translation-unit.ii": "2f4f941b28d7666a1e510e9cf93acc9f01f9bc956434756e4483e75ee7b646fe",
+      "primal.ll": "21cfab34e97cb857df61413492ddebb4f2d7473d1dc03faf0ca010ab514b35d9",
+      "enzyme.ll": "8eb82ecc3eb425553e179baf2ecd571fdac1b83a9015236e246ea523e8939483",
+      "optimized.ll": "9887c93ee47738d163a91c240cbf0cb8d4b0e35ed6502de12136cc6b29f4198e",
+      "kernel.c": "2c634a9fa232b7266f94839fb05880a5b5fb1ead2e21426439476dfaa148d83c",
+      "kernel.h": "9d919cc5c17504ee9d28b04c15165a01b8d3ae529c01221ea7767147170c8d6a"
     }
   },
   "files": {
@@ -39,11 +39,11 @@
     "inst/rk/licences/Apache-2.0-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "inst/rk/licences/LLVM-CBE-LICENSE.txt": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
     "inst/rk/licences/ReactiveKernels-LICENSE.txt": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
-    "inst/rk/manifest.json": "db33023473d88189f7364dc79c881af1eeb1d8177c2c29e0a5c8eeb6d63a7c53",
-    "src/rk_bindings.c": "6ed11b9d1796e26a22752e34395b61e29862d8058d2b75214d68528e86394e14",
+    "inst/rk/manifest.json": "dfdd5118f97869cb64c8a6d1b3e2455afca5b0c757314ca2d580ec085f14909f",
+    "src/rk_bindings.c": "1c77f88ecf8140003f9a3bc490665524661cac1f5049853b14d4fc23ea16a45f",
     "src/rk_exports.cpp": "482cd584eec9f867736633dedd692a3ec214fe3197f35d9eb3f04de1693ecb33",
-    "src/rk_kernel.c": "015a8a4ace793a11eef9d799844c0b02e63971c4666f23446ee5cd002f4fc494",
-    "src/rk_kernel.h": "47f6739894fd7abfaf829ba14756bb48ee88fa0fb047a2b77176480ba3d6be48"
+    "src/rk_kernel.c": "2c634a9fa232b7266f94839fb05880a5b5fb1ead2e21426439476dfaa148d83c",
+    "src/rk_kernel.h": "9d919cc5c17504ee9d28b04c15165a01b8d3ae529c01221ea7767147170c8d6a"
   },
   "consumer": {
     "model": {
@@ -61,7 +61,8 @@
         "bound_to": "incidence_negbin_scaled"
       }
     ],
-    "enzyme_jl_dogfood": "0dfbbbbc30ef29e4a833c286f19b7ff1eb6394d1",
-    "static_enzyme_plugin_sha256": "c1f475292ab9b441572c939390c2e5ff10dc170d784f6189a26ed1a9c3e45cf9"
+    "enzyme_jl_dogfood": "3974b26f308cc29aa979f12d0f9fcc0db44b8ac8",
+    "static_enzyme_plugin_sha256": "9f20d0a8eee92335596ed6a3f1154241a6d154a19b2c5c40bb8b8528269d1854",
+    "static_enzyme_plugin_commit": "9423ee9f5271d416ac2a9b4b555dc8f1e5091ad7"
   }
 }

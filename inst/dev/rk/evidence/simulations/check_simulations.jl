@@ -21,7 +21,8 @@ const SIMULATION_CUTS = (epinow2 = SIMULATE_INFECTIONS,
 # Values a cut takes although none of its outputs reads them. RK needs every
 # argument of a call the cut makes: `latent_infections` takes the Gaussian
 # process noise, which it reads only when `estimate_r` is 0, so the
-# infections cut takes the process's weights `eta`.
+# infections cut takes the process's weights `eta` as a given value, and
+# reads no coordinate of `unconstrained`.
 const SIMULATION_UNREAD = (epinow2 = (:eta,), epinow2_secondary = ())
 
 function scaled_gap(value, reference)
@@ -35,17 +36,19 @@ function scaled_gap(value, reference)
     return worst
 end
 
-# The given values in the cut's order, under its graph names.
-given_values(cut, given) = map(cut.have) do name
-    key = Symbol(last(split(String(name), '.')))
-    getfield(given, key)
+# A draw's values of the named program values, under the cut's names.
+draw_values(names, given) = map(names) do name
+    getfield(given, Symbol(last(split(String(name), '.'))))
 end
 
-# A group's cut at its data: the bound plan, its built kernel, the cut's HAVE
-# and the native query, prepared once. HAVE holds the values the cut takes
-# but does not read, the given values, then the plan's data ports, which the
-# query binds. `unread` gives each unread value's length, its number of
-# coordinates in the layout.
+# A group's cut at its data: the bound plan, its built kernel and the native
+# query (`prepare_query`'s cut of the plan, ReactiveKernelsPPL 0.1.390),
+# prepared once. Of what the cut takes per draw, the program's values are
+# given values (`given`, then the unread values), and its data are runtime
+# inputs (`inputs`: the secondary model's primary series), from which the
+# query derives what binding derives. It is called
+# `query(u, given..., unread..., inputs...)`, with `u` unread. `unread` gives
+# each unread value's length, its number of coordinates in the layout.
 function simulation_cut(group)
     cut = SIMULATION_CUTS[group.program]
     plan = bind_data(getfield(Main, group.program)(; group.data...))
@@ -55,14 +58,17 @@ function simulation_cut(group)
     unread = NamedTuple{names}(map(names) do name
         count(startswith(String(name) * "."), coordinates)
     end)
-    data_ports = filter(n -> n !== :unconstrained && !(n in cut.have),
-        collect(built.spec.have_names))
-    have = (names..., cut.have..., data_ports...)
-    bound = NamedTuple(n => plan.columns[n] for n in data_ports)
-    query = ReactiveKernels.prepare(built.spec; have,
-        want = Tuple(values(cut.want)), bound)
-    (; cut, plan, built, have, data_ports, query, unread)
+    inputs = Tuple(filter(n -> haskey(group.data, n), collect(cut.have)))
+    given = Tuple(filter(n -> !(n in inputs), collect(cut.have)))
+    query = prepare_query(built, plan, Tuple(values(cut.want));
+        have = (given..., names...), inputs)
+    (; cut, plan, built, given, inputs, query, unread)
 end
+
+# The cut at a draw, with the unread values `unread`.
+evaluate(c, draw, unread) = Base.invokelatest(c.query, Float64[],
+    draw_values(c.given, draw.given)..., unread...,
+    draw_values(c.inputs, draw.given)...)
 
 function check_simulations(groups, output; tolerance = 1e-10)
     results = []
@@ -70,19 +76,19 @@ function check_simulations(groups, output; tolerance = 1e-10)
     fail(text) = (push!(failures, text); println("FAIL ", text))
     for group in groups
         started = time()
-        (; cut, query, unread) = simulation_cut(group)
-        zero = map(zeros, Tuple(unread))
-        other = map(n -> fill(0.3, n), Tuple(unread))
+        c = simulation_cut(group)
+        cut = c.cut
+        zero = map(zeros, Tuple(c.unread))
+        other = map(n -> fill(0.3, n), Tuple(c.unread))
         worst = Dict{String, Float64}()
         for (k, draw) in enumerate(group.draws)
-            inputs = given_values(cut, draw.given)
-            copies = deepcopy(inputs)
-            value = Base.invokelatest(query, zero..., inputs...)
-            again = Base.invokelatest(query, other..., inputs...)
+            copies = deepcopy(draw.given)
+            value = evaluate(c, draw, zero)
+            again = evaluate(c, draw, other)
             outputs = NamedTuple{keys(cut.want)}(Tuple(value))
             isequal(Tuple(value), Tuple(again)) || fail("$(group.name) " *
                 "draw $k: other unread values changed the outputs")
-            isequal(inputs, copies) ||
+            isequal(draw.given, copies) ||
                 fail("$(group.name) draw $k: the given values changed")
             for (reference, values) in (("oracle", draw.oracle),
                     ("upstream", draw.upstream))

@@ -1,31 +1,34 @@
 {
-  "input": "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/rkppl-ac64db57b/package-20261209T065252Z/epinow2.cpp",
-  "input_sha256": "d06349534367fe416d96f728ca3492e1f45cf09809d556aa74e75135f36f7e76",
-  "enzyme_plugin": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/rkppl-cpp/LLVMEnzyme-21-8d0630fb.so",
-  "enzyme_plugin_sha256": "c1f475292ab9b441572c939390c2e5ff10dc170d784f6189a26ed1a9c3e45cf9",
+  "input": "${input_dir}/epinow2.cpp",
+  "input_sha256": "8f3864524b3acc7e0ca709d02717a07958dfb190b18c27a7658c027272d0b415",
+  "enzyme_plugin": "${enzyme_plugin_dir}/LLVMEnzyme-21.so",
+  "enzyme_plugin_sha256": "9f20d0a8eee92335596ed6a3f1154241a6d154a19b2c5c40bb8b8528269d1854",
   "enzyme_options": [],
   "versions": {
-    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-21/bin\n",
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: ${clang_dir}\n",
     "opt": "Ubuntu LLVM version 21.1.8\n  Optimized build.\n  Default target: x86_64-pc-linux-gnu\n  Host CPU: znver5\n",
     "cbe": "Ubuntu LLVM version 22.1.2\n  Optimized build.\n\n  Registered Targets:\n    aarch64     - AArch64 (little endian)\n    aarch64_32  - AArch64 (little endian ILP32)\n    aarch64_be  - AArch64 (big endian)\n    amdgcn      - AMD GCN GPUs\n    arm         - ARM\n    arm64       - ARM64 (little endian)\n    arm64_32    - ARM64 (little endian ILP32)\n    armeb       - ARM (big endian)\n    avr         - Atmel AVR Microcontroller\n    bpf         - BPF (host endian)\n    bpfeb       - BPF (big endian)\n    bpfel       - BPF (little endian)\n    c           - C backend\n    hexagon     - Hexagon\n    lanai       - Lanai\n    loongarch32 - 32-bit LoongArch\n    loongarch64 - 64-bit LoongArch\n    m68k        - Motorola 68000 family\n    mips        - MIPS (32-bit big endian)\n    mips64      - MIPS (64-bit big endian)\n    mips64el    - MIPS (64-bit little endian)\n    mipsel      - MIPS (32-bit little endian)\n    msp430      - MSP430 [experimental]\n    nvptx       - NVIDIA PTX 32-bit\n    nvptx64     - NVIDIA PTX 64-bit\n    ppc32       - PowerPC 32\n    ppc32le     - PowerPC 32 LE\n    ppc64       - PowerPC 64\n    ppc64le     - PowerPC 64 LE\n    r600        - AMD GPUs HD2XXX-HD6XXX\n    riscv32     - 32-bit RISC-V\n    riscv32be   - 32-bit big endian RISC-V\n    riscv64     - 64-bit RISC-V\n    riscv64be   - 64-bit big endian RISC-V\n    sparc       - Sparc\n    sparcel     - Sparc LE\n    sparcv9     - Sparc V9\n    spirv       - SPIR-V Logical\n    spirv32     - SPIR-V 32-bit\n    spirv64     - SPIR-V 64-bit\n    systemz     - SystemZ\n    thumb       - Thumb\n    thumbeb     - Thumb (big endian)\n    ve          - VE\n    wasm32      - WebAssembly 32-bit\n    wasm64      - WebAssembly 64-bit\n    x86         - 32-bit X86: Pentium-Pro and above\n    x86-64      - 64-bit X86: EM64T and AMD64\n    xcore       - XCore\n    xtensa      - Xtensa 32\n"
   },
   "tool_binaries": {
     "clang": {
-      "path": "/usr/lib/llvm-21/bin/clang",
+      "program": "${clang_dir}/clang++",
+      "path": "${clang_dir}/clang",
       "sha256": "412bbe8c60571a1eb06f48fde89635033621caeb01a9b4ee76d46711bae8e932"
     },
     "opt": {
-      "path": "/usr/lib/llvm-21/bin/opt",
+      "program": "${clang_dir}/opt",
+      "path": "${clang_dir}/opt",
       "sha256": "f3a0c71473eb573797c003382bbe096e6a6468f4da5caf406246f2dbb5e86531"
     },
     "cbe": {
-      "path": "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/llvm-cbe-ten-c57145d05/llvm-cbe",
-      "sha256": "5ed0064f600376f10f76cea196d0bc801f4977e6816f86cb9d3d111872158ff3"
+      "program": "${cbe_dir}/llvm-cbe",
+      "path": "${cbe_dir}/llvm-cbe",
+      "sha256": "01dc62c889cc3f0f4d9fdd04664439c10530bf47dbb5e7fca9853e28cea8ae0b"
     }
   },
   "commands": [
     [
-      "/usr/lib/llvm-21/bin/clang++",
+      "${clang_dir}/clang++",
       "-std=c++17",
       "-O2",
       "-fno-vectorize",
@@ -34,15 +37,15 @@
       "-fno-builtin-fmax",
       "-fno-builtin-fmin",
       "-isystem",
-      "/home/niko/R/x86_64-pc-linux-gnu-library/4.5/BH/include",
+      "${BH}",
       "-E",
       "-C",
-      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/rkppl-ac64db57b/package-20261209T065252Z/epinow2.cpp",
+      "${input_dir}/epinow2.cpp",
       "-o",
-      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/rkppl-ac64db57b/package-20261209T065252Z/export/translation-unit.ii"
+      "${export}/translation-unit.ii"
     ],
     [
-      "/usr/lib/llvm-21/bin/clang++",
+      "${clang_dir}/clang++",
       "-std=c++17",
       "-O2",
       "-fno-vectorize",
@@ -52,41 +55,41 @@
       "-fno-builtin-fmin",
       "-S",
       "-emit-llvm",
-      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/rkppl-ac64db57b/package-20261209T065252Z/export/translation-unit.ii",
+      "${export}/translation-unit.ii",
       "-o",
-      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/rkppl-ac64db57b/package-20261209T065252Z/export/primal.ll"
+      "${export}/primal.ll"
     ],
     [
-      "/usr/lib/llvm-21/bin/opt",
-      "-load-pass-plugin=/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/rkppl-cpp/LLVMEnzyme-21-8d0630fb.so",
-      "-passes=preserve-nvvm,enzyme",
+      "${clang_dir}/opt",
+      "-load-pass-plugin=${enzyme_plugin_dir}/LLVMEnzyme-21.so",
+      "-passes=preserve-nvvm,enzyme,preserve-nvvm-end",
       "-S",
-      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/rkppl-ac64db57b/package-20261209T065252Z/export/primal.ll",
+      "${export}/primal.ll",
       "-o",
-      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/rkppl-ac64db57b/package-20261209T065252Z/export/enzyme.ll"
+      "${export}/enzyme.ll"
     ],
     [
-      "/usr/lib/llvm-21/bin/opt",
+      "${clang_dir}/opt",
       "-passes=default<O2>",
       "-S",
-      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/rkppl-ac64db57b/package-20261209T065252Z/export/enzyme.ll",
+      "${export}/enzyme.ll",
       "-o",
-      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/rkppl-ac64db57b/package-20261209T065252Z/export/optimized.ll"
+      "${export}/optimized.ll"
     ],
     [
-      "/home/niko/scratch/kb-agent-artifacts/EpiNow2-rk/llvm-cbe-ten-c57145d05/llvm-cbe",
-      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/rkppl-ac64db57b/package-20261209T065252Z/export/optimized.ll",
+      "${cbe_dir}/llvm-cbe",
+      "${export}/optimized.ll",
       "-o",
-      "/home/niko/.local/state/kb-agents-worktrees/EpiNow2-rk/.cache/rk/rkppl-ac64db57b/package-20261209T065252Z/export/kernel.c"
+      "${export}/kernel.c"
     ]
   ],
   "artifacts": {
-    "translation-unit.ii": "4af16f9cab3e8d1f20b2e3de8f655c9008155d1a17b27c57325ac16cf9486ea7",
-    "primal.ll": "58c6be4e996aed7aa8fc9a44b63c3469e1854589ed593823bc423c59ff1fef83",
-    "enzyme.ll": "f0cd528345cb9844579abc5a17cd478587ae3366b6960cfb5215d013daad4c06",
-    "optimized.ll": "c49a7d79e4c7fea7b53e5870c7f060a53ab0f87d0266599894e259d67c8c456b",
-    "kernel.c": "015a8a4ace793a11eef9d799844c0b02e63971c4666f23446ee5cd002f4fc494",
-    "kernel.h": "47f6739894fd7abfaf829ba14756bb48ee88fa0fb047a2b77176480ba3d6be48"
+    "translation-unit.ii": "2f4f941b28d7666a1e510e9cf93acc9f01f9bc956434756e4483e75ee7b646fe",
+    "primal.ll": "21cfab34e97cb857df61413492ddebb4f2d7473d1dc03faf0ca010ab514b35d9",
+    "enzyme.ll": "8eb82ecc3eb425553e179baf2ecd571fdac1b83a9015236e246ea523e8939483",
+    "optimized.ll": "9887c93ee47738d163a91c240cbf0cb8d4b0e35ed6502de12136cc6b29f4198e",
+    "kernel.c": "2c634a9fa232b7266f94839fb05880a5b5fb1ead2e21426439476dfaa148d83c",
+    "kernel.h": "9d919cc5c17504ee9d28b04c15165a01b8d3ae529c01221ea7767147170c8d6a"
   },
   "acceptance": "Source export only; numerical, error, ABI and platform checks are separate."
 }
