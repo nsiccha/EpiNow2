@@ -99,6 +99,13 @@ interleaved rounds (median µs per call, 15 rounds each):
   returning a result shaped like the binding's.
 - **rest**: the binding call less the other three, within each round.
 
+Almost all of the reader's time is the name lookup. `read_split.R` reads
+the same inputs as an unnamed list in the entry's order, which RK's binding
+documentation also accepts: 2.8 µs instead of 36.9 µs at 15 days, 6.8 µs
+instead of 44.3 µs at 100 days (seven interleaved rounds of 20,000 reads,
+load about 52). The entry's input order is written only into the generated
+C, so the package cannot build that list without restating it.
+
 The reader, not the gradient, dominates an R caller's cost. The package's
 R glue (`R/rk.R`) holds the prepared inputs as an R list and passes them on
 every call, as RK's generated bindings require.
