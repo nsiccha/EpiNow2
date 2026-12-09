@@ -22,6 +22,7 @@ import {
   Fixed,
   Gamma,
   LogNormal,
+  NonParametric,
   Normal,
   convolveSpecs,
   csvToEpiNow2Obs,
@@ -388,6 +389,46 @@ assert.equal(presetBuilt.inputs.any_accumulate, true);
 assert.deepEqual(presetBuilt.inputs.cases, [8, 34, 16, 4, 0]);
 assert.equal(presetBuilt.inputs.delay_id_truncation, 0, "no truncation when preset.truncation is null");
 
+// A preset PMF sits at the lags its `pmf_support` states: a generation time
+// on lags 1..3 is the generic preset's [0, 0.2, 0.5, 0.3].
+const fromPreset = (preset) => prepareEpiNow2Data({ data: obsCum, ...presetToOptions(preset) }).inputs;
+assert.deepEqual(
+  fromPreset({
+    generation_time: { pmf: [0.2, 0.5, 0.3], pmf_support: "1..3" },
+    delays: [{ pmf: [0.1, 0.5, 0.4], pmf_support: "0..2" }, { pmf: [0.2, 0.5, 0.3], pmf_support: "0..2" }],
+    truncation: null,
+  }),
+  presetBuilt.inputs,
+  "a generation time on lags 1..3 gets a zero at lag 0",
+);
+assert.deepEqual(
+  fromPreset({ ...genericPreset, delays: [{ pmf: [0.1, 0.5, 0.4], pmf_support: "2..4" }] }),
+  fromPreset({ ...genericPreset, delays: [{ pmf: [0, 0, 0.1, 0.5, 0.4] }] }),
+  "a delay on lags 2..4 gets zeros at lags 0 and 1",
+);
+for (const support of ["1-3", "-1..1", "0..3"]) {
+  assert.throws(
+    () => presetToOptions({ generation_time: { pmf: [0.2, 0.5, 0.3], pmf_support: support } }),
+    support === "1-3" ? /must read "lo\.\.hi"/ : support === "-1..1" ? /starts at lag -1/ : /has 3 entries/,
+  );
+}
+// R's gt_opts() refuses a nonparametric generation time with mass at lag 0.
+assert.throws(
+  () => presetToOptions({ generation_time: { pmf: [0.2, 0.5, 0.3] } }),
+  /must have zero as first element/,
+);
+assert.throws(() => gtOpts(NonParametric([0.2, 0.8])), /must have zero as first element/);
+
+// Truncation is used unless `truncation_enabled` is false.
+const truncated = { ...genericPreset, truncation: { pmf: [0.6, 0.3, 0.1], pmf_support: "0..2" } };
+assert.ok(fromPreset(truncated).delay_id_truncation > 0, "truncation without truncation_enabled");
+assert.ok(fromPreset({ ...truncated, truncation_enabled: true }).delay_id_truncation > 0);
+assert.equal(
+  fromPreset({ ...truncated, truncation_enabled: false }).delay_id_truncation,
+  0,
+  "no truncation when truncation_enabled is false",
+);
+
 const runnerPrepared = prepareInputs({
   observations: obsDailyGap,
   generationTime: { pmf: [0, 0.2, 0.5, 0.3] },
@@ -401,5 +442,5 @@ assert.equal(runnerPrepared.axis.n_time, 15);
 assert.ok(runnerPrepared.data.delay_np_pmf instanceof Float64Array);
 
 console.log(
-  `PASS prepare_data.mjs (epinow2_prepare.wasm): R example40 parity (dim=${built.meta.dimension}, gp_M=${built.inputs.gp_M}, gp_L=${built.inputs.gp_L.toFixed(6)}) + R parity on reports covering 2, 3 and 7 days (filled rows and SitRep CSV) + epinow2_obs cumulative/gap conservation + prepareInputs runner contract`,
+  `PASS prepare_data.mjs (epinow2_prepare.wasm): R example40 parity (dim=${built.meta.dimension}, gp_M=${built.inputs.gp_M}, gp_L=${built.inputs.gp_L.toFixed(6)}) + R parity on reports covering 2, 3 and 7 days (filled rows and SitRep CSV) + epinow2_obs cumulative/gap conservation + preset pmf_support and truncation_enabled + prepareInputs runner contract`,
 );

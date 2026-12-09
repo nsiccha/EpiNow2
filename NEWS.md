@@ -199,6 +199,11 @@
   from. Its test now fails on a module that no longer matches the kernel
   sources, and checks the preparation against upstream on reports that cover
   several days.
+- A bug was fixed where the developer browser's `presetToOptions()` placed a
+  preset PMF at lag 0 whatever its `pmf_support`, which shortened a
+  generation time given from lag 1, and used a truncation that
+  `truncation_enabled: false` switched off. Its `gtOpts()` now also refuses a
+  nonparametric generation time with mass at lag 0, as `gt_opts()` does.
 - Pinned the `stan-model-benchmark` workflow to Ubuntu 24.04, as already done for the touchstone workflow. The benchmark chains failed on the newer `ubuntu-latest` image.
 - Removed redundant namespace qualification (`pkg::fn`) on imported functions across the package, and excluded `data-raw` from linting, so `lintr` passes cleanly.
 - Shortened verbose inline comments across the package, moving rationale worth keeping into roxygen documentation instead.
