@@ -110,10 +110,14 @@ PMFs indexed by lag start at lag 0. A *reversed* PMF of length `n` holds lag
   (upstream: 0.001 and 100 steps).
 - `latent_infections(estimate_r, gp_on, backcalc_prior, shifted_cases,
   gp_noise, initial_infections, growth, seeding_time, n_time, obs_scale,
-  fraction, R, gt_rev, use_pop, future_time, population, pop_floor)`:
-  `seeding_time + n_time` daily infections. With `estimate_r = 1`, seed day
-  `t` is `exp(initial_infections[1] - growth (seeding_time - t + 1))`
-  (divided by `fraction` with `obs_scale`), and day `d` after seeding is
+  fraction, R, gt_rev, use_pop, future_time, population, pop_floor,
+  initial_as_scale)`: `seeding_time + n_time` daily infections. With
+  `estimate_r = 1` and `initial_as_scale`, as when estimating, seed day `t`
+  is `exp(initial_infections[1] - growth (seeding_time - t + 1))` (divided
+  by `fraction` with `obs_scale`). Without `initial_as_scale`, as
+  `simulate_infections()` runs, the first seed day is
+  `exp(initial_infections[1])` and each later one `exp(growth)` times the
+  day before. Day `d` after seeding is
   `R[d] Σ_{k ≥ 1} I[seeding_time + d - k] g_k`. `shifted_cases`, `gp_noise`
   and `backcalc_prior` are read only for back-calculation
   (`estimate_r = 0`). `use_pop` 0 turns depletion off; 1 applies it in the
@@ -123,13 +127,16 @@ PMFs indexed by lag start at lag 0. A *reversed* PMF of length `n` holds lag
 
 **Reports**
 
-- `expected_reports(infections, reporting_rev, seeding_time, n_time,
-  week_effect, week_simplex, day_of_week, obs_scale, fraction)`: `n_time`
-  days. Day `d` is `Σ_lag I[seeding_time + d - lag] p_lag`, with infections
-  before the first seed day counted as 0. It is multiplied by
-  `week_effect * week_simplex[day_of_week[d]]` when `week_effect > 1`, and by
-  `fraction` with `obs_scale`. An empty `reporting_rev` reports the
-  infections themselves.
+- `convolved_reports(values, rev_pmf, offset, n)`: `n` days. Day `d` is
+  `Σ_lag values[offset + d - lag] p_lag`, with values before the first day
+  counted as 0. An empty `rev_pmf` reports the values themselves. The
+  infections program passes the infections and `seeding_time`; the
+  secondary program passes the primary series and 0.
+- `day_of_week_effect(reports, week_effect, week_simplex, day_of_week)`:
+  each day times `week_effect * week_simplex[day_of_week[d]]` when
+  `week_effect > 1`, else unchanged.
+- `scaled_reports(reports, obs_scale, fraction)`: each day times `fraction`
+  with `obs_scale`, else unchanged.
 - `observed_reports(reports, n_centre, truncation_rev_cmf, any_accumulate,
   accumulate)`: the first `n_centre` days, right-truncated and accumulated.
 - `cori_rt` and `growth_rates` compute upstream's generated quantities.

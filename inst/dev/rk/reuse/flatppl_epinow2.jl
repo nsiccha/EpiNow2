@@ -78,9 +78,10 @@ flatppl_epinow2 = @rkppl begin
     growth = EpiNow2RK.growth_rate(R[1], gt_rev, 0.001, 100)
     infections = EpiNow2RK.latent_infections(1, true, 0, zeros(0), gp_noise,
         [initial_infections], growth, n_seed, n_time, false, 1.0, R, gt_rev, 0,
-        horizon, 0.0, 0.0)
-    reports = EpiNow2RK.expected_reports(infections, report_rev, n_seed, n_time,
-        7, weekday_share, weekday, false, 1.0)
+        horizon, 0.0, 0.0, true)
+    convolved = EpiNow2RK.convolved_reports(infections, report_rev, n_seed,
+        n_time)
+    reports = EpiNow2RK.day_of_week_effect(convolved, 7, weekday_share, weekday)
     y .~ NegativeBinomial2.(reports[1:n_obs], 1 / dispersion^2)
 end
 
