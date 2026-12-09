@@ -35,6 +35,7 @@
   preparation and trajectories to the package as private C, generated with
   ReactiveKernels and static Enzyme. It adds no exported function or option,
   and `estimate_infections()` still fits with Stan.
+- Deprecated arguments that had silently stopped having any effect, so that passing one now warns and names its replacement: `CrIs`, `filter_leading_zeros`, `zero_threshold` and sampler settings passed through `...` in `estimate_truncation()`; `CrIs`, `model` and `weigh_delay_priors` in `estimate_secondary()`; and `CrIs` in `simulate_infections()` and `simulate_secondary()`. For example, `estimate_truncation(data, chains = 2)` has fitted with the default sampler settings since EpiNow2 1.5.0; use `stan = stan_opts(chains = 2)` instead.
 
 ## Bug fixes
 
@@ -70,6 +71,7 @@
 - A bug was fixed where `estimate_infections()` errored while generating initial conditions when the model had no variable parameters, such as with `obs_opts(family = "poisson")` and `gp = NULL`.
 - A bug was fixed where the Stan growth rate functions no longer rejected a `seeding_time` too close to the length of the infections vector, instead silently returning a truncated or empty result, because the guard relied on Stan's implicit bounds checking of an out-of-range empty vector slice rather than an explicit check.
 - A bug was fixed where delay prior weights were assigned per delay option rather than per delay component, so with a composite delay (for example `delay_opts(example_incubation_period + example_reporting_delay)`) later components took the weight of the next option, such as the unweighted truncation prior, and adding an uncertain truncation stopped with an error. Combining more than one composite delay, or passing a single composite delay, also no longer errors.
+- A bug was fixed where `verbose` in `estimate_truncation()` and `estimate_secondary()` did not show sampling progress. `estimate_truncation()` now defaults to `verbose = interactive()`, like the other estimation functions.
 
 ## Documentation
 

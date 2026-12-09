@@ -13,10 +13,10 @@ estimate_secondary(
   obs = obs_opts(),
   stan = stan_opts(),
   burn_in = 14,
-  CrIs = c(0.2, 0.5, 0.9),
+  CrIs = lifecycle::deprecated(),
   priors = NULL,
-  model = NULL,
-  weigh_delay_priors = FALSE,
+  model = lifecycle::deprecated(),
+  weigh_delay_priors = lifecycle::deprecated(),
   verbose = interactive()
 )
 }
@@ -64,22 +64,21 @@ use for estimation but not to fit to at the beginning of the time series.
 This must be less than the number of observations in \code{data}; a \code{burn_in}
 greater than or equal to \code{nrow(data)} is rejected with an error.}
 
-\item{CrIs}{Numeric vector of credible intervals to calculate.}
+\item{CrIs}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Has had no effect since
+EpiNow2 1.8.0. Pass \code{CrIs} to \code{\link[=summary]{summary()}} instead.}
 
 \item{priors}{A \verb{<data.frame>} of named priors to be used in model fitting
 rather than the defaults supplied from other arguments. This is typically
 useful if wanting to inform an estimate from the posterior of another model
 fit.}
 
-\item{model}{A compiled stan model to override the default model. May be
-useful for package developers or those developing extensions.}
+\item{model}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Has had no effect since
+EpiNow2 1.5.0. Pass a compiled model to \code{\link[=stan_opts]{stan_opts()}} as \code{object}
+instead.}
 
-\item{weigh_delay_priors}{Logical. If TRUE, all delay distribution priors
-will be weighted by the number of observation data points, in doing so
-approximately placing an independent prior at each time step and usually
-preventing the posteriors from shifting. If FALSE (default), no weight will
-be applied, i.e. delay distributions will be treated as a single
-parameters.}
+\item{weigh_delay_priors}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Has had no
+effect since EpiNow2 1.5.0. Set \code{weight_prior} in \code{\link[=delay_opts]{delay_opts()}} and
+\code{\link[=trunc_opts]{trunc_opts()}} instead.}
 
 \item{verbose}{Logical, should model fitting progress be returned. Defaults
 to \code{\link[=interactive]{interactive()}}.}

@@ -13,6 +13,8 @@
 #' @param primary a data frame of primary reports (column `primary`) by date
 #'   (column `date`). Column `primary` must be numeric and `date` must be in
 #'   date format.
+#' @param CrIs `r lifecycle::badge("deprecated")` Has never had an effect:
+#'   the simulations are returned without summarising them.
 #' @inheritParams simulate_infections
 #' @inheritParams estimate_secondary
 #' @importFrom checkmate assert_numeric
@@ -37,8 +39,14 @@ simulate_secondary <- function(primary,
                                delays = delay_opts(),
                                truncation = trunc_opts(),
                                obs = obs_opts(),
-                               CrIs = c(0.2, 0.5, 0.9),
+                               CrIs = lifecycle::deprecated(),
                                backend = "rstan") {
+  if (lifecycle::is_present(CrIs)) {
+    deprecate_warn(
+      "1.10.0", "simulate_secondary(CrIs)",
+      details = "It has never had an effect."
+    )
+  }
   check_simulation_input(primary, "primary")
   assert_numeric(day_of_week_effect, lower = 0, null.ok = TRUE)
   assert_class(secondary, "secondary_opts")

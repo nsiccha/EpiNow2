@@ -11,10 +11,10 @@ estimate_truncation(
   obs = obs_opts(),
   noise = Normal(mean = 0, sd = 1),
   stan = stan_opts(),
-  CrIs = c(0.2, 0.5, 0.9),
-  filter_leading_zeros = FALSE,
-  zero_threshold = Inf,
-  verbose = TRUE,
+  CrIs = lifecycle::deprecated(),
+  filter_leading_zeros = lifecycle::deprecated(),
+  zero_threshold = lifecycle::deprecated(),
+  verbose = interactive(),
   ...
 )
 }
@@ -54,17 +54,23 @@ with a lower bound of zero (i.e. a half-normal prior).}
 to \code{\link[=stan_opts]{stan_opts()}}. Can be used to override \code{data}, \code{init}, and \code{verbose}
 settings if desired.}
 
-\item{CrIs}{Numeric vector of credible intervals to calculate.}
+\item{CrIs}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Has had no effect since
+EpiNow2 1.8.0. Pass \code{CrIs} to \code{\link[=summary]{summary()}} instead.}
 
-\item{filter_leading_zeros}{Logical, defaults to FALSE. Should zeros at the
-start of the time series be filtered out.}
+\item{filter_leading_zeros}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Has had
+no effect since EpiNow2 1.7.1. Apply \code{\link[=filter_leading_zeros]{filter_leading_zeros()}} to each
+data set instead.}
 
-\item{zero_threshold}{Numeric, defaults to Inf. Observations with a
-primary count less than this threshold are set to zero.}
+\item{zero_threshold}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Has had no
+effect since EpiNow2 1.7.1. Apply \code{\link[=apply_zero_threshold]{apply_zero_threshold()}} to each
+data set instead.}
 
-\item{verbose}{Logical, should model fitting progress be returned.}
+\item{verbose}{Logical, should model fitting progress be returned.
+Defaults to \code{\link[=interactive]{interactive()}}.}
 
-\item{...}{Additional parameters to pass to \code{\link[rstan:sampling]{rstan::sampling()}}.}
+\item{...}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Has had no effect since
+EpiNow2 1.5.0. Set sampler options with \code{\link[=stan_opts]{stan_opts()}} in \code{stan}
+instead.}
 }
 \value{
 An \verb{<estimate_truncation>} object containing:
@@ -113,8 +119,7 @@ options(mc.cores = ifelse(interactive(), 4, 1))
 # iterations and calculation time have been reduced for this example
 # for real analyses, use more
 est <- estimate_truncation(example_truncated,
-  verbose = interactive(),
-  chains = 2, iter = 200
+  stan = stan_opts(chains = 2, warmup = 100, samples = 200)
 )
 
 # extract the estimated truncation distribution

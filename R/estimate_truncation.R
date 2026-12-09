@@ -145,8 +145,14 @@ merge_trunc_pred_obs <- function(observations, predictions) {
 #' with a lower bound of zero (i.e. a half-normal prior).
 #'
 #' @param verbose Logical, should model fitting progress be returned.
+#'   Defaults to [interactive()].
 #'
-#' @param ... Additional parameters to pass to [rstan::sampling()].
+#' @param CrIs `r lifecycle::badge("deprecated")` Has had no effect since
+#'   EpiNow2 1.8.0. Pass `CrIs` to [summary()] instead.
+#'
+#' @param ... `r lifecycle::badge("deprecated")` Has had no effect since
+#'   EpiNow2 1.5.0. Set sampler options with [stan_opts()] in `stan`
+#'   instead.
 #'
 #' @return An `<estimate_truncation>` object containing:
 #'
@@ -154,11 +160,13 @@ merge_trunc_pred_obs <- function(observations, predictions) {
 #' - `args`: A list of arguments used for fitting (stan data).
 #' - `fit`: The stan fit object.
 #'
-#' @param filter_leading_zeros Logical, defaults to FALSE. Should zeros at the
-#'   start of the time series be filtered out.
+#' @param filter_leading_zeros `r lifecycle::badge("deprecated")` Has had
+#'   no effect since EpiNow2 1.7.1. Apply [filter_leading_zeros()] to each
+#'   data set instead.
 #'
-#' @param zero_threshold Numeric, defaults to Inf. Observations with a
-#'   primary count less than this threshold are set to zero.
+#' @param zero_threshold `r lifecycle::badge("deprecated")` Has had no
+#'   effect since EpiNow2 1.7.1. Apply [apply_zero_threshold()] to each
+#'   data set instead.
 #'
 #' @seealso [get_samples()] [get_predictions()] [get_parameters()]
 #' @export
@@ -182,8 +190,7 @@ merge_trunc_pred_obs <- function(observations, predictions) {
 #' # iterations and calculation time have been reduced for this example
 #' # for real analyses, use more
 #' est <- estimate_truncation(example_truncated,
-#'   verbose = interactive(),
-#'   chains = 2, iter = 200
+#'   stan = stan_opts(chains = 2, warmup = 100, samples = 200)
 #' )
 #'
 #' # extract the estimated truncation distribution
@@ -216,20 +223,50 @@ estimate_truncation <- function(data,
                                 obs = obs_opts(),
                                 noise = Normal(mean = 0, sd = 1),
                                 stan = stan_opts(),
-                                CrIs = c(0.2, 0.5, 0.9),
-                                filter_leading_zeros = FALSE,
-                                zero_threshold = Inf,
-                                verbose = TRUE,
+                                CrIs = lifecycle::deprecated(),
+                                filter_leading_zeros = lifecycle::deprecated(),
+                                zero_threshold = lifecycle::deprecated(),
+                                verbose = interactive(),
                                 ...) {
+  if (lifecycle::is_present(CrIs)) {
+    deprecate_warn(
+      "1.10.0", "estimate_truncation(CrIs)", "summary(CrIs)",
+      details = "It has had no effect since EpiNow2 1.8.0."
+    )
+  }
+  if (lifecycle::is_present(filter_leading_zeros)) {
+    deprecate_warn(
+      "1.10.0", "estimate_truncation(filter_leading_zeros)",
+      details = c(
+        "It has had no effect since EpiNow2 1.7.1.",
+        "Apply `filter_leading_zeros()` to each data set instead."
+      )
+    )
+  }
+  if (lifecycle::is_present(zero_threshold)) {
+    deprecate_warn(
+      "1.10.0", "estimate_truncation(zero_threshold)",
+      details = c(
+        "It has had no effect since EpiNow2 1.7.1.",
+        "Apply `apply_zero_threshold()` to each data set instead."
+      )
+    )
+  }
+  if (...length() > 0) {
+    deprecate_warn(
+      "1.10.0", I("Passing arguments to `estimate_truncation()` via `...`"),
+      details = c(
+        "They have had no effect since EpiNow2 1.5.0.",
+        "Set sampler options with `stan = stan_opts()` instead."
+      )
+    )
+  }
   # Validate inputs
   walk(data, check_reports_valid, model = "estimate_infections")
   assert_class(truncation, "dist_spec")
   assert_class(obs, "obs_opts")
   check_truncation_obs_opts(obs)
   assert_class(noise, "dist_spec")
-  assert_numeric(CrIs, lower = 0, upper = 1)
-  assert_logical(filter_leading_zeros)
-  assert_numeric(zero_threshold, lower = 0)
   assert_logical(verbose)
 
   # Prepare observation matrix for Stan
@@ -266,6 +303,7 @@ estimate_truncation <- function(data,
     data = stan_data,
     init = create_initial_conditions(stan_data, params),
     model = "estimate_truncation",
+    verbose = verbose,
     time_points = stan_data$t
   )
 

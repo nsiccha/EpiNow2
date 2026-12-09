@@ -348,7 +348,7 @@ test_that("forecast_secondary can return values from simulated data when using
   )
 })
 
-test_that("estimate_secondary works with weigh_delay_priors = TRUE", {
+test_that("estimate_secondary works with weighted delay priors", {
   skip_integration()
   inc_cases <- setup_incidence_data()
 
@@ -359,9 +359,9 @@ test_that("estimate_secondary works with weigh_delay_priors = TRUE", {
   )
   inc_weigh <- estimate_secondary(
     inc_cases[1:60],
-    delays = delay_opts(delays),
+    delays = delay_opts(delays, weight_prior = TRUE),
     obs = obs_opts(scale = Normal(mean = 0.2, sd = 0.2), week_effect = FALSE),
-    weigh_delay_priors = TRUE, verbose = FALSE
+    verbose = FALSE
   )
   expect_s3_class(inc_weigh, "estimate_secondary")
 })
