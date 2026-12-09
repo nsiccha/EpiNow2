@@ -8,9 +8,10 @@
 # Usage: julia --project=ENV compiled_inputs.jl POINTS.jl MODEL OUTPUT.json [GROUPS]
 # GROUPS names the points file's groups, REFERENCE_GROUPS by default.
 using ReactiveKernels, ReactiveKernelsPPL, JSON
-include(joinpath(@__DIR__, "../../generated/primary.jl"))
-
-include(joinpath(@__DIR__, "coordinates.jl"))
+# Loaded once, so that a session or another script can include this file.
+isdefined(Main, :epinow2) ||
+    include(joinpath(@__DIR__, "../../generated/primary.jl"))
+isdefined(Main, :coordinate_map) || include(joinpath(@__DIR__, "coordinates.jl"))
 
 encode(x::AbstractFloat) = isfinite(x) ? x : string(x)
 encode(x::Union{Integer, Bool}) = x

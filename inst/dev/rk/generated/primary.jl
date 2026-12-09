@@ -1153,3 +1153,36 @@ epinow2_secondary = @rkppl begin
     observations ~ reported_counts(cases, case_times, secondary,
         observation_family, dispersion, obs_weight)
 end
+
+"""
+Upstream's `simulate_infections.stan`, which `simulate_infections()` and
+`forecast_infections()` run, as a cut of `epinow2`. It takes, per draw, the
+Rt trajectory `R`, the initial infections, the estimated parameters `params`,
+the delay parameters, the nonparametric delay PMFs and the day of the week
+simplex as given values. Its data are the infections model's with
+`estimate_r` 1, the whole series observed (`n_centre` equal to `n_time`), no
+accumulation, and `initial_as_scale` as the simulation sets it. It returns
+what upstream's outputs and `report_rng` read: the infections, upstream's
+simulated `reports` (convolved, weekly, truncated and scaled: the program's
+`obs_reports`), the growth rate `r` and the overdispersion.
+"""
+const SIMULATE_INFECTIONS = (program = :epinow2,
+    have = (:R, :initial_infections, Symbol("params.params"),
+        Symbol("delays.delay_params"), Symbol("delays.delay_np_pmf_use"),
+        :day_of_week_simplex),
+    want = (infections = :infections, reports = :obs_reports, r = :r,
+        dispersion = :dispersion))
+
+"""
+Upstream's `simulate_secondary.stan`, which `forecast_secondary()` runs, as a
+cut of `epinow2_secondary`. It takes, per draw, the primary series, the
+estimated parameters, the delay parameters, the nonparametric delay PMFs and
+the day of the week simplex as given values. Its data are the secondary
+model's with `predict` the first forecast day, `t - horizon + 1`, and no
+accumulation. It returns upstream's `secondary` series and the
+overdispersion `report_rng` reads.
+"""
+const SIMULATE_SECONDARY = (program = :epinow2_secondary,
+    have = (:primary, Symbol("params.params"), Symbol("delays.delay_params"),
+        Symbol("delays.delay_np_pmf_use"), :day_of_week_simplex),
+    want = (secondary = :secondary, dispersion = :dispersion))

@@ -1,0 +1,7 @@
+gcc outputs bit-identical to the native build's: TRUE over 156 draws
+clang outputs bit-identical to the native build's: TRUE over 156 draws
+2f0c2146275d1248032cf56b9d6adf3bd02c1d153d485cb74bcc2d3a4b45646f  cuts/epinow2.cpp
+24ce5bab9c4a543e7a099a641fbac3c6c2b9568101c522aa34bf45648cce1477  cuts/export/kernel.c
+c97f77ad2b0a08ca8055c4a51676918d34e59d3711ffd12c6eca1834ad51bfc6  cuts/library-clang/epinow2.so
+c79b33dee69e6d191323500d47f9859627ada4ec609492e3ad3f0e29c590b1c9  cuts/library-gcc/epinow2.so
+500896825324183b4cdb31b78847c0b19bc1f4cf05572da65655eedd6bf18f40  cuts/library-native/epinow2.so
