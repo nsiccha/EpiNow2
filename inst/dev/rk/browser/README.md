@@ -86,7 +86,11 @@ counts as orange dots. A table view lists every value. The page also shows:
   - `prepareEpiNow2Data(...)`, `prepareInputs(...)` and `presetToOptions(...)`
     expose both the full option-builder surface and the `{ data, axis }`
     WebAssembly runner input record for parametric or pre-discretized delay
-    presets.
+    presets. `presetToOptions(...)` places each preset PMF at the lags its
+    `pmf_support` (`"lo..hi"`) states, or from lag 0 without one, and uses
+    the preset's truncation unless `truncation_enabled` is `false`. As R's
+    `gt_opts()` does, `gtOpts(...)` refuses a nonparametric generation time
+    with mass at lag 0.
   - `build_prepare_wasm.sh ENV RK_DIR PLUGIN SYSROOT BOOST_INCLUDE WORK_DIR`
     rebuilds the module from the committed kernels:
     `build_prepare_wasm.jl` emits the C++ entries and their bindings, and
