@@ -18,8 +18,8 @@
 # Usage, from the worktree root:
 #   vendor.sh RK_COMMIT ENZYME_DOGFOOD_COMMIT PLUGIN LLVM_CBE [--verify]
 # PLUGIN's directory holds its build's provenance.json, which names the
-# native libEnzyme commit. With --verify it compares the regeneration with inst/rk/provenance.json and
-# writes nothing to the package.
+# native libEnzyme commit. With --verify it compares the regeneration with
+# inst/rk/provenance.json and writes nothing to the package.
 set -euo pipefail
 W=$(git rev-parse --show-toplevel)
 E=$W/inst/dev/rk/evidence/rkppl
