@@ -1,124 +1,127 @@
-# Installed-package checks; no compilation, sampler, chain or fitting call.
-# Usage: Rscript check_installed.R DEVELOPER_JSON BUILDER_ATTRIBUTED_RDS
+# Installed-package checks of the compiled model; no compilation, sampler,
+# chain or fit.
+#
+# 1. The entries stay private.
+# 2. At every developer point, each entry returns exactly the accepted
+#    library's bits (developer_bits.R), repeats them, and leaves its inputs
+#    unchanged.
+# 3. At points of real estimate_infections configurations, built by the
+#    package's own builders (builder_points.R, attribute_builders.R), the
+#    private R interface matches the package's Stan model: Stan minus the
+#    density is constant per configuration (spread < 1e-9), the gradient's
+#    attribution residual is below 5e-7 absolute and 2e-7 scaled, and the
+#    trajectories are within 1e-10 of Stan's (R, infections, reports,
+#    obs_reports) or of the R oracle (R_adj, gen_R, r).
+# 4. Malformed input is refused with an R error, after which the same call
+#    gives the same result.
+#
+# The helpers come in as a file, so the check also runs where only its
+# inputs are present (RK's check_binary.py).
+# Usage:
+#   Rscript check_installed.R DEVELOPER_POINTS.R COMPILED_INPUTS.json \
+#     DEVELOPER_BITS.json BUILDER_ATTRIBUTED.rds
 args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) == 2L)
+stopifnot(length(args) == 4L)
+source(args[[1]])
+args <- args[-1]
 suppressPackageStartupMessages(library(EpiNow2))
-evaluate <- getFromNamespace(".rk_evaluate", "EpiNow2")
-prepare <- getFromNamespace(".rk_prepare", "EpiNow2")
-trajectory_cut <- getFromNamespace(".rk_trajectories", "EpiNow2")
-map_data <- getFromNamespace(".rk_stan_data", "EpiNow2")
+ns <- asNamespace("EpiNow2")
 stopifnot(!any(grepl("^\\.rk_", getNamespaceExports("EpiNow2"))))
+call_entry <- function(name, inputs) get(paste0(".rk_", name), ns)(inputs)
+prepare <- get(".rk_prepare", ns)
+log_prob <- get(".rk_log_prob", ns)
+trajectories <- get(".rk_trajectories", ns)
 bytes <- function(x) serialize(x, NULL, version = 3L)
-bits <- function(x) {
-  paste(format(writeBin(as.numeric(x), raw(), size = 8, endian = "little")),
-    collapse = ""
-  )
-}
 scaled <- function(x, y) {
   stopifnot(length(x) == length(y), identical(is.nan(x), is.nan(y)))
   defined <- !is.nan(y)
   max(c(0, abs(x[defined] - y[defined]) / (1 + abs(y[defined]))))
 }
-reference <- jsonlite::fromJSON(args[1], simplifyVector = FALSE)
-schema <- reference$schema
-restore <- function(point) {
-  data <- point$data
-  for (field in schema) {
-    name <- field[[1]]
-    if (name == "q") next
-    value <- unlist(data[[name]], use.names = FALSE)
-    data[[name]] <- if (field[[2]] == "Bool") {
-      as.logical(value)
-    } else {
-      as.numeric(value)
-    }
-  }
-  list(q = as.numeric(unlist(point$q)), data = data)
-}
-for (point in reference$points) {
-  x <- restore(point)
-  before <- bytes(x)
-  prepared <- prepare(x$data)
-  saved_prepared <- bytes(prepared)
-  result <- evaluate(x$q, x$data, prepared)
-  stopifnot(
-    bits(result$value) == point$value_bits,
-    bits(result$gradient) == point$gradient_bits
-  )
-  for (repeat_id in 1:3) {
-    stopifnot(
-      identical(evaluate(x$q, x$data, prepared), result),
-      identical(bytes(x), before),
-      identical(bytes(prepared), saved_prepared)
-    )
-  }
-}
-cat("DEVELOPER_BIT_IDENTITY_PASS", length(reference$points), "points\n")
 
-builders <- readRDS(args[2])
+# 2. Developer points.
+groups <- jsonlite::fromJSON(args[[1]], simplifyVector = FALSE)
+accepted <- jsonlite::fromJSON(args[[2]], simplifyVector = FALSE)$groups
+names(accepted) <- vapply(accepted, `[[`, "", "name")
+points <- 0L
+for (group in groups) {
+  inputs <- developer_inputs(call_entry, group)
+  for (k in seq_along(group$points)) {
+    point <- group$points[[k]]
+    kept <- bytes(inputs)
+    result <- c(
+      list(point = point$point),
+      developer_point(call_entry, inputs, point)
+    )
+    expected <- accepted[[group$name]]$points[[k]]
+    if (!identical(result, expected)) {
+      stop("developer point differs: ", group$name, " ", point$point)
+    }
+    stopifnot(
+      identical(developer_point(call_entry, inputs, point), result[-1]),
+      identical(bytes(inputs), kept)
+    )
+    points <- points + 1L
+  }
+}
+cat("DEVELOPER_BIT_IDENTITY_PASS", length(groups), "groups", points, "points\n")
+
+# 3. Builder configurations against the package's Stan model.
+builders <- readRDS(args[[3]])
+in_stan_order <- function(x, order) {
+  out <- numeric(length(x))
+  out[order] <- x
+  out
+}
 for (name in names(builders)) {
   group <- builders[[name]]
-  mapping <- map_data(group$stan_data, group$data$delay_params_sample)
-  stopifnot(
-    identical(mapping$order, group$order),
-    identical(mapping$data, group$data)
-  )
-  prepared <- prepare(mapping$data)
+  prepared <- prepare(group$stan_data, group$data$delay_params_sample)
+  kept <- bytes(prepared)
   offsets <- numeric()
   for (point in group$points) {
-    before <- bytes(list(point$q, mapping$data, prepared))
-    result <- evaluate(point$q, mapping$data, prepared)
+    result <- log_prob(prepared, point$stan_q, gradient = TRUE)
+    stopifnot(identical(log_prob(prepared, point$stan_q), result$value))
     offsets <- c(offsets, point$value - result$value)
-    residual <- point$gradient - result$gradient - point$growth_attribution
-    stopifnot(
-      max(c(0, abs(residual))) <= 5e-7,
-      scaled(residual, numeric(length(residual))) <= 5e-7,
-      max(c(0, abs(residual) / (1 + abs(point$gradient)))) <= 2e-7
-    )
-    trajectories <- trajectory_cut(point$q, mapping$data, prepared)
-    stopifnot(identical(
-      names(trajectories),
-      c(
-        "R", "infections", "reports", "obs_reports",
-        "R_adj", "gen_R", "r"
-      )
-    ))
-    for (port in names(point$trajectories)) {
-      stopifnot(
-        length(trajectories[[port]]) ==
-          length(point$trajectories[[port]]),
-        scaled(
-          trajectories[[port]],
-          as.numeric(point$trajectories[[port]])
-        ) <= 1e-10
-      )
+    stan_gradient <- in_stan_order(point$gradient, group$order)
+    attribution <- in_stan_order(point$growth_attribution, group$order)
+    residual <- stan_gradient - result$gradient - attribution
+    if (max(c(0, abs(residual))) > 5e-7 ||
+      max(c(0, abs(residual) / (1 + abs(stan_gradient)))) > 2e-7) {
+      stop("gradient differs from Stan: ", name)
     }
-    stopifnot(identical(
-      names(point$oracle_trajectories), c("R_adj", "gen_R", "r")
-    ))
-    for (port in names(point$oracle_trajectories)) {
-      stopifnot(scaled(
-        trajectories[[port]], point$oracle_trajectories[[port]]
-      ) <= 1e-10)
+    paths <- trajectories(prepared, point$stan_q)
+    for (port in c("R", "infections", "reports", "obs_reports")) {
+      if (scaled(paths[[port]], as.numeric(point$trajectories[[port]])) >
+        1e-10) {
+        stop(port, " differs from Stan: ", name)
+      }
+    }
+    for (port in c("R_adj", "gen_R", "r")) {
+      if (scaled(paths[[port]], point$oracle_trajectories[[port]]) > 1e-10) {
+        stop(port, " differs from the oracle: ", name)
+      }
     }
     stopifnot(
-      identical(trajectory_cut(point$q, mapping$data, prepared), trajectories),
-      identical(evaluate(point$q, mapping$data, prepared), result),
-      identical(bytes(list(point$q, mapping$data, prepared)), before)
+      identical(log_prob(prepared, point$stan_q, gradient = TRUE), result),
+      identical(trajectories(prepared, point$stan_q), paths),
+      identical(bytes(prepared), kept)
     )
   }
-  stopifnot(diff(range(offsets)) <= 1e-9)
-  cat("BUILDER_PACKAGE_PASS", name, length(group$points), "points\n")
+  spread <- diff(range(offsets))
+  if (spread > 1e-9) {
+    stop("Stan minus the density is not constant: ", name)
+  }
+  cat(
+    "BUILDER_PACKAGE_PASS", name, length(group$points), "points spread",
+    format(spread, digits = 3), "\n"
+  )
 }
 
-# These malformed fields are all active at the selected point. Unused fields
-# remain model inputs; their contents do not become extra boundary constraints.
+# 4. Malformed input.
 group <- builders$matern32
-q <- group$points[[1]]$q
-data <- group$data
-prepared <- prepare(data)
-expected <- evaluate(q, data, prepared)
-bad <- function(expr) {
+upars <- group$points[[1]]$stan_q
+prepared <- prepare(group$stan_data, group$data$delay_params_sample)
+expected <- log_prob(prepared, upars, gradient = TRUE)
+refused <- function(expr) {
   caught <- tryCatch(
     {
       force(expr)
@@ -126,18 +129,27 @@ bad <- function(expr) {
     },
     error = function(e) TRUE
   )
-  stopifnot(caught, identical(evaluate(q, data, prepared), expected))
+  stopifnot(
+    caught,
+    identical(log_prob(prepared, upars, gradient = TRUE), expected)
+  )
 }
-short_basis <- within(prepared, basis <- numeric())
-bad(evaluate("wrong type", data, prepared))
-bad(evaluate(q[-length(q)], data, prepared))
-bad(evaluate(q, NULL, prepared))
-bad(evaluate(q, within(data, case_times <- integer()), prepared))
-bad(evaluate(q, within(data, week_effect <- NA_integer_), prepared))
-bad(evaluate(q, within(data, gp_on <- 2), prepared))
-bad(evaluate(q, data, short_basis))
-bad(evaluate(q, data, prepared["basis"]))
-bad(prepare(within(data, gp_M <- -1)))
-bad(trajectory_cut(q[-length(q)], data, prepared))
-bad(trajectory_cut(q, data, short_basis))
-cat("BOUNDARY_RECOVERY_PASS 11 cases; fits 0 chains 0\n")
+with_input <- function(name, value) {
+  inputs <- prepared
+  inputs$inputs[name] <- list(value)
+  inputs
+}
+refused(log_prob(prepared, "wrong type"))
+refused(log_prob(prepared, upars[-1]))
+refused(log_prob(prepared, c(upars, 0)))
+refused(log_prob(with_input("poisson_cases", integer()), upars))
+refused(log_prob(with_input("gp_basis", numeric()), upars))
+refused(log_prob(with_input("week_effect", NA_integer_), upars))
+refused(log_prob(with_input("gp_on", 2), upars))
+refused(log_prob(with_input("gp_M", 1.5), upars))
+refused(prepare(within(group$stan_data, M <- -1)))
+refused(prepare(group$stan_data[setdiff(names(group$stan_data), "cases")]))
+refused(prepare(within(group$stan_data, prior_dist[1] <- 7L)))
+refused(trajectories(prepared, upars[-1]))
+refused(trajectories(with_input("gp_basis", numeric()), upars))
+cat("BOUNDARY_RECOVERY_PASS 13 cases; fits 0 chains 0\n")
