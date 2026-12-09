@@ -12,16 +12,22 @@
 #    attribution residual is below 5e-7 absolute and 2e-7 scaled, and the
 #    trajectories are within 1e-10 of Stan's (R, infections, reports,
 #    obs_reports) or of the R oracle (R_adj, gen_R, r).
-# 4. Malformed input is refused with an R error, after which the same call
+# 4. At points of real estimate_secondary configurations, built by the
+#    package's own builders (evidence/secondary/make_points.R), the private
+#    R interface matches the package's Stan model: Stan minus the density is
+#    constant per configuration (spread < 1e-9), the gradient is within 5e-7
+#    absolute and 2e-7 scaled of Stan's, and the secondary series within
+#    1e-10 of Stan's.
+# 5. Malformed input is refused with an R error, after which the same call
 #    gives the same result.
 #
 # The helpers come in as a file, so the check also runs where only its
 # inputs are present (RK's check_binary.py).
 # Usage:
 #   Rscript check_installed.R DEVELOPER_POINTS.R COMPILED_INPUTS.json \
-#     DEVELOPER_BITS.json BUILDER_ATTRIBUTED.rds
+#     DEVELOPER_BITS.json BUILDER_ATTRIBUTED.rds SECONDARY_POINTS.rds...
 args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) == 4L)
+stopifnot(length(args) >= 5L)
 source(args[[1]])
 args <- args[-1]
 suppressPackageStartupMessages(library(EpiNow2))
@@ -116,7 +122,44 @@ for (name in names(builders)) {
   )
 }
 
-# 4. Malformed input.
+# 4. estimate_secondary builder configurations against the package's Stan
+# model.
+secondary <- do.call(c, lapply(args[-(1:3)], readRDS))
+for (name in names(secondary)) {
+  group <- secondary[[name]]
+  prepared <- prepare(group$stan_data, model = "estimate_secondary")
+  kept <- bytes(prepared)
+  offsets <- numeric()
+  for (point in group$points) {
+    result <- log_prob(prepared, point$stan_q, gradient = TRUE)
+    stopifnot(identical(log_prob(prepared, point$stan_q), result$value))
+    offsets <- c(offsets, point$stan_value - result$value)
+    residual <- point$stan_gradient - result$gradient
+    if (max(c(0, abs(residual))) > 5e-7 ||
+      max(c(0, abs(residual) / (1 + abs(point$stan_gradient)))) > 2e-7) {
+      stop("gradient differs from Stan: ", name)
+    }
+    paths <- trajectories(prepared, point$stan_q)
+    if (scaled(paths$secondary, as.numeric(point$stan_secondary)) > 1e-10) {
+      stop("secondary differs from Stan: ", name)
+    }
+    stopifnot(
+      identical(log_prob(prepared, point$stan_q, gradient = TRUE), result),
+      identical(trajectories(prepared, point$stan_q), paths),
+      identical(bytes(prepared), kept)
+    )
+  }
+  spread <- diff(range(offsets))
+  if (spread > 1e-9) {
+    stop("Stan minus the density is not constant: ", name)
+  }
+  cat(
+    "SECONDARY_PACKAGE_PASS", name, length(group$points), "points spread",
+    format(spread, digits = 3), "\n"
+  )
+}
+
+# 5. Malformed input.
 group <- builders$matern32
 upars <- group$points[[1]]$stan_q
 prepared <- prepare(group$stan_data, group$data$delay_params_sample)
@@ -134,15 +177,18 @@ refused <- function(expr) {
     identical(log_prob(prepared, upars, gradient = TRUE), expected)
   )
 }
+# An entry ignores an input it does not take, so a case naming one would test
+# nothing: the name must be one of the prepared inputs.
 with_input <- function(name, value) {
   inputs <- prepared
+  stopifnot(name %in% names(inputs$inputs))
   inputs$inputs[name] <- list(value)
   inputs
 }
 refused(log_prob(prepared, "wrong type"))
 refused(log_prob(prepared, upars[-1]))
 refused(log_prob(prepared, c(upars, 0)))
-refused(log_prob(with_input("poisson_cases", integer()), upars))
+refused(log_prob(with_input("observations.poisson_cases", integer()), upars))
 refused(log_prob(with_input("gp_basis", numeric()), upars))
 refused(log_prob(with_input("week_effect", NA_integer_), upars))
 refused(log_prob(with_input("gp_on", 2), upars))
@@ -152,4 +198,18 @@ refused(prepare(group$stan_data[setdiff(names(group$stan_data), "cases")]))
 refused(prepare(within(group$stan_data, prior_dist[1] <- 7L)))
 refused(trajectories(prepared, upars[-1]))
 refused(trajectories(with_input("gp_basis", numeric()), upars))
-cat("BOUNDARY_RECOVERY_PASS 13 cases; fits 0 chains 0\n")
+refused(prepare(group$stan_data, model = "estimate_secondary"))
+refused(prepare(group$stan_data, model = "estimate_truncation"))
+secondary_group <- secondary[[1]]
+secondary_upars <- secondary_group$points[[1]]$stan_q
+secondary_prepared <- prepare(secondary_group$stan_data,
+  model = "estimate_secondary"
+)
+refused(log_prob(secondary_prepared, secondary_upars[-1]))
+refused(trajectories(secondary_prepared, secondary_upars, which = "R"))
+refused(prepare(
+  secondary_group$stan_data[setdiff(names(secondary_group$stan_data), "obs")],
+  model = "estimate_secondary"
+))
+refused(prepare(secondary_group$stan_data, 1, model = "estimate_secondary"))
+cat("BOUNDARY_RECOVERY_PASS 19 cases; fits 0 chains 0\n")

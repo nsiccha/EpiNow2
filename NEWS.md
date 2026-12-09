@@ -35,6 +35,10 @@
   preparation and trajectories to the package as private C, generated with
   ReactiveKernels and static Enzyme. It adds no exported function or option,
   and `estimate_infections()` still fits with Stan.
+- Added `estimate_secondary()`'s model to the developer RK model's private
+  compiled C, sharing its delay, observation and parameter components with
+  the infections model. It adds no exported function or option, and
+  `estimate_secondary()` still fits with Stan.
 
 ## Bug fixes
 
@@ -78,6 +82,10 @@
   ReactiveKernels' R bindings.
 - Extended the developer RK model's checks against Stan to the day-of-week
   effect, now that ReactiveKernelsPPL samples Stan's simplex coordinates.
+- Added developer evidence that the RK source's secondary model matches
+  `estimate_secondary()`'s Stan model in density and gradient, and that its
+  cuts reproduce the deterministic outputs of `simulate_infections()` and
+  `simulate_secondary()`.
 - Checked the developer RK model's compiled gradient, from static Enzyme
   through portable C called from R, against Stan's reference points.
 - Documented how another ReactiveKernelsPPL program with its own priors
