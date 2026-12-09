@@ -59,6 +59,30 @@ counts as orange dots. A table view lists every value. The page also shows:
     `{ dateOrder: "dmy" }` or `{ dateOrder: "mdy" }`. The returned
     `detected` field says how the file was read, for example
     "semicolon-separated, day/month/year dates, decimal comma".
+  - `csvToLineList(csvText)` reads a line list for a censored-delay fit, one
+    case per row, with the same CSV rules: a primary event date (such as
+    symptom onset), a secondary event date (such as notification or a
+    laboratory result), and optionally a zone, each event's window in days
+    (default 1) and the observation date. Header aliases include epidist's
+    (`pdate_lwr`, `sdate_lwr`, `obs_date`) and French names
+    (`zone_de_sante`, `date_debut_symptomes`, `date_notification`). Every
+    date column shares one day/month order. The observation date is
+    epidist's `obs_date`, the first day the list does not cover; without that
+    column it is the latest end of a secondary window, as in
+    `as_epidist_linelist_data()`. Rows epidist's marginal model cannot use
+    are returned in `refused` with a reason from `LINE_LIST_REFUSALS` rather
+    than read: a missing or unreadable date, zone or window, a secondary
+    event before its primary event, or a secondary window ending after the
+    observation date.
+  - `lineListToDelayRows(rows)` merges those cases into unique
+    `(zone, delay, pwindow, swindow, obs_time)` rows with a count `n`,
+    measured in days from the start of the primary window as epidist's
+    `delay_lwr` and `relative_obs_time` are. These are the data of BRM's
+    `weighted(double_interval_censored(dist; primary_event =
+    Uniform(0, pwindow), upper = obs_time, interval = swindow), fweights(n))`.
+  - `node inst/dev/rk/browser/test_line_list.mjs` checks the refusals, the
+    merge, the default observation date, French-locale exports and the
+    day/month order.
   - `prepareEpiNow2Data(...)`, `prepareInputs(...)` and `presetToOptions(...)`
     expose both the full option-builder surface and the `{ data, axis }`
     WebAssembly runner input record for parametric or pre-discretized delay
