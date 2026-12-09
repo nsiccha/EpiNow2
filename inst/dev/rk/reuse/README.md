@@ -212,13 +212,20 @@ referee's Stan simplex transform:
 
 ## Known limitations
 
-- **The generation interval's far tail at short delays.**
+- **Far-tail masses of short or narrow delays.**
   `parametric_delay_pmf` takes each mass, as upstream does, as an increment
-  of the censored CDF. When the delay's mean is a fraction of a day, the
-  far-tail masses fall below the rounding error of a CDF near 1. At a gamma
-  shape of 0.45 and rate of 2.5 (mean 0.18 days) the lag-14 mass has a
-  relative error of 21. With the shape nudged by 1e-6 there, every mass is
-  NaN and the density −Inf, where the referee is finite. The tail reaches
+  of the censored CDF. When that CDF is within rounding of 1 inside the
+  window, as for a delay whose mean is a fraction of a day or a narrow one
+  such as a lognormal with sdlog below about 0.15, the far-tail masses fall
+  below its rounding error. At a gamma shape of 0.45 and rate of 2.5 (mean
+  0.18 days) the lag-14 mass of 1.9e-16 comes out between 0 and 7e-15 as
+  the shape moves by 1e-9, and every mass is within 1e-14 of the referee
+  (RK `0131568fe`). Rounding can also make the log CDF fall from one day to
+  the next or rise above 0. The kernel then caps it at 0 and gives that day
+  no mass, as primarycensored does after 1.6.0
+  ([epinowcast/primarycensored#396](https://github.com/epinowcast/primarycensored/pull/396)),
+  where Stan's `log_diff_exp` in EpiNow2's vendored 1.6.0 gives NaN, and
+  with it a NaN in every expected report. The tail reaches
   the density only through infections far from the posterior: at the two
   FlatPPL points it gives the infections of the last 20 and 28 days relative
   errors up to 5.7 and 7.9, and the density relative errors of 2.0e-15 and
