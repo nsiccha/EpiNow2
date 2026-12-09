@@ -97,6 +97,11 @@ result <- list(
     "EpiNow2",
     lib.loc = dirname(getNamespaceInfo(ns, "path"))
   )$Version),
+  # R/rk.R decides which fields `inputs` has; test_prepare_data.mjs refuses
+  # this file once R/rk.R no longer has this hash.
+  sources = list("R/rk.R" = digest::digest(
+    file = file.path(source_dir, "R", "rk.R"), algo = "sha256"
+  )),
   first_date = format(last - observed_days + 1),
   observed_days = observed_days,
   horizon = s$horizon,

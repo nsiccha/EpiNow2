@@ -298,8 +298,26 @@ function applyDefaultCdfMax(spec, defaultCdfMax) {
 
 // --- Option constructors matching R/opts.R ---
 
+// R's check_generation_time(): the renewal equation has no zero generation
+// time, so a nonparametric generation time with mass at lag 0 (at its prior
+// mean, for an estimated one) is refused, unless another component is not
+// nonparametric.
+function checkGenerationTime(spec) {
+  const components = spec.kind === "multi_dist_spec" ? spec.components : [spec];
+  const nonzeroFirst = components.map((c) =>
+    c.dist === "nonparametric" && (c.alpha ? c.alpha[0] : c.pmf[0]) > 0,
+  );
+  if (nonzeroFirst.every(Boolean)) {
+    throw new RangeError(
+      "Nonparametric generation times must have zero as first element: zero generation times are not supported by the model.",
+    );
+  }
+}
+
 export function gtOpts(dist = Fixed(1), { defaultCdfMax = 0.999, weightPrior = true } = {}) {
-  return { optType: "gt_opts", spec: applyDefaultCdfMax(dist, defaultCdfMax), weightPrior };
+  const spec = applyDefaultCdfMax(dist, defaultCdfMax);
+  checkGenerationTime(spec);
+  return { optType: "gt_opts", spec, weightPrior };
 }
 
 export function delayOpts(dist = Fixed(0), { defaultCdfMax = 0.999, weightPrior = true } = {}) {
@@ -1661,6 +1679,9 @@ export function prepareEpiNow2Data({
     gp_stationary: gpStationary,
     obs_scale: obsScale,
     any_accumulate: anyAccumulate,
+    // estimate_infections scales its initial infections back by the growth
+    // rate, as R/rk.R sets it.
+    initial_as_scale: true,
   };
 
   // Float64Array-backed view for direct ReactiveKernels `cpp_wasm_bindings` invocation
@@ -1866,9 +1887,36 @@ export function dataToJSON(data) {
   return out;
 }
 
+// A preset PMF's optional `pmf_support` ("lo..hi") names the lags its entries
+// cover. NonParametric starts at lag 0, so a PMF from lag lo gets lo leading
+// zeros; without `pmf_support` the PMF starts at lag 0.
+function presetPmf(entry, what) {
+  const pmf = Array.from(entry.pmf, Number);
+  if (entry.pmf_support == null) return pmf;
+  const m = /^(-?\d+)\.\.(-?\d+)$/.exec(String(entry.pmf_support));
+  if (!m) {
+    throw new TypeError(`${what}.pmf_support must read "lo..hi", not ${JSON.stringify(entry.pmf_support)}`);
+  }
+  const lo = Number(m[1]);
+  const hi = Number(m[2]);
+  if (lo < 0) {
+    throw new RangeError(`${what}.pmf_support starts at lag ${lo}; a nonparametric distribution starts at lag 0`);
+  }
+  if (hi - lo + 1 !== pmf.length) {
+    throw new RangeError(
+      `${what}.pmf has ${pmf.length} entries, but its pmf_support ${entry.pmf_support} covers ${hi - lo + 1} lags`,
+    );
+  }
+  return [...new Array(lo).fill(0), ...pmf];
+}
+
 /**
- * Converts a JSON delay preset `{ generation_time: { pmf }, delays: [{ pmf }], truncation?: { pmf } | null }`
- * into option objects accepted by `prepareEpiNow2Data`.
+ * Converts a JSON delay preset `{ generation_time: { pmf, pmf_support? },
+ * delays: [{ pmf, pmf_support? }], truncation?: { pmf, pmf_support? } | null,
+ * truncation_enabled? }` into option objects accepted by `prepareEpiNow2Data`.
+ * Each PMF is placed at the lags its `pmf_support` ("lo..hi") states, or from
+ * lag 0 without one. The truncation is used unless `truncation_enabled` is
+ * `false`.
  */
 export function presetToOptions(
   preset,
@@ -1881,12 +1929,16 @@ export function presetToOptions(
   } = {},
 ) {
   if (!preset || typeof preset !== "object" || !preset.generation_time?.pmf) {
-    throw new TypeError("presetToOptions expects { generation_time: { pmf }, delays?: [{ pmf }], truncation?: { pmf } | null }");
+    throw new TypeError(
+      "presetToOptions expects { generation_time: { pmf, pmf_support? }, delays?: [{ pmf, pmf_support? }], truncation?: { pmf, pmf_support? } | null, truncation_enabled? }",
+    );
   }
-  const gt = gtOpts(NonParametric(preset.generation_time.pmf));
-  const delComps = (preset.delays ?? []).map((d) => NonParametric(d.pmf));
+  const gt = gtOpts(NonParametric(presetPmf(preset.generation_time, "generation_time")));
+  const delComps = (preset.delays ?? []).map((d, i) => NonParametric(presetPmf(d, `delays[${i}]`)));
   const del = delComps.length ? delayOpts(convolveSpecs(...delComps)) : delayOpts(null);
-  const tr = preset.truncation?.pmf ? truncOpts(NonParametric(preset.truncation.pmf)) : truncOpts(null);
+  const tr = preset.truncation_enabled !== false && preset.truncation?.pmf
+    ? truncOpts(NonParametric(presetPmf(preset.truncation, "truncation")))
+    : truncOpts(null);
   return {
     generationTime: gt,
     delays: del,
