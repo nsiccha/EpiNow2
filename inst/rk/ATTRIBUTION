@@ -1,0 +1,20 @@
+The compiled model in src/rk_kernel.c, src/rk_kernel.h, src/rk_bindings.c
+and src/rk_exports.cpp is generated from a ReactiveKernelsPPL program in
+EpiNow2's source repository (inst/dev/rk/generated/primary.jl), which
+restates EpiNow2's own model (MIT, EpiForecasts). Its growth-rate Newton
+iteration follows R_to_r.hpp and CDCgov/Rt-without-renewal code under
+Apache-2.0 (licences/Apache-2.0-LICENSE.txt).
+
+ReactiveKernels generated the program's C++ and its R bindings
+(licences/ReactiveKernels-LICENSE.txt). Static Enzyme differentiated the
+density to give its gradient. For six functions it applied the derivative
+rules ReactiveKernels generates and registers with it instead of
+differentiating their implementation: the log gamma function, the log rising
+factorial, the logs of the lower and upper regularised incomplete gamma
+functions, log(1 + exp(x)) and a bounded affine logistic map. LLVM-CBE
+translated the result to C (licences/LLVM-CBE-LICENSE.txt). The generated
+files are kept unchanged; rk_kernel.c needs only the C standard library.
+
+NOTICE carries the notice of the Boost.Math code the generated source uses.
+manifest.json and provenance.json record the exact inputs and tools;
+inst/dev/rk/package/vendor.sh in the source repository regenerates them.

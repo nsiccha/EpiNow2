@@ -1,0 +1,59 @@
+{
+  "generator": "ReactiveKernels benchmark/cpp_export/vendor.py",
+  "package": "EpiNow2",
+  "name": "rk",
+  "reactivekernels": {
+    "version": "0.1.575",
+    "tools": {
+      "export.py": "7412e9daaaefca448510306dba08fc90c4505d75a476c1d875737af4647b6004",
+      "vendor.py": "ac011f1b2a97feae55779081298d17991c2f587c3a711153c197024fe43b2f10"
+    },
+    "commit": "ac64db57b92291893ba41feb138014108c3c51dd",
+    "dirty": false
+  },
+  "export": {
+    "manifest_sha256": "bab8d3975ea10d9ccaeb99ae234090cf98d02f350deac766b9b3dbc53e093476",
+    "input_sha256": "c42d06decf60acf255fd4c65fa6901c5db4b24b832a79f5d3d982cb0964511c9",
+    "enzyme_plugin_sha256": "c1f475292ab9b441572c939390c2e5ff10dc170d784f6189a26ed1a9c3e45cf9",
+    "versions": {
+      "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-21/bin\n",
+      "opt": "Ubuntu LLVM version 21.1.8\n  Optimized build.\n  Default target: x86_64-pc-linux-gnu\n  Host CPU: znver5\n",
+      "cbe": "Ubuntu LLVM version 22.1.2\n  Optimized build.\n\n  Registered Targets:\n    aarch64     - AArch64 (little endian)\n    aarch64_32  - AArch64 (little endian ILP32)\n    aarch64_be  - AArch64 (big endian)\n    amdgcn      - AMD GCN GPUs\n    arm         - ARM\n    arm64       - ARM64 (little endian)\n    arm64_32    - ARM64 (little endian ILP32)\n    armeb       - ARM (big endian)\n    avr         - Atmel AVR Microcontroller\n    bpf         - BPF (host endian)\n    bpfeb       - BPF (big endian)\n    bpfel       - BPF (little endian)\n    c           - C backend\n    hexagon     - Hexagon\n    lanai       - Lanai\n    loongarch32 - 32-bit LoongArch\n    loongarch64 - 64-bit LoongArch\n    m68k        - Motorola 68000 family\n    mips        - MIPS (32-bit big endian)\n    mips64      - MIPS (64-bit big endian)\n    mips64el    - MIPS (64-bit little endian)\n    mipsel      - MIPS (32-bit little endian)\n    msp430      - MSP430 [experimental]\n    nvptx       - NVIDIA PTX 32-bit\n    nvptx64     - NVIDIA PTX 64-bit\n    ppc32       - PowerPC 32\n    ppc32le     - PowerPC 32 LE\n    ppc64       - PowerPC 64\n    ppc64le     - PowerPC 64 LE\n    r600        - AMD GPUs HD2XXX-HD6XXX\n    riscv32     - 32-bit RISC-V\n    riscv32be   - 32-bit big endian RISC-V\n    riscv64     - 64-bit RISC-V\n    riscv64be   - 64-bit big endian RISC-V\n    sparc       - Sparc\n    sparcel     - Sparc LE\n    sparcv9     - Sparc V9\n    spirv       - SPIR-V Logical\n    spirv32     - SPIR-V 32-bit\n    spirv64     - SPIR-V 64-bit\n    systemz     - SystemZ\n    thumb       - Thumb\n    thumbeb     - Thumb (big endian)\n    ve          - VE\n    wasm32      - WebAssembly 32-bit\n    wasm64      - WebAssembly 64-bit\n    x86         - 32-bit X86: Pentium-Pro and above\n    x86-64      - 64-bit X86: EM64T and AMD64\n    xcore       - XCore\n    xtensa      - Xtensa 32\n"
+    },
+    "tool_sha256": {
+      "clang": "412bbe8c60571a1eb06f48fde89635033621caeb01a9b4ee76d46711bae8e932",
+      "opt": "f3a0c71473eb573797c003382bbe096e6a6468f4da5caf406246f2dbb5e86531",
+      "cbe": "7066cb086e6ee67030c8f45a9f3f7a51de40dfb7dd33d8beabb6bfc720cf4b92"
+    },
+    "artifacts": {
+      "translation-unit.ii": "63a3577de8138db561d4767825b3f2541d7e96e059198552d2848f7f0ee70094",
+      "primal.ll": "414a216ba6b3408ffbcf7d2482958c5a8f0433d9e29250c84a89d0a9bdc693c1",
+      "enzyme.ll": "768075d5fa9edb7336d1b6427653100f86f80f133e00f158232cc577e51d515a",
+      "optimized.ll": "fcdfa9033f89ac0ac6bd076169111b0c91fa890f973db9c02641f4307c40b20b",
+      "kernel.c": "36d34cc438bf08c29fa77a5f7cbd22970e99eafdc0b00a2b376bbe0388df80b0",
+      "kernel.h": "bde0104859c528cbdcf7aa1f7c3aba243f9e27bd1ab8ccabddb424db0eef1534"
+    }
+  },
+  "files": {
+    "inst/rk/NOTICE": "a0d452c540107dd80de5d67fcbbf176b9e4a44726b5d3265c4ef52fa1aa47d1b",
+    "inst/rk/licences/Apache-2.0-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "inst/rk/licences/LLVM-CBE-LICENSE.txt": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
+    "inst/rk/licences/ReactiveKernels-LICENSE.txt": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
+    "inst/rk/manifest.json": "bab8d3975ea10d9ccaeb99ae234090cf98d02f350deac766b9b3dbc53e093476",
+    "src/rk_bindings.c": "182b3dc90d90e092ca7b60bf6acda4c02c063bc645592df15357eeecae9d3bfd",
+    "src/rk_exports.cpp": "b94d4dad83963816c265bda9ac29161131d1f6577ae15e0f450f403f645db59e",
+    "src/rk_kernel.c": "36d34cc438bf08c29fa77a5f7cbd22970e99eafdc0b00a2b376bbe0388df80b0",
+    "src/rk_kernel.h": "bde0104859c528cbdcf7aa1f7c3aba243f9e27bd1ab8ccabddb424db0eef1534"
+  },
+  "consumer": {
+    "model": {
+      "path": "inst/dev/rk/generated/primary.jl",
+      "sha256": "25f807a578474eb9401e33716b75ce71d507bdc336b738608eea3e5c52619091",
+      "last_commit": "c87903e0a67a40e62769a4f0f4b3d785b6f42783"
+    },
+    "program": "epinow2",
+    "bound_to": "od_halfnormal_matern32",
+    "enzyme_jl_dogfood": "0dfbbbbc30ef29e4a833c286f19b7ff1eb6394d1",
+    "static_enzyme_plugin_sha256": "c1f475292ab9b441572c939390c2e5ff10dc170d784f6189a26ed1a9c3e45cf9"
+  }
+}

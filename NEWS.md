@@ -31,6 +31,10 @@
 - The README commits-since badge now tracks the latest release automatically.
 - The approximate Gaussian process settings can now be chosen from any lengthscale prior with fixed parameters and an analytic CDF, such as `Weibull()`, using the truncation-aware `quantile()` and `cdf()` from `distspec` (EpiNow2 now requires `distspec` >= 0.3.0).
 - Renamed the Stan convolution index helpers to `xlen_conv_indices()` and `len_conv_indices()`, and the prior distribution error now names the allowed values.
+- Added the developer RK model's compiled density, gradient, data
+  preparation and trajectories to the package as private C, generated with
+  ReactiveKernels and static Enzyme. It adds no exported function or option,
+  and `estimate_infections()` still fits with Stan.
 
 ## Bug fixes
 
