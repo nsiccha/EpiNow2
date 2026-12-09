@@ -517,5 +517,5 @@
     }
   ],
   "errors": [],
-  "failures": "refusal observed counts emptied accepted by epinow2_secondary_lp_gradient"
+  "failures": []
 }

@@ -1,0 +1,521 @@
+{
+  "gradient_checked": true,
+  "worst": {
+    "oracle_value_scaled": 2.00296117782893e-13,
+    "finite_difference_scaled": 1.97172205908201e-06,
+    "attribution_abs_residual": 2.53175258535521e-11,
+    "attribution_scaled_residual": 4.37081577954343e-12,
+    "native_value_scaled": 1.80241733548673e-13,
+    "native_gradient_scaled": 1.07112340772096e-13,
+    "cut_secondary_scaled": 8.19025149602805e-15,
+    "stan_minus_model_spread": 1.45519152283669e-11
+  },
+  "results": [
+    {
+      "name": "incidence_poisson",
+      "spread": 9.09494701772928e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -1757.02012705854,
+          "gradient": [136.092675938992, -28.1179314539864],
+          "residual_abs": 9.9475983006414e-13,
+          "residual_scaled": 7.25611213911099e-15,
+          "fd_scaled": 2.47484270710099e-08,
+          "oracle_scaled": 2.58670161898164e-16,
+          "native_difference": {
+            "value": 2.58670161898164e-16,
+            "gradient": 4.56098477315549e-15
+          },
+          "cut_differences": {
+            "secondary": 5.2649123119763e-15
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -1765.86480997337,
+          "gradient": [280.60761615047, 125.868839176386],
+          "residual_abs": 5.6843418860808e-13,
+          "residual_scaled": 4.48048703131731e-15,
+          "fd_scaled": 1.79862307928294e-09,
+          "oracle_scaled": 1.15818882544835e-15,
+          "native_difference": {
+            "value": 0,
+            "gradient": 2.22038599671532e-15
+          },
+          "cut_differences": {
+            "secondary": 8.19025149602805e-15
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -1761.22642367981,
+          "gradient": [-45.8159406273255, -245.426507255071],
+          "residual_abs": 6.3948846218409e-13,
+          "residual_scaled": 1.3659630750019e-14,
+          "fd_scaled": 1.05442295901916e-08,
+          "oracle_scaled": 3.87079104684696e-16,
+          "native_difference": {
+            "value": 5.16105472912928e-16,
+            "gradient": 1.21418940000171e-15
+          },
+          "cut_differences": {
+            "secondary": 7.03209658191561e-15
+          }
+        }
+      ]
+    },
+    {
+      "name": "incidence_negbin_scaled",
+      "spread": 8.81072992342524e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -146.999806447171,
+          "gradient": [57.3619234544173, 39.9496258605599, 57.2896236317549, -21.7821137388294],
+          "residual_abs": 4.2632564145606e-14,
+          "residual_scaled": 1.87131732526397e-15,
+          "fd_scaled": 1.91475682584335e-08,
+          "oracle_scaled": 3.07262125406082e-15,
+          "native_difference": {
+            "value": 6.14524250812166e-15,
+            "gradient": 3.11886220877329e-15
+          },
+          "cut_differences": {
+            "secondary": 7.24831806542343e-15
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -156.357942935527,
+          "gradient": [198.877853706037, 180.437674105028, 55.4163018298692, -22.649381646586],
+          "residual_abs": 8.5265128291212e-14,
+          "residual_scaled": 3.00448758609582e-15,
+          "fd_scaled": 1.01376744120338e-08,
+          "oracle_scaled": 2.52865489089855e-15,
+          "native_difference": {
+            "value": 0,
+            "gradient": 0
+          },
+          "cut_differences": {
+            "secondary": 3.00972370543376e-15
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -149.689202542988,
+          "gradient": [-119.514233656998, -158.734965885411, 59.6897268403234, -20.7236265092048],
+          "residual_abs": 1.03028696685215e-13,
+          "residual_scaled": 4.74270245078823e-15,
+          "fd_scaled": 9.98236897788236e-09,
+          "oracle_scaled": 3.77222905832236e-15,
+          "native_difference": {
+            "value": 0,
+            "gradient": 3.2708292764057e-16
+          },
+          "cut_differences": {
+            "secondary": 4.5025319577866e-15
+          }
+        }
+      ]
+    },
+    {
+      "name": "prevalence_negbin",
+      "spread": 4.57589521829505e-12,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -204.666948640669,
+          "gradient": [7.09561080109624, -34.4846716642865],
+          "residual_abs": 2.41584530158434e-13,
+          "residual_scaled": 6.80813767826343e-15,
+          "fd_scaled": 1.97172205908201e-06,
+          "oracle_scaled": 1.46622653299287e-13,
+          "native_difference": {
+            "value": 1.41509516473581e-13,
+            "gradient": 3.40406883913168e-15
+          },
+          "cut_differences": {
+            "secondary": 1.71608899834194e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -203.663964643372,
+          "gradient": [7.60656036065774, -34.2829757236854],
+          "residual_abs": 4.9737991503207e-14,
+          "residual_scaled": 1.40968811397101e-15,
+          "fd_scaled": 6.1367788295866e-07,
+          "oracle_scaled": 1.54284703866682e-13,
+          "native_difference": {
+            "value": 1.42203003383871e-13,
+            "gradient": 1.69162573676519e-14
+          },
+          "cut_differences": {
+            "secondary": 0
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -205.957142936691,
+          "gradient": [6.35980526883591, -34.7410645042862],
+          "residual_abs": 7.8159700933611e-14,
+          "residual_scaled": 2.18683192617942e-15,
+          "fd_scaled": 3.95795275206832e-07,
+          "oracle_scaled": 1.51201846135129e-13,
+          "native_difference": {
+            "value": 1.40627330102063e-13,
+            "gradient": 8.34972189995771e-15
+          },
+          "cut_differences": {
+            "secondary": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "no_delay_fixed_scale",
+      "spread": 5.11590769747272e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -117.895783579902,
+          "gradient": -12.5388745373335,
+          "residual_abs": 3.01980662698043e-13,
+          "residual_scaled": 2.23047094398668e-14,
+          "fd_scaled": 4.62819566728923e-08,
+          "oracle_scaled": 3.34666142099355e-15,
+          "native_difference": {
+            "value": 0,
+            "gradient": 2.49287929033812e-15
+          },
+          "cut_differences": {
+            "secondary": 0
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -117.484748661519,
+          "gradient": -11.8868693365733,
+          "residual_abs": 6.71462885293295e-13,
+          "residual_scaled": 5.21044225526233e-14,
+          "fd_scaled": 5.39445036057836e-08,
+          "oracle_scaled": 1.43925913257904e-15,
+          "native_difference": {
+            "value": 0,
+            "gradient": 0
+          },
+          "cut_differences": {
+            "secondary": 0
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -118.440778790886,
+          "gradient": -13.3708496688163,
+          "residual_abs": 2.78888023785839e-13,
+          "residual_scaled": 1.94065090243768e-14,
+          "fd_scaled": 1.1157318102924e-08,
+          "oracle_scaled": 7.73358618253264e-15,
+          "native_difference": {
+            "value": 0,
+            "gradient": 4.44990015845576e-15
+          },
+          "cut_differences": {
+            "secondary": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "depletion_clamped",
+      "spread": 2.8421709430404e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -143.267592927933,
+          "gradient": [-74.8954218065399, 15.6175388450098, -87.667320164843, 4.82815325182881],
+          "residual_abs": 1.64259716939341e-11,
+          "residual_scaled": 2.81838362586401e-12,
+          "fd_scaled": 7.55181771801229e-08,
+          "oracle_scaled": 3.34911708520865e-15,
+          "native_difference": {
+            "value": 0,
+            "gradient": 1.93540997341686e-14
+          },
+          "cut_differences": {
+            "secondary": 4.14346935017028e-16
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -145.672083778965,
+          "gradient": [66.511191141099, 158.524779460702, -93.3544661907369, 4.84031958573172],
+          "residual_abs": 6.16573458955827e-12,
+          "residual_scaled": 1.05571869810482e-12,
+          "fd_scaled": 2.85499690716683e-07,
+          "oracle_scaled": 7.75108901384004e-16,
+          "native_difference": {
+            "value": 0,
+            "gradient": 9.1246214183552e-15
+          },
+          "cut_differences": {
+            "secondary": 1.66431271682694e-15
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -154.727023943232,
+          "gradient": [-251.544110985084, -186.291165244855, -91.7637493715417, 4.79240286720253],
+          "residual_abs": 2.53175258535521e-11,
+          "residual_scaled": 4.37081577954343e-12,
+          "fd_scaled": 7.69336644424029e-08,
+          "oracle_scaled": 4.92776484896189e-15,
+          "native_difference": {
+            "value": 0,
+            "gradient": 1.05801188840488e-14
+          },
+          "cut_differences": {
+            "secondary": 8.72305736790733e-16
+          }
+        }
+      ]
+    },
+    {
+      "name": "current_only",
+      "spread": 4.83169060316868e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -126.968007541968,
+          "gradient": [42.8074736758607, -2.11196011255717, -73.8197712217172, -12.8840080418231],
+          "residual_abs": 5.15143483426073e-14,
+          "residual_scaled": 3.71033697095461e-15,
+          "fd_scaled": 5.82169951598664e-08,
+          "oracle_scaled": 2.2210011686775e-15,
+          "native_difference": {
+            "value": 0,
+            "gradient": 8.95598579195938e-16
+          },
+          "cut_differences": {
+            "secondary": 0
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -133.408593989135,
+          "gradient": [184.174599123587, 142.872333663051, -68.5366737734507, -14.448803777841],
+          "residual_abs": 1.66977542903624e-13,
+          "residual_scaled": 1.08084448028996e-14,
+          "fd_scaled": 2.91746700277676e-08,
+          "oracle_scaled": 1.48020271701459e-15,
+          "native_difference": {
+            "value": 0,
+            "gradient": 2.04364890410213e-16
+          },
+          "cut_differences": {
+            "secondary": 0
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -133.630217939376,
+          "gradient": [-133.901433133797, -207.006392430774, -80.8504250975025, -10.8307535605325],
+          "residual_abs": 2.8244073746464e-13,
+          "residual_scaled": 2.38734359582012e-14,
+          "fd_scaled": 1.39488820339519e-08,
+          "oracle_scaled": 2.95553210947658e-15,
+          "native_difference": {
+            "value": 0,
+            "gradient": 2.85280052330713e-15
+          },
+          "cut_differences": {
+            "secondary": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "current_subtracted",
+      "spread": 1.45519152283669e-11,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -161.189932778282,
+          "gradient": [-1.2391480910864, -19.5764216102498],
+          "residual_abs": 7.85860265750671e-12,
+          "residual_scaled": 3.8192270776543e-13,
+          "fd_scaled": 2.64372173234047e-07,
+          "oracle_scaled": 2.00296117782893e-13,
+          "native_difference": {
+            "value": 1.79442891172071e-13,
+            "gradient": 2.19277504006284e-14
+          },
+          "cut_differences": {
+            "secondary": 0
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -160.471097085735,
+          "gradient": [0.126421929097005, -18.9403795451722],
+          "residual_abs": 1.22568621918617e-12,
+          "residual_scaled": 6.14675471151125e-14,
+          "fd_scaled": 7.66942464092411e-07,
+          "oracle_scaled": 1.43454114103675e-13,
+          "native_difference": {
+            "value": 1.80241733548673e-13,
+            "gradient": 2.45870188460459e-14
+          },
+          "cut_differences": {
+            "secondary": 0
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -162.189245431246,
+          "gradient": [-3.14394304623036, -20.3602615035308],
+          "residual_abs": 2.28794760914752e-12,
+          "residual_scaled": 1.07112340772096e-13,
+          "fd_scaled": 6.29280146221243e-07,
+          "oracle_scaled": 1.41247091909449e-13,
+          "native_difference": {
+            "value": 1.78344046997881e-13,
+            "gradient": 1.07112340772096e-13
+          },
+          "cut_differences": {
+            "secondary": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "missing_burn_in",
+      "spread": 5.6843418860808e-13,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": -99.5339091481433,
+          "gradient": [-8.21579139817739, -76.4616403220857, -2.03716970358313, -23.9147428201842],
+          "residual_abs": 2.8421709430404e-14,
+          "residual_scaled": 1.90083541306232e-15,
+          "fd_scaled": 8.75808044976675e-08,
+          "oracle_scaled": 4.94738461128718e-15,
+          "native_difference": {
+            "value": 9.04664614635383e-15,
+            "gradient": 6.14116056527824e-15
+          },
+          "cut_differences": {
+            "secondary": 6.8758752360141e-15
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": -102.405855940699,
+          "gradient": [133.161833143119, 76.2514245788865, -0.838908320603292, -24.3505920008999],
+          "residual_abs": 2.41584530158434e-13,
+          "residual_scaled": 1.93196889643472e-14,
+          "fd_scaled": 3.51610249755847e-07,
+          "oracle_scaled": 6.8713974590335e-16,
+          "native_difference": {
+            "value": 8.79538874756296e-15,
+            "gradient": 4.2042967028238e-16
+          },
+          "cut_differences": {
+            "secondary": 3.97257706406168e-15
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -110.99006058561,
+          "gradient": [-184.933371697226, -291.983380623707, -3.69255436988569, -23.3530887107861],
+          "residual_abs": 1.70530256582424e-13,
+          "residual_scaled": 2.77178639222518e-15,
+          "fd_scaled": 6.56656484989934e-08,
+          "oracle_scaled": 2.91855952876985e-15,
+          "native_difference": {
+            "value": 8.12120912353357e-15,
+            "gradient": 1.23028083917364e-14
+          },
+          "cut_differences": {
+            "secondary": 3.72375711322754e-15
+          }
+        }
+      ]
+    },
+    {
+      "name": "no_burn_in_no_likelihood",
+      "spread": 2.8421709430404e-14,
+      "gradient_exception": false,
+      "value_exception": false,
+      "points": [
+        {
+          "point": "original",
+          "value": 4.11728228668452,
+          "gradient": [-41.7915144621021, -65.2423323393414, 0.714656331862755],
+          "residual_abs": 7.105427357601e-15,
+          "residual_scaled": 1.66047578519191e-16,
+          "fd_scaled": 8.70285247583214e-11,
+          "oracle_scaled": 3.47128952417269e-15,
+          "native_difference": {
+            "value": 0,
+            "gradient": 0
+          },
+          "cut_differences": {
+            "secondary": 2.7577449260869e-15
+          }
+        },
+        {
+          "point": "perturbed_a",
+          "value": 2.70741111348029,
+          "gradient": [99.5756109856244, 86.310809575932, 0.717859631910402],
+          "residual_abs": 1.4210854715202e-14,
+          "residual_scaled": 1.62761687633227e-16,
+          "fd_scaled": 1.00304114828662e-10,
+          "oracle_scaled": 4.07266220894724e-15,
+          "native_difference": {
+            "value": 0,
+            "gradient": 6.46282736960584e-17
+          },
+          "cut_differences": {
+            "secondary": 4.82840131278783e-15
+          }
+        },
+        {
+          "point": "perturbed_b",
+          "value": -9.07487019087048,
+          "gradient": [-218.50042127176, -279.170121768639, 0.710601014769635],
+          "residual_abs": 0,
+          "residual_scaled": 0,
+          "fd_scaled": 1.72072654475058e-10,
+          "oracle_scaled": 3.34999650707048e-15,
+          "native_difference": {
+            "value": 0,
+            "gradient": 0
+          },
+          "cut_differences": {
+            "secondary": 4.853165929607e-15
+          }
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "failures": []
+}

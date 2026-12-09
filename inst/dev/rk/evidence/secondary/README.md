@@ -118,19 +118,27 @@ counts, `burn_in`, and missing observation times (nine configurations,
     the changed data: the entries read the observations from that record,
     not from the raw `cases` (ReactiveKernels' verdict on
     `cpp-entry-observ-031a4007`).
-- **Portable C on GCC and Clang: blocked.** llvm-cbe lowers the loop
-  vectoriser's scalar-condition vector `select` (from `scaled_reports`'s
-  `obs_scale ? fraction * x : x`) to a call whose helper takes a vector of
-  booleans, so `kernel.c` does not compile. A five-line C loop reproduces
-  it without the model; snagged as ReactiveKernels
-  `cbe-scalar-condi-4a21c935`. The three-build bit-identity comparison
-  ([`compare_builds.R`](../rkppl/compare_builds.R)) waits on the fix.
+- **Portable C on GCC and Clang**
+  ([`results/compiled-gcc-stage1.json`](results/compiled-gcc-stage1.json),
+  [`results/compiled-clang-stage1.json`](results/compiled-clang-stage1.json)):
+  the same `optimized.ll` through RK's current nine-patch llvm-cbe
+  (`kernel.c` sha256 `60ae5c05…`), built with R's GCC and with Clang 21.
+  Each build passes every check above with the same worst values and all
+  thirteen refusals. [`compare_builds.R`](../rkppl/compare_builds.R) finds
+  the native, GCC and Clang libraries' values, gradients and secondary
+  series bit-identical at all 27 points
+  ([`results/builds-stage1.txt`](results/builds-stage1.txt)). An older
+  llvm-cbe build (`7066cb08`) predated RK's fix for a scalar-condition
+  vector `select` and wrote C that GCC refused; ReactiveKernels' verdict on
+  snag `cbe-scalar-condi-4a21c935`.
 
 The emission: `emit_cpp.jl` at RK `ac64db57b` (0.1.575) for the secondary
 program over the nine stage-1 groups, one source for each of its three
 entries (`epinow2.cpp` sha256 `971c324c…`); static Enzyme with the LLVM 21
 plugin dogfood `8d0630fb` (sha256 `c1f47529…`), default options, O2
-(`optimized.ll` sha256 `bd83fd08…`); native library sha256 `a9111fd5…`.
+(`optimized.ll` sha256 `bd83fd08…`); native library sha256 `a9111fd5…`;
+llvm-cbe sha256 `2727015a…` (RK's canonical nine-patch build, upstream
+`a13fcf3b`, LLVM 22.1.2).
 
 ## Results, stage 2
 
