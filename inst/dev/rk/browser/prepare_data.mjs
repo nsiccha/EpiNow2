@@ -778,6 +778,60 @@ function csvDateToIso({ parts, rawDate, lineNo }, order) {
   return iso;
 }
 
+// The spreadsheet-export reading both CSV parsers share: options checked, a
+// byte-order mark, blank and `#` lines and an Excel `sep=` line dropped, the
+// delimiter taken or sniffed, the header split and normalised. `col(names)`
+// is the index of the first alias present in the header.
+function readCsvTable(csvText, { delimiter: delimiterOption = null, dateOrder = null } = {}) {
+  if (dateOrder !== null && dateOrder !== "dmy" && dateOrder !== "mdy") {
+    throw new Error(`dateOrder must be "dmy" or "mdy", got ${JSON.stringify(dateOrder)}`);
+  }
+  const oneChar = typeof delimiterOption === "string" && delimiterOption.length === 1;
+  if (delimiterOption !== null && !oneChar) {
+    throw new Error(`delimiter must be one character, got ${JSON.stringify(delimiterOption)}`);
+  }
+  const lines = String(csvText ?? "")
+    .replace(/^﻿/, "")
+    .split(/\r?\n/)
+    .map((text, i) => ({ text, lineNo: i + 1 }))
+    .filter(({ text }) => text.trim() && !text.trim().startsWith("#"));
+  const sepLine = lines.length > 0 ? /^sep=(.)$/i.exec(lines[0].text.replace(/ +$/, "")) : null;
+  if (sepLine) lines.shift();
+  if (lines.length < 2) {
+    throw new Error("need a header line and at least one row");
+  }
+  const delimiter = delimiterOption ?? sepLine?.[1] ?? sniffCsvDelimiter(lines[0].text);
+  const delimiterName = CSV_DELIMITER_NAMES[delimiter] ?? `"${delimiter}"`;
+  const decimalSeparator = delimiter === ";" ? "," : ".";
+  const headRaw = splitCsvLine(lines[0].text, delimiter);
+  const head = headRaw.map(normaliseCsvHeader);
+  const col = (names) => names.map((n) => head.indexOf(n)).find((i) => i >= 0);
+  return { rows: lines.slice(1), delimiter, delimiterName, decimalSeparator, headRaw, col };
+}
+
+// One numeric cell: `null` when blank or `NA`; thousands grouped with spaces
+// accepted; in a `;`-separated file `,` is the decimal separator and
+// `.`-grouped thousands are refused as ambiguous. Throws on anything that is
+// not a non-negative number.
+function csvNumber(raw, { decimalSeparator, delimiterName }, lineNo, what) {
+  if (raw === "" || /^na$/i.test(raw)) return null;
+  let s = SPACE_GROUPED.test(raw) ? raw.replace(/[   ]/g, "") : raw;
+  if (decimalSeparator === ",") {
+    if (DOT_GROUPED.test(s)) {
+      throw new Error(
+        `row ${lineNo}: ${what} "${raw}" is ambiguous in a ${delimiterName}-separated file ` +
+          `("." may group thousands); write it without a thousands separator`,
+      );
+    }
+    s = s.replace(",", ".");
+  }
+  const x = Number(s);
+  if (!Number.isFinite(x) || x < 0) {
+    throw new Error(`row ${lineNo}: ${what} "${raw}" is not a non-negative number`);
+  }
+  return x;
+}
+
 /**
  * Parses a case-count CSV into the `epinow2_obs` observation contract
  * (`{ dates, t_length, case_times, cases, accumulate, any_accumulate,
@@ -822,30 +876,8 @@ export function csvToEpiNow2Obs(
   csvText,
   { source = "local", delimiter: delimiterOption = null, dateOrder = null } = {},
 ) {
-  if (dateOrder !== null && dateOrder !== "dmy" && dateOrder !== "mdy") {
-    throw new Error(`dateOrder must be "dmy" or "mdy", got ${JSON.stringify(dateOrder)}`);
-  }
-  const oneChar = typeof delimiterOption === "string" && delimiterOption.length === 1;
-  if (delimiterOption !== null && !oneChar) {
-    throw new Error(`delimiter must be one character, got ${JSON.stringify(delimiterOption)}`);
-  }
-  const lines = String(csvText ?? "")
-    .replace(/^﻿/, "")
-    .split(/\r?\n/)
-    .map((text, i) => ({ text, lineNo: i + 1 }))
-    .filter(({ text }) => text.trim() && !text.trim().startsWith("#"));
-  const sepLine = lines.length > 0 ? /^sep=(.)$/i.exec(lines[0].text.replace(/ +$/, "")) : null;
-  if (sepLine) lines.shift();
-  if (lines.length < 2) {
-    throw new Error("need a header line and at least one row");
-  }
-  const delimiter = delimiterOption ?? sepLine?.[1] ?? sniffCsvDelimiter(lines[0].text);
-  const delimiterName = CSV_DELIMITER_NAMES[delimiter] ?? `"${delimiter}"`;
-  const decimalSeparator = delimiter === ";" ? "," : ".";
-
-  const headRaw = splitCsvLine(lines[0].text, delimiter);
-  const head = headRaw.map(normaliseCsvHeader);
-  const col = (names) => names.map((n) => head.indexOf(n)).find((i) => i >= 0);
+  const table = readCsvTable(csvText, { delimiter: delimiterOption, dateOrder });
+  const { delimiter, delimiterName, decimalSeparator, headRaw, col } = table;
   const di = col(DATE_HEADERS);
   const ci = col(COUNT_HEADERS);
   const ki = col(CUMULATIVE_HEADERS);
@@ -857,26 +889,11 @@ export function csvToEpiNow2Obs(
   }
 
   const parseCell = (fields, idx, lineNo, what) => {
-    const raw = idx === undefined ? "" : (fields[idx] ?? "");
-    if (raw === "" || /^na$/i.test(raw)) return null;
-    let s = SPACE_GROUPED.test(raw) ? raw.replace(/[   ]/g, "") : raw;
-    if (decimalSeparator === ",") {
-      if (DOT_GROUPED.test(s)) {
-        throw new Error(
-          `row ${lineNo}: ${what} "${raw}" is ambiguous in a ${delimiterName}-separated file ` +
-            `("." may group thousands); write it without a thousands separator`,
-        );
-      }
-      s = s.replace(",", ".");
-    }
-    const x = Number(s);
-    if (!Number.isFinite(x) || x < 0) {
-      throw new Error(`row ${lineNo}: ${what} "${raw}" is not a non-negative number`);
-    }
-    return Math.round(x);
+    const x = csvNumber(idx === undefined ? "" : (fields[idx] ?? ""), table, lineNo, what);
+    return x === null ? null : Math.round(x);
   };
 
-  const parsed = lines.slice(1).map(({ text, lineNo }) => {
+  const parsed = table.rows.map(({ text, lineNo }) => {
     const f = splitCsvLine(text, delimiter);
     const rawDate = f[di] ?? "";
     const parts = splitCsvDate(rawDate);
@@ -1003,6 +1020,282 @@ export function csvToEpiNow2Obs(
     detected,
   };
   if (raw_cum_steps.length > 0) out.raw_cum_steps = raw_cum_steps;
+  return out;
+}
+
+// --- Line lists: `csvToLineList` and `lineListToDelayRows` (censored delays) ---
+
+// Line-list column aliases, compared after `normaliseCsvHeader`; the first
+// alias present in the header wins.
+const ZONE_HEADERS = [
+  "zone",
+  "health_zone",
+  "zone_de_sante",
+  "zone_sante",
+  "zs",
+  "region",
+  "location",
+];
+const PRIMARY_HEADERS = [
+  "primary_date",
+  "pdate_lwr",
+  "onset_date",
+  "date_onset",
+  "date_of_onset",
+  "symptom_onset",
+  "onset",
+  "date_debut_symptomes",
+  "date_debut_des_symptomes",
+  "date_de_debut_des_symptomes",
+  "debut_symptomes",
+  "date_debut",
+];
+const SECONDARY_HEADERS = [
+  "secondary_date",
+  "sdate_lwr",
+  "notification_date",
+  "date_notification",
+  "date_de_notification",
+  "report_date",
+  "date_report",
+  "date_rapport",
+  "result_date",
+  "date_result",
+  "lab_result_date",
+  "date_resultat",
+  "confirmation_date",
+  "date_confirmation",
+];
+const PWINDOW_HEADERS = ["pwindow", "primary_window", "fenetre_primaire"];
+const SWINDOW_HEADERS = ["swindow", "secondary_window", "fenetre_secondaire"];
+const OBS_DATE_HEADERS = [
+  "obs_date",
+  "observation_date",
+  "date_observation",
+  "date_d'observation",
+  "date_d’observation",
+];
+
+// Why a line-list row is refused, in words a reader is shown.
+export const LINE_LIST_REFUSALS = {
+  missing_primary: "no primary event date",
+  missing_secondary: "no secondary event date",
+  missing_zone: "no zone",
+  missing_obs_date: "no observation date",
+  unreadable_date: "a date that is not a calendar date",
+  unreadable_window: "a window that is not a positive number of days",
+  secondary_before_primary: "secondary event before the primary event",
+  after_observation: "secondary event window ending after the observation date",
+};
+
+/**
+ * Reads a line list, one case per row, for a censored-delay fit: a primary
+ * event date (such as symptom onset) and a secondary event date (such as
+ * notification or a laboratory result), optionally a zone, the width of each
+ * event's window in days and the observation date. The observation date is
+ * epidist's `obs_date`: the end of observation, the first day the list does
+ * not cover, so a list extracted at the end of day D has observation date
+ * D + 1. Returns `{ rows, refused, detected }`:
+ *
+ * - `rows`: `{ lineNo, zone, primary, secondary, pwindow, swindow, obs_date }`
+ *   per usable case, dates as ISO `YYYY-MM-DD`. `zone` is `null` without a
+ *   zone column; a blank or `NA` zone cell is refused, as brms (and so
+ *   epidist) drops rows with a missing model variable. Windows default to 1
+ *   day (dates recorded to the day).
+ *   Without an observation-date column every row takes the latest end of a
+ *   secondary window in the list (`secondary + swindow`), epidist's default
+ *   (`as_epidist_linelist_data`'s `obs_date = max(sdate_upr)`).
+ * - `refused`: `{ lineNo, reason }` per row that cannot be used, `reason` a key
+ *   of `LINE_LIST_REFUSALS`: a missing date or zone, an unreadable date or
+ *   window, a secondary event before its primary event, or a secondary
+ *   window ending after the observation date (outside what the observation
+ *   could see).
+ * - `detected`: how the file was read, as `csvToEpiNow2Obs` reports it, with
+ *   `columns: { zone, primary, secondary, pwindow, swindow, obs_date }` (the
+ *   header names found, `null` when absent) and `obsDate: { date, from }`
+ *   (`from` is `"column"` or `"latest secondary window"`).
+ *
+ * The file is read with the same rules as `csvToEpiNow2Obs`: delimiter,
+ * French-locale exports, header aliases ignoring case, accents, spaces and
+ * hyphens (`Date début symptômes`, `Zone de santé`), and the day/month order
+ * of every date column resolved together, throwing `ambiguous_date_order`
+ * unless `dateOrder` says which.
+ */
+export function csvToLineList(csvText, { delimiter = null, dateOrder = null } = {}) {
+  const table = readCsvTable(csvText, { delimiter, dateOrder });
+  const { headRaw, col, delimiterName } = table;
+  const zi = col(ZONE_HEADERS);
+  const pi = col(PRIMARY_HEADERS);
+  const si = col(SECONDARY_HEADERS);
+  const pwi = col(PWINDOW_HEADERS);
+  const swi = col(SWINDOW_HEADERS);
+  const oi = col(OBS_DATE_HEADERS);
+  if (pi === undefined || si === undefined) {
+    throw new Error(
+      `columns found (read as ${delimiterName}-separated): ${headRaw.join(", ")}; need a primary ` +
+        `event date (onset_date or primary_date; French: date_debut_symptomes) and a secondary ` +
+        `event date (notification_date, result_date or secondary_date; French: date_notification ` +
+        `or date_resultat), and optionally zone (French: zone_de_sante), pwindow, swindow and obs_date`,
+    );
+  }
+
+  const blank = (raw) => raw === "" || /^na$/i.test(raw);
+  const dateCell = (f, idx, lineNo) => {
+    const rawDate = idx === undefined ? "" : (f[idx] ?? "");
+    if (blank(rawDate)) return { missing: true };
+    const parts = splitCsvDate(rawDate);
+    return parts === null ? { unreadable: true } : { parts, rawDate, lineNo };
+  };
+  const parsed = table.rows.map(({ text, lineNo }) => {
+    const f = splitCsvLine(text, table.delimiter);
+    return {
+      lineNo,
+      f,
+      primary: dateCell(f, pi, lineNo),
+      secondary: dateCell(f, si, lineNo),
+      obs: oi === undefined ? null : dateCell(f, oi, lineNo),
+    };
+  });
+  // One day/month order for every date of the file.
+  const dated = parsed.flatMap((r) => [r.primary, r.secondary, r.obs].filter((d) => d?.parts));
+  const order = resolveDateOrder(dated, dateOrder);
+  const iso = (d) => {
+    try {
+      return csvDateToIso(d, order);
+    } catch {
+      return null;
+    }
+  };
+  const windowDays = (f, idx, lineNo) => {
+    const raw = idx === undefined ? "" : (f[idx] ?? "");
+    if (blank(raw)) return 1;
+    try {
+      const x = csvNumber(raw, table, lineNo, "window");
+      return x > 0 ? x : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const rows = [];
+  const refused = [];
+  for (const r of parsed) {
+    const refuse = (reason) => refused.push({ lineNo: r.lineNo, reason });
+    const zone = zi === undefined ? null : (r.f[zi] ?? "");
+    if (r.primary.missing) { refuse("missing_primary"); continue; }
+    if (r.secondary.missing) { refuse("missing_secondary"); continue; }
+    if (zone !== null && blank(zone)) { refuse("missing_zone"); continue; }
+    if (r.obs?.missing) { refuse("missing_obs_date"); continue; }
+    const primary = r.primary.parts ? iso(r.primary) : null;
+    const secondary = r.secondary.parts ? iso(r.secondary) : null;
+    const obs_date = r.obs ? (r.obs.parts ? iso(r.obs) : null) : undefined;
+    if (primary === null || secondary === null || obs_date === null) { refuse("unreadable_date"); continue; }
+    const pwindow = windowDays(r.f, pwi, r.lineNo);
+    const swindow = windowDays(r.f, swi, r.lineNo);
+    if (pwindow === null || swindow === null) { refuse("unreadable_window"); continue; }
+    if (secondary < primary) { refuse("secondary_before_primary"); continue; }
+    rows.push({ lineNo: r.lineNo, zone, primary, secondary, pwindow, swindow, obs_date });
+  }
+  // epidist's default observation date: the latest end of a secondary window.
+  const sEnd = (r) => parseIsoDateUtc(r.secondary) + r.swindow * 86400000;
+  let obsDate;
+  if (oi === undefined) {
+    const latest = rows.reduce((m, r) => Math.max(m, sEnd(r)), -Infinity);
+    const date = Number.isFinite(latest) ? formatIsoDateUtc(Math.ceil(latest / 86400000) * 86400000) : null;
+    for (const r of rows) r.obs_date = date;
+    obsDate = { date, from: "latest secondary window" };
+  } else {
+    const dates = [...new Set(rows.map((r) => r.obs_date))].sort();
+    obsDate = { date: dates.length === 1 ? dates[0] : null, from: "column" };
+  }
+  const kept = [];
+  for (const r of rows) {
+    if (sEnd(r) > parseIsoDateUtc(r.obs_date)) refused.push({ lineNo: r.lineNo, reason: "after_observation" });
+    else kept.push(r);
+  }
+  refused.sort((a, b) => a.lineNo - b.lineNo);
+  const name = (idx) => (idx === undefined ? null : headRaw[idx]);
+  return {
+    rows: kept,
+    refused,
+    detected: {
+      delimiter: table.delimiter,
+      decimalSeparator: table.decimalSeparator,
+      dateOrder: order,
+      columns: {
+        zone: name(zi),
+        primary: name(pi),
+        secondary: name(si),
+        pwindow: name(pwi),
+        swindow: name(swi),
+        obs_date: name(oi),
+      },
+      obsDate,
+      summary:
+        `${delimiterName}-separated, ${DATE_ORDER_NAMES[order]} dates` +
+        (table.decimalSeparator === "," ? ", decimal comma" : ""),
+    },
+  };
+}
+
+/**
+ * Merges a line list (`csvToLineList`'s `rows`) into the unique rows of a
+ * censored-delay fit, each with how many cases it stands for: BRM's
+ * `weighted(double_interval_censored(dist; primary_event = Uniform(0, pwindow),
+ * upper = obs_time, interval = swindow), fweights(n))` and epidist's
+ * aggregate data (`as_epidist_aggregate_data`). Per unique
+ * `(zone, delay, pwindow, swindow, obs_time)`:
+ *
+ * - `delay`: days from the primary to the secondary event date, the start of
+ *   the secondary window measured from the start of the primary window;
+ * - `pwindow`, `swindow`: the windows' widths in days;
+ * - `obs_time`: days from the primary event date to the observation date;
+ * - `n`: the number of cases.
+ *
+ * Returns columns, sorted by zone, delay, pwindow, swindow and obs_time:
+ * `{ length, zones, zone, delay, pwindow, swindow, obs_time, n }`, where
+ * `zones` lists the zone names in order (`[null]` for a list without zones)
+ * and `zone` is each row's 1-based index into it (Int32Array), `n` an
+ * Int32Array and the others Float64Arrays.
+ */
+export function lineListToDelayRows(rows) {
+  const zones = [...new Set(rows.map((r) => r.zone))].sort((a, b) =>
+    a === null ? -1 : b === null ? 1 : a.localeCompare(b),
+  );
+  const zoneIndex = new Map(zones.map((z, i) => [z, i + 1]));
+  const merged = new Map();
+  for (const r of rows) {
+    const key = [
+      zoneIndex.get(r.zone),
+      dayDiffIso(r.primary, r.secondary),
+      r.pwindow,
+      r.swindow,
+      dayDiffIso(r.primary, r.obs_date),
+    ];
+    const k = key.join("|");
+    const m = merged.get(k);
+    if (m) m.n += 1;
+    else merged.set(k, { key, n: 1 });
+  }
+  const sorted = [...merged.values()].sort((a, b) => {
+    for (let i = 0; i < a.key.length; i++) if (a.key[i] !== b.key[i]) return a.key[i] - b.key[i];
+    return 0;
+  });
+  const n = sorted.length;
+  const out = {
+    length: n,
+    zones,
+    zone: new Int32Array(n),
+    delay: new Float64Array(n),
+    pwindow: new Float64Array(n),
+    swindow: new Float64Array(n),
+    obs_time: new Float64Array(n),
+    n: new Int32Array(n),
+  };
+  sorted.forEach(({ key, n: count }, i) => {
+    [out.zone[i], out.delay[i], out.pwindow[i], out.swindow[i], out.obs_time[i]] = key;
+    out.n[i] = count;
+  });
   return out;
 }
 

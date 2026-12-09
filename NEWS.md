@@ -188,6 +188,11 @@
   exports (`;` delimiters, day/month/year dates, decimal commas and French
   column names), refuses a day/month order no date proves, and reports how it
   read the file.
+- The developer browser module `inst/dev/rk/browser/prepare_data.mjs` now
+  reads line lists with `csvToLineList()`, using the same CSV rules as
+  `csvToEpiNow2Obs()`, and merges them into the counted censored-delay rows
+  of a delay fit with `lineListToDelayRows()`. Rows epidist could not use
+  are refused with a reason.
 - The developer browser's data-preparation module,
   `inst/dev/rk/browser/epinow2_prepare.wasm`, is now rebuilt from the
   repository by `build_prepare_wasm.sh`, which records what it was built
