@@ -196,15 +196,55 @@
 #' call rebuilds data-only work.
 #'
 #' @inheritParams .rk_stan_data
+#' @param model The Stan model the data are for: `"estimate_infections"` or
+#'   `"estimate_secondary"`.
 #' @return A list: `inputs`, every entry's inputs but the unconstrained point,
-#'   and `order` (see `.rk_stan_data()`).
+#'   `order` (see `.rk_stan_data()`) and `model`.
 #' @keywords internal
 #' @noRd
-.rk_prepare <- function(stan_data, delay_params_sample = numeric()) {
-  mapped <- .rk_stan_data(stan_data, delay_params_sample)
+.rk_prepare <- function(stan_data, delay_params_sample = numeric(),
+                        model = "estimate_infections") {
+  program <- .rk_program(model)
+  mapped <- program$map(stan_data, delay_params_sample)
   list(
-    inputs = c(mapped$data, .rk_epinow2_data(mapped$data)),
-    order = mapped$order
+    inputs = c(mapped$data, program$data(mapped$data)),
+    order = mapped$order,
+    model = model
+  )
+}
+
+#' The compiled program of one Stan model
+#'
+#' @inheritParams .rk_prepare
+#' @return A list: `map`, the Stan data mapping; `data`, `lp` and
+#'   `lp_gradient`, the data, density and gradient entries; and
+#'   `trajectories`, the trajectory entries by name.
+#' @keywords internal
+#' @noRd
+.rk_program <- function(model) {
+  switch(model,
+    estimate_infections = list(
+      map = .rk_stan_data, data = .rk_epinow2_data, lp = .rk_epinow2_lp,
+      lp_gradient = .rk_epinow2_lp_gradient,
+      trajectories = list(
+        R = .rk_epinow2_R, infections = .rk_epinow2_infections,
+        reports = .rk_epinow2_reports, obs_reports = .rk_epinow2_obs_reports,
+        R_adj = .rk_epinow2_R_adj, gen_R = .rk_epinow2_gen_R,
+        r = .rk_epinow2_r
+      )
+    ),
+    estimate_secondary = list(
+      map = function(stan_data, delay_params_sample) {
+        if (length(delay_params_sample) > 0) {
+          stop("estimate_secondary takes no sampled delay parameters")
+        }
+        .rk_secondary_stan_data(stan_data)
+      },
+      data = .rk_epinow2_secondary_data, lp = .rk_epinow2_secondary_lp,
+      lp_gradient = .rk_epinow2_secondary_lp_gradient,
+      trajectories = list(secondary = .rk_epinow2_secondary)
+    ),
+    stop("no compiled program for ", model)
   )
 }
 
@@ -234,11 +274,12 @@
 #' @keywords internal
 #' @noRd
 .rk_log_prob <- function(prepared, upars, gradient = FALSE) {
+  program <- .rk_program(prepared$model)
   inputs <- .rk_at(prepared, upars)
   if (!gradient) {
-    return(.rk_epinow2_lp(inputs))
+    return(program$lp(inputs))
   }
-  result <- .rk_epinow2_lp_gradient(inputs)
+  result <- program$lp_gradient(inputs)
   out <- numeric(length(upars))
   out[prepared$order] <- result$gradient$unconstrained
   list(value = result$value, gradient = out)
@@ -247,21 +288,24 @@
 #' Trajectories of the compiled model at one point
 #'
 #' @inheritParams .rk_log_prob
-#' @param which The trajectories to return.
+#' @param which The trajectories to return, by default all of the model's:
+#'   `R`, `infections`, `reports`, `obs_reports`, `R_adj`, `gen_R` and `r` for
+#'   `estimate_infections`, `secondary` for `estimate_secondary`.
 #' @return A named list of the trajectories.
 #' @keywords internal
 #' @noRd
-.rk_trajectories <- function(prepared, upars,
-                             which = c(
-                               "R", "infections", "reports",
-                               "obs_reports", "R_adj", "gen_R", "r"
-                             )) {
-  which <- match.arg(which, several.ok = TRUE)
+.rk_trajectories <- function(prepared, upars, which = NULL) {
+  entries <- .rk_program(prepared$model)$trajectories
+  if (is.null(which)) {
+    which <- names(entries)
+  }
+  unknown <- setdiff(which, names(entries))
+  if (length(unknown) > 0) {
+    stop(
+      prepared$model, " has no trajectory ",
+      paste(unknown, collapse = ", ")
+    )
+  }
   inputs <- .rk_at(prepared, upars)
-  entries <- list(
-    R = .rk_epinow2_R, infections = .rk_epinow2_infections,
-    reports = .rk_epinow2_reports, obs_reports = .rk_epinow2_obs_reports,
-    R_adj = .rk_epinow2_R_adj, gen_R = .rk_epinow2_gen_R, r = .rk_epinow2_r
-  )
   lapply(entries[which], function(entry) entry(inputs))
 }
