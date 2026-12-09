@@ -1,17 +1,20 @@
 # Private compiled model in EpiNow2
 
-EpiNow2's package ships the compiled entries of the
-[ReactiveKernelsPPL program](../generated/primary.jl) `epinow2`:
+EpiNow2's package ships the compiled entries of two
+[ReactiveKernelsPPL programs](../generated/primary.jl): `epinow2`, the model
+of `estimate_infections()`, and `epinow2_secondary`, that of
+`estimate_secondary()`. Each has:
 
 - the log density over Stan's unconstrained parameters, with its gradient;
 - a data entry that prepares the data-only inputs (such as the Gaussian
   process basis) once per data set;
-- the `R`, `infections`, `reports`, `obs_reports`, `R_adj`, `gen_R` and `r`
-  trajectories.
+- its trajectories: `R`, `infections`, `reports`, `obs_reports`, `R_adj`,
+  `gen_R` and `r` for `epinow2`, and `secondary` for `epinow2_secondary`.
 
 They are private. The package exports no new function or option, and
-`estimate_infections()` still fits with Stan. Validation uses fixed points,
-with no fits or sampler chains, on Linux x86_64.
+`estimate_infections()` and `estimate_secondary()` still fit with Stan.
+Validation uses fixed points, with no fits or sampler chains, on Linux
+x86_64.
 
 ## The route
 
@@ -24,11 +27,17 @@ ReactiveKernels (RK) commit, recording the tools' hashes:
    rstantools already defines `R_init_EpiNow2`, so the bindings are
    registered as Rcpp attributes beside the Stan modules. Sizes stay
    run-time inputs, and one source serves every data set: each entry emits
-   the same source from all 118 reference groups (evidence/rkppl).
+   the same source from all 118 reference groups (evidence/rkppl), and each
+   secondary entry from all twenty secondary configurations
+   (evidence/secondary). Both programs' entries go into one translation
+   unit.
 2. [`export_c.sh`](../evidence/rkppl/export_c.sh) runs RK's exporter. It
    compiles the C++ with clang 21, differentiates the density with static
    Enzyme (the LLVM 21 plugin of Enzyme.jl's `dogfood` `8d0630fb`, default
-   options), optimises at O2 and writes portable C with llvm-cbe.
+   options), optimises at O2 and writes portable C with llvm-cbe, built
+   with RK's ten llvm-cbe patches (RK `c57145d05`). The tenth,
+   `llvm-cbe-int128.patch`, lets the C compile for 64-bit Windows, checked
+   by a syntax-only cross-compile.
 3. RK's `benchmark/cpp_export/vendor.py` copies `kernel.c` and `kernel.h`
    unchanged to `src/rk_kernel.c` and `src/rk_kernel.h`, and the bindings to
    `src/rk_bindings.c` and `src/rk_exports.cpp`. It writes `inst/rk/`: the
@@ -45,13 +54,14 @@ inst/dev/rk/package/vendor.sh RK_COMMIT ENZYME_DOGFOOD_COMMIT \
 
 With `--verify`, `vendor.py` writes nothing to the package and instead
 checks the regeneration against `inst/rk/provenance.json`. The current files
-come from RK `ac64db57b` (0.1.575). They are the sources the
-[evidence](../evidence/rkppl/README.md) checked against Stan, byte for byte:
-`epinow2.cpp` `c42d06de…` and `kernel.c` `36d34cc4…`. A later regeneration
-needs RK 0.1.582 or later: RK 0.1.578 to 0.1.581 cannot emit `R_adj`. The
-regeneration took 8 minutes and peaked at 2.0 GiB.
+come from RK `ac64db57b` (0.1.575), with model `primary.jl` at `e28eeb38`:
+`epinow2.cpp` `d0634953…`, llvm-cbe `5ed0064f…` and `kernel.c`
+`015a8a4a…`. The infections entries return exactly the bits of the library
+the [evidence](../evidence/rkppl/README.md) accepted (Checks, below). A later
+regeneration needs RK 0.1.582 or later: RK 0.1.578 to 0.1.581 cannot emit
+`R_adj`.
 
-Enzyme differentiates the density itself, except for six functions whose
+Enzyme differentiates each density itself, except for six functions whose
 derivative rules RK generates and registers with it: the log gamma function,
 the log rising factorial, the logs of the lower and upper regularised
 incomplete gamma functions, `log(1 + exp(x))` and a bounded affine logistic
@@ -61,10 +71,14 @@ model's sources and these rules.
 [`R/rk.R`](../../../../R/rk.R) maps the package's own Stan data, the list
 `estimate_infections()` passes to Stan, to the program's inputs:
 
-- `.rk_prepare(stan_data, delay_params_sample)` runs the data entry once;
+- `.rk_prepare(stan_data, delay_params_sample, model)` runs the data entry
+  once, for `model = "estimate_infections"` (the default) or
+  `"estimate_secondary"`;
 - `.rk_log_prob(prepared, upars, gradient = FALSE)` evaluates the density at
   Stan's unconstrained parameters, and its gradient in the same order;
 - `.rk_trajectories(prepared, upars)` evaluates the trajectories.
+
+One table, `.rk_program`, maps each model to its entries.
 
 Parameters keep Stan's order, apart from the day-of-week simplex, which the
 program takes first. `R/rk.R` contains no model equation or derivative.
@@ -94,9 +108,19 @@ vignettes, installs it with the ordinary R toolchain and runs:
   must be constant per configuration (spread below 1e-9), the gradient's
   attribution residual below 5e-7 absolute and 2e-7 scaled, and the
   trajectories within 1e-10 of Stan's or the oracle's.
-- **Malformed input.** Thirteen malformed calls, such as a wrong parameter
-  length, an empty basis or an unsupported prior family, must each fail
-  with an R error. The same valid call must then return the same result.
+- **Secondary configurations.** `make_points.R` (evidence/secondary)
+  captures the data of twenty `estimate_secondary()` configurations, the
+  nine of stage 1 and the eleven of stage 2, and records the package's own
+  Stan model's density, gradient and secondary series at three points
+  each. Through `R/rk.R`, Stan minus the density must be constant per
+  configuration (spread below 1e-9), the gradient within 5e-7 absolute or
+  2e-7 relative of Stan's, and the secondary series within 1e-10.
+- **Malformed input.** Nineteen malformed calls must each fail with an R
+  error: for example a wrong parameter length, an empty basis, an
+  unsupported prior family, an unknown model or trajectory, and sampled
+  delay parameters for `estimate_secondary`. A case that replaces an input
+  must name one the data entry prepared, since an entry ignores an input it
+  does not take. The same valid call must then return the same result.
 - **Binary isolation.** RK's `benchmark/cpp_export/check_binary.py`
   installs the binary package into a fresh library with compilers, Julia,
   LLVM, llvm-cbe, the Enzyme plugin and the network blocked, and runs
@@ -133,8 +157,8 @@ cover it.
 
 ## Results
 
-`build_check.sh` passed on Linux x86_64 with R 4.5.2 and GCC 15.2, running
-no fits or chains:
+`build_check.sh` passed at `b7c9da96` on Linux x86_64 with R 4.5.2 and
+GCC 15.2, running no fits or chains:
 
 - **Developer points.** The installed package returned the accepted
   library's bits at all 354 points: the density's value and gradient and
@@ -144,60 +168,81 @@ no fits or chains:
   minus the density varied by at most 8.5e-13 within a configuration
   (`matern52`), and the gradient residuals and trajectories stayed within
   their tolerances.
-- **Malformed input.** All thirteen calls failed with an R error, and the
+- **Secondary configurations.** All twenty passed at their three points.
+  Stan minus the density varied by at most 2.9e-11 within a configuration
+  (`week_effect_prevalence_poisson`), and the gradient and the secondary
+  series stayed within their bounds. Each call repeated its bits and left
+  the prepared inputs unchanged.
+- **Malformed input.** All nineteen calls failed with an R error, and the
   valid call after each returned the same result.
 - **Binary isolation.** The binary package installed and passed the same
-  three checks in a separate network namespace, with sixteen compilers and
-  generation tools blocked. Its shared library has SHA-256 `5b01bf7b…`.
-- **Registration.** The loaded binary registers the ten compiled routines
-  (density, gradient, data and the seven trajectories), disables dynamic
+  checks in a separate network namespace, with sixteen compilers and
+  generation tools blocked. Its shared library has SHA-256 `3251e4e6…`.
+- **Registration.** The loaded binary registers the fourteen compiled
+  routines (for `epinow2` the density, gradient, data and the seven
+  trajectories; for `epinow2_secondary` the density, gradient, data and the
+  secondary series), disables dynamic
   symbol lookup and exports nothing beginning with `.rk_`.
 - **The whole package.** `R CMD check --as-cran` finished with no errors,
-  two warnings and five notes. Tests and the enabled examples passed. Both
+  two warnings and six notes. Tests and the enabled examples passed. Both
   warnings concern the vignettes, which were not built to avoid fitting.
   The notes cover:
-  - the incoming metadata, including external URLs that answered the
-    checker with 429, 403 or 404;
+  - the incoming metadata, including the source archive's size and an
+    external URL that answered the checker with 429;
+  - future file timestamps, which the checker could not verify ("unable to
+    verify current time");
   - the `.I` binding in `filter_leading_zeros()`;
   - the S3 method markup in `get_parameters_methods.Rd`;
   - Ubuntu's `-mno-omit-leaf-frame-pointer` flag;
   - the native-symbol inspection of the stripped binary, which the
     registration check above covers.
 
-  Only one item in them comes from this adoption: the incoming note
-  reports the source archive's size.
+  Only one item in them comes from the vendored model: the archive's size.
+- **The archive CRAN would receive.** Built with its vignettes at
+  `90cd32e4` (the package as at `b7c9da96`), the source archive is
+  6,109,909 bytes. `R CMD check --as-cran` on it, reusing the same install,
+  finished with no errors, no warnings and the six notes above, among them
+  its size. pkgdown builds the eight website articles.
 
 | Artefact | Bytes |
 | --- | ---: |
-| Source archive | 7,085,107 |
-| Binary archive | 8,611,035 |
-| Installed package | 15,831,536 |
-| Shared library | 10,441,992 |
-| `src/rk_kernel.c` | 33,010,354 |
+| Source archive, vignettes built | 6,109,909 |
+| Source archive, without vignettes (`build_check.sh`) | 5,741,479 |
+| Binary archive | 7,472,387 |
+| Installed package | 14,954,507 |
+| Shared library | 11,011,336 |
+| `src/rk_kernel.c` | 59,591,202 |
 
-The vendored files add about 2.2 MB to the source archive. Repacked at
-gzip's highest level, the same archive takes 7,119,821 bytes with them and
-4,910,152 without; `rk_kernel.c` alone compresses to 2,168,851. That puts
-the archive over the 5 MB at which `R CMD check --as-cran` reports its size.
-The installed package grows by about 1.15 MB. Of that, the kernel's object
-code is 1,040,912 bytes of the shared library, the bindings about 81 KB and
-`inst/rk` about 30 KB. The Stan models make up most of the rest of the
-library.
+The source archive is over the 5 MB at which `R CMD check --as-cran` notes
+its size. The vendored C makes the difference: `rk_kernel.c` takes
+3,677,053 bytes at gzip's highest level, where the infections program's
+alone took 2,168,839. Repacked at that level, the archive with its
+vignettes built is 6,132,490 bytes; with the infections-only kernel in
+place of this one it would be 4,626,162, and with no kernel 2,453,738. Under
+5 MB therefore needs the kernel below about 2.55 MB compressed.
 
-R's compilation of `rk_kernel.c`, repeated alone, took 2 minutes 43 seconds
-(127 seconds of CPU) and peaked at 2,462,044 kB. The whole install took
-16 minutes 40 seconds and peaked at 5,784,736 kB. `R CMD check`, reusing
-that install, took 5 minutes 22 seconds. The host was shared, so elapsed
+Most of the C is the Enzyme gradient: the augmented forward and reverse
+passes of the infections density take 30.1 MB, and those of the secondary
+density 24.9 MB, about 45 to 60 times their primal functions. llvm-cbe
+writes every PHI node as one copy per incoming edge, and those copies were
+80% of the infections-only C. Coalescing them in llvm-cbe is ReactiveKernels
+todo `1l7bo2l`. The kernel's object code is 1,573,437 bytes of text.
+
+R's compilation of `rk_kernel.c`, repeated alone, took 2 minutes 4 seconds
+(119 seconds of CPU) and peaked at 3,256,092 kB. The whole install took
+15 minutes 11 seconds and peaked at 5,784,208 kB. `R CMD check`, reusing
+that install, took 4 minutes 3 seconds. The host was shared, so elapsed
 times are indicative only.
 
 The vendored sources compile without warnings under R's flags. GCC prints
 two notes on `rk_kernel.c`: one on its ABI change for 128-byte-aligned
-vector arguments, and one that the gradient function exceeds the
+vector arguments, and one that a gradient function exceeds the
 variable-tracking size limit, so it retries without. These flags are
-Ubuntu's defaults, without `-Wall` or `-pedantic`; CRAN's stricter flags
-were not tried.
+Ubuntu's defaults, without `-Wall` or `-pedantic`; with those flags the
+vendored C still warns, which RK 0.1.598's llvm-cbe patch fixes (todo
+`0ekq94a` re-vendors with it).
 
-The earlier generation's C was 58 MB, and its source archive 8.9 MB.
+The infections-only C was 33 MB, and the generation before it 58 MB.
 
 ## The earlier generation
 
