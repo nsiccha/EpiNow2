@@ -228,12 +228,19 @@ referee's Stan simplex transform:
   primarycensored, where it is reported as
   [epinowcast/primarycensored#436](https://github.com/epinowcast/primarycensored/issues/436);
   the kernel would take a fix from there.
-- **Normalised truncation and Enzyme.** With two or more of the scalar
-  priors written `truncated(…)` instead of `restricted(…)`, native Enzyme
-  reverse fails at the program's first gradient with `EnzymeNoTypeError`;
-  any one of them alone differentiates, and the values are right either
-  way. The example needs `restricted` anyway. ReactiveKernels snag
-  `rkppl-truncated-bc9fa82c`.
+- **Enzyme needs its memset repair.** Without libEnzyme's memset repair
+  (native `56290163`, Enzyme snag `reverse-memset-a-6680a30f`), native
+  Enzyme reverse stops at the program's first gradient with
+  `EnzymeNoTypeError` ("Cannot deduce type of memset"): at RK `cbc92f811`
+  once two or more scalar priors are `truncated(…)`, and from RK 0.1.569
+  with the example as written (ReactiveKernels snag
+  `rkppl-truncated-bc9fa82c`). The environment above carries the repair.
+  There `truncated` priors differentiate too: with all six bounded scalar
+  priors `truncated` instead of `restricted`, the gradient is bit-identical
+  to the example's at five points, and the log density is higher by the
+  six data-only normalisers (1.3866, within 7.6e-11). From Enzyme.jl
+  dogfood `89772d9f`, `Enzyme.require_dogfood_repairs(:memset_past_field)`
+  refuses a build without it.
 - **Simplex coordinates.** From RKPPL 0.1.377 a `Dirichlet` samples Stan
   2.37+'s coordinates: the softmax of the isometric sum-to-zero map, with
   log-Jacobian `sum(log p) + log(K) / 2` (ReactiveKernels snag
