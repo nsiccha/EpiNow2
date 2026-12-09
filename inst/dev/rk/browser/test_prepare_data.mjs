@@ -1,7 +1,9 @@
 // Node parity & contract verification for `inst/dev/rk/browser/prepare_data.mjs`
 // (backed by `epinow2_prepare.wasm` compiled from `prepare_data.jl` + `primary.jl`):
 // 1. Exact numerical parity (<1e-11 .. <1e-13) against upstream R `prepare_inputs.R`
-//    (`results/inputs.json`, 60-dim coordinate layout).
+//    (`results/inputs.json`, 60-dim coordinate layout), and exact parity of the
+//    observation inputs on reports covering several days (`prepare_accumulated.R`,
+//    `results/inputs_accumulated.json`).
 // 2. Shared `csvToEpiNow2Obs` contract verification across daily, blank-day gap,
 //    multi-day SitRep gap, cumulative + printed-24h harmonisation backlog, and
 //    cumulative downward-correction CSVs (including conservation identity).
@@ -34,6 +36,7 @@ import {
 } from "./prepare_data.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+
 await loadPrepareWasm();
 
 const ref = JSON.parse(fs.readFileSync(path.join(here, "results", "inputs.json"), "utf8"));
@@ -58,8 +61,7 @@ const incubationPeriod = LogNormal({
 });
 const reportingDelay = LogNormal({ mean: 2, sd: 1, max: 10 });
 
-const built = prepareEpiNow2Data({
-  data: example40,
+const exampleOptions = {
   generationTime,
   delays: delayOpts(convolveSpecs(incubationPeriod, reportingDelay)),
   truncation: truncOpts(Fixed(0)),
@@ -67,7 +69,8 @@ const built = prepareEpiNow2Data({
   gp: gpOpts(),
   obs: obsOpts(),
   forecast: forecastOpts({ horizon: 7 }),
-});
+};
+const built = prepareEpiNow2Data({ data: example40, ...exampleOptions });
 
 function assertClose(actual, expected, tol, label) {
   if (Array.isArray(expected)) {
@@ -137,6 +140,33 @@ assert.equal(built.meta.dimension, ref.draws[0].q.length, "unconstrained dimensi
 const q0 = built.createInitialUnconstrainedDraw(42);
 assert.equal(q0.length, ref.draws[0].q.length);
 assert.ok(q0.every(Number.isFinite), "all initial unconstrained coordinates finite");
+
+// 1b. Reports covering several days: parity with upstream R on the same
+// example with reports covering 2, 3 and 7 days (prepare_accumulated.R,
+// results/inputs_accumulated.json, upstream's own Stan data). Both routes in:
+// upstream's filled rows, and a SitRep CSV that leaves the covered days out,
+// as the DRC series do.
+const acc = JSON.parse(fs.readFileSync(path.join(here, "results", "inputs_accumulated.json"), "utf8"));
+const stan = acc.stan_data;
+const accRows = acc.observations.date.map((date, i) => ({
+  date,
+  confirm: acc.observations.confirm[i] === "NA" ? null : acc.observations.confirm[i],
+  accumulate: acc.observations.accumulate[i],
+}));
+const accCsv = ["date,confirm", ...accRows.filter((r) => !r.accumulate).map((r) => `${r.date},${r.confirm}`)].join("\n");
+assert.ok(stan.any_accumulate === 1 && stan.accumulate.filter((a) => a === 1).length === 9,
+  "the reference accumulates 9 days");
+for (const [label, data] of [["filled rows", accRows], ["SitRep CSV", csvToEpiNow2Obs(accCsv)]]) {
+  const b = prepareEpiNow2Data({ data, ...exampleOptions });
+  assert.equal(b.inputs.seeding_time, stan.seeding_time, `${label}: seeding_time`);
+  assert.equal(b.inputs.n_time, stan.t - stan.seeding_time, `${label}: n_time`);
+  assert.equal(b.inputs.n_centre, stan.t - stan.seeding_time - stan.horizon, `${label}: n_centre`);
+  assert.deepEqual(Array.from(b.inputs.cases), stan.cases, `${label}: cases`);
+  assert.deepEqual(Array.from(b.inputs.case_times), stan.case_times, `${label}: case_times`);
+  assert.deepEqual(Array.from(b.inputs.accumulate, Number), stan.accumulate, `${label}: accumulate`);
+  assert.equal(Number(b.inputs.any_accumulate), stan.any_accumulate, `${label}: any_accumulate`);
+  assert.deepEqual(Array.from(b.inputs.day_of_week), stan.day_of_week, `${label}: day_of_week`);
+}
 
 // 2. Shared `csvToEpiNow2Obs` contract checks
 function checkObsContract(ob, label) {
@@ -356,5 +386,5 @@ assert.equal(runnerPrepared.axis.n_time, 15);
 assert.ok(runnerPrepared.data.delay_np_pmf instanceof Float64Array);
 
 console.log(
-  `PASS prepare_data.mjs (epinow2_prepare.wasm): R example40 parity (dim=${built.meta.dimension}, gp_M=${built.inputs.gp_M}, gp_L=${built.inputs.gp_L.toFixed(6)}) + epinow2_obs cumulative/gap conservation + prepareInputs runner contract`,
+  `PASS prepare_data.mjs (epinow2_prepare.wasm): R example40 parity (dim=${built.meta.dimension}, gp_M=${built.inputs.gp_M}, gp_L=${built.inputs.gp_L.toFixed(6)}) + R parity on reports covering 2, 3 and 7 days (filled rows and SitRep CSV) + epinow2_obs cumulative/gap conservation + prepareInputs runner contract`,
 );
