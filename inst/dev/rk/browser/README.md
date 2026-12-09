@@ -31,7 +31,8 @@ counts as orange dots. A table view lists every value. The page also shows:
     recipe, turns 12 draws of EpiNow2's `init()` into unconstrained vectors.
     It also records Stan's `R`, `infections`, `reports` and `obs_reports` at
     those vectors.
-  - It writes `inputs.json`.
+  - It writes `inputs.json`, with the SHA-256 of `R/rk.R`, which decides its
+    fields.
 - `prepare_data.mjs`, `epinow2_prepare.wasm`, `epinow2_prepare.bindings.mjs`,
   `build_prepare_wasm.jl` and `test_prepare_data.mjs` assemble the `@rkppl`
   model's 75-field data record (`../generated/primary.jl`) and deterministic
@@ -109,7 +110,9 @@ counts as orange dots. A table view lists every value. The page also shows:
   - `node inst/dev/rk/browser/test_prepare_data.mjs` first checks that
     `epinow2_prepare.wasm` and its bindings are those `epinow2_prepare.build.json`
     describes, and that the kernel sources have not changed since the build:
-    after a kernel change it fails until the module is rebuilt. It then checks:
+    after a kernel change it fails until the module is rebuilt. Likewise, after
+    a change to `R/rk.R` it fails until `prepare_inputs.R` writes
+    `results/inputs.json` again. It then checks:
     - the same data fields as `results/inputs.json`, so a field the model
       gains in `R/rk.R` fails here until `prepare_data.mjs` supplies it;
     - parity with `results/inputs.json`: `< 1e-11` on the scalars, `< 1e-13` on

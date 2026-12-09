@@ -1,8 +1,8 @@
 // Node parity & contract verification for `inst/dev/rk/browser/prepare_data.mjs`
 // (backed by `epinow2_prepare.wasm` compiled from `prepare_data.jl` + `primary.jl`):
 // 1. The data fields and exact numerical parity (<1e-11 .. <1e-13) against
-//    upstream R `prepare_inputs.R` (`results/inputs.json`, 60-dim coordinate
-//    layout), and exact parity of the
+//    upstream R `prepare_inputs.R` (`results/inputs.json`, written from the
+//    current `R/rk.R`; 60-dim coordinate layout), and exact parity of the
 //    observation inputs on reports covering several days (`prepare_accumulated.R`,
 //    `results/inputs_accumulated.json`).
 // 2. Shared `csvToEpiNow2Obs` contract verification across daily, blank-day gap,
@@ -59,6 +59,12 @@ for (const [file, recorded] of Object.entries(build.kernel_sources)) {
 await loadPrepareWasm();
 
 const ref = JSON.parse(fs.readFileSync(path.join(here, "results", "inputs.json"), "utf8"));
+// The reference has the fields R/rk.R writes now, so that a field the model
+// gains in R/rk.R reaches the field check below.
+for (const [file, recorded] of Object.entries(ref.sources)) {
+  assert.equal(sha256(path.join("..", "..", "..", "..", file)), recorded,
+    `${file} changed since results/inputs.json was written from it; rerun prepare_inputs.R`);
+}
 
 const startMs = Date.parse(`${ref.first_date}T00:00:00Z`);
 const example40 = ref.inputs.cases.map((confirm, idx) => ({
