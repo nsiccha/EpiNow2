@@ -12,13 +12,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>",
-  fig.path = "estimate_dist_workflow-"
-)
-```
+
 
 # Introduction
 
@@ -26,7 +20,7 @@ This vignette is a worked example of fitting a delay distribution with `estimate
 We simulate doubly-interval-censored linelist data, set priors based on domain knowledge, fit the model, and check parameter recovery.
 
 For the formal model, including the censored likelihood, supported families, and default priors, see `vignette("estimate_dist")`.
-For the conceptual background to delay distributions in _EpiNow2_, including why naive discretisation is biased and how `primarycensored` corrects for it, see `vignette("delays")`.
+For the conceptual background to delay distributions in _EpiNow2_, including why naive discretisation is biased and how `primarycensored` corrects for it, see [Understanding delay distributions in EpiNow2](delays.html).
 If you use `estimate_dist()`, please cite [primarycensored](https://primarycensored.epinowcast.org/) [@primarycensored] in addition to _EpiNow2_.
 
 Common use cases include estimating the incubation period (infection to symptom onset), the reporting delay (symptom onset to case report), or the serial interval (symptom onset in infector-infectee pairs).
@@ -34,7 +28,8 @@ Generation time estimation (infection to infection) typically requires known inf
 
 # Set up
 
-```{r setup, warning = FALSE, message = FALSE}
+
+``` r
 library(EpiNow2) # nolint: unused_import_linter.
 library(primarycensored)
 library(ggplot2)
@@ -46,7 +41,8 @@ options(mc.cores = 2)
 We simulate 200 individual delay observations from a lognormal distribution with known parameters.
 Each observation has its own primary and secondary censoring window width (1 or 2 days) and its own observation time (8 to 15 days after the primary event), reflecting the kind of variation present in real data.
 
-```{r simulate}
+
+``` r
 set.seed(42)
 n <- 200
 
@@ -85,6 +81,13 @@ linelist <- data.frame(
 linelist <- linelist[linelist$obs_date >= linelist$sdate_upr, ]
 
 head(linelist)
+#>    pdate_lwr  pdate_upr  sdate_lwr  sdate_upr   obs_date
+#> 1 2023-01-06 2023-01-07 2023-01-14 2023-01-16 2023-01-21
+#> 2 2023-01-14 2023-01-15 2023-01-18 2023-01-20 2023-01-25
+#> 3 2023-01-01 2023-01-02 2023-01-11 2023-01-12 2023-01-16
+#> 4 2023-01-06 2023-01-07 2023-01-10 2023-01-12 2023-01-18
+#> 5 2023-01-06 2023-01-08 2023-01-09 2023-01-10 2023-01-21
+#> 6 2023-01-14 2023-01-16 2023-01-17 2023-01-18 2023-01-27
 ```
 
 The data frame has five columns:
@@ -103,7 +106,8 @@ If you have numeric delays without dates, you can do the same thing: set `pdate_
 For `obs_date`, use the date the data were sent to you, or the date data collection stopped.
 If neither is available, `estimate_dist()` defaults to `max(sdate_upr)`, which is a reasonable fallback for most situations.
 
-```{r plot-delays, fig.width = 6, fig.height = 4}
+
+``` r
 observed_delays <- as.numeric(
   linelist$sdate_lwr - linelist$pdate_lwr
 )
@@ -128,6 +132,8 @@ ggplot(data.frame(delay = observed_delays), aes(x = delay)) +
   theme_minimal()
 ```
 
+![plot of chunk plot-delays](estimate_dist_workflow-plot-delays-1.png)
+
 The histogram shows the observed delay lower bounds (i.e. `sdate_lwr - pdate_lwr`) from the linelist filtered to observed delays.
 The solid line shows the true underlying lognormal density.
 The gap between the two illustrates the bias introduced by censoring and truncation, which `estimate_dist()` corrects for.
@@ -149,7 +155,8 @@ Here we centre on 0.5 because we expect moderate variability in this delay, with
 
 We define the prior as a `dist_spec` and use `plot()` to check that the implied delay distributions are plausible before fitting.
 
-```{r priors}
+
+``` r
 prior_dist <- LogNormal(
   meanlog = Normal(1.6, 0.5),
   sdlog = Normal(0.5, 0.25),
@@ -157,9 +164,12 @@ prior_dist <- LogNormal(
 )
 ```
 
-```{r prior-predictive, fig.width = 6, fig.height = 4}
+
+``` r
 plot(prior_dist, samples = 50, cumulative = FALSE)
 ```
+
+![plot of chunk prior-predictive](estimate_dist_workflow-prior-predictive-1.png)
 
 Each line is a delay distribution drawn from the priors.
 The range should cover plausible delays for the application without placing substantial weight on unrealistic values.
@@ -170,7 +180,8 @@ We pass the linelist to `estimate_dist()`, extracting the priors from our `dist_
 Internally the function converts dates to numeric intervals, then aggregates identical delay-censoring-truncation combinations and counts their occurrences.
 This reduces the number of likelihood evaluations, which speeds up fitting when many observations share the same structure.
 
-```{r fit}
+
+``` r
 result <- estimate_dist(
   linelist,
   dist = "lognormal",
@@ -181,29 +192,72 @@ result <- estimate_dist(
 The `result` object is an `estimate_dist` object that inherits from `epinowfit`.
 Printing it shows a posterior summary of the fitted parameters.
 
-```{r print-result}
+
+``` r
 result
+#> Delay distribution: lognormal (max: 14)
+#> Observations: 198 (129 unique strata)
+#> Primary event: uniform 
+#> Max delay: 14 | Max obs time: 15
+#> 
+#> Parameter estimates:
+#>    variable    median      mean         sd  lower_90  lower_50  lower_20
+#>      <char>     <num>     <num>      <num>     <num>     <num>     <num>
+#> 1:  meanlog 1.3985053 1.4067101 0.09182358 1.2681272 1.3422634 1.3756677
+#> 2:    sdlog 0.7839885 0.7906597 0.07495864 0.6778847 0.7388934 0.7648425
+#>     upper_20  upper_50  upper_90
+#>        <num>     <num>     <num>
+#> 1: 1.4220041 1.4633863 1.5610396
+#> 2: 0.8036776 0.8384181 0.9223645
 ```
 
 For convergence diagnostics, the underlying Stan fit is accessible via `result$fit`.
 
-```{r diagnostics}
+
+``` r
 rstan::summary(result$fit)$summary
+#>                         mean     se_mean         sd         2.5%          25%
+#> params[1]          1.4067101 0.003403500 0.09182358    1.2481339    1.3422634
+#> params[2]          0.7906597 0.002940947 0.07495864    0.6619981    0.7388934
+#> delay_params[1]    1.4067101 0.003403500 0.09182358    1.2481339    1.3422634
+#> delay_params[2]    0.7906597 0.002940947 0.07495864    0.6619981    0.7388934
+#> lp__            -375.0017130 0.035851099 0.97640511 -377.5379903 -375.3937926
+#>                          50%          75%        97.5%    n_eff      Rhat
+#> params[1]          1.3985053    1.4633863    1.5997263 727.8753 1.0026491
+#> params[2]          0.7839885    0.8384181    0.9604929 649.6342 0.9995919
+#> delay_params[1]    1.3985053    1.4633863    1.5997263 727.8753 1.0026491
+#> delay_params[2]    0.7839885    0.8384181    0.9604929 649.6342 0.9995919
+#> lp__            -374.7265078 -374.2888659 -374.0056388 741.7459 0.9996135
 ```
 
 We can extract the fitted distribution as a `dist_spec` object using `get_parameters()`.
 This is useful for passing the result directly to other `EpiNow2` functions such as `estimate_infections()` via `delay_opts()`.
 
-```{r extract-params}
+
+``` r
 params <- get_parameters(result)
 params$delay
+#> - lognormal distribution (max: 14):
+#>   meanlog:
+#>     - normal distribution:
+#>       mean:
+#>         1.4
+#>       sd:
+#>         0.092
+#>   sdlog:
+#>     - normal distribution:
+#>       mean:
+#>         0.79
+#>       sd:
+#>         0.075
 ```
 
 # Checking parameter recovery
 
 We can check how well the model recovers the true parameters by comparing the fitted posterior to the true distribution.
 
-```{r recovery-params, fig.width = 6, fig.height = 4}
+
+``` r
 posterior <- extract_samples(
   result$fit, pars = "delay_params"
 )
@@ -237,12 +291,15 @@ ggplot(param_df, aes(x = value)) +
   theme_minimal()
 ```
 
+![plot of chunk recovery-params](estimate_dist_workflow-recovery-params-1.png)
+
 The dashed lines mark the true parameter values.
 The posteriors should concentrate around these values.
 
 We can also compare the implied delay density from the posterior against the true distribution.
 
-```{r recovery-density, fig.width = 6, fig.height = 4}
+
+``` r
 max_x <- max(delays) + 2
 x_seq <- seq(0.01, max_x, length.out = 200)
 
@@ -294,6 +351,8 @@ ggplot(plot_df, aes(x = x)) +
   theme_minimal() +
   theme(legend.position = "bottom")
 ```
+
+![plot of chunk recovery-density](estimate_dist_workflow-recovery-density-1.png)
 
 Note that `get_parameters()` returns Normal approximations to the marginal posteriors.
 The actual posterior may not be exactly normal.

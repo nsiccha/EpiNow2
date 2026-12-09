@@ -20,10 +20,10 @@ knitr::opts_chunk$set(
 ```
 
 This vignette provides a quick reference to the modelling features available in EpiNow2.
-For an overview of how these models connect see the [model overview](model_overview.html).
+For an overview of how these models connect see the [model overview](https://epiforecasts.io/EpiNow2/articles/model_overview.html).
 For mathematical details see the model definition vignettes ([infection model](estimate_infections.html), [secondary model](estimate_secondary.html), [truncation model](estimate_truncation.html), [distribution model](estimate_dist.html)).
-For applied examples see the [options vignette](estimate_infections_options.html).
-For prior guidance see the [prior choice guide](prior_choice_guide.html).
+For applied examples see the [options vignette](https://epiforecasts.io/EpiNow2/articles/estimate_infections_options.html).
+For prior guidance see the [prior choice guide](https://epiforecasts.io/EpiNow2/articles/prior_choice_guide.html).
 
 # Component overview
 
@@ -66,7 +66,7 @@ The package's modelling features fall into four groups.
 | Renewal equation (default) | `rt = rt_opts(...)` | Generative model using the reproduction number and generation time | [Model definition](estimate_infections.html) |
 | Back-calculation | `rt = NULL`, `backcalc = backcalc_opts(...)` | Non-parametric deconvolution of reported cases | [Model definition](estimate_infections.html) |
 
-See also: [estimate_infections workflow](estimate_infections_workflow.html)
+See also: [estimate_infections workflow](https://epiforecasts.io/EpiNow2/articles/estimate_infections_workflow.html)
 
 ## Secondary model
 
@@ -107,7 +107,7 @@ See also: [estimate_truncation model definition](estimate_truncation.html)
 | Untruncated approximation | `estimate_dist(obs_time_threshold = ...)` | Skip the right-truncation renormalisation when observation times are far beyond the largest observed delay | [Distribution model](estimate_dist.html) |
 | Observation aggregation | Automatic | Identical delay-censoring-truncation strata are aggregated to speed up fitting | [Distribution model](estimate_dist.html) |
 
-See also: [distribution model](estimate_dist.html), [worked example](estimate_dist_workflow.html)
+See also: [distribution model](estimate_dist.html), [worked example](https://epiforecasts.io/EpiNow2/articles/estimate_dist_workflow.html)
 
 # Model configuration
 
@@ -117,15 +117,15 @@ When using the renewal equation, several options control how the time-varying re
 
 | Feature | Argument | Description | See also |
 |---|---|---|---|
-| GP on differences of log Rt (default) | `rt_opts(gp_on = "R_t-1")` | Gaussian process applied to successive Rt values | [Options examples](estimate_infections_options.html) |
-| GP on deviations from R0 | `rt_opts(gp_on = "R0")` | Gaussian process applied as deviations from a global mean | [Options examples](estimate_infections_options.html) |
-| Random walk | `rt_opts(rw = 7)` with `gp = NULL` | Piecewise-constant Rt with specified step size | [Options examples](estimate_infections_options.html) |
-| Breakpoints | Add a `breakpoint` column to the input data | Step changes in Rt at user-specified dates; on by default in `rt_opts()`, set `use_breakpoints = FALSE` to disable | [Options examples](estimate_infections_options.html) |
-| Fixed Rt | `gp = NULL` (and default `rt_opts()`) | Constant reproduction number sampled from the prior; no GP, no random walk | [Options examples](estimate_infections_options.html) |
-| Population adjustment | `rt_opts(pop = Fixed(N))` | Adjust Rt for susceptible depletion; `pop` accepts any `<dist_spec>` | [Options examples](estimate_infections_options.html) |
+| GP on differences of log Rt (default) | `rt_opts(gp_on = "R_t-1")` | Gaussian process applied to successive Rt values | [Options examples](https://epiforecasts.io/EpiNow2/articles/estimate_infections_options.html) |
+| GP on deviations from R0 | `rt_opts(gp_on = "R0")` | Gaussian process applied as deviations from a global mean | [Options examples](https://epiforecasts.io/EpiNow2/articles/estimate_infections_options.html) |
+| Random walk | `rt_opts(rw = 7)` with `gp = NULL` | Piecewise-constant Rt with specified step size | [Options examples](https://epiforecasts.io/EpiNow2/articles/estimate_infections_options.html) |
+| Breakpoints | Add a `breakpoint` column to the input data | Step changes in Rt at user-specified dates; on by default in `rt_opts()`, set `use_breakpoints = FALSE` to disable | [Options examples](https://epiforecasts.io/EpiNow2/articles/estimate_infections_options.html) |
+| Fixed Rt | `gp = NULL` (and default `rt_opts()`) | Constant reproduction number sampled from the prior; no GP, no random walk | [Options examples](https://epiforecasts.io/EpiNow2/articles/estimate_infections_options.html) |
+| Population adjustment | `rt_opts(pop = Fixed(N))` | Adjust Rt for susceptible depletion; `pop` accepts any `<dist_spec>` | [Options examples](https://epiforecasts.io/EpiNow2/articles/estimate_infections_options.html) |
 | Growth rate method | `rt_opts(growth_method = "infectiousness")` | Alternative growth rate calculation via infectiousness | [Model definition](estimate_infections.html) |
 
-See also: [estimate_infections model definition](estimate_infections.html), [options examples](estimate_infections_options.html)
+See also: [estimate_infections model definition](estimate_infections.html), [options examples](https://epiforecasts.io/EpiNow2/articles/estimate_infections_options.html)
 
 ## Gaussian process
 
@@ -139,12 +139,12 @@ For kernel mathematics and the Hilbert space spectral approximation see the [GP 
 | Disable GP | `gp = NULL` in `estimate_infections()` | Remove the Gaussian process entirely |
 | Accuracy/speed tradeoff | `gp_opts(basis_prop = ..., boundary_scale = ...)` | Chosen from the lengthscale prior by default; set manually to trade accuracy for speed |
 
-See also: [GP implementation details](gaussian_process_implementation_details.html), [options examples](estimate_infections_options.html), [prior choice guide](prior_choice_guide.html)
+See also: [GP implementation details](gaussian_process_implementation_details.html), [options examples](https://epiforecasts.io/EpiNow2/articles/estimate_infections_options.html), [prior choice guide](https://epiforecasts.io/EpiNow2/articles/prior_choice_guide.html)
 
 ## Delay distributions
 
 Delay distributions map latent infections to observed quantities.
-See the [workflow vignette](estimate_infections_workflow.html) for a practical guide and the [prior choice guide](prior_choice_guide.html) for default priors.
+See the [workflow vignette](https://epiforecasts.io/EpiNow2/articles/estimate_infections_workflow.html) for a practical guide and the [prior choice guide](https://epiforecasts.io/EpiNow2/articles/prior_choice_guide.html) for default priors.
 
 | Feature | Argument | Description |
 |---|---|---|
@@ -155,13 +155,13 @@ See the [workflow vignette](estimate_infections_workflow.html) for a practical g
 | Uncertain parameters | e.g. `LogNormal(meanlog = Normal(...), ...)` | Parameters drawn from prior distributions |
 | Truncation correction | `trunc_opts(dist = ...)` | Adjust for right-truncation of recent data |
 
-See also: [workflow vignette](estimate_infections_workflow.html), [prior choice guide](prior_choice_guide.html), [fitting delay distributions](estimate_dist_workflow.html)
+See also: [workflow vignette](https://epiforecasts.io/EpiNow2/articles/estimate_infections_workflow.html), [prior choice guide](https://epiforecasts.io/EpiNow2/articles/prior_choice_guide.html), [fitting delay distributions](https://epiforecasts.io/EpiNow2/articles/estimate_dist_workflow.html)
 
 ## Observation model
 
 The observation model links latent expected cases to reported data.
 Configured via `obs_opts()`.
-For default prior values see the [prior choice guide](prior_choice_guide.html).
+For default prior values see the [prior choice guide](https://epiforecasts.io/EpiNow2/articles/prior_choice_guide.html).
 
 | Feature | Argument | Description |
 |---|---|---|
@@ -177,7 +177,7 @@ Aggregation and missing data are handled at the model level in Stan, not just in
 `fill_missing()` constructs the flags that the Stan model uses; the model itself accumulates latent expected reports and drops missing observations from the likelihood.
 Both `estimate_infections()` and `estimate_secondary()` support these features.
 
-See also: [workflow vignette](estimate_infections_workflow.html), [prior choice guide](prior_choice_guide.html)
+See also: [workflow vignette](https://epiforecasts.io/EpiNow2/articles/estimate_infections_workflow.html), [prior choice guide](https://epiforecasts.io/EpiNow2/articles/prior_choice_guide.html)
 
 ## Options summary
 
@@ -194,7 +194,7 @@ The table below summarises the options functions, what they configure, their def
 | `backcalc_opts()` | Back-calculation settings | Smoothed reports as prior | `estimate_infections()` (when `rt = NULL`) |
 | `secondary_opts()` | Secondary model type | Incidence | `estimate_secondary()` |
 
-See the [prior choice guide](prior_choice_guide.html) for default values and guidance.
+See the [prior choice guide](https://epiforecasts.io/EpiNow2/articles/prior_choice_guide.html) for default values and guidance.
 
 # Forward simulation and forecasting
 
@@ -207,11 +207,11 @@ Simulation functions generate observations from known or fixed parameters, usefu
 
 | Feature | Argument | Description | See also |
 |---|---|---|---|
-| Simulate infections | `simulate_infections(R, initial_infections)` | Forward-simulate from a given Rt trajectory via the renewal equation | [Workflow](estimate_infections_workflow.html) |
+| Simulate infections | `simulate_infections(R, initial_infections)` | Forward-simulate from a given Rt trajectory via the renewal equation | [Workflow](https://epiforecasts.io/EpiNow2/articles/estimate_infections_workflow.html) |
 | Simulate secondary | `simulate_secondary(primary, ...)` | Simulate secondary observations from primary data | [Secondary model definition](estimate_secondary.html) |
 | Convolve and scale | `convolve_and_scale(data, ...)` | R-based convolution with time-varying parameters | [Secondary model definition](estimate_secondary.html) |
 
-See also: [workflow vignette](estimate_infections_workflow.html)
+See also: [workflow vignette](https://epiforecasts.io/EpiNow2/articles/estimate_infections_workflow.html)
 
 ## Forecasting
 
@@ -219,10 +219,10 @@ Forecasts can be generated from fitted models by projecting forward with specifi
 
 | Feature | Argument | Description | See also |
 |---|---|---|---|
-| Infection forecast | `forecast_infections(estimates, R)` | Simulate future infections from a fitted model with a new Rt trajectory | [Workflow](estimate_infections_workflow.html) |
+| Infection forecast | `forecast_infections(estimates, R)` | Simulate future infections from a fitted model with a new Rt trajectory | [Workflow](https://epiforecasts.io/EpiNow2/articles/estimate_infections_workflow.html) |
 | Secondary forecast | `forecast_secondary(estimate, primary)` | Forecast secondary observations from new primary data | [Secondary model definition](estimate_secondary.html) |
 
-See also: [workflow vignette](estimate_infections_workflow.html)
+See also: [workflow vignette](https://epiforecasts.io/EpiNow2/articles/estimate_infections_workflow.html)
 
 # Supporting utilities
 
@@ -238,7 +238,7 @@ See also: [workflow vignette](estimate_infections_workflow.html)
 | Handle NA observations | `fill_missing(missing_obs = ...)` | Accumulate or zero-fill NA values |
 | Weekly reporting | `fill_missing(initial_accumulate = 7)` | Set accumulation window for weekly data |
 
-See also: [workflow vignette](estimate_infections_workflow.html)
+See also: [workflow vignette](https://epiforecasts.io/EpiNow2/articles/estimate_infections_workflow.html)
 
 ## Workflow wrappers
 
@@ -246,14 +246,14 @@ Convenience functions wrap the core estimation and reporting steps.
 
 | Feature | Argument | Description | See also |
 |---|---|---|---|
-| Production wrapper | `epinow()` | Wraps `estimate_infections()` with logging and formatted output | [epinow vignette](epinow.html) |
+| Production wrapper | `epinow()` | Wraps `estimate_infections()` with logging and formatted output | [epinow vignette](https://epiforecasts.io/EpiNow2/articles/epinow.html) |
 | Multi-region | `regional_epinow()` | Runs `epinow()` across regions in parallel | [Getting started](EpiNow2.html) |
 | Region-specific options | `opts_list()` | Generate per-region configuration lists | [Getting started](EpiNow2.html) |
 
-See also: [epinow vignette](epinow.html), [getting started](EpiNow2.html)
+See also: [epinow vignette](https://epiforecasts.io/EpiNow2/articles/epinow.html), [getting started](EpiNow2.html)
 
 ## Stan backend
 
 Models are implemented in Stan.
 Users can switch between MCMC sampling (default, via `cmdstanr` or `rstan`), variational inference, the Laplace approximation, or pathfinder using `stan_opts(method = ...)`.
-See the [workflow vignette](estimate_infections_workflow.html) for details on configuring the backend.
+See the [workflow vignette](https://epiforecasts.io/EpiNow2/articles/estimate_infections_workflow.html) for details on configuring the backend.
