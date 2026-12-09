@@ -42,6 +42,11 @@
 - Regenerated the developer RK model's private compiled C with a newer
   ReactiveKernels: it is about a third smaller, installs without compiler
   warnings, and its R calls read their inputs in one pass.
+- Regenerated the developer RK model's private compiled C with twelve-patch
+  `llvm-cbe` (PHI coalescing, warning cleanup, and the delay log-CDF cap):
+  `src/rk_kernel.c` shrinks from 40.9 MB to 17.1 MB, compiles with zero
+  `-Wall -pedantic` warnings on GCC and Clang, and brings the vignette-built
+  source archive to 3.93 MB (under CRAN's 5 MB threshold).
 - Deprecated arguments that had silently stopped having any effect, so that passing one now warns and names its replacement: `CrIs`, `filter_leading_zeros`, `zero_threshold` and sampler settings passed through `...` in `estimate_truncation()`; `CrIs`, `model` and `weigh_delay_priors` in `estimate_secondary()`; and `CrIs` in `simulate_infections()` and `simulate_secondary()`. For example, `estimate_truncation(data, chains = 2)` has fitted with the default sampler settings since EpiNow2 1.5.0; use `stan = stan_opts(chains = 2)` instead.
 
 ## Bug fixes
