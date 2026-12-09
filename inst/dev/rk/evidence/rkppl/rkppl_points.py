@@ -48,7 +48,7 @@ FLOATS = ["initial_sd", "growth_tolerance", "obs_weight", "bp_prior_sd", "gp_L",
           "w0", "alpha_value", "rho_value", "reporting_overdispersion",
           "fraction_observed", "pop", "pop_floor"]
 BOOLS = ["gp_on", "gp_future_fixed", "gp_stationary", "obs_scale",
-         "any_accumulate"]
+         "any_accumulate", "initial_as_scale"]
 
 
 CUTS = ["R_adj", "gen_R", "infections", "r", "gp_noise"]
@@ -113,7 +113,7 @@ def with_defaults(data):
         "alpha_upper": math.inf, "alpha_prior_dist": 2,
         "rho_estimated": True, "rho_value": 0.0, "rho_prior_dist": 0,
         "rt_prior_dist": 0, "rt_prior_lower": 0.0,
-        "rt_prior_upper": math.inf, "w0": 1.0}
+        "rt_prior_upper": math.inf, "w0": 1.0, "initial_as_scale": True}
     for name, value in defaults.items():
         d.setdefault(name, value)
     return d

@@ -98,6 +98,7 @@
     n_centre = s$t - s$seeding_time - s$horizon,
     # Constants of estimate_infections.stan, rt_lp and generate_infections.
     initial_sd = 2, initial_window = 7L, bp_prior_sd = 0.1,
+    initial_as_scale = TRUE,
     growth_tolerance = 1e-3, growth_max_steps = 100L,
     obs_weight = if (s$likelihood != 0L) s$obs_weight else 0,
     gp_on = gp, gp_M = s$M, gp_L = s$L,

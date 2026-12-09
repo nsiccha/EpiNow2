@@ -1,0 +1,8 @@
+# check_native.jl over the 354 infections points (rkppl_points.py, now with
+# initial_as_scale = true) with the program's initial_as_scale flag, against
+# ../secondary/results/native-infections.json; compare_native.py:
+failures [] skipped 0
+groups 118 order 118 points 354 value 354 gradient 354 cuts 354
+BIT_IDENTICAL
+# The new run's JSON is byte-identical to the committed one:
+bbdd040b155a45bdfc9aa4b912ea885c5c81ea4c18b825e7ca977a57101953ac  native-infections.json (both)

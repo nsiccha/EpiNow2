@@ -585,7 +585,8 @@ end
 
 # Upstream generate_infections and deconvolve_infections. With estimate_r the
 # seed exp(initial_infections - growth seeding_time) (divided by the fraction
-# observed with obs_scale) grows by exp(growth) per seeding day, then each day
+# observed with obs_scale), or with initial_as_scale off exp(initial_infections)
+# as given, grows by exp(growth) per seeding day, then each day
 # is R times its infectiousness. The carry is the cumulative count of
 # infections before day t, seeds included; it is read only where depletion
 # applies: every day with use_pop 2, and with use_pop 1 the last future_time
@@ -606,7 +607,7 @@ end
     fraction::Float64, R::AbstractVector{Float64},
     gt_rev_pmf::AbstractVector{Float64},
     use_pop::Int64, future_time::Int64, population::Float64,
-    pop_floor::Float64) = begin
+    pop_floor::Float64, initial_as_scale::Bool) = begin
     first_seed = if estimate_r == 0
         if !gp_on
             1e-5 + shifted_cases[1]
@@ -617,9 +618,11 @@ end
         else
             1e-5
         end
-    else
+    elseif initial_as_scale
         seed = exp(initial_infections[1] - growth * seeding_time)
         obs_scale ? seed / fraction : seed
+    else
+        exp(initial_infections[1])
     end
     infections = scan(2:(seeding_time + n_time); init = first_seed,
         history = [first_seed]) do cumulative, t, earlier
@@ -1079,7 +1082,7 @@ epinow2 = @rkppl begin
     infections = latent_infections(estimate_r, gp_on, backcalc_prior,
         shifted_cases, gp_noise, initial_infections, growth, seeding_time,
         n_time, obs_scale, fraction, R, gt_rev_pmf, use_pop, future_time,
-        population, pop_floor)
+        population, pop_floor, initial_as_scale)
     day_of_week_simplex ~ Dirichlet(ones(week_effect))
     convolved = convolved_reports(infections, reporting_pmf, seeding_time,
         n_time)
