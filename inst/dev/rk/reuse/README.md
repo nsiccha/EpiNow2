@@ -32,14 +32,14 @@ end
   ReactiveKernelsPPL, ReactiveKernelsDistributionKernels and
   SpecialFunctions, which the consumer's environment must provide.
   [`../evidence/rkppl/setup.sh`](../evidence/rkppl/setup.sh) resolves one;
-  the checks below ran with `setup.sh cbc92f811 0dfbbbbc` (RK 0.1.565, RKPPL
-  0.1.371) and `setup.sh ac64db57b 0dfbbbbc` (RK 0.1.575, RKPPL 0.1.377),
-  both with Enzyme.jl dogfood `0dfbbbbc`, on Julia 1.10.12.
+  the checks below ran with `setup.sh 6db9f61b2 f3120bd4` (RK 0.1.597, RKPPL
+  0.1.389, Enzyme.jl dogfood `f3120bd4` with libEnzyme `58f5a678`), on
+  Julia 1.10.12.
 - **Pin it by commit.** Outside a checkout, fetch the one file at an EpiNow2
   commit,
   `https://raw.githubusercontent.com/nsiccha/EpiNow2/<commit>/inst/dev/rk/generated/primary.jl`,
-  and compare its SHA-256. At `534709ae` (last changed in `c87903e0`) it is
-  `25f807a578474eb9401e33716b75ce71d507bdc336b738608eea3e5c52619091`.
+  and compare its SHA-256. At `7bc12565` (last changed in `e28eeb38`) it is
+  `1e305860f33a2be8304d57757bd61ef76ebf147c90d31e5ffffcb48687da9797`.
 - **The module keeps the names apart.** Including also defines EpiNow2's own
   program, `epinow2`, inside `EpiNow2RK`; it is captured, not lowered, and
   is lowered only if used.
@@ -189,43 +189,26 @@ julia --project=ENV inst/dev/rk/reuse/check.jl \
 points in its coordinates. [`results.json`](results.json) holds the gated
 run below.
 
-Results at EpiNow2 `534709ae`, RK `cbc92f811` (RKPPL 0.1.371, whose simplex
-was stick-breaking with a constant offset from FlatPPL's), before the
-referee took Stan's simplex transform:
+Results at EpiNow2 `7bc12565`, RK `6db9f61b2` (RKPPL 0.1.389), with the
+referee's Stan simplex transform:
 
 - **Gated: FlatPPL's initial point and four seeded points around it** (the
-  initial coordinates plus 0.5 times standard normal draws). Against the
-  referee, the log density agrees within 5.2e-14 relative (bound 1e-12), the
-  gradient within 1.7e-12 relative to 1 + |referee| (bound 1e-9), and R, the
-  infections and the reports within 1.9e-13 relative (bound 1e-12). The
-  growth rate agrees within 9.0e-15, the incubation PMF within 2.3e-12 and
-  the generation interval within 2.6e-10, all relative.
+  initial coordinates plus 0.5 times standard normal draws). The program's
+  coordinates equal the referee's within 2.7e-16 relative to
+  1 + |coordinate|, so the referee's sum-to-zero map is the program's.
+  Against the referee, the log density agrees within 1.2e-13 relative
+  (bound 1e-12), the Enzyme reverse gradient within 1.1e-12 relative to
+  1 + |referee| (bound 1e-9), and R, the infections and the reports within
+  1.9e-13 relative (bound 1e-12). The growth rate agrees within 9.0e-15, the
+  incubation PMF within 2.3e-12 and the generation interval within 2.6e-10,
+  all relative.
 - **Reported: FlatPPL's own values at two points far from the posterior**
-  (growth rates of 5.2 and 17 per day, infections up to 5e37 and 7e82).
-  FlatPPL agrees with the referee within 8.8e-11 absolute (1.4e-15
-  relative) in value and 1.8e-13 in gradient. The program agrees with the
-  referee within 2.0e-15 relative in value and 2.2e-12 in gradient at the
-  first point, and within 1.7e-10 and 4.5e-7 at the second, for the reason
-  below.
-
-At RK `ac64db57b` (RKPPL 0.1.377, Stan's simplex coordinates), with the
-referee's Stan transform, everything except the program's gradient is
-checked: native Enzyme reverse cannot yet take the program's gradient on
-current RK (below).
-
-- **Gated points:** the program's coordinates equal the referee's within
-  2.7e-16 relative to 1 + |coordinate|, so the referee's sum-to-zero map is
-  the program's. The log density agrees within 1.2e-13 relative, and R, the
-  infections and the reports within 1.9e-13. The growth rate agrees within
-  9.0e-15.
-- **FlatPPL's probes, in FlatPPL's coordinates:** FlatPPL agrees with the
-  referee within 8.8e-11 absolute in value and 1.8e-13 in gradient, as
-  before. The program, at the same constrained points, agrees within
-  2.0e-15 and 1.7e-10 relative in value.
-
-`results.json` holds the complete gated run at RK `cbc92f811`, gradient
-included; the complete run at RKPPL 0.1.377 replaces it once the gradient
-can be taken.
+  (growth rates of 5.2 and 17 per day, infections up to 5e37 and 7e82), in
+  FlatPPL's coordinates. FlatPPL agrees with the referee within 8.7e-11
+  absolute (1.4e-15 relative) in value and 1.8e-13 in gradient. The program,
+  at the same constrained points, agrees with the referee within 2.0e-15
+  relative in value and 2.2e-12 in gradient at the first point, and within
+  1.7e-10 and 4.5e-7 at the second, for the reason below.
 
 ## Known limitations
 
@@ -260,13 +243,3 @@ can be taken.
   densities and gradients each in its own coordinates. `u = 0` is the
   uniform simplex in both. RKPPL 0.1.376 and earlier sampled stick-breaking
   coordinates offset from FlatPPL's by `2 log(K - k)` in coordinate `k`.
-- **Native Enzyme reverse on current RK.** At RK 0.1.569 and 0.1.575 the
-  program's first gradient throws `EnzymeNoTypeError`, on Enzyme.jl dogfood
-  `0dfbbbbc` and `8c0e6a99` alike; RK `cbc92f811` (0.1.565) differentiates
-  it. Enzyme's handler traced it with verbose errors to "Cannot deduce type
-  of memset": LLVM zeroes a run of the program's context fields with one
-  `memset` addressed past a field, which libEnzyme cannot type. The fix is
-  Enzyme snag `reverse-memset-a-6680a30f` (libEnzyme `79fcbd73`, user GO
-  `17yn9oq`), followed here by ReactiveKernels snag
-  `rkppl-truncated-bc9fa82c`. EpiNow2's own `epinow2` program
-  differentiates at RK 0.1.575.
