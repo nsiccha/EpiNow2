@@ -91,6 +91,13 @@ end
 # the PMF is its increments divided by the CDF at delay_max + 1. delay_dist 1
 # is the lognormal (meanlog, sdlog), 2 the gamma (shape, rate) and 3 the
 # Weibull (shape, scale). Any other code gives an undefined (NaN) PMF.
+#
+# Where the CDF saturates, the log CDF follows primarycensored after 1.6.0
+# (epinowcast/primarycensored#396), not the 1.6.0 that EpiNow2 vendors: it is
+# capped at 0, and a day over which it does not increase has no mass (-Inf in
+# log), where Stan's log_diff_exp gives NaN. Otherwise rounding noise of a
+# few ulp around 0 makes a mass NaN for a narrow delay, such as a lognormal
+# with sdlog below about 0.15, and the convolution carries it to every report.
 @kernel parametric_delay_pmf(delay_params::AbstractVector{Float64},
     delay_max::AbstractVector{Int64}, delay_dist::AbstractVector{Int64},
     delay_params_groups::AbstractVector{Int64}) = begin
@@ -155,19 +162,23 @@ end
                 b2 = terms2[day + 1]
                 log_b = a2 == -Inf ? b2 : (b2 == -Inf ? a2 :
                     (a2 > b2 ? a2 + rk_log1pexp(b2 - a2) : b2 + rk_log1pexp(a2 - b2)))
-                # Stan's log_diff_exp, as upstream; log(pwindow) is 0.
+                # Stan's log_diff_exp, as upstream; log(pwindow) is 0. The
+                # cap is a comparison, not fmin, so a NaN stays NaN.
                 gap = log_b - log_a
-                lcdf[day] = log_a == -Inf && log_b == -Inf ? -Inf :
+                log_cdf = log_a == -Inf && log_b == -Inf ? -Inf :
                     (log_a <= log_b ? (log_a == log_b ? -Inf : NaN) :
                         log_a + (gap > log_half ? log(-expm1(gap)) : log1p(-exp(gap))))
+                lcdf[day] = log_cdf > 0 ? 0.0 : log_cdf
             end
             normaliser = lcdf[n]
             out[offset + 1] = exp(lcdf[1] - normaliser)
             for day in 2:n
+                # primarycensored_log_cdf_diff: no mass where the log CDF
+                # does not increase; a NaN still propagates.
                 gap = lcdf[day - 1] - lcdf[day]
-                increment = lcdf[day] == -Inf && lcdf[day - 1] == -Inf ? -Inf :
-                    (lcdf[day] <= lcdf[day - 1] ? (lcdf[day] == lcdf[day - 1] ? -Inf : NaN) :
-                        lcdf[day] + (gap > log_half ? log(-expm1(gap)) : log1p(-exp(gap))))
+                increment = lcdf[day] <= lcdf[day - 1] ? -Inf :
+                    lcdf[day] + (gap > log_half ? log(-expm1(gap)) :
+                        log1p(-exp(gap)))
                 out[offset + day] = exp(increment - normaliser)
             end
             offset += n
