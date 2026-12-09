@@ -1,0 +1,111 @@
+{
+  "method": "Calls per gradient, counted by an LD_PRELOAD interposer between begin/end hooks around a compiled loop of 3000 gradients cycling over the configuration's three reference points (after 30 warm-up gradients); two repeats must agree exactly.",
+  "fits": 0,
+  "chains": 0,
+  "rows": [
+    {
+      "fixture": "rep3_poisson_gp_off",
+      "backend": "RK_package",
+      "gradients": 3000,
+      "malloc": 166,
+      "calloc": 51,
+      "realloc": 6,
+      "free": 217,
+      "malloc_bytes": 17391,
+      "realloc_bytes": 1344,
+      "aligned": 0,
+      "calloc_bytes": 2481
+    },
+    {
+      "fixture": "rep3_poisson_gp_off",
+      "backend": "RK_earlier",
+      "gradients": 3000,
+      "malloc": 133,
+      "calloc": 71,
+      "realloc": 68,
+      "free": 230,
+      "malloc_bytes": 14110,
+      "realloc_bytes": 2118,
+      "aligned": 0,
+      "calloc_bytes": 3112
+    },
+    {
+      "fixture": "gt2_rep2_nb2_matern32",
+      "backend": "RK_package",
+      "gradients": 3000,
+      "malloc": 237,
+      "calloc": 69,
+      "realloc": 6,
+      "free": 306,
+      "malloc_bytes": 17619,
+      "realloc_bytes": 1344,
+      "aligned": 0,
+      "calloc_bytes": 3089
+    },
+    {
+      "fixture": "gt2_rep2_nb2_matern32",
+      "backend": "RK_earlier",
+      "gradients": 3000,
+      "malloc": 146,
+      "calloc": 81,
+      "realloc": 68,
+      "free": 254,
+      "malloc_bytes": 13598,
+      "realloc_bytes": 2230,
+      "aligned": 0,
+      "calloc_bytes": 3504
+    },
+    {
+      "fixture": "all_composed_SE_length100_basis16",
+      "backend": "RK_package",
+      "gradients": 3000,
+      "malloc": 250,
+      "calloc": 69,
+      "realloc": 66,
+      "free": 319,
+      "malloc_bytes": 72247,
+      "realloc_bytes": 43968,
+      "aligned": 0,
+      "calloc_bytes": 10127
+    },
+    {
+      "fixture": "all_composed_SE_length100_basis16",
+      "backend": "RK_earlier",
+      "gradients": 3000,
+      "malloc": 209,
+      "calloc": 84,
+      "realloc": 152,
+      "free": 326,
+      "malloc_bytes": 86096,
+      "realloc_bytes": 46498,
+      "aligned": 0,
+      "calloc_bytes": 14512
+    },
+    {
+      "fixture": "all_accumulated_SE_length100_basis16",
+      "backend": "RK_package",
+      "gradients": 3000,
+      "malloc": 302,
+      "calloc": 81,
+      "realloc": 49,
+      "free": 383,
+      "malloc_bytes": 72543,
+      "realloc_bytes": 31168,
+      "aligned": 0,
+      "calloc_bytes": 9007
+    },
+    {
+      "fixture": "all_accumulated_SE_length100_basis16",
+      "backend": "RK_earlier",
+      "gradients": 3000,
+      "malloc": 251,
+      "calloc": 100,
+      "realloc": 133,
+      "free": 390,
+      "malloc_bytes": 87290,
+      "realloc_bytes": 37794,
+      "aligned": 0,
+      "calloc_bytes": 14040
+    }
+  ]
+}
