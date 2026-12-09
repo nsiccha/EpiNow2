@@ -1679,6 +1679,9 @@ export function prepareEpiNow2Data({
     gp_stationary: gpStationary,
     obs_scale: obsScale,
     any_accumulate: anyAccumulate,
+    // estimate_infections scales its initial infections back by the growth
+    // rate, as R/rk.R sets it.
+    initial_as_scale: true,
   };
 
   // Float64Array-backed view for direct ReactiveKernels `cpp_wasm_bindings` invocation

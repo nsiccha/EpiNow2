@@ -1,7 +1,8 @@
 // Node parity & contract verification for `inst/dev/rk/browser/prepare_data.mjs`
 // (backed by `epinow2_prepare.wasm` compiled from `prepare_data.jl` + `primary.jl`):
-// 1. Exact numerical parity (<1e-11 .. <1e-13) against upstream R `prepare_inputs.R`
-//    (`results/inputs.json`, 60-dim coordinate layout), and exact parity of the
+// 1. The data fields and exact numerical parity (<1e-11 .. <1e-13) against
+//    upstream R `prepare_inputs.R` (`results/inputs.json`, written from the
+//    current `R/rk.R`; 60-dim coordinate layout), and exact parity of the
 //    observation inputs on reports covering several days (`prepare_accumulated.R`,
 //    `results/inputs_accumulated.json`).
 // 2. Shared `csvToEpiNow2Obs` contract verification across daily, blank-day gap,
@@ -58,6 +59,12 @@ for (const [file, recorded] of Object.entries(build.kernel_sources)) {
 await loadPrepareWasm();
 
 const ref = JSON.parse(fs.readFileSync(path.join(here, "results", "inputs.json"), "utf8"));
+// The reference has the fields R/rk.R writes now, so that a field the model
+// gains in R/rk.R reaches the field check below.
+for (const [file, recorded] of Object.entries(ref.sources)) {
+  assert.equal(sha256(path.join("..", "..", "..", "..", file)), recorded,
+    `${file} changed since results/inputs.json was written from it; rerun prepare_inputs.R`);
+}
 
 const startMs = Date.parse(`${ref.first_date}T00:00:00Z`);
 const example40 = ref.inputs.cases.map((confirm, idx) => ({
@@ -118,6 +125,11 @@ function assertClose(actual, expected, tol, label) {
 }
 
 // 1. Exact parity with upstream R prepare_inputs.R via compiled epinow2_prepare.wasm
+// The record has every field .rk_stan_data gives the model, and no other.
+const missing = Object.keys(ref.inputs).filter((k) => !(k in built.inputs));
+const extra = Object.keys(built.inputs).filter((k) => !(k in ref.inputs));
+assert.deepEqual({ missing, extra }, { missing: [], extra: [] }, "data fields against .rk_stan_data");
+assert.equal(built.inputs.initial_as_scale, ref.inputs.initial_as_scale, "initial_as_scale");
 assert.equal(built.inputs.seeding_time, ref.inputs.seeding_time, "seeding_time");
 assert.equal(built.inputs.n_time, ref.inputs.n_time, "n_time");
 assert.equal(built.inputs.n_centre, ref.inputs.n_centre, "n_centre");
@@ -442,5 +454,5 @@ assert.equal(runnerPrepared.axis.n_time, 15);
 assert.ok(runnerPrepared.data.delay_np_pmf instanceof Float64Array);
 
 console.log(
-  `PASS prepare_data.mjs (epinow2_prepare.wasm): R example40 parity (dim=${built.meta.dimension}, gp_M=${built.inputs.gp_M}, gp_L=${built.inputs.gp_L.toFixed(6)}) + R parity on reports covering 2, 3 and 7 days (filled rows and SitRep CSV) + epinow2_obs cumulative/gap conservation + preset pmf_support and truncation_enabled + prepareInputs runner contract`,
+  `PASS prepare_data.mjs (epinow2_prepare.wasm): R example40 fields (${Object.keys(built.inputs).length}) and parity (dim=${built.meta.dimension}, gp_M=${built.inputs.gp_M}, gp_L=${built.inputs.gp_L.toFixed(6)}) + R parity on reports covering 2, 3 and 7 days (filled rows and SitRep CSV) + epinow2_obs cumulative/gap conservation + preset pmf_support and truncation_enabled + prepareInputs runner contract`,
 );

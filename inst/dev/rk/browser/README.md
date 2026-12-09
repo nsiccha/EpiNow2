@@ -31,10 +31,11 @@ counts as orange dots. A table view lists every value. The page also shows:
     recipe, turns 12 draws of EpiNow2's `init()` into unconstrained vectors.
     It also records Stan's `R`, `infections`, `reports` and `obs_reports` at
     those vectors.
-  - It writes `inputs.json`.
+  - It writes `inputs.json`, with the SHA-256 of `R/rk.R`, which decides its
+    fields.
 - `prepare_data.mjs`, `epinow2_prepare.wasm`, `epinow2_prepare.bindings.mjs`,
   `build_prepare_wasm.jl` and `test_prepare_data.mjs` assemble the `@rkppl`
-  model's 74-field data record (`../generated/primary.jl`) and deterministic
+  model's 75-field data record (`../generated/primary.jl`) and deterministic
   unconstrained starting draws directly in JavaScript (browser or Node, zero
   R/Stan runtime and zero duplicated special-function math in JS):
   - Fixed primary-censored lognormal/gamma/Weibull delay PMFs, truncated prior
@@ -109,7 +110,11 @@ counts as orange dots. A table view lists every value. The page also shows:
   - `node inst/dev/rk/browser/test_prepare_data.mjs` first checks that
     `epinow2_prepare.wasm` and its bindings are those `epinow2_prepare.build.json`
     describes, and that the kernel sources have not changed since the build:
-    after a kernel change it fails until the module is rebuilt. It then checks:
+    after a kernel change it fails until the module is rebuilt. Likewise, after
+    a change to `R/rk.R` it fails until `prepare_inputs.R` writes
+    `results/inputs.json` again. It then checks:
+    - the same data fields as `results/inputs.json`, so a field the model
+      gains in `R/rk.R` fails here until `prepare_data.mjs` supplies it;
     - parity with `results/inputs.json`: `< 1e-11` on the scalars, `< 1e-13` on
       the discretized delay PMFs, the estimated parameters' ids, bounds and
       priors as `.rk_stan_data` lays them out, and the same 60-coordinate
@@ -199,9 +204,12 @@ evaluated the twelve draws with the page's own values and gradient bits.
 At both widths the page fits the window, and the theme controls agreed with
 the requested theme.
 
-`inputs.json` (SHA-256 `bb30cb38…`) is kept so that the page can be assembled
-without R or Stan. `prepare.log` is its preparation run: one compute token,
-134 s, 5.7 GiB at its peak, during the Stan compile.
+`sha256.txt` and `prepare.log` record the `inputs.json` of this page run
+(SHA-256 `bb30cb38…`) and its preparation: one compute token, 134 s, 5.7 GiB
+at its peak, during the Stan compile. The `inputs.json` kept here, so that the
+page can be assembled without R or Stan, is `prepare_inputs.R`'s output on
+the current tree: the same draws, in the model's coordinate order, with the
+75 fields the current `R/rk.R` writes.
 
 ## Not yet
 

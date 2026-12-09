@@ -204,6 +204,10 @@
   generation time given from lag 1, and used a truncation that
   `truncation_enabled: false` switched off. Its `gtOpts()` now also refuses a
   nonparametric generation time with mass at lag 0, as `gt_opts()` does.
+- A bug was fixed where the developer browser's `prepareEpiNow2Data()` left
+  out `initial_as_scale`, which the compiled model now reads. Its test now
+  checks the data fields against those `.rk_stan_data()` writes, and refuses
+  a reference written before `R/rk.R` last changed.
 - Pinned the `stan-model-benchmark` workflow to Ubuntu 24.04, as already done for the touchstone workflow. The benchmark chains failed on the newer `ubuntu-latest` image.
 - Removed redundant namespace qualification (`pkg::fn`) on imported functions across the package, and excluded `data-raw` from linting, so `lintr` passes cleanly.
 - Shortened verbose inline comments across the package, moving rationale worth keeping into roxygen documentation instead.
