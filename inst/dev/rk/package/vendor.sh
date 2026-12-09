@@ -17,7 +17,8 @@
 #
 # Usage, from the worktree root:
 #   vendor.sh RK_COMMIT ENZYME_DOGFOOD_COMMIT PLUGIN LLVM_CBE [--verify]
-# With --verify it compares the regeneration with inst/rk/provenance.json and
+# PLUGIN's directory holds its build's provenance.json, which names the
+# native libEnzyme commit. With --verify it compares the regeneration with inst/rk/provenance.json and
 # writes nothing to the package.
 set -euo pipefail
 W=$(git rev-parse --show-toplevel)
@@ -50,6 +51,11 @@ import hashlib, json, subprocess, sys
 out, root, enzyme, plugin = sys.argv[1:]
 model = "inst/dev/rk/generated/primary.jl"
 digest = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
+# The plugin's build writes provenance.json beside it, naming the native
+# libEnzyme commit it was built from.
+built = json.load(open(f"{plugin.rsplit('/', 1)[0]}/provenance.json"))
+if built["plugin_sha256"] != digest(plugin):
+    sys.exit("the plugin does not match the provenance.json beside it")
 commit = subprocess.run(["git", "-C", root, "log", "-1", "--format=%H", "--",
                          model], capture_output=True, text=True, check=True)
 json.dump({"model": {"path": model, "sha256": digest(f"{root}/{model}"),
@@ -59,7 +65,8 @@ json.dump({"model": {"path": model, "sha256": digest(f"{root}/{model}"),
                {"name": "epinow2_secondary",
                 "bound_to": "incidence_negbin_scaled"}],
            "enzyme_jl_dogfood": enzyme,
-           "static_enzyme_plugin_sha256": digest(plugin)},
+           "static_enzyme_plugin_sha256": digest(plugin),
+           "static_enzyme_plugin_commit": built["native_commit"]},
           open(out, "w"), indent=2)
 PY
 VERIFY=()
@@ -71,5 +78,5 @@ python3 "$D/rk/benchmark/cpp_export/vendor.py" "$OUT/export" "$W" \
   --source "$OUT/rk_exports.cpp" --provenance "$OUT/provenance-input.json" \
   --licence "Apache-2.0=$W/inst/dev/rk/package/licences/Apache-2.0-LICENSE.txt" \
   --licence "LLVM-CBE=$W/inst/dev/rk/package/licences/LLVM-CBE-LICENSE.txt" \
-  "${VERIFY[@]}"
+  --root "BH=$BOOST" "${VERIFY[@]}"
 echo "regenerated in $OUT"
