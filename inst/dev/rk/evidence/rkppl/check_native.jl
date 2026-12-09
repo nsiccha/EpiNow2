@@ -117,8 +117,11 @@ function check_native(model, groups, output; pattern = r"")
     println(length(results), " groups checked, ", length(skipped), " skipped, ",
         length(failures), " failures")
     foreach(f -> println("FAIL ", f), failures)
+    # A failing point can carry a NaN or infinite gradient; write it rather
+    # than lose the run's results.
     open(output, "w") do io
-        JSON.print(io, (; worst, results, skipped, failures), 1)
+        JSON.json(io, (; worst, results, skipped, failures); pretty = 1,
+            allownan = true)
     end
     return (; worst, skipped, failures)
 end
