@@ -112,12 +112,12 @@ counts, `burn_in`, and missing observation times (nine configurations,
   - the native Julia values within 1.8e-13 and gradients within 1.1e-13;
   - the secondary series within 8.2e-15 of the oracle's;
   - every call repeats its bits and leaves its inputs unchanged.
-  - Twelve of the thirteen malformed inputs are refused, and the
-    well-formed call then returns the same bits. The exception is `cases`
-    emptied while `case_times` keeps its length: native `@rkppl` refuses it
-    (`ContractValidationError`, one observation axis), but the emitted
-    entry scores no observations and returns a finite density. Snagged as
-    ReactiveKernels `cpp-entry-observ-031a4007`.
+  - All thirteen malformed inputs are refused, and the well-formed call
+    then returns the same bits. A malformed data field reaches the density
+    through the data entry's record, so its case rebuilds the inputs from
+    the changed data: the entries read the observations from that record,
+    not from the raw `cases` (ReactiveKernels' verdict on
+    `cpp-entry-observ-031a4007`).
 - **Portable C on GCC and Clang: blocked.** llvm-cbe lowers the loop
   vectoriser's scalar-condition vector `select` (from `scaled_reports`'s
   `obs_scale ? fraction * x : x`) to a call whose helper takes a vector of
@@ -159,8 +159,7 @@ three points each; `everything` combines them with the clamped depletion).
     `week_effect_prevalence_poisson`, whose large Poisson counts make the
     step's rounding error largest; its gradient agrees with Stan's within
     5.5e-13.
-  - The refusals are as in stage 1: twelve of thirteen, the emptied
-    `cases` being snag `cpp-entry-observ-031a4007`.
+  - The refusals are as in stage 1: all thirteen.
 - **Portable C: blocked** by the same two llvm-cbe errors
   (`cbe-scalar-condi-4a21c935`).
 

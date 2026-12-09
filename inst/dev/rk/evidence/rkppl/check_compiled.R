@@ -23,9 +23,10 @@
 #
 # Malformed input (an unconstrained vector of the wrong type or length, and
 # per program a few data fields emptied, missing, of the wrong type or out of
-# range) must raise an R error in the density, and a malformed unconstrained
-# vector in each trajectory too; after each, the well-formed call returns the
-# same bits.
+# range) must raise an R error: a malformed unconstrained vector in the density
+# and each trajectory, a malformed data field in the data entry or in the
+# density on inputs rebuilt from it. After each, the well-formed call returns
+# the same bits.
 #
 # An entry's nonzero status is the R error the binding raises. In the density
 # it fails that point, whose trajectories are still compared; in the data
@@ -234,9 +235,9 @@ if (length(groups) > 0 && isTRUE(groups[[1]]$mapped)) {
   inputs$unconstrained <- number(group$points[[1]]$unconstrained)
   entry <- if (has_gradient) paste0(lp, "_gradient") else lp
   expected <- call_entry(entry, inputs)
-  refused <- function(label, name, malformed) {
+  refused <- function(label, name, call) {
     caught <- tryCatch({
-      call_entry(name, malformed)
+      call()
       FALSE
     }, error = function(e) TRUE)
     caught || fail("refusal", label, "accepted by", name)
@@ -247,14 +248,27 @@ if (length(groups) > 0 && isTRUE(groups[[1]]$mapped)) {
   for (label in names(refusals)) {
     change <- refusals[[label]]
     if (is.function(change)) change <- change(inputs$unconstrained)
-    malformed <- inputs
-    malformed[names(change)] <- change
-    refused(label, entry, malformed)
     if (identical(names(change), "unconstrained")) {
-      for (name in trajectories) refused(label, name, malformed)
+      malformed <- inputs
+      malformed$unconstrained <- change$unconstrained
+      for (name in c(entry, trajectories)) {
+        refused(label, name, function() call_entry(name, malformed))
+      }
+    } else {
+      # A changed data field reaches the density through the data entry's
+      # record, so the inputs are rebuilt from the changed data; the refusal
+      # may come from either entry.
+      bad <- data
+      bad[names(change)] <- change
+      refused(label, entry, function() {
+        rebuilt <- c(bad, call_entry(paste0(program, "_data"), bad))
+        rebuilt$unconstrained <- inputs$unconstrained
+        call_entry(entry, rebuilt)
+      })
     }
   }
-  refused("a data field removed", paste0(program, "_data"), data[-1])
+  refused("a data field removed", paste0(program, "_data"),
+          function() call_entry(paste0(program, "_data"), data[-1]))
 }
 cat("refusals checked:", refusal_count, "\n")
 str(worst)
