@@ -386,6 +386,15 @@ typedef struct epinow2_lp_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_lp_inputs_rk_gp_basis;
+typedef struct epinow2_lp_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_gp_harmonics;
+typedef struct epinow2_lp_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_lp_inputs_rk_gp_lambda;
 typedef struct epinow2_lp_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -509,6 +518,8 @@ typedef struct epinow2_lp_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_lp_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_lp_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_lp_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -548,10 +559,10 @@ static rk_cpp_workspace *rk_r_epinow2_lp_workspace(void) {
     return workspace;
 }
 static void rk_r_epinow2_lp_read(SEXP inputs, epinow2_lp_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
-    static const int rk_in_order[] = {100, 101, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 40, 41, 42, 43, 44, 45, 46, 86, 47, 48, 87, 49, 88, 89, 50, 51, 52, 53, 54, 90, 91, 92, 93, 94, 95, 96, 55, 56, 57, 58, 59, 97, 98, 99, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
-    SEXP rk_in[102];
-    rk_r_inputs(inputs, 102, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_lp");
+    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "gp_harmonics", "gp_lambda", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
+    static const int rk_in_order[] = {102, 103, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 86, 87, 40, 41, 42, 43, 44, 45, 46, 88, 47, 48, 89, 49, 90, 91, 50, 51, 52, 53, 54, 92, 93, 94, 95, 96, 97, 98, 55, 56, 57, 58, 59, 99, 100, 101, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
+    SEXP rk_in[104];
+    rk_r_inputs(inputs, 104, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_lp");
     a->rk_unconstrained.data = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_lp", &a->rk_unconstrained.length, protections);
     a->rk_accumulate.data = rk_r_int64_vector(rk_in[1], "accumulate", "epinow2_lp", &a->rk_accumulate.length, protections);
     a->rk_alpha_value = rk_r_double(rk_in[2], "alpha_value", "epinow2_lp");
@@ -643,22 +654,29 @@ static void rk_r_epinow2_lp_read(SEXP inputs, epinow2_lp_inputs *a, int *protect
         a->rk_gp_basis.data = rk_r_double_vector(rk_m, "gp_basis", "epinow2_lp", &rk_n, protections);
     }
     a->rk_gp_dimension = rk_r_int64(rk_in[85], "gp_dimension", "epinow2_lp");
-    a->rk_initial_guess = rk_r_double(rk_in[86], "initial_guess", "epinow2_lp");
-    a->rk_n_bp_sd = rk_r_int64(rk_in[87], "n_bp_sd", "epinow2_lp");
-    a->rk_n_eta = rk_r_int64(rk_in[88], "n_eta", "epinow2_lp");
-    a->rk_n_np_values = rk_r_int64(rk_in[89], "n_np_values", "epinow2_lp");
-    a->rk_observations_negbin = rk_r_bool(rk_in[90], "observations.negbin", "epinow2_lp");
-    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[91], "observations.negbin_cases", "epinow2_lp", &a->rk_observations_negbin_cases.length, protections);
-    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[92], "observations.negbin_times", "epinow2_lp", &a->rk_observations_negbin_times.length, protections);
-    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[93], "observations.negbin_weights", "epinow2_lp", &a->rk_observations_negbin_weights.length, protections);
-    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[94], "observations.poisson_cases", "epinow2_lp", &a->rk_observations_poisson_cases.length, protections);
-    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[95], "observations.poisson_times", "epinow2_lp", &a->rk_observations_poisson_times.length, protections);
-    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[96], "observations.poisson_weights", "epinow2_lp", &a->rk_observations_poisson_weights.length, protections);
-    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[97], "params.gamma_rows", "epinow2_lp", &a->rk_params_gamma_rows.length, protections);
-    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[98], "params.lognormal_rows", "epinow2_lp", &a->rk_params_lognormal_rows.length, protections);
-    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[99], "params.normal_rows", "epinow2_lp", &a->rk_params_normal_rows.length, protections);
-    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[100], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_lp");
-    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[101], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_lp");
+    a->rk_gp_harmonics.data = rk_r_int64_vector(rk_in[86], "gp_harmonics", "epinow2_lp", &a->rk_gp_harmonics.length, protections);
+    {
+        SEXP rk_m = rk_in[87];
+        int64_t rk_n = 0;
+        rk_r_matrix(rk_m, "gp_lambda", "epinow2_lp", &a->rk_gp_lambda.rows, &a->rk_gp_lambda.cols);
+        a->rk_gp_lambda.data = rk_r_double_vector(rk_m, "gp_lambda", "epinow2_lp", &rk_n, protections);
+    }
+    a->rk_initial_guess = rk_r_double(rk_in[88], "initial_guess", "epinow2_lp");
+    a->rk_n_bp_sd = rk_r_int64(rk_in[89], "n_bp_sd", "epinow2_lp");
+    a->rk_n_eta = rk_r_int64(rk_in[90], "n_eta", "epinow2_lp");
+    a->rk_n_np_values = rk_r_int64(rk_in[91], "n_np_values", "epinow2_lp");
+    a->rk_observations_negbin = rk_r_bool(rk_in[92], "observations.negbin", "epinow2_lp");
+    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[93], "observations.negbin_cases", "epinow2_lp", &a->rk_observations_negbin_cases.length, protections);
+    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[94], "observations.negbin_times", "epinow2_lp", &a->rk_observations_negbin_times.length, protections);
+    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[95], "observations.negbin_weights", "epinow2_lp", &a->rk_observations_negbin_weights.length, protections);
+    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[96], "observations.poisson_cases", "epinow2_lp", &a->rk_observations_poisson_cases.length, protections);
+    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[97], "observations.poisson_times", "epinow2_lp", &a->rk_observations_poisson_times.length, protections);
+    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[98], "observations.poisson_weights", "epinow2_lp", &a->rk_observations_poisson_weights.length, protections);
+    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[99], "params.gamma_rows", "epinow2_lp", &a->rk_params_gamma_rows.length, protections);
+    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[100], "params.lognormal_rows", "epinow2_lp", &a->rk_params_lognormal_rows.length, protections);
+    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[101], "params.normal_rows", "epinow2_lp", &a->rk_params_normal_rows.length, protections);
+    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[102], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_lp");
+    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[103], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_lp");
 }
 static int64_t rk_r_epinow2_lp_sizes[1];
 static int rk_r_epinow2_lp_sized = 1;
@@ -693,8 +711,8 @@ SEXP rk_r_epinow2_lp(SEXP inputs) {
     rk_r_epinow2_lp_measure(&rk_r_record_out, rk_r_epinow2_lp_sizes);
     rk_r_epinow2_lp_sized = 1;
     (void)rk_keep;
-    SEXP rk_v151 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_sampler)); ++protections;
-    SEXP result = rk_v151;
+    SEXP rk_v158 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_sampler)); ++protections;
+    SEXP result = rk_v158;
     UNPROTECT(protections);
     return result;
 }
@@ -947,6 +965,17 @@ typedef struct epinow2_data_outputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_data_outputs_rk_gp_basis;
+typedef struct epinow2_data_outputs_rk_gp_harmonics {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_gp_harmonics;
+typedef struct epinow2_data_outputs_rk_gp_lambda {
+  double* data;
+  int64_t capacity;
+  int64_t rows;
+  int64_t cols;
+} epinow2_data_outputs_rk_gp_lambda;
 typedef struct epinow2_data_outputs_rk_observations_negbin_cases {
   int64_t* data;
   int64_t capacity;
@@ -1000,6 +1029,8 @@ typedef struct epinow2_data_outputs {
   int64_t rk_delays_n_np_values;
   epinow2_data_outputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_data_outputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_data_outputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -1117,7 +1148,7 @@ static void rk_r_epinow2_data_read(SEXP inputs, epinow2_data_inputs *a, int *pro
     a->rk_w0 = rk_r_double(rk_in[76], "w0", "epinow2_data");
     a->rk_week_effect = rk_r_int64(rk_in[77], "week_effect", "epinow2_data");
 }
-static int64_t rk_r_epinow2_data_sizes[14];
+static int64_t rk_r_epinow2_data_sizes[16];
 static int rk_r_epinow2_data_sized = 0;
 static void rk_r_epinow2_data_buffers(epinow2_data_outputs *o, const int64_t *sizes, SEXP *keep, int *protections) {
     memset(o, 0, sizeof *o);
@@ -1160,62 +1191,76 @@ static void rk_r_epinow2_data_buffers(epinow2_data_outputs *o, const int64_t *si
         int64_t c = sizes[5] > 0 ? sizes[5] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
         keep[5] = R_NilValue;
-        o->rk_observations_negbin_cases.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
-        o->rk_observations_negbin_cases.capacity = c;
+        o->rk_gp_harmonics.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_gp_harmonics.capacity = c;
     }
     {
         int64_t c = sizes[6] > 0 ? sizes[6] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
-        keep[6] = R_NilValue;
-        o->rk_observations_negbin_times.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
-        o->rk_observations_negbin_times.capacity = c;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[6] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_gp_lambda.data = REAL(keep[6]);
+        o->rk_gp_lambda.capacity = c;
     }
     {
         int64_t c = sizes[7] > 0 ? sizes[7] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
-        keep[7] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_observations_negbin_weights.data = REAL(keep[7]);
-        o->rk_observations_negbin_weights.capacity = c;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[7] = R_NilValue;
+        o->rk_observations_negbin_cases.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_observations_negbin_cases.capacity = c;
     }
     {
         int64_t c = sizes[8] > 0 ? sizes[8] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
         keep[8] = R_NilValue;
-        o->rk_observations_poisson_cases.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
-        o->rk_observations_poisson_cases.capacity = c;
+        o->rk_observations_negbin_times.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_observations_negbin_times.capacity = c;
     }
     {
         int64_t c = sizes[9] > 0 ? sizes[9] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
-        keep[9] = R_NilValue;
-        o->rk_observations_poisson_times.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
-        o->rk_observations_poisson_times.capacity = c;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[9] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_observations_negbin_weights.data = REAL(keep[9]);
+        o->rk_observations_negbin_weights.capacity = c;
     }
     {
         int64_t c = sizes[10] > 0 ? sizes[10] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
-        keep[10] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_observations_poisson_weights.data = REAL(keep[10]);
-        o->rk_observations_poisson_weights.capacity = c;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[10] = R_NilValue;
+        o->rk_observations_poisson_cases.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_observations_poisson_cases.capacity = c;
     }
     {
         int64_t c = sizes[11] > 0 ? sizes[11] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
         keep[11] = R_NilValue;
-        o->rk_params_gamma_rows.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
-        o->rk_params_gamma_rows.capacity = c;
+        o->rk_observations_poisson_times.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_observations_poisson_times.capacity = c;
     }
     {
         int64_t c = sizes[12] > 0 ? sizes[12] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
-        keep[12] = R_NilValue;
-        o->rk_params_lognormal_rows.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
-        o->rk_params_lognormal_rows.capacity = c;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[12] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_observations_poisson_weights.data = REAL(keep[12]);
+        o->rk_observations_poisson_weights.capacity = c;
     }
     {
         int64_t c = sizes[13] > 0 ? sizes[13] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
         keep[13] = R_NilValue;
+        o->rk_params_gamma_rows.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_params_gamma_rows.capacity = c;
+    }
+    {
+        int64_t c = sizes[14] > 0 ? sizes[14] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[14] = R_NilValue;
+        o->rk_params_lognormal_rows.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_params_lognormal_rows.capacity = c;
+    }
+    {
+        int64_t c = sizes[15] > 0 ? sizes[15] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[15] = R_NilValue;
         o->rk_params_normal_rows.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
         o->rk_params_normal_rows.capacity = c;
     }
@@ -1226,15 +1271,17 @@ static void rk_r_epinow2_data_measure(const epinow2_data_outputs *o, int64_t *si
     sizes[2] = o->rk__rkppl_index_3.length;
     sizes[3] = o->rk_delays_delay_rows.length;
     sizes[4] = o->rk_gp_basis.rows * o->rk_gp_basis.cols;
-    sizes[5] = o->rk_observations_negbin_cases.length;
-    sizes[6] = o->rk_observations_negbin_times.length;
-    sizes[7] = o->rk_observations_negbin_weights.length;
-    sizes[8] = o->rk_observations_poisson_cases.length;
-    sizes[9] = o->rk_observations_poisson_times.length;
-    sizes[10] = o->rk_observations_poisson_weights.length;
-    sizes[11] = o->rk_params_gamma_rows.length;
-    sizes[12] = o->rk_params_lognormal_rows.length;
-    sizes[13] = o->rk_params_normal_rows.length;
+    sizes[5] = o->rk_gp_harmonics.length;
+    sizes[6] = o->rk_gp_lambda.rows * o->rk_gp_lambda.cols;
+    sizes[7] = o->rk_observations_negbin_cases.length;
+    sizes[8] = o->rk_observations_negbin_times.length;
+    sizes[9] = o->rk_observations_negbin_weights.length;
+    sizes[10] = o->rk_observations_poisson_cases.length;
+    sizes[11] = o->rk_observations_poisson_times.length;
+    sizes[12] = o->rk_observations_poisson_weights.length;
+    sizes[13] = o->rk_params_gamma_rows.length;
+    sizes[14] = o->rk_params_lognormal_rows.length;
+    sizes[15] = o->rk_params_normal_rows.length;
 }
 SEXP rk_r_epinow2_data(SEXP inputs) {
     int protections = 0;
@@ -1242,14 +1289,14 @@ SEXP rk_r_epinow2_data(SEXP inputs) {
     memset(&rk_r_record_in, 0, sizeof rk_r_record_in);
     rk_r_epinow2_data_read(inputs, &rk_r_record_in, &protections);
     epinow2_data_outputs rk_r_record_out;
-    SEXP rk_keep[14];
+    SEXP rk_keep[16];
     int status = 6;
     if (rk_r_epinow2_data_sized) {
         rk_r_epinow2_data_buffers(&rk_r_record_out, rk_r_epinow2_data_sizes, rk_keep, &protections);
         status = epinow2_data_ws(rk_r_epinow2_data_workspace(), &rk_r_record_in, &rk_r_record_out);
     }
     if (status == 6) {
-        int64_t sizes[14];
+        int64_t sizes[16];
         memset(&rk_r_record_out, 0, sizeof rk_r_record_out);
         rk_r_status(epinow2_data_ws(rk_r_epinow2_data_workspace(), &rk_r_record_in, &rk_r_record_out), "epinow2_data");
         rk_r_epinow2_data_measure(&rk_r_record_out, sizes);
@@ -1259,69 +1306,76 @@ SEXP rk_r_epinow2_data(SEXP inputs) {
     rk_r_status(status, "epinow2_data");
     rk_r_epinow2_data_measure(&rk_r_record_out, rk_r_epinow2_data_sizes);
     rk_r_epinow2_data_sized = 1;
-    SEXP rk_v231 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk__rkppl_index_1.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk__rkppl_index_1.length); ++j) REAL(rk_v231)[j] = rk_r_from_int64(rk_r_record_out.rk__rkppl_index_1.data[j], "epinow2_data");
-    SEXP rk_v233 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk__rkppl_index_2.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk__rkppl_index_2.length); ++j) REAL(rk_v233)[j] = rk_r_from_int64(rk_r_record_out.rk__rkppl_index_2.data[j], "epinow2_data");
-    SEXP rk_v235 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk__rkppl_index_3.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk__rkppl_index_3.length); ++j) REAL(rk_v235)[j] = rk_r_from_int64(rk_r_record_out.rk__rkppl_index_3.data[j], "epinow2_data");
-    SEXP rk_v237 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delays_delay_rows.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delays_delay_rows.length); ++j) REAL(rk_v237)[j] = rk_r_from_int64(rk_r_record_out.rk_delays_delay_rows.data[j], "epinow2_data");
-    SEXP rk_v239 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delays_n_np_values, "epinow2_data"))); ++protections;
-    SEXP rk_v240 = rk_keep[4];
-    if (XLENGTH(rk_v240) != (R_xlen_t)(rk_r_record_out.rk_gp_basis.rows * rk_r_record_out.rk_gp_basis.cols)) { rk_v240 = PROTECT(Rf_xlengthgets(rk_v240, (R_xlen_t)(rk_r_record_out.rk_gp_basis.rows * rk_r_record_out.rk_gp_basis.cols))); ++protections; }
-    rk_r_set_dim(rk_v240, rk_r_record_out.rk_gp_basis.rows, rk_r_record_out.rk_gp_basis.cols, "epinow2_data");
-    SEXP rk_v243 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_dimension, "epinow2_data"))); ++protections;
-    SEXP rk_v244 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_initial_guess)); ++protections;
-    SEXP rk_v245 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_bp_sd, "epinow2_data"))); ++protections;
-    SEXP rk_v246 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_eta, "epinow2_data"))); ++protections;
-    SEXP rk_v247 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_np_values, "epinow2_data"))); ++protections;
-    SEXP rk_v248 = PROTECT(Rf_ScalarLogical((rk_r_record_out.rk_observations_negbin ? 1 : 0))); ++protections;
-    SEXP rk_v249 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_negbin_cases.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_negbin_cases.length); ++j) REAL(rk_v249)[j] = rk_r_from_int64(rk_r_record_out.rk_observations_negbin_cases.data[j], "epinow2_data");
-    SEXP rk_v251 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_negbin_times.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_negbin_times.length); ++j) REAL(rk_v251)[j] = rk_r_from_int64(rk_r_record_out.rk_observations_negbin_times.data[j], "epinow2_data");
-    SEXP rk_v253 = rk_keep[7];
-    if (XLENGTH(rk_v253) != (R_xlen_t)rk_r_record_out.rk_observations_negbin_weights.length) { rk_v253 = PROTECT(Rf_xlengthgets(rk_v253, (R_xlen_t)rk_r_record_out.rk_observations_negbin_weights.length)); ++protections; }
-    SEXP rk_v255 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_poisson_cases.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_poisson_cases.length); ++j) REAL(rk_v255)[j] = rk_r_from_int64(rk_r_record_out.rk_observations_poisson_cases.data[j], "epinow2_data");
-    SEXP rk_v257 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_poisson_times.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_poisson_times.length); ++j) REAL(rk_v257)[j] = rk_r_from_int64(rk_r_record_out.rk_observations_poisson_times.data[j], "epinow2_data");
-    SEXP rk_v259 = rk_keep[10];
-    if (XLENGTH(rk_v259) != (R_xlen_t)rk_r_record_out.rk_observations_poisson_weights.length) { rk_v259 = PROTECT(Rf_xlengthgets(rk_v259, (R_xlen_t)rk_r_record_out.rk_observations_poisson_weights.length)); ++protections; }
-    SEXP rk_v261 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_params_gamma_rows.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_params_gamma_rows.length); ++j) REAL(rk_v261)[j] = rk_r_from_int64(rk_r_record_out.rk_params_gamma_rows.data[j], "epinow2_data");
-    SEXP rk_v263 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_params_lognormal_rows.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_params_lognormal_rows.length); ++j) REAL(rk_v263)[j] = rk_r_from_int64(rk_r_record_out.rk_params_lognormal_rows.data[j], "epinow2_data");
-    SEXP rk_v265 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_params_normal_rows.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_params_normal_rows.length); ++j) REAL(rk_v265)[j] = rk_r_from_int64(rk_r_record_out.rk_params_normal_rows.data[j], "epinow2_data");
-    SEXP rk_v267 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk__ppl_lnorm_observations_negbin_cases_resp)); ++protections;
-    SEXP rk_v268 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk__ppl_lnorm_observations_poisson_cases_resp)); ++protections;
-    static const char *const result_labels[] = {"_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
-    SEXP result = rk_r_named_list(23, result_labels, &protections);
-    SET_VECTOR_ELT(result, 0, rk_v231);
-    SET_VECTOR_ELT(result, 1, rk_v233);
-    SET_VECTOR_ELT(result, 2, rk_v235);
-    SET_VECTOR_ELT(result, 3, rk_v237);
-    SET_VECTOR_ELT(result, 4, rk_v239);
-    SET_VECTOR_ELT(result, 5, rk_v240);
-    SET_VECTOR_ELT(result, 6, rk_v243);
-    SET_VECTOR_ELT(result, 7, rk_v244);
-    SET_VECTOR_ELT(result, 8, rk_v245);
-    SET_VECTOR_ELT(result, 9, rk_v246);
-    SET_VECTOR_ELT(result, 10, rk_v247);
-    SET_VECTOR_ELT(result, 11, rk_v248);
-    SET_VECTOR_ELT(result, 12, rk_v249);
-    SET_VECTOR_ELT(result, 13, rk_v251);
-    SET_VECTOR_ELT(result, 14, rk_v253);
-    SET_VECTOR_ELT(result, 15, rk_v255);
-    SET_VECTOR_ELT(result, 16, rk_v257);
-    SET_VECTOR_ELT(result, 17, rk_v259);
-    SET_VECTOR_ELT(result, 18, rk_v261);
-    SET_VECTOR_ELT(result, 19, rk_v263);
-    SET_VECTOR_ELT(result, 20, rk_v265);
-    SET_VECTOR_ELT(result, 21, rk_v267);
-    SET_VECTOR_ELT(result, 22, rk_v268);
+    SEXP rk_v247 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk__rkppl_index_1.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk__rkppl_index_1.length); ++j) REAL(rk_v247)[j] = rk_r_from_int64(rk_r_record_out.rk__rkppl_index_1.data[j], "epinow2_data");
+    SEXP rk_v249 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk__rkppl_index_2.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk__rkppl_index_2.length); ++j) REAL(rk_v249)[j] = rk_r_from_int64(rk_r_record_out.rk__rkppl_index_2.data[j], "epinow2_data");
+    SEXP rk_v251 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk__rkppl_index_3.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk__rkppl_index_3.length); ++j) REAL(rk_v251)[j] = rk_r_from_int64(rk_r_record_out.rk__rkppl_index_3.data[j], "epinow2_data");
+    SEXP rk_v253 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delays_delay_rows.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delays_delay_rows.length); ++j) REAL(rk_v253)[j] = rk_r_from_int64(rk_r_record_out.rk_delays_delay_rows.data[j], "epinow2_data");
+    SEXP rk_v255 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delays_n_np_values, "epinow2_data"))); ++protections;
+    SEXP rk_v256 = rk_keep[4];
+    if (XLENGTH(rk_v256) != (R_xlen_t)(rk_r_record_out.rk_gp_basis.rows * rk_r_record_out.rk_gp_basis.cols)) { rk_v256 = PROTECT(Rf_xlengthgets(rk_v256, (R_xlen_t)(rk_r_record_out.rk_gp_basis.rows * rk_r_record_out.rk_gp_basis.cols))); ++protections; }
+    rk_r_set_dim(rk_v256, rk_r_record_out.rk_gp_basis.rows, rk_r_record_out.rk_gp_basis.cols, "epinow2_data");
+    SEXP rk_v259 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_dimension, "epinow2_data"))); ++protections;
+    SEXP rk_v260 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_harmonics.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_harmonics.length); ++j) REAL(rk_v260)[j] = rk_r_from_int64(rk_r_record_out.rk_gp_harmonics.data[j], "epinow2_data");
+    SEXP rk_v262 = rk_keep[6];
+    if (XLENGTH(rk_v262) != (R_xlen_t)(rk_r_record_out.rk_gp_lambda.rows * rk_r_record_out.rk_gp_lambda.cols)) { rk_v262 = PROTECT(Rf_xlengthgets(rk_v262, (R_xlen_t)(rk_r_record_out.rk_gp_lambda.rows * rk_r_record_out.rk_gp_lambda.cols))); ++protections; }
+    rk_r_set_dim(rk_v262, rk_r_record_out.rk_gp_lambda.rows, rk_r_record_out.rk_gp_lambda.cols, "epinow2_data");
+    SEXP rk_v265 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_initial_guess)); ++protections;
+    SEXP rk_v266 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_bp_sd, "epinow2_data"))); ++protections;
+    SEXP rk_v267 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_eta, "epinow2_data"))); ++protections;
+    SEXP rk_v268 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_np_values, "epinow2_data"))); ++protections;
+    SEXP rk_v269 = PROTECT(Rf_ScalarLogical((rk_r_record_out.rk_observations_negbin ? 1 : 0))); ++protections;
+    SEXP rk_v270 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_negbin_cases.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_negbin_cases.length); ++j) REAL(rk_v270)[j] = rk_r_from_int64(rk_r_record_out.rk_observations_negbin_cases.data[j], "epinow2_data");
+    SEXP rk_v272 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_negbin_times.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_negbin_times.length); ++j) REAL(rk_v272)[j] = rk_r_from_int64(rk_r_record_out.rk_observations_negbin_times.data[j], "epinow2_data");
+    SEXP rk_v274 = rk_keep[9];
+    if (XLENGTH(rk_v274) != (R_xlen_t)rk_r_record_out.rk_observations_negbin_weights.length) { rk_v274 = PROTECT(Rf_xlengthgets(rk_v274, (R_xlen_t)rk_r_record_out.rk_observations_negbin_weights.length)); ++protections; }
+    SEXP rk_v276 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_poisson_cases.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_poisson_cases.length); ++j) REAL(rk_v276)[j] = rk_r_from_int64(rk_r_record_out.rk_observations_poisson_cases.data[j], "epinow2_data");
+    SEXP rk_v278 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_poisson_times.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_observations_poisson_times.length); ++j) REAL(rk_v278)[j] = rk_r_from_int64(rk_r_record_out.rk_observations_poisson_times.data[j], "epinow2_data");
+    SEXP rk_v280 = rk_keep[12];
+    if (XLENGTH(rk_v280) != (R_xlen_t)rk_r_record_out.rk_observations_poisson_weights.length) { rk_v280 = PROTECT(Rf_xlengthgets(rk_v280, (R_xlen_t)rk_r_record_out.rk_observations_poisson_weights.length)); ++protections; }
+    SEXP rk_v282 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_params_gamma_rows.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_params_gamma_rows.length); ++j) REAL(rk_v282)[j] = rk_r_from_int64(rk_r_record_out.rk_params_gamma_rows.data[j], "epinow2_data");
+    SEXP rk_v284 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_params_lognormal_rows.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_params_lognormal_rows.length); ++j) REAL(rk_v284)[j] = rk_r_from_int64(rk_r_record_out.rk_params_lognormal_rows.data[j], "epinow2_data");
+    SEXP rk_v286 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_params_normal_rows.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_params_normal_rows.length); ++j) REAL(rk_v286)[j] = rk_r_from_int64(rk_r_record_out.rk_params_normal_rows.data[j], "epinow2_data");
+    SEXP rk_v288 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk__ppl_lnorm_observations_negbin_cases_resp)); ++protections;
+    SEXP rk_v289 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk__ppl_lnorm_observations_poisson_cases_resp)); ++protections;
+    static const char *const result_labels[] = {"_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "gp_harmonics", "gp_lambda", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
+    SEXP result = rk_r_named_list(25, result_labels, &protections);
+    SET_VECTOR_ELT(result, 0, rk_v247);
+    SET_VECTOR_ELT(result, 1, rk_v249);
+    SET_VECTOR_ELT(result, 2, rk_v251);
+    SET_VECTOR_ELT(result, 3, rk_v253);
+    SET_VECTOR_ELT(result, 4, rk_v255);
+    SET_VECTOR_ELT(result, 5, rk_v256);
+    SET_VECTOR_ELT(result, 6, rk_v259);
+    SET_VECTOR_ELT(result, 7, rk_v260);
+    SET_VECTOR_ELT(result, 8, rk_v262);
+    SET_VECTOR_ELT(result, 9, rk_v265);
+    SET_VECTOR_ELT(result, 10, rk_v266);
+    SET_VECTOR_ELT(result, 11, rk_v267);
+    SET_VECTOR_ELT(result, 12, rk_v268);
+    SET_VECTOR_ELT(result, 13, rk_v269);
+    SET_VECTOR_ELT(result, 14, rk_v270);
+    SET_VECTOR_ELT(result, 15, rk_v272);
+    SET_VECTOR_ELT(result, 16, rk_v274);
+    SET_VECTOR_ELT(result, 17, rk_v276);
+    SET_VECTOR_ELT(result, 18, rk_v278);
+    SET_VECTOR_ELT(result, 19, rk_v280);
+    SET_VECTOR_ELT(result, 20, rk_v282);
+    SET_VECTOR_ELT(result, 21, rk_v284);
+    SET_VECTOR_ELT(result, 22, rk_v286);
+    SET_VECTOR_ELT(result, 23, rk_v288);
+    SET_VECTOR_ELT(result, 24, rk_v289);
     UNPROTECT(protections);
     return result;
 }
@@ -1474,6 +1528,15 @@ typedef struct epinow2_R_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_R_inputs_rk_gp_basis;
+typedef struct epinow2_R_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_R_inputs_rk_gp_harmonics;
+typedef struct epinow2_R_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_R_inputs_rk_gp_lambda;
 typedef struct epinow2_R_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -1597,6 +1660,8 @@ typedef struct epinow2_R_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_R_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_R_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_R_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -1639,10 +1704,10 @@ static rk_cpp_workspace *rk_r_epinow2_R_workspace(void) {
     return workspace;
 }
 static void rk_r_epinow2_R_read(SEXP inputs, epinow2_R_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
-    static const int rk_in_order[] = {100, 101, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 40, 41, 42, 43, 44, 45, 46, 86, 47, 48, 87, 49, 88, 89, 50, 51, 52, 53, 54, 90, 91, 92, 93, 94, 95, 96, 55, 56, 57, 58, 59, 97, 98, 99, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
-    SEXP rk_in[102];
-    rk_r_inputs(inputs, 102, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_R");
+    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "gp_harmonics", "gp_lambda", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
+    static const int rk_in_order[] = {102, 103, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 86, 87, 40, 41, 42, 43, 44, 45, 46, 88, 47, 48, 89, 49, 90, 91, 50, 51, 52, 53, 54, 92, 93, 94, 95, 96, 97, 98, 55, 56, 57, 58, 59, 99, 100, 101, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
+    SEXP rk_in[104];
+    rk_r_inputs(inputs, 104, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_R");
     a->rk_unconstrained.data = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_R", &a->rk_unconstrained.length, protections);
     a->rk_accumulate.data = rk_r_int64_vector(rk_in[1], "accumulate", "epinow2_R", &a->rk_accumulate.length, protections);
     a->rk_alpha_value = rk_r_double(rk_in[2], "alpha_value", "epinow2_R");
@@ -1734,22 +1799,29 @@ static void rk_r_epinow2_R_read(SEXP inputs, epinow2_R_inputs *a, int *protectio
         a->rk_gp_basis.data = rk_r_double_vector(rk_m, "gp_basis", "epinow2_R", &rk_n, protections);
     }
     a->rk_gp_dimension = rk_r_int64(rk_in[85], "gp_dimension", "epinow2_R");
-    a->rk_initial_guess = rk_r_double(rk_in[86], "initial_guess", "epinow2_R");
-    a->rk_n_bp_sd = rk_r_int64(rk_in[87], "n_bp_sd", "epinow2_R");
-    a->rk_n_eta = rk_r_int64(rk_in[88], "n_eta", "epinow2_R");
-    a->rk_n_np_values = rk_r_int64(rk_in[89], "n_np_values", "epinow2_R");
-    a->rk_observations_negbin = rk_r_bool(rk_in[90], "observations.negbin", "epinow2_R");
-    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[91], "observations.negbin_cases", "epinow2_R", &a->rk_observations_negbin_cases.length, protections);
-    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[92], "observations.negbin_times", "epinow2_R", &a->rk_observations_negbin_times.length, protections);
-    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[93], "observations.negbin_weights", "epinow2_R", &a->rk_observations_negbin_weights.length, protections);
-    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[94], "observations.poisson_cases", "epinow2_R", &a->rk_observations_poisson_cases.length, protections);
-    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[95], "observations.poisson_times", "epinow2_R", &a->rk_observations_poisson_times.length, protections);
-    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[96], "observations.poisson_weights", "epinow2_R", &a->rk_observations_poisson_weights.length, protections);
-    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[97], "params.gamma_rows", "epinow2_R", &a->rk_params_gamma_rows.length, protections);
-    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[98], "params.lognormal_rows", "epinow2_R", &a->rk_params_lognormal_rows.length, protections);
-    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[99], "params.normal_rows", "epinow2_R", &a->rk_params_normal_rows.length, protections);
-    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[100], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_R");
-    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[101], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_R");
+    a->rk_gp_harmonics.data = rk_r_int64_vector(rk_in[86], "gp_harmonics", "epinow2_R", &a->rk_gp_harmonics.length, protections);
+    {
+        SEXP rk_m = rk_in[87];
+        int64_t rk_n = 0;
+        rk_r_matrix(rk_m, "gp_lambda", "epinow2_R", &a->rk_gp_lambda.rows, &a->rk_gp_lambda.cols);
+        a->rk_gp_lambda.data = rk_r_double_vector(rk_m, "gp_lambda", "epinow2_R", &rk_n, protections);
+    }
+    a->rk_initial_guess = rk_r_double(rk_in[88], "initial_guess", "epinow2_R");
+    a->rk_n_bp_sd = rk_r_int64(rk_in[89], "n_bp_sd", "epinow2_R");
+    a->rk_n_eta = rk_r_int64(rk_in[90], "n_eta", "epinow2_R");
+    a->rk_n_np_values = rk_r_int64(rk_in[91], "n_np_values", "epinow2_R");
+    a->rk_observations_negbin = rk_r_bool(rk_in[92], "observations.negbin", "epinow2_R");
+    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[93], "observations.negbin_cases", "epinow2_R", &a->rk_observations_negbin_cases.length, protections);
+    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[94], "observations.negbin_times", "epinow2_R", &a->rk_observations_negbin_times.length, protections);
+    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[95], "observations.negbin_weights", "epinow2_R", &a->rk_observations_negbin_weights.length, protections);
+    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[96], "observations.poisson_cases", "epinow2_R", &a->rk_observations_poisson_cases.length, protections);
+    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[97], "observations.poisson_times", "epinow2_R", &a->rk_observations_poisson_times.length, protections);
+    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[98], "observations.poisson_weights", "epinow2_R", &a->rk_observations_poisson_weights.length, protections);
+    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[99], "params.gamma_rows", "epinow2_R", &a->rk_params_gamma_rows.length, protections);
+    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[100], "params.lognormal_rows", "epinow2_R", &a->rk_params_lognormal_rows.length, protections);
+    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[101], "params.normal_rows", "epinow2_R", &a->rk_params_normal_rows.length, protections);
+    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[102], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_R");
+    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[103], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_R");
 }
 static int64_t rk_r_epinow2_R_sizes[1];
 static int rk_r_epinow2_R_sized = 0;
@@ -1789,9 +1861,9 @@ SEXP rk_r_epinow2_R(SEXP inputs) {
     rk_r_status(status, "epinow2_R");
     rk_r_epinow2_R_measure(&rk_r_record_out, rk_r_epinow2_R_sizes);
     rk_r_epinow2_R_sized = 1;
-    SEXP rk_v156 = rk_keep[0];
-    if (XLENGTH(rk_v156) != (R_xlen_t)rk_r_record_out.rk_R.length) { rk_v156 = PROTECT(Rf_xlengthgets(rk_v156, (R_xlen_t)rk_r_record_out.rk_R.length)); ++protections; }
-    SEXP result = rk_v156;
+    SEXP rk_v163 = rk_keep[0];
+    if (XLENGTH(rk_v163) != (R_xlen_t)rk_r_record_out.rk_R.length) { rk_v163 = PROTECT(Rf_xlengthgets(rk_v163, (R_xlen_t)rk_r_record_out.rk_R.length)); ++protections; }
+    SEXP result = rk_v163;
     UNPROTECT(protections);
     return result;
 }
@@ -1944,6 +2016,15 @@ typedef struct epinow2_infections_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_infections_inputs_rk_gp_basis;
+typedef struct epinow2_infections_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_infections_inputs_rk_gp_harmonics;
+typedef struct epinow2_infections_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_infections_inputs_rk_gp_lambda;
 typedef struct epinow2_infections_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -2067,6 +2148,8 @@ typedef struct epinow2_infections_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_infections_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_infections_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_infections_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -2109,10 +2192,10 @@ static rk_cpp_workspace *rk_r_epinow2_infections_workspace(void) {
     return workspace;
 }
 static void rk_r_epinow2_infections_read(SEXP inputs, epinow2_infections_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
-    static const int rk_in_order[] = {100, 101, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 40, 41, 42, 43, 44, 45, 46, 86, 47, 48, 87, 49, 88, 89, 50, 51, 52, 53, 54, 90, 91, 92, 93, 94, 95, 96, 55, 56, 57, 58, 59, 97, 98, 99, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
-    SEXP rk_in[102];
-    rk_r_inputs(inputs, 102, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_infections");
+    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "gp_harmonics", "gp_lambda", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
+    static const int rk_in_order[] = {102, 103, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 86, 87, 40, 41, 42, 43, 44, 45, 46, 88, 47, 48, 89, 49, 90, 91, 50, 51, 52, 53, 54, 92, 93, 94, 95, 96, 97, 98, 55, 56, 57, 58, 59, 99, 100, 101, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
+    SEXP rk_in[104];
+    rk_r_inputs(inputs, 104, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_infections");
     a->rk_unconstrained.data = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_infections", &a->rk_unconstrained.length, protections);
     a->rk_accumulate.data = rk_r_int64_vector(rk_in[1], "accumulate", "epinow2_infections", &a->rk_accumulate.length, protections);
     a->rk_alpha_value = rk_r_double(rk_in[2], "alpha_value", "epinow2_infections");
@@ -2204,22 +2287,29 @@ static void rk_r_epinow2_infections_read(SEXP inputs, epinow2_infections_inputs 
         a->rk_gp_basis.data = rk_r_double_vector(rk_m, "gp_basis", "epinow2_infections", &rk_n, protections);
     }
     a->rk_gp_dimension = rk_r_int64(rk_in[85], "gp_dimension", "epinow2_infections");
-    a->rk_initial_guess = rk_r_double(rk_in[86], "initial_guess", "epinow2_infections");
-    a->rk_n_bp_sd = rk_r_int64(rk_in[87], "n_bp_sd", "epinow2_infections");
-    a->rk_n_eta = rk_r_int64(rk_in[88], "n_eta", "epinow2_infections");
-    a->rk_n_np_values = rk_r_int64(rk_in[89], "n_np_values", "epinow2_infections");
-    a->rk_observations_negbin = rk_r_bool(rk_in[90], "observations.negbin", "epinow2_infections");
-    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[91], "observations.negbin_cases", "epinow2_infections", &a->rk_observations_negbin_cases.length, protections);
-    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[92], "observations.negbin_times", "epinow2_infections", &a->rk_observations_negbin_times.length, protections);
-    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[93], "observations.negbin_weights", "epinow2_infections", &a->rk_observations_negbin_weights.length, protections);
-    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[94], "observations.poisson_cases", "epinow2_infections", &a->rk_observations_poisson_cases.length, protections);
-    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[95], "observations.poisson_times", "epinow2_infections", &a->rk_observations_poisson_times.length, protections);
-    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[96], "observations.poisson_weights", "epinow2_infections", &a->rk_observations_poisson_weights.length, protections);
-    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[97], "params.gamma_rows", "epinow2_infections", &a->rk_params_gamma_rows.length, protections);
-    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[98], "params.lognormal_rows", "epinow2_infections", &a->rk_params_lognormal_rows.length, protections);
-    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[99], "params.normal_rows", "epinow2_infections", &a->rk_params_normal_rows.length, protections);
-    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[100], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_infections");
-    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[101], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_infections");
+    a->rk_gp_harmonics.data = rk_r_int64_vector(rk_in[86], "gp_harmonics", "epinow2_infections", &a->rk_gp_harmonics.length, protections);
+    {
+        SEXP rk_m = rk_in[87];
+        int64_t rk_n = 0;
+        rk_r_matrix(rk_m, "gp_lambda", "epinow2_infections", &a->rk_gp_lambda.rows, &a->rk_gp_lambda.cols);
+        a->rk_gp_lambda.data = rk_r_double_vector(rk_m, "gp_lambda", "epinow2_infections", &rk_n, protections);
+    }
+    a->rk_initial_guess = rk_r_double(rk_in[88], "initial_guess", "epinow2_infections");
+    a->rk_n_bp_sd = rk_r_int64(rk_in[89], "n_bp_sd", "epinow2_infections");
+    a->rk_n_eta = rk_r_int64(rk_in[90], "n_eta", "epinow2_infections");
+    a->rk_n_np_values = rk_r_int64(rk_in[91], "n_np_values", "epinow2_infections");
+    a->rk_observations_negbin = rk_r_bool(rk_in[92], "observations.negbin", "epinow2_infections");
+    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[93], "observations.negbin_cases", "epinow2_infections", &a->rk_observations_negbin_cases.length, protections);
+    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[94], "observations.negbin_times", "epinow2_infections", &a->rk_observations_negbin_times.length, protections);
+    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[95], "observations.negbin_weights", "epinow2_infections", &a->rk_observations_negbin_weights.length, protections);
+    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[96], "observations.poisson_cases", "epinow2_infections", &a->rk_observations_poisson_cases.length, protections);
+    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[97], "observations.poisson_times", "epinow2_infections", &a->rk_observations_poisson_times.length, protections);
+    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[98], "observations.poisson_weights", "epinow2_infections", &a->rk_observations_poisson_weights.length, protections);
+    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[99], "params.gamma_rows", "epinow2_infections", &a->rk_params_gamma_rows.length, protections);
+    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[100], "params.lognormal_rows", "epinow2_infections", &a->rk_params_lognormal_rows.length, protections);
+    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[101], "params.normal_rows", "epinow2_infections", &a->rk_params_normal_rows.length, protections);
+    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[102], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_infections");
+    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[103], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_infections");
 }
 static int64_t rk_r_epinow2_infections_sizes[1];
 static int rk_r_epinow2_infections_sized = 0;
@@ -2259,9 +2349,9 @@ SEXP rk_r_epinow2_infections(SEXP inputs) {
     rk_r_status(status, "epinow2_infections");
     rk_r_epinow2_infections_measure(&rk_r_record_out, rk_r_epinow2_infections_sizes);
     rk_r_epinow2_infections_sized = 1;
-    SEXP rk_v156 = rk_keep[0];
-    if (XLENGTH(rk_v156) != (R_xlen_t)rk_r_record_out.rk_infections.length) { rk_v156 = PROTECT(Rf_xlengthgets(rk_v156, (R_xlen_t)rk_r_record_out.rk_infections.length)); ++protections; }
-    SEXP result = rk_v156;
+    SEXP rk_v163 = rk_keep[0];
+    if (XLENGTH(rk_v163) != (R_xlen_t)rk_r_record_out.rk_infections.length) { rk_v163 = PROTECT(Rf_xlengthgets(rk_v163, (R_xlen_t)rk_r_record_out.rk_infections.length)); ++protections; }
+    SEXP result = rk_v163;
     UNPROTECT(protections);
     return result;
 }
@@ -2414,6 +2504,15 @@ typedef struct epinow2_reports_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_reports_inputs_rk_gp_basis;
+typedef struct epinow2_reports_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_reports_inputs_rk_gp_harmonics;
+typedef struct epinow2_reports_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_reports_inputs_rk_gp_lambda;
 typedef struct epinow2_reports_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -2537,6 +2636,8 @@ typedef struct epinow2_reports_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_reports_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_reports_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_reports_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -2579,10 +2680,10 @@ static rk_cpp_workspace *rk_r_epinow2_reports_workspace(void) {
     return workspace;
 }
 static void rk_r_epinow2_reports_read(SEXP inputs, epinow2_reports_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
-    static const int rk_in_order[] = {100, 101, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 40, 41, 42, 43, 44, 45, 46, 86, 47, 48, 87, 49, 88, 89, 50, 51, 52, 53, 54, 90, 91, 92, 93, 94, 95, 96, 55, 56, 57, 58, 59, 97, 98, 99, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
-    SEXP rk_in[102];
-    rk_r_inputs(inputs, 102, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_reports");
+    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "gp_harmonics", "gp_lambda", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
+    static const int rk_in_order[] = {102, 103, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 86, 87, 40, 41, 42, 43, 44, 45, 46, 88, 47, 48, 89, 49, 90, 91, 50, 51, 52, 53, 54, 92, 93, 94, 95, 96, 97, 98, 55, 56, 57, 58, 59, 99, 100, 101, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
+    SEXP rk_in[104];
+    rk_r_inputs(inputs, 104, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_reports");
     a->rk_unconstrained.data = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_reports", &a->rk_unconstrained.length, protections);
     a->rk_accumulate.data = rk_r_int64_vector(rk_in[1], "accumulate", "epinow2_reports", &a->rk_accumulate.length, protections);
     a->rk_alpha_value = rk_r_double(rk_in[2], "alpha_value", "epinow2_reports");
@@ -2674,22 +2775,29 @@ static void rk_r_epinow2_reports_read(SEXP inputs, epinow2_reports_inputs *a, in
         a->rk_gp_basis.data = rk_r_double_vector(rk_m, "gp_basis", "epinow2_reports", &rk_n, protections);
     }
     a->rk_gp_dimension = rk_r_int64(rk_in[85], "gp_dimension", "epinow2_reports");
-    a->rk_initial_guess = rk_r_double(rk_in[86], "initial_guess", "epinow2_reports");
-    a->rk_n_bp_sd = rk_r_int64(rk_in[87], "n_bp_sd", "epinow2_reports");
-    a->rk_n_eta = rk_r_int64(rk_in[88], "n_eta", "epinow2_reports");
-    a->rk_n_np_values = rk_r_int64(rk_in[89], "n_np_values", "epinow2_reports");
-    a->rk_observations_negbin = rk_r_bool(rk_in[90], "observations.negbin", "epinow2_reports");
-    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[91], "observations.negbin_cases", "epinow2_reports", &a->rk_observations_negbin_cases.length, protections);
-    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[92], "observations.negbin_times", "epinow2_reports", &a->rk_observations_negbin_times.length, protections);
-    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[93], "observations.negbin_weights", "epinow2_reports", &a->rk_observations_negbin_weights.length, protections);
-    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[94], "observations.poisson_cases", "epinow2_reports", &a->rk_observations_poisson_cases.length, protections);
-    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[95], "observations.poisson_times", "epinow2_reports", &a->rk_observations_poisson_times.length, protections);
-    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[96], "observations.poisson_weights", "epinow2_reports", &a->rk_observations_poisson_weights.length, protections);
-    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[97], "params.gamma_rows", "epinow2_reports", &a->rk_params_gamma_rows.length, protections);
-    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[98], "params.lognormal_rows", "epinow2_reports", &a->rk_params_lognormal_rows.length, protections);
-    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[99], "params.normal_rows", "epinow2_reports", &a->rk_params_normal_rows.length, protections);
-    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[100], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_reports");
-    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[101], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_reports");
+    a->rk_gp_harmonics.data = rk_r_int64_vector(rk_in[86], "gp_harmonics", "epinow2_reports", &a->rk_gp_harmonics.length, protections);
+    {
+        SEXP rk_m = rk_in[87];
+        int64_t rk_n = 0;
+        rk_r_matrix(rk_m, "gp_lambda", "epinow2_reports", &a->rk_gp_lambda.rows, &a->rk_gp_lambda.cols);
+        a->rk_gp_lambda.data = rk_r_double_vector(rk_m, "gp_lambda", "epinow2_reports", &rk_n, protections);
+    }
+    a->rk_initial_guess = rk_r_double(rk_in[88], "initial_guess", "epinow2_reports");
+    a->rk_n_bp_sd = rk_r_int64(rk_in[89], "n_bp_sd", "epinow2_reports");
+    a->rk_n_eta = rk_r_int64(rk_in[90], "n_eta", "epinow2_reports");
+    a->rk_n_np_values = rk_r_int64(rk_in[91], "n_np_values", "epinow2_reports");
+    a->rk_observations_negbin = rk_r_bool(rk_in[92], "observations.negbin", "epinow2_reports");
+    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[93], "observations.negbin_cases", "epinow2_reports", &a->rk_observations_negbin_cases.length, protections);
+    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[94], "observations.negbin_times", "epinow2_reports", &a->rk_observations_negbin_times.length, protections);
+    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[95], "observations.negbin_weights", "epinow2_reports", &a->rk_observations_negbin_weights.length, protections);
+    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[96], "observations.poisson_cases", "epinow2_reports", &a->rk_observations_poisson_cases.length, protections);
+    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[97], "observations.poisson_times", "epinow2_reports", &a->rk_observations_poisson_times.length, protections);
+    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[98], "observations.poisson_weights", "epinow2_reports", &a->rk_observations_poisson_weights.length, protections);
+    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[99], "params.gamma_rows", "epinow2_reports", &a->rk_params_gamma_rows.length, protections);
+    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[100], "params.lognormal_rows", "epinow2_reports", &a->rk_params_lognormal_rows.length, protections);
+    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[101], "params.normal_rows", "epinow2_reports", &a->rk_params_normal_rows.length, protections);
+    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[102], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_reports");
+    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[103], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_reports");
 }
 static int64_t rk_r_epinow2_reports_sizes[1];
 static int rk_r_epinow2_reports_sized = 0;
@@ -2729,9 +2837,9 @@ SEXP rk_r_epinow2_reports(SEXP inputs) {
     rk_r_status(status, "epinow2_reports");
     rk_r_epinow2_reports_measure(&rk_r_record_out, rk_r_epinow2_reports_sizes);
     rk_r_epinow2_reports_sized = 1;
-    SEXP rk_v156 = rk_keep[0];
-    if (XLENGTH(rk_v156) != (R_xlen_t)rk_r_record_out.rk_reports.length) { rk_v156 = PROTECT(Rf_xlengthgets(rk_v156, (R_xlen_t)rk_r_record_out.rk_reports.length)); ++protections; }
-    SEXP result = rk_v156;
+    SEXP rk_v163 = rk_keep[0];
+    if (XLENGTH(rk_v163) != (R_xlen_t)rk_r_record_out.rk_reports.length) { rk_v163 = PROTECT(Rf_xlengthgets(rk_v163, (R_xlen_t)rk_r_record_out.rk_reports.length)); ++protections; }
+    SEXP result = rk_v163;
     UNPROTECT(protections);
     return result;
 }
@@ -2884,6 +2992,15 @@ typedef struct epinow2_obs_reports_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_obs_reports_inputs_rk_gp_basis;
+typedef struct epinow2_obs_reports_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_obs_reports_inputs_rk_gp_harmonics;
+typedef struct epinow2_obs_reports_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_obs_reports_inputs_rk_gp_lambda;
 typedef struct epinow2_obs_reports_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -3007,6 +3124,8 @@ typedef struct epinow2_obs_reports_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_obs_reports_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_obs_reports_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_obs_reports_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -3049,10 +3168,10 @@ static rk_cpp_workspace *rk_r_epinow2_obs_reports_workspace(void) {
     return workspace;
 }
 static void rk_r_epinow2_obs_reports_read(SEXP inputs, epinow2_obs_reports_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
-    static const int rk_in_order[] = {100, 101, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 40, 41, 42, 43, 44, 45, 46, 86, 47, 48, 87, 49, 88, 89, 50, 51, 52, 53, 54, 90, 91, 92, 93, 94, 95, 96, 55, 56, 57, 58, 59, 97, 98, 99, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
-    SEXP rk_in[102];
-    rk_r_inputs(inputs, 102, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_obs_reports");
+    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "gp_harmonics", "gp_lambda", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
+    static const int rk_in_order[] = {102, 103, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 86, 87, 40, 41, 42, 43, 44, 45, 46, 88, 47, 48, 89, 49, 90, 91, 50, 51, 52, 53, 54, 92, 93, 94, 95, 96, 97, 98, 55, 56, 57, 58, 59, 99, 100, 101, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
+    SEXP rk_in[104];
+    rk_r_inputs(inputs, 104, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_obs_reports");
     a->rk_unconstrained.data = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_obs_reports", &a->rk_unconstrained.length, protections);
     a->rk_accumulate.data = rk_r_int64_vector(rk_in[1], "accumulate", "epinow2_obs_reports", &a->rk_accumulate.length, protections);
     a->rk_alpha_value = rk_r_double(rk_in[2], "alpha_value", "epinow2_obs_reports");
@@ -3144,22 +3263,29 @@ static void rk_r_epinow2_obs_reports_read(SEXP inputs, epinow2_obs_reports_input
         a->rk_gp_basis.data = rk_r_double_vector(rk_m, "gp_basis", "epinow2_obs_reports", &rk_n, protections);
     }
     a->rk_gp_dimension = rk_r_int64(rk_in[85], "gp_dimension", "epinow2_obs_reports");
-    a->rk_initial_guess = rk_r_double(rk_in[86], "initial_guess", "epinow2_obs_reports");
-    a->rk_n_bp_sd = rk_r_int64(rk_in[87], "n_bp_sd", "epinow2_obs_reports");
-    a->rk_n_eta = rk_r_int64(rk_in[88], "n_eta", "epinow2_obs_reports");
-    a->rk_n_np_values = rk_r_int64(rk_in[89], "n_np_values", "epinow2_obs_reports");
-    a->rk_observations_negbin = rk_r_bool(rk_in[90], "observations.negbin", "epinow2_obs_reports");
-    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[91], "observations.negbin_cases", "epinow2_obs_reports", &a->rk_observations_negbin_cases.length, protections);
-    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[92], "observations.negbin_times", "epinow2_obs_reports", &a->rk_observations_negbin_times.length, protections);
-    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[93], "observations.negbin_weights", "epinow2_obs_reports", &a->rk_observations_negbin_weights.length, protections);
-    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[94], "observations.poisson_cases", "epinow2_obs_reports", &a->rk_observations_poisson_cases.length, protections);
-    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[95], "observations.poisson_times", "epinow2_obs_reports", &a->rk_observations_poisson_times.length, protections);
-    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[96], "observations.poisson_weights", "epinow2_obs_reports", &a->rk_observations_poisson_weights.length, protections);
-    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[97], "params.gamma_rows", "epinow2_obs_reports", &a->rk_params_gamma_rows.length, protections);
-    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[98], "params.lognormal_rows", "epinow2_obs_reports", &a->rk_params_lognormal_rows.length, protections);
-    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[99], "params.normal_rows", "epinow2_obs_reports", &a->rk_params_normal_rows.length, protections);
-    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[100], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_obs_reports");
-    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[101], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_obs_reports");
+    a->rk_gp_harmonics.data = rk_r_int64_vector(rk_in[86], "gp_harmonics", "epinow2_obs_reports", &a->rk_gp_harmonics.length, protections);
+    {
+        SEXP rk_m = rk_in[87];
+        int64_t rk_n = 0;
+        rk_r_matrix(rk_m, "gp_lambda", "epinow2_obs_reports", &a->rk_gp_lambda.rows, &a->rk_gp_lambda.cols);
+        a->rk_gp_lambda.data = rk_r_double_vector(rk_m, "gp_lambda", "epinow2_obs_reports", &rk_n, protections);
+    }
+    a->rk_initial_guess = rk_r_double(rk_in[88], "initial_guess", "epinow2_obs_reports");
+    a->rk_n_bp_sd = rk_r_int64(rk_in[89], "n_bp_sd", "epinow2_obs_reports");
+    a->rk_n_eta = rk_r_int64(rk_in[90], "n_eta", "epinow2_obs_reports");
+    a->rk_n_np_values = rk_r_int64(rk_in[91], "n_np_values", "epinow2_obs_reports");
+    a->rk_observations_negbin = rk_r_bool(rk_in[92], "observations.negbin", "epinow2_obs_reports");
+    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[93], "observations.negbin_cases", "epinow2_obs_reports", &a->rk_observations_negbin_cases.length, protections);
+    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[94], "observations.negbin_times", "epinow2_obs_reports", &a->rk_observations_negbin_times.length, protections);
+    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[95], "observations.negbin_weights", "epinow2_obs_reports", &a->rk_observations_negbin_weights.length, protections);
+    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[96], "observations.poisson_cases", "epinow2_obs_reports", &a->rk_observations_poisson_cases.length, protections);
+    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[97], "observations.poisson_times", "epinow2_obs_reports", &a->rk_observations_poisson_times.length, protections);
+    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[98], "observations.poisson_weights", "epinow2_obs_reports", &a->rk_observations_poisson_weights.length, protections);
+    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[99], "params.gamma_rows", "epinow2_obs_reports", &a->rk_params_gamma_rows.length, protections);
+    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[100], "params.lognormal_rows", "epinow2_obs_reports", &a->rk_params_lognormal_rows.length, protections);
+    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[101], "params.normal_rows", "epinow2_obs_reports", &a->rk_params_normal_rows.length, protections);
+    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[102], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_obs_reports");
+    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[103], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_obs_reports");
 }
 static int64_t rk_r_epinow2_obs_reports_sizes[1];
 static int rk_r_epinow2_obs_reports_sized = 0;
@@ -3199,9 +3325,9 @@ SEXP rk_r_epinow2_obs_reports(SEXP inputs) {
     rk_r_status(status, "epinow2_obs_reports");
     rk_r_epinow2_obs_reports_measure(&rk_r_record_out, rk_r_epinow2_obs_reports_sizes);
     rk_r_epinow2_obs_reports_sized = 1;
-    SEXP rk_v156 = rk_keep[0];
-    if (XLENGTH(rk_v156) != (R_xlen_t)rk_r_record_out.rk_obs_reports.length) { rk_v156 = PROTECT(Rf_xlengthgets(rk_v156, (R_xlen_t)rk_r_record_out.rk_obs_reports.length)); ++protections; }
-    SEXP result = rk_v156;
+    SEXP rk_v163 = rk_keep[0];
+    if (XLENGTH(rk_v163) != (R_xlen_t)rk_r_record_out.rk_obs_reports.length) { rk_v163 = PROTECT(Rf_xlengthgets(rk_v163, (R_xlen_t)rk_r_record_out.rk_obs_reports.length)); ++protections; }
+    SEXP result = rk_v163;
     UNPROTECT(protections);
     return result;
 }
@@ -3354,6 +3480,15 @@ typedef struct epinow2_R_adj_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_R_adj_inputs_rk_gp_basis;
+typedef struct epinow2_R_adj_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_R_adj_inputs_rk_gp_harmonics;
+typedef struct epinow2_R_adj_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_R_adj_inputs_rk_gp_lambda;
 typedef struct epinow2_R_adj_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -3477,6 +3612,8 @@ typedef struct epinow2_R_adj_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_R_adj_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_R_adj_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_R_adj_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -3519,10 +3656,10 @@ static rk_cpp_workspace *rk_r_epinow2_R_adj_workspace(void) {
     return workspace;
 }
 static void rk_r_epinow2_R_adj_read(SEXP inputs, epinow2_R_adj_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
-    static const int rk_in_order[] = {100, 101, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 40, 41, 42, 43, 44, 45, 46, 86, 47, 48, 87, 49, 88, 89, 50, 51, 52, 53, 54, 90, 91, 92, 93, 94, 95, 96, 55, 56, 57, 58, 59, 97, 98, 99, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
-    SEXP rk_in[102];
-    rk_r_inputs(inputs, 102, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_R_adj");
+    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "gp_harmonics", "gp_lambda", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
+    static const int rk_in_order[] = {102, 103, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 86, 87, 40, 41, 42, 43, 44, 45, 46, 88, 47, 48, 89, 49, 90, 91, 50, 51, 52, 53, 54, 92, 93, 94, 95, 96, 97, 98, 55, 56, 57, 58, 59, 99, 100, 101, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
+    SEXP rk_in[104];
+    rk_r_inputs(inputs, 104, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_R_adj");
     a->rk_unconstrained.data = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_R_adj", &a->rk_unconstrained.length, protections);
     a->rk_accumulate.data = rk_r_int64_vector(rk_in[1], "accumulate", "epinow2_R_adj", &a->rk_accumulate.length, protections);
     a->rk_alpha_value = rk_r_double(rk_in[2], "alpha_value", "epinow2_R_adj");
@@ -3614,22 +3751,29 @@ static void rk_r_epinow2_R_adj_read(SEXP inputs, epinow2_R_adj_inputs *a, int *p
         a->rk_gp_basis.data = rk_r_double_vector(rk_m, "gp_basis", "epinow2_R_adj", &rk_n, protections);
     }
     a->rk_gp_dimension = rk_r_int64(rk_in[85], "gp_dimension", "epinow2_R_adj");
-    a->rk_initial_guess = rk_r_double(rk_in[86], "initial_guess", "epinow2_R_adj");
-    a->rk_n_bp_sd = rk_r_int64(rk_in[87], "n_bp_sd", "epinow2_R_adj");
-    a->rk_n_eta = rk_r_int64(rk_in[88], "n_eta", "epinow2_R_adj");
-    a->rk_n_np_values = rk_r_int64(rk_in[89], "n_np_values", "epinow2_R_adj");
-    a->rk_observations_negbin = rk_r_bool(rk_in[90], "observations.negbin", "epinow2_R_adj");
-    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[91], "observations.negbin_cases", "epinow2_R_adj", &a->rk_observations_negbin_cases.length, protections);
-    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[92], "observations.negbin_times", "epinow2_R_adj", &a->rk_observations_negbin_times.length, protections);
-    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[93], "observations.negbin_weights", "epinow2_R_adj", &a->rk_observations_negbin_weights.length, protections);
-    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[94], "observations.poisson_cases", "epinow2_R_adj", &a->rk_observations_poisson_cases.length, protections);
-    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[95], "observations.poisson_times", "epinow2_R_adj", &a->rk_observations_poisson_times.length, protections);
-    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[96], "observations.poisson_weights", "epinow2_R_adj", &a->rk_observations_poisson_weights.length, protections);
-    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[97], "params.gamma_rows", "epinow2_R_adj", &a->rk_params_gamma_rows.length, protections);
-    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[98], "params.lognormal_rows", "epinow2_R_adj", &a->rk_params_lognormal_rows.length, protections);
-    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[99], "params.normal_rows", "epinow2_R_adj", &a->rk_params_normal_rows.length, protections);
-    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[100], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_R_adj");
-    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[101], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_R_adj");
+    a->rk_gp_harmonics.data = rk_r_int64_vector(rk_in[86], "gp_harmonics", "epinow2_R_adj", &a->rk_gp_harmonics.length, protections);
+    {
+        SEXP rk_m = rk_in[87];
+        int64_t rk_n = 0;
+        rk_r_matrix(rk_m, "gp_lambda", "epinow2_R_adj", &a->rk_gp_lambda.rows, &a->rk_gp_lambda.cols);
+        a->rk_gp_lambda.data = rk_r_double_vector(rk_m, "gp_lambda", "epinow2_R_adj", &rk_n, protections);
+    }
+    a->rk_initial_guess = rk_r_double(rk_in[88], "initial_guess", "epinow2_R_adj");
+    a->rk_n_bp_sd = rk_r_int64(rk_in[89], "n_bp_sd", "epinow2_R_adj");
+    a->rk_n_eta = rk_r_int64(rk_in[90], "n_eta", "epinow2_R_adj");
+    a->rk_n_np_values = rk_r_int64(rk_in[91], "n_np_values", "epinow2_R_adj");
+    a->rk_observations_negbin = rk_r_bool(rk_in[92], "observations.negbin", "epinow2_R_adj");
+    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[93], "observations.negbin_cases", "epinow2_R_adj", &a->rk_observations_negbin_cases.length, protections);
+    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[94], "observations.negbin_times", "epinow2_R_adj", &a->rk_observations_negbin_times.length, protections);
+    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[95], "observations.negbin_weights", "epinow2_R_adj", &a->rk_observations_negbin_weights.length, protections);
+    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[96], "observations.poisson_cases", "epinow2_R_adj", &a->rk_observations_poisson_cases.length, protections);
+    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[97], "observations.poisson_times", "epinow2_R_adj", &a->rk_observations_poisson_times.length, protections);
+    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[98], "observations.poisson_weights", "epinow2_R_adj", &a->rk_observations_poisson_weights.length, protections);
+    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[99], "params.gamma_rows", "epinow2_R_adj", &a->rk_params_gamma_rows.length, protections);
+    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[100], "params.lognormal_rows", "epinow2_R_adj", &a->rk_params_lognormal_rows.length, protections);
+    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[101], "params.normal_rows", "epinow2_R_adj", &a->rk_params_normal_rows.length, protections);
+    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[102], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_R_adj");
+    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[103], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_R_adj");
 }
 static int64_t rk_r_epinow2_R_adj_sizes[1];
 static int rk_r_epinow2_R_adj_sized = 0;
@@ -3669,9 +3813,9 @@ SEXP rk_r_epinow2_R_adj(SEXP inputs) {
     rk_r_status(status, "epinow2_R_adj");
     rk_r_epinow2_R_adj_measure(&rk_r_record_out, rk_r_epinow2_R_adj_sizes);
     rk_r_epinow2_R_adj_sized = 1;
-    SEXP rk_v156 = rk_keep[0];
-    if (XLENGTH(rk_v156) != (R_xlen_t)rk_r_record_out.rk_R_adj.length) { rk_v156 = PROTECT(Rf_xlengthgets(rk_v156, (R_xlen_t)rk_r_record_out.rk_R_adj.length)); ++protections; }
-    SEXP result = rk_v156;
+    SEXP rk_v163 = rk_keep[0];
+    if (XLENGTH(rk_v163) != (R_xlen_t)rk_r_record_out.rk_R_adj.length) { rk_v163 = PROTECT(Rf_xlengthgets(rk_v163, (R_xlen_t)rk_r_record_out.rk_R_adj.length)); ++protections; }
+    SEXP result = rk_v163;
     UNPROTECT(protections);
     return result;
 }
@@ -3824,6 +3968,15 @@ typedef struct epinow2_gen_R_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_gen_R_inputs_rk_gp_basis;
+typedef struct epinow2_gen_R_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_gen_R_inputs_rk_gp_harmonics;
+typedef struct epinow2_gen_R_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_gen_R_inputs_rk_gp_lambda;
 typedef struct epinow2_gen_R_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -3947,6 +4100,8 @@ typedef struct epinow2_gen_R_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_gen_R_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_gen_R_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_gen_R_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -3989,10 +4144,10 @@ static rk_cpp_workspace *rk_r_epinow2_gen_R_workspace(void) {
     return workspace;
 }
 static void rk_r_epinow2_gen_R_read(SEXP inputs, epinow2_gen_R_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
-    static const int rk_in_order[] = {100, 101, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 40, 41, 42, 43, 44, 45, 46, 86, 47, 48, 87, 49, 88, 89, 50, 51, 52, 53, 54, 90, 91, 92, 93, 94, 95, 96, 55, 56, 57, 58, 59, 97, 98, 99, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
-    SEXP rk_in[102];
-    rk_r_inputs(inputs, 102, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_gen_R");
+    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "gp_harmonics", "gp_lambda", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
+    static const int rk_in_order[] = {102, 103, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 86, 87, 40, 41, 42, 43, 44, 45, 46, 88, 47, 48, 89, 49, 90, 91, 50, 51, 52, 53, 54, 92, 93, 94, 95, 96, 97, 98, 55, 56, 57, 58, 59, 99, 100, 101, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
+    SEXP rk_in[104];
+    rk_r_inputs(inputs, 104, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_gen_R");
     a->rk_unconstrained.data = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_gen_R", &a->rk_unconstrained.length, protections);
     a->rk_accumulate.data = rk_r_int64_vector(rk_in[1], "accumulate", "epinow2_gen_R", &a->rk_accumulate.length, protections);
     a->rk_alpha_value = rk_r_double(rk_in[2], "alpha_value", "epinow2_gen_R");
@@ -4084,22 +4239,29 @@ static void rk_r_epinow2_gen_R_read(SEXP inputs, epinow2_gen_R_inputs *a, int *p
         a->rk_gp_basis.data = rk_r_double_vector(rk_m, "gp_basis", "epinow2_gen_R", &rk_n, protections);
     }
     a->rk_gp_dimension = rk_r_int64(rk_in[85], "gp_dimension", "epinow2_gen_R");
-    a->rk_initial_guess = rk_r_double(rk_in[86], "initial_guess", "epinow2_gen_R");
-    a->rk_n_bp_sd = rk_r_int64(rk_in[87], "n_bp_sd", "epinow2_gen_R");
-    a->rk_n_eta = rk_r_int64(rk_in[88], "n_eta", "epinow2_gen_R");
-    a->rk_n_np_values = rk_r_int64(rk_in[89], "n_np_values", "epinow2_gen_R");
-    a->rk_observations_negbin = rk_r_bool(rk_in[90], "observations.negbin", "epinow2_gen_R");
-    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[91], "observations.negbin_cases", "epinow2_gen_R", &a->rk_observations_negbin_cases.length, protections);
-    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[92], "observations.negbin_times", "epinow2_gen_R", &a->rk_observations_negbin_times.length, protections);
-    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[93], "observations.negbin_weights", "epinow2_gen_R", &a->rk_observations_negbin_weights.length, protections);
-    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[94], "observations.poisson_cases", "epinow2_gen_R", &a->rk_observations_poisson_cases.length, protections);
-    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[95], "observations.poisson_times", "epinow2_gen_R", &a->rk_observations_poisson_times.length, protections);
-    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[96], "observations.poisson_weights", "epinow2_gen_R", &a->rk_observations_poisson_weights.length, protections);
-    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[97], "params.gamma_rows", "epinow2_gen_R", &a->rk_params_gamma_rows.length, protections);
-    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[98], "params.lognormal_rows", "epinow2_gen_R", &a->rk_params_lognormal_rows.length, protections);
-    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[99], "params.normal_rows", "epinow2_gen_R", &a->rk_params_normal_rows.length, protections);
-    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[100], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_gen_R");
-    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[101], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_gen_R");
+    a->rk_gp_harmonics.data = rk_r_int64_vector(rk_in[86], "gp_harmonics", "epinow2_gen_R", &a->rk_gp_harmonics.length, protections);
+    {
+        SEXP rk_m = rk_in[87];
+        int64_t rk_n = 0;
+        rk_r_matrix(rk_m, "gp_lambda", "epinow2_gen_R", &a->rk_gp_lambda.rows, &a->rk_gp_lambda.cols);
+        a->rk_gp_lambda.data = rk_r_double_vector(rk_m, "gp_lambda", "epinow2_gen_R", &rk_n, protections);
+    }
+    a->rk_initial_guess = rk_r_double(rk_in[88], "initial_guess", "epinow2_gen_R");
+    a->rk_n_bp_sd = rk_r_int64(rk_in[89], "n_bp_sd", "epinow2_gen_R");
+    a->rk_n_eta = rk_r_int64(rk_in[90], "n_eta", "epinow2_gen_R");
+    a->rk_n_np_values = rk_r_int64(rk_in[91], "n_np_values", "epinow2_gen_R");
+    a->rk_observations_negbin = rk_r_bool(rk_in[92], "observations.negbin", "epinow2_gen_R");
+    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[93], "observations.negbin_cases", "epinow2_gen_R", &a->rk_observations_negbin_cases.length, protections);
+    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[94], "observations.negbin_times", "epinow2_gen_R", &a->rk_observations_negbin_times.length, protections);
+    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[95], "observations.negbin_weights", "epinow2_gen_R", &a->rk_observations_negbin_weights.length, protections);
+    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[96], "observations.poisson_cases", "epinow2_gen_R", &a->rk_observations_poisson_cases.length, protections);
+    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[97], "observations.poisson_times", "epinow2_gen_R", &a->rk_observations_poisson_times.length, protections);
+    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[98], "observations.poisson_weights", "epinow2_gen_R", &a->rk_observations_poisson_weights.length, protections);
+    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[99], "params.gamma_rows", "epinow2_gen_R", &a->rk_params_gamma_rows.length, protections);
+    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[100], "params.lognormal_rows", "epinow2_gen_R", &a->rk_params_lognormal_rows.length, protections);
+    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[101], "params.normal_rows", "epinow2_gen_R", &a->rk_params_normal_rows.length, protections);
+    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[102], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_gen_R");
+    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[103], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_gen_R");
 }
 static int64_t rk_r_epinow2_gen_R_sizes[1];
 static int rk_r_epinow2_gen_R_sized = 0;
@@ -4139,9 +4301,9 @@ SEXP rk_r_epinow2_gen_R(SEXP inputs) {
     rk_r_status(status, "epinow2_gen_R");
     rk_r_epinow2_gen_R_measure(&rk_r_record_out, rk_r_epinow2_gen_R_sizes);
     rk_r_epinow2_gen_R_sized = 1;
-    SEXP rk_v156 = rk_keep[0];
-    if (XLENGTH(rk_v156) != (R_xlen_t)rk_r_record_out.rk_gen_R.length) { rk_v156 = PROTECT(Rf_xlengthgets(rk_v156, (R_xlen_t)rk_r_record_out.rk_gen_R.length)); ++protections; }
-    SEXP result = rk_v156;
+    SEXP rk_v163 = rk_keep[0];
+    if (XLENGTH(rk_v163) != (R_xlen_t)rk_r_record_out.rk_gen_R.length) { rk_v163 = PROTECT(Rf_xlengthgets(rk_v163, (R_xlen_t)rk_r_record_out.rk_gen_R.length)); ++protections; }
+    SEXP result = rk_v163;
     UNPROTECT(protections);
     return result;
 }
@@ -4294,6 +4456,15 @@ typedef struct epinow2_r_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_r_inputs_rk_gp_basis;
+typedef struct epinow2_r_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_r_inputs_rk_gp_harmonics;
+typedef struct epinow2_r_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_r_inputs_rk_gp_lambda;
 typedef struct epinow2_r_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -4417,6 +4588,8 @@ typedef struct epinow2_r_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_r_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_r_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_r_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -4459,10 +4632,10 @@ static rk_cpp_workspace *rk_r_epinow2_r_workspace(void) {
     return workspace;
 }
 static void rk_r_epinow2_r_read(SEXP inputs, epinow2_r_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
-    static const int rk_in_order[] = {100, 101, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 40, 41, 42, 43, 44, 45, 46, 86, 47, 48, 87, 49, 88, 89, 50, 51, 52, 53, 54, 90, 91, 92, 93, 94, 95, 96, 55, 56, 57, 58, 59, 97, 98, 99, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
-    SEXP rk_in[102];
-    rk_r_inputs(inputs, 102, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_r");
+    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "alpha_value", "any_accumulate", "backcalc_prior", "bp_n", "bp_prior_sd", "breakpoints", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_generation_time", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_lower", "delay_params_mean", "delay_params_sample", "delay_params_sd", "delay_prior_corr", "delay_prior_log", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "delay_weight", "estimate_r", "fraction_observed", "future_time", "gp_L", "gp_M", "gp_fixed_from", "gp_future_fixed", "gp_on", "gp_stationary", "gp_type", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_sd", "initial_window", "n_centre", "n_time", "nu", "obs_scale", "obs_weight", "observation_family", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_lower", "params_upper", "pop", "pop_floor", "prior_dist", "prior_dist_params", "reporting_overdispersion", "rho_value", "rt_half_window", "rt_meanlog", "rt_prior_dist", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "seeding_time", "shifted_cases", "use_pop", "w0", "week_effect", "_rkppl_index_1", "_rkppl_index_2", "_rkppl_index_3", "delays.delay_rows", "delays.n_np_values", "gp_basis", "gp_dimension", "gp_harmonics", "gp_lambda", "initial_guess", "n_bp_sd", "n_eta", "n_np_values", "observations.negbin", "observations.negbin_cases", "observations.negbin_times", "observations.negbin_weights", "observations.poisson_cases", "observations.poisson_times", "observations.poisson_weights", "params.gamma_rows", "params.lognormal_rows", "params.normal_rows", "_ppl_lnorm_observations.negbin_cases_resp", "_ppl_lnorm_observations.poisson_cases_resp"};
+    static const int rk_in_order[] = {102, 103, 79, 80, 81, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 82, 83, 33, 34, 35, 36, 37, 84, 85, 38, 39, 86, 87, 40, 41, 42, 43, 44, 45, 46, 88, 47, 48, 89, 49, 90, 91, 50, 51, 52, 53, 54, 92, 93, 94, 95, 96, 97, 98, 55, 56, 57, 58, 59, 99, 100, 101, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 0, 76, 77, 78};
+    SEXP rk_in[104];
+    rk_r_inputs(inputs, 104, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_r");
     a->rk_unconstrained.data = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_r", &a->rk_unconstrained.length, protections);
     a->rk_accumulate.data = rk_r_int64_vector(rk_in[1], "accumulate", "epinow2_r", &a->rk_accumulate.length, protections);
     a->rk_alpha_value = rk_r_double(rk_in[2], "alpha_value", "epinow2_r");
@@ -4554,22 +4727,29 @@ static void rk_r_epinow2_r_read(SEXP inputs, epinow2_r_inputs *a, int *protectio
         a->rk_gp_basis.data = rk_r_double_vector(rk_m, "gp_basis", "epinow2_r", &rk_n, protections);
     }
     a->rk_gp_dimension = rk_r_int64(rk_in[85], "gp_dimension", "epinow2_r");
-    a->rk_initial_guess = rk_r_double(rk_in[86], "initial_guess", "epinow2_r");
-    a->rk_n_bp_sd = rk_r_int64(rk_in[87], "n_bp_sd", "epinow2_r");
-    a->rk_n_eta = rk_r_int64(rk_in[88], "n_eta", "epinow2_r");
-    a->rk_n_np_values = rk_r_int64(rk_in[89], "n_np_values", "epinow2_r");
-    a->rk_observations_negbin = rk_r_bool(rk_in[90], "observations.negbin", "epinow2_r");
-    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[91], "observations.negbin_cases", "epinow2_r", &a->rk_observations_negbin_cases.length, protections);
-    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[92], "observations.negbin_times", "epinow2_r", &a->rk_observations_negbin_times.length, protections);
-    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[93], "observations.negbin_weights", "epinow2_r", &a->rk_observations_negbin_weights.length, protections);
-    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[94], "observations.poisson_cases", "epinow2_r", &a->rk_observations_poisson_cases.length, protections);
-    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[95], "observations.poisson_times", "epinow2_r", &a->rk_observations_poisson_times.length, protections);
-    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[96], "observations.poisson_weights", "epinow2_r", &a->rk_observations_poisson_weights.length, protections);
-    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[97], "params.gamma_rows", "epinow2_r", &a->rk_params_gamma_rows.length, protections);
-    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[98], "params.lognormal_rows", "epinow2_r", &a->rk_params_lognormal_rows.length, protections);
-    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[99], "params.normal_rows", "epinow2_r", &a->rk_params_normal_rows.length, protections);
-    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[100], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_r");
-    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[101], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_r");
+    a->rk_gp_harmonics.data = rk_r_int64_vector(rk_in[86], "gp_harmonics", "epinow2_r", &a->rk_gp_harmonics.length, protections);
+    {
+        SEXP rk_m = rk_in[87];
+        int64_t rk_n = 0;
+        rk_r_matrix(rk_m, "gp_lambda", "epinow2_r", &a->rk_gp_lambda.rows, &a->rk_gp_lambda.cols);
+        a->rk_gp_lambda.data = rk_r_double_vector(rk_m, "gp_lambda", "epinow2_r", &rk_n, protections);
+    }
+    a->rk_initial_guess = rk_r_double(rk_in[88], "initial_guess", "epinow2_r");
+    a->rk_n_bp_sd = rk_r_int64(rk_in[89], "n_bp_sd", "epinow2_r");
+    a->rk_n_eta = rk_r_int64(rk_in[90], "n_eta", "epinow2_r");
+    a->rk_n_np_values = rk_r_int64(rk_in[91], "n_np_values", "epinow2_r");
+    a->rk_observations_negbin = rk_r_bool(rk_in[92], "observations.negbin", "epinow2_r");
+    a->rk_observations_negbin_cases.data = rk_r_int64_vector(rk_in[93], "observations.negbin_cases", "epinow2_r", &a->rk_observations_negbin_cases.length, protections);
+    a->rk_observations_negbin_times.data = rk_r_int64_vector(rk_in[94], "observations.negbin_times", "epinow2_r", &a->rk_observations_negbin_times.length, protections);
+    a->rk_observations_negbin_weights.data = rk_r_double_vector(rk_in[95], "observations.negbin_weights", "epinow2_r", &a->rk_observations_negbin_weights.length, protections);
+    a->rk_observations_poisson_cases.data = rk_r_int64_vector(rk_in[96], "observations.poisson_cases", "epinow2_r", &a->rk_observations_poisson_cases.length, protections);
+    a->rk_observations_poisson_times.data = rk_r_int64_vector(rk_in[97], "observations.poisson_times", "epinow2_r", &a->rk_observations_poisson_times.length, protections);
+    a->rk_observations_poisson_weights.data = rk_r_double_vector(rk_in[98], "observations.poisson_weights", "epinow2_r", &a->rk_observations_poisson_weights.length, protections);
+    a->rk_params_gamma_rows.data = rk_r_int64_vector(rk_in[99], "params.gamma_rows", "epinow2_r", &a->rk_params_gamma_rows.length, protections);
+    a->rk_params_lognormal_rows.data = rk_r_int64_vector(rk_in[100], "params.lognormal_rows", "epinow2_r", &a->rk_params_lognormal_rows.length, protections);
+    a->rk_params_normal_rows.data = rk_r_int64_vector(rk_in[101], "params.normal_rows", "epinow2_r", &a->rk_params_normal_rows.length, protections);
+    a->rk__ppl_lnorm_observations_negbin_cases_resp = rk_r_double(rk_in[102], "_ppl_lnorm_observations.negbin_cases_resp", "epinow2_r");
+    a->rk__ppl_lnorm_observations_poisson_cases_resp = rk_r_double(rk_in[103], "_ppl_lnorm_observations.poisson_cases_resp", "epinow2_r");
 }
 static int64_t rk_r_epinow2_r_sizes[1];
 static int rk_r_epinow2_r_sized = 0;
@@ -4609,9 +4789,9 @@ SEXP rk_r_epinow2_r(SEXP inputs) {
     rk_r_status(status, "epinow2_r");
     rk_r_epinow2_r_measure(&rk_r_record_out, rk_r_epinow2_r_sizes);
     rk_r_epinow2_r_sized = 1;
-    SEXP rk_v156 = rk_keep[0];
-    if (XLENGTH(rk_v156) != (R_xlen_t)rk_r_record_out.rk_r.length) { rk_v156 = PROTECT(Rf_xlengthgets(rk_v156, (R_xlen_t)rk_r_record_out.rk_r.length)); ++protections; }
-    SEXP result = rk_v156;
+    SEXP rk_v163 = rk_keep[0];
+    if (XLENGTH(rk_v163) != (R_xlen_t)rk_r_record_out.rk_r.length) { rk_v163 = PROTECT(Rf_xlengthgets(rk_v163, (R_xlen_t)rk_r_record_out.rk_r.length)); ++protections; }
+    SEXP result = rk_v163;
     UNPROTECT(protections);
     return result;
 }

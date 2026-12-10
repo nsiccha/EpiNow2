@@ -35,11 +35,13 @@ ReactiveKernels (RK) commit, recording the tools' hashes:
    compiles the C++ with clang 21, differentiates the density with static
    Enzyme (the LLVM 21 plugin built from native libEnzyme `9423ee9f`,
    default options), optimises at O2 and writes portable C with llvm-cbe,
-   built with RK's twelve llvm-cbe patches (RK `58fe5999`).
+   built with RK's llvm-cbe patch stack (RK `cec34e1a8`, including the
+   indirect-call `memcpy` warning patch for `derivative_pool_destroy`).
    `llvm-cbe-int128.patch` lets the C compile for 64-bit Windows,
    `llvm-cbe-warnings.patch` removes CRAN `-Wall -pedantic` warnings
    (including `<stdlib.h>`/`<string.h>` library declarations for Darwin and
-   Windows and mark-and-sweep removal of dead cyclic PHI webs), and
+   Windows, mark-and-sweep removal of dead cyclic PHI webs, and `memcpy`
+   recovery for opaque callback pointers), and
    `llvm-cbe-phi-coalescing.patch` coalesces PHI copies across edges without
    self-assignments.
 3. RK's `benchmark/cpp_export/vendor.py` copies `kernel.c` and `kernel.h`
@@ -53,20 +55,21 @@ Run from the worktree root, under the host's compute allocation:
 
 ```sh
 inst/dev/rk/package/vendor.sh RK_COMMIT ENZYME_DOGFOOD_COMMIT \
-  LLVMEnzyme-21.so llvm-cbe [--verify]
+  LLVMEnzyme-21.so llvm-cbe BRM_COMMIT [--verify]
 ```
 
 With `--verify`, `vendor.py` writes nothing to the package and instead
 checks the regeneration against `inst/rk/provenance.json`. The current files
-come from RK `0131568fe` (0.1.598), with model `primary.jl` at `ae12be83`
-(`f11e54f4…`), Enzyme.jl `dogfood` `3974b26f` and the plugin from libEnzyme
-`9423ee9f` (`9f20d0a8…`): `epinow2.cpp` `664e954f…`, llvm-cbe `c99405ea…`
-(RK `58fe5999`, twelve patches) and `kernel.c` `f9675b12…`. Both programs'
-entries passed `check_compiled.R` against Stan on native, GCC and Clang
-builds before the plugin fix, and the installed package returns those
-builds' bits at every developer point (Results, below). A later regeneration
-needs RK 0.1.598 or later: earlier versions write the R input reader that
-scans every name per input.
+come from RK `3f8ed2ec3` (0.1.627, RKPPL 0.1.395, RKDK 0.1.27),
+BayesianRegressionModels `8d7e3015` (0.2.531, supplying `StatisticalPreparation`
+HSGP basis/spectral-weight helpers and `censored_pmf`), with model `primary.jl`
+at `2a6bc446` (`da605148…`), Enzyme.jl `dogfood` `3974b26f` and the plugin from
+libEnzyme `9423ee9f` (`9f20d0a8…`): `epinow2.cpp` `bcf22c68…`, llvm-cbe
+`fae67893…` (RK `cec34e1a8`) and `kernel.c` `a03a13d0…`. Both programs' entries
+passed `check_compiled.R` against Stan on the standalone build (`epinow2.so`
+`8f3df0d3…`), and the installed package returns those builds' bits at every
+developer point (Results, below). A later regeneration needs RK 0.1.627 or
+later and BRM 0.2.531 or later (`StatisticalPreparation` C++ translations).
 
 Enzyme differentiates each density itself, except for six functions whose
 derivative rules RK generates and registers with it: the log gamma function,
@@ -96,13 +99,12 @@ program takes first. `R/rk.R` contains no model equation or derivative.
 vignettes, installs it with the ordinary R toolchain and runs:
 
 - **Developer points.** [`developer_bits.R`](developer_bits.R) records the
-  exact results of the accepted library (the evidence's
-  `compiled/library/epinow2.so`, SHA-256 `b9d7da6a…`) at all 354 developer
-  points of the 118 reference groups: the density's value and gradient and
-  every trajectory. [`check_installed.R`](check_installed.R) requires the
-  installed package to return the same bits, to repeat them, and to leave
-  its inputs unchanged. `compiled_inputs.jl` (evidence/rkppl) writes the
-  groups' inputs.
+  exact results of the accepted library (standalone `epinow2.so`, SHA-256
+  `8f3df0d3…`) at all 354 developer points of the 118 reference groups: the
+  density's value and gradient and every trajectory. [`check_installed.R`](check_installed.R)
+  requires the installed package to return the same bits, to repeat them, and
+  to leave its inputs unchanged. `compiled_inputs.jl` (evidence/rkppl) writes
+  the groups' inputs.
 - **Real configurations.** [`builder_points.R`](builder_points.R) captures
   the data of nine `estimate_infections()` configurations just before the
   fitting call. At three points each it records the package's own Stan
@@ -164,30 +166,31 @@ cover it.
 
 ## Results
 
-`build_check.sh` passed at `fd703d5c` on Linux x86_64 with R 4.5.2 and
-GCC 15.2, running no fits or chains:
+`build_check.sh` passed on the BRM 0.2.531 / RK 0.1.627 re-vendor (`primary.jl`
+at `2a6bc446`) on Linux x86_64 with R 4.5.2 and GCC 15.2, running no fits or
+chains:
 
 - **Developer points.** The installed package returned the recorded bits at
-  all 354 points of the 118 reference groups: the density's value and
-  gradient and all seven trajectories. The record was taken from the RK
-  `0131568fe` build with the `2011d7dd` plugin, whose native, GCC and Clang
-  builds passed `check_compiled.R` against Stan, so neither the `9423ee9f`
-  plugin fix, `ae12be83`'s delay log-CDF cap, nor twelve-patch PHI
-  coalescing changed any bit. Repeat calls returned the same bits and left
-  the inputs unchanged.
+  all 354 points of the 118 reference groups (`DEVELOPER_BIT_IDENTITY_PASS`),
+  matching the standalone `epinow2.so` (`8f3df0d3…`) that passed
+  `check_compiled.R` on all 118 groups against Stan (`stan_minus_model_spread`
+  <= `5.94e-11`, `native_value_scaled` <= `4.14e-15`, `native_gradient_scaled`
+  <= `2.22e-12`, and all 16 refusals). Repeat calls returned the same bits and
+  left the inputs unchanged.
 - **Real configurations.** All nine passed at their three points. Stan
-  minus the density varied by at most 1.0e-12 within a configuration
+  minus the density varied by at most `9.66e-13` within a configuration
   (`matern52`), and the gradient residuals and trajectories stayed within
   their tolerances.
 - **Secondary configurations.** All twenty passed at their three points.
-  Stan minus the density varied by at most 2.9e-11 within a configuration
+  Stan minus the density varied by at most `2.91e-11` within a configuration
   (`week_effect_prevalence_poisson`), and the gradient and the secondary
   series stayed within their bounds.
-- **Malformed input.** All nineteen calls failed with an R error, and the
-  valid call after each returned the same result.
+- **Malformed input.** All nineteen calls failed with an R error
+  (`BOUNDARY_RECOVERY_PASS 19 cases; fits 0 chains 0`), and the valid call
+  after each returned the same result.
 - **Binary isolation.** The binary package installed and passed the same
   checks in a separate network namespace, with compilers and generation
-  tools blocked. Its shared library has SHA-256 `371cceed…`.
+  tools blocked (`BINARY_ISOLATION_PASS 72016d39…`).
 - **Registration.** The loaded binary registers seventeen compiled
   routines (for `epinow2` the density, gradient, data and the seven
   trajectories; for `epinow2_secondary` the density, gradient, data and the
@@ -195,71 +198,55 @@ GCC 15.2, running no fits or chains:
   `daily_carry_rotation` and `daily_carry_recentre`), disables dynamic symbol
   lookup and exports nothing beginning with `.rk_`.
 - **Daily carry (`src/rk_daily.*`).** Generated from `generated/daily.jl` at
-  RK `22efaccbd` (0.1.614) by `vendor_daily.sh` (`DAILY_VENDOR_VERIFY_PASS 5
-  files`, `src/rk_daily.cpp` `89514e0b…`, 262,661 B). Needs no derivative and
-  compiles directly as C++17 with 0 `-Wall -pedantic -Werror` warnings on GCC
-  15.2, Clang 21 and Clang 22. `check_installed.R` (`DAILY_CARRY_PACKAGE_PASS
-  mean_log_R_diff 3.85e-17`) and `evidence/daily/check_installed_carry.R`
-  (London 32-day layouts + `max_point_err = 3.50e-15`, `max_log_new_err = 0`,
-  `max_p0_err = 0`) pass on the installed package and in binary isolation.
-- **Reproducibility.** A fresh `vendor.sh ... --verify` run reproduced
-  `kernel.c` (`f9675b12…`), `kernel.h` (`9d919cc5…`), the bindings, notices
-  and licences byte-for-byte. `vendor.py --verify-against` reported a
-  difference only in `export.artifacts` because `export.py` at RK `0131568fe`
-  embedded the timestamped output directory path in `translation-unit.ii` and
-  the three `.ll` intermediates (identical byte-for-byte once that path is
-  substituted; fixed upstream in RK 0.1.616 `7b52db6d7`, snag
-  `ran-epinow2-s-ve-ac5c98bb`).
-- **The whole package.** `R CMD check --as-cran` on the vignette-built
-  archive (`R CMD build --no-manual`, 8 built vignettes, reusing the
-  `build_check.sh` install) finished with no errors, no warnings and five
-  notes, with no tarball-size note. All eight moved website articles built
-  under `pkgdown`. Tests and the enabled examples passed. The five notes
-  cover:
-  - the incoming metadata, including external URLs that answered the
-    checker with 429;
-  - the `.I` binding in `filter_leading_zeros()`;
-  - the S3 method markup in `get_parameters_methods.Rd`;
-  - Ubuntu's `-mno-omit-leaf-frame-pointer` flag;
-  - the native-symbol inspection of the stripped binary, which the
-    registration check above covers.
-
-  None comes from the vendored model.
+  RK `3f8ed2ec3` (0.1.627) by `vendor_daily.sh` (`DAILY_VENDOR_VERIFY_PASS 5
+  files`, `src/rk_daily.cpp` `783b82fb…`, 288,427 B). Needs no derivative and
+  compiles directly as C++17 with 0 `-Wall -pedantic -Werror` warnings and 0
+  CRAN-forbidden symbols (`nm -u`) on GCC 15.2 (with and without
+  `-fno-exceptions`), Clang 21 (with and without `-fno-exceptions`) and
+  Clang 22. `check_installed.R` (`DAILY_CARRY_PACKAGE_PASS mean_log_R_diff
+  6.09e-17`) and `evidence/daily/check_installed_carry.R` (London 32-day
+  layouts + `max_point_err = 3.50e-15`, `max_log_new_err = 0`, `max_p0_err =
+  0`) pass on the installed package and in binary isolation.
+- **Reproducibility.** A fresh `vendor.sh ... --verify` run passed with
+  `VENDOR_VERIFY_PASS 9 files`, reproducing `kernel.c` (`a03a13d0…`),
+  `kernel.h` (`f856a79e…`), the bindings, notices, licences and export
+  intermediates byte-for-byte.
+- **The whole package.** `build_check.sh` (`R CMD check --as-cran
+  --no-vignettes --no-build-vignettes`, reusing the install) passed tests and
+  examples with 0 errors, 0 RK warnings (the two warnings are the missing
+  prebuilt `inst/doc` vignettes from `--no-build-vignettes`), and the same
+  pre-existing notes (incoming metadata, `.I` in `filter_leading_zeros()`,
+  `get_parameters_methods.Rd` S3 usage, `-mno-omit-leaf-frame-pointer`, and
+  stripped binary `nm` output covered by the registration check above). A
+  separate `R CMD build --no-manual` with vignettes built produced a
+  4,217,733-byte (4.02 MB) source archive, below CRAN's 5 MB threshold.
 
 | Artefact | Bytes |
 | --- | ---: |
-| Source archive, with vignettes (`R CMD build --no-manual`) | 3,984,532 |
-| Source archive, without vignettes (`build_check.sh`) | 3,618,199 |
-| Binary archive | 7,374,603 |
-| Installed package | 14,572,346 |
-| Shared library | 10,609,960 |
-| `src/rk_kernel.c` | 17,148,931 |
-| `src/rk_daily.cpp` | 262,661 |
+| Source archive, with vignettes (`R CMD build --no-manual`) | 4,217,733 |
+| Source archive, without vignettes (`build_check.sh`) | 3,849,611 |
+| Binary archive | 7,463,938 |
+| Installed package | 14,787,256 |
+| Shared library | 10,823,048 |
+| `src/rk_kernel.c` | 19,755,662 |
+| `src/rk_daily.cpp` | 288,427 |
 
-The vignette-built source archive is 3,984,532 bytes (3.98 MB), over 1 MB
-below CRAN's 5,000,000-byte note threshold, down from 6,109,909 bytes before
-PHI coalescing (todo `0g9log9`). `rk_kernel.c` shrinks from 40,938,120 to
-17,148,931 bytes (1,496,211 bytes at `gzip -9`, down from 2,871,491).
+The vignette-built source archive is 4,217,733 bytes (4.02 MB), below CRAN's
+5,000,000-byte note threshold. `src/rk_kernel.c` is 19,755,662 bytes
+(1,723,516 bytes at `gzip -9`).
 
-Most of the C is the Enzyme gradient: the augmented forward and reverse
-passes of both densities take 13.2 MB of the 17.1 MB, the primal functions
-and helpers the rest. The kernel's GCC `-O2` object code is 1,126,775 bytes
-of text (Clang 21: 1,384,826; Clang 22: 1,412,326).
-
-R's compilation of `rk_kernel.c`, repeated alone, took 1 minute 26 seconds
-(75.8 seconds of user CPU) and peaked at 1,269,712 kB. The whole install
-took 15 minutes 35 seconds and peaked at 5,784,708 kB. `R CMD check`,
-reusing that install, took 3 minutes 33 seconds. The host was shared, so
-elapsed times are indicative only.
+R's compilation of `rk_kernel.c`, repeated alone, took 1 minute 26.5 seconds
+(81.1 seconds of user CPU) and peaked at 1,594,532 kB. The whole install took
+15 minutes 7.5 seconds (807.8 seconds of user CPU) and peaked at 5,782,608 kB.
+`R CMD check`, reusing that install, took 4 minutes 53.1 seconds. The host was
+shared, so elapsed times are indicative only.
 
 The vendored sources compile without warnings under R's flags and under
-CRAN's `-std=gnu11 -fPIC -Wall -pedantic` flags: `rk_kernel.c` gives 0
-warnings on GCC 15.2, Clang 21 and Clang 22 at both `-O2` and `-O0` (GCC
-prints one note on `llvm_fmul_f64x4`'s 32-byte-aligned ABI). The same
-twelve-patch `llvm-cbe` (`c99405ea…`) passed all 119 checks in RK's
-`check_cbe_compat.sh`, including Darwin (`arm64`/`x86_64`), Windows MinGW
-and Linux `aarch64` under `-Wall -pedantic -Werror`. `rk_bindings.c` gives
-one warning, from R's own `R_ext/Boolean.h` under `-pedantic`.
+CRAN's `-std=c11 -O2 -Wall -pedantic -Werror` flags: `rk_kernel.c` gives 0
+warnings and 0 CRAN-forbidden symbols (`nm -u`) on GCC 15.2, Clang 21 and
+Clang 22 (GCC prints one note on `llvm_fmul_f64x4`'s 32-byte-aligned ABI).
+`rk_bindings.c` gives one warning, from R's own `R_ext/Boolean.h` under
+`-pedantic`.
 
 An R call of `.rk_epinow2_lp_gradient`, which `.rk_log_prob(gradient =
 TRUE)` reaches, costs 0.30 to 0.52 times what it cost with the previous

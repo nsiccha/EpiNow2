@@ -30,10 +30,10 @@ end
 
 - **The file is self-contained.** It loads ReactiveKernels,
   ReactiveKernelsPPL, ReactiveKernelsDistributionKernels and
-  SpecialFunctions, which the consumer's environment must provide.
+  BayesianRegressionModels, which the consumer's environment must provide.
   [`../evidence/rkppl/setup.sh`](../evidence/rkppl/setup.sh) resolves one;
-  the checks below ran with `setup.sh 6db9f61b2 f3120bd4` (RK 0.1.597, RKPPL
-  0.1.389, Enzyme.jl dogfood `f3120bd4` with libEnzyme `58f5a678`), on
+  the checks below ran with `setup.sh 3f8ed2ec3 3974b26f 8d7e3015` (RK
+  0.1.627, RKPPL 0.1.395, BRM 0.2.531, Enzyme.jl dogfood `3974b26f`), on
   Julia 1.10.12.
 - **Pin it by commit.** Outside a checkout, fetch the one file at an EpiNow2
   commit,
@@ -58,15 +58,16 @@ PMFs indexed by lag start at lag 0. A *reversed* PMF of length `n` holds lag
 - `parametric_delay_pmf(params, delay_max, dist, groups)` and
   `shifted_parametric_delay_pmf(params, delay_max, dist, groups, delay_shift)`:
   for each parametric delay `d`, the daily PMF over lags `0:delay_max[d]`, one
-  delay after another. The delay is primary-censored with a uniform one-day
-  primary window, optionally shifted by integer `delay_shift[d]` (0 when
-  `delay_shift` is empty or shorter; entry `k` is
-  `P(k - 1 <= U + X + shift < k)`, matching BRM's `censored_pmf(...; shift)`),
-  and normalised over lags `0:delay_max[d]`. `parametric_delay_pmf` keeps the
-  original 4-argument signature by forwarding an empty shift vector.
-  `dist[d]` is 1 for the lognormal (meanlog, sdlog), 2 for the gamma (shape,
-  rate) and 3 for the Weibull (shape, scale); its two parameters are
-  `params[groups[d]]` and `params[groups[d] + 1]`. Any other code gives NaN.
+  delay after another, computed by BayesianRegressionModels'
+  `censored_pmf(...; D = delay_max[d] + 1, shift = sh)`. The delay is
+  primary-censored with a uniform one-day primary window, optionally shifted
+  by integer `delay_shift[d]` (0 when `delay_shift` is empty or shorter; entry
+  `k` is `P(k - 1 <= U + X + shift < k)`), and normalised over lags
+  `0:delay_max[d]`. `parametric_delay_pmf` keeps the original 4-argument
+  signature by forwarding an empty shift vector. `dist[d]` is 1 for the
+  lognormal (meanlog, sdlog), 2 for the gamma (shape, rate) and 3 for the
+  Weibull (shape, scale); its two parameters are `params[groups[d]]` and
+  `params[groups[d] + 1]`. Any other code gives NaN.
 - `delay_bvn_log_lp(delay_params, delay_params_groups, delay_params_mean,
   delay_params_sd, delay_weight, delay_prior_log, delay_prior_corr)`: Form-2
   bivariate normal log-density on `(log a, log b)` (with `-log(a) - log(b)`
@@ -96,13 +97,23 @@ PMFs indexed by lag start at lag 0. A *reversed* PMF of length `n` holds lag
 - `gp_basis_table(gp_on, gp_type, M, L, w0, D)`: the basis matrix, `D` rows
   (equally spaced times rescaled to [-1, 1]) by `M` columns, `2M` for the
   periodic kernel. `gp_type` 0 (squared exponential) and 2 (Matérn) use the
-  Hilbert-space eigenfunctions `sin(π j (x + L) / (2L)) / √L`; 1 (periodic)
-  uses `cos` and `sin` of `j w0 x`.
-- `gp_spectral_weights(gp_on, gp_type, nu, M, L, alpha, rho, D)`: the square
-  roots of the spectral density, with `rho` rescaled to the basis times as
-  `2 rho / (D - 1)`. The Matérn takes `nu` 0.5, 1.5 or 2.5; anything else
-  gives NaN. The GP is `gp_basis_table(…) * (gp_spectral_weights(…) .* eta)`
-  with `eta` standard normal.
+  Hilbert-space eigenfunctions `sin(π j (x + L) / (2L)) / √L` of
+  BayesianRegressionModels' `hsgp_basis` over the domain `(-L, L)`; 1
+  (periodic) uses `cos` and `sin` of `j w0 x` from its `hsgp_periodic_basis`.
+- `gp_basis_lambda(gp_on, gp_type, M, L)` and
+  `gp_basis_harmonics(gp_on, gp_type, M, w0)`: the data-only HSGP eigenvalues
+  (`Matrix{Float64}`, `gp_type != 1`) and periodic harmonic indices
+  (`Vector{Int64}`, `gp_type == 1`) from `hsgp_basis` and
+  `hsgp_periodic_basis`, staged once in the data graph alongside
+  `gp_basis_table`.
+- `gp_spectral_weights(gp_on, gp_type, nu, M, lambda, harmonics, alpha, rho, D)`:
+  the square roots of the spectral density from BayesianRegressionModels'
+  `hsgp_sqrt_spd`, `hsgp_matern_sqrt_spd` and `hsgp_periodic_sqrt_spd`,
+  evaluated at the data-staged `lambda` and `harmonics` with `rho` rescaled to
+  the basis times as `2 rho / (D - 1)`. The Matérn takes `nu` 0.5, 1.5 or 2.5;
+  anything else gives NaN. The GP is
+  `gp_basis_table(…) * (gp_spectral_weights(…) .* eta)` with `eta` standard
+  normal.
 - `gp_noise_terms(…)`: upstream's `D` for a configuration.
 - `log_rt_path(R_mean, bp_effects, breakpoints, n_centre, gp_noise, gp_on,
   gp_stationary, n_time)`: log Rt over `n_time` days: `log(R_mean[1])` plus
@@ -201,52 +212,40 @@ julia --project=ENV inst/dev/rk/reuse/check.jl \
 points in its coordinates. [`results.json`](results.json) holds the gated
 run below.
 
-Results at EpiNow2 `7bc12565`, RK `6db9f61b2` (RKPPL 0.1.389), with the
-referee's Stan simplex transform:
+Results at RK `3f8ed2ec3` (0.1.627, RKPPL 0.1.395) and BRM `8d7e3015` (0.2.531),
+with the referee's Stan simplex transform:
 
 - **Gated: FlatPPL's initial point and four seeded points around it** (the
   initial coordinates plus 0.5 times standard normal draws). The program's
   coordinates equal the referee's within 2.7e-16 relative to
   1 + |coordinate|, so the referee's sum-to-zero map is the program's.
   Against the referee, the log density agrees within 1.2e-13 relative
-  (bound 1e-12), the Enzyme reverse gradient within 1.1e-12 relative to
-  1 + |referee| (bound 1e-9), and R, the infections and the reports within
-  1.9e-13 relative (bound 1e-12). The growth rate agrees within 9.0e-15, the
-  incubation PMF within 2.3e-12 and the generation interval within 2.6e-10,
-  all relative.
+  (bound 1e-12), the Enzyme reverse gradient within 2.6e-12 relative to
+  1 + |referee| (bound 1e-9), R within 4.9e-16, infections within 2.9e-13 and
+  reports within 2.5e-13 relative (bound 1e-12).
 - **Reported: FlatPPL's own values at two points far from the posterior**
   (growth rates of 5.2 and 17 per day, infections up to 5e37 and 7e82), in
   FlatPPL's coordinates. FlatPPL agrees with the referee within 8.7e-11
-  absolute (1.4e-15 relative) in value and 1.8e-13 in gradient. The program,
-  at the same constrained points, agrees with the referee within 2.0e-15
-  relative in value and 2.2e-12 in gradient at the first point, and within
-  1.7e-10 and 4.5e-7 at the second, for the reason below.
+  absolute (1.4e-15 relative) in value and 1.8e-13 in gradient. With
+  BayesianRegressionModels' log-space `censored_pmf` (BRM ≥ 0.2.522), the
+  program agrees with the referee within 2.0e-15 relative in value, 1.0e-13 in
+  gradient, and 8.6e-14 in infections at the first point, and within 1.1e-14
+  in value, 1.5e-13 in gradient, and 4.6e-13 in infections at the second
+  (previously 5.7 and 7.9 in infections under primarycensored's CDF-difference
+  formula).
 
 ## Known limitations
 
-- **Far-tail masses of short or narrow delays.**
-  `parametric_delay_pmf` takes each mass, as upstream does, as an increment
-  of the censored CDF. When that CDF is within rounding of 1 inside the
-  window, as for a delay whose mean is a fraction of a day or a narrow one
-  such as a lognormal with sdlog below about 0.15, the far-tail masses fall
-  below its rounding error. At a gamma shape of 0.45 and rate of 2.5 (mean
-  0.18 days) the lag-14 mass of 1.9e-16 comes out between 0 and 7e-15 as
-  the shape moves by 1e-9, and every mass is within 1e-14 of the referee
-  (RK `0131568fe`). Rounding can also make the log CDF fall from one day to
-  the next or rise above 0. The kernel then caps it at 0 and gives that day
-  no mass, as primarycensored does after 1.6.0
-  ([epinowcast/primarycensored#396](https://github.com/epinowcast/primarycensored/pull/396)),
-  where Stan's `log_diff_exp` in EpiNow2's vendored 1.6.0 gives NaN, and
-  with it a NaN in every expected report. The tail reaches
-  the density only through infections far from the posterior: at the two
-  FlatPPL points it gives the infections of the last 20 and 28 days relative
-  errors up to 5.7 and 7.9, and the density relative errors of 2.0e-15 and
-  1.7e-10. The lognormal incubation masses stay within 1.1e-11 there.
-  FlatPPL avoids the cancellation by taking second differences of
-  upper-tail moments above the mean. The loss comes with the formula from
-  primarycensored, where it is reported as
-  [epinowcast/primarycensored#436](https://github.com/epinowcast/primarycensored/issues/436);
-  the kernel would take a fix from there.
+- **Far-tail masses of short or narrow delays (resolved by BRM `censored_pmf`).**
+  Earlier versions of `parametric_delay_pmf` took each mass as a difference of
+  the censored CDF (matching upstream primarycensored 1.6.0), which lost
+  accuracy once the CDF saturated near 1 and produced relative infections
+  errors up to 5.7 and 7.9 at the two far-from-posterior FlatPPL points.
+  Delegating to `BayesianRegressionModels.censored_pmf` (BRM ≥ 0.2.522, which
+  normalises in log space and handles far-tail masses without CDF
+  cancellation) eliminates that error (both FlatPPL points now agree to
+  ≤ 4.6e-13 in infections, and extreme narrow Gamma/LogNormal delays produce
+  0 NaNs and sum to 1).
 - **Enzyme needs its memset repair.** Without libEnzyme's memset repair
   (native `56290163`, Enzyme snag `reverse-memset-a-6680a30f`), native
   Enzyme reverse stops at the program's first gradient with

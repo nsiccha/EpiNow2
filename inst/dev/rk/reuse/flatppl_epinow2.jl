@@ -47,8 +47,9 @@ flatppl_epinow2 = @rkppl begin
     n_time = n_obs + horizon
     gp_basis = EpiNow2RK.gp_basis_table(true, 2, modes, gp_boundary, 0.0,
         n_obs - 1)
-    gp_weights = EpiNow2RK.gp_spectral_weights(true, 2, 1.5, modes, gp_boundary,
-        alpha, rho, n_obs - 1)
+    gp_lambda = EpiNow2RK.gp_basis_lambda(true, 2, modes, gp_boundary)
+    gp_weights = EpiNow2RK.gp_spectral_weights(true, 2, 1.5, modes, gp_lambda,
+        zeros(Int64, 0), alpha, rho, n_obs - 1)
     gp_noise = gp_basis * (gp_weights .* eta)
     # The nonstationary path, centred over the observed days and held over
     # the forecast, at unit mean: its first entry is minus the path's mean.

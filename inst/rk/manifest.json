@@ -1,9 +1,12 @@
 {
   "input": "${input_dir}/epinow2.cpp",
-  "input_sha256": "d8f6c050653481611ea0f578c7d8804e4dc814c6ea1c83d5e133c8ae880be68b",
+  "input_sha256": "bcf22c68e7145e006d9642876e4279bc2c85eae6f929113b269901e5198b0822",
   "enzyme_plugin": "${enzyme_plugin_dir}/LLVMEnzyme-21.so",
   "enzyme_plugin_sha256": "9f20d0a8eee92335596ed6a3f1154241a6d154a19b2c5c40bb8b8528269d1854",
   "enzyme_options": [],
+  "isystem": [
+    "${BH}"
+  ],
   "versions": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: ${clang_dir}\n",
     "opt": "Ubuntu LLVM version 21.1.8\n  Optimized build.\n  Default target: x86_64-pc-linux-gnu\n  Host CPU: znver5\n",
@@ -23,7 +26,7 @@
     "cbe": {
       "program": "${cbe_dir}/llvm-cbe",
       "path": "${cbe_dir}/llvm-cbe",
-      "sha256": "c99405ea07432c0a2dfe79f858adca476eb6b678ce78015570dc8b9a52237f46"
+      "sha256": "fae67893dc4e6e143620195c6c83ba2dd9b9a9a50b2e7d16f9da9156c4bb6c48"
     }
   },
   "commands": [
@@ -36,11 +39,13 @@
       "-fno-unroll-loops",
       "-fno-builtin-fmax",
       "-fno-builtin-fmin",
+      "-ivfsoverlay",
+      "${export}/include-overlay.json",
       "-isystem",
-      "${BH}",
+      "rk-isystem-1",
       "-E",
       "-C",
-      "${input_dir}/epinow2.cpp",
+      "epinow2.cpp",
       "-o",
       "${export}/translation-unit.ii"
     ],
@@ -55,41 +60,48 @@
       "-fno-builtin-fmin",
       "-S",
       "-emit-llvm",
-      "${export}/translation-unit.ii",
+      "translation-unit.ii",
       "-o",
-      "${export}/primal.ll"
+      "primal.ll"
     ],
     [
       "${clang_dir}/opt",
       "-load-pass-plugin=${enzyme_plugin_dir}/LLVMEnzyme-21.so",
       "-passes=preserve-nvvm,enzyme,preserve-nvvm-end",
       "-S",
-      "${export}/primal.ll",
+      "primal.ll",
       "-o",
-      "${export}/enzyme.ll"
+      "enzyme.ll"
     ],
     [
       "${clang_dir}/opt",
       "-passes=default<O2>",
       "-S",
-      "${export}/enzyme.ll",
+      "enzyme.ll",
       "-o",
-      "${export}/optimized.ll"
+      "optimized.ll"
     ],
     [
       "${cbe_dir}/llvm-cbe",
-      "${export}/optimized.ll",
+      "optimized.ll",
       "-o",
-      "${export}/kernel.c"
+      "kernel.c"
     ]
   ],
+  "working_directories": [
+    "${input_dir}",
+    "${export}",
+    "${export}",
+    "${export}",
+    "${export}"
+  ],
   "artifacts": {
-    "translation-unit.ii": "e1733054c421906fc893569da6818d6f4b4463bcc84e00e294852c892d2608ca",
-    "primal.ll": "68c78fcaecd780ecca6d17ff0214ff39abdc046e246982ab9ad11779d7e29332",
-    "enzyme.ll": "6a37f4c3221d12344a8a2650baeec7559627e155999982e4cfaddb0deed6428a",
-    "optimized.ll": "a1e4ca30458dd5cf7abc75af26e89cb711ad80724b0d39b8977c28e29a6f015c",
-    "kernel.c": "bec29227cc61ac727e847b8f5d1835a29fc44cafd2f02a4370087320e92402f5",
-    "kernel.h": "1b9fedf159916ad2022a6646d5b3c5af0eac34353d84c90efd87fe043824caaf"
+    "translation-unit.ii": "b5d43b38c7aeb0119cacaf881290db78f23ee7fd9243af133214530677115fec",
+    "primal.ll": "88cd296b587ad888d66d134d816055dbf210c82474fa5751ededfcd041fce732",
+    "enzyme.ll": "3af62b8989c88c466c1e21843692fb1f729377a2d5ed3a91120880d5bec68b68",
+    "optimized.ll": "94e8ac9114657a1076dc601aa4fcb079a96a86049db304dd2397994904ccabba",
+    "kernel.c": "a03a13d010d1d37916d2269fd19a3e5c17084e6501cbd500d3a4972b53ecaeb1",
+    "kernel.h": "f856a79eb66a3cc6864ff7909df36e023950579be344c6cf9cd7042b0487eff2"
   },
   "acceptance": "Source export only; numerical, error, ABI and platform checks are separate."
 }

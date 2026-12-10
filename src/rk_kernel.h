@@ -147,6 +147,15 @@ typedef struct epinow2_lp_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_lp_inputs_rk_gp_basis;
+typedef struct epinow2_lp_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_gp_harmonics;
+typedef struct epinow2_lp_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_lp_inputs_rk_gp_lambda;
 typedef struct epinow2_lp_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -270,6 +279,8 @@ typedef struct epinow2_lp_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_lp_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_lp_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_lp_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -534,6 +545,17 @@ typedef struct epinow2_data_outputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_data_outputs_rk_gp_basis;
+typedef struct epinow2_data_outputs_rk_gp_harmonics {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_gp_harmonics;
+typedef struct epinow2_data_outputs_rk_gp_lambda {
+  double* data;
+  int64_t capacity;
+  int64_t rows;
+  int64_t cols;
+} epinow2_data_outputs_rk_gp_lambda;
 typedef struct epinow2_data_outputs_rk_observations_negbin_cases {
   int64_t* data;
   int64_t capacity;
@@ -587,6 +609,8 @@ typedef struct epinow2_data_outputs {
   int64_t rk_delays_n_np_values;
   epinow2_data_outputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_data_outputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_data_outputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -765,6 +789,15 @@ typedef struct epinow2_R_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_R_inputs_rk_gp_basis;
+typedef struct epinow2_R_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_R_inputs_rk_gp_harmonics;
+typedef struct epinow2_R_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_R_inputs_rk_gp_lambda;
 typedef struct epinow2_R_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -888,6 +921,8 @@ typedef struct epinow2_R_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_R_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_R_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_R_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -1074,6 +1109,15 @@ typedef struct epinow2_infections_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_infections_inputs_rk_gp_basis;
+typedef struct epinow2_infections_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_infections_inputs_rk_gp_harmonics;
+typedef struct epinow2_infections_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_infections_inputs_rk_gp_lambda;
 typedef struct epinow2_infections_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -1197,6 +1241,8 @@ typedef struct epinow2_infections_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_infections_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_infections_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_infections_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -1383,6 +1429,15 @@ typedef struct epinow2_reports_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_reports_inputs_rk_gp_basis;
+typedef struct epinow2_reports_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_reports_inputs_rk_gp_harmonics;
+typedef struct epinow2_reports_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_reports_inputs_rk_gp_lambda;
 typedef struct epinow2_reports_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -1506,6 +1561,8 @@ typedef struct epinow2_reports_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_reports_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_reports_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_reports_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -1692,6 +1749,15 @@ typedef struct epinow2_obs_reports_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_obs_reports_inputs_rk_gp_basis;
+typedef struct epinow2_obs_reports_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_obs_reports_inputs_rk_gp_harmonics;
+typedef struct epinow2_obs_reports_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_obs_reports_inputs_rk_gp_lambda;
 typedef struct epinow2_obs_reports_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -1815,6 +1881,8 @@ typedef struct epinow2_obs_reports_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_obs_reports_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_obs_reports_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_obs_reports_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -2001,6 +2069,15 @@ typedef struct epinow2_R_adj_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_R_adj_inputs_rk_gp_basis;
+typedef struct epinow2_R_adj_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_R_adj_inputs_rk_gp_harmonics;
+typedef struct epinow2_R_adj_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_R_adj_inputs_rk_gp_lambda;
 typedef struct epinow2_R_adj_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -2124,6 +2201,8 @@ typedef struct epinow2_R_adj_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_R_adj_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_R_adj_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_R_adj_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -2310,6 +2389,15 @@ typedef struct epinow2_gen_R_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_gen_R_inputs_rk_gp_basis;
+typedef struct epinow2_gen_R_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_gen_R_inputs_rk_gp_harmonics;
+typedef struct epinow2_gen_R_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_gen_R_inputs_rk_gp_lambda;
 typedef struct epinow2_gen_R_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -2433,6 +2521,8 @@ typedef struct epinow2_gen_R_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_gen_R_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_gen_R_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_gen_R_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;
@@ -2619,6 +2709,15 @@ typedef struct epinow2_r_inputs_rk_gp_basis {
   int64_t rows;
   int64_t cols;
 } epinow2_r_inputs_rk_gp_basis;
+typedef struct epinow2_r_inputs_rk_gp_harmonics {
+  const int64_t* data;
+  int64_t length;
+} epinow2_r_inputs_rk_gp_harmonics;
+typedef struct epinow2_r_inputs_rk_gp_lambda {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_r_inputs_rk_gp_lambda;
 typedef struct epinow2_r_inputs_rk_observations_negbin_cases {
   const int64_t* data;
   int64_t length;
@@ -2742,6 +2841,8 @@ typedef struct epinow2_r_inputs {
   int64_t rk_delays_n_np_values;
   epinow2_r_inputs_rk_gp_basis rk_gp_basis;
   int64_t rk_gp_dimension;
+  epinow2_r_inputs_rk_gp_harmonics rk_gp_harmonics;
+  epinow2_r_inputs_rk_gp_lambda rk_gp_lambda;
   double rk_initial_guess;
   int64_t rk_n_bp_sd;
   int64_t rk_n_eta;

@@ -10,9 +10,12 @@
 # submodels before the programs are the statements both programs share.
 using ReactiveKernels
 using ReactiveKernelsPPL
-import SpecialFunctions
+using BayesianRegressionModels.StatisticalPreparation: hsgp_basis,
+    hsgp_periodic_basis, hsgp_sqrt_spd, hsgp_periodic_sqrt_spd,
+    hsgp_matern_sqrt_spd
+using BayesianRegressionModels: censored_pmf
 using ReactiveKernelsDistributionKernels.DistributionKernelSources:
-    lognormal, gamma, weibull, loggamma
+    lognormal, gamma, weibull
 
 # Upstream get_delay_rev_pmf's composition of one delay type, before its
 # truncation and reversal: the type's components convolved in order. Type d
@@ -85,24 +88,14 @@ using ReactiveKernelsDistributionKernels.DistributionKernelSources:
 end
 
 # Upstream discretised_pmf for every parametric delay, one after another:
-# primarycensored_sone_pmf_vectorized with a uniform primary window of one
-# day, L = 0 and D = delay_max + 1, shifted by an optional integer per-delay
-# shift (delay_shift[d], defaulting to 0 when delay_shift is empty or shorter;
-# entry k is P(k - 1 <= U + X + shift < k), renormalised over lags
-# 0:delay_max[d], matching BRM's censored_pmf(...; shift) convention).
-# A serial interval fitted to "SI + 6 d" carries shift = -6. When shift == 0
-# every operation matches the unshifted path bit for bit. The censored log CDF
-# comes from the closed-form terms (primarycensored_uniform_lcdf_from_terms).
-# delay_dist 1 is the lognormal (meanlog, sdlog), 2 the gamma (shape, rate)
-# and 3 the Weibull (shape, scale). Any other code gives an undefined (NaN)
-# PMF.
-#
-# Where the CDF saturates, the log CDF follows primarycensored after 1.6.0
-# (epinowcast/primarycensored#396), not the 1.6.0 that EpiNow2 vendors: it is
-# capped at 0, and a day over which it does not increase has no mass (-Inf in
-# log), where Stan's log_diff_exp gives NaN. Otherwise rounding noise of a
-# few ulp around 0 makes a mass NaN for a narrow delay, such as a lognormal
-# with sdlog below about 0.15, and the convolution carries it to every report.
+# BayesianRegressionModels' censored_pmf, primarycensored's PMF with a uniform
+# primary window of one day over lags 0:delay_max, shifted by an optional
+# integer per-delay shift (delay_shift[d], defaulting to 0 when delay_shift is
+# empty or shorter; entry k is P(k - 1 <= U + X + shift < k), renormalised
+# over lags 0:delay_max[d]). A serial interval fitted to "SI + 6 d" carries
+# shift = -6. delay_dist 1 is the lognormal (meanlog, sdlog), 2 the gamma
+# (shape, rate) and 3 the Weibull (shape, scale). Any other code gives an
+# undefined (NaN) PMF.
 @kernel shifted_parametric_delay_pmf(delay_params::AbstractVector{Float64},
     delay_max::AbstractVector{Int64}, delay_dist::AbstractVector{Int64},
     delay_params_groups::AbstractVector{Int64},
@@ -118,91 +111,18 @@ end
             n = delay_max[d] + 1
             a = delay_params[delay_params_groups[d]]
             b = delay_params[delay_params_groups[d] + 1]
-            shift = d <= length(delay_shift) ? delay_shift[d] : 0
-            # Stan's log1m_exp switches formula at LOG_HALF = log(0.5).
-            log_half = -0.6931471805599453
-            # Evaluate closed-form integral terms at t = -1, 0, 1, ..., n
-            # (index idx = t + 2), shifted to x = t - shift; x <= 0 gives -Inf.
-            terms1 = zeros(n + 2)
-            terms2 = zeros(n + 2)
-            for idx in 1:(n + 2)
-                x_int = (idx - 2) - shift
-                if x_int <= 0
-                    terms1[idx] = -Inf
-                    terms2[idx] = -Inf
-                else
-                    x = 1.0 * x_int
-                    if delay_dist[d] == 1
-                        # lognormal_lcdf_underflows guards both terms.
-                        shifted = a + b * b
-                        terms1[idx] = (log(x) - a) / b < -38 ? -Inf :
-                            log(x) + log(lognormal(a, b).cdf(x))
-                        terms2[idx] = (log(x) - shifted) / b < -38 ? -Inf :
-                            a + 0.5 * b * b + log(lognormal(shifted, b).cdf(x))
-                    elseif delay_dist[d] == 2
-                        # log P(a + 1, b x) as upstream: log_diff_exp of
-                        # log P(a, b x) and the log of (b x)^a e^(-b x) / Gamma(a + 1).
-                        log_f = gamma(a, b).logcdf(x)
-                        log_g = a * log(b * x) - b * x - loggamma(a + 1)
-                        gap = log_g - log_f
-                        terms1[idx] = log(x) + log_f
-                        terms2[idx] = log(a) - log(b) + (log_f <= log_g ?
-                            (log_f == log_g && log_f < Inf ? -Inf : NaN) :
-                            log_f + (gap > log_half ? log(-expm1(gap)) :
-                                log1p(-exp(gap))))
-                    elseif delay_dist[d] == 3
-                        # Upstream's log_weibull_g: log P(1 + 1/a, (x/b)^a) +
-                        # lgamma(1 + 1/a), here as the rate-one gamma log CDF.
-                        k = 1 + 1 / a
-                        terms1[idx] = log(x) + weibull(a, b).logcdf(x)
-                        terms2[idx] = log(b) + gamma(k, 1.0).logcdf((x / b)^a) +
-                            loggamma(k)
-                    else
-                        terms1[idx] = NaN
-                        terms2[idx] = NaN
-                    end
-                end
+            sh = d <= length(delay_shift) ? delay_shift[d] : 0
+            masses = if delay_dist[d] == 1
+                censored_pmf(lognormal(a, b); D = n, shift = sh)
+            elseif delay_dist[d] == 2
+                censored_pmf(gamma(a, b); D = n, shift = sh)
+            elseif delay_dist[d] == 3
+                censored_pmf(weibull(a, b); D = n, shift = sh)
+            else
+                fill(NaN, n)
             end
-            # lcdf[j] is log F_c(day - shift) for day = j - 1 in 0..n.
-            # When shift >= 0, lcdf[1] == -Inf.
-            lcdf = zeros(n + 1)
-            for j in 1:(n + 1)
-                # log_sum_exp(terms_d[1], terms_q[2]) and
-                # log_sum_exp(terms_q[1], terms_d[2]), with q = day - 1.
-                a1 = terms1[j + 1]
-                b1 = terms2[j]
-                log_a = a1 == -Inf ? b1 : (b1 == -Inf ? a1 :
-                    (a1 > b1 ? a1 + rk_log1pexp(b1 - a1) : b1 + rk_log1pexp(a1 - b1)))
-                a2 = terms1[j]
-                b2 = terms2[j + 1]
-                log_b = a2 == -Inf ? b2 : (b2 == -Inf ? a2 :
-                    (a2 > b2 ? a2 + rk_log1pexp(b2 - a2) : b2 + rk_log1pexp(a2 - b2)))
-                # Stan's log_diff_exp, as upstream; log(pwindow) is 0. The
-                # cap is a comparison, not fmin, so a NaN stays NaN.
-                gap = log_b - log_a
-                log_cdf = log_a == -Inf && log_b == -Inf ? -Inf :
-                    (log_a <= log_b ? (log_a == log_b ? -Inf : NaN) :
-                        log_a + (gap > log_half ? log(-expm1(gap)) : log1p(-exp(gap))))
-                lcdf[j] = log_cdf > 0 ? 0.0 : log_cdf
-            end
-            lcdf0 = lcdf[1]
-            lcdfn = lcdf[n + 1]
-            gap_n = lcdf0 - lcdfn
-            normaliser = lcdf0 == -Inf ? lcdfn :
-                (lcdfn <= lcdf0 ? -Inf :
-                    lcdfn + (gap_n > log_half ? log(-expm1(gap_n)) :
-                        log1p(-exp(gap_n))))
             for day in 1:n
-                # primarycensored_log_cdf_diff: no mass where the log CDF
-                # does not increase; a NaN still propagates.
-                prev = lcdf[day]
-                curr = lcdf[day + 1]
-                gap = prev - curr
-                increment = prev == -Inf ? curr :
-                    (curr <= prev ? -Inf :
-                        curr + (gap > log_half ? log(-expm1(gap)) :
-                            log1p(-exp(gap))))
-                out[offset + day] = exp(increment - normaliser)
+                out[offset + day] = masses[day]
             end
             offset += n
         end
@@ -427,11 +347,11 @@ end
 
 # Upstream setup_gp: the data-only basis PHI, a Matrix with one row per time
 # (gp_dimension rows, times rescaled to [-1, 1]) and one column per
-# coefficient. The periodic kernel (gp_type 1) has a cosine and a sine column
-# per harmonic of w0, the others the Hilbert-space eigenfunctions of [-L, L].
-# The model states the noise as the product PHI * coefficients, which runs as
-# BLAS gemv natively and under Enzyme, and which cpp_source translates
-# (rkppl-use §11).
+# coefficient, from BayesianRegressionModels' StatisticalPreparation. The
+# periodic kernel (gp_type 1) has a cosine and a sine column per harmonic of
+# w0, the others the Hilbert-space eigenfunctions of [-L, L]. The model states
+# the noise as the product PHI * coefficients, which runs as BLAS gemv
+# natively and under Enzyme, and which cpp_source translates (rkppl-use §11).
 @kernel gp_basis_table(gp_on::Bool, gp_type::Int64, gp_M::Int64,
     gp_L::Float64, w0::Float64, gp_dimension::Int64) = begin
     table = begin
@@ -448,18 +368,12 @@ end
             for t in 1:gp_dimension
                 x[t] = 2 * (x[t] - centre) / (gp_dimension - 1)
             end
-            for j in 1:gp_M
-                for t in 1:gp_dimension
-                    if gp_type == 1
-                        angle = (w0 * x[t]) * j
-                        out[t, j] = cos(angle)
-                        out[t, gp_M + j] = sin(angle)
-                    else
-                        out[t, j] =
-                            sin(pi / (2 * gp_L) * (x[t] + gp_L) * j) /
-                            sqrt(gp_L)
-                    end
-                end
+            if gp_type == 1
+                pb = hsgp_periodic_basis(x; k = gp_M, period = 2 * pi / w0)
+                out = pb[1]
+            else
+                hb = hsgp_basis(x; k = gp_M, domain = (-gp_L, gp_L))
+                out = hb[1]
             end
         end
         out
@@ -467,61 +381,57 @@ end
     return table
 end
 
-# Upstream update_gp's spectral weights for the length scale rescaled to the
-# basis times: 0 squared exponential, 1 periodic, 2 the Matérn of order nu
-# (0.5, 1.5 or 2.5). Upstream rejects any other combination; the weights,
-# and so the density, are then undefined (NaN).
+# Data-only HSGP eigenvalues (gp_type != 1) and periodic harmonics (gp_type 1),
+# staged once in epinow2_data alongside gp_basis so epinow2_lp does not
+# reconstruct basis metadata on every gradient step.
+@kernel gp_basis_lambda(gp_on::Bool, gp_type::Int64, gp_M::Int64,
+    gp_L::Float64) = begin
+    lambda = begin
+        out = zeros(0, 1)
+        if gp_on && gp_type != 1
+            hb = hsgp_basis(zeros(0); k = gp_M, domain = (-gp_L, gp_L))
+            out = hb[2]
+        end
+        out
+    end
+    return lambda
+end
+
+@kernel gp_basis_harmonics(gp_on::Bool, gp_type::Int64, gp_M::Int64,
+    w0::Float64) = begin
+    harmonics = begin
+        out = zeros(Int64, 0)
+        if gp_on && gp_type == 1
+            pb = hsgp_periodic_basis(zeros(0); k = gp_M, period = 2 * pi / w0)
+            out = pb[2]
+        end
+        out
+    end
+    return harmonics
+end
+
+# Upstream update_gp's spectral weights, from BayesianRegressionModels'
+# StatisticalPreparation, for the length scale rescaled to the basis times:
+# 0 squared exponential, 1 periodic, 2 the Matérn of order nu (0.5, 1.5 or
+# 2.5), evaluated at the data-staged gp_lambda / gp_harmonics of
+# gp_basis_table's columns. Upstream rejects any other combination; the
+# weights, and so the density, are then undefined (NaN).
 @kernel gp_spectral_weights(gp_on::Bool, gp_type::Int64, nu::Float64,
-    gp_M::Int64, gp_L::Float64, gp_alpha::Float64, gp_rho::Float64,
+    gp_M::Int64, gp_lambda::AbstractMatrix{Float64},
+    gp_harmonics::AbstractVector{Int64}, gp_alpha::Float64, gp_rho::Float64,
     gp_dimension::Int64) = begin
     weights = begin
-        out = zeros(gp_on ? (gp_type == 1 ? 2 * gp_M : gp_M) : 0)
+        out = zeros(0)
         if gp_on
             rho = 2 * gp_rho / max(gp_dimension - 1, 1)
-            if gp_type == 0
-                # EpiNow2 diagSPD_EQ: square root of the SE spectrum.
-                factor = gp_alpha * sqrt(sqrt(2 * pi) * rho)
-                exponent = -0.25 * (rho * pi / 2 / gp_L)^2
-                for j in 1:gp_M
-                    out[j] = factor * exp(exponent * j * j)
-                end
-            elseif gp_type == 1
-                a = 1 / (rho * rho)
-                for j in 1:gp_M
-                    scaled = SpecialFunctions.besselix(j, a)
-                    # A harmonic that underflows has no contribution. The
-                    # lazy arm avoids differentiating sqrt at exactly zero.
-                    weight = scaled == 0.0 ? 0.0 : gp_alpha * sqrt(2 * scaled)
-                    out[j] = weight
-                    out[gp_M + j] = weight
-                end
-            elseif gp_type == 2 && nu == 1.5
-                # diagSPD_Matern32.
-                factor = 2 * gp_alpha * (sqrt(3.0) / rho)^1.5
-                for j in 1:gp_M
-                    index = pi / (2 * gp_L) * j
-                    out[j] = factor / (3 / (rho * rho) + index * index)
-                end
-            elseif gp_type == 2 && nu == 0.5
-                # diagSPD_Matern12: alpha sqrt(2 / (1 / rho + rho index^2)).
-                for j in 1:gp_M
-                    index = pi / (2 * gp_L) * j
-                    out[j] = gp_alpha *
-                        sqrt(2 / (1 / rho + rho * (index * index)))
-                end
-            elseif gp_type == 2 && nu == 2.5
-                # diagSPD_Matern52: alpha sqrt(16 (sqrt(5) / rho)^5 /
-                # (3 (5 / rho^2 + index^2)^3)).
-                factor = 16 * (sqrt(5.0) / rho)^5
-                for j in 1:gp_M
-                    index = pi / (2 * gp_L) * j
-                    out[j] = gp_alpha *
-                        sqrt(factor / (3 * (5 / (rho * rho) + index * index)^3))
-                end
+            if gp_type == 1
+                out = hsgp_periodic_sqrt_spd(gp_harmonics, gp_alpha, rho)
+            elseif gp_type == 0
+                out = hsgp_sqrt_spd(gp_lambda, gp_alpha, rho)
+            elseif gp_type == 2 && (nu == 0.5 || nu == 1.5 || nu == 2.5)
+                out = hsgp_matern_sqrt_spd(gp_lambda, gp_alpha, rho, nu)
             else
-                for j in 1:gp_M
-                    out[j] = NaN
-                end
+                out = fill(NaN, gp_M)
             end
         end
         out
@@ -1183,8 +1093,10 @@ epinow2 = @rkppl begin
     n_eta = gp_on ? (gp_type == 1 ? 2 * gp_M : gp_M) : 0
     eta[1:n_eta] .~ Normal.(0, 1)
     gp_basis = gp_basis_table(gp_on, gp_type, gp_M, gp_L, w0, gp_dimension)
-    gp_weights = gp_spectral_weights(gp_on, gp_type, nu, gp_M, gp_L, gp_alpha,
-        gp_rho, gp_dimension)
+    gp_lambda = gp_basis_lambda(gp_on, gp_type, gp_M, gp_L)
+    gp_harmonics = gp_basis_harmonics(gp_on, gp_type, gp_M, w0)
+    gp_weights = gp_spectral_weights(gp_on, gp_type, nu, gp_M, gp_lambda,
+        gp_harmonics, gp_alpha, gp_rho, gp_dimension)
     gp_coefficients = gp_weights .* eta
     # Upstream update_gp: noise = PHI * coefficients.
     gp_noise = gp_basis * gp_coefficients

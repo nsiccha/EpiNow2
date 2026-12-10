@@ -1,7 +1,9 @@
 The compiled model in src/rk_kernel.c, src/rk_kernel.h, src/rk_bindings.c
 and src/rk_exports.cpp is generated from a ReactiveKernelsPPL program in
 EpiNow2's source repository (inst/dev/rk/generated/primary.jl), which
-restates EpiNow2's own model (MIT, EpiForecasts). Its growth-rate Newton
+restates EpiNow2's own model (MIT, EpiForecasts) and delegates its HSGP
+basis/spectral-weight helpers and primary-censored parametric delay PMFs to
+BayesianRegressionModels.StatisticalPreparation (MIT). Its growth-rate Newton
 iteration follows R_to_r.hpp and CDCgov/Rt-without-renewal code under
 Apache-2.0 (licences/Apache-2.0-LICENSE.txt).
 

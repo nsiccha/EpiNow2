@@ -16,7 +16,8 @@
 # licence in the kernel's notice.
 #
 # Usage, from the worktree root:
-#   vendor.sh RK_COMMIT ENZYME_DOGFOOD_COMMIT PLUGIN LLVM_CBE [--verify]
+#   vendor.sh RK_COMMIT ENZYME_DOGFOOD_COMMIT PLUGIN LLVM_CBE BRM_COMMIT
+#     [--verify]
 # PLUGIN's directory holds its build's provenance.json, which names the
 # native libEnzyme commit. With --verify it compares the regeneration with
 # inst/rk/provenance.json and writes nothing to the package.
@@ -28,13 +29,16 @@ RK=${1:?ReactiveKernels commit}
 ENZYME=${2:?Enzyme.jl dogfood commit}
 PLUGIN=$(realpath "${3:?LLVMEnzyme-21.so}")
 CBE=$(realpath "${4:?llvm-cbe}")
-MODE=${5:-}
+BRM=${5:?BayesianRegressionModels commit}
+MODE=${6:-}
 RK_SHA=$(git -C "$MIRRORS/ReactiveKernels.jl.git" rev-parse "$RK^{commit}")
 ENZYME_SHA=$(git -C "$MIRRORS/Enzyme.jl.git" rev-parse "$ENZYME^{commit}")
+BRM_SHA=$(git -C "$MIRRORS/BayesianRegressionModels.jl.git" \
+  rev-parse "$BRM^{commit}")
 BOOST=$(Rscript -e 'cat(system.file("include", package = "BH"))')
 cd "$W"
-bash "$E/setup.sh" "$RK_SHA" "$ENZYME_SHA"
-D=$W/.cache/rk/rkppl-${RK_SHA:0:9}
+bash "$E/setup.sh" "$RK_SHA" "$ENZYME_SHA" "$BRM_SHA"
+D=$W/.cache/rk/rkppl-${RK_SHA:0:9}-brm-${BRM_SHA:0:9}
 OUT=$D/package-$(date -u +%Y%m%dT%H%M%SZ)
 mkdir -p "$OUT"
 python3 "$E/rkppl_points.py" "$OUT/points.jl"
@@ -46,9 +50,9 @@ julia --startup-file=no --project="$D/env" "$E/emit_cpp.jl" "$OUT" \
 # rk_-prefixed names keep the vendored sources apart from rstantools' output.
 cp "$OUT/bindings_r.c" "$OUT/rk_bindings.c"
 cp "$OUT/registration.cpp" "$OUT/rk_exports.cpp"
-python3 - "$OUT/provenance-input.json" "$W" "$ENZYME_SHA" "$PLUGIN" <<'PY'
+python3 - "$OUT/provenance-input.json" "$W" "$ENZYME_SHA" "$PLUGIN" "$BRM_SHA" <<'PY'
 import hashlib, json, subprocess, sys
-out, root, enzyme, plugin = sys.argv[1:]
+out, root, enzyme, plugin, brm = sys.argv[1:]
 model = "inst/dev/rk/generated/primary.jl"
 digest = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
 # The plugin's build writes provenance.json beside it, naming the native
@@ -64,6 +68,7 @@ json.dump({"model": {"path": model, "sha256": digest(f"{root}/{model}"),
                {"name": "epinow2", "bound_to": "od_halfnormal_matern32"},
                {"name": "epinow2_secondary",
                 "bound_to": "incidence_negbin_scaled"}],
+           "brm_commit": brm,
            "enzyme_jl_dogfood": enzyme,
            "static_enzyme_plugin_sha256": digest(plugin),
            "static_enzyme_plugin_commit": built["native_commit"]},
