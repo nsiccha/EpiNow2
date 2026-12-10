@@ -3,9 +3,9 @@
   "package": "EpiNow2",
   "name": "rk_daily",
   "reactivekernels": {
-    "version": "0.1.614",
-    "rkppl_version": "0.1.393",
-    "commit": "22efaccbd0984e0327ce4de2b8f2ff7f4df8639a",
+    "version": "0.1.616",
+    "rkppl_version": "0.1.394",
+    "commit": "14e3f37e61b3cefe28b5a38407ca2b6d7f090ada",
     "dirty": false
   },
   "entries": [
@@ -21,8 +21,8 @@
     },
     {
       "path": "inst/dev/rk/generated/primary.jl",
-      "sha256": "f11e54f4432cc8913d25940d4341638d20636978a7e460fb9ee1566893701ebd",
-      "last_commit": "ae12be834bdeeab7596ab9f54fda62208c9e49fc"
+      "sha256": "9062092f5274df5a8e7243ae963f2e86c21be4875433f8a9298488c72988dc68",
+      "last_commit": "1f80c874aeb0f520af05de5dae338eea3cb443b8"
     },
     {
       "path": "inst/dev/rk/package/emit_daily.jl",

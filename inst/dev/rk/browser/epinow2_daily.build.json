@@ -1,13 +1,13 @@
 {
  "kernel_sources": {
   "../generated/daily.jl": "ebf4651317d448e829e8b63ef3d94c421257a39f652dbb3ef31059b190e9dc0e",
-  "../generated/primary.jl": "f11e54f4432cc8913d25940d4341638d20636978a7e460fb9ee1566893701ebd",
+  "../generated/primary.jl": "9062092f5274df5a8e7243ae963f2e86c21be4875433f8a9298488c72988dc68",
   "build_daily_wasm.jl": "82edeafc32c91033e27eec09de0a6f61810e6781ecde704f9dc79816167977ed"
  },
  "cpp_sha256": "89514e0bbad0b07819690194860ba6c304b31ecdd62807a8843e6e941576f27f",
- "rk_version": "0.1.614",
- "rkppl_version": "0.1.393",
- "rk_commit": "22efaccbd0984e0327ce4de2b8f2ff7f4df8639a",
+ "rk_version": "0.1.616",
+ "rkppl_version": "0.1.394",
+ "rk_commit": "14e3f37e61b3cefe28b5a38407ca2b6d7f090ada",
  "enzyme_plugin_sha256": "9f20d0a8eee92335596ed6a3f1154241a6d154a19b2c5c40bb8b8528269d1854",
  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
  "simd128": true,
