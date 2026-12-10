@@ -1060,7 +1060,9 @@ template<class T> RK_CPP_ALWAYS_INLINE T complex_abs(std::complex<T> z) {
 /* RK_CPP_THIRD_PARTY_NOTICE
 The Fourier transforms of this source are pocketfft's (https://github.com/mreineck/pocketfft,
 branch cpp, commit 2b80f5e8f323e5c5f5aa8f4f579265d9c364728d), whose header pocketfft_hdronly.h
-follows unchanged.
+follows with one change: its handle_fatal_error, which pocketfft built without
+exceptions calls on a failure, executes a trap instruction instead of printing to
+stderr and calling abort().
 
 This file is part of pocketfft.
 
@@ -1196,10 +1198,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #  include <cstdio>
   namespace POCKETFFT_NAMESPACE {
   namespace detail {
-  [[noreturn]] inline void handle_fatal_error(const std::exception & e)
+  // ReactiveKernels: a trap, where pocketfft prints to stderr and calls abort().
+  [[noreturn]] inline void handle_fatal_error(const std::exception &)
     {
-    std::fprintf(stderr, "pocketfft: %s\n", e.what());
-    std::abort();
+#if defined(__GNUC__) || defined(__clang__)
+    __builtin_trap();
+#else
+    std::terminate();
+#endif
     }
   }
   }
@@ -5484,7 +5490,7 @@ static rk_cpp::array<double> rk_epinow2_daily_carry_rotation_shifted_2(rk_cpp::c
     if (rk_context.error) return rk_cpp::array<double>{};
   }
   auto&& rk_argument_199 = rk__signal;
-  auto&& rk_argument_200 = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
+  auto&& rk_argument_200 [[maybe_unused]] = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
   const auto& rk_fft_input = rk_argument_199;
   const int64_t rk_fft_length = rk_cpp::length(rk_context, rk_fft_input);
@@ -5497,7 +5503,7 @@ static rk_cpp::array<double> rk_epinow2_daily_carry_rotation_shifted_2(rk_cpp::c
 }());
   if (rk_context.error) return rk_cpp::array<double>{};
   auto&& rk_argument_201 = rk__kernel;
-  auto&& rk_argument_202 = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
+  auto&& rk_argument_202 [[maybe_unused]] = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
   const auto& rk_fft_input_2 = rk_argument_201;
   const int64_t rk_fft_length_2 = rk_cpp::length(rk_context, rk_fft_input_2);

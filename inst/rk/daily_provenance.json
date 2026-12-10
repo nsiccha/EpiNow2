@@ -3,9 +3,9 @@
   "package": "EpiNow2",
   "name": "rk_daily",
   "reactivekernels": {
-    "version": "0.1.614",
-    "rkppl_version": "0.1.393",
-    "commit": "22efaccbd0984e0327ce4de2b8f2ff7f4df8639a",
+    "version": "0.1.620",
+    "rkppl_version": "0.1.395",
+    "commit": "396ee40d6ceb4de0f1ccca4ac92bbc630c2f991f",
     "dirty": false
   },
   "entries": [
@@ -31,8 +31,8 @@
     }
   ],
   "files": {
-    "inst/rk/DAILY_NOTICE": "f40a53c73816af45688d1cb5c1a95c57363deb31cf076fde73eb1d7aa7489e98",
-    "src/rk_daily.cpp": "89514e0bbad0b07819690194860ba6c304b31ecdd62807a8843e6e941576f27f",
+    "inst/rk/DAILY_NOTICE": "b54c92978507c646e38ae8bb777e028acf8512003832d4b4fb90935eae19afc4",
+    "src/rk_daily.cpp": "c5dd74555704ef3ae83cafa6a9a9f07a507e0edf4ed21f878ecec32c1a988e9c",
     "src/rk_daily.h": "3bd2ae8c6924e0fad49d6718783ef0ed19a7cbc0f029342279f7206eac54793a",
     "src/rk_daily_bindings.c": "d861a0111be2899c692ae6e9a27f26cd9a11229b97aad1ccd67a46c04d8d16f5",
     "src/rk_daily_exports.cpp": "b24790bb581fe565577ac72f28996aafd8fda07c84e574fab15ce48e7e099d19"
