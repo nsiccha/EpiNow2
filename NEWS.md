@@ -47,6 +47,14 @@
   `src/rk_kernel.c` shrinks from 40.9 MB to 17.1 MB, compiles with zero
   `-Wall -pedantic` warnings on GCC and Clang, and brings the vignette-built
   source archive to 3.93 MB (under CRAN's 5 MB threshold).
+- Added the developer RK model's private daily-update carry kernels
+  (`coordinate_layout`, `daily_carry_rotation`, `daily_carry_recentre`) to the
+  package as directly compiled C++17 (`src/rk_daily.cpp`, using pocketfft via
+  ReactiveKernels 0.1.614, zero `-Wall -pedantic` warnings on GCC and Clang)
+  alongside private R helpers (`.rk_coordinate_layout()`, `.rk_daily_carry()`)
+  and the matching WebAssembly build (`inst/dev/rk/browser/epinow2_daily.wasm`).
+  It adds no exported function or option, and the vignette-built source archive
+  stays at 3.98 MB (under CRAN's 5 MB threshold).
 - Deprecated arguments that had silently stopped having any effect, so that passing one now warns and names its replacement: `CrIs`, `filter_leading_zeros`, `zero_threshold` and sampler settings passed through `...` in `estimate_truncation()`; `CrIs`, `model` and `weigh_delay_priors` in `estimate_secondary()`; and `CrIs` in `simulate_infections()` and `simulate_secondary()`. For example, `estimate_truncation(data, chains = 2)` has fitted with the default sampler settings since EpiNow2 1.5.0; use `stan = stan_opts(chains = 2)` instead.
 
 ## Bug fixes

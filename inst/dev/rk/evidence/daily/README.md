@@ -22,9 +22,25 @@ coordinate layouts. The kernels are in
   order.
 - **Days × coefficients.** The density forms the GP's path as a dense
   product of the days × coefficients basis with the coefficients, which is
-  quadratic in the days. A product by FFT would be n log n, but
-  ReactiveKernels cannot emit an FFT to C yet (snag
-  `cpp-fft-translat-d0cd3f95`).
+  quadratic in the days. ReactiveKernels 0.1.609+ emits primal `rfft`/`irfft`
+  to C++ and WebAssembly (pocketfft inline), and static Enzyme `49e1ca7a`+
+  differentiates through pocketfft; moving the density's own GP product to a
+  fast sine transform is tracked separately (`1xxm182`).
+- **Compiled R package and browser targets.** `inst/dev/rk/package/vendor_daily.sh`
+  and `inst/dev/rk/browser/build_daily_wasm.sh` emit the three carry entries
+  (`epinow2_coordinate_layout`, `epinow2_daily_carry_rotation`,
+  `epinow2_daily_carry_recentre`) from the same `generated/daily.jl` source at
+  ReactiveKernels 0.1.614 (`22efaccbd`, identical `cpp_sha256` `89514e0b…`):
+  - **R package:** `src/rk_daily.cpp` (262,661 B, compiled directly as C++17
+    with 0 `-Wall -pedantic -Werror` warnings on GCC 15.2, Clang 21 and Clang 22),
+    `src/rk_daily.h`, `src/rk_daily_bindings.c`, `src/rk_daily_exports.cpp`,
+    `inst/rk/DAILY_NOTICE` (pocketfft BSD-3-Clause), `inst/rk/daily_provenance.json`,
+    and private R helpers `.rk_coordinate_layout()`, `.rk_daily_carry_n_new()`,
+    and `.rk_daily_carry()` in `R/rk.R` (omitting a leave-newest-out helper,
+    which the sampler no longer requires).
+  - **Browser / WebAssembly:** `inst/dev/rk/browser/epinow2_daily.wasm`
+    (515,694 B), `epinow2_daily.bindings.mjs`, `epinow2_daily.build.json`,
+    `daily_carry.mjs`, and `test_daily_wasm.mjs`.
 
 ## The carry
 
@@ -92,6 +108,19 @@ standard normal coefficient vectors:
 |---|---|---|---|
 | 49 → 50 | 0.0099% | 2.7% | 0.007% / 2.2% (day 50) |
 | 203 → 204 | 0.0115% | 1.4% | 0.013% / 1.1% (day 204) |
+
+**Compiled R package and WebAssembly parity** (RK 0.1.614 `22efaccbd`, commit
+`21bd9293`):
+
+| Target / check | Result |
+|---|---|
+| `vendor_daily.sh --verify` | `DAILY_VENDOR_VERIFY_PASS 5 files` |
+| `src/rk_daily.cpp` `-std=c++17 -O2 -fPIC -Wall -pedantic -Werror` | 0 warnings on GCC 15.2, Clang 21, Clang 22 |
+| `check_installed.R` (normal & isolated binary `371cceed…`) | `DAILY_CARRY_PACKAGE_PASS mean_log_R_diff 3.85e-17` |
+| `check_installed_carry.R` (London days 20–51 layouts) | `LONDON_LAYOUT_PASS 32 days (20..51)` |
+| `check_installed_carry.R` (London 21→22, 49→50 vs native) | `max_point_err = 3.50e-15`, `max_log_new_err = 0`, `max_p0_err = 0` |
+| `test_daily_wasm.mjs` (Node wasm32, 5 London + widening cases) | `maxCarried = 3.50e-15`, `maxLogNew = 0`, `maxRecentered = 3.50e-15` |
+| Vignette-built source archive (`R CMD build --no-manual`, 8 vignettes) | 3,984,532 B (3.98 MB, < 5 MB CRAN threshold; `Status: 5 NOTEs`, 8/8 `pkgdown`) |
 
 ## Running
 
