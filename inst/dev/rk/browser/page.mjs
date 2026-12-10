@@ -1,21 +1,67 @@
-// The page: evaluates every draw once, checks its trajectories against Stan's
-// (recorded by prepare_inputs.R), and plots the selected draw against the
-// others and the data. ?report=<tag> posts a summary to /result for the
-// automated browser check (run_page_check.sh) and then marks it done.
-import { instantiate, scaledDifference } from './model.mjs';
+// The browser page for EpiNow2's emitted model and PreWarmupHMC online sampler.
+// Uses ReactiveKernels' generated ./bindings.mjs directly (no custom model.mjs)
+// and delegates sampling to ./fit_worker.mjs (one Web Worker running all chains
+// through ReactiveKernelMethods' resumable_driver.mjs).
+//
+// Query flags:
+//   ?report=<tag>          post load/check/step1 summary to /result and mark done
+//   ?report=<tag>&autofit=1  also run the full browser fit to completion before posting
+import { bind, entries } from './bindings.mjs';
+import { meta } from './meta.mjs';
 
 const $ = (id) => document.getElementById(id);
-const reportTag = new URLSearchParams(location.search).get('report');
+const params = new URLSearchParams(location.search);
+const reportTag = params.get('report');
+const autoFit = params.get('autofit') === '1';
 const statusLine = $('status');
 const svgNS = 'http://www.w3.org/2000/svg';
 const DAY = 86400000;
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const longDate = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
 const number = (x, digits = 3) =>
   !Number.isFinite(x) ? String(x)
     : Math.abs(x) >= 1e4 ? new Intl.NumberFormat('en-GB', { notation: 'compact', maximumSignificantDigits: 3 }).format(x)
       : Math.abs(x) >= 100 ? Math.round(x).toLocaleString('en-GB')
         : x.toPrecision(digits);
+
+const decodeVal = (v) =>
+  v === 'Inf' ? Infinity : v === '-Inf' ? -Infinity : (v === 'NA' || v === 'NaN') ? NaN : v;
+
+function decodeRawData(rawObj) {
+  const fields = entries.epinow2_data.record.inputs.fields;
+  const out = {};
+  for (const [key, desc] of fields) {
+    if (!(key in rawObj)) throw new Error(`inputs.json lacks raw field ${key}`);
+    const v = rawObj[key];
+    if (desc.dims === 1) {
+      const arr = v === null ? [] : Array.isArray(v) ? v : [v];
+      out[key] = desc.kind === 'f64'
+        ? Float64Array.from(arr, (x) => Number(decodeVal(x)))
+        : arr.map((x) => Number(x));
+    } else {
+      out[key] = desc.kind === 'bool' ? Boolean(v) : Number(decodeVal(v));
+    }
+  }
+  return out;
+}
+
+function scaledDifference(ours, reference, names) {
+  let worst = 0;
+  for (const name of names) {
+    const x = ours[name];
+    const y = reference[name];
+    if (!x || !y || x.length !== y.length)
+      throw new Error(`${name}: length ${x?.length} here, ${y?.length} in Stan`);
+    for (let k = 0; k < x.length; k++)
+      worst = Math.max(worst, Math.abs(x[k] - decodeVal(y[k])) / (1 + Math.abs(decodeVal(y[k]))));
+  }
+  return worst;
+}
+
+const hex = (x) =>
+  Array.from(new Uint8Array(x.buffer, x.byteOffset, x.byteLength),
+    (b) => b.toString(16).padStart(2, '0')).join('');
 
 function el(name, attrs = {}, parent) {
   const node = document.createElementNS(svgNS, name);
@@ -42,6 +88,7 @@ try {
 } catch (e) {
   statusLine.textContent = `The model could not run here: ${e.message}`;
   statusLine.className = 'error';
+  window.__pageError = String(e.stack || e);
   await post('error', String(e.stack || e));
   await post('done', '');
 }
@@ -57,20 +104,33 @@ async function main() {
     fetchOk('inputs.json').then((r) => r.json()),
     fetchOk('epinow2.wasm').then((r) => r.arrayBuffer()),
   ]);
+  let stanRef = null;
+  if (model.hasStanRef) {
+    try {
+      const r = await fetch('stan_ref.json');
+      if (r.ok) stanRef = await r.json();
+    } catch { /* optional reference overlay */ }
+  }
+
   const started = performance.now();
-  const m = await instantiate(wasmBytes, model, inputs);
+  const { instance } = await WebAssembly.instantiate(wasmBytes, {});
+  const m = bind(instance.exports);
+  const raw = decodeRawData(inputs.inputs);
+  const data = { ...raw, ...m.epinow2_data(raw) };
   const loadMs = performance.now() - started;
 
-  const draws = inputs.draws.map((_, i) => ({ ...m.evaluate(i), traj: m.trajectories(i) }));
-  const failed = draws.map((d, i) => (d.status ? `draw ${i + 1}: status ${d.status}` : null)).filter(Boolean);
-  if (failed.length) throw new Error(`the density failed (${failed.join(', ')})`);
+  const draws = inputs.draws.map((d) => {
+    const x = Float64Array.from(d.q);
+    const vg = m.epinow2_vg({ x, data });
+    const traj = m.epinow2_trajectories({ unconstrained: x, data });
+    return { status: 0, value: vg.lp, gradient: vg.gx, x, traj };
+  });
   const checked = ['R', 'infections', 'reports', 'obs_reports'];
   const differences = draws.map((d, i) => scaledDifference(d.traj, inputs.draws[i].stan, checked));
   const worst = Math.max(...differences);
   const evaluatedMs = performance.now() - started;
 
-  // Time axis: the model's days start after the seeding days; infections
-  // include them. Every trajectory's length is checked against that.
+  // Time axis: model days start after seeding days; infections include seeding days.
   const first = Date.parse(inputs.first_date + 'T00:00:00Z');
   const n = inputs.observed_days + inputs.horizon;
   const offsets = { R: 0, reports: 0, obs_reports: 0, infections: -inputs.seeding_time };
@@ -81,10 +141,10 @@ async function main() {
   }
   const start = first - inputs.seeding_time * DAY;
   const days = n + inputs.seeding_time;
-  const dateOf = (k) => start + k * DAY;              // k indexes the full axis
-  const at = (name, traj, k) => {                     // value of `name` on axis day k
+  const dateOf = (k) => start + k * DAY;
+  const atArr = (name, arr, k) => {
     const j = k - inputs.seeding_time - offsets[name];
-    return j >= 0 && j < traj[name].length ? traj[name][j] : null;
+    return j >= 0 && j < arr.length ? arr[j] : null;
   };
   const observed = new Map();
   inputs.inputs.case_times.forEach((t, j) => observed.set(inputs.seeding_time + t - 1, inputs.inputs.cases[j]));
@@ -92,25 +152,38 @@ async function main() {
 
   const panels = [
     { name: 'obs_reports', title: 'Reported cases', unit: 'expected cases',
-      sub: 'Expected reported cases per day and the reported counts they are compared with',
-      data: true, zero: true },
+      sub: 'Expected reported cases per day and the reported counts they are compared with', data: true },
     { name: 'infections', title: 'Infections', unit: 'infections',
-      sub: 'New infections per day, including the seeding days before the data', zero: true },
+      sub: 'New infections per day, including the seeding days before the data', data: false },
     { name: 'R', title: 'Reproduction number', unit: 'Rt',
-      sub: 'Time-varying reproduction number', zero: true },
+      sub: 'Time-varying reproduction number', data: false },
   ];
 
+  let viewMode = 'draws'; // 'draws' | 'fit'
   let selected = 0;
+  let fitSummary = null;
   const timings = new Map();
+
+  const modeDrawsBtn = $('mode-draws');
+  const modeFitBtn = $('mode-fit');
   const drawButtons = inputs.draws.map((_, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = String(i + 1);
-    b.setAttribute('aria-label', `Draw ${i + 1}`);
-    b.addEventListener('click', () => select(i));
+    b.setAttribute('aria-label', `Initial draw ${i + 1}`);
+    b.addEventListener('click', () => { viewMode = 'draws'; updateModeUI(); select(i); });
     $('draws').appendChild(b);
     return b;
   });
+
+  function updateModeUI() {
+    modeDrawsBtn.setAttribute('aria-pressed', String(viewMode === 'draws'));
+    modeFitBtn.setAttribute('aria-pressed', String(viewMode === 'fit'));
+    $('draw-label').hidden = viewMode === 'fit';
+    $('draws').hidden = viewMode === 'fit';
+  }
+  modeDrawsBtn.addEventListener('click', () => { viewMode = 'draws'; updateModeUI(); render(); if (!$('table-wrap').hidden) renderTable(); });
+  modeFitBtn.addEventListener('click', () => { if (!fitSummary?.trajectories) return; viewMode = 'fit'; updateModeUI(); render(); if (!$('table-wrap').hidden) renderTable(); });
 
   // Charts
   const charts = $('charts');
@@ -129,24 +202,11 @@ async function main() {
     head.append(h, sub);
     const legend = document.createElement('ul');
     legend.className = 'legend';
-    const key = (draw, text) => {
-      const li = document.createElement('li');
-      const s = el('svg', { width: 18, height: 10, 'aria-hidden': 'true' });
-      draw(s);
-      li.append(s, document.createTextNode(text));
-      legend.appendChild(li);
-    };
-    key((s) => el('line', { x1: 0, x2: 18, y1: 5, y2: 5, stroke: 'var(--series-1)', 'stroke-width': 2, 'stroke-linecap': 'round' }, s), 'Selected draw');
-    key((s) => el('line', { x1: 0, x2: 18, y1: 5, y2: 5, stroke: 'var(--muted)', 'stroke-width': 1 }, s), 'Other draws');
-    if (p.data) key((s) => el('circle', { cx: 9, cy: 5, r: 4, fill: 'var(--series-2)' }, s), 'Reported cases (data)');
-    const clipNote = document.createElement('li');
-    clipNote.hidden = true;
-    legend.appendChild(clipNote);
     const svg = el('svg', { class: 'plot', role: 'img', tabindex: 0 });
-    svg.setAttribute('aria-label', `${p.title}: line chart by date. Use the arrow keys to read values; the table view lists them all.`);
+    svg.setAttribute('aria-label', `${p.title}: chart by date. Use the arrow keys to read values; the table view lists them all.`);
     fig.append(head, legend, svg);
     charts.appendChild(fig);
-    return { p, svg, clipNote };
+    return { p, svg, legend };
   });
 
   const tick = (t) => (t >= 1e4 ? number(t) : Number(t.toPrecision(12)).toLocaleString('en-GB'));
@@ -161,31 +221,73 @@ async function main() {
     return { ticks, top: Math.max(hi, ticks[ticks.length - 1]) };
   }
 
+  function buildLegend(legend, p, clipped) {
+    legend.replaceChildren();
+    const key = (draw, text) => {
+      const li = document.createElement('li');
+      const s = el('svg', { width: 18, height: 10, 'aria-hidden': 'true' });
+      draw(s);
+      li.append(s, document.createTextNode(text));
+      legend.appendChild(li);
+    };
+    if (viewMode === 'fit' && fitSummary?.trajectories) {
+      key((s) => el('line', { x1: 0, x2: 18, y1: 5, y2: 5, stroke: 'var(--series-1)', 'stroke-width': 2, 'stroke-linecap': 'round' }, s), 'Browser fit median');
+      key((s) => el('rect', { x: 0, y: 1, width: 18, height: 8, fill: 'var(--ribbon-50)' }, s), '50% credible interval');
+      key((s) => el('rect', { x: 0, y: 1, width: 18, height: 8, fill: 'var(--ribbon-90)' }, s), '90% credible interval');
+      if (stanRef) key((s) => el('line', { x1: 0, x2: 18, y1: 5, y2: 5, stroke: 'var(--stan-ref)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, s), 'Stan reference median');
+    } else {
+      key((s) => el('line', { x1: 0, x2: 18, y1: 5, y2: 5, stroke: 'var(--series-1)', 'stroke-width': 2, 'stroke-linecap': 'round' }, s), 'Selected draw');
+      key((s) => el('line', { x1: 0, x2: 18, y1: 5, y2: 5, stroke: 'var(--muted)', 'stroke-width': 1 }, s), 'Other draws');
+    }
+    if (p.data) key((s) => el('circle', { cx: 9, cy: 5, r: 4, fill: 'var(--series-2)' }, s), 'Reported cases (data)');
+    if (clipped > 0) {
+      const li = document.createElement('li');
+      li.textContent = `${clipped} other draw${clipped > 1 ? 's' : ''} rise${clipped > 1 ? '' : 's'} above this scale`;
+      legend.appendChild(li);
+    }
+  }
+
   function render() {
     const width = Math.max(320, charts.clientWidth - 30);
     const height = 220;
-    const margin = { top: 22, right: 92, bottom: 26, left: 48 };
+    const margin = { top: 22, right: 102, bottom: 26, left: 48 };
     const x = (k) => margin.left + (k / (days - 1)) * (width - margin.left - margin.right);
-    for (const { p, svg, clipNote } of figures) {
+    const showFit = viewMode === 'fit' && fitSummary?.trajectories;
+
+    for (const { p, svg, legend } of figures) {
       svg.replaceChildren();
       svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-      const sel = draws[selected].traj;
-      // The scale fits every draw and the data, unless another draw peaks above
-      // three times the selected draw's peak: then that draw is clipped and the
-      // legend row says so.
+
       let hi = 0;
-      for (let k = 0; k < days; k++) {
-        const v = at(p.name, sel, k);
-        if (v !== null) hi = Math.max(hi, v);
-        if (p.data && observed.has(k)) hi = Math.max(hi, observed.get(k));
+      let clipped = 0;
+      if (showFit) {
+        const ft = fitSummary.trajectories[p.name];
+        for (let k = 0; k < days; k++) {
+          const v = atArr(p.name, ft.q95, k);
+          if (v !== null) hi = Math.max(hi, v);
+          if (stanRef) {
+            const sv = atArr(p.name, stanRef[p.name].q95, k);
+            if (sv !== null) hi = Math.max(hi, sv);
+          }
+          if (p.data && observed.has(k)) hi = Math.max(hi, observed.get(k));
+        }
+      } else {
+        const sel = draws[selected].traj[p.name];
+        for (let k = 0; k < days; k++) {
+          const v = atArr(p.name, sel, k);
+          if (v !== null) hi = Math.max(hi, v);
+          if (p.data && observed.has(k)) hi = Math.max(hi, observed.get(k));
+        }
+        const all = Math.max(hi, ...draws.map((d) => Math.max(...d.traj[p.name])));
+        if (all <= 3 * hi) hi = all;
       }
-      const all = Math.max(hi, ...draws.map((d) => Math.max(...d.traj[p.name])));
-      if (all <= 3 * hi) hi = all;
+
       const { ticks, top } = niceTicks(0, hi * 1.05);
       const y = (v) => margin.top + (1 - v / top) * (height - margin.top - margin.bottom);
       const clipId = `clip-${p.name}`;
       const clip = el('clipPath', { id: clipId }, el('defs', {}, svg));
       el('rect', { x: margin.left, y: margin.top - 2, width: width - margin.left - margin.right + 2, height: height - margin.top - margin.bottom + 2 }, clip);
+
       for (const t of ticks) {
         el('line', { class: 'grid', x1: margin.left, x2: width - margin.right, y1: y(t), y2: y(t) }, svg);
         const label = el('text', { x: margin.left - 6, y: y(t) + 4, 'text-anchor': 'end' }, svg);
@@ -198,37 +300,66 @@ async function main() {
         const label = el('text', { x: x(k), y: height - 6, 'text-anchor': 'middle' }, svg);
         label.textContent = dateFormat.format(dateOf(k));
       }
-      // forecast boundary
+
       const fx = (x(lastObserved) + x(lastObserved + 1)) / 2;
       el('line', { class: 'grid', x1: fx, x2: fx, y1: margin.top, y2: y(0) }, svg);
-      const ft = el('text', { x: fx + 4, y: 12 }, svg);
-      ft.textContent = 'Forecast';
-      const path = (traj) => {
+      const ftLabel = el('text', { x: fx + 4, y: 12 }, svg);
+      ftLabel.textContent = 'Forecast';
+
+      const linePath = (arr) => {
         let d = '';
         for (let k = 0; k < days; k++) {
-          const v = at(p.name, traj, k);
+          const v = atArr(p.name, arr, k);
           if (v === null) continue;
           d += `${d ? 'L' : 'M'}${x(k).toFixed(1)},${y(v).toFixed(1)}`;
         }
         return d;
       };
+      const ribbonPath = (loArr, hiArr) => {
+        const up = [], dn = [];
+        for (let k = 0; k < days; k++) {
+          const lo = atArr(p.name, loArr, k), hv = atArr(p.name, hiArr, k);
+          if (lo === null || hv === null) continue;
+          up.push(`${x(k).toFixed(1)},${y(hv).toFixed(1)}`);
+          dn.push(`${x(k).toFixed(1)},${y(lo).toFixed(1)}`);
+        }
+        if (!up.length) return '';
+        return `M${up.join('L')}L${dn.reverse().join('L')}Z`;
+      };
+
       const lines = el('g', { 'clip-path': `url(#${clipId})` }, svg);
-      let clipped = 0;
-      draws.forEach((d, i) => {
-        if (i === selected) return;
-        el('path', { class: 'other', d: path(d.traj) }, lines);
-        if (d.traj[p.name].some((v) => v > top)) clipped++;
-      });
-      el('path', { class: 'selected', d: path(sel) }, lines);
-      const lastK = [...Array(days).keys()].reverse().find((k) => at(p.name, sel, k) !== null);
-      const lastV = at(p.name, sel, lastK);
+      let endLabelText = '';
+      let lastK = null;
+      let lastV = null;
+      if (showFit) {
+        const ft = fitSummary.trajectories[p.name];
+        el('path', { class: 'ribbon90', d: ribbonPath(ft.q05, ft.q95) }, lines);
+        el('path', { class: 'ribbon50', d: ribbonPath(ft.q25, ft.q75) }, lines);
+        if (stanRef) el('path', { class: 'stan-ref', d: linePath(stanRef[p.name].q50) }, lines);
+        el('path', { class: 'selected', d: linePath(ft.q50) }, lines);
+        lastK = [...Array(days).keys()].reverse().find((k) => atArr(p.name, ft.q50, k) !== null);
+        lastV = atArr(p.name, ft.q50, lastK);
+        endLabelText = `Median: ${number(lastV)}`;
+      } else {
+        const sel = draws[selected].traj[p.name];
+        draws.forEach((d, i) => {
+          if (i === selected) return;
+          el('path', { class: 'other', d: linePath(d.traj[p.name]) }, lines);
+          if (d.traj[p.name].some((v) => v > top)) clipped++;
+        });
+        el('path', { class: 'selected', d: linePath(sel) }, lines);
+        lastK = [...Array(days).keys()].reverse().find((k) => atArr(p.name, sel, k) !== null);
+        lastV = atArr(p.name, sel, lastK);
+        endLabelText = `Draw ${selected + 1}: ${number(lastV)}`;
+      }
       el('circle', { class: 'end-dot', cx: x(lastK), cy: y(lastV), r: 4 }, svg);
       const endLabel = el('text', { class: 'direct', x: x(lastK) + 8, y: y(lastV) + 4 }, svg);
-      endLabel.textContent = `Draw ${selected + 1}: ${number(lastV)}`;
+      endLabel.textContent = endLabelText;
+
       if (p.data) {
         let peak = null;
         for (const [k, v] of observed) {
-          el('circle', { class: 'observed', cx: x(k), cy: y(v), r: 4 }, svg);
+          el('circle', { class: 'observed', cx: x(k), cy: y(v), r: 3.5 }, svg);
           if (!peak || v > peak[1]) peak = [k, v];
         }
         if (peak) {
@@ -236,10 +367,9 @@ async function main() {
           t.textContent = 'Reported';
         }
       }
-      clipNote.hidden = !clipped;
-      clipNote.textContent = `${clipped} other draw${clipped > 1 ? 's' : ''} rise${clipped > 1 ? '' : 's'} above this scale`;
+      buildLegend(legend, p, clipped);
+
       const cross = el('line', { class: 'crosshair', y1: margin.top, y2: y(0), visibility: 'hidden' }, svg);
-      // hit area: the whole plot, so the reader aims at a date, not a line
       const hit = el('rect', { x: margin.left, y: 0, width: width - margin.left - margin.right, height, fill: 'transparent' }, svg);
       const toDay = (event) => {
         const box = svg.getBoundingClientRect();
@@ -272,7 +402,6 @@ async function main() {
   function showAt(k, cx, cy) {
     hover = k;
     moveCross(k);
-    const sel = draws[selected].traj;
     tooltip.replaceChildren();
     const head = document.createElement('div');
     head.className = 'tt-date';
@@ -292,9 +421,18 @@ async function main() {
       tooltip.appendChild(r);
     };
     if (observed.has(k)) row('var(--series-2)', true, number(observed.get(k)), 'reported cases');
+    const showFit = viewMode === 'fit' && fitSummary?.trajectories;
     for (const p of panels) {
-      const v = at(p.name, sel, k);
-      if (v !== null) row('var(--series-1)', false, number(v), `${p.unit}, draw ${selected + 1}`);
+      if (showFit) {
+        const ft = fitSummary.trajectories[p.name];
+        const med = atArr(p.name, ft.q50, k);
+        const lo = atArr(p.name, ft.q05, k);
+        const hi = atArr(p.name, ft.q95, k);
+        if (med !== null) row('var(--series-1)', false, `${number(med)} (${number(lo)}–${number(hi)})`, `${p.unit}, median (90%)`);
+      } else {
+        const v = atArr(p.name, draws[selected].traj[p.name], k);
+        if (v !== null) row('var(--series-1)', false, number(v), `${p.unit}, draw ${selected + 1}`);
+      }
     }
     tooltip.style.display = 'block';
     const w = tooltip.offsetWidth;
@@ -309,16 +447,20 @@ async function main() {
   }
 
   function renderTable() {
-    const sel = draws[selected].traj;
+    const showFit = viewMode === 'fit' && fitSummary?.trajectories;
     const table = document.createElement('table');
     const caption = document.createElement('caption');
     caption.className = 'chart-sub';
     caption.style.textAlign = 'left';
     caption.style.padding = '8px 10px';
-    caption.textContent = `Draw ${selected + 1}: every day of the model's time axis.`;
+    caption.textContent = showFit
+      ? `Posterior fit (${fitSummary.retained.toLocaleString('en-GB')} retained draws): median and 90% credible interval by day.`
+      : `Initial draw ${selected + 1}: every day of the model's time axis.`;
     const header = table.createTHead().insertRow();
-    for (const t of ['Date', 'Reported cases (data)', 'Expected reported cases', 'Infections', 'Rt'])
-      header.appendChild(Object.assign(document.createElement('th'), { textContent: t, scope: 'col' }));
+    const cols = showFit
+      ? ['Date', 'Reported cases', 'Expected reports (50% [90%])', 'Infections (50% [90%])', 'Rt (50% [90%])']
+      : ['Date', 'Reported cases (data)', 'Expected reported cases', 'Infections', 'Rt'];
+    for (const t of cols) header.appendChild(Object.assign(document.createElement('th'), { textContent: t, scope: 'col' }));
     const body = table.createTBody();
     for (let k = 0; k < days; k++) {
       const r = body.insertRow();
@@ -326,7 +468,13 @@ async function main() {
         dateFormat.format(dateOf(k)) + (k > lastObserved ? ' (forecast)' : ''),
         observed.has(k) ? String(observed.get(k)) : '',
         ...['obs_reports', 'infections', 'R'].map((name) => {
-          const v = at(name, sel, k);
+          if (showFit) {
+            const ft = fitSummary.trajectories[name];
+            const m50 = atArr(name, ft.q50, k);
+            if (m50 === null) return '';
+            return `${number(m50)} [${number(atArr(name, ft.q05, k))}–${number(atArr(name, ft.q95, k))}]`;
+          }
+          const v = atArr(name, draws[selected].traj[name], k);
           return v === null ? '' : v.toPrecision(4);
         }),
       ];
@@ -352,11 +500,15 @@ async function main() {
 
   function timeDraw(i) {
     if (timings.has(i)) return timings.get(i);
-    m.time(i, 200, () => performance.now());          // warm the optimising tier
-    let iters = 200;
-    let ms = m.time(i, iters, () => performance.now());
-    iters = Math.max(200, Math.ceil(300 / Math.max(ms, 1e-6)));
-    ms = m.time(i, iters, () => performance.now());
+    const x = draws[i].x;
+    for (let k = 0; k < 200; k++) m.epinow2_vg({ x, data }); // warm tier
+    const t0 = performance.now();
+    for (let k = 0; k < 200; k++) m.epinow2_vg({ x, data });
+    let ms = (performance.now() - t0) / 200;
+    const iters = Math.max(200, Math.ceil(250 / Math.max(ms, 1e-6)));
+    const t1 = performance.now();
+    for (let k = 0; k < iters; k++) m.epinow2_vg({ x, data });
+    ms = (performance.now() - t1) / iters;
     const result = { us: ms * 1000, iters };
     timings.set(i, result);
     return result;
@@ -365,10 +517,10 @@ async function main() {
   function showTiles() {
     const d = draws[selected];
     $('tile-value').textContent = d.value.toFixed(2);
-    $('tile-value-note').textContent = `up to a constant; gradient length ${Math.hypot(...d.gradient).toPrecision(3)} over ${d.gradient.length} parameters`;
+    $('tile-value-note').textContent = `up to a constant; gradient norm ${Math.hypot(...d.gradient).toPrecision(3)} over ${d.gradient.length} parameters`;
     const t = timings.get(selected);
     $('tile-time').textContent = t ? `${t.us.toFixed(1)} µs` : 'measuring…';
-    $('tile-time-note').textContent = t ? `per gradient at this draw, mean of ${t.iters.toLocaleString('en-GB')} repeats` : '';
+    $('tile-time-note').textContent = t ? `per gradient at draw ${selected + 1}, mean of ${t.iters.toLocaleString('en-GB')} calls` : '';
   }
 
   function select(i) {
@@ -380,40 +532,89 @@ async function main() {
     if (!timings.has(i)) setTimeout(() => { timeDraw(i); if (selected === i) showTiles(); }, 30);
   }
 
+  function compareWithStan(trajectories) {
+    if (!stanRef || !trajectories) return null;
+    const out = {};
+    for (const nm of ['R', 'infections', 'reports', 'obs_reports']) {
+      let maxQFrac = 0, maxMedSd = 0;
+      const ft = trajectories[nm], sr = stanRef[nm];
+      for (let i = 0; i < sr.q50.length; i++) {
+        const w = Math.max(1e-12, sr.q95[i] - sr.q05[i]);
+        const sd = Math.max(1e-12, sr.sd[i]);
+        for (const q of ['q05', 'q25', 'q50', 'q75', 'q95']) {
+          maxQFrac = Math.max(maxQFrac, Math.abs(ft[q][i] - sr[q][i]) / w);
+        }
+        maxMedSd = Math.max(maxMedSd, Math.abs(ft.q50[i] - sr.q50[i]) / sd);
+      }
+      out[nm] = { maxQFracPct: 100 * maxQFrac, maxMedSd };
+    }
+    return out;
+  }
+
   $('tile-stan').textContent = worst === 0 ? '0 (identical)' : worst.toExponential(1);
   $('tiles').hidden = false;
-  statusLine.textContent = `Model loaded in ${loadMs.toFixed(0)} ms; all ${draws.length} draws evaluated, with their trajectories, in ${(evaluatedMs - loadMs).toFixed(0)} ms.`;
+  statusLine.textContent = `Module loaded in ${loadMs.toFixed(0)} ms; all ${draws.length} initial draws evaluated against Stan in ${(evaluatedMs - loadMs).toFixed(0)} ms.`;
   writeAbout(model, inputs);
   new ResizeObserver(() => render()).observe(charts);
   select(0);
+
   const workerCheck = await checkWorker(draws);
-  setUpFit(model, workerCheck);
+  const fitHandle = setUpFit(model, workerCheck, (summary) => {
+    fitSummary = summary;
+    const vsStan = compareWithStan(summary.trajectories);
+    if (vsStan) {
+      $('diag-stan').textContent = `${vsStan.R.maxQFracPct.toFixed(2)}% (95%w)`;
+      $('diag-stan-wrap').hidden = false;
+    }
+    if (summary.trajectories) {
+      $('mode-tabs').hidden = false;
+      modeFitBtn.disabled = false;
+      viewMode = 'fit';
+      updateModeUI();
+      render();
+      if (!$('table-wrap').hidden) renderTable();
+    }
+    window.__fitDone = true;
+    window.__fitSummary = { ...summary, trajectories: undefined, vsStan };
+  });
+  window.__pageReady = true;
 
   if (reportTag) {
-    await new Promise((r) => setTimeout(r, 100));
+    await new Promise((r) => setTimeout(r, 80));
     const t = timeDraw(0);
+    let fitReport = null;
+    if (autoFit && fitHandle.canRun) {
+      const done = await fitHandle.runToCompletion();
+      const vsStan = compareWithStan(done.trajectories);
+      fitReport = {
+        stopped: done.stopped, learned: done.learned, status: done.status,
+        calls: done.calls, counted: done.counted, cut: done.cut,
+        retained: done.retained, divRetained: done.divRetained,
+        divPct: 100 * done.divRetained / Math.max(1, done.retained),
+        essBulk: done.essBulk, essTail: done.essTail, rhat: done.rhat,
+        elapsedMs: done.elapsedMs, vsStan,
+        rMedianEnd: done.trajectories?.R?.q50?.at(-1) ?? null,
+        rMedianStart: done.trajectories?.R?.q50?.[0] ?? null,
+      };
+    }
     await post('summary', JSON.stringify({
       userAgent: navigator.userAgent,
       loadMs, evaluateMs: evaluatedMs - loadMs,
       worstScaledDifferenceFromStan: worst, perDraw: differences,
       values: draws.map((d) => d.value),
-      gradientBits: draws.map((d) => Array.from(new Uint8Array(d.gradient.buffer, d.gradient.byteOffset, d.gradient.byteLength), (b) => b.toString(16).padStart(2, '0')).join('')),
+      gradientBits: draws.map((d) => hex(d.gradient)),
       trajectoryLengths: Object.fromEntries(Object.entries(draws[0].traj).map(([k, v]) => [k, v.length])),
       gradientMicroseconds: t.us, gradientRepeats: t.iters,
       chartWidth: charts.clientWidth,
       workerCheck,
       fitEnabled: Boolean(model.fit?.enabled),
+      fitReport,
     }, null, 1));
     await post('done', '');
   }
 }
 
-// The fit's worker evaluates the same fixed draws off the main thread, with no
-// sampling, and must give the same status, value and gradient bits as the
-// page's own evaluation.
 function checkWorker(draws) {
-  const hex = (x) =>
-    Array.from(new Uint8Array(x.buffer, x.byteOffset, x.byteLength), (b) => b.toString(16).padStart(2, '0')).join('');
   const started = performance.now();
   return new Promise((resolve) => {
     let worker;
@@ -434,68 +635,133 @@ function checkWorker(draws) {
         .map((r, i) => (r.status === draws[i].status && Object.is(r.value, draws[i].value)
           && r.gradientBits === hex(draws[i].gradient) ? null : i + 1))
         .filter(Boolean);
-      finish({ ok: mismatches.length === 0, draws: data.results.length, mismatches });
+      finish({ ok: mismatches.length === 0, draws: data.results.length, mismatches, step1: data.step1 });
     };
     worker.postMessage({ type: 'check' });
   });
 }
 
-// "Fit in this browser": one worker per chain, each running segments of
-// transitions and returning their draws. Switched off unless model.json says
-// otherwise, which build_page.sh does not do yet.
-function setUpFit(model, workerCheck) {
+function setUpFit(model, workerCheck, onFinished) {
   const fit = model.fit ?? { enabled: false, reason: 'this build has no sampler module' };
   const button = $('fit-button');
-  const progress = $('fit-progress');
+  const resumeBtn = $('resume-button');
+  const bars = $('fit-bars');
+  const barLearn = $('bar-learn');
+  const barLearnVal = $('bar-learn-val');
+  const barSample = $('bar-sample');
+  const barSampleVal = $('bar-sample-val');
   const status = $('fit-status');
+  const diag = $('fit-diag');
+
   $('fit').hidden = false;
   $('fit-note').textContent = fit.enabled
-    ? `Runs ${fit.plan.chains} chains of ${fit.plan.warmup} warm-up and ${fit.plan.kept} kept transitions on this computer, one Web Worker per chain.`
+    ? `Runs ${meta.chains} coupled chains in one Web Worker using PreWarmupHMC's ${meta.family} and ReactiveKernelMethods' runResumable driver. Warm-up ends when the chart stops improving; sampling ends when min bulk & tail ESS ≥ ${meta.ess} and max R-hat < ${meta.rhat}.`
     : `Switched off: ${fit.reason}`;
   $('worker-note').textContent = workerCheck.ok
-    ? `The fit's worker loads here: it evaluated all ${workerCheck.draws} draws with the same values and gradient bits as this page (${workerCheck.ms.toFixed(0)} ms).`
-    : `The fit's worker does not work here: ${workerCheck.error ?? `draws ${workerCheck.mismatches.join(', ')} differ from this page`}.`;
-  button.disabled = !(fit.enabled && workerCheck.ok);
-  if (button.disabled) return;
-  const draws = [];
-  let running = [];
+    ? `Worker check passed (${workerCheck.ms.toFixed(0)} ms): all ${workerCheck.draws} draws match main-thread values and gradient bits; fixed-state online_step call 1 reached phase ${workerCheck.step1?.phase}.`
+    : `Worker check failed: ${workerCheck.error ?? `draws ${workerCheck.mismatches.join(', ')} differ`}.`;
+
+  const canRun = Boolean(fit.enabled && workerCheck.ok);
+  button.disabled = !canRun;
+  if (!canRun) return { canRun: false };
+
+  let worker = null;
+  let running = false;
+  let savedResume = null;
+  let completionResolvers = [];
+
+  function ensureWorker() {
+    if (!worker) worker = new Worker('fit_worker.mjs', { type: 'module' });
+    return worker;
+  }
+
+  function startFit(resumeState = null) {
+    const w = ensureWorker();
+    running = true;
+    savedResume = null;
+    resumeBtn.hidden = true;
+    bars.hidden = false;
+    if (!resumeState) {
+      diag.hidden = true;
+      barLearn.value = 0; barLearnVal.textContent = '0%';
+      barSample.value = 0; barSampleVal.textContent = '0%';
+    }
+    button.textContent = 'Stop fit';
+    status.textContent = resumeState ? 'Resuming fit…' : 'Starting 4-chain evidence-ended fit…';
+
+    w.onerror = (e) => {
+      running = false;
+      button.textContent = 'Fit in this browser';
+      status.textContent = `Worker error: ${e.message || 'failed'}`;
+      for (const r of completionResolvers.splice(0)) r.reject(new Error(status.textContent));
+    };
+    w.onmessage = ({ data }) => {
+      if (data.type === 'progress') {
+        const l = Math.max(0, Math.min(1, data.learning || 0));
+        const p = Math.max(0, Math.min(1, data.progress || 0));
+        barLearn.value = l;
+        barLearnVal.textContent = `${(100 * l).toFixed(0)}%`;
+        barSample.value = p;
+        barSampleVal.textContent = `${(100 * p).toFixed(0)}%`;
+        const essTxt = Number.isFinite(data.essBulk)
+          ? `bulk ESS ${data.essBulk.toFixed(0)}, tail ESS ${data.essTail.toFixed(0)}, R-hat ${data.rhat.toFixed(4)}`
+          : 'waiting for first ESS look';
+        const phaseTxt = data.phase <= 1 ? 'learning chart' : 'sampling stream';
+        status.textContent = `Call ${data.calls} (${phaseTxt}, ${(data.elapsedMs / 1000).toFixed(1)} s): ${data.kept.toLocaleString('en-GB')} kept draws · ${essTxt}.`;
+      } else if (data.type === 'finished') {
+        running = false;
+        button.textContent = 'Fit in this browser';
+        if (data.stopped && data.resumeState) {
+          savedResume = data.resumeState;
+          resumeBtn.hidden = false;
+          status.textContent = `Stopped after ${(data.elapsedMs / 1000).toFixed(1)} s (${data.calls} calls). Click Resume fit to continue bit-for-bit.`;
+        } else {
+          barLearn.value = 1; barLearnVal.textContent = '100%';
+          barSample.value = 1; barSampleVal.textContent = '100%';
+          const countedN = data.counted.filter(Boolean).length;
+          const divPct = (100 * data.divRetained / Math.max(1, data.retained)).toFixed(2);
+          status.textContent = `Converged on evidence in ${(data.elapsedMs / 1000).toFixed(1)} s (${data.calls} calls, ${countedN}/${meta.chains} chains counted, ${data.retained.toLocaleString('en-GB')} retained draws).`;
+          $('diag-rhat').textContent = Number.isFinite(data.rhat) ? data.rhat.toFixed(4) : '–';
+          $('diag-bulk').textContent = Number.isFinite(data.essBulk) ? data.essBulk.toFixed(0) : '–';
+          $('diag-tail').textContent = Number.isFinite(data.essTail) ? data.essTail.toFixed(0) : '–';
+          $('diag-div').textContent = `${data.divRetained} (${divPct}%)`;
+          $('diag-draws').textContent = `${data.retained.toLocaleString('en-GB')} (${countedN}×${data.cut})`;
+          $('diag-time').textContent = `${(data.elapsedMs / 1000).toFixed(1)} s`;
+          diag.hidden = false;
+        }
+        onFinished(data);
+        for (const r of completionResolvers.splice(0)) r.resolve(data);
+      } else if (data.type === 'error') {
+        running = false;
+        button.textContent = 'Fit in this browser';
+        status.textContent = `Fit failed: ${data.message}`;
+        for (const r of completionResolvers.splice(0)) r.reject(new Error(data.message));
+      }
+    };
+    w.postMessage({ type: 'fit', resume: resumeState });
+  }
+
   button.addEventListener('click', () => {
-    if (running.length) {
-      running.forEach((w) => w.postMessage({ type: 'stop' }));
+    if (running) {
+      status.textContent = 'Stopping after current call…';
+      worker?.postMessage({ type: 'stop' });
       return;
     }
-    const plan = fit.plan;
-    const total = plan.chains * (plan.warmup + plan.kept);
-    const done = new Array(plan.chains).fill(0);
-    let finished = 0;
-    draws.length = 0;
-    progress.hidden = false;
-    progress.value = 0;
-    button.textContent = 'Stop the fit';
-    running = Array.from({ length: plan.chains }, (_, chain) => {
-      const w = new Worker('fit_worker.mjs', { type: 'module' });
-      w.onmessage = ({ data }) => {
-        if (data.type === 'segment') {
-          done[chain] = data.done;
-          if (data.phase === 'sampling') draws.push({ chain, positions: data.positions, stats: data.stats });
-          const sum = done.reduce((a, b) => a + b, 0);
-          progress.value = sum / total;
-          status.textContent = `${sum.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} transitions (chain ${chain + 1}: ${data.phase}).`;
-        } else if (data.type === 'finished' || data.type === 'error') {
-          if (data.type === 'error') status.textContent = `Chain ${chain + 1} stopped: ${data.message}`;
-          w.terminate();
-          if (++finished === plan.chains) {
-            running = [];
-            button.textContent = 'Fit in this browser';
-            if (data.type === 'finished')
-              status.textContent = `${data.stopped ? 'Stopped' : 'Done'}: ${draws.length} segments of kept draws from ${plan.chains} chains.`;
-          }
-        }
-      };
-      w.postMessage({ type: 'fit', chain, plan: { ...plan, seed: plan.seed + chain } });
-      return w;
-    });
+    startFit(null);
   });
+  resumeBtn.addEventListener('click', () => {
+    if (!running && savedResume) startFit(savedResume);
+  });
+
+  return {
+    canRun: true,
+    runToCompletion() {
+      return new Promise((resolve, reject) => {
+        completionResolvers.push({ resolve, reject });
+        if (!running) startFit(null);
+      });
+    },
+  };
 }
 
 function writeAbout(model, inputs) {
@@ -504,16 +770,16 @@ function writeAbout(model, inputs) {
   const heading = document.createElement('h2');
   heading.textContent = 'About this page';
   const list = document.createElement('ul');
-  for (const text of [
+  const stepLines = build.cpp_sizes?.online_step?.lines;
+  const items = [
     `Data and settings: ${inputs.description}`,
-    `EpiNow2 ${inputs.epinow2_version} prepared the data; ${inputs.observed_days} days of data from ${inputs.first_date}, a ${inputs.horizon}-day forecast and ${inputs.seeding_time} seeding days.`,
-    `Model: the ReactiveKernels ${build.rk_version} emission with static Enzyme gradients (plugin SHA-256 ${build.enzyme_plugin_sha256.slice(0, 12)}…), compiled to wasm32 (${(model.wasm_bytes / 1024).toFixed(0)} KB, SHA-256 ${model.wasm_sha256.slice(0, 12)}…). It imports nothing: the maths library (openlibm) and the allocator are compiled in.`,
-    'The comparison with Stan uses Stan\'s own trajectories (R, infections, reports, obs_reports) at the same parameter values, recorded when the inputs were prepared.',
-    ...(build.realloc === 'measurement-shim'
-      ? ['Measurement build: this Enzyme declares realloc with a 64-bit size, which 32-bit WebAssembly rejects, so those calls go through a labelled measurement shim.']
-      : []),
-    'Development build: its digamma is a test implementation, not R\'s.',
-  ]) {
+    `EpiNow2 ${inputs.epinow2_version} prepared the data; ${inputs.observed_days} days of observations from ${inputs.first_date}, a ${inputs.horizon}-day forecast and ${inputs.seeding_time} seeding days.`,
+    `Upstream toolchain: ReactiveKernels ${build.rk_version} (${build.rk_commit.slice(0, 9)}), ReactiveKernelsPPL ${build.rkppl_version}, ReactiveKernelMethods ${build.rkm_version} (${build.rkm_commit.slice(0, 7)}), PreWarmupHMC ${build.prewarmuphmc_version} (${build.prewarmuphmc_commit.slice(0, 7)}), static Enzyme plugin SHA-256 ${build.enzyme_plugin_sha256.slice(0, 12)}…, Boost.Math digamma, ${build.clang}.`,
+    `WebAssembly module: ${(model.wasm_bytes / 1024).toFixed(0)} KB (SHA-256 ${model.wasm_sha256.slice(0, 12)}…), 0 imports (wasi-libc and compiler-rt linked in), exporting ${build.entries.join(', ')}. Emitted online_step C++ is ${stepLines?.toLocaleString('en-GB') ?? '–'} lines against ${build.primary_jl_lines?.toLocaleString('en-GB') ?? '–'} lines in primary.jl.`,
+    'No local wasm glue: bindings, driver (runResumable) and packed-layout reader (unpackLayout) come directly from ReactiveKernels and ReactiveKernelMethods.',
+    'Stan comparison: initial-draw trajectories are compared with Stan at the same parameter vectors; the fitted posterior is compared against an 8,000-draw EpiNow2 estimate_infections Stan reference fit of the same data.',
+  ];
+  for (const text of items) {
     const item = document.createElement('li');
     item.textContent = text;
     list.appendChild(item);

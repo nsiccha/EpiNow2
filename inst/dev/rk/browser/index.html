@@ -2,19 +2,22 @@
 <html lang="en-GB">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EpiNow2's model in the browser</title>
+<title>EpiNow2's model and sampler in the browser</title>
 <style>
 .viz-root {
   color-scheme: light;
   --page: #f9f9f9;
   --surface-1: #ffffff;
   --text-primary: #191919;
-  --text-secondary: #666666;
+  --text-secondary: #595959;
   --grid: #e7e7e7;
   --axis: #c2c2c2;
-  --border: rgba(11, 11, 11, 0.10);
+  --border: rgba(11, 11, 11, 0.12);
   --series-1: #257de0;
-  --series-2: #f47230;
+  --series-2: #d95f1e;
+  --ribbon-90: rgba(37, 125, 224, 0.14);
+  --ribbon-50: rgba(37, 125, 224, 0.28);
+  --stan-ref: #2b2b2b;
   --muted: #c2c2c2;
   --critical: #dc3c3d;
 }
@@ -24,13 +27,16 @@
     --page: #0b0b0b;
     --surface-1: #191919;
     --text-primary: #efefef;
-    --text-secondary: #9c9c9c;
+    --text-secondary: #a3a3a3;
     --grid: #303030;
     --axis: #474747;
-    --border: rgba(255, 255, 255, 0.10);
-    --series-1: #338ced;
-    --series-2: #e76624;
-    --muted: #474747;
+    --border: rgba(255, 255, 255, 0.12);
+    --series-1: #4899f0;
+    --series-2: #f07b3a;
+    --ribbon-90: rgba(72, 153, 240, 0.18);
+    --ribbon-50: rgba(72, 153, 240, 0.34);
+    --stan-ref: #d8d8d8;
+    --muted: #4a4a4a;
   }
 }
 :root[data-theme="dark"] .viz-root {
@@ -38,15 +44,19 @@
   --page: #0b0b0b;
   --surface-1: #191919;
   --text-primary: #efefef;
-  --text-secondary: #9c9c9c;
+  --text-secondary: #a3a3a3;
   --grid: #303030;
   --axis: #474747;
-  --border: rgba(255, 255, 255, 0.10);
-  --series-1: #338ced;
-  --series-2: #e76624;
-  --muted: #474747;
+  --border: rgba(255, 255, 255, 0.12);
+  --series-1: #4899f0;
+  --series-2: #f07b3a;
+  --ribbon-90: rgba(72, 153, 240, 0.18);
+  --ribbon-50: rgba(72, 153, 240, 0.34);
+  --stan-ref: #d8d8d8;
+  --muted: #4a4a4a;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; }
 .viz-root {
   min-height: 100vh;
@@ -59,33 +69,61 @@ main { max-width: 980px; margin: 0 auto; }
 h1 { font-size: 24px; font-weight: 600; margin: 0 0 8px; }
 h2 { font-size: 15px; font-weight: 600; margin: 0; }
 p { margin: 0 0 12px; }
-.lede { color: var(--text-secondary); max-width: 72ch; }
+.lede { color: var(--text-secondary); max-width: 78ch; }
 code { font-size: 13px; }
 .filters {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-  margin: 20px 0 16px;
+  margin: 18px 0 14px;
 }
 .filters .label { color: var(--text-secondary); margin-right: 4px; }
-.draws { display: flex; flex-wrap: wrap; gap: 4px; }
-.draws button, .toggle {
+.draws, .mode-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.draws button, .mode-tabs button, .toggle {
   font: inherit; font-size: 14px; color: var(--text-primary);
   background: var(--surface-1); border: 1px solid var(--border);
   border-radius: 6px; min-width: 36px; height: 32px; padding: 0 10px;
   cursor: pointer;
 }
-.draws button[aria-pressed="true"] {
+.draws button[aria-pressed="true"], .mode-tabs button[aria-pressed="true"] {
   border-color: var(--series-1); box-shadow: inset 0 0 0 1px var(--series-1);
   font-weight: 600;
 }
-.draws button:focus-visible, .toggle:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.toggle.primary {
+  background: var(--series-1); color: #ffffff; border-color: var(--series-1);
+  font-weight: 600;
+}
+.toggle.primary:disabled {
+  background: var(--surface-1); color: var(--text-secondary); border-color: var(--border);
+  font-weight: 400;
+}
+.draws button:focus-visible, .mode-tabs button:focus-visible, .toggle:focus-visible {
+  outline: 2px solid var(--series-1); outline-offset: 2px;
+}
+.toggle:disabled { cursor: not-allowed; color: var(--text-secondary); opacity: 0.65; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
 .tile {
   background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
   padding: 12px 14px;
 }
 .tile .tile-label { color: var(--text-secondary); font-size: 13px; }
-.tile .tile-value { font-size: 24px; font-weight: 600; margin-top: 2px; }
+.tile .tile-value { font-size: 22px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .tile .tile-note { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
+.fit-card {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px 16px; margin-bottom: 16px;
+}
+.fit-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
+.fit-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.fit-card p { color: var(--text-secondary); font-size: 13px; margin: 0 0 8px; }
+.fit-card p:last-child { margin-bottom: 0; }
+.fit-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 16px; margin: 10px 0; }
+.bar-row label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+.bar-row progress { width: 100%; height: 10px; accent-color: var(--series-1); }
+.diag-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px 10px;
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--grid);
+}
+.diag-item .diag-k { color: var(--text-secondary); font-size: 12px; }
+.diag-item .diag-v { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 figure.chart {
   margin: 0 0 12px; background: var(--surface-1); border: 1px solid var(--border);
   border-radius: 8px; padding: 12px 14px 8px;
@@ -104,7 +142,10 @@ svg.plot .grid { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdg
 svg.plot .axis { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
 svg.plot .other { fill: none; stroke: var(--muted); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
 svg.plot .selected { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-svg.plot .observed { fill: var(--series-2); stroke: var(--surface-1); stroke-width: 2; }
+svg.plot .ribbon90 { fill: var(--ribbon-90); stroke: none; }
+svg.plot .ribbon50 { fill: var(--ribbon-50); stroke: none; }
+svg.plot .stan-ref { fill: none; stroke: var(--stan-ref); stroke-width: 1.5; stroke-dasharray: 4 3; stroke-linejoin: round; }
+svg.plot .observed { fill: var(--series-2); stroke: var(--surface-1); stroke-width: 1.5; }
 svg.plot .crosshair { stroke: var(--text-secondary); stroke-width: 1; shape-rendering: crispEdges; }
 svg.plot .end-dot { fill: var(--series-1); stroke: var(--surface-1); stroke-width: 2; }
 svg.plot .direct { fill: var(--text-primary); font-size: 12px; }
@@ -112,7 +153,7 @@ svg.plot .direct { fill: var(--text-primary); font-size: 12px; }
   position: fixed; pointer-events: none; z-index: 10; display: none;
   background: var(--surface-1); color: var(--text-primary);
   border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); font-size: 13px; min-width: 180px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14); font-size: 13px; min-width: 200px;
 }
 #tooltip .tt-date { color: var(--text-secondary); margin-bottom: 4px; }
 #tooltip .tt-row { display: grid; grid-template-columns: 14px auto 1fr; align-items: center; gap: 6px; }
@@ -123,12 +164,7 @@ table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
 th { color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; background: var(--surface-1); }
-.about { color: var(--text-secondary); font-size: 13px; margin-top: 24px; max-width: 80ch; }
-.fit { margin-top: 24px; max-width: 80ch; }
-.fit h2 { margin: 0 0 6px; }
-.fit p { color: var(--text-secondary); font-size: 13px; margin: 0 0 8px; }
-.toggle:disabled { cursor: not-allowed; color: var(--text-secondary); }
-.fit progress { width: 100%; max-width: 420px; }
+.about { color: var(--text-secondary); font-size: 13px; margin-top: 24px; max-width: 82ch; }
 .about h2 { color: var(--text-primary); margin: 16px 0 6px; }
 .about ul { margin: 0; padding-left: 20px; }
 .status { color: var(--text-secondary); }
@@ -138,21 +174,26 @@ th { color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; b
 <body>
 <div class="viz-root">
 <main>
-  <h1>EpiNow2's model in the browser</h1>
-  <p class="lede">EpiNow2's <code>estimate_infections</code> model, emitted by
-  ReactiveKernels and compiled to WebAssembly, evaluated in this browser on the
-  data of EpiNow2's documented example. <strong>Nothing is fitted.</strong> The
-  twelve parameter draws are EpiNow2's own initial values, the random starting
-  points a fit begins from, so the curves show what the model computes at those
-  values. They are not estimates.</p>
+  <h1>EpiNow2's model and sampler in the browser</h1>
+  <p class="lede">EpiNow2's <code>estimate_infections</code> model and
+  PreWarmupHMC's evidence-ended online sampler, emitted by ReactiveKernels and
+  ReactiveKernelMethods and compiled into one self-contained WebAssembly module.
+  On load it evaluates EpiNow2's twelve initial draws against Stan; click
+  <strong>Fit in this browser</strong> to run all four chains locally in a Web
+  Worker until bulk/tail ESS and R-hat end the run on evidence (no preset
+  warm-up length).</p>
 
-  <div class="filters" role="group" aria-labelledby="draw-label">
-    <span class="label" id="draw-label">Parameter draw</span>
+  <div class="filters" role="group" aria-label="View controls">
+    <div class="mode-tabs" id="mode-tabs" hidden>
+      <button type="button" id="mode-draws" aria-pressed="true">Initial draws</button>
+      <button type="button" id="mode-fit" aria-pressed="false" disabled>Posterior fit</button>
+    </div>
+    <span class="label" id="draw-label">Initial draw</span>
     <div class="draws" id="draws"></div>
     <button class="toggle theme" id="theme" type="button">Dark mode</button>
   </div>
 
-  <p id="status" class="status" role="status">Loading the model…</p>
+  <p id="status" class="status" role="status">Loading the WebAssembly module…</p>
 
   <div class="tiles" id="tiles" hidden>
     <div class="tile">
@@ -163,28 +204,51 @@ th { color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; b
     <div class="tile">
       <div class="tile-label">Largest difference from Stan</div>
       <div class="tile-value" id="tile-stan">–</div>
-      <div class="tile-note">scaled, |x − y| / (1 + |y|), over all draws and four trajectories</div>
+      <div class="tile-note">scaled, |x − y| / (1 + |y|), over 12 draws &amp; 4 trajectories</div>
     </div>
     <div class="tile">
-      <div class="tile-label">Log density at this draw</div>
+      <div class="tile-label" id="tile-third-label">Log density at this draw</div>
       <div class="tile-value" id="tile-value">–</div>
       <div class="tile-note" id="tile-value-note"></div>
     </div>
   </div>
 
+  <section class="fit-card" id="fit" aria-labelledby="fit-heading" hidden>
+    <div class="fit-head">
+      <h2 id="fit-heading">Fit in this browser</h2>
+      <div class="fit-actions">
+        <button class="toggle primary" id="fit-button" type="button" disabled>Fit in this browser</button>
+        <button class="toggle" id="resume-button" type="button" hidden>Resume fit</button>
+      </div>
+    </div>
+    <p id="fit-note"></p>
+    <div class="fit-bars" id="fit-bars" hidden>
+      <div class="bar-row">
+        <label for="bar-learn"><span>Chart learning (evidence-ended)</span><span id="bar-learn-val">0%</span></label>
+        <progress id="bar-learn" max="1" value="0"></progress>
+      </div>
+      <div class="bar-row">
+        <label for="bar-sample"><span>Kept draws (min ESS / target)</span><span id="bar-sample-val">0%</span></label>
+        <progress id="bar-sample" max="1" value="0"></progress>
+      </div>
+    </div>
+    <p id="fit-status" role="status"></p>
+    <div class="diag-grid" id="fit-diag" hidden>
+      <div class="diag-item"><div class="diag-k">Max R-hat</div><div class="diag-v" id="diag-rhat">–</div></div>
+      <div class="diag-item"><div class="diag-k">Min bulk ESS</div><div class="diag-v" id="diag-bulk">–</div></div>
+      <div class="diag-item"><div class="diag-k">Min tail ESS</div><div class="diag-v" id="diag-tail">–</div></div>
+      <div class="diag-item"><div class="diag-k">Divergences</div><div class="diag-v" id="diag-div">–</div></div>
+      <div class="diag-item"><div class="diag-k">Retained draws</div><div class="diag-v" id="diag-draws">–</div></div>
+      <div class="diag-item"><div class="diag-k">Fit time</div><div class="diag-v" id="diag-time">–</div></div>
+      <div class="diag-item" id="diag-stan-wrap" hidden><div class="diag-k">Max Rt diff vs Stan</div><div class="diag-v" id="diag-stan">–</div></div>
+    </div>
+    <p id="worker-note"></p>
+  </section>
+
   <div id="charts"></div>
 
   <p><button class="toggle" id="table-toggle" type="button" aria-expanded="false" hidden>Show the values as a table</button></p>
   <div class="table-wrap" id="table-wrap" hidden></div>
-
-  <section class="fit" id="fit" aria-labelledby="fit-heading" hidden>
-    <h2 id="fit-heading">Fit in this browser</h2>
-    <p id="fit-note"></p>
-    <p><button class="toggle" id="fit-button" type="button" disabled>Fit in this browser</button></p>
-    <progress id="fit-progress" max="1" value="0" hidden></progress>
-    <p id="fit-status" role="status"></p>
-    <p id="worker-note"></p>
-  </section>
 
   <section class="about" id="about"></section>
 </main>

@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Open the assembled page (build_page.sh) with ?report=<browser> in headless
-# Chrome (Chrome for Testing's headless shell), headless Firefox and WebKitGTK's
-# MiniBrowser under Xvfb, one at a time, as ../evidence/wasm/run_browsers.sh
-# does. Each page posts its summary (agreement with Stan, values, gradient
-# bits, timing) to ../evidence/wasm/serve.py, which writes OUT_DIR/<browser>-*.txt.
-# Usage: run_page_check.sh SITE_DIR OUT_DIR
+# Open the assembled page (build_page.sh) with ?report=<browser>&autofit=1 in
+# headless Chrome (Chrome for Testing's headless shell), headless Firefox and
+# WebKitGTK's MiniBrowser under Xvfb, one at a time. Each page evaluates all
+# 12 initial draws, checks the worker and fixed-state online_step call 1, runs
+# the full 4-chain evidence-ended browser fit, and posts its JSON summary to
+# ../evidence/wasm/serve.py, which writes OUT_DIR/<browser>-*.txt.
+#
+# Usage: run_page_check.sh SITE_DIR OUT_DIR [QUERY_EXTRA]
+#   QUERY_EXTRA defaults to '&autofit=1' (pass '' to skip the full fit).
 set -uo pipefail
-SITE=$1 O=$2
+SITE=$1 O=$2 EXTRA=${3-&autofit=1}
 HERE=$(cd "$(dirname "$0")" && pwd)
 SERVE="$HERE/../evidence/wasm/serve.py"
 mkdir -p "$O"
@@ -18,13 +21,11 @@ run() {
   local tag=$1; shift
   local port
   port=$(free_port)
-  python3 "$SERVE" "$SITE" "$O" "$port" "$tag" 300 &
+  python3 "$SERVE" "$SITE" "$O" "$port" "$tag" 600 &
   local server=$!
   sleep 1
-  # setsid forks when its caller leads a group, so record the new group's id
-  # from inside the session rather than from $!.
   setsid bash -c 'echo $$ > "$0"; exec "$@"' "$PROFILES/$tag.pgid" "$@" \
-    "http://127.0.0.1:$port/index.html?report=$tag" > "$O/$tag-browser.log" 2>&1 &
+    "http://127.0.0.1:$port/index.html?report=$tag$EXTRA" > "$O/$tag-browser.log" 2>&1 &
   wait $server
   echo "$tag: server exit $?"
   local group

@@ -1,42 +1,54 @@
 #!/usr/bin/env bash
-# Assemble the static page: index.html, page.mjs, model.mjs and
-# fit_worker.mjs from this folder, the wasm32 module built by
-# ../evidence/wasm/build_w32.sh from the staged emission, the inputs written
-# by prepare_inputs.R, and model.json (the input schema and the trajectory
-# ports in the ABI header's order, which is the order of the harness's
-# run_trajectory). model.json also carries the module's build.json, which
-# build_w32.sh writes beside it, so the page can say what it runs, and the
-# fit's settings, switched off.
-# Usage: build_page.sh STAGED_DIR WASM_MODULE INPUTS_JSON SITE_DIR
+# Assemble the static browser page from committed page files and an upstream
+# wasm_sources module directory built by build_fit_wasm.sh:
+#   - index.html, page.mjs, fit_worker.mjs from this folder;
+#   - epinow2.wasm, bindings.mjs, inputs.mjs, meta.mjs, resumable_driver.mjs,
+#     layout.mjs and build.json from MODULE_DIR;
+#   - inputs.json from prepare_inputs.R (and optional stan_ref.json for the
+#     posterior comparison overlay);
+#   - model.json carrying build.json's provenance and fit settings (evidence-
+#     ended warm-up and sampling through PreWarmupHMC + RKM runResumable, no
+#     preset warm-up length).
+#
+# Usage: build_page.sh MODULE_DIR INPUTS_JSON SITE_DIR [STAN_REF_JSON]
 set -euo pipefail
-S=$1 WASM=$2 INPUTS=$3 SITE=$4
+MOD=$1 INPUTS=$2 SITE=$3 STAN_REF=${4:-}
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$SITE"
-cp "$HERE/index.html" "$HERE/page.mjs" "$HERE/model.mjs" "$HERE/fit_worker.mjs" "$SITE/"
-cp "$WASM" "$SITE/epinow2.wasm"
+cp "$HERE/index.html" "$HERE/page.mjs" "$HERE/fit_worker.mjs" "$SITE/"
+for f in epinow2.wasm bindings.mjs inputs.mjs meta.mjs resumable_driver.mjs layout.mjs build.json; do
+  cp "$MOD/$f" "$SITE/$f"
+done
 cp "$INPUTS" "$SITE/inputs.json"
-python3 - "$S/schema.json" "$S/generated/rk_model_abi.h" "$(dirname "$WASM")/build.json" "$SITE" <<'EOF'
-import hashlib, json, re, sys
-schema_path, abi_path, build_path, site = sys.argv[1:]
-schema = json.load(open(schema_path))
-ports = re.findall(r"\nuint32_t epinow2_(\w+)\(", open(abi_path).read())
-assert sorted(ports) == sorted(schema["trajectories"]), (ports, schema["trajectories"])
-wasm = open(f"{site}/epinow2.wasm", "rb").read()
-build = json.load(open(build_path))
-assert build["wasm_sha256"] == hashlib.sha256(wasm).hexdigest(), "build.json describes another module"
-# The fit stays switched off until our own emitted sampler exists:
-# ReactiveKernelMethods' resumable segment of transitions with its warm-up,
-# the JavaScript driver around it, and the binding of EpiNow2's gradient into
-# it. The plan is EpiNow2's stan_sampling_opts defaults.
-fit = {"enabled": False,
-       "reason": "our own sampler, emitted from ReactiveKernelMethods with its "
-                 "warm-up and able to call this model's gradient, is not built yet.",
-       "module": None, "driver": None,
-       "plan": {"chains": 4, "warmup": 500, "kept": 500, "segment": 5,
-                "maxDepth": 12, "seed": 1}}
-json.dump({"schema": schema["inputs"], "ports": ports, "build": build,
-           "wasm_sha256": build["wasm_sha256"], "wasm_bytes": len(wasm),
-           "fit": fit},
-          open(f"{site}/model.json", "w"))
-print(len(schema["inputs"]), "inputs;", "ports", " ".join(ports))
+if [ -n "$STAN_REF" ]; then
+  cp "$STAN_REF" "$SITE/stan_ref.json"
+else
+  rm -f "$SITE/stan_ref.json"
+fi
+python3 - "$SITE" "$STAN_REF" <<'EOF'
+import hashlib, json, pathlib, sys
+site = pathlib.Path(sys.argv[1])
+has_stan_ref = bool(sys.argv[2])
+wasm = (site / "epinow2.wasm").read_bytes()
+build = json.loads((site / "build.json").read_text())
+sha = hashlib.sha256(wasm).hexdigest()
+assert build["wasm_sha256"] == sha, f"build.json wasm_sha256 {build['wasm_sha256']} != {sha}"
+fit = {
+    "enabled": True,
+    "module": "epinow2.wasm",
+    "bindings": "bindings.mjs",
+    "driver": "resumable_driver.mjs",
+    "inputs": "inputs.mjs",
+    "meta": "meta.mjs",
+    "layout": "layout.mjs",
+}
+model = {
+    "build": build,
+    "wasm_sha256": sha,
+    "wasm_bytes": len(wasm),
+    "hasStanRef": has_stan_ref,
+    "fit": fit,
+}
+(site / "model.json").write_text(json.dumps(model, indent=1) + "\n")
+print(f"assembled {site}: epinow2.wasm ({len(wasm)} B), entries={build['entries']}, stan_ref={has_stan_ref}")
 EOF

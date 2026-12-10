@@ -1,12 +1,12 @@
 {
  "description": "The coordinate names ReactiveKernelsPPL gives primary.jl's epinow2 at the data of prepare_coordinates.R's cases, in the model's layout order (coordinate_names.jl).",
  "sources": {
-  "inst/dev/rk/generated/primary.jl": "1e305860f33a2be8304d57757bd61ef76ebf147c90d31e5ffffcb48687da9797",
+  "inst/dev/rk/generated/primary.jl": "f11e54f4432cc8913d25940d4341638d20636978a7e460fb9ee1566893701ebd",
   "inst/dev/rk/browser/prepare_coordinates.R": "6c7f2ca001a5d9fbec5d253bbab6e3a63f853836d8041125a857dcaf7c9bc0ed"
  },
- "reactivekernels": "0.1.598",
- "reactivekernelsppl": "0.1.390",
- "reactivekernels_commit": "0131568fea963bbdff408ec22070516d19733c45",
+ "reactivekernels": "0.1.616",
+ "reactivekernelsppl": "0.1.394",
+ "reactivekernels_commit": "14e3f37e61b3cefe28b5a38407ca2b6d7f090ada",
  "cases": {
   "example": [
    "day_of_week_simplex.1",
