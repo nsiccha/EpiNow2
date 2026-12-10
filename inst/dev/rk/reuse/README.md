@@ -55,13 +55,25 @@ PMFs indexed by lag start at lag 0. A *reversed* PMF of length `n` holds lag
 
 **Delays**
 
-- `parametric_delay_pmf(params, delay_max, dist, groups)`: for each
-  parametric delay `d`, the daily PMF over lags `0:delay_max[d]`, one delay
-  after another. The delay is primary-censored with a uniform one-day primary
-  window, and normalised by its censored CDF at `delay_max[d] + 1`.
+- `parametric_delay_pmf(params, delay_max, dist, groups)` and
+  `shifted_parametric_delay_pmf(params, delay_max, dist, groups, delay_shift)`:
+  for each parametric delay `d`, the daily PMF over lags `0:delay_max[d]`, one
+  delay after another. The delay is primary-censored with a uniform one-day
+  primary window, optionally shifted by integer `delay_shift[d]` (0 when
+  `delay_shift` is empty or shorter; entry `k` is
+  `P(k - 1 <= U + X + shift < k)`, matching BRM's `censored_pmf(...; shift)`),
+  and normalised over lags `0:delay_max[d]`. `parametric_delay_pmf` keeps the
+  original 4-argument signature by forwarding an empty shift vector.
   `dist[d]` is 1 for the lognormal (meanlog, sdlog), 2 for the gamma (shape,
   rate) and 3 for the Weibull (shape, scale); its two parameters are
   `params[groups[d]]` and `params[groups[d] + 1]`. Any other code gives NaN.
+- `delay_bvn_log_lp(delay_params, delay_params_groups, delay_params_mean,
+  delay_params_sd, delay_weight, delay_prior_log, delay_prior_corr)`: Form-2
+  bivariate normal log-density on `(log a, log b)` (with `-log(a) - log(b)`
+  Jacobian) for 2-parameter positive delays with `delay_prior_log[d] != 0`
+  (`delay_weight[d]` scales the log-scale SDs by `1 / sqrt(w)` and leaves the
+  Jacobian unscaled). Returns an empty vector when `delay_prior_log` is empty
+  or all 0.
 - `rev_generation_pmf(pmf)`: the generation interval. Lag 0 is dropped, the
   rest renormalised and reversed, so the last entry (lag 0) is 0.
 - `reporting_rev_pmf(component, n_np, np_groups, delay_max, types_groups,

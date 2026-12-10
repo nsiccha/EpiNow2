@@ -31,11 +31,12 @@ INT_VECTORS = ["cases", "case_times", "delay_np_pmf_groups",
                "delay_types_groups", "delay_types_id", "breakpoints",
                "day_of_week", "delay_np_est_groups", "delay_np_est_pos",
                "accumulate", "delay_types_p", "delay_max", "delay_dist",
-               "delay_params_groups", "delay_weight", "prior_dist"]
+               "delay_params_groups", "delay_weight", "delay_shift",
+               "delay_prior_log", "prior_dist"]
 FLOAT_VECTORS = ["delay_np_pmf", "params_lower", "params_upper",
                  "prior_dist_params", "delay_np_est_alpha",
                  "delay_params_lower", "delay_params_mean", "delay_params_sd",
-                 "shifted_cases", "delay_params_sample"]
+                 "delay_prior_corr", "shifted_cases", "delay_params_sample"]
 INTS = ["delay_id_generation_time", "n_time", "seeding_time", "initial_window",
         "growth_max_steps", "bp_n", "n_centre", "delay_id_reporting", "gp_M",
         "gp_fixed_from", "observation_family", "week_effect",
@@ -105,7 +106,8 @@ def with_defaults(data):
         "delay_types_p": [0] * len(as_list(d["delay_types_id"])),
         "delay_max": [], "delay_dist": [], "delay_params_lower": [],
         "delay_params_mean": [], "delay_params_sd": [],
-        "delay_params_groups": [1], "delay_weight": [], "use_pop": 0,
+        "delay_params_groups": [1], "delay_weight": [], "delay_shift": [],
+        "delay_prior_log": [], "delay_prior_corr": [], "use_pop": 0,
         "pop": 0.0, "pop_index": 0, "pop_floor": 1.0, "future_time": 0,
         "estimate_r": 1, "backcalc_prior": 0, "shifted_cases": [],
         "rt_half_window": 0, "growth_method": 0, "delay_params_sample": [],

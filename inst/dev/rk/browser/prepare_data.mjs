@@ -66,20 +66,30 @@ function getPrepareRk() {
 
 /**
  * Primary-censored discrete PMF on lags `0 .. n-1` via `@kernel parametric_delay_pmf`
- * in `primary.jl` (`distCode`: 1 = lognormal, 2 = gamma, 3 = weibull).
+ * (or `shifted_parametric_delay_pmf` when `shift !== 0`) in `primary.jl`
+ * (`distCode`: 1 = lognormal, 2 = gamma, 3 = weibull).
  */
-export function discretisePrimaryCensored(distCode, a, b, n) {
+export function discretisePrimaryCensored(distCode, a, b, n, shift = 0) {
   const bins = Math.round(n);
   if (bins <= 1) return [1.0];
   const rk = getPrepareRk();
+  const sh = Math.round(shift || 0);
   // In primary.jl, `parametric_delay_pmf` returns `delay_max + 1` bins (0 .. delay_max),
   // whereas R's `distspec::discretise` with `max = n` produces `n` bins (0 .. n - 1).
-  const out = rk.parametric_delay_pmf({
-    delay_params: Float64Array.of(a, b),
-    delay_max: [bins - 1],
-    delay_dist: [distCode],
-    delay_params_groups: [1, 3],
-  });
+  const out = sh !== 0
+    ? rk.shifted_parametric_delay_pmf({
+      delay_params: Float64Array.of(a, b),
+      delay_max: [bins - 1],
+      delay_dist: [distCode],
+      delay_params_groups: [1, 3],
+      delay_shift: [sh],
+    })
+    : rk.parametric_delay_pmf({
+      delay_params: Float64Array.of(a, b),
+      delay_max: [bins - 1],
+      delay_dist: [distCode],
+      delay_params_groups: [1, 3],
+    });
   return Array.from(out);
 }
 
@@ -109,7 +119,7 @@ export function Normal({ mean = 0, sd = 1, max = INF } = {}) {
   return { kind: "dist_spec", dist: "normal", params: { mean, sd }, max };
 }
 
-export function LogNormal({ mean, sd, meanlog, sdlog, max = INF } = {}) {
+export function LogNormal({ mean, sd, meanlog, sdlog, max = INF, shift = 0, priorLog = false, priorCorr = 0 } = {}) {
   if (meanlog === undefined || sdlog === undefined) {
     if (mean === undefined || sd === undefined) {
       throw new Error("LogNormal requires either (meanlog, sdlog) or (mean, sd)");
@@ -118,10 +128,10 @@ export function LogNormal({ mean, sd, meanlog, sdlog, max = INF } = {}) {
     sdlog = Math.sqrt(s2);
     meanlog = Math.log(mean) - 0.5 * s2;
   }
-  return { kind: "dist_spec", dist: "lognormal", params: { meanlog, sdlog }, max };
+  return { kind: "dist_spec", dist: "lognormal", params: { meanlog, sdlog }, max, shift, priorLog, priorCorr };
 }
 
-export function Gamma({ mean, sd, shape, rate, scale, max = INF } = {}) {
+export function Gamma({ mean, sd, shape, rate, scale, max = INF, shift = 0, priorLog = false, priorCorr = 0 } = {}) {
   if (shape === undefined || (rate === undefined && scale === undefined)) {
     if (mean === undefined || sd === undefined) {
       throw new Error("Gamma requires either (shape, rate/scale) or (mean, sd)");
@@ -131,11 +141,11 @@ export function Gamma({ mean, sd, shape, rate, scale, max = INF } = {}) {
   } else if (rate === undefined) {
     rate = 1 / scale;
   }
-  return { kind: "dist_spec", dist: "gamma", params: { shape, rate }, max };
+  return { kind: "dist_spec", dist: "gamma", params: { shape, rate }, max, shift, priorLog, priorCorr };
 }
 
-export function Weibull({ shape, scale, max = INF } = {}) {
-  return { kind: "dist_spec", dist: "weibull", params: { shape, scale }, max };
+export function Weibull({ shape, scale, max = INF, shift = 0, priorLog = false, priorCorr = 0 } = {}) {
+  return { kind: "dist_spec", dist: "weibull", params: { shape, scale }, max, shift, priorLog, priorCorr };
 }
 
 export function NonParametric(pmf, { alpha = null } = {}) {
@@ -213,28 +223,28 @@ function distMeanIgnoreUncertainty(spec) {
     return spec.pmf.reduce((acc, p, i) => acc + p * i, 0);
   }
   if (spec.dist === "lognormal") {
-    const mu = paramMean(spec.params.meanlog);
-    const sig = paramMean(spec.params.sdlog);
+    const mu = spec.priorLog ? Math.exp(paramMean(spec.params.meanlog)) : paramMean(spec.params.meanlog);
+    const sig = spec.priorLog ? Math.exp(paramMean(spec.params.sdlog)) : paramMean(spec.params.sdlog);
     const pmf = Number.isFinite(spec.max)
-      ? discretisePrimaryCensored(1, mu, sig, Math.round(spec.max))
+      ? discretisePrimaryCensored(1, mu, sig, Math.round(spec.max), spec.shift || 0)
       : null;
-    return pmf ? pmf.reduce((acc, p, i) => acc + p * i, 0) : Math.exp(mu + 0.5 * sig * sig);
+    return pmf ? pmf.reduce((acc, p, i) => acc + p * i, 0) : Math.exp(mu + 0.5 * sig * sig) + (spec.shift || 0);
   }
   if (spec.dist === "gamma") {
-    const a = paramMean(spec.params.shape);
-    const b = paramMean(spec.params.rate);
+    const a = spec.priorLog ? Math.exp(paramMean(spec.params.shape)) : paramMean(spec.params.shape);
+    const b = spec.priorLog ? Math.exp(paramMean(spec.params.rate)) : paramMean(spec.params.rate);
     const pmf = Number.isFinite(spec.max)
-      ? discretisePrimaryCensored(2, a, b, Math.round(spec.max))
+      ? discretisePrimaryCensored(2, a, b, Math.round(spec.max), spec.shift || 0)
       : null;
-    return pmf ? pmf.reduce((acc, p, i) => acc + p * i, 0) : a / b;
+    return pmf ? pmf.reduce((acc, p, i) => acc + p * i, 0) : a / b + (spec.shift || 0);
   }
   if (spec.dist === "weibull") {
-    const a = paramMean(spec.params.shape);
-    const b = paramMean(spec.params.scale);
+    const a = spec.priorLog ? Math.exp(paramMean(spec.params.shape)) : paramMean(spec.params.shape);
+    const b = spec.priorLog ? Math.exp(paramMean(spec.params.scale)) : paramMean(spec.params.scale);
     const maxBins = Number.isFinite(spec.max)
       ? Math.round(spec.max)
       : Math.max(1, Math.ceil(untruncatedQuantile(spec, 0.9999)));
-    const pmf = discretisePrimaryCensored(3, a, b, maxBins);
+    const pmf = discretisePrimaryCensored(3, a, b, maxBins, spec.shift || 0);
     return pmf.reduce((acc, p, i) => acc + p * i, 0);
   }
   if (spec.dist === "normal") return paramMean(spec.params.mean);
@@ -416,19 +426,20 @@ function discretiseFixedComponent(comp) {
   }
   if (isParamUncertain(comp)) return comp;
   const n = Math.max(1, Math.round(comp.max));
+  const sh = comp.shift || 0;
   if (comp.dist === "lognormal") {
     return NonParametric(
-      discretisePrimaryCensored(1, paramMean(comp.params.meanlog), paramMean(comp.params.sdlog), n),
+      discretisePrimaryCensored(1, paramMean(comp.params.meanlog), paramMean(comp.params.sdlog), n, sh),
     );
   }
   if (comp.dist === "gamma") {
     return NonParametric(
-      discretisePrimaryCensored(2, paramMean(comp.params.shape), paramMean(comp.params.rate), n),
+      discretisePrimaryCensored(2, paramMean(comp.params.shape), paramMean(comp.params.rate), n, sh),
     );
   }
   if (comp.dist === "weibull") {
     return NonParametric(
-      discretisePrimaryCensored(3, paramMean(comp.params.shape), paramMean(comp.params.scale), n),
+      discretisePrimaryCensored(3, paramMean(comp.params.shape), paramMean(comp.params.scale), n, sh),
     );
   }
   throw new Error(`Unsupported delay distribution: ${comp.dist}`);
@@ -508,6 +519,9 @@ function buildDelaysBlock(namedOpts, timePoints) {
   const delayParamsLower = [];
   const delayParamsGroups = [1];
   const delayWeight = [];
+  const delayShiftRaw = [];
+  const delayPriorLogRaw = [];
+  const delayPriorCorrRaw = [];
 
   let pIdx = 0;
   let npIdx = 0;
@@ -567,8 +581,16 @@ function buildDelaysBlock(namedOpts, timePoints) {
       }
       delayParamsGroups.push(delayParamsGroups[delayParamsGroups.length - 1] + paramList.length);
       delayWeight.push(weightPrior ? timePoints : 1);
+      delayShiftRaw.push(Math.round(comp.shift || 0));
+      delayPriorLogRaw.push(comp.priorLog ? 1 : 0);
+      delayPriorCorrRaw.push(Number(comp.priorCorr || 0));
     }
   }
+
+  const delayShift = delayShiftRaw.some((s) => s !== 0) ? delayShiftRaw : [];
+  const hasPriorLog = delayPriorLogRaw.some((f) => f !== 0);
+  const delayPriorLog = hasPriorLog ? delayPriorLogRaw : [];
+  const delayPriorCorr = hasPriorLog ? delayPriorCorrRaw : [];
 
   // Upstream R/create.R keeps one [1.0] sentinel in delay_np_pmf when all delays are parametric or empty
   if (delayNpPmf.length === 0) {
@@ -593,6 +615,9 @@ function buildDelaysBlock(namedOpts, timePoints) {
     delay_params_sd: delayParamsSd,
     delay_params_groups: delayParamsGroups,
     delay_weight: delayWeight,
+    delay_shift: delayShift,
+    delay_prior_log: delayPriorLog,
+    delay_prior_corr: delayPriorCorr,
   };
 }
 
@@ -1616,6 +1641,8 @@ export function prepareEpiNow2Data({
     delay_dist: delaysBlock.delay_dist,
     delay_params_groups: delaysBlock.delay_params_groups,
     delay_weight: delaysBlock.delay_weight,
+    delay_shift: delaysBlock.delay_shift,
+    delay_prior_log: delaysBlock.delay_prior_log,
     prior_dist: priorDist,
 
     delay_np_pmf: delaysBlock.delay_np_pmf,
@@ -1626,6 +1653,7 @@ export function prepareEpiNow2Data({
     delay_params_lower: delaysBlock.delay_params_lower,
     delay_params_mean: delaysBlock.delay_params_mean,
     delay_params_sd: delaysBlock.delay_params_sd,
+    delay_prior_corr: delaysBlock.delay_prior_corr,
     shifted_cases: shiftedCases,
     delay_params_sample: [],
 
@@ -1695,6 +1723,7 @@ export function prepareEpiNow2Data({
     delay_params_lower: Float64Array.from(inputs.delay_params_lower),
     delay_params_mean: Float64Array.from(inputs.delay_params_mean),
     delay_params_sd: Float64Array.from(inputs.delay_params_sd),
+    delay_prior_corr: Float64Array.from(inputs.delay_prior_corr),
     shifted_cases: Float64Array.from(inputs.shifted_cases),
     delay_params_sample: Float64Array.from(inputs.delay_params_sample),
   };
@@ -1760,10 +1789,25 @@ export function prepareEpiNow2Data({
         drawn.bp_effects.push(0.05 * randNormal(rng));
       }
     }
-    const { delay_params_lower: delayLower } = delaysBlock;
+    const {
+      delay_params_lower: delayLower,
+      delay_params_groups: delayGroups,
+      delay_prior_log: delayPriorLog,
+    } = delaysBlock;
     drawn["delays.delay_params"] = delayLower.map((lo, i) => {
       const m = delaysBlock.delay_params_mean[i];
       const s = delaysBlock.delay_params_sd[i];
+      let dIdx = -1;
+      for (let d = 0; d < delayGroups.length - 1; d++) {
+        if (delayGroups[d] - 1 <= i && i < delayGroups[d + 1] - 1) {
+          dIdx = d;
+          break;
+        }
+      }
+      if (dIdx >= 0 && dIdx < delayPriorLog.length && delayPriorLog[dIdx] !== 0) {
+        const val = Math.exp(m + 0.1 * s * randNormal(rng));
+        return unconstrainBounded(val, lo, INF);
+      }
       let val = m + 0.1 * s * randNormal(rng);
       if (Number.isFinite(lo)) val = Math.max(lo + 1e-4, val);
       return unconstrainBounded(val, lo, INF);
@@ -1932,13 +1976,46 @@ function presetPmf(entry, what) {
   return [...new Array(lo).fill(0), ...pmf];
 }
 
+function presetParametricSpec(entry, what, form) {
+  const p = entry?.prior;
+  if (!p || !["gamma", "lognormal", "weibull"].includes(p.dist)) {
+    throw new TypeError(`${what}.prior must describe a gamma, lognormal, or weibull parametric prior when sampleDelays is true`);
+  }
+  const shift = Math.round(entry.shift || 0);
+  const max = Math.round(entry.max);
+  if (form !== "log" && form !== "natural") {
+    throw new RangeError(`delayPriorForm must be "log" or "natural", got ${JSON.stringify(form)}`);
+  }
+  const useLog = form === "log";
+  if (useLog && p.dist === "lognormal") {
+    throw new RangeError(`${what}.prior: form="log" requires strictly positive parameters (not lognormal meanlog)`);
+  }
+  const means = useLog ? p.log_mean : p.mean;
+  const sds = useLog ? p.log_sd : p.sd;
+  if (!Array.isArray(means) || !Array.isArray(sds) || means.length < 2 || sds.length < 2) {
+    throw new TypeError(`${what}.prior lacks ${useLog ? "log_mean/log_sd" : "mean/sd"} for form=${JSON.stringify(form)}`);
+  }
+  const extra = useLog ? { max, shift, priorLog: true, priorCorr: p.log_correlation } : { max, shift };
+  if (useLog && !Number.isFinite(p.log_correlation)) {
+    throw new TypeError(`${what}.prior lacks finite log_correlation for form="log"`);
+  }
+  const p1 = Normal({ mean: means[0], sd: sds[0] });
+  const p2 = Normal({ mean: means[1], sd: sds[1] });
+  if (p.dist === "gamma") return Gamma({ shape: p1, rate: p2, ...extra });
+  if (p.dist === "weibull") return Weibull({ shape: p1, scale: p2, ...extra });
+  return LogNormal({ meanlog: p1, sdlog: p2, ...extra });
+}
+
 /**
- * Converts a JSON delay preset `{ generation_time: { pmf, pmf_support? },
- * delays: [{ pmf, pmf_support? }], truncation?: { pmf, pmf_support? } | null,
+ * Converts a JSON delay preset `{ generation_time: { pmf, pmf_support?, prior? },
+ * delays: [{ pmf, pmf_support?, prior? }], truncation?: { pmf, pmf_support?, prior? } | null,
  * truncation_enabled? }` into option objects accepted by `prepareEpiNow2Data`.
  * Each PMF is placed at the lags its `pmf_support` ("lo..hi") states, or from
- * lag 0 without one. The truncation is used unless `truncation_enabled` is
- * `false`.
+ * lag 0 without one. When `sampleDelays` is true, each delay's `prior` is used
+ * as a parametric delay with `weightPrior: false` (`delay_weight = 1`), in
+ * Form 2 (`delayPriorForm = "log"`, bivariate normal on `(log shape, log rate)`)
+ * or Form 1 (`delayPriorForm = "natural"`, independent normals). The truncation
+ * is used unless `truncation_enabled` is `false`.
  */
 export function presetToOptions(
   preset,
@@ -1948,6 +2025,8 @@ export function presetToOptions(
     rtPrior = { mean: 1.2, sd: 0.4 },
     gpLs = { mean: 21, sd: 7, max: 60 },
     gpAlphaSd = 0.05,
+    sampleDelays = false,
+    delayPriorForm = "log",
   } = {},
 ) {
   if (!preset || typeof preset !== "object" || !preset.generation_time?.pmf) {
@@ -1955,11 +2034,16 @@ export function presetToOptions(
       "presetToOptions expects { generation_time: { pmf, pmf_support? }, delays?: [{ pmf, pmf_support? }], truncation?: { pmf, pmf_support? } | null, truncation_enabled? }",
     );
   }
-  const gt = gtOpts(NonParametric(presetPmf(preset.generation_time, "generation_time")));
-  const delComps = (preset.delays ?? []).map((d, i) => NonParametric(presetPmf(d, `delays[${i}]`)));
-  const del = delComps.length ? delayOpts(convolveSpecs(...delComps)) : delayOpts(null);
+  const toSpec = (entry, what) =>
+    sampleDelays
+      ? presetParametricSpec(entry, what, delayPriorForm)
+      : NonParametric(presetPmf(entry, what));
+  const wOpt = sampleDelays ? { weightPrior: false } : {};
+  const gt = gtOpts(toSpec(preset.generation_time, "generation_time"), wOpt);
+  const delComps = (preset.delays ?? []).map((d, i) => toSpec(d, `delays[${i}]`));
+  const del = delComps.length ? delayOpts(convolveSpecs(...delComps), wOpt) : delayOpts(null);
   const tr = preset.truncation_enabled !== false && preset.truncation?.pmf
-    ? truncOpts(NonParametric(presetPmf(preset.truncation, "truncation")))
+    ? truncOpts(toSpec(preset.truncation, "truncation"), wOpt)
     : truncOpts(null);
   return {
     generationTime: gt,

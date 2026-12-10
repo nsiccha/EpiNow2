@@ -86,11 +86,16 @@ end
 
 # Upstream discretised_pmf for every parametric delay, one after another:
 # primarycensored_sone_pmf_vectorized with a uniform primary window of one
-# day, L = 0 and D = delay_max + 1. The censored log CDF at day d comes from
-# the closed-form terms at d and d - 1 (primarycensored_uniform_lcdf_from_terms);
-# the PMF is its increments divided by the CDF at delay_max + 1. delay_dist 1
-# is the lognormal (meanlog, sdlog), 2 the gamma (shape, rate) and 3 the
-# Weibull (shape, scale). Any other code gives an undefined (NaN) PMF.
+# day, L = 0 and D = delay_max + 1, shifted by an optional integer per-delay
+# shift (delay_shift[d], defaulting to 0 when delay_shift is empty or shorter;
+# entry k is P(k - 1 <= U + X + shift < k), renormalised over lags
+# 0:delay_max[d], matching BRM's censored_pmf(...; shift) convention).
+# A serial interval fitted to "SI + 6 d" carries shift = -6. When shift == 0
+# every operation matches the unshifted path bit for bit. The censored log CDF
+# comes from the closed-form terms (primarycensored_uniform_lcdf_from_terms).
+# delay_dist 1 is the lognormal (meanlog, sdlog), 2 the gamma (shape, rate)
+# and 3 the Weibull (shape, scale). Any other code gives an undefined (NaN)
+# PMF.
 #
 # Where the CDF saturates, the log CDF follows primarycensored after 1.6.0
 # (epinowcast/primarycensored#396), not the 1.6.0 that EpiNow2 vendors: it is
@@ -98,9 +103,10 @@ end
 # log), where Stan's log_diff_exp gives NaN. Otherwise rounding noise of a
 # few ulp around 0 makes a mass NaN for a narrow delay, such as a lognormal
 # with sdlog below about 0.15, and the convolution carries it to every report.
-@kernel parametric_delay_pmf(delay_params::AbstractVector{Float64},
+@kernel shifted_parametric_delay_pmf(delay_params::AbstractVector{Float64},
     delay_max::AbstractVector{Int64}, delay_dist::AbstractVector{Int64},
-    delay_params_groups::AbstractVector{Int64}) = begin
+    delay_params_groups::AbstractVector{Int64},
+    delay_shift::AbstractVector{Int64}) = begin
     pmf = begin
         len = 0
         for d in eachindex(delay_max)
@@ -112,54 +118,63 @@ end
             n = delay_max[d] + 1
             a = delay_params[delay_params_groups[d]]
             b = delay_params[delay_params_groups[d] + 1]
+            shift = d <= length(delay_shift) ? delay_shift[d] : 0
             # Stan's log1m_exp switches formula at LOG_HALF = log(0.5).
             log_half = -0.6931471805599453
-            terms1 = zeros(n + 1)
-            terms2 = zeros(n + 1)
-            terms1[1] = -Inf
-            terms2[1] = -Inf
-            for t in 1:n
-                x = 1.0 * t
-                if delay_dist[d] == 1
-                    # lognormal_lcdf_underflows guards both terms.
-                    shifted = a + b * b
-                    terms1[t + 1] = (log(x) - a) / b < -38 ? -Inf :
-                        log(x) + log(lognormal(a, b).cdf(x))
-                    terms2[t + 1] = (log(x) - shifted) / b < -38 ? -Inf :
-                        a + 0.5 * b * b + log(lognormal(shifted, b).cdf(x))
-                elseif delay_dist[d] == 2
-                    # log P(a + 1, b x) as upstream: log_diff_exp of
-                    # log P(a, b x) and the log of (b x)^a e^(-b x) / Gamma(a + 1).
-                    log_f = gamma(a, b).logcdf(x)
-                    log_g = a * log(b * x) - b * x - loggamma(a + 1)
-                    gap = log_g - log_f
-                    terms1[t + 1] = log(x) + log_f
-                    terms2[t + 1] = log(a) - log(b) + (log_f <= log_g ?
-                        (log_f == log_g && log_f < Inf ? -Inf : NaN) :
-                        log_f + (gap > log_half ? log(-expm1(gap)) :
-                            log1p(-exp(gap))))
-                elseif delay_dist[d] == 3
-                    # Upstream's log_weibull_g: log P(1 + 1/a, (x/b)^a) +
-                    # lgamma(1 + 1/a), here as the rate-one gamma log CDF.
-                    k = 1 + 1 / a
-                    terms1[t + 1] = log(x) + weibull(a, b).logcdf(x)
-                    terms2[t + 1] = log(b) + gamma(k, 1.0).logcdf((x / b)^a) +
-                        loggamma(k)
+            # Evaluate closed-form integral terms at t = -1, 0, 1, ..., n
+            # (index idx = t + 2), shifted to x = t - shift; x <= 0 gives -Inf.
+            terms1 = zeros(n + 2)
+            terms2 = zeros(n + 2)
+            for idx in 1:(n + 2)
+                x_int = (idx - 2) - shift
+                if x_int <= 0
+                    terms1[idx] = -Inf
+                    terms2[idx] = -Inf
                 else
-                    terms1[t + 1] = NaN
-                    terms2[t + 1] = NaN
+                    x = 1.0 * x_int
+                    if delay_dist[d] == 1
+                        # lognormal_lcdf_underflows guards both terms.
+                        shifted = a + b * b
+                        terms1[idx] = (log(x) - a) / b < -38 ? -Inf :
+                            log(x) + log(lognormal(a, b).cdf(x))
+                        terms2[idx] = (log(x) - shifted) / b < -38 ? -Inf :
+                            a + 0.5 * b * b + log(lognormal(shifted, b).cdf(x))
+                    elseif delay_dist[d] == 2
+                        # log P(a + 1, b x) as upstream: log_diff_exp of
+                        # log P(a, b x) and the log of (b x)^a e^(-b x) / Gamma(a + 1).
+                        log_f = gamma(a, b).logcdf(x)
+                        log_g = a * log(b * x) - b * x - loggamma(a + 1)
+                        gap = log_g - log_f
+                        terms1[idx] = log(x) + log_f
+                        terms2[idx] = log(a) - log(b) + (log_f <= log_g ?
+                            (log_f == log_g && log_f < Inf ? -Inf : NaN) :
+                            log_f + (gap > log_half ? log(-expm1(gap)) :
+                                log1p(-exp(gap))))
+                    elseif delay_dist[d] == 3
+                        # Upstream's log_weibull_g: log P(1 + 1/a, (x/b)^a) +
+                        # lgamma(1 + 1/a), here as the rate-one gamma log CDF.
+                        k = 1 + 1 / a
+                        terms1[idx] = log(x) + weibull(a, b).logcdf(x)
+                        terms2[idx] = log(b) + gamma(k, 1.0).logcdf((x / b)^a) +
+                            loggamma(k)
+                    else
+                        terms1[idx] = NaN
+                        terms2[idx] = NaN
+                    end
                 end
             end
-            lcdf = zeros(n)
-            for day in 1:n
+            # lcdf[j] is log F_c(day - shift) for day = j - 1 in 0..n.
+            # When shift >= 0, lcdf[1] == -Inf.
+            lcdf = zeros(n + 1)
+            for j in 1:(n + 1)
                 # log_sum_exp(terms_d[1], terms_q[2]) and
                 # log_sum_exp(terms_q[1], terms_d[2]), with q = day - 1.
-                a1 = terms1[day + 1]
-                b1 = terms2[day]
+                a1 = terms1[j + 1]
+                b1 = terms2[j]
                 log_a = a1 == -Inf ? b1 : (b1 == -Inf ? a1 :
                     (a1 > b1 ? a1 + rk_log1pexp(b1 - a1) : b1 + rk_log1pexp(a1 - b1)))
-                a2 = terms1[day]
-                b2 = terms2[day + 1]
+                a2 = terms1[j]
+                b2 = terms2[j + 1]
                 log_b = a2 == -Inf ? b2 : (b2 == -Inf ? a2 :
                     (a2 > b2 ? a2 + rk_log1pexp(b2 - a2) : b2 + rk_log1pexp(a2 - b2)))
                 # Stan's log_diff_exp, as upstream; log(pwindow) is 0. The
@@ -168,23 +183,40 @@ end
                 log_cdf = log_a == -Inf && log_b == -Inf ? -Inf :
                     (log_a <= log_b ? (log_a == log_b ? -Inf : NaN) :
                         log_a + (gap > log_half ? log(-expm1(gap)) : log1p(-exp(gap))))
-                lcdf[day] = log_cdf > 0 ? 0.0 : log_cdf
+                lcdf[j] = log_cdf > 0 ? 0.0 : log_cdf
             end
-            normaliser = lcdf[n]
-            out[offset + 1] = exp(lcdf[1] - normaliser)
-            for day in 2:n
+            lcdf0 = lcdf[1]
+            lcdfn = lcdf[n + 1]
+            gap_n = lcdf0 - lcdfn
+            normaliser = lcdf0 == -Inf ? lcdfn :
+                (lcdfn <= lcdf0 ? -Inf :
+                    lcdfn + (gap_n > log_half ? log(-expm1(gap_n)) :
+                        log1p(-exp(gap_n))))
+            for day in 1:n
                 # primarycensored_log_cdf_diff: no mass where the log CDF
                 # does not increase; a NaN still propagates.
-                gap = lcdf[day - 1] - lcdf[day]
-                increment = lcdf[day] <= lcdf[day - 1] ? -Inf :
-                    lcdf[day] + (gap > log_half ? log(-expm1(gap)) :
-                        log1p(-exp(gap)))
+                prev = lcdf[day]
+                curr = lcdf[day + 1]
+                gap = prev - curr
+                increment = prev == -Inf ? curr :
+                    (curr <= prev ? -Inf :
+                        curr + (gap > log_half ? log(-expm1(gap)) :
+                            log1p(-exp(gap))))
                 out[offset + day] = exp(increment - normaliser)
             end
             offset += n
         end
         out
     end
+    return pmf
+end
+
+# Unshifted wrapper keeping the original 4-argument signature for reuse callers.
+@kernel parametric_delay_pmf(delay_params::AbstractVector{Float64},
+    delay_max::AbstractVector{Int64}, delay_dist::AbstractVector{Int64},
+    delay_params_groups::AbstractVector{Int64}) = begin
+    pmf = shifted_parametric_delay_pmf(delay_params, delay_max, delay_dist,
+        delay_params_groups, zeros(Int64, 0))
     return pmf
 end
 
@@ -280,6 +312,26 @@ end
 # The reversed generation time from given delay parameters: upstream's
 # generated quantities rebuild it from delay parameters drawn with
 # normal_lb_rng, and estimated nonparametric delays at their current values.
+@kernel shifted_sampled_generation_rev_pmf(np_pmf::AbstractVector{Float64},
+    n_np_values::Int64,
+    delay_params::AbstractVector{Float64}, delay_max::AbstractVector{Int64},
+    delay_dist::AbstractVector{Int64},
+    delay_params_groups::AbstractVector{Int64},
+    delay_shift::AbstractVector{Int64},
+    delay_np_pmf_groups::AbstractVector{Int64},
+    delay_types_groups::AbstractVector{Int64},
+    delay_types_id::AbstractVector{Int64}, delay_types_p::AbstractVector{Int64},
+    delay_id::Int64) = begin
+    p_pmf = shifted_parametric_delay_pmf(delay_params, delay_max, delay_dist,
+        delay_params_groups, delay_shift)
+    component_pmf = delay_component_vector(np_pmf, n_np_values, p_pmf)
+    generation_pmf = composed_delay_pmf(component_pmf, n_np_values,
+        delay_np_pmf_groups, delay_max, delay_types_groups, delay_types_id,
+        delay_types_p, delay_id)
+    rev = rev_generation_pmf(generation_pmf)
+    return rev
+end
+
 @kernel sampled_generation_rev_pmf(np_pmf::AbstractVector{Float64},
     n_np_values::Int64,
     delay_params::AbstractVector{Float64}, delay_max::AbstractVector{Int64},
@@ -289,13 +341,10 @@ end
     delay_types_groups::AbstractVector{Int64},
     delay_types_id::AbstractVector{Int64}, delay_types_p::AbstractVector{Int64},
     delay_id::Int64) = begin
-    p_pmf = parametric_delay_pmf(delay_params, delay_max, delay_dist,
-        delay_params_groups)
-    component_pmf = delay_component_vector(np_pmf, n_np_values, p_pmf)
-    generation_pmf = composed_delay_pmf(component_pmf, n_np_values,
-        delay_np_pmf_groups, delay_max, delay_types_groups, delay_types_id,
-        delay_types_p, delay_id)
-    rev = rev_generation_pmf(generation_pmf)
+    rev = shifted_sampled_generation_rev_pmf(np_pmf, n_np_values,
+        delay_params, delay_max, delay_dist, delay_params_groups,
+        zeros(Int64, 0), delay_np_pmf_groups, delay_types_groups,
+        delay_types_id, delay_types_p, delay_id)
     return rev
 end
 
@@ -885,9 +934,9 @@ end
     return rows
 end
 
-# Upstream delays_lp scores the delay parameters with a positive prior sd:
-# their positions, and each one's delay weight (delay_weight of the
-# parametric delay that owns it).
+# Upstream delays_lp scores the Form-1 delay parameters (delay_prior_log[d] == 0,
+# or delay_prior_log empty) with a positive prior sd; Form-2 delays
+# (delay_prior_log[d] != 0) are excluded here and scored by delay_bvn_log_lp.
 @kernel delay_prior_rows(delay_params_sd::AbstractVector{Float64}) = begin
     rows = begin
         n = 0
@@ -907,6 +956,100 @@ end
         out
     end
     return rows
+end
+
+@kernel delay_prior_normal_rows(delay_params_sd::AbstractVector{Float64},
+    delay_params_groups::AbstractVector{Int64},
+    delay_prior_log::AbstractVector{Int64}) = begin
+    rows = begin
+        n_delays = length(delay_params_groups) - 1
+        n = 0
+        for d in 1:n_delays
+            if !(d <= length(delay_prior_log) && delay_prior_log[d] != 0)
+                for k in delay_params_groups[d]:(delay_params_groups[d + 1] - 1)
+                    if delay_params_sd[k] > 0
+                        n += 1
+                    end
+                end
+            end
+        end
+        out = zeros(Int64, n)
+        n = 0
+        for d in 1:n_delays
+            if !(d <= length(delay_prior_log) && delay_prior_log[d] != 0)
+                for k in delay_params_groups[d]:(delay_params_groups[d + 1] - 1)
+                    if delay_params_sd[k] > 0
+                        n += 1
+                        out[n] = k
+                    end
+                end
+            end
+        end
+        out
+    end
+    return rows
+end
+
+# Form-2 correlated bivariate normal prior on (log a, log b) for 2-parameter
+# positive delays flagged by delay_prior_log[d] != 0. delay_params_mean and
+# delay_params_sd carry log_mean and log_sd; delay_prior_corr[d] carries
+# log_correlation in (-1, 1). delay_weight[d] scales the log-scale SDs by
+# 1 / sqrt(w) (matching Form 1's sd / sqrt(w)), while the change-of-variables
+# Jacobian -log(a) - log(b) stays unscaled (weight 1) so the measure on
+# (log a, log b) is preserved for any w >= 1. Emits an empty vector when
+# delay_prior_log is empty or all 0, preserving bit-identity with Stan.
+@kernel delay_bvn_log_lp(delay_params::AbstractVector{Float64},
+    delay_params_groups::AbstractVector{Int64},
+    delay_params_mean::AbstractVector{Float64},
+    delay_params_sd::AbstractVector{Float64},
+    delay_weight::AbstractVector{Int64},
+    delay_prior_log::AbstractVector{Int64},
+    delay_prior_corr::AbstractVector{Float64}) = begin
+    lp = begin
+        n_delays = length(delay_params_groups) - 1
+        n_log = 0
+        for d in 1:n_delays
+            if d <= length(delay_prior_log) && delay_prior_log[d] != 0
+                n_log += 1
+            end
+        end
+        out = zeros(n_log)
+        k = 0
+        log_2pi = 1.8378770664093453
+        for d in 1:n_delays
+            if d <= length(delay_prior_log) && delay_prior_log[d] != 0
+                k += 1
+                g = delay_params_groups[d]
+                n_p = delay_params_groups[d + 1] - g
+                w = delay_weight[d]
+                rho = d <= length(delay_prior_corr) ? delay_prior_corr[d] : 0.0
+                one_m_r2 = 1.0 - rho * rho
+                if n_p != 2 || w <= 0 || one_m_r2 <= 0.0
+                    out[k] = NaN
+                else
+                    a = delay_params[g]
+                    b = delay_params[g + 1]
+                    inv_sqrt_w = 1.0 / sqrt(1.0 * w)
+                    s1 = delay_params_sd[g] * inv_sqrt_w
+                    s2 = delay_params_sd[g + 1] * inv_sqrt_w
+                    if s1 <= 0.0 || s2 <= 0.0 || a <= 0.0 || b <= 0.0
+                        out[k] = NaN
+                    else
+                        log_a = log(a)
+                        log_b = log(b)
+                        z1 = (log_a - delay_params_mean[g]) / s1
+                        z2 = (log_b - delay_params_mean[g + 1]) / s2
+                        quad = (z1 * z1 - 2.0 * rho * z1 * z2 + z2 * z2) /
+                            one_m_r2
+                        out[k] = -log_2pi - log(s1) - log(s2) -
+                            0.5 * log(one_m_r2) - 0.5 * quad - log_a - log_b
+                    end
+                end
+            end
+        end
+        out
+    end
+    return lp
 end
 
 @kernel delay_prior_weights(rows::AbstractVector{Int64},
@@ -955,28 +1098,37 @@ end
     return params
 end
 
-# Upstream's delays, from the program's delay data under upstream's names:
-# the parametric delay parameters with Stan's lower bounds, scored by
-# delays_lp where their sd is positive, weighted by their delay's weight
-# (1 or the number of time points): w times a normal log density is the
-# normal with sd / sqrt(w), up to a data constant. Estimated nonparametric
-# delays are gamma(alpha, 1) raw values. The return is every component's
-# PMF, as composed_delay_pmf reads them.
+# Upstream's delays, from the program's delay data under upstream's names,
+# plus three optional runtime vectors (empty = upstream Stan defaults):
+# delay_shift (integer per-delay shift in shifted_parametric_delay_pmf),
+# delay_prior_log (0 = Form 1 independent normals as upstream delays_lp;
+# nonzero = Form 2 bivariate normal on (log a, log b) via delay_bvn_log_lp),
+# and delay_prior_corr (log_correlation for Form-2 delays).
+# The parametric delay parameters with Stan's lower bounds are scored by
+# Form 1 where delay_prior_log == 0 and sd > 0, or Form 2 where
+# delay_prior_log != 0, weighted by delay_weight (1 or observed days).
+# Estimated nonparametric delays are gamma(alpha, 1) raw values. The return is
+# every component's PMF, as composed_delay_pmf reads them.
 @rkppl delay_distributions() = begin
     delay_params[1:length(delay_params_lower)] .~
         restricted.(Flat.(), delay_params_lower, Inf)
-    delay_rows = delay_prior_rows(delay_params_sd)
+    delay_rows = delay_prior_normal_rows(delay_params_sd, delay_params_groups,
+        delay_prior_log)
     delay_weights = delay_prior_weights(delay_rows, delay_params_groups,
         delay_weight)
     delay_params_scored = delay_params[delay_rows]
     delay_params_scored .~ Normal.(delay_params_mean[delay_rows],
         delay_params_sd[delay_rows] ./ sqrt.(delay_weights))
+    delay_bvn_lp = delay_bvn_log_lp(delay_params, delay_params_groups,
+        delay_params_mean, delay_params_sd, delay_weight, delay_prior_log,
+        delay_prior_corr)
+    delay_bvn_lp .~ LogDensity.(log_jacobian_term)
     delay_np_est_raw[1:length(delay_np_est_alpha)] .~
         Gamma.(delay_np_est_alpha, 1.0)
     delay_np_pmf_use = combined_np_pmf(delay_np_pmf, delay_np_est_groups,
         delay_np_est_pos, delay_np_est_raw)
-    delay_p_pmf = parametric_delay_pmf(delay_params, delay_max, delay_dist,
-        delay_params_groups)
+    delay_p_pmf = shifted_parametric_delay_pmf(delay_params, delay_max,
+        delay_dist, delay_params_groups, delay_shift)
     n_np_values = delay_np_pmf_groups[length(delay_np_pmf_groups)] - 1
     delay_component_pmf = delay_component_vector(delay_np_pmf_use, n_np_values,
         delay_p_pmf)
@@ -1111,10 +1263,11 @@ epinow2 = @rkppl begin
     # delay_params_sample), smoothed over rt_half_window; the growth rate r.
     R_adj = cori_rt(infections, seeding_time, gt_rev_pmf, 0)
     sampled_gt_rev_pmf = estimate_r == 0 ?
-        sampled_generation_rev_pmf(delay_np_pmf_use, n_np_values,
+        shifted_sampled_generation_rev_pmf(delay_np_pmf_use, n_np_values,
             delay_params_sample, delay_max, delay_dist, delay_params_groups,
-            delay_np_pmf_groups, delay_types_groups, delay_types_id,
-            delay_types_p, delay_id_generation_time) : zeros(0)
+            delay_shift, delay_np_pmf_groups, delay_types_groups,
+            delay_types_id, delay_types_p, delay_id_generation_time) :
+        zeros(0)
     gen_R = estimate_r == 0 ?
         cori_rt(infections, seeding_time, sampled_gt_rev_pmf, rt_half_window) :
         zeros(0)

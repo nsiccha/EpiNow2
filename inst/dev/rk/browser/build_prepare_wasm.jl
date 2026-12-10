@@ -22,6 +22,16 @@ entries = [
             delay_dist = Vector{Int64},
             delay_params_groups = Vector{Int64},
         )),
+    ReactiveKernels.cpp_entry(shifted_parametric_delay_pmf;
+        want = :pmf,
+        name = :shifted_parametric_delay_pmf,
+        types = (
+            delay_params = Vector{Float64},
+            delay_max = Vector{Int64},
+            delay_dist = Vector{Int64},
+            delay_params_groups = Vector{Int64},
+            delay_shift = Vector{Int64},
+        )),
     ReactiveKernels.cpp_entry(truncated_prior_quantiles;
         want = :quantiles,
         name = :truncated_prior_quantiles,

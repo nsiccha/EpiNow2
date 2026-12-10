@@ -29,6 +29,7 @@ import {
   convolveSpecs,
   csvToEpiNow2Obs,
   delayOpts,
+  discretisePrimaryCensored,
   forecastOpts,
   gpOpts,
   gtOpts,
@@ -485,6 +486,101 @@ assert.equal(runnerPrepared.axis.n_centre, 8);
 assert.equal(runnerPrepared.axis.n_time, 15);
 assert.ok(runnerPrepared.data.delay_np_pmf instanceof Float64Array);
 
+// 4. Shifted parametric delays & Form-2 correlated log-scale priors
+{
+  const pmfUnshifted = discretisePrimaryCensored(2, 2.262, 0.126, 52, 0);
+  const pmfDefault = discretisePrimaryCensored(2, 2.262, 0.126, 52);
+  assert.deepEqual(pmfUnshifted, pmfDefault, "shift=0 matches default discretisePrimaryCensored");
+  const pmfShifted = discretisePrimaryCensored(2, 2.262, 0.126, 52, -6);
+  assert.equal(pmfShifted.length, 52);
+  assert.ok(Math.abs(pmfShifted.reduce((a, b) => a + b, 0) - 1) < 1e-12, "shifted PMF sums to 1");
+  const pmfPos = discretisePrimaryCensored(2, 2.0, 0.25, 21, 3);
+  assert.deepEqual(pmfPos.slice(0, 3), [0, 0, 0], "shift=+3 zeros lags 0..2");
+  assert.ok(Math.abs(pmfPos.reduce((a, b) => a + b, 0) - 1) < 1e-12, "shift=+3 sums to 1");
+
+  const parametricPreset = {
+    generation_time: {
+      pmf: [0, 0.2, 0.5, 0.3],
+      max: 51,
+      shift: -6,
+      prior: {
+        dist: "gamma",
+        mean: [2.262, 0.126],
+        sd: [0.27985, 0.01786],
+        log_mean: [0.816249, -2.071473],
+        log_sd: [0.12437, 0.14315],
+        log_correlation: 0.9031,
+      },
+    },
+    delays: [
+      {
+        pmf: [0.1, 0.5, 0.4],
+        max: 37,
+        shift: 0,
+        prior: {
+          dist: "gamma",
+          mean: [1.556, 0.157],
+          sd: [0.335, 0.043],
+          log_mean: [0.44212, -1.85151],
+          log_sd: [0.218, 0.277],
+          log_correlation: 0.916,
+        },
+      },
+      {
+        pmf: [0.2, 0.5, 0.3],
+        max: 27,
+        shift: 0,
+        prior: {
+          dist: "gamma",
+          mean: [1.314, 0.268],
+          sd: [0.165, 0.042],
+          log_mean: [0.27308, -1.31677],
+          log_sd: [0.126, 0.157],
+          log_correlation: 0.892,
+        },
+      },
+    ],
+    truncation: null,
+  };
+
+  const form2 = prepareEpiNow2Data({
+    data: obsCum,
+    ...presetToOptions(parametricPreset, { weekEffect: false, horizon: 7, sampleDelays: true }),
+  });
+  assert.deepEqual(form2.inputs.delay_types_p, [1, 1, 1]);
+  assert.deepEqual(form2.inputs.delay_weight, [1, 1, 1]);
+  assert.deepEqual(form2.inputs.delay_shift, [-6, 0, 0]);
+  assert.deepEqual(form2.inputs.delay_prior_log, [1, 1, 1]);
+  assert.deepEqual(form2.inputs.delay_prior_corr, [0.9031, 0.916, 0.892]);
+  assert.equal(form2.meta.dimension, presetBuilt.meta.dimension + 6);
+  assert.deepEqual(form2.meta.coordinates.slice(-6), [
+    "delays.delay_params.1",
+    "delays.delay_params.2",
+    "delays.delay_params.3",
+    "delays.delay_params.4",
+    "delays.delay_params.5",
+    "delays.delay_params.6",
+  ]);
+  const draw = form2.createInitialUnconstrainedDraw(42);
+  assert.equal(draw.length, form2.meta.dimension);
+  assert.ok(draw.every(Number.isFinite), "Form-2 initial draw is finite");
+  assert.ok(Math.abs(draw[draw.length - 6] - 0.816249) < 0.2, "Form-2 initial draw centred on log_mean");
+
+  const form1 = prepareEpiNow2Data({
+    data: obsCum,
+    ...presetToOptions(parametricPreset, {
+      weekEffect: false,
+      horizon: 7,
+      sampleDelays: true,
+      delayPriorForm: "natural",
+    }),
+  });
+  assert.deepEqual(form1.inputs.delay_shift, [-6, 0, 0]);
+  assert.deepEqual(form1.inputs.delay_prior_log, []);
+  assert.deepEqual(form1.inputs.delay_prior_corr, []);
+  assert.deepEqual(form1.inputs.delay_weight, [1, 1, 1]);
+}
+
 console.log(
-  `PASS prepare_data.mjs (epinow2_prepare.wasm): R example40 fields (${Object.keys(built.inputs).length}) and parity (dim=${built.meta.dimension}, gp_M=${built.inputs.gp_M}, gp_L=${built.inputs.gp_L.toFixed(6)}) + the model's coordinate names (${built.meta.dimension} and ${everyBlock.meta.dimension}) + R parity on reports covering 2, 3 and 7 days (filled rows and SitRep CSV) + epinow2_obs cumulative/gap conservation + preset pmf_support and truncation_enabled + prepareInputs runner contract`,
+  `PASS prepare_data.mjs (epinow2_prepare.wasm): R example40 fields (${Object.keys(built.inputs).length}) and parity (dim=${built.meta.dimension}, gp_M=${built.inputs.gp_M}, gp_L=${built.inputs.gp_L.toFixed(6)}) + the model's coordinate names (${built.meta.dimension} and ${everyBlock.meta.dimension}) + R parity on reports covering 2, 3 and 7 days (filled rows and SitRep CSV) + epinow2_obs cumulative/gap conservation + preset pmf_support, truncation_enabled, shifted delays, and Form-2 priors + prepareInputs runner contract`,
 );
