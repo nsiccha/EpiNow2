@@ -1,5 +1,14 @@
 # The emitted EpiNow2 model as WebAssembly, in Node and in browsers
 
+> **Update (10 December 2026, todos `06a98n4` and `0hkp8b5`):** the local
+> wasm32 build and harness glue from this diagnostic (`build_w32.sh`,
+> `make_harness.py`, and `digamma.c`, together with `../../browser/model.mjs`)
+> has been deleted after replacement by upstream ReactiveKernels' wasm32
+> export (`benchmark/cpp_export/export.py --target wasm32-wasip1`),
+> `cpp_wasm_bindings`, Boost.Math `digamma`, and ReactiveKernelMethods'
+> `wasm_sources`/`runResumable` (see `../../browser/README.md`). `serve.py`
+> and the dated diagnostic `results/` below remain for provenance.
+
 Diagnostic for the browser question (brief `16yptc1`, todo `13z6nt3`), not a
 delivery candidate. Run on gordito on 5 December 2026. No fits or chains.
 

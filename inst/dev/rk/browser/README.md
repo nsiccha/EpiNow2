@@ -1,23 +1,30 @@
-# A browser page for the emitted EpiNow2 model
+# A browser page for the emitted EpiNow2 model and sampler
 
-Development page for todo `0jmoxph` (decision `11ktae0`: the inputs are
-prepared once in R; no sampler yet). It is not a release: making it public
-needs its own decision. Built and checked on gordito on 5 December 2026. No
-fit or chain ran.
+Development page for todos `0jmoxph` (initial page), `06a98n4` (evidence-ended
+browser fit), and `0hkp8b5` (upstream-only glue cleanup). It is not a release:
+making it public needs its own decision. Rebuilt and verified on gordito on
+10 December 2026 using only upstream ReactiveKernels, ReactiveKernelsPPL,
+ReactiveKernelMethods, and PreWarmupHMC outputs (zero local wasm/sampler glue).
 
 **What it shows.** The data and settings of EpiNow2's documented
 `estimate_infections` example (`example_confirmed[1:40]`, its generation
-time, incubation period and reporting delay). Twelve parameter vectors are
-EpiNow2's own initial values, the random starting points a fit would begin
-from. For each, the page evaluates in the browser:
-- the log density and its gradient;
-- the trajectories, plotted as small multiples: expected and reported cases,
-  infections, and Rt.
+time, incubation period and reporting delay). On load, twelve parameter
+vectors — EpiNow2's own unconstrained initial values — are evaluated in the
+browser for log density, gradient, and trajectories (expected and reported
+cases, infections, and $R_t$), compared against Stan at the same parameter
+vectors.
 
-The selected draw is drawn in blue, the other draws in grey, and the reported
-counts as orange dots. A table view lists every value. The page also shows:
-- the largest difference from Stan's own trajectories at the same values;
-- the gradient time in the browser that runs it.
+Clicking **Fit in this browser** runs four coupled chains of PreWarmupHMC's
+evidence-ended online sampler (`EffectChartFamily`) inside a single Web Worker
+through ReactiveKernelMethods' `runResumable` driver — with no preset warm-up
+length. Two progress bars track chart learning (ending on evidence when the
+chart stops improving) and kept draws (ending when `min(ess_bulk, ess_tail) >= 400`
+and `max(rhat) < 1.01`). The reader can stop and resume between calls. When the
+fit finishes, the page switches to **Posterior fit** view: 50% and 90% credible
+ribbons, the browser fit median, the dashed median of an 8,000-draw EpiNow2
+Stan reference fit, and a diagnostics strip (`R-hat`, bulk/tail ESS,
+divergences, retained draws, fit time, and max $R_t$ difference vs Stan). A
+table view lists every value for either initial draws or the posterior fit.
 
 ## Files
 
@@ -147,101 +154,115 @@ counts as orange dots. A table view lists every value. The page also shows:
       out;
     - the cumulative and gap conservation of `epinow2_obs`;
     - the formatting of `prepareInputs`.
-- `build_page.sh STAGED_DIR WASM_MODULE INPUTS_JSON SITE_DIR` assembles the
-  static site. It writes `model.json`, which holds the input schema and the
-  trajectory ports in the ABI order, and is checked against the staged
-  `schema.json`. `model.json` also carries the `build.json` that
-  `build_w32.sh` writes beside the module: the model commit, the RK version
-  and commit, the Enzyme plugin's SHA-256, and how `realloc` is linked. Its
-  module hash must match. The page's About section shows these facts, and
-  says so if a measurement shim was used.
-- `model.mjs` serialises each draw in `make_harness.py`'s `points.bin` layout
-  and calls the harness's exports (`run_point`, `run_trajectory`,
-  `repeat_gradient`). The module computes the basis and count normaliser
-  itself.
-- `index.html` and `page.mjs` are the page. The palette was validated with the
-  dataviz validator: light and dark pass, and the orange is below 3:1 on
-  white, so it has a direct label and the table view. `?report=<tag>` posts a
-  summary for the automated check.
-- `fit_worker.mjs` is the Web Worker behind the "Fit in this browser"
-  control, one per chain. It writes no sampler code: it loads the sampler
-  module and the JavaScript driver that ReactiveKernelMethods will ship
-  (named in `model.json`'s `fit`), relays each segment's progress and draws
-  to the page, and stops between segments. The control is switched off until
-  that sampler exists. On every load the page asks the worker to evaluate the
-  twelve draws and checks that it returns the same status, value and
-  gradient bits as the page's own evaluation; the summary's `workerCheck`
-  records it.
-- `run_page_check.sh SITE_DIR OUT_DIR` opens the page in Chrome for Testing
-  158 (headless shell), Firefox 161 (headless) and the WebKitGTK 2.52.6
-  MiniBrowser under Xvfb. It uses `../evidence/wasm/serve.py` and launches
-  the browsers as `run_browsers.sh` does.
+- `emit_fit_wasm.jl` and `build_fit_wasm.sh` emit and compile one
+  self-contained wasm32 module (`epinow2.wasm`, 0 imports) directly from
+  `../generated/primary.jl` using only upstream tools:
+  - `ReactiveKernels.cpp_entry` emits the model data derivation
+    (`epinow2_data`), static-Enzyme value-and-gradient (`epinow2_vg`), and
+    trajectories (`epinow2_trajectories`);
+  - `PreWarmupHMC.online_rkppl_model` + `PreWarmupHMC.online_entries` +
+    `ReactiveKernelMethods.wasm_sources` emit the evidence-ended 4-chain
+    online sampler (`online_inputs`, `online_start`, `carried_start`,
+    `online_step`, `rounds_per_batch = 64`), together with upstream
+    `resumable_driver.mjs`, `layout.mjs`, `inputs.mjs`, and `meta.mjs`;
+  - `ReactiveKernels.cpp_wasm_bindings` generates `bindings.c` and
+    `bindings.mjs` (replacing the deleted local `model.mjs` and
+    `make_harness.py`);
+  - ReactiveKernels' `benchmark/cpp_export/export.py --target wasm32-wasip1`
+    with static `LLVMEnzyme-21.so` and Boost.Math headers (replacing the
+    deleted local `build_w32.sh` and `digamma.c`) compiles and links the
+    module and records exact versions, SHAs, compile times, and C++ line
+    counts in `build.json`.
+- `build_page.sh MODULE_DIR INPUTS_JSON SITE_DIR [STAN_REF_JSON]` assembles
+  the static site directly from `build_fit_wasm.sh`'s output directory
+  (`epinow2.wasm`, upstream `bindings.mjs`, `resumable_driver.mjs`,
+  `layout.mjs`, `inputs.mjs`, `meta.mjs`, and `build.json`), copies
+  `inputs.json` and the optional `stan_ref.json` reference fit, and writes
+  `model.json` with verified SHA-256 provenance.
+- `index.html` and `page.mjs` are the page. They import ReactiveKernels'
+  generated `./bindings.mjs` directly (no local wrapper) and show initial draws
+  on load or the fitted posterior with 50%/90% credible intervals and Stan
+  reference median. The palette was validated with the dataviz validator: light
+  and dark pass, and the orange is below 3:1 on white, so it has a direct label
+  and the table view. `?report=<tag>` posts a summary for the automated check;
+  `?report=<tag>&autofit=1` also runs the full browser fit to completion.
+- `fit_worker.mjs` is the single Web Worker behind **Fit in this browser**. It
+  writes no sampler code: it imports upstream `./bindings.mjs`,
+  `./resumable_driver.mjs` (`runResumable`), `./layout.mjs` (`unpackLayout`),
+  `./inputs.mjs`, and `./meta.mjs`, relays chart-learning and sampling progress
+  between calls, supports stop and resume, and unpacks retained draws to
+  posterior trajectories when evidence ends the fit. On every load the page
+  asks the worker to verify all twelve draws against the main thread's values
+  and gradient bits and to run a fixed-state `online_start` + `online_step`
+  call 1 parity check (`workerCheck`).
+- `run_page_check.sh SITE_DIR OUT_DIR` opens the page with
+  `?report=<browser>&autofit=1` in Chrome for Testing 158 (headless shell),
+  Firefox 161 (headless) and WebKitGTK 2.52.6 MiniBrowser under Xvfb, using
+  `../evidence/wasm/serve.py`.
 
-The module is the wasm32 build of the RK 0.1.541 staging
-(`../evidence/rk0541-shared-slot/`), made by `../evidence/wasm/build_w32.sh`
-with Enzyme `bd648461`. That commit is Enzyme's landed `realloc` fix, so no
-shim is used. The module is `epinow2.wasm`, SHA-256 `ef5a46d6…`, 546 KB
-(158 KB gzip -9). A durable copy is
-`~/scratch/kb-agent-artifacts/EpiNow2-rk/wasm-check/round2-20261205/epinow2-w32cpp541-enzyme-bd648461.wasm`.
-
-The page was first built on the RK 0.1.539 module with Enzyme `d446e665` and
-the measurement shim (`c60ac900…`, `epinow2-w32cpp539.wasm` in the same
-folder). The current module gives the same values and gradient bits in every
-browser. Its density, gradient and trajectory outputs at the 354 developer
-points are byte-identical to that module's.
+The current module was built with ReactiveKernels `0.1.616` (`14e3f37e6`),
+ReactiveKernelsPPL `0.1.394`, ReactiveKernelMethods `0.1.55` (`db7ae1b`),
+PreWarmupHMC `0.1.6` (`fa37d01`), static `LLVMEnzyme-21.so` (`9423ee9f`,
+SHA-256 `9f20d0a8…`), Boost.Math headers, Ubuntu clang 21.1.8, and
+`wasi-sysroot-34.0`. `epinow2.wasm` is 2,131,618 bytes (2,082 KB; 635 KB
+`gzip -9`, SHA-256 `25e9dddf…`), with 0 WebAssembly imports. Emitted C++ sizes
+against 1,199 lines in `../generated/primary.jl`: `epinow2_data` 2,374 lines,
+`epinow2_vg` 10,092, `epinow2_trajectories` 6,479, `online_inputs` 1,885,
+`online_start` 11,882, `carried_start` 14,378, `online_step` 39,007. Durable
+build outputs, static site, check logs and screenshots are in
+`~/scratch/kb-agent-artifacts/EpiNow2-rk/browser-fit/`.
 
 ## Results (`results/`)
 
-**Agreement with Stan** (`browsers.txt`). All 12 draws evaluate. Their
-trajectories agree with Stan's to at most 1.6e-13 scaled
-(`|x − y| / (1 + |y|)`), the same in every browser. `check_installed.R`
-accepts 1e-10.
+**Initial-draw agreement with Stan and native Enzyme** (`browsers.txt`). All
+12 draws evaluate in Chrome, Firefox, WebKit, and Node 26 with bit-identical
+values and gradient bits (`sha256` `770c8b11…`). Trajectories agree with
+Stan's at the same parameter vectors to at most `1.72e-13` scaled
+(`|x - y| / (1 + |y|)`), and values/gradients agree with native Julia Enzyme
+within `3.21e-14` / `7.62e-12`.
 
-**Browsers.** Chrome, Firefox and WebKit give the same 12 log densities and
-gradient bits, and Node gives the same values and gradient bits. Warm
-gradient time at draw 1 (47 days, 60 parameters) was 57–295 µs, depending on
-browser and run. That spread reflects the host load on gordito (15–22 on 16
-cores) as much as the engines, so the figures are not a benchmark.
+**Fixed-step parity and stop/resume** (`browsers.txt`). From the first four
+initial draws, `online_start` + `online_step` call 1 reaches `phase = 1` with
+`startLpErr = 3.21e-14`, `step1LpErr = 1.94e-14`, and `step1XErr = 5.63e-15`
+against native Julia PreWarmupHMC. Its `xBits` and `lpBits` are bit-for-bit
+identical across Node 26, Chrome, Firefox, and WebKit. Stopping after 5 calls
+and resuming for 3 calls is bit-identical to 8 uninterrupted calls;
+`carried_start` from finished outputs starts in `phase = 2`.
 
-**Screenshots** (Chrome for Testing, CDP driver of the screenshot-app skill):
-- light 1400 px (current module, with the switched-off fit control and the
-  About section) and dark 980 px (the interaction, captured on the earlier
-  module) are kept here;
-- all the captures are in the durable folder
-  `~/scratch/kb-agent-artifacts/EpiNow2-rk/browser-page-20261205/`:
-  - `shots/` has eight from the earlier module: light and dark at 1400 and
-    980 px, before and after the interaction. The interaction selects draw 3,
-    moves the crosshair to 19 March, which shows the tooltip, and opens the
-    table, which has 61 rows.
-  - `shots541/` has eight from the current module: the same widths and
-    themes, with the About section scrolled into view.
-  - `shots-worker/` has four with the fit worker: light and dark at 1400
-    and 980 px, after clicking the switched-off control, which stays
-    disabled and starts nothing. `check-worker/` and `site-worker/` hold the
-    three browsers' summaries and the site they checked.
+**Full evidence-ended 4-chain browser fit** (`browsers.txt`). Running
+`runResumable` to convergence (`ess = 400`, `rhat = 1.01`, `look = 50`, no
+preset warm-up length) finishes identically across Node 26 (30.6 s), Chrome
+(36.3 s), Firefox (41.4 s), and WebKit (92.9 s):
+- 449 calls, 4/4 chains counted, `cut = 786`, **3,144 retained draws**,
+  **0 divergences (0.00%)**, `ess_bulk = 514.98`, `ess_tail = 755.37`,
+  `max_rhat = 1.0099`.
+- Against an 8,000-draw EpiNow2 `estimate_infections` Stan reference fit
+  (`stan_ref.json`, 4 chains × 2,000 kept, 1,000 warm-up, `adapt_delta = 0.95`,
+  0 divergences, `max_rhat = 1.0003`, `min_neff = 6264.6`, 124.2 s): max
+  quantile difference as a fraction of Stan's 95% credible width is **2.69%**
+  for `R` (max median diff `0.049 SD`), **3.85%** for `infections` (`0.044 SD`),
+  and **4.17%** for `reports` / `obs_reports` (`0.069 SD`).
+- Native Julia PreWarmupHMC (`rounds_per_batch = 16`, 3,160 retained draws,
+  1 divergence = 0.03%, `ess_bulk = 486.2`, `ess_tail = 599.4`, `rhat = 1.0097`)
+  agrees with Stan to `<= 3.25%` (`R`) and `<= 6.17%` (`infections`).
 
-**Fit worker** (`browsers.txt`, last line). In every browser the worker
-evaluated the twelve draws with the page's own values and gradient bits.
+**Screenshots** (Chrome for Testing, CDP driver of the `screenshot-app` skill):
+- `fit-light-1400.png` and `fit-dark-980.png` are kept in `results/`;
+- all eight captures — initial render and post-click fitted view at 1400 px
+  and 980 px in both light and dark themes — are in
+  `~/scratch/kb-agent-artifacts/EpiNow2-rk/browser-fit/shots/`. At both widths
+  and themes the page fits without horizontal overflow (`overflowX: false`),
+  theme controls match the requested theme, and clicking **Fit in this browser**
+  runs the real 4-chain fit to `3,144` draws (`max R-hat 1.0099`, `2.69%` max
+  $R_t$ diff vs Stan).
 
-At both widths the page fits the window, and the theme controls agreed with
-the requested theme.
-
-`sha256.txt` and `prepare.log` record the `inputs.json` of this page run
-(SHA-256 `bb30cb38…`) and its preparation: one compute token, 134 s, 5.7 GiB
-at its peak, during the Stan compile. The `inputs.json` kept here, so that the
-page can be assembled without R or Stan, is `prepare_inputs.R`'s output on
-the current tree: the same draws, in the model's coordinate order, with the
-75 fields the current `R/rk.R` writes.
+`sha256.txt` records the digests of `epinow2.wasm`, `results/inputs.json`, and
+`stan_ref.json`. The `inputs.json` and `coordinates.json` kept in `results/`
+match the current `R/rk.R` and `../generated/primary.jl` (with
+`epinow2_prepare.wasm` rebuilt at RK `0.1.616`), so the page and prep tests
+run without R or Stan.
 
 ## Not yet
 
-- **A fit in the page.** It runs our own sampler, emitted from
-  ReactiveKernelMethods: the resumable segment of transitions with warm-up
-  (`ReactiveKernelMethods:c-sampler`, todo `04cd14b`) and a way for it to
-  call this model's Enzyme gradient (decision `02p810r`, open with the
-  user). Under decision `1ioi6xj` it runs at EpiNow2's defaults (4 chains of
-  500 warm-up and 500 kept transitions, tree depth at most 12) on the
-  reader's CPU, and its draws are compared with the same sampler run
-  natively and with EpiNow2's own Stan fit of the example.
-- **Publication.** Enzyme's fix has landed, so no workaround is left in the
-  build. Making the page public needs a separate decision.
+- **Publication.** The page and its single-module upstream fit remain private:
+  making the page public needs a separate decision.

@@ -1,13 +1,29 @@
-# The page with ?report=<browser>, run_page_check.sh, 5 December 2026 (gordito)
-# module: RK 0.1.541 staging, Enzyme bd648461 (landed), no shim; epinow2.wasm SHA-256 ef5a46d6efb0d23dc4429bff7d31e96150b2c2efdac96a270cb38e1c57683104
-# host load at the end of the run: 16.94 18.84 19.22 (16 cores), so the gradient times are not a benchmark
-# browser | user agent | load ms | evaluate 12 draws ms | worst scaled difference from Stan | us per gradient (draw 1, repeats) | values and gradient bits identical to Chrome's
-chrome | Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.91 Safari/537.36 | 8 | 109 | 1.637e-13 | 294.8 (679) | True
-firefox | Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0 | 11 | 11 | 1.637e-13 | 85.1 (3375) | True
-webkit | Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15 | 19 | 163 | 1.637e-13 | 202.4 (3817) | True
-per-draw worst scaled difference from Stan: 2.37e-14 1.09e-14 5.04e-15 1.64e-13 1.48e-14 1.81e-14 1.45e-14 1.26e-14 1.05e-14 8.49e-15 1.55e-13 1.44e-13
-log density per draw (up to a constant): -52325.25860600395 -234876.7306891434 -7332.640778589877 -141326.04610506317 -32751.213842098485 -8417.398681870895 -31040.668324214173 -172920.38408311876 -74611.89913732233 -126945.9695427051 -46177.23379256087 -143066.08616023045
-trajectory lengths: {"R": 47, "infections": 61, "reports": 47, "obs_reports": 40, "R_adj": 47, "gen_R": 0, "r": 46}
-sha256 of the concatenated gradient bits (all draws): c18b68149177981297e2577a75f7f81dd8ff4a61e6423e74c5a3c38321352566
-values and gradient bits identical to the earlier module's (RK 0.1.539, Enzyme d446e665 with the measurement shim, SHA-256 c60ac900...) in every browser: True
-fit worker (fit_worker.mjs, same module, rerun of run_page_check.sh): it evaluated the 12 draws with the page's values and gradient bits, per browser: chrome True (451 ms), firefox True (533 ms), webkit True (547 ms); values, gradient bits and the Stan difference unchanged; the fit control is switched off
+# The page with ?report=<browser>&autofit=1, run_page_check.sh, 10 December 2026 (gordito)
+# module: single upstream wasm32 module emitted by emit_fit_wasm.jl + build_fit_wasm.sh
+# toolchain: ReactiveKernels 0.1.616 (14e3f37e6), ReactiveKernelsPPL 0.1.394, ReactiveKernelMethods 0.1.55 (db7ae1b), PreWarmupHMC 0.1.6 (fa37d01), static Enzyme plugin 9f20d0a8eee92335596ed6a3f1154241a6d154a19b2c5c40bb8b8528269d1854, Boost.Math digamma, Ubuntu clang 21.1.8, wasi-sysroot 34.0
+# epinow2.wasm: 2,131,618 bytes (650,117 bytes gzip -9), 0 imports, SHA-256 25e9dddfe4f5f0ce8f6b0dd905a7fec851ac337210e60fe02fc4cb3ddc7a50f8
+# primary.jl: 1,199 lines, SHA-256 f11e54f4432cc8913d25940d4341638d20636978a7e460fb9ee1566893701ebd
+# emitted C++ lines (bytes): epinow2_data 2,374 (176,666), epinow2_vg 10,092 (582,135), epinow2_trajectories 6,479 (385,057), online_inputs 1,885 (141,657), online_start 11,882 (931,325), carried_start 14,378 (1,186,604), online_step 39,007 (4,201,226)
+# host load during run_page_check.sh: 39.10 -> 36.99 (32 logical CPUs / 16 cores), so times are not a benchmark
+#
+# browser | user agent | load ms | evaluate 12 draws ms | worst scaled diff from Stan | us per grad (repeats) | draws & grad bits == Node | worker step1 bits == Node | fit elapsed s | fit calls / retained / div / ess_bulk / ess_tail / rhat | max Rt q-diff vs Stan (95%w)
+chrome | Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.91 Safari/537.36 | 10.4 | 89.2 | 1.717e-13 | 398.6 (332) | True | True | 36.28 | 449 / 3144 (4x786) / 0 / 514.98 / 755.37 / 1.0099 | 2.69%
+firefox | Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0 | 28.3 | 13.6 | 1.717e-13 | 191.5 (1555) | True | True | 41.40 | 449 / 3144 (4x786) / 0 / 514.98 / 755.37 / 1.0099 | 2.69%
+webkit | Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15 | 81.5 | 60.5 | 1.717e-13 | 996.6 (200) | True | True | 92.89 | 449 / 3144 (4x786) / 0 / 514.98 / 755.37 / 1.0099 | 2.69%
+node26 | Node v26 (test_wasm_node.mjs, same epinow2.wasm + runResumable) | - | - | 1.717e-13 | - | reference | reference | 30.57 | 449 / 3144 (4x786) / 0 / 514.98 / 755.37 / 1.0099 | 2.69%
+#
+per-draw worst scaled difference from Stan (12 initial draws): 1.82e-14 3.49e-15 1.13e-15 1.72e-13 8.83e-16 1.66e-14 1.74e-14 1.70e-14 8.86e-15 1.53e-14 1.62e-13 1.37e-13
+log density per draw (up to a constant): -52522.24616220393 -235073.7182453438 -7529.628334789904 -141523.03366126315 -32948.201398298675 -8614.386238070805 -31237.655880414128 -173117.37163931868 -74808.88669352247 -127142.95709890536 -46374.22134876085 -143263.0737164299
+trajectory lengths: {"R": 47, "infections": 61, "reports": 47, "obs_reports": 40}
+sha256 of concatenated gradient bits (12 draws, identical across Node/Chrome/Firefox/WebKit): 770c8b118342d55b748937e6afb521f73a82fe13f65d2fd98787738f39330f99
+vs native Julia Enzyme on 12 initial draws (Node): worstLpErr=3.208e-14, worstGradErr=7.617e-12
+fixed-state online_start + online_step call 1 vs native PreWarmupHMC (Node): startLpErr=3.208e-14, phase=1, step1LpErr=1.941e-14, step1XErr=5.626e-15
+sha256 of step1 xBits / lpBits (identical across Node/Chrome/Firefox/WebKit): b1744ddbd83df2a2ccf1725bc3c03babff686d8b188115d37e75bea226ab7b56 / 8dd0f87af17f0b43534cd62cf1a5bb2ee9d3c4ea7cecc35ef61080838699b26f
+stop + resume determinism (Node, 5 + 3 calls vs 8 uninterrupted calls): bit-identical (STOP_RESUME_BIT_IDENTICAL_PASS)
+carried_start from finished fit outputs (Node): phase=2 (CARRIED_START_CHECK_PASS)
+#
+# Full 4-chain evidence-ended fit (PreWarmupHMC EffectChartFamily, ess=400, rhat=1.01, look=50, no preset warm-up length)
+# Posterior quantiles vs 8,000-draw EpiNow2 Stan reference (4 chains x 2000 kept, 1000 warmup, adapt_delta=0.95, 0 div, max_rhat=1.0003, min_neff=6264.6, 124.2s):
+browser/Node wasm fit (449 calls, 4/4 chains, cut=786, 3144 retained, 0 div, ess_bulk=514.98, ess_tail=755.37, rhat=1.0099): R max_q_diff/95%w=2.69% (max_med/sd=0.049), infections=3.85% (0.044), reports=4.17% (0.069), obs_reports=4.17% (0.069)
+native PreWarmupHMC direct fit (rounds_per_batch=16, 1652 calls, 4/4 chains, cut=790, 3160 retained, 1 div=0.03%, ess_bulk=486.23, ess_tail=599.40, rhat=1.0097): R max_q_diff/95%w=3.25% (max_med/sd=0.047), infections=6.17% (0.040), reports=4.51%, obs_reports=3.77%
+native PreWarmupHMC first-stage + online fit (1202 calls, 4/4 chains, cut=548, 2192 retained, 0 div, ess_bulk=438.84, ess_tail=629.73, rhat=1.0092): max_q_diff/95%w <= 5.31% across all 4 trajectories
