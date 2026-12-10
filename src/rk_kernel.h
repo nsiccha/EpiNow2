@@ -78,6 +78,18 @@ typedef struct epinow2_lp_inputs_rk_delay_params_sd {
   const double* data;
   int64_t length;
 } epinow2_lp_inputs_rk_delay_params_sd;
+typedef struct epinow2_lp_inputs_rk_delay_prior_corr {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_delay_prior_corr;
+typedef struct epinow2_lp_inputs_rk_delay_prior_log {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_delay_prior_log;
+typedef struct epinow2_lp_inputs_rk_delay_shift {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_delay_shift;
 typedef struct epinow2_lp_inputs_rk_delay_types_groups {
   const int64_t* data;
   int64_t length;
@@ -198,6 +210,9 @@ typedef struct epinow2_lp_inputs {
   epinow2_lp_inputs_rk_delay_params_mean rk_delay_params_mean;
   epinow2_lp_inputs_rk_delay_params_sample rk_delay_params_sample;
   epinow2_lp_inputs_rk_delay_params_sd rk_delay_params_sd;
+  epinow2_lp_inputs_rk_delay_prior_corr rk_delay_prior_corr;
+  epinow2_lp_inputs_rk_delay_prior_log rk_delay_prior_log;
+  epinow2_lp_inputs_rk_delay_shift rk_delay_shift;
   epinow2_lp_inputs_rk_delay_types_groups rk_delay_types_groups;
   epinow2_lp_inputs_rk_delay_types_id rk_delay_types_id;
   epinow2_lp_inputs_rk_delay_types_p rk_delay_types_p;
@@ -365,6 +380,18 @@ typedef struct epinow2_data_inputs_rk_delay_params_sd {
   const double* data;
   int64_t length;
 } epinow2_data_inputs_rk_delay_params_sd;
+typedef struct epinow2_data_inputs_rk_delay_prior_corr {
+  const double* data;
+  int64_t length;
+} epinow2_data_inputs_rk_delay_prior_corr;
+typedef struct epinow2_data_inputs_rk_delay_prior_log {
+  const int64_t* data;
+  int64_t length;
+} epinow2_data_inputs_rk_delay_prior_log;
+typedef struct epinow2_data_inputs_rk_delay_shift {
+  const int64_t* data;
+  int64_t length;
+} epinow2_data_inputs_rk_delay_shift;
 typedef struct epinow2_data_inputs_rk_delay_types_groups {
   const int64_t* data;
   int64_t length;
@@ -427,6 +454,9 @@ typedef struct epinow2_data_inputs {
   epinow2_data_inputs_rk_delay_params_mean rk_delay_params_mean;
   epinow2_data_inputs_rk_delay_params_sample rk_delay_params_sample;
   epinow2_data_inputs_rk_delay_params_sd rk_delay_params_sd;
+  epinow2_data_inputs_rk_delay_prior_corr rk_delay_prior_corr;
+  epinow2_data_inputs_rk_delay_prior_log rk_delay_prior_log;
+  epinow2_data_inputs_rk_delay_shift rk_delay_shift;
   epinow2_data_inputs_rk_delay_types_groups rk_delay_types_groups;
   epinow2_data_inputs_rk_delay_types_id rk_delay_types_id;
   epinow2_data_inputs_rk_delay_types_p rk_delay_types_p;
@@ -666,6 +696,18 @@ typedef struct epinow2_R_inputs_rk_delay_params_sd {
   const double* data;
   int64_t length;
 } epinow2_R_inputs_rk_delay_params_sd;
+typedef struct epinow2_R_inputs_rk_delay_prior_corr {
+  const double* data;
+  int64_t length;
+} epinow2_R_inputs_rk_delay_prior_corr;
+typedef struct epinow2_R_inputs_rk_delay_prior_log {
+  const int64_t* data;
+  int64_t length;
+} epinow2_R_inputs_rk_delay_prior_log;
+typedef struct epinow2_R_inputs_rk_delay_shift {
+  const int64_t* data;
+  int64_t length;
+} epinow2_R_inputs_rk_delay_shift;
 typedef struct epinow2_R_inputs_rk_delay_types_groups {
   const int64_t* data;
   int64_t length;
@@ -786,6 +828,9 @@ typedef struct epinow2_R_inputs {
   epinow2_R_inputs_rk_delay_params_mean rk_delay_params_mean;
   epinow2_R_inputs_rk_delay_params_sample rk_delay_params_sample;
   epinow2_R_inputs_rk_delay_params_sd rk_delay_params_sd;
+  epinow2_R_inputs_rk_delay_prior_corr rk_delay_prior_corr;
+  epinow2_R_inputs_rk_delay_prior_log rk_delay_prior_log;
+  epinow2_R_inputs_rk_delay_shift rk_delay_shift;
   epinow2_R_inputs_rk_delay_types_groups rk_delay_types_groups;
   epinow2_R_inputs_rk_delay_types_id rk_delay_types_id;
   epinow2_R_inputs_rk_delay_types_p rk_delay_types_p;
@@ -960,6 +1005,18 @@ typedef struct epinow2_infections_inputs_rk_delay_params_sd {
   const double* data;
   int64_t length;
 } epinow2_infections_inputs_rk_delay_params_sd;
+typedef struct epinow2_infections_inputs_rk_delay_prior_corr {
+  const double* data;
+  int64_t length;
+} epinow2_infections_inputs_rk_delay_prior_corr;
+typedef struct epinow2_infections_inputs_rk_delay_prior_log {
+  const int64_t* data;
+  int64_t length;
+} epinow2_infections_inputs_rk_delay_prior_log;
+typedef struct epinow2_infections_inputs_rk_delay_shift {
+  const int64_t* data;
+  int64_t length;
+} epinow2_infections_inputs_rk_delay_shift;
 typedef struct epinow2_infections_inputs_rk_delay_types_groups {
   const int64_t* data;
   int64_t length;
@@ -1080,6 +1137,9 @@ typedef struct epinow2_infections_inputs {
   epinow2_infections_inputs_rk_delay_params_mean rk_delay_params_mean;
   epinow2_infections_inputs_rk_delay_params_sample rk_delay_params_sample;
   epinow2_infections_inputs_rk_delay_params_sd rk_delay_params_sd;
+  epinow2_infections_inputs_rk_delay_prior_corr rk_delay_prior_corr;
+  epinow2_infections_inputs_rk_delay_prior_log rk_delay_prior_log;
+  epinow2_infections_inputs_rk_delay_shift rk_delay_shift;
   epinow2_infections_inputs_rk_delay_types_groups rk_delay_types_groups;
   epinow2_infections_inputs_rk_delay_types_id rk_delay_types_id;
   epinow2_infections_inputs_rk_delay_types_p rk_delay_types_p;
@@ -1254,6 +1314,18 @@ typedef struct epinow2_reports_inputs_rk_delay_params_sd {
   const double* data;
   int64_t length;
 } epinow2_reports_inputs_rk_delay_params_sd;
+typedef struct epinow2_reports_inputs_rk_delay_prior_corr {
+  const double* data;
+  int64_t length;
+} epinow2_reports_inputs_rk_delay_prior_corr;
+typedef struct epinow2_reports_inputs_rk_delay_prior_log {
+  const int64_t* data;
+  int64_t length;
+} epinow2_reports_inputs_rk_delay_prior_log;
+typedef struct epinow2_reports_inputs_rk_delay_shift {
+  const int64_t* data;
+  int64_t length;
+} epinow2_reports_inputs_rk_delay_shift;
 typedef struct epinow2_reports_inputs_rk_delay_types_groups {
   const int64_t* data;
   int64_t length;
@@ -1374,6 +1446,9 @@ typedef struct epinow2_reports_inputs {
   epinow2_reports_inputs_rk_delay_params_mean rk_delay_params_mean;
   epinow2_reports_inputs_rk_delay_params_sample rk_delay_params_sample;
   epinow2_reports_inputs_rk_delay_params_sd rk_delay_params_sd;
+  epinow2_reports_inputs_rk_delay_prior_corr rk_delay_prior_corr;
+  epinow2_reports_inputs_rk_delay_prior_log rk_delay_prior_log;
+  epinow2_reports_inputs_rk_delay_shift rk_delay_shift;
   epinow2_reports_inputs_rk_delay_types_groups rk_delay_types_groups;
   epinow2_reports_inputs_rk_delay_types_id rk_delay_types_id;
   epinow2_reports_inputs_rk_delay_types_p rk_delay_types_p;
@@ -1548,6 +1623,18 @@ typedef struct epinow2_obs_reports_inputs_rk_delay_params_sd {
   const double* data;
   int64_t length;
 } epinow2_obs_reports_inputs_rk_delay_params_sd;
+typedef struct epinow2_obs_reports_inputs_rk_delay_prior_corr {
+  const double* data;
+  int64_t length;
+} epinow2_obs_reports_inputs_rk_delay_prior_corr;
+typedef struct epinow2_obs_reports_inputs_rk_delay_prior_log {
+  const int64_t* data;
+  int64_t length;
+} epinow2_obs_reports_inputs_rk_delay_prior_log;
+typedef struct epinow2_obs_reports_inputs_rk_delay_shift {
+  const int64_t* data;
+  int64_t length;
+} epinow2_obs_reports_inputs_rk_delay_shift;
 typedef struct epinow2_obs_reports_inputs_rk_delay_types_groups {
   const int64_t* data;
   int64_t length;
@@ -1668,6 +1755,9 @@ typedef struct epinow2_obs_reports_inputs {
   epinow2_obs_reports_inputs_rk_delay_params_mean rk_delay_params_mean;
   epinow2_obs_reports_inputs_rk_delay_params_sample rk_delay_params_sample;
   epinow2_obs_reports_inputs_rk_delay_params_sd rk_delay_params_sd;
+  epinow2_obs_reports_inputs_rk_delay_prior_corr rk_delay_prior_corr;
+  epinow2_obs_reports_inputs_rk_delay_prior_log rk_delay_prior_log;
+  epinow2_obs_reports_inputs_rk_delay_shift rk_delay_shift;
   epinow2_obs_reports_inputs_rk_delay_types_groups rk_delay_types_groups;
   epinow2_obs_reports_inputs_rk_delay_types_id rk_delay_types_id;
   epinow2_obs_reports_inputs_rk_delay_types_p rk_delay_types_p;
@@ -1842,6 +1932,18 @@ typedef struct epinow2_R_adj_inputs_rk_delay_params_sd {
   const double* data;
   int64_t length;
 } epinow2_R_adj_inputs_rk_delay_params_sd;
+typedef struct epinow2_R_adj_inputs_rk_delay_prior_corr {
+  const double* data;
+  int64_t length;
+} epinow2_R_adj_inputs_rk_delay_prior_corr;
+typedef struct epinow2_R_adj_inputs_rk_delay_prior_log {
+  const int64_t* data;
+  int64_t length;
+} epinow2_R_adj_inputs_rk_delay_prior_log;
+typedef struct epinow2_R_adj_inputs_rk_delay_shift {
+  const int64_t* data;
+  int64_t length;
+} epinow2_R_adj_inputs_rk_delay_shift;
 typedef struct epinow2_R_adj_inputs_rk_delay_types_groups {
   const int64_t* data;
   int64_t length;
@@ -1962,6 +2064,9 @@ typedef struct epinow2_R_adj_inputs {
   epinow2_R_adj_inputs_rk_delay_params_mean rk_delay_params_mean;
   epinow2_R_adj_inputs_rk_delay_params_sample rk_delay_params_sample;
   epinow2_R_adj_inputs_rk_delay_params_sd rk_delay_params_sd;
+  epinow2_R_adj_inputs_rk_delay_prior_corr rk_delay_prior_corr;
+  epinow2_R_adj_inputs_rk_delay_prior_log rk_delay_prior_log;
+  epinow2_R_adj_inputs_rk_delay_shift rk_delay_shift;
   epinow2_R_adj_inputs_rk_delay_types_groups rk_delay_types_groups;
   epinow2_R_adj_inputs_rk_delay_types_id rk_delay_types_id;
   epinow2_R_adj_inputs_rk_delay_types_p rk_delay_types_p;
@@ -2136,6 +2241,18 @@ typedef struct epinow2_gen_R_inputs_rk_delay_params_sd {
   const double* data;
   int64_t length;
 } epinow2_gen_R_inputs_rk_delay_params_sd;
+typedef struct epinow2_gen_R_inputs_rk_delay_prior_corr {
+  const double* data;
+  int64_t length;
+} epinow2_gen_R_inputs_rk_delay_prior_corr;
+typedef struct epinow2_gen_R_inputs_rk_delay_prior_log {
+  const int64_t* data;
+  int64_t length;
+} epinow2_gen_R_inputs_rk_delay_prior_log;
+typedef struct epinow2_gen_R_inputs_rk_delay_shift {
+  const int64_t* data;
+  int64_t length;
+} epinow2_gen_R_inputs_rk_delay_shift;
 typedef struct epinow2_gen_R_inputs_rk_delay_types_groups {
   const int64_t* data;
   int64_t length;
@@ -2256,6 +2373,9 @@ typedef struct epinow2_gen_R_inputs {
   epinow2_gen_R_inputs_rk_delay_params_mean rk_delay_params_mean;
   epinow2_gen_R_inputs_rk_delay_params_sample rk_delay_params_sample;
   epinow2_gen_R_inputs_rk_delay_params_sd rk_delay_params_sd;
+  epinow2_gen_R_inputs_rk_delay_prior_corr rk_delay_prior_corr;
+  epinow2_gen_R_inputs_rk_delay_prior_log rk_delay_prior_log;
+  epinow2_gen_R_inputs_rk_delay_shift rk_delay_shift;
   epinow2_gen_R_inputs_rk_delay_types_groups rk_delay_types_groups;
   epinow2_gen_R_inputs_rk_delay_types_id rk_delay_types_id;
   epinow2_gen_R_inputs_rk_delay_types_p rk_delay_types_p;
@@ -2430,6 +2550,18 @@ typedef struct epinow2_r_inputs_rk_delay_params_sd {
   const double* data;
   int64_t length;
 } epinow2_r_inputs_rk_delay_params_sd;
+typedef struct epinow2_r_inputs_rk_delay_prior_corr {
+  const double* data;
+  int64_t length;
+} epinow2_r_inputs_rk_delay_prior_corr;
+typedef struct epinow2_r_inputs_rk_delay_prior_log {
+  const int64_t* data;
+  int64_t length;
+} epinow2_r_inputs_rk_delay_prior_log;
+typedef struct epinow2_r_inputs_rk_delay_shift {
+  const int64_t* data;
+  int64_t length;
+} epinow2_r_inputs_rk_delay_shift;
 typedef struct epinow2_r_inputs_rk_delay_types_groups {
   const int64_t* data;
   int64_t length;
@@ -2550,6 +2682,9 @@ typedef struct epinow2_r_inputs {
   epinow2_r_inputs_rk_delay_params_mean rk_delay_params_mean;
   epinow2_r_inputs_rk_delay_params_sample rk_delay_params_sample;
   epinow2_r_inputs_rk_delay_params_sd rk_delay_params_sd;
+  epinow2_r_inputs_rk_delay_prior_corr rk_delay_prior_corr;
+  epinow2_r_inputs_rk_delay_prior_log rk_delay_prior_log;
+  epinow2_r_inputs_rk_delay_shift rk_delay_shift;
   epinow2_r_inputs_rk_delay_types_groups rk_delay_types_groups;
   epinow2_r_inputs_rk_delay_types_id rk_delay_types_id;
   epinow2_r_inputs_rk_delay_types_p rk_delay_types_p;
@@ -2656,12 +2791,12 @@ typedef struct rk_cpp_workspace rk_cpp_workspace;
 #ifdef __cplusplus
 extern "C" {
 #endif
-int epinow2_secondary_lp(const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, const double* rk_delay_params_lower_data, int64_t rk_delay_params_lower_size, const double* rk_delay_params_mean_data, int64_t rk_delay_params_mean_size, const double* rk_delay_params_sd_data, int64_t rk_delay_params_sd_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const int64_t* rk_delay_weight_data, int64_t rk_delay_weight_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, bool rk_obs_scale, double rk_obs_weight, int64_t rk_observation_family, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_params_upper_data, int64_t rk_params_upper_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_dist_data, int64_t rk_prior_dist_size, const double* rk_prior_dist_params_data, int64_t rk_prior_dist_params_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const int64_t* rk_delays_delay_rows_data, int64_t rk_delays_delay_rows_size, int64_t rk_delays_n_np_values, bool rk_observations_negbin, const int64_t* rk_observations_negbin_cases_data, int64_t rk_observations_negbin_cases_size, const int64_t* rk_observations_negbin_times_data, int64_t rk_observations_negbin_times_size, const double* rk_observations_negbin_weights_data, int64_t rk_observations_negbin_weights_size, const int64_t* rk_observations_poisson_cases_data, int64_t rk_observations_poisson_cases_size, const int64_t* rk_observations_poisson_times_data, int64_t rk_observations_poisson_times_size, const double* rk_observations_poisson_weights_data, int64_t rk_observations_poisson_weights_size, const int64_t* rk_params_gamma_rows_data, int64_t rk_params_gamma_rows_size, const int64_t* rk_params_lognormal_rows_data, int64_t rk_params_lognormal_rows_size, const int64_t* rk_params_normal_rows_data, int64_t rk_params_normal_rows_size, double rk__ppl_lnorm_observations_negbin_cases_resp, double rk__ppl_lnorm_observations_poisson_cases_resp, double* rk_result_data);
-int epinow2_secondary_lp_ws(rk_cpp_workspace* rk_workspace, const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, const double* rk_delay_params_lower_data, int64_t rk_delay_params_lower_size, const double* rk_delay_params_mean_data, int64_t rk_delay_params_mean_size, const double* rk_delay_params_sd_data, int64_t rk_delay_params_sd_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const int64_t* rk_delay_weight_data, int64_t rk_delay_weight_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, bool rk_obs_scale, double rk_obs_weight, int64_t rk_observation_family, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_params_upper_data, int64_t rk_params_upper_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_dist_data, int64_t rk_prior_dist_size, const double* rk_prior_dist_params_data, int64_t rk_prior_dist_params_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const int64_t* rk_delays_delay_rows_data, int64_t rk_delays_delay_rows_size, int64_t rk_delays_n_np_values, bool rk_observations_negbin, const int64_t* rk_observations_negbin_cases_data, int64_t rk_observations_negbin_cases_size, const int64_t* rk_observations_negbin_times_data, int64_t rk_observations_negbin_times_size, const double* rk_observations_negbin_weights_data, int64_t rk_observations_negbin_weights_size, const int64_t* rk_observations_poisson_cases_data, int64_t rk_observations_poisson_cases_size, const int64_t* rk_observations_poisson_times_data, int64_t rk_observations_poisson_times_size, const double* rk_observations_poisson_weights_data, int64_t rk_observations_poisson_weights_size, const int64_t* rk_params_gamma_rows_data, int64_t rk_params_gamma_rows_size, const int64_t* rk_params_lognormal_rows_data, int64_t rk_params_lognormal_rows_size, const int64_t* rk_params_normal_rows_data, int64_t rk_params_normal_rows_size, double rk__ppl_lnorm_observations_negbin_cases_resp, double rk__ppl_lnorm_observations_poisson_cases_resp, double* rk_result_data);
+int epinow2_secondary_lp(const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, const double* rk_delay_params_lower_data, int64_t rk_delay_params_lower_size, const double* rk_delay_params_mean_data, int64_t rk_delay_params_mean_size, const double* rk_delay_params_sd_data, int64_t rk_delay_params_sd_size, const double* rk_delay_prior_corr_data, int64_t rk_delay_prior_corr_size, const int64_t* rk_delay_prior_log_data, int64_t rk_delay_prior_log_size, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const int64_t* rk_delay_weight_data, int64_t rk_delay_weight_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, bool rk_obs_scale, double rk_obs_weight, int64_t rk_observation_family, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_params_upper_data, int64_t rk_params_upper_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_dist_data, int64_t rk_prior_dist_size, const double* rk_prior_dist_params_data, int64_t rk_prior_dist_params_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const int64_t* rk_delays_delay_rows_data, int64_t rk_delays_delay_rows_size, int64_t rk_delays_n_np_values, bool rk_observations_negbin, const int64_t* rk_observations_negbin_cases_data, int64_t rk_observations_negbin_cases_size, const int64_t* rk_observations_negbin_times_data, int64_t rk_observations_negbin_times_size, const double* rk_observations_negbin_weights_data, int64_t rk_observations_negbin_weights_size, const int64_t* rk_observations_poisson_cases_data, int64_t rk_observations_poisson_cases_size, const int64_t* rk_observations_poisson_times_data, int64_t rk_observations_poisson_times_size, const double* rk_observations_poisson_weights_data, int64_t rk_observations_poisson_weights_size, const int64_t* rk_params_gamma_rows_data, int64_t rk_params_gamma_rows_size, const int64_t* rk_params_lognormal_rows_data, int64_t rk_params_lognormal_rows_size, const int64_t* rk_params_normal_rows_data, int64_t rk_params_normal_rows_size, double rk__ppl_lnorm_observations_negbin_cases_resp, double rk__ppl_lnorm_observations_poisson_cases_resp, double* rk_result_data);
+int epinow2_secondary_lp_ws(rk_cpp_workspace* rk_workspace, const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, const double* rk_delay_params_lower_data, int64_t rk_delay_params_lower_size, const double* rk_delay_params_mean_data, int64_t rk_delay_params_mean_size, const double* rk_delay_params_sd_data, int64_t rk_delay_params_sd_size, const double* rk_delay_prior_corr_data, int64_t rk_delay_prior_corr_size, const int64_t* rk_delay_prior_log_data, int64_t rk_delay_prior_log_size, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const int64_t* rk_delay_weight_data, int64_t rk_delay_weight_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, bool rk_obs_scale, double rk_obs_weight, int64_t rk_observation_family, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_params_upper_data, int64_t rk_params_upper_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_dist_data, int64_t rk_prior_dist_size, const double* rk_prior_dist_params_data, int64_t rk_prior_dist_params_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const int64_t* rk_delays_delay_rows_data, int64_t rk_delays_delay_rows_size, int64_t rk_delays_n_np_values, bool rk_observations_negbin, const int64_t* rk_observations_negbin_cases_data, int64_t rk_observations_negbin_cases_size, const int64_t* rk_observations_negbin_times_data, int64_t rk_observations_negbin_times_size, const double* rk_observations_negbin_weights_data, int64_t rk_observations_negbin_weights_size, const int64_t* rk_observations_poisson_cases_data, int64_t rk_observations_poisson_cases_size, const int64_t* rk_observations_poisson_times_data, int64_t rk_observations_poisson_times_size, const double* rk_observations_poisson_weights_data, int64_t rk_observations_poisson_weights_size, const int64_t* rk_params_gamma_rows_data, int64_t rk_params_gamma_rows_size, const int64_t* rk_params_lognormal_rows_data, int64_t rk_params_lognormal_rows_size, const int64_t* rk_params_normal_rows_data, int64_t rk_params_normal_rows_size, double rk__ppl_lnorm_observations_negbin_cases_resp, double rk__ppl_lnorm_observations_poisson_cases_resp, double* rk_result_data);
 rk_cpp_workspace* epinow2_secondary_lp_workspace_new(void);
 void epinow2_secondary_lp_workspace_free(rk_cpp_workspace* rk_workspace);
-int epinow2_secondary_lp_gradient(const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, const double* rk_delay_params_lower_data, int64_t rk_delay_params_lower_size, const double* rk_delay_params_mean_data, int64_t rk_delay_params_mean_size, const double* rk_delay_params_sd_data, int64_t rk_delay_params_sd_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const int64_t* rk_delay_weight_data, int64_t rk_delay_weight_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, bool rk_obs_scale, double rk_obs_weight, int64_t rk_observation_family, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_params_upper_data, int64_t rk_params_upper_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_dist_data, int64_t rk_prior_dist_size, const double* rk_prior_dist_params_data, int64_t rk_prior_dist_params_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const int64_t* rk_delays_delay_rows_data, int64_t rk_delays_delay_rows_size, int64_t rk_delays_n_np_values, bool rk_observations_negbin, const int64_t* rk_observations_negbin_cases_data, int64_t rk_observations_negbin_cases_size, const int64_t* rk_observations_negbin_times_data, int64_t rk_observations_negbin_times_size, const double* rk_observations_negbin_weights_data, int64_t rk_observations_negbin_weights_size, const int64_t* rk_observations_poisson_cases_data, int64_t rk_observations_poisson_cases_size, const int64_t* rk_observations_poisson_times_data, int64_t rk_observations_poisson_times_size, const double* rk_observations_poisson_weights_data, int64_t rk_observations_poisson_weights_size, const int64_t* rk_params_gamma_rows_data, int64_t rk_params_gamma_rows_size, const int64_t* rk_params_lognormal_rows_data, int64_t rk_params_lognormal_rows_size, const int64_t* rk_params_normal_rows_data, int64_t rk_params_normal_rows_size, double rk__ppl_lnorm_observations_negbin_cases_resp, double rk__ppl_lnorm_observations_poisson_cases_resp, double* rk_result_data, double* rk_unconstrained_gradient);
-int epinow2_secondary_lp_gradient_ws(rk_cpp_workspace* rk_workspace, const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, const double* rk_delay_params_lower_data, int64_t rk_delay_params_lower_size, const double* rk_delay_params_mean_data, int64_t rk_delay_params_mean_size, const double* rk_delay_params_sd_data, int64_t rk_delay_params_sd_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const int64_t* rk_delay_weight_data, int64_t rk_delay_weight_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, bool rk_obs_scale, double rk_obs_weight, int64_t rk_observation_family, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_params_upper_data, int64_t rk_params_upper_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_dist_data, int64_t rk_prior_dist_size, const double* rk_prior_dist_params_data, int64_t rk_prior_dist_params_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const int64_t* rk_delays_delay_rows_data, int64_t rk_delays_delay_rows_size, int64_t rk_delays_n_np_values, bool rk_observations_negbin, const int64_t* rk_observations_negbin_cases_data, int64_t rk_observations_negbin_cases_size, const int64_t* rk_observations_negbin_times_data, int64_t rk_observations_negbin_times_size, const double* rk_observations_negbin_weights_data, int64_t rk_observations_negbin_weights_size, const int64_t* rk_observations_poisson_cases_data, int64_t rk_observations_poisson_cases_size, const int64_t* rk_observations_poisson_times_data, int64_t rk_observations_poisson_times_size, const double* rk_observations_poisson_weights_data, int64_t rk_observations_poisson_weights_size, const int64_t* rk_params_gamma_rows_data, int64_t rk_params_gamma_rows_size, const int64_t* rk_params_lognormal_rows_data, int64_t rk_params_lognormal_rows_size, const int64_t* rk_params_normal_rows_data, int64_t rk_params_normal_rows_size, double rk__ppl_lnorm_observations_negbin_cases_resp, double rk__ppl_lnorm_observations_poisson_cases_resp, double* rk_result_data, double* rk_unconstrained_gradient);
+int epinow2_secondary_lp_gradient(const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, const double* rk_delay_params_lower_data, int64_t rk_delay_params_lower_size, const double* rk_delay_params_mean_data, int64_t rk_delay_params_mean_size, const double* rk_delay_params_sd_data, int64_t rk_delay_params_sd_size, const double* rk_delay_prior_corr_data, int64_t rk_delay_prior_corr_size, const int64_t* rk_delay_prior_log_data, int64_t rk_delay_prior_log_size, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const int64_t* rk_delay_weight_data, int64_t rk_delay_weight_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, bool rk_obs_scale, double rk_obs_weight, int64_t rk_observation_family, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_params_upper_data, int64_t rk_params_upper_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_dist_data, int64_t rk_prior_dist_size, const double* rk_prior_dist_params_data, int64_t rk_prior_dist_params_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const int64_t* rk_delays_delay_rows_data, int64_t rk_delays_delay_rows_size, int64_t rk_delays_n_np_values, bool rk_observations_negbin, const int64_t* rk_observations_negbin_cases_data, int64_t rk_observations_negbin_cases_size, const int64_t* rk_observations_negbin_times_data, int64_t rk_observations_negbin_times_size, const double* rk_observations_negbin_weights_data, int64_t rk_observations_negbin_weights_size, const int64_t* rk_observations_poisson_cases_data, int64_t rk_observations_poisson_cases_size, const int64_t* rk_observations_poisson_times_data, int64_t rk_observations_poisson_times_size, const double* rk_observations_poisson_weights_data, int64_t rk_observations_poisson_weights_size, const int64_t* rk_params_gamma_rows_data, int64_t rk_params_gamma_rows_size, const int64_t* rk_params_lognormal_rows_data, int64_t rk_params_lognormal_rows_size, const int64_t* rk_params_normal_rows_data, int64_t rk_params_normal_rows_size, double rk__ppl_lnorm_observations_negbin_cases_resp, double rk__ppl_lnorm_observations_poisson_cases_resp, double* rk_result_data, double* rk_unconstrained_gradient);
+int epinow2_secondary_lp_gradient_ws(rk_cpp_workspace* rk_workspace, const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, const double* rk_delay_params_lower_data, int64_t rk_delay_params_lower_size, const double* rk_delay_params_mean_data, int64_t rk_delay_params_mean_size, const double* rk_delay_params_sd_data, int64_t rk_delay_params_sd_size, const double* rk_delay_prior_corr_data, int64_t rk_delay_prior_corr_size, const int64_t* rk_delay_prior_log_data, int64_t rk_delay_prior_log_size, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const int64_t* rk_delay_weight_data, int64_t rk_delay_weight_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, bool rk_obs_scale, double rk_obs_weight, int64_t rk_observation_family, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_params_upper_data, int64_t rk_params_upper_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_dist_data, int64_t rk_prior_dist_size, const double* rk_prior_dist_params_data, int64_t rk_prior_dist_params_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const int64_t* rk_delays_delay_rows_data, int64_t rk_delays_delay_rows_size, int64_t rk_delays_n_np_values, bool rk_observations_negbin, const int64_t* rk_observations_negbin_cases_data, int64_t rk_observations_negbin_cases_size, const int64_t* rk_observations_negbin_times_data, int64_t rk_observations_negbin_times_size, const double* rk_observations_negbin_weights_data, int64_t rk_observations_negbin_weights_size, const int64_t* rk_observations_poisson_cases_data, int64_t rk_observations_poisson_cases_size, const int64_t* rk_observations_poisson_times_data, int64_t rk_observations_poisson_times_size, const double* rk_observations_poisson_weights_data, int64_t rk_observations_poisson_weights_size, const int64_t* rk_params_gamma_rows_data, int64_t rk_params_gamma_rows_size, const int64_t* rk_params_lognormal_rows_data, int64_t rk_params_lognormal_rows_size, const int64_t* rk_params_normal_rows_data, int64_t rk_params_normal_rows_size, double rk__ppl_lnorm_observations_negbin_cases_resp, double rk__ppl_lnorm_observations_poisson_cases_resp, double* rk_result_data, double* rk_unconstrained_gradient);
 #ifdef __cplusplus
 }
 #endif
@@ -2735,6 +2870,18 @@ typedef struct epinow2_secondary_data_inputs_rk_delay_params_sd {
   const double* data;
   int64_t length;
 } epinow2_secondary_data_inputs_rk_delay_params_sd;
+typedef struct epinow2_secondary_data_inputs_rk_delay_prior_corr {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_delay_prior_corr;
+typedef struct epinow2_secondary_data_inputs_rk_delay_prior_log {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_delay_prior_log;
+typedef struct epinow2_secondary_data_inputs_rk_delay_shift {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_delay_shift;
 typedef struct epinow2_secondary_data_inputs_rk_delay_types_groups {
   const int64_t* data;
   int64_t length;
@@ -2796,6 +2943,9 @@ typedef struct epinow2_secondary_data_inputs {
   epinow2_secondary_data_inputs_rk_delay_params_lower rk_delay_params_lower;
   epinow2_secondary_data_inputs_rk_delay_params_mean rk_delay_params_mean;
   epinow2_secondary_data_inputs_rk_delay_params_sd rk_delay_params_sd;
+  epinow2_secondary_data_inputs_rk_delay_prior_corr rk_delay_prior_corr;
+  epinow2_secondary_data_inputs_rk_delay_prior_log rk_delay_prior_log;
+  epinow2_secondary_data_inputs_rk_delay_shift rk_delay_shift;
   epinow2_secondary_data_inputs_rk_delay_types_groups rk_delay_types_groups;
   epinow2_secondary_data_inputs_rk_delay_types_id rk_delay_types_id;
   epinow2_secondary_data_inputs_rk_delay_types_p rk_delay_types_p;
@@ -2910,8 +3060,8 @@ typedef struct rk_cpp_workspace rk_cpp_workspace;
 #ifdef __cplusplus
 extern "C" {
 #endif
-int epinow2_secondary(const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, const double* rk_delay_params_lower_data, int64_t rk_delay_params_lower_size, const double* rk_delay_params_mean_data, int64_t rk_delay_params_mean_size, const double* rk_delay_params_sd_data, int64_t rk_delay_params_sd_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const int64_t* rk_delay_weight_data, int64_t rk_delay_weight_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, bool rk_obs_scale, double rk_obs_weight, int64_t rk_observation_family, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_params_upper_data, int64_t rk_params_upper_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_dist_data, int64_t rk_prior_dist_size, const double* rk_prior_dist_params_data, int64_t rk_prior_dist_params_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const int64_t* rk_delays_delay_rows_data, int64_t rk_delays_delay_rows_size, int64_t rk_delays_n_np_values, bool rk_observations_negbin, const int64_t* rk_observations_negbin_cases_data, int64_t rk_observations_negbin_cases_size, const int64_t* rk_observations_negbin_times_data, int64_t rk_observations_negbin_times_size, const double* rk_observations_negbin_weights_data, int64_t rk_observations_negbin_weights_size, const int64_t* rk_observations_poisson_cases_data, int64_t rk_observations_poisson_cases_size, const int64_t* rk_observations_poisson_times_data, int64_t rk_observations_poisson_times_size, const double* rk_observations_poisson_weights_data, int64_t rk_observations_poisson_weights_size, const int64_t* rk_params_gamma_rows_data, int64_t rk_params_gamma_rows_size, const int64_t* rk_params_lognormal_rows_data, int64_t rk_params_lognormal_rows_size, const int64_t* rk_params_normal_rows_data, int64_t rk_params_normal_rows_size, double rk__ppl_lnorm_observations_negbin_cases_resp, double rk__ppl_lnorm_observations_poisson_cases_resp, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
-int epinow2_secondary_ws(rk_cpp_workspace* rk_workspace, const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, const double* rk_delay_params_lower_data, int64_t rk_delay_params_lower_size, const double* rk_delay_params_mean_data, int64_t rk_delay_params_mean_size, const double* rk_delay_params_sd_data, int64_t rk_delay_params_sd_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const int64_t* rk_delay_weight_data, int64_t rk_delay_weight_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, bool rk_obs_scale, double rk_obs_weight, int64_t rk_observation_family, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_params_upper_data, int64_t rk_params_upper_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_dist_data, int64_t rk_prior_dist_size, const double* rk_prior_dist_params_data, int64_t rk_prior_dist_params_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const int64_t* rk_delays_delay_rows_data, int64_t rk_delays_delay_rows_size, int64_t rk_delays_n_np_values, bool rk_observations_negbin, const int64_t* rk_observations_negbin_cases_data, int64_t rk_observations_negbin_cases_size, const int64_t* rk_observations_negbin_times_data, int64_t rk_observations_negbin_times_size, const double* rk_observations_negbin_weights_data, int64_t rk_observations_negbin_weights_size, const int64_t* rk_observations_poisson_cases_data, int64_t rk_observations_poisson_cases_size, const int64_t* rk_observations_poisson_times_data, int64_t rk_observations_poisson_times_size, const double* rk_observations_poisson_weights_data, int64_t rk_observations_poisson_weights_size, const int64_t* rk_params_gamma_rows_data, int64_t rk_params_gamma_rows_size, const int64_t* rk_params_lognormal_rows_data, int64_t rk_params_lognormal_rows_size, const int64_t* rk_params_normal_rows_data, int64_t rk_params_normal_rows_size, double rk__ppl_lnorm_observations_negbin_cases_resp, double rk__ppl_lnorm_observations_poisson_cases_resp, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
+int epinow2_secondary(const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, const double* rk_delay_params_lower_data, int64_t rk_delay_params_lower_size, const double* rk_delay_params_mean_data, int64_t rk_delay_params_mean_size, const double* rk_delay_params_sd_data, int64_t rk_delay_params_sd_size, const double* rk_delay_prior_corr_data, int64_t rk_delay_prior_corr_size, const int64_t* rk_delay_prior_log_data, int64_t rk_delay_prior_log_size, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const int64_t* rk_delay_weight_data, int64_t rk_delay_weight_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, bool rk_obs_scale, double rk_obs_weight, int64_t rk_observation_family, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_params_upper_data, int64_t rk_params_upper_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_dist_data, int64_t rk_prior_dist_size, const double* rk_prior_dist_params_data, int64_t rk_prior_dist_params_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const int64_t* rk_delays_delay_rows_data, int64_t rk_delays_delay_rows_size, int64_t rk_delays_n_np_values, bool rk_observations_negbin, const int64_t* rk_observations_negbin_cases_data, int64_t rk_observations_negbin_cases_size, const int64_t* rk_observations_negbin_times_data, int64_t rk_observations_negbin_times_size, const double* rk_observations_negbin_weights_data, int64_t rk_observations_negbin_weights_size, const int64_t* rk_observations_poisson_cases_data, int64_t rk_observations_poisson_cases_size, const int64_t* rk_observations_poisson_times_data, int64_t rk_observations_poisson_times_size, const double* rk_observations_poisson_weights_data, int64_t rk_observations_poisson_weights_size, const int64_t* rk_params_gamma_rows_data, int64_t rk_params_gamma_rows_size, const int64_t* rk_params_lognormal_rows_data, int64_t rk_params_lognormal_rows_size, const int64_t* rk_params_normal_rows_data, int64_t rk_params_normal_rows_size, double rk__ppl_lnorm_observations_negbin_cases_resp, double rk__ppl_lnorm_observations_poisson_cases_resp, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
+int epinow2_secondary_ws(rk_cpp_workspace* rk_workspace, const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, const double* rk_delay_params_lower_data, int64_t rk_delay_params_lower_size, const double* rk_delay_params_mean_data, int64_t rk_delay_params_mean_size, const double* rk_delay_params_sd_data, int64_t rk_delay_params_sd_size, const double* rk_delay_prior_corr_data, int64_t rk_delay_prior_corr_size, const int64_t* rk_delay_prior_log_data, int64_t rk_delay_prior_log_size, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const int64_t* rk_delay_weight_data, int64_t rk_delay_weight_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, bool rk_obs_scale, double rk_obs_weight, int64_t rk_observation_family, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_params_upper_data, int64_t rk_params_upper_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_dist_data, int64_t rk_prior_dist_size, const double* rk_prior_dist_params_data, int64_t rk_prior_dist_params_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const int64_t* rk_delays_delay_rows_data, int64_t rk_delays_delay_rows_size, int64_t rk_delays_n_np_values, bool rk_observations_negbin, const int64_t* rk_observations_negbin_cases_data, int64_t rk_observations_negbin_cases_size, const int64_t* rk_observations_negbin_times_data, int64_t rk_observations_negbin_times_size, const double* rk_observations_negbin_weights_data, int64_t rk_observations_negbin_weights_size, const int64_t* rk_observations_poisson_cases_data, int64_t rk_observations_poisson_cases_size, const int64_t* rk_observations_poisson_times_data, int64_t rk_observations_poisson_times_size, const double* rk_observations_poisson_weights_data, int64_t rk_observations_poisson_weights_size, const int64_t* rk_params_gamma_rows_data, int64_t rk_params_gamma_rows_size, const int64_t* rk_params_lognormal_rows_data, int64_t rk_params_lognormal_rows_size, const int64_t* rk_params_normal_rows_data, int64_t rk_params_normal_rows_size, double rk__ppl_lnorm_observations_negbin_cases_resp, double rk__ppl_lnorm_observations_poisson_cases_resp, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
 rk_cpp_workspace* epinow2_secondary_workspace_new(void);
 void epinow2_secondary_workspace_free(rk_cpp_workspace* rk_workspace);
 #ifdef __cplusplus

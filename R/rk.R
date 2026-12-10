@@ -57,6 +57,30 @@
   list(variable = variable, fixed = fixed)
 }
 
+# Optional runtime delay extensions (empty = upstream Stan defaults):
+# integer per-delay shift (BRM censored_pmf convention), Form-2 log-scale
+# flag (0 = upstream independent normals, nonzero = bivariate normal on
+# (log a, log b)), and Form-2 log correlation.
+.rk_delay_extension <- function(s) {
+  list(
+    delay_shift = if (is.null(s$delay_shift)) {
+      integer()
+    } else {
+      as.integer(s$delay_shift)
+    },
+    delay_prior_log = if (is.null(s$delay_prior_log)) {
+      integer()
+    } else {
+      as.integer(s$delay_prior_log)
+    },
+    delay_prior_corr = if (is.null(s$delay_prior_corr)) {
+      numeric()
+    } else {
+      as.numeric(s$delay_prior_corr)
+    }
+  )
+}
+
 #' Map estimate_infections Stan data onto the compiled model's data
 #'
 #' @param stan_data The list `create_stan_data()` returns for
@@ -115,7 +139,7 @@
     fraction_observed = fixed("fraction_observed", 1),
     pop = fixed("pop", 0),
     delay_params_sample = as.numeric(delay_params_sample)
-  ))
+  ), .rk_delay_extension(s))
   if (s$estimate_r != 0L) {
     if (s$n_init_priors != 1L || s$init_param_ids[1] != s$param_id_R0 ||
       length(s$init_dist_params) != 2L || !s$init_dists[1] %in% 0:2) {
@@ -180,7 +204,7 @@
     param_id_fraction = lookup$variable("fraction_observed"),
     reporting_overdispersion = lookup$fixed("reporting_overdispersion", 0.25),
     fraction_observed = lookup$fixed("fraction_observed", 1)
-  ))
+  ), .rk_delay_extension(s))
   # Stan declares the delays, the day-of-week simplex, then the parameters;
   # the model lays the simplex out first.
   n <- s$delay_params_length + s$delay_np_est_length + s$week_effect - 1L +

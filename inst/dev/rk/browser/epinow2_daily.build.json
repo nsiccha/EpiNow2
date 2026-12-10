@@ -1,7 +1,7 @@
 {
  "kernel_sources": {
   "../generated/daily.jl": "ebf4651317d448e829e8b63ef3d94c421257a39f652dbb3ef31059b190e9dc0e",
-  "../generated/primary.jl": "f11e54f4432cc8913d25940d4341638d20636978a7e460fb9ee1566893701ebd",
+  "../generated/primary.jl": "9062092f5274df5a8e7243ae963f2e86c21be4875433f8a9298488c72988dc68",
   "build_daily_wasm.jl": "82edeafc32c91033e27eec09de0a6f61810e6781ecde704f9dc79816167977ed"
  },
  "cpp_sha256": "c5dd74555704ef3ae83cafa6a9a9f07a507e0edf4ed21f878ecec32c1a988e9c",

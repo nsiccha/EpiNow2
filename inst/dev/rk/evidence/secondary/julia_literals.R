@@ -5,12 +5,14 @@ int_vectors <- c(
   "cases", "case_times", "delay_np_pmf_groups", "delay_types_groups",
   "delay_types_id", "breakpoints", "day_of_week", "delay_np_est_groups",
   "delay_np_est_pos", "accumulate", "delay_types_p", "delay_max",
-  "delay_dist", "delay_params_groups", "delay_weight", "prior_dist", "obs"
+  "delay_dist", "delay_params_groups", "delay_weight", "delay_shift",
+  "delay_prior_log", "prior_dist", "obs"
 )
 float_vectors <- c(
   "delay_np_pmf", "delay_np_est_alpha", "delay_params_lower",
-  "delay_params_mean", "delay_params_sd", "params_lower", "params_upper",
-  "prior_dist_params", "primary", "shifted_cases", "delay_params_sample"
+  "delay_params_mean", "delay_params_sd", "delay_prior_corr",
+  "params_lower", "params_upper", "prior_dist_params", "primary",
+  "shifted_cases", "delay_params_sample"
 )
 ints <- c(
   "week_effect", "delay_id_reporting", "delay_id_truncation", "n_time",
