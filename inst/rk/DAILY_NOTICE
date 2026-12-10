@@ -1,7 +1,9 @@
 /* RK_CPP_THIRD_PARTY_NOTICE
 The Fourier transforms of this source are pocketfft's (https://github.com/mreineck/pocketfft,
 branch cpp, commit 2b80f5e8f323e5c5f5aa8f4f579265d9c364728d), whose header pocketfft_hdronly.h
-follows unchanged.
+follows with one change: its handle_fatal_error, which pocketfft built without
+exceptions calls on a failure, executes a trap instruction instead of printing to
+stderr and calling abort().
 
 This file is part of pocketfft.
 
