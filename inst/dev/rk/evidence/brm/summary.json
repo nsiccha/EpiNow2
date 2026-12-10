@@ -1,0 +1,252 @@
+{
+  "pins": {
+    "BayesianRegressionModels": {
+      "version": "0.2.538",
+      "commit": "34d95be71219caa4145ddd496f7c670860a3fdb5"
+    },
+    "EpiRenewal": {
+      "version": "0.1.0",
+      "source": "BayesianRegressionModels/examples/EpiRenewal@34d95be71"
+    },
+    "ReactiveKernels": {
+      "version": "0.1.636",
+      "commit": "4f3c3beb6cd16427810e9c258aec51a32504ea20"
+    },
+    "ReactiveKernelsPPL": {
+      "version": "0.1.396",
+      "source": "ReactiveKernels/packages/ReactiveKernelsPPL@4f3c3beb6"
+    },
+    "StanBlocks": {
+      "version": "0.2.93",
+      "commit": "373fc62776a56adb8d45308d5a046fc65f477848"
+    },
+    "Enzyme": {
+      "version": "0.13.223",
+      "commit": "3974b26f308cc29aa979f12d0f9fcc0db44b8ac8"
+    },
+    "EpiNow2_base": "055a01c6ba69d22050c96f1ebbd96cdeb800df97"
+  },
+  "data_free_introspection": {
+    "infections_columns": 85,
+    "infections_show_chars": 3527,
+    "secondary_columns": 65,
+    "secondary_show_chars": 2169
+  },
+  "stan_parity_infections": {
+    "passed": 118,
+    "failed": 0,
+    "points": 354,
+    "structural_classes": 17,
+    "reprocess_reused": 101,
+    "worst": {
+      "cut_R_adj": 3.8291418489064143e-16,
+      "cut_gen_R": 2.9475384837103916e-16,
+      "cut_gp_noise": 1.0339995810739893e-17,
+      "cut_infections": 7.601063511339653e-15,
+      "cut_r": 1.7718912091957968e-15,
+      "excepted_grad_abs": 0.002428347255204244,
+      "excepted_spread": 8.683764463057742e-08,
+      "grad_abs": 5.018393398830133e-08,
+      "grad_rel": 4.3621843551717105e-08,
+      "spread": 5.979927664157003e-11
+    }
+  },
+  "stan_parity_secondary": {
+    "passed": 20,
+    "failed": 0,
+    "points": 60,
+    "structural_classes": 1,
+    "reprocess_reused": 19,
+    "worst": {
+      "spread": 5.820766091346741e-11,
+      "oracle": 2.260559859491963e-14,
+      "grad_abs": 1.7499246496299747e-10,
+      "grad_rel": 4.44042989509904e-12,
+      "cut": 1.531621463803016e-14
+    },
+    "groups": [
+      {
+        "name": "incidence_poisson",
+        "spread": 2.73e-12,
+        "oracle": 1.29e-16,
+        "g_abs": 1.42e-12,
+        "cut": 3.91e-15
+      },
+      {
+        "name": "incidence_negbin_scaled",
+        "spread": 3.98e-13,
+        "oracle": 3.77e-16,
+        "g_abs": 1.42e-13,
+        "cut": 1.68e-15
+      },
+      {
+        "name": "prevalence_negbin",
+        "spread": 5.34e-12,
+        "oracle": 1.24e-15,
+        "g_abs": 4.97e-13,
+        "cut": 1.72e-16
+      },
+      {
+        "name": "no_delay_fixed_scale",
+        "spread": 3.13e-13,
+        "oracle": 1.9e-15,
+        "g_abs": 1.67e-12,
+        "cut": 0.0
+      },
+      {
+        "name": "depletion_clamped",
+        "spread": 1.71e-13,
+        "oracle": 1.36e-15,
+        "g_abs": 2.57e-11,
+        "cut": 3.73e-16
+      },
+      {
+        "name": "current_only",
+        "spread": 2.84e-13,
+        "oracle": 8.46e-16,
+        "g_abs": 7.09e-13,
+        "cut": 0.0
+      },
+      {
+        "name": "current_subtracted",
+        "spread": 1.05e-11,
+        "oracle": 2.26e-14,
+        "g_abs": 4.34e-12,
+        "cut": 0.0
+      },
+      {
+        "name": "missing_burn_in",
+        "spread": 1.14e-13,
+        "oracle": 5.65e-16,
+        "g_abs": 2.66e-13,
+        "cut": 1.58e-15
+      },
+      {
+        "name": "no_burn_in_no_likelihood",
+        "spread": 2.84e-14,
+        "oracle": 4.07e-15,
+        "g_abs": 1.42e-14,
+        "cut": 2.08e-15
+      },
+      {
+        "name": "week_effect",
+        "spread": 4.83e-13,
+        "oracle": 3.13e-15,
+        "g_abs": 4.93e-12,
+        "cut": 3e-15
+      },
+      {
+        "name": "week_effect_prevalence_poisson",
+        "spread": 5.82e-11,
+        "oracle": 1.54e-14,
+        "g_abs": 5.42e-13,
+        "cut": 4.11e-16
+      },
+      {
+        "name": "truncation_estimated",
+        "spread": 1.45e-12,
+        "oracle": 1.74e-15,
+        "g_abs": 3.13e-12,
+        "cut": 2.33e-15
+      },
+      {
+        "name": "truncation_fixed",
+        "spread": 1.82e-12,
+        "oracle": 1.38e-16,
+        "g_abs": 1.17e-12,
+        "cut": 2.32e-15
+      },
+      {
+        "name": "accumulated",
+        "spread": 4.55e-13,
+        "oracle": 1.75e-15,
+        "g_abs": 2.26e-11,
+        "cut": 1.78e-15
+      },
+      {
+        "name": "gamma_delay",
+        "spread": 2.27e-13,
+        "oracle": 3.33e-16,
+        "g_abs": 1.84e-12,
+        "cut": 4.34e-15
+      },
+      {
+        "name": "weibull_delay",
+        "spread": 6.11e-13,
+        "oracle": 1.35e-15,
+        "g_abs": 2.91e-12,
+        "cut": 1.53e-14
+      },
+      {
+        "name": "fixed_parametric_delay",
+        "spread": 1.42e-13,
+        "oracle": 4.06e-16,
+        "g_abs": 9.95e-14,
+        "cut": 3.6e-16
+      },
+      {
+        "name": "estimated_nonparametric_delay",
+        "spread": 1.85e-13,
+        "oracle": 1.84e-15,
+        "g_abs": 1.05e-12,
+        "cut": 3.55e-16
+      },
+      {
+        "name": "composed_delay_unweighted",
+        "spread": 3.41e-13,
+        "oracle": 2.16e-16,
+        "g_abs": 8.56e-13,
+        "cut": 2.3e-15
+      },
+      {
+        "name": "everything",
+        "spread": 2.84e-13,
+        "oracle": 1.44e-15,
+        "g_abs": 1.75e-10,
+        "cut": 4.85e-15
+      }
+    ]
+  },
+  "drc_form2_bvn_vs_primary": {
+    "points": 3,
+    "coordinates": 26,
+    "value_spread": 1.4210854715202004e-14,
+    "all_coord_max_grad_err": 2.842170943040401e-14
+  },
+  "jax_source_cpu_verification": {
+    "drc_infections_domain_T28": {
+      "dim": 26,
+      "bytes": 453208,
+      "val_rel": 0.0,
+      "fd_rel": 1.09e-08,
+      "vmap_ok": true,
+      "is_carry_T28_to_T29_layout_preserved": true
+    },
+    "secondary_everything_split_negbin": {
+      "dim": 15,
+      "bytes": 391695,
+      "val_rel": 5.48e-16,
+      "fd_rel": 1.06e-07,
+      "vmap_ok": true
+    },
+    "outbreaknow_2zone_pooled_drc_linelist": {
+      "dim": 25,
+      "bytes": 395047,
+      "native_primal": -356.0724693,
+      "jax_val": -356.0724693009565,
+      "fd_rel": 2.0825470251035338e-07,
+      "vmap_ok": true
+    }
+  },
+  "cpp_entry": {
+    "secondary_everything_split_negbin": {
+      "gradient": "unconstrained",
+      "bytes": 585742
+    },
+    "upstream_snags_blocking_infections_revendor": [
+      "BayesianRegressionModels/snags/rkbrmi-hsgp-cpp-0e2a48e0",
+      "BayesianRegressionModels/snags/rkbrmi-rw-cpp-en-cdf08b45",
+      "BayesianRegressionModels/snags/rkbrmi-family-by-81276f59"
+    ]
+  }
+}
