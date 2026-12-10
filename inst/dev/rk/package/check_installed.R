@@ -213,3 +213,77 @@ refused(prepare(
 ))
 refused(prepare(secondary_group$stan_data, 1, model = "estimate_secondary"))
 cat("BOUNDARY_RECOVERY_PASS 19 cases; fits 0 chains 0\n")
+
+# 6. Daily-update carry entries and private R helpers (.rk_coordinate_layout,
+# .rk_daily_carry_n_new, .rk_daily_carry).
+coord_layout <- get(".rk_coordinate_layout", ns)
+daily_n_new <- get(".rk_daily_carry_n_new", ns)
+daily_carry <- get(".rk_daily_carry", ns)
+
+# Layout matches every real builder configuration's coordinate count and order.
+for (name in names(builders)) {
+  g <- builders[[name]]
+  p <- prepare(g$stan_data, g$data$delay_params_sample)
+  lay <- coord_layout(p)
+  stopifnot(
+    lay$n == length(p$order),
+    sum(lay$blocks) == lay$n,
+    length(lay$rk_names) == lay$n,
+    length(lay$stan_names) == lay$n
+  )
+}
+
+# Same-day carry on matern32 (n_new = 0): identity rotation + zero re-centring.
+m32_group <- builders$matern32
+m32_prep <- prepare(m32_group$stan_data, m32_group$data$delay_params_sample)
+m32_u <- m32_group$points[[1]]$stan_q
+stopifnot(daily_n_new(m32_prep, m32_prep) == 0L)
+m32_same <- daily_carry(m32_prep, m32_prep, m32_u, new_normals = numeric(0))
+stopifnot(
+  max(abs(m32_same$upars - m32_u)) < 1e-13,
+  abs(m32_same$log_new) < 1e-15,
+  abs(m32_same$p0 - log_prob(m32_prep, m32_u)) < 1e-13
+)
+
+# Adding one day (t -> t + 1, gp_M -> gp_M + 1) preserves log R on source days
+# up to the basis-change residual and returns exact p0 = lp_src + log_new.
+m32_next_sd <- m32_group$stan_data
+m32_next_sd$t <- m32_next_sd$t + 1L
+m32_next_sd$M <- m32_next_sd$M + 1L
+m32_next_sd$cases <- c(m32_next_sd$cases, tail(m32_next_sd$cases, 1L))
+m32_next_sd$case_times <- c(m32_next_sd$case_times, max(m32_next_sd$case_times) + 1L)
+m32_next_sd$day_of_week <- c(
+  m32_next_sd$day_of_week,
+  (tail(m32_next_sd$day_of_week, 1L) %% m32_next_sd$week_effect) + 1L
+)
+m32_next_sd$accumulate <- c(m32_next_sd$accumulate, 0L)
+m32_next_sd$breakpoints <- c(m32_next_sd$breakpoints, tail(m32_next_sd$breakpoints, 1L))
+m32_next_sd$shifted_cases <- c(m32_next_sd$shifted_cases, tail(m32_next_sd$shifted_cases, 1L))
+m32_next_prep <- prepare(m32_next_sd, m32_group$data$delay_params_sample)
+stopifnot(daily_n_new(m32_prep, m32_next_prep) == 1L)
+m32_step <- daily_carry(m32_prep, m32_next_prep, m32_u, new_normals = 0.25)
+m32_src_R <- trajectories(m32_prep, m32_u, which = "R")$R
+m32_dst_R <- trajectories(m32_next_prep, m32_step$upars, which = "R")$R
+nc <- m32_prep$inputs$n_centre
+mean_log_diff <- abs(mean(log(m32_src_R[seq_len(nc)]) - log(m32_dst_R[seq_len(nc)])))
+stopifnot(
+  length(m32_step$upars) == length(m32_next_prep$order),
+  mean_log_diff < 1e-12,
+  abs(m32_step$p0 - (log_prob(m32_prep, m32_u) + m32_step$log_new)) < 1e-13
+)
+
+# Disabled GP carry (no_gp: gp_on = FALSE, gp_L = 0) works cleanly.
+fixed_group <- builders$no_gp
+fixed_prep <- prepare(fixed_group$stan_data, fixed_group$data$delay_params_sample)
+fixed_u <- fixed_group$points[[1]]$stan_q
+fixed_same <- daily_carry(fixed_prep, fixed_prep, fixed_u, new_normals = numeric(0))
+stopifnot(max(abs(fixed_same$upars - fixed_u)) < 1e-13)
+
+# Periodic GP carry and wrong new_normals length are refused cleanly.
+per_group <- builders$periodic
+per_prep <- prepare(per_group$stan_data, per_group$data$delay_params_sample)
+per_u <- per_group$points[[1]]$stan_q
+refused(daily_carry(per_prep, per_prep, per_u, new_normals = numeric(0)))
+refused(daily_carry(m32_prep, m32_next_prep, m32_u, new_normals = c(0.1, 0.2)))
+refused(coord_layout(secondary_prepared))
+cat("DAILY_CARRY_PACKAGE_PASS mean_log_R_diff", format(mean_log_diff, digits = 3), "\n")

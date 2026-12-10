@@ -1,0 +1,40 @@
+{
+  "generator": "inst/dev/rk/package/vendor_daily.sh",
+  "package": "EpiNow2",
+  "name": "rk_daily",
+  "reactivekernels": {
+    "version": "0.1.614",
+    "rkppl_version": "0.1.393",
+    "commit": "22efaccbd0984e0327ce4de2b8f2ff7f4df8639a",
+    "dirty": false
+  },
+  "entries": [
+    "epinow2_coordinate_layout",
+    "epinow2_daily_carry_rotation",
+    "epinow2_daily_carry_recentre"
+  ],
+  "sources": [
+    {
+      "path": "inst/dev/rk/generated/daily.jl",
+      "sha256": "ebf4651317d448e829e8b63ef3d94c421257a39f652dbb3ef31059b190e9dc0e",
+      "last_commit": "0675ebb963237b0e0fea1deae7d86387b8766166"
+    },
+    {
+      "path": "inst/dev/rk/generated/primary.jl",
+      "sha256": "f11e54f4432cc8913d25940d4341638d20636978a7e460fb9ee1566893701ebd",
+      "last_commit": "ae12be834bdeeab7596ab9f54fda62208c9e49fc"
+    },
+    {
+      "path": "inst/dev/rk/package/emit_daily.jl",
+      "sha256": "5e0df1ca6f943ab4ae34c6c158d4ba1b9e19d6646d4d78c65ce28b6ba3af2620",
+      "last_commit": "0675ebb963237b0e0fea1deae7d86387b8766166"
+    }
+  ],
+  "files": {
+    "inst/rk/DAILY_NOTICE": "f40a53c73816af45688d1cb5c1a95c57363deb31cf076fde73eb1d7aa7489e98",
+    "src/rk_daily.cpp": "89514e0bbad0b07819690194860ba6c304b31ecdd62807a8843e6e941576f27f",
+    "src/rk_daily.h": "3bd2ae8c6924e0fad49d6718783ef0ed19a7cbc0f029342279f7206eac54793a",
+    "src/rk_daily_bindings.c": "d861a0111be2899c692ae6e9a27f26cd9a11229b97aad1ccd67a46c04d8d16f5",
+    "src/rk_daily_exports.cpp": "b24790bb581fe565577ac72f28996aafd8fda07c84e574fab15ce48e7e099d19"
+  }
+}

@@ -64,17 +64,19 @@ end
 @kernel gp_shift_generator(n0::Int64, L0::Float64, n1::Int64,
     L1::Float64) = begin
     generator = begin
-        a0 = (n0 + 1) / 2 - L0 * (n0 - 1) / 2
-        a1 = (n1 + 1) / 2 - L1 * (n1 - 1) / 2
-        lambda = (L0 * (n0 - 1)) / (L1 * (n1 - 1))
-        mu = (a0 - a1) / (L1 * (n1 - 1))
         out = zeros(2)
-        if abs(lambda - 1) < 1e-12
-            out[1] = -mu
-        else
-            kappa = log(lambda)
-            out[1] = kappa * mu / (1 - lambda)
-            out[2] = -kappa
+        if n0 > 1 && n1 > 1 && L0 > 0.0 && L1 > 0.0
+            a0 = (n0 + 1) / 2 - L0 * (n0 - 1) / 2
+            a1 = (n1 + 1) / 2 - L1 * (n1 - 1) / 2
+            lambda = (L0 * (n0 - 1)) / (L1 * (n1 - 1))
+            mu = (a0 - a1) / (L1 * (n1 - 1))
+            if abs(lambda - 1) < 1e-12
+                out[1] = -mu
+            else
+                kappa = log(lambda)
+                out[1] = kappa * mu / (1 - lambda)
+                out[2] = -kappa
+            end
         end
         out
     end
@@ -294,10 +296,10 @@ end
                 scale_at += dst_layout[b]
             end
             log_scale = carried[scale_at]
+            z_offset = z_at - src_layout[7] - 1
             for j in (src_layout[7] + 1):dst_layout[7]
-                total += -0.5 * new_normals[z_at]^2 - half_log_two_pi -
+                total += -0.5 * new_normals[z_offset + j]^2 - half_log_two_pi -
                     log_scale
-                z_at += 1
             end
         end
         total

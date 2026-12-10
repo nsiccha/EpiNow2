@@ -187,19 +187,29 @@ GCC 15.2, running no fits or chains:
   valid call after each returned the same result.
 - **Binary isolation.** The binary package installed and passed the same
   checks in a separate network namespace, with compilers and generation
-  tools blocked. Its shared library has SHA-256 `e849a834…`.
-- **Registration.** The loaded binary registers the fourteen compiled
+  tools blocked. Its shared library has SHA-256 `371cceed…`.
+- **Registration.** The loaded binary registers seventeen compiled
   routines (for `epinow2` the density, gradient, data and the seven
   trajectories; for `epinow2_secondary` the density, gradient, data and the
-  secondary series), disables dynamic symbol lookup and exports nothing
-  beginning with `.rk_`.
+  secondary series; and the three daily-carry routines `coordinate_layout`,
+  `daily_carry_rotation` and `daily_carry_recentre`), disables dynamic symbol
+  lookup and exports nothing beginning with `.rk_`.
+- **Daily carry (`src/rk_daily.*`).** Generated from `generated/daily.jl` at
+  RK `22efaccbd` (0.1.614) by `vendor_daily.sh` (`DAILY_VENDOR_VERIFY_PASS 5
+  files`, `src/rk_daily.cpp` `89514e0b…`, 262,661 B). Needs no derivative and
+  compiles directly as C++17 with 0 `-Wall -pedantic -Werror` warnings on GCC
+  15.2, Clang 21 and Clang 22. `check_installed.R` (`DAILY_CARRY_PACKAGE_PASS
+  mean_log_R_diff 3.85e-17`) and `evidence/daily/check_installed_carry.R`
+  (London 32-day layouts + `max_point_err = 3.50e-15`, `max_log_new_err = 0`,
+  `max_p0_err = 0`) pass on the installed package and in binary isolation.
 - **Reproducibility.** A fresh `vendor.sh ... --verify` run reproduced
   `kernel.c` (`f9675b12…`), `kernel.h` (`9d919cc5…`), the bindings, notices
   and licences byte-for-byte. `vendor.py --verify-against` reported a
-  difference only in `export.artifacts` because `export.py` embeds the
-  timestamped output directory path in `translation-unit.ii` and the three
-  `.ll` intermediates (identical byte-for-byte once that path is
-  substituted; reported as ReactiveKernels snag `ran-epinow2-s-ve-ac5c98bb`).
+  difference only in `export.artifacts` because `export.py` at RK `0131568fe`
+  embedded the timestamped output directory path in `translation-unit.ii` and
+  the three `.ll` intermediates (identical byte-for-byte once that path is
+  substituted; fixed upstream in RK 0.1.616 `7b52db6d7`, snag
+  `ran-epinow2-s-ve-ac5c98bb`).
 - **The whole package.** `R CMD check --as-cran` on the vignette-built
   archive (`R CMD build --no-manual`, 8 built vignettes, reusing the
   `build_check.sh` install) finished with no errors, no warnings and five
@@ -218,14 +228,15 @@ GCC 15.2, running no fits or chains:
 
 | Artefact | Bytes |
 | --- | ---: |
-| Source archive, with vignettes (`R CMD build --no-manual`) | 3,930,216 |
-| Source archive, without vignettes (`build_check.sh`) | 3,565,013 |
-| Binary archive | 7,314,948 |
-| Installed package | 14,447,841 |
-| Shared library | 10,499,336 |
+| Source archive, with vignettes (`R CMD build --no-manual`) | 3,984,532 |
+| Source archive, without vignettes (`build_check.sh`) | 3,618,199 |
+| Binary archive | 7,374,603 |
+| Installed package | 14,572,346 |
+| Shared library | 10,609,960 |
 | `src/rk_kernel.c` | 17,148,931 |
+| `src/rk_daily.cpp` | 262,661 |
 
-The vignette-built source archive is 3,930,216 bytes (3.93 MB), over 1 MB
+The vignette-built source archive is 3,984,532 bytes (3.98 MB), over 1 MB
 below CRAN's 5,000,000-byte note threshold, down from 6,109,909 bytes before
 PHI coalescing (todo `0g9log9`). `rk_kernel.c` shrinks from 40,938,120 to
 17,148,931 bytes (1,496,211 bytes at `gzip -9`, down from 2,871,491).

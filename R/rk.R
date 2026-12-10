@@ -310,3 +310,210 @@
   inputs <- .rk_at(prepared, upars)
   lapply(entries[which], function(entry) entry(inputs))
 }
+
+# Coordinate block names of the compiled estimate_infections program, in the
+# order coordinate_layout (inst/dev/rk/generated/daily.jl) returns them.
+.rk_coordinate_blocks <- c(
+  "day_of_week_simplex", "params", "eta", "R_mean",
+  "initial_infections", "bp_sd", "bp_effects", "delay_params",
+  "delay_np_est_raw"
+)
+
+# Fields that must agree between the source and destination days of a daily
+# carry (same checks as inst/dev/rk/evidence/daily/carry.jl).
+.rk_carry_shared_fields <- c(
+  "week_effect", "gp_on", "gp_type", "estimate_r", "gp_stationary",
+  "gp_future_fixed", "seeding_time", "gp_fixed_from", "bp_prior_sd",
+  "params_lower", "params_upper", "delay_params_lower", "delay_np_est_alpha"
+)
+
+#' Coordinate layout of a prepared compiled estimate_infections model
+#'
+#' Calls the compiled `coordinate_layout` kernel so callers read block sizes,
+#' names and coordinate order as data instead of hard-coding positions.
+#'
+#' @param prepared The result of `.rk_prepare()` for `"estimate_infections"`.
+#' @return A list with `blocks` (named integer vector of the nine block lengths
+#'   in RK order), `starts` (1-based start index of each non-empty block in RK
+#'   order, `NA_integer_` when empty), `rk_names` and `stan_names` (per-element
+#'   coordinate labels in RK and Stan orders), `order` (RK-to-Stan index map),
+#'   and `n` (total unconstrained dimension).
+#' @keywords internal
+#' @noRd
+.rk_coordinate_layout <- function(prepared) {
+  if (!identical(prepared$model, "estimate_infections")) {
+    stop("coordinate layout is only defined for estimate_infections")
+  }
+  d <- prepared$inputs
+  lengths <- as.integer(.rk_epinow2_coordinate_layout(list(
+    week_effect = d$week_effect,
+    n_params = length(d$params_lower),
+    gp_on = d$gp_on,
+    gp_type = d$gp_type,
+    gp_M = d$gp_M,
+    estimate_r = d$estimate_r,
+    bp_n = d$bp_n,
+    n_delay_params = length(d$delay_params_lower),
+    n_delay_np_est = length(d$delay_np_est_alpha)
+  )))
+  names(lengths) <- .rk_coordinate_blocks
+  n <- sum(lengths)
+  if (n != length(prepared$order)) {
+    stop(
+      "compiled coordinate layout length (", n, ") does not match ",
+      "prepared order (", length(prepared$order), ")"
+    )
+  }
+  ends <- cumsum(lengths)
+  starts <- ends - lengths + 1L
+  starts[lengths == 0L] <- NA_integer_
+  names(starts) <- .rk_coordinate_blocks
+  rk_names <- unlist(Map(function(block, k) {
+    if (k == 0L) {
+      character()
+    } else if (k == 1L) {
+      block
+    } else {
+      paste0(block, "[", seq_len(k), "]")
+    }
+  }, .rk_coordinate_blocks, lengths), use.names = FALSE)
+  stan_names <- character(n)
+  stan_names[prepared$order] <- rk_names
+  list(
+    blocks = lengths,
+    starts = starts,
+    rk_names = rk_names,
+    stan_names = stan_names,
+    order = prepared$order,
+    n = n
+  )
+}
+
+#' Number of new coordinates added by carrying from one day to a later day
+#'
+#' @param src,dst Prepared `"estimate_infections"` models from `.rk_prepare()`.
+#' @return Non-negative integer count of standard normal draws required by
+#'   `.rk_daily_carry()`.
+#' @keywords internal
+#' @noRd
+.rk_daily_carry_n_new <- function(src, dst) {
+  a <- .rk_coordinate_layout(src)$blocks
+  b <- .rk_coordinate_layout(dst)$blocks
+  n_new <- (b[["eta"]] - a[["eta"]]) +
+    (b[["bp_sd"]] - a[["bp_sd"]]) +
+    (b[["bp_effects"]] - a[["bp_effects"]])
+  if (n_new < 0L) {
+    stop("destination day has fewer coordinates than source day")
+  }
+  as.integer(n_new)
+}
+
+#' Carry an unconstrained draw from an earlier day's model to a later day's
+#'
+#' Executes the unit-Jacobian daily carry compiled from
+#' `inst/dev/rk/generated/daily.jl`: FFT basis rotation and prior draws for
+#' added coordinates (`daily_carry_rotation`), `R` evaluation on both days, and
+#' log-R re-centring (`daily_carry_recentre`). Accepts and returns unconstrained
+#' coordinates in Stan's order, matching `.rk_log_prob()`.
+#'
+#' @param src,dst Prepared `"estimate_infections"` models from `.rk_prepare()`.
+#' @param upars Unconstrained draw of `src` in Stan's coordinate order.
+#' @param new_normals Optional standard normal vector of length
+#'   `.rk_daily_carry_n_new(src, dst)`; drawn via `stats::rnorm()` if `NULL`.
+#' @param lp_src Optional log density of `src` at `upars`; computed via
+#'   `.rk_log_prob(src, upars)` when `NULL`.
+#' @param max_terms Maximum Taylor terms for the matrix-free `exp(G)` rotation.
+#' @return A list with `upars` (carried point in Stan's order for `dst`),
+#'   `log_new` (log prior density of the added coordinates), `p0` (exact
+#'   proposal log density `lp_src + log_new`), `lp_src`, and `new_normals`.
+#' @keywords internal
+#' @noRd
+.rk_daily_carry <- function(src, dst, upars, new_normals = NULL,
+                            lp_src = NULL, max_terms = 400L) {
+  if (!identical(src$model, "estimate_infections") ||
+    !identical(dst$model, "estimate_infections")) {
+    stop("daily carry is only defined for estimate_infections")
+  }
+  s <- src$inputs
+  d <- dst$inputs
+  for (field in .rk_carry_shared_fields) {
+    if (!identical(s[[field]], d[[field]])) {
+      stop("source and destination days differ in ", field)
+    }
+  }
+  n_new <- .rk_daily_carry_n_new(src, dst)
+  if (is.null(new_normals)) {
+    new_normals <- stats::rnorm(n_new)
+  } else if (!is.numeric(new_normals) || length(new_normals) != n_new ||
+    any(!is.finite(new_normals))) {
+    stop("new_normals must be a finite numeric vector of length ", n_new)
+  } else {
+    new_normals <- as.numeric(new_normals)
+  }
+  src_inputs <- .rk_at(src, upars)
+  u_src <- src_inputs$unconstrained
+  rot <- .rk_epinow2_daily_carry_rotation(list(
+    unconstrained = u_src,
+    new_normals = new_normals,
+    week_effect = s$week_effect,
+    n_params = length(s$params_lower),
+    gp_on = s$gp_on,
+    gp_type = s$gp_type,
+    estimate_r = s$estimate_r,
+    gp_stationary = s$gp_stationary,
+    gp_future_fixed = s$gp_future_fixed,
+    seeding_time = s$seeding_time,
+    gp_fixed_from = s$gp_fixed_from,
+    n_delay_params = length(s$delay_params_lower),
+    n_delay_np_est = length(s$delay_np_est_alpha),
+    bp_prior_sd = s$bp_prior_sd,
+    max_terms = as.integer(max_terms),
+    src_gp_M = s$gp_M,
+    src_gp_L = s$gp_L,
+    src_n_time = s$n_time,
+    src_n_centre = s$n_centre,
+    src_bp_n = s$bp_n,
+    dst_gp_M = d$gp_M,
+    dst_gp_L = d$gp_L,
+    dst_n_time = d$n_time,
+    dst_n_centre = d$n_centre,
+    dst_bp_n = d$bp_n
+  ))
+  if (any(is.nan(rot$carried)) || is.nan(rot$log_new)) {
+    stop(
+      "daily carry failed: incompatible days, unsupported model ",
+      "(periodic GP or estimate_r == 0), or rotation did not converge"
+    )
+  }
+  src_R <- .rk_epinow2_R(src_inputs)
+  dst_inputs <- d
+  dst_inputs$unconstrained <- rot$carried
+  dst_R <- .rk_epinow2_R(dst_inputs)
+  recentred <- .rk_epinow2_daily_carry_recentre(list(
+    carried = rot$carried,
+    src_R = src_R,
+    dst_R = dst_R,
+    src_n_centre = s$n_centre,
+    week_effect = s$week_effect,
+    n_params = length(s$params_lower),
+    gp_on = s$gp_on,
+    gp_type = s$gp_type,
+    dst_gp_M = d$gp_M
+  ))
+  out_upars <- numeric(length(dst$order))
+  out_upars[dst$order] <- recentred
+  if (is.null(lp_src)) {
+    lp_src <- .rk_epinow2_lp(src_inputs)
+  } else if (!is.numeric(lp_src) || length(lp_src) != 1L || !is.finite(lp_src)) {
+    stop("lp_src must be a single finite number")
+  } else {
+    lp_src <- as.numeric(lp_src)
+  }
+  list(
+    upars = out_upars,
+    log_new = rot$log_new,
+    p0 = lp_src + rot$log_new,
+    lp_src = lp_src,
+    new_normals = new_normals
+  )
+}
