@@ -1,9 +1,11 @@
 /* RK_CPP_THIRD_PARTY_NOTICE
 The Fourier transforms of this source are pocketfft's (https://github.com/mreineck/pocketfft,
 branch cpp, commit 2b80f5e8f323e5c5f5aa8f4f579265d9c364728d), whose header pocketfft_hdronly.h
-follows with one change: its handle_fatal_error, which pocketfft built without
+follows with two changes. Its handle_fatal_error, which pocketfft built without
 exceptions calls on a failure, executes a trap instruction instead of printing to
-stderr and calling abort().
+stderr and calling abort(). Its sincos_2pibyn computes the angle of its twiddle
+factors in their own precision (double for float and double transforms) instead
+of long double.
 
 This file is part of pocketfft.
 
