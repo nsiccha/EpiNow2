@@ -103,15 +103,15 @@ on `BayesianRegressionModels.jl`'s ReactiveKernels backend (`RKBRMI`) and its
      `1.0 * obs[i - 1]` C++ type-unification edits; items 1, 4, 5, and 6 ran on
      the final committed `brm_models.jl`.
 
-## Scope boundary and follow-up
+## Export requirements
 
-This increment adds the `@brm` declarations and verification receipts under
-`inst/dev/rk/` only. It does **not** alter `generated/primary.jl`, the vendored
-C kernel (`src/epinow2.c`, `package/vendor.sh`), or any exported R API.
-Re-vendoring EpiNow2's compiled C kernel from `brm_models.jl` (and checking the
-4-GP shared-TU CRAN archive size against the 5 MB ceiling) is tracked as a
-separate follow-up waiting on three upstream BRM `cpp_entry` snags:
+BRM 0.2.548 supports C++ export of the HSGP terms. Version 0.2.549 adds
+the default `family_by` priors and observations. BRM 0.2.568 requires
+ReactiveKernels 0.1.672 or later for the weekly random walk's nested row
+indices. Static gradients through these inputs need an LLVM 21 Enzyme
+plugin built from libEnzyme `f9225657` or later.
 
-- `BayesianRegressionModels/snags/rkbrmi-hsgp-cpp-0e2a48e0`
-- `BayesianRegressionModels/snags/rkbrmi-rw-cpp-en-cdf08b45`
-- `BayesianRegressionModels/snags/rkbrmi-family-by-81276f59`
+The results above cover the stated revisions and entry points. The
+[package checks](../../package/README.md) cover the vendored C kernel
+in `src/rk_kernel.c`. The browser module has its own
+[runtime checks](../../browser/README.md).

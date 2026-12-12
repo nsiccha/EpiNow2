@@ -1362,11 +1362,12 @@ Data-free `@brm` builder for EpiNow2's `estimate_secondary` model.
 - `obs_family = :data` (default): selects Poisson (`observation_family == 0`) or
   NegativeBinomial2 (`observation_family == 1`) at runtime via BRM's `family_by`,
   serving all 20 upstream Stan reference groups from one declaration.
-  Pass `:negbin` or `:poisson` to fix the observation family statically (required
-  for `jax_source` / `cpp_entry` until BRM `rkbrmi-family-by-81276f59` lands).
+  Pass `:negbin` or `:poisson` to fix the observation family statically.
 - `prior_dispatch = :family_by` (default): declares `params` through `family_by`.
-  Pass `:split` to split `params` by prior family (`LogNormal`, `Gamma`, `Normal`)
-  with zero `family_by` calls (enables `jax_source` and `cpp_entry` today).
+  Pass `:split` to group parameters by prior family.
+
+BRM 0.2.549 added `jax_source` and `cpp_entry` support for both uses of
+`family_by` in the default declaration.
 """
 function epinow2_secondary_model(; obs_family::Symbol = :data,
                                    prior_dispatch::Symbol = :family_by)
@@ -1398,10 +1399,10 @@ Data-free `@brm` builder for EpiNow2's `estimate_infections` model.
   to fix the physical approximation interval for next-day IS carry.
 - `obs_family ∈ (:data, :negbin, :poisson)`, `prior_dispatch ∈ (:family_by, :split)`,
   and `rt_family ∈ (:auto, :data, :lognormal, :gamma, :normal)`:
-  defaults (`:data` / `:family_by`) serve all 118 Stan reference groups; setting
-  `obs_family = :negbin` (or `:poisson`) and `prior_dispatch = :split` emits zero
-  `family_by` calls so `jax_source` emits a standalone Python/JAX module
-  (verified with `jax.jit`, `jax.grad`, and `jax.vmap`) today.
+  the defaults use `family_by` to select the observation, parameter and initial
+  Rt distributions from the data. BRM 0.2.549 added `jax_source` and `cpp_entry`
+  support for these selections. For C++ export of the weekly random walk use
+  ReactiveKernels 0.1.672 or later.
 """
 function epinow2_infections_model(; gp::Symbol = :matern32,
                                     mode::Symbol = :renewal,

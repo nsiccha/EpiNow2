@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Regenerate the daily-carry C++17 source, R bindings, Rcpp registration,
 # third-party notice and provenance shipped in src/ and inst/rk/ from
-# inst/dev/rk/generated/daily.jl at one ReactiveKernels (>= 0.1.609) commit.
+# inst/dev/rk/generated/daily.jl at one ReactiveKernels commit. Version 0.1.620
+# removes calls to stderr and abort from the generated pocketfft code.
 #
 # Usage, from the worktree root:
 #   vendor_daily.sh ENV RK_DIR [--verify]
-#   ENV     Julia environment with ReactiveKernels (>= 0.1.609),
-#           ReactiveKernelsPPL and AbstractFFTs from RK_DIR
+#   ENV     Julia environment with ReactiveKernels (>= 0.1.620) from RK_DIR,
+#           ReactiveKernelsPPL and AbstractFFTs
 #   RK_DIR  that clean ReactiveKernels checkout
 set -euo pipefail
 ENV=$(realpath "${1:?Julia environment}")
