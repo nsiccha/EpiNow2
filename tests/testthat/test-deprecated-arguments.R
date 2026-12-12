@@ -45,6 +45,7 @@ test_that("estimate_secondary warns for arguments that have no effect", {
     ))
   }
   expect_interval_guidance(expect_ignored(CrIs = 0.5))
+  expect_ignored(CrIs = 1.5)
   expect_ignored(model = NULL)
   expect_ignored(weigh_delay_priors = TRUE)
 })
