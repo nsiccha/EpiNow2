@@ -1,0 +1,447 @@
+{
+  "schema": 1,
+  "prepared_at": "2026-12-12T21:39:34Z",
+  "line": {
+    "repo": "nsiccha/EpiNow2",
+    "ref": "dogfood",
+    "sha": "204e3de31eeb4920187f589c4fde19758f377271"
+  },
+  "upstream": {
+    "repo": "epiforecasts/EpiNow2",
+    "ref": "main",
+    "sha": "d9d40241301642ed42d76302924bd995ef42a6d5"
+  },
+  "problems": [
+    {
+      "id": "joint-draws",
+      "title": "Preserve joint posterior samples",
+      "summary": "Posterior extraction must keep the original draw correspondence across variables.",
+      "role": "fix",
+      "upstream_refs": [
+        {
+          "url": "https://github.com/epiforecasts/EpiNow2/pull/1714",
+          "relation": "related"
+        }
+      ],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "91da653686fa2e9418703c8cdb7deedd88b70dcd"
+        ],
+        "commits": []
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "204e3de31eeb4920187f589c4fde19758f377271",
+          "tests": [
+            "Selected tests in tests/testthat/test-extract_posterior_samples.R"
+          ],
+          "result": "passed",
+          "detail": "31 checks passed with the R source loaded directly. No Stan model was compiled."
+        }
+      ]
+    },
+    {
+      "id": "compiled-gp",
+      "title": "Compare compiled GP and count likelihoods",
+      "summary": "The experimental evaluator and reference fixtures compare gradients and predictions across native and portable code generation, including fixed-dispersion count data.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "6d2f989f3cf9219b9e89eaf409e3348ccd0837db",
+          "c1c5cae70c304be005f3cac641765a8411d1e47d",
+          "93edc6d84f039eb0bd3780e9c286c4b45c952c15",
+          "b2e09a53f2199d1d6ed032dfa1ca9abd423bc22e",
+          "9f10226020c68d587509e9ad81cd50e1b54c18bf",
+          "5f788de7ab5d5076f47d53c991816eb134e652d8",
+          "1d0974ea0309799ef09d1da95f5e15e126db25ae",
+          "057aa4381b87196b65ebcdcce2142151446173c4",
+          "f915e77a71ad3d0baaa3c931da226cd068fbeaa5",
+          "b203b6d01ebb8fe9f826200c3913c9dfcf3e01f8",
+          "3f4da5aa17ad10eb7ec25aef6220dde68882af27",
+          "8c5d51e6db548f8627f8361f443284e50bc7bbb5",
+          "adf0845021eec4e8211a27709f3c3d7d750a162e",
+          "ff32ec83c8a484c2d3bd2a65a45b90a4b305108e",
+          "616a4159cbfabac24705ea4641a831f792145512",
+          "4c6d436095ca0b17a4390ec9006784ce22c71d2e",
+          "2a0a46f6ac6b2dabae0aa3a10f8e03faca432b75",
+          "81a7e6cb0874933f98230007f2725ff96f4c0639",
+          "10e9035693c8bc8c500610cac4f3a2f54e456242",
+          "c8b0e753a238a6c1e58a2861dd860b2801280f4f",
+          "0ecfc500920b35a4db814194e0388e704f621de5",
+          "5044d86def1333b80329db4583f0ee3b63effbeb",
+          "c3147354f5f9697b185131b8780f6e7f1d6e2f10",
+          "2c72a11cc8d757d33fcac8c84bb1e3081c419f4c",
+          "bac02faea92e2c5cc5e6e7263845c5052f92cc6c",
+          "26d9c18a9ad2d2a11c161b0bbf4ff908a1ebe401",
+          "089d4423d8c28f069eb87b343b35303291450c13",
+          "876cbdf07bce8bbd628a7383bba953906cd2cd89",
+          "771d5ac6d66d07d84d0ea87713e0071f0c20705e",
+          "70e2c566728ef4912cf9b45805ff8551f9082318",
+          "baea85d4d8d3eac903e85f1d18a5e48a8da7c68c",
+          "738b08befcfd0ac795c01a92511a41320f71a474",
+          "d98dea36a9028a5ba4af3c7ed417d2becc8bb549",
+          "a8987c6344322bf65c83d5c3e254c6598a1dc638",
+          "4c604dc41023942b551cfd79d6dcdf2cb26a67b6",
+          "1621aab1e6fd1f63b2d34655057e5d8fd135f37a",
+          "f63cabecfd3f174b1fd665f70f28e42148748623",
+          "f30e74164ac8d6364e649da4af8270bf743c2eef",
+          "757f7657993328b97370fa00ca44eed19dbd508d",
+          "1cbc4fe5c8fd6be42f348c617e96e13a4fbfd335",
+          "ec9d747acf4b6ab1fe300add730e597b12eb842e",
+          "5044411fcb4d0c3e142f50d24250cdba61e5b340",
+          "0b55c450ac7d8d241471bfb9104faaa88e208d5a",
+          "b73bfe4e53e194b40e2ad7f387fd86810c1a99ad",
+          "648346c03b59bfeb6b71bd30ab4339031a6e7484"
+        ],
+        "commits": []
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "204e3de31eeb4920187f589c4fde19758f377271",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "component-weights",
+      "title": "Assign delay prior weights to each component",
+      "summary": "Flattening a composite delay can assign a prior weight to the wrong component.",
+      "role": "fix",
+      "upstream_refs": [
+        {
+          "url": "https://github.com/epiforecasts/EpiNow2/issues/1671",
+          "relation": "reports"
+        }
+      ],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "ad4e5cf89e92241444df9b0c05c9b69be5d8ceba",
+          "696a86d54dc9fe9fe38d3243593dc3774405e606"
+        ],
+        "commits": []
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "204e3de31eeb4920187f589c4fde19758f377271",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "reporting",
+      "title": "Validate the reporting model",
+      "summary": "The shared graph and its packaged evaluator need matching dispersion, weekday and reporting-fraction effects.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "c76c8b9d19cc3bb02ab97f01baf4586d7cd3401c",
+          "e535743aa9db1b10762dd3cb8cf2f802024d2878",
+          "4137bc5fb3b7576318fd7b0042ca837f194a6b6d",
+          "7f7d1daea12a5ab557c590a569c82c0bc7ebb715",
+          "d5f12196841b38d2f82ed7939c53ddb605545860",
+          "e5a7c4e2b9eb7260579ff97bf7d64cbe731cb587",
+          "4b5b09eca3880e4a221d430e0cf17ad3b1ba5344",
+          "ebd9a444a61e532dd4e1c431633d9f54b1fc0f6b",
+          "bc9d781a1540af6578fef2de2b6b0245446b7888",
+          "29ada0218562c9a93953a124b113ae60367abe7e",
+          "267199d3c556201368c5496a10891a17f68a39e3",
+          "f692bdaae75d54ed31262a9bf1a07d4e10092f27",
+          "b828428cd5e7bc839c0ecb040d79e4588bf93a6a",
+          "2117ca2eb0751ff4c9906048dd73b317d02c7608",
+          "f4d09314e7e4306491cb16a19d5e4098facb71c6",
+          "591241f239e11ef9b4053556bc2d786f76333deb"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "compiled-gp"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "204e3de31eeb4920187f589c4fde19758f377271",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "ragged-delays",
+      "title": "Represent nonparametric reporting delays",
+      "summary": "The reference model uses ragged delays, truncation and accumulation across missing days. The evaluator and acceptance fixtures follow the same layout.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "18931e909db0b918b97e94c82044e02538916bf4",
+          "cbc90c467dd10639f84ba06114ddeadcdeced282",
+          "713a75a843a408577efd192e9cd03b228146b224",
+          "09e9770ac8333a12c082c333e92f1f743c8274f1",
+          "e300077f5f47c63c8ce74fee2b5237020e108a75",
+          "d092dd6d160f4d107b8d43ebaae357239d50fda7",
+          "554a3eee055d92aa4639d4d5e76d568cce1c9ba3",
+          "7422aec12ce323e4bb6a170e3ff63a5a7b48acdf",
+          "55ac35cad8518b873f9ce2c4cd4723b3ce49d836",
+          "c112f7d9a08b06b33500667925e2f1e699488784",
+          "0179d32fab77b0d02cdf6ffe5bc8a1acb5f5bd7d",
+          "5714aa52beec3c234b0715735c9919548c48b9a0"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "reporting"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "204e3de31eeb4920187f589c4fde19758f377271",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "mixed-delays",
+      "title": "Combine parametric and nonparametric delays",
+      "summary": "The graph needs compatible GP coefficients and delay conventions across lognormal, gamma and Weibull components.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "f02c64893ddf1b906f7171c467b09a1b2a1a09d6",
+          "2375950a15f2aa9fd05ba773555cf038cd6f968d",
+          "75a6fc1d5dd6e9d5feffc9fedd43cd002e87a64d",
+          "564706501337d387c80b8b83b0ea5b01efc6455c",
+          "20c99af46db2cb25e604a962819b8eeaf5c94e33",
+          "dc01db3cc4b3fce6eeda83eaf449cde53d72effe",
+          "b897c62db4a33974f173853cfd45665d7bdc83d6",
+          "ec7113f761e25579586529046e59d4adfe6bf2da"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "ragged-delays"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "204e3de31eeb4920187f589c4fde19758f377271",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "backcalc",
+      "title": "Support population adjustment and back-calculation",
+      "summary": "The evaluator needs to combine these model options with each delay representation.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "60fa919fd7894b520c6304921c2b9a131032e7fc",
+          "3669744a20748837b8a7952c2c6065986d1c6de1",
+          "284ef909d9ea9c1b1a4a5ddb5005673577a9cce6"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "mixed-delays"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "204e3de31eeb4920187f589c4fde19758f377271",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "depletion",
+      "title": "Stabilize susceptible depletion in the renewal gradient",
+      "summary": "Subtracting an exponential close to one loses precision. Upstream merged a related expm1 change in #1697.",
+      "role": "fix",
+      "upstream_refs": [
+        {
+          "url": "https://github.com/epiforecasts/EpiNow2/issues/1546",
+          "relation": "reports"
+        },
+        {
+          "url": "https://github.com/epiforecasts/EpiNow2/issues/1691",
+          "relation": "reports"
+        },
+        {
+          "url": "https://github.com/epiforecasts/EpiNow2/pull/1697",
+          "relation": "related"
+        }
+      ],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "f07726cb44fcc48b0114685fc6f0ae0cdf98a163"
+        ],
+        "commits": []
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "204e3de31eeb4920187f589c4fde19758f377271",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "gp-priors",
+      "title": "Compare GP priors and covariance kernels",
+      "summary": "The evaluator uses generic priors and verifies stable depletion with Matérn and periodic kernels.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "c9c4483e1918e2695f6d8ccc1af6263b606499da",
+          "a40e58382cc5e6086b184a9e836abeb68f9c8e5d",
+          "67ec7e2f454c6dee9fdf8b1cf03c0acf6d4ee2ae",
+          "78609e9e4c0c48a7a21ab54d75ff4d685c6a0f63",
+          "d45b33df0d65d1cabbaf612765be70d03d27fad5",
+          "ff559069ace6af8edf87b9cbbe4272d7b3d577db",
+          "bf43f7047aa268d1ad6e4d0f431960b265c3a934",
+          "1085baf632bddf2a6731d2f0bd31266f60c68cd2"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "backcalc",
+        "depletion"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "204e3de31eeb4920187f589c4fde19758f377271",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "smooth-cases",
+      "title": "Keep the initial missing-value replacement when smoothing cases",
+      "summary": "Smoothing can discard the initial replacement of missing values. Upstream addressed the same path in #1698.",
+      "role": "fix",
+      "upstream_refs": [
+        {
+          "url": "https://github.com/epiforecasts/EpiNow2/issues/1694",
+          "relation": "reports"
+        },
+        {
+          "url": "https://github.com/epiforecasts/EpiNow2/pull/1698",
+          "relation": "related"
+        }
+      ],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "46180970afcea73dd9ab3fb08562d266985fbb3e"
+        ],
+        "commits": []
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "204e3de31eeb4920187f589c4fde19758f377271",
+          "tests": [
+            "Selected tests in tests/testthat/test-create_shifted_cases.R"
+          ],
+          "result": "passed",
+          "detail": "2 checks passed with the R source loaded directly. No Stan model was compiled."
+        }
+      ]
+    },
+    {
+      "id": "grouped-dates",
+      "title": "Preserve dates and groups in observation preprocessing",
+      "summary": "Filtering leading zeros must preserve dates and group membership, including factor-valued grouping columns.",
+      "role": "fix",
+      "upstream_refs": [
+        {
+          "url": "https://github.com/epiforecasts/EpiNow2/issues/1695",
+          "relation": "reports"
+        },
+        {
+          "url": "https://github.com/epiforecasts/EpiNow2/issues/1585",
+          "relation": "reports"
+        },
+        {
+          "url": "https://github.com/epiforecasts/EpiNow2/pull/1696",
+          "relation": "related"
+        }
+      ],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "8fea3402a46188d48dacde13e7bf6ed4d67b40b2",
+          "7caacdf7bc4d54310b8109d4e1165a0e32670e3d",
+          "dbf783e473d8f33e703c383f42001367618da055"
+        ],
+        "commits": []
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "204e3de31eeb4920187f589c4fde19758f377271",
+          "tests": [
+            "Selected tests in tests/testthat/test-preprocessing.R"
+          ],
+          "result": "passed",
+          "detail": "22 checks passed with the R source loaded directly. No Stan model was compiled."
+        }
+      ]
+    }
+  ]
+}
