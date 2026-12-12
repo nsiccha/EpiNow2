@@ -23,11 +23,19 @@
 
 - Updated the developer RK checks to compare gradients directly with Stan
   now that both differentiate the same Newton steps.
-- `delay_opts()` and `gt_opts()` no longer print the `sd()` message from distspec about uncertain parameters when given an unconstrained distribution with uncertain parameters.
+- Updated the minimum version of `distspec` to 0.3.2. Fitting models,
+  printing distributions and calling `delay_opts()` or `gt_opts()` with
+  uncertain parameters no longer trigger the `sd()` message.
 - `epinow()` and `regional_epinow()` now expect `target_date` to be a `<Date>` rather than a character string. Passing a character string still works but is deprecated and triggers a warning.
 - Moved the probability distribution interface (`Gamma()`, `LogNormal()`, `NonParametric()`, `discretise()`, `get_pmf()`, `convert_to_logmean()`, `convert_to_logsd()`, and related functions) to the standalone `distspec` package, which EpiNow2 now depends on. These functions are attached when EpiNow2 is loaded, so existing code continues to work unchanged. They are also re-exported from EpiNow2 (deprecated) so that the `EpiNow2::` form keeps resolving; the re-exports will be removed in a future release.
 - Adapted the internal nonparametric-delay handling to `distspec`'s revised representation of estimated (Dirichlet-backed) distributions, which now hold their Dirichlet prior in `$pmf` rather than a separate `$estimated`/`$alpha` and a cached mean PMF. Behaviour for estimated nonparametric delays is unchanged.
-- `gt_opts()`, `delay_opts()` and `trunc_opts()` gain a `default_cdf_max` argument: the CDF level to keep an unconstrained fixed distribution up to (default `0.999`, where `1` leaves it unbounded), following `distspec`'s `cdf_max` (EpiNow2 now requires `distspec` >= 0.2.0). The default can be set globally with `options(EpiNow2.cdf_max = ...)`. The previous `default_cdf_cutoff` argument (the tail probability to drop) is deprecated; a value `x` is equivalent to `default_cdf_max = 1 - x`.
+- Added `default_cdf_max` to `gt_opts()`, `delay_opts()` and `trunc_opts()`.
+  This sets the CDF level up to which an unconstrained fixed distribution
+  is retained, following `distspec`'s `cdf_max`. The default is `0.999` and
+  `1` leaves the distribution unbounded. Set the default globally with
+  `options(EpiNow2.cdf_max = ...)`. The previous `default_cdf_cutoff`
+  argument is deprecated. A tail probability of `x` is equivalent to
+  `default_cdf_max = 1 - x`.
 - Increased the default number of warmup iterations in `stan_sampling_opts()` from 250 to 500 to reduce intermittent non-convergence of individual chains.
 - Added tests for input checks, helpers and plot methods of `estimate_secondary()`, `estimate_dist()`, `simulate_infections()`, `forecast_infections()` and the data preprocessing functions.
 - Added tests for backend dispatch, logging set up and the `as_forecast_sample()` methods that use mocks rather than model fits, and installed scoringutils in the coverage workflow.
@@ -35,8 +43,10 @@
 - Added tests for summarising, formatting and reading back fitted and regional results.
 - `get_samples()` gains a `format` argument for the model classes backed by a Stan fit (`estimate_infections`, `epinow`, `estimate_secondary`, `estimate_truncation`): `"data.table"` (the previous default) or `"list"`, the raw list of arrays that `extract_samples()` used to return. `extract_samples()` is now deprecated in favour of `get_samples(..., format = "list")` and will become internal in a future release.
 - The README commits-since badge now tracks the latest release automatically.
-- The approximate Gaussian process settings can now be chosen from any lengthscale prior with fixed parameters and an analytic CDF, such as `Weibull()`, using the truncation-aware `quantile()` and `cdf()` from `distspec` (EpiNow2 now requires `distspec` >= 0.3.0).
-- EpiNow2 now requires `distspec` >= 0.3.2, so fits and printed distributions with uncertain parameters no longer show the message "Returning NA: this distribution has uncertain parameters".
+- Added support for choosing approximate Gaussian process settings from
+  any lengthscale prior with fixed parameters and an analytic CDF, such as
+  `Weibull()`, using the truncation-aware `quantile()` and `cdf()` from
+  `distspec`.
 - Renamed the Stan convolution index helpers to `xlen_conv_indices()` and `len_conv_indices()`, and the prior distribution error now names the allowed values.
 - Added the developer RK model's compiled density, gradient, data
   preparation and trajectories to the package as private C, generated with
