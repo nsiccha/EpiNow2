@@ -106,8 +106,11 @@ The released v1.9.0 initial-Rt Jacobian differs from this corrected main.
 lengths and zero counts. Density differences agree within 3.6e-15, and all
 three transformed arrays agree exactly with the compiled upstream model.
 
-Upstream uses an implicit-root derivative for `R_to_r`; this experiment uses
-ordinary Enzyme differentiation through the finite Newton iteration. The
+The archived Stan results at `5f089a4d` use an implicit-root derivative for
+`R_to_r`. Their gradient comparisons account for the difference from ordinary
+Enzyme differentiation through the finite Newton iteration. Since upstream
+`73a31f32`, Stan differentiates the same Newton steps. New comparisons in
+`check_reference.R` and the installed package use the gradients directly. The
 three upstream-minus-oracle first-coordinate differences are -5.44e-7,
 7.66e-6 and 2.46e-5. The evidence reports this distinction explicitly.
 The two additional runtime points differ by -4.50e-8 and 2.17e-6.

@@ -110,20 +110,21 @@ vignettes, installs it with the ordinary R toolchain and runs:
   fitting call. At three points each it records the package's own Stan
   model's density, gradient and transformed parameters, from zero-chain
   evaluators. [`attribute_builders.R`](attribute_builders.R) adds the R
-  oracle's `R_adj`, `gen_R` and `r`, and the established difference between
-  Stan's implicit-root growth gradient and the finite Newton iteration the
-  program differentiates. Both read the earlier interface's data layout
-  (`git show 194243bc^:R/rk.R`). Through `R/rk.R`, Stan minus the density
-  must be constant per configuration (spread below 1e-9), the gradient's
-  attribution residual below 5e-7 absolute and 2e-7 scaled, and the
-  trajectories within 1e-10 of Stan's or the oracle's.
+  oracle's `R_adj`, `gen_R` and `r`. Both read the earlier interface's data
+  layout (`git show 194243bc^:R/rk.R`). Stan and RK differentiate the same
+  Newton steps in `R_to_r()`, so compare their gradients directly in Stan
+  order. Rebuild the package and recapture the points after changing the
+  C++ headers. Through `R/rk.R`, Stan minus the density must be constant per
+  configuration (spread below 1e-9), the gradient differences below 5e-7
+  absolute and 2e-7 scaled, and the trajectories within 1e-10 of Stan's
+  or the oracle's.
 - **Secondary configurations.** `make_points.R` (evidence/secondary)
   captures the data of twenty `estimate_secondary()` configurations, the
   nine of stage 1 and the eleven of stage 2, and records the package's own
   Stan model's density, gradient and secondary series at three points
   each. Through `R/rk.R`, Stan minus the density must be constant per
-  configuration (spread below 1e-9), the gradient within 5e-7 absolute or
-  2e-7 relative of Stan's, and the secondary series within 1e-10.
+  configuration (spread below 1e-9), the gradient within 5e-7 absolute and
+  2e-7 scaled of Stan's, and the secondary series within 1e-10.
 - **Malformed input.** Nineteen malformed calls must each fail with an R
   error: for example a wrong parameter length, an empty basis, an
   unsupported prior family, an unknown model or trajectory, and sampled
