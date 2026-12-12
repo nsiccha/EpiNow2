@@ -140,3 +140,62 @@ The results above cover the stated revisions and entry points. The
 [package checks](../../package/README.md) cover the vendored C kernel
 in `src/rk_kernel.c`. The browser module has its own
 [runtime checks](../../browser/README.md).
+
+### C++ export diagnostics
+
+[emit_cpp.jl](emit_cpp.jl) binds one representative of each observed
+`(gp, mode)` combination and one secondary group. All 20 secondary groups
+use the same declaration. Each class contributes a sampler density and
+its static gradient, a data preparation entry and a trajectory entry.
+The [package emitter](../rkppl/emit_cpp.jl) writes the shared C++ source,
+header, R bindings, registration and Wasm bindings. `programs.tsv` lists the
+class names and the reference groups used to bind them.
+
+Run this example after resolving the environment above. Choose a fresh
+output directory so a failed run cannot be mistaken for an earlier build.
+
+```sh
+evidence=inst/dev/rk/evidence
+python3 "$evidence/rkppl/rkppl_points.py" "$build/points.jl"
+julia --startup-file=no --project="$build/env" "$evidence/brm/emit_cpp.jl" \
+  "$build/four" "$build/points.jl" epi_backcalc_exp_quad \
+  epi_backcalc_matern12 epi_backcalc_matern32 epi_backcalc_matern52 \
+  epinow2_secondary
+```
+
+Omit the class names to require all 17 infection classes and secondary.
+The defaults cover `epi_<gp>` for renewal, `epi_depletion_<gp>` and
+`epi_backcalc_<gp>` where the fixtures contain each combination.
+The script stops on an unsupported entry before writing the shared unit.
+It does not replace package files.
+
+With BRM 0.2.568 and ReactiveKernels 0.1.677, all 18 classes emitted the
+sampler and trajectory entries in separate probes. The data entry failed
+for all 11 renewal and depletion classes at `brm_fit_levels` and for
+periodic back-calculation at matrix concatenation. LLVM 21 Enzyme
+`f9225657` also refused the exponential-quadratic renewal density at a
+pointer store and the GP-off back-calculation density at an integer XOR.
+These failures prevent a complete C build and archive size check.
+
+The five classes in the example compiled together as one translation
+unit with the revisions above. The probe used Julia 1.10.12 with package
+precompile workloads disabled for ReactiveKernels, its distribution
+kernels and ReactiveKernelsPPL. The portable C export used LLVM CBE
+`b1f67b811`. Both GCC 15.2 and Clang 21.1.8 compiled the kernel without
+warnings under `-std=c11 -O2 -Wall -pedantic -Werror -fPIC` and linked
+it with `-Wl,--no-undefined -lm`. The kernel alone measured 21,546,840
+bytes (2,003,641 with `gzip -9n`). The Wasm module used the same
+`--matvec loop` backend and measured 1,465,246 bytes with no imports.
+
+The shared unit and separate exports passed fixed-point comparisons for
+all 20 secondary groups and nine back-calculation groups with the four
+non-periodic GP kernels (87 points in each runtime). The probes used the
+BRM coordinate mappings and generated bindings. The largest within-group
+change in the Stan log density offset was 5.82e-11 in R and 4.37e-11 in
+Node. The largest absolute gradient residual after the predicted
+correction was 1.75e-10 in both. The largest scaled difference from
+central differences in R was 8.72e-7. The trajectory checks covered
+`gen_R`, `infections` and `r` where supplied, and `secondary`.
+
+The remaining 109 infection groups, package installation, daily carry,
+browser fit and vignette-built archive checks need the complete export.
