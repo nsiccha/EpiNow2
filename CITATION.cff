@@ -111,7 +111,7 @@ references:
     orcid: https://orcid.org/0000-0001-8057-8037
   year: '2026'
   doi: 10.32614/CRAN.package.distspec
-  version: '>= 0.3.0'
+  version: '>= 0.3.2'
 - type: software
   title: 'checkmate: Fast and Versatile Argument Checks'
   notes: Imports
@@ -569,18 +569,6 @@ references:
   year: '2026'
   doi: 10.32614/CRAN.package.parallelly
 - type: software
-  title: 'progressr: An Inclusive, Unifying API for Progress Updates'
-  notes: Suggests
-  url: https://progressr.futureverse.org
-  repository: https://CRAN.R-project.org/package=progressr
-  authors:
-  - family-names: Bengtsson
-    given-names: Henrik
-    email: henrikb@braju.com
-    orcid: https://orcid.org/0000-0002-7579-5165
-  year: '2026'
-  doi: 10.32614/CRAN.package.progressr
-- type: software
   title: 'rmarkdown: Dynamic Documents for R'
   notes: Suggests
   url: https://pkgs.rstudio.com/rmarkdown/
@@ -623,44 +611,6 @@ references:
     orcid: https://orcid.org/0000-0003-3925-190X
   year: '2026'
   doi: 10.32614/CRAN.package.rmarkdown
-- type: software
-  title: 'scoringutils: Utilities for Scoring and Assessing Predictions'
-  notes: Suggests
-  url: https://doi.org/10.48550/arXiv.2205.07090
-  repository: https://CRAN.R-project.org/package=scoringutils
-  authors:
-  - family-names: Bosse
-    given-names: Nikos
-    email: nikosbosse@gmail.com
-    orcid: https://orcid.org/0000-0002-7750-5280
-  - family-names: Abbott
-    given-names: Sam
-    email: contact@samabbott.co.uk
-    orcid: https://orcid.org/0000-0001-8057-8037
-  - family-names: Gruson
-    given-names: Hugo
-    email: hugo.gruson+R@normalesup.org
-    orcid: https://orcid.org/0000-0002-4094-1476
-  - family-names: Funk
-    given-names: Sebastian
-    email: sebastian.funk@lshtm.ac.uk
-  year: '2026'
-  doi: 10.32614/CRAN.package.scoringutils
-- type: software
-  title: 'spelling: Tools for Spell Checking in R'
-  notes: Suggests
-  url: https://ropensci.r-universe.dev/spelling
-  repository: https://CRAN.R-project.org/package=spelling
-  authors:
-  - family-names: Ooms
-    given-names: Jeroen
-    email: jeroenooms@gmail.com
-    orcid: https://orcid.org/0000-0002-4035-0289
-  - family-names: Hester
-    given-names: Jim
-    email: james.hester@rstudio.com
-  year: '2025'
-  doi: 10.32614/CRAN.package.spelling
 - type: software
   title: 'testthat: Unit Testing for R'
   notes: Suggests
