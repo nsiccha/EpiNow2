@@ -8,8 +8,8 @@
 # 3. At points of real estimate_infections configurations, built by the
 #    package's own builders (builder_points.R, attribute_builders.R), the
 #    private R interface matches the package's Stan model: Stan minus the
-#    density is constant per configuration (spread < 1e-9), the gradient's
-#    attribution residual is below 5e-7 absolute and 2e-7 scaled, and the
+#    density is constant per configuration (spread < 1e-9), the gradient is
+#    within 5e-7 absolute and 2e-7 scaled of Stan's, and the
 #    trajectories are within 1e-10 of Stan's (R, infections, reports,
 #    obs_reports) or of the R oracle (R_adj, gen_R, r).
 # 4. At points of real estimate_secondary configurations, built by the
@@ -73,10 +73,19 @@ cat("DEVELOPER_BIT_IDENTITY_PASS", length(groups), "groups", points, "points\n")
 
 # 3. Builder configurations against the package's Stan model.
 builders <- readRDS(args[[3]])
-in_stan_order <- function(x, order) {
-  out <- numeric(length(x))
-  out[order] <- x
-  out
+# Both interfaces return gradients in Stan order. For infections, both
+# differentiate the Newton steps taken by R_to_r().
+check_gradient <- function(name, stan_gradient, gradient) {
+  if (is.null(stan_gradient)) {
+    stop("Missing Stan gradient for ", name, ". Recapture the points.")
+  }
+  stopifnot(
+    is.numeric(stan_gradient), length(stan_gradient) == length(gradient)
+  )
+  error <- abs(stan_gradient - gradient)
+  if (any(error > 5e-7) || any(error / (1 + abs(stan_gradient)) > 2e-7)) {
+    stop("gradient differs from Stan: ", name)
+  }
 }
 for (name in names(builders)) {
   group <- builders[[name]]
@@ -87,13 +96,7 @@ for (name in names(builders)) {
     result <- log_prob(prepared, point$stan_q, gradient = TRUE)
     stopifnot(identical(log_prob(prepared, point$stan_q), result$value))
     offsets <- c(offsets, point$value - result$value)
-    stan_gradient <- in_stan_order(point$gradient, group$order)
-    attribution <- in_stan_order(point$growth_attribution, group$order)
-    residual <- stan_gradient - result$gradient - attribution
-    if (max(c(0, abs(residual))) > 5e-7 ||
-      max(c(0, abs(residual) / (1 + abs(stan_gradient)))) > 2e-7) {
-      stop("gradient differs from Stan: ", name)
-    }
+    check_gradient(name, point$stan_gradient, result$gradient)
     paths <- trajectories(prepared, point$stan_q)
     for (port in c("R", "infections", "reports", "obs_reports")) {
       if (scaled(paths[[port]], as.numeric(point$trajectories[[port]])) >
@@ -134,11 +137,7 @@ for (name in names(secondary)) {
     result <- log_prob(prepared, point$stan_q, gradient = TRUE)
     stopifnot(identical(log_prob(prepared, point$stan_q), result$value))
     offsets <- c(offsets, point$stan_value - result$value)
-    residual <- point$stan_gradient - result$gradient
-    if (max(c(0, abs(residual))) > 5e-7 ||
-      max(c(0, abs(residual) / (1 + abs(point$stan_gradient)))) > 2e-7) {
-      stop("gradient differs from Stan: ", name)
-    }
+    check_gradient(name, point$stan_gradient, result$gradient)
     paths <- trajectories(prepared, point$stan_q)
     if (scaled(paths$secondary, as.numeric(point$stan_secondary)) > 1e-10) {
       stop("secondary differs from Stan: ", name)

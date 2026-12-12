@@ -79,6 +79,6 @@ primary_fixed_rt_stan_parameters <- function(q) {
 #   fixture's full absolute density when its exact upstream build is available.
 # - For transformed arrays, use a fixed-parameter generated-quantity draw at
 #   the constrained parameter values, then compare R/infections/reports.
-# - Upstream R_to_r uses the implicit-root gradient at its finite-tolerance
-#   primal. Ordinary AD through Newton steps can differ slightly; record this
-#   separately instead of widening all gradient tolerances without evidence.
+# - R_to_r differentiates the Newton steps taken, so compare directly with
+#   the oracle's finite differences. The archived results at 5f089a4d used
+#   the implicit-root derivative.

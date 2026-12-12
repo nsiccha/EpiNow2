@@ -37,12 +37,18 @@ check_reference <- function(model, fixture_path =
       fit, unconstrained,
       adjust_transform = TRUE
     ))
+    oracle_gradient <- points$finite_difference_gradient[[i]]
+    stopifnot(length(gradient) == length(oracle_gradient))
+    difference <- gradient - oracle_gradient
+    stopifnot(
+      all(abs(difference) <= 5e-7),
+      all(abs(difference) / (1 + abs(gradient)) <= 2e-7)
+    )
     expected <- lapply(points$expected, function(x) x[[i]])
     list(
       q = q, unconstrained = unconstrained, log_density = value,
       oracle_log_density = expected$log_density, gradient = gradient,
-      oracle_fd_gradient = points$finite_difference_gradient[[i]],
-      gradient_difference = gradient - points$finite_difference_gradient[[i]]
+      oracle_fd_gradient = oracle_gradient, gradient_difference = difference
     )
   })
   offsets <- vapply(results, function(x) {
@@ -51,15 +57,12 @@ check_reference <- function(model, fixture_path =
   # rstan omits parameter-independent constants from the density.
   stopifnot(max(abs(offsets - offsets[1])) < 1e-10)
   list(
-    reference_commit = fixture$source_commit,
+    fixture_commit = fixture$source_commit,
     sampler_chains = 0L,
     rstan = as.character(utils::packageVersion("rstan")),
     StanHeaders = as.character(utils::packageVersion("StanHeaders")),
     density_difference_max_error = max(abs(offsets - offsets[1])),
-    gradient_comparison = paste(
-      "Reported separately: upstream uses an implicit-root derivative;",
-      "the oracle differentiates the finite Newton iteration."
-    ),
+    gradient_comparison = "Stan and the oracle use the finite Newton steps.",
     points = results
   )
 }

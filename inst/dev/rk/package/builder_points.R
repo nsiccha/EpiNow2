@@ -164,10 +164,10 @@ for (i in seq_along(plans)) {
     list(
       q = at[mapped$order], stan_q = at,
       value = rstan::log_prob(evaluator, at, adjust_transform = TRUE),
-      gradient = as.numeric(rstan::grad_log_prob(
+      stan_gradient = as.numeric(rstan::grad_log_prob(
         evaluator, at,
         adjust_transform = TRUE
-      ))[mapped$order],
+      )),
       trajectories = transformed[c(
         "R", "infections", "reports",
         "obs_reports"
@@ -176,7 +176,7 @@ for (i in seq_along(plans)) {
   })
   results[[name]] <- list(
     stan_data = s, data = mapped$data,
-    order = mapped$order, points = points
+    points = points
   )
   saveRDS(results, args[1])
   cat(
