@@ -55,15 +55,18 @@ to \code{\link[=stan_opts]{stan_opts()}}. Can be used to override \code{data}, \
 settings if desired.}
 
 \item{CrIs}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Has had no effect since
-EpiNow2 1.8.0. Pass \code{CrIs} to \code{\link[=summary]{summary()}} instead.}
+EpiNow2 1.8.0. For example, to obtain 80\% intervals from a fitted
+object \code{fit}, use \code{\link[base:summary]{summary(fit, CrIs = 0.8)}} for
+parameters or \code{\link[=get_predictions]{get_predictions(fit, CrIs = 0.8)}}
+for predictions.}
 
 \item{filter_leading_zeros}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Has had
 no effect since EpiNow2 1.7.1. Apply \code{\link[=filter_leading_zeros]{filter_leading_zeros()}} to each
 data set instead.}
 
 \item{zero_threshold}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Has had no
-effect since EpiNow2 1.7.1. Apply \code{\link[=apply_zero_threshold]{apply_zero_threshold()}} to each
-data set instead.}
+effect since EpiNow2 1.7.1. Omit \code{zero_threshold}. Supply complete
+daily counts in each snapshot. Keep observed zeros as zero.}
 
 \item{verbose}{Logical, should model fitting progress be returned.
 Defaults to \code{\link[=interactive]{interactive()}}.}

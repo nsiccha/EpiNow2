@@ -55,10 +55,21 @@
   and the matching WebAssembly build (`inst/dev/rk/browser/epinow2_daily.wasm`).
   It adds no exported function or option, and the vignette-built source archive
   stays at 3.98 MB (under CRAN's 5 MB threshold).
-- Deprecated arguments that had silently stopped having any effect, so that passing one now warns and names its replacement: `CrIs`, `filter_leading_zeros`, `zero_threshold` and sampler settings passed through `...` in `estimate_truncation()`; `CrIs`, `model` and `weigh_delay_priors` in `estimate_secondary()`; and `CrIs` in `simulate_infections()` and `simulate_secondary()`. For example, `estimate_truncation(data, chains = 2)` has fitted with the default sampler settings since EpiNow2 1.5.0; use `stan = stan_opts(chains = 2)` instead.
+- Deprecated arguments that had silently stopped having any effect. Passing
+  one now triggers a warning explaining what to do instead. This affects
+  `CrIs`, `filter_leading_zeros`, `zero_threshold` and sampler settings passed
+  through `...` in `estimate_truncation()`, `CrIs`, `model` and
+  `weigh_delay_priors` in `estimate_secondary()`, and `CrIs` in
+  `simulate_infections()` and `simulate_secondary()`. For example,
+  `estimate_truncation(data, chains = 2)` has fitted with the default sampler
+  settings since EpiNow2 1.5.0. Use `stan = stan_opts(chains = 2)` instead.
 
 ## Bug fixes
 
+- Corrected the `zero_threshold` warning and help in `estimate_truncation()`
+  to advise keeping observed zeros. The `CrIs` warnings and help for
+  `estimate_truncation()` and `estimate_secondary()` now distinguish
+  parameter intervals from prediction intervals.
 - Fixed the developer RK model to ignore retained breakpoint labels when
   breakpoints are disabled.
 - Fixed `filter_leading_zeros()` to handle grouping columns named `V1`.

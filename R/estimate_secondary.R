@@ -1,3 +1,9 @@
+.estimate_cris_details <- c(
+  "It has had no effect since EpiNow2 1.8.0.",
+  "For 80% parameter intervals, use `summary(fit, CrIs = 0.8)`.",
+  "For 80% prediction intervals, use `get_predictions(fit, CrIs = 0.8)`."
+)
+
 # nolint start: line_length_linter.
 #' Estimate a Secondary Observation from a Primary Observation
 #'
@@ -43,7 +49,10 @@
 #'   instead.
 #'
 #' @param CrIs `r lifecycle::badge("deprecated")` Has had no effect since
-#'   EpiNow2 1.8.0. Pass `CrIs` to [summary()] instead.
+#'   EpiNow2 1.8.0. For example, to obtain 80% intervals from a fitted
+#'   object `fit`, use [`summary(fit, CrIs = 0.8)`][base::summary()] for
+#'   parameters or [`get_predictions(fit, CrIs = 0.8)`][get_predictions()]
+#'   for predictions.
 #'
 #' @param priors A `<data.frame>` of named priors to be used in model fitting
 #' rather than the defaults supplied from other arguments. This is typically
@@ -168,8 +177,8 @@ estimate_secondary <- function(data,
                                verbose = interactive()) {
   if (lifecycle::is_present(CrIs)) {
     deprecate_warn(
-      "1.10.0", "estimate_secondary(CrIs)", "summary(CrIs)",
-      details = "It has had no effect since EpiNow2 1.8.0."
+      "1.10.0", "estimate_secondary(CrIs)",
+      details = .estimate_cris_details
     )
   }
   if (lifecycle::is_present(model)) {
