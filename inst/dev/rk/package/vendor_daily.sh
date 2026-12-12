@@ -14,31 +14,23 @@ ENV=$(realpath "${1:?Julia environment}")
 RK=$(realpath "${2:?ReactiveKernels checkout}")
 MODE=${3:-}
 W=$(git rev-parse --show-toplevel)
-test -z "$(git -C "$RK" status --porcelain)" || {
-  echo "$RK has uncommitted changes" >&2
-  exit 1
-}
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/rk-daily-vendor.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
 
 julia --startup-file=no --project="$ENV" \
+  "$W/inst/dev/rk/package/rk_versions.jl" "$RK" > "$OUT/versions.txt"
+julia --startup-file=no --project="$ENV" \
   "$W/inst/dev/rk/package/emit_daily.jl" "$OUT"
-julia --startup-file=no --project="$ENV" -e '
-using ReactiveKernels, ReactiveKernelsPPL
-println(pkgversion(ReactiveKernels), " ", pkgversion(ReactiveKernelsPPL))' \
-  > "$OUT/versions.txt"
 
-python3 - "$W" "$RK" "$OUT" "$MODE" <<'PY'
+python3 - "$W" "$OUT" "$MODE" <<'PY'
 import hashlib, json, re, subprocess, sys
 from pathlib import Path
 
-root, rk, out = map(Path, sys.argv[1:4])
-verify = sys.argv[4] == "--verify"
+root, out = map(Path, sys.argv[1:3])
+verify = sys.argv[3] == "--verify"
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
-rk_ver, ppl_ver = (out / "versions.txt").read_text().split()
-rk_sha = subprocess.check_output(
-    ["git", "-C", str(rk), "rev-parse", "HEAD"], text=True).strip()
+rk_ver, ppl_ver, rk_sha, ppl_sha = (out / "versions.txt").read_text().split()
 
 cpp_bytes = (out / "rk_daily.cpp").read_bytes()
 notices = list(dict.fromkeys(
@@ -71,6 +63,7 @@ provenance = {
         "version": rk_ver,
         "rkppl_version": ppl_ver,
         "commit": rk_sha,
+        **({"rkppl_commit": ppl_sha} if ppl_sha != rk_sha else {}),
         "dirty": False,
     },
     "entries": [

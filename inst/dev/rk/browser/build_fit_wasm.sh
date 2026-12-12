@@ -31,6 +31,8 @@ WORK="$OUT/_work"
 rm -rf "$WORK"
 mkdir -p "$WORK"
 
+julia --startup-file=no --project="$ENV" \
+  "$HERE/../package/rk_versions.jl" "$RK" > "$WORK/versions.txt"
 Rscript "$HERE/prepare_coordinates.R" "$REPO" "$WORK/cases.jl"
 julia --startup-file=no --project="$ENV" "$HERE/emit_fit_wasm.jl" \
   "$WORK/cases.jl" "$OUT"
@@ -59,6 +61,8 @@ wasm-ld-21 --no-entry -z stack-size=8388608 -o "$OUT/epinow2.wasm" \
 julia --startup-file=no --project="$ENV" -e '
 using ReactiveKernels, ReactiveKernelsPPL, ReactiveKernelMethods, PreWarmupHMC, JSON, Pkg, SHA
 out = ARGS[1]; work = ARGS[2]; plugin = ARGS[3]; primary = ARGS[4]
+versions = read(joinpath(work, "versions.txt"), String)
+rk_ver, ppl_ver, rk_sha, ppl_sha = split(versions)
 sha(p) = bytes2hex(open(sha256, p))
 function pkg_commit(mod)
   d = pkgdir(mod)
@@ -84,11 +88,11 @@ rec = Dict(
   "meta_sha256" => sha(joinpath(out, "meta.mjs")),
   "driver_sha256" => sha(joinpath(out, "resumable_driver.mjs")),
   "layout_sha256" => sha(joinpath(out, "layout.mjs")),
-  "rk_version" => string(pkgversion(ReactiveKernels)),
-  "rkppl_version" => string(pkgversion(ReactiveKernelsPPL)),
+  "rk_version" => rk_ver,
+  "rkppl_version" => ppl_ver,
   "rkm_version" => string(pkgversion(ReactiveKernelMethods)),
   "prewarmuphmc_version" => string(pkgversion(PreWarmupHMC)),
-  "rk_commit" => pkg_commit(ReactiveKernels),
+  "rk_commit" => rk_sha,
   "rkm_commit" => pkg_commit(ReactiveKernelMethods),
   "prewarmuphmc_commit" => pkg_commit(PreWarmupHMC),
   "primary_jl_sha256" => sha(primary),
@@ -102,6 +106,9 @@ rec = Dict(
   ) for nm in names),
   "entries" => names,
 )
+if ppl_sha != rk_sha
+  rec["rkppl_commit"] = ppl_sha
+end
 open(io -> JSON.print(io, rec, 1), joinpath(out, "build.json"), "w")
 println("wrote ", joinpath(out, "build.json"), " (", rec["wasm_bytes"], " bytes)")
 ' "$OUT" "$WORK" "$PLUGIN" "$HERE/../generated/primary.jl"

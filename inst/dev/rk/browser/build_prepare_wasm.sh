@@ -16,8 +16,8 @@
 #
 # Usage, from the worktree root:
 #   build_prepare_wasm.sh ENV RK_DIR PLUGIN SYSROOT BOOST_INCLUDE WORK_DIR
-#   ENV            Julia environment with ReactiveKernels, ReactiveKernelsPPL
-#                  and ReactiveKernelsDistributionKernels from RK_DIR
+#   ENV            Julia environment with ReactiveKernels and its distribution
+#                  kernels from RK_DIR, plus ReactiveKernelsPPL
 #                  (../evidence/rkppl/setup.sh resolves one)
 #   RK_DIR         that ReactiveKernels checkout, clean
 #   PLUGIN         LLVMEnzyme-21.so (../evidence/rkppl/build_plugin.sh)
@@ -33,11 +33,9 @@ if [ -e "$WORK" ]; then
   echo "$WORK exists; give a new directory" >&2
   exit 1
 fi
-test -z "$(git -C "$RK" status --porcelain)" || {
-  echo "$RK has uncommitted changes; the record names its commit" >&2
-  exit 1
-}
 mkdir -p "$WORK"
+julia --startup-file=no --project="$ENV" \
+  "$HERE/../package/rk_versions.jl" "$RK" > "$WORK/versions.txt"
 julia --startup-file=no --project="$ENV" "$HERE/build_prepare_wasm.jl" \
   "$WORK/emit"
 # The shim is the caller's own C: compiled for the same target and sysroot.
@@ -54,16 +52,12 @@ python3 "$RK/benchmark/cpp_export/export.py" "$WORK/emit/unit.cpp" \
   --link-flag=-zstack-size=8388608
 cp "$WORK/export/epinow2_prepare.wasm" "$HERE/epinow2_prepare.wasm"
 cp "$WORK/emit/bindings.mjs" "$HERE/epinow2_prepare.bindings.mjs"
-julia --startup-file=no --project="$ENV" -e '
-using ReactiveKernels, ReactiveKernelsPPL
-println(pkgversion(ReactiveKernels), " ", pkgversion(ReactiveKernelsPPL))' \
-  > "$WORK/versions.txt"
-python3 - "$HERE" "$RK" "$PLUGIN" "$WORK" <<'PY'
-import hashlib, json, subprocess, sys
+python3 - "$HERE" "$PLUGIN" "$WORK" <<'PY'
+import hashlib, json, sys
 from pathlib import Path
-here, rk, plugin, work = map(Path, sys.argv[1:])
+here, plugin, work = map(Path, sys.argv[1:])
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
-rk_version, rkppl_version = (work / "versions.txt").read_text().split()
+rk_ver, ppl_ver, rk_sha, ppl_sha = (work / "versions.txt").read_text().split()
 manifest = json.loads((work / "export" / "manifest.json").read_text())
 # Paths relative to this folder; test_prepare_data.mjs hashes the same files.
 sources = ["../generated/prepare_data.jl", "../generated/primary.jl",
@@ -71,10 +65,10 @@ sources = ["../generated/prepare_data.jl", "../generated/primary.jl",
 record = {
     "kernel_sources": {s: sha(here / s) for s in sources},
     "cpp_sha256": sha(work / "emit" / "unit.cpp"),
-    "rk_version": rk_version,
-    "rkppl_version": rkppl_version,
-    "rk_commit": subprocess.check_output(
-        ["git", "-C", str(rk), "rev-parse", "HEAD"], text=True).strip(),
+    "rk_version": rk_ver,
+    "rkppl_version": ppl_ver,
+    "rk_commit": rk_sha,
+    **({"rkppl_commit": ppl_sha} if ppl_sha != rk_sha else {}),
     "enzyme_plugin_sha256": sha(plugin),
     "clang": manifest["versions"]["clang"].splitlines()[0],
     "simd128": manifest["simd128"],
