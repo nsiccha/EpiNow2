@@ -111,6 +111,31 @@ ReactiveKernels 0.1.672 or later for the weekly random walk's nested row
 indices. Static gradients through these inputs need an LLVM 21 Enzyme
 plugin built from libEnzyme `f9225657` or later.
 
+### Standalone export environment
+
+The six-argument form of [setup.sh](../rkppl/setup.sh) resolves a separate
+build directory for the BRM declarations. It needs Python 3.11 or later,
+the local package mirrors and the Julia resolver used for the package
+build. Run from the repository root with a fresh directory per set of
+commits. The arguments select ReactiveKernels, Enzyme.jl, BRM, the
+standalone ReactiveKernelsPPL package and StanBlocks, in that order.
+
+```sh
+build=$(mktemp -d)
+bash inst/dev/rk/evidence/rkppl/setup.sh \
+  d9c8ec978af75ce4dbf1480f1f5a81efe999b86c \
+  0b1958ee91c595a01e94d7d53bb948f3726fc9ba \
+  0d89161dbb977a1805912fa9b97b67d26b84f311 \
+  e3519030df95081ab2bd09e80cef0a46b4751244 \
+  002fd1d8f9708461948286d98c96df214a236202 "$build"
+```
+
+Use `--project="$build/env"` for Julia. The distribution kernels come
+from the ReactiveKernels checkout and EpiRenewal comes from BRM. The
+consumer project pins Distributions, SpecialFunctions and StatsFuns so
+both model layers use the same numerical libraries. The three-argument
+form of the script retains the environment for the vendored build.
+
 The results above cover the stated revisions and entry points. The
 [package checks](../../package/README.md) cover the vendored C kernel
 in `src/rk_kernel.c`. The browser module has its own
