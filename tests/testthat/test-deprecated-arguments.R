@@ -9,6 +9,14 @@ secondary_data <- function() {
   cases[, `:=`(primary = confirm, secondary = round(0.4 * confirm))]
 }
 
+expect_interval_guidance <- function(warning) {
+  text <- gsub("[[:space:]]+", " ", conditionMessage(warning))
+  expect_match(text, "parameter intervals[^()]*summary\\(fit, CrIs = 0\\.8\\)")
+  expect_match(
+    text, "prediction intervals[^()]*get_predictions\\(fit, CrIs = 0\\.8\\)"
+  )
+}
+
 test_that("estimate_truncation warns for arguments that have no effect", {
   local_mocked_bindings(check_reports_valid = stop_after_argument_checks)
   expect_ignored <- function(...) {
@@ -17,9 +25,14 @@ test_that("estimate_truncation warns for arguments that have no effect", {
       "stopped after argument checks"
     ))
   }
-  expect_ignored(CrIs = 0.5)
+  expect_interval_guidance(expect_ignored(CrIs = 0.5))
   expect_ignored(filter_leading_zeros = TRUE)
-  expect_ignored(zero_threshold = 1)
+  warning <- expect_ignored(zero_threshold = 1)
+  text <- gsub("[[:space:]]+", " ", conditionMessage(warning))
+  expect_match(text, "Omit .*zero_threshold")
+  expect_match(text, "complete daily counts")
+  expect_match(text, "Keep observed zeros as zero")
+  expect_false(grepl("apply_zero_threshold", text))
   expect_ignored(chains = 2, iter = 200)
 })
 
@@ -31,7 +44,7 @@ test_that("estimate_secondary warns for arguments that have no effect", {
       "stopped after argument checks"
     ))
   }
-  expect_ignored(CrIs = 0.5)
+  expect_interval_guidance(expect_ignored(CrIs = 0.5))
   expect_ignored(model = NULL)
   expect_ignored(weigh_delay_priors = TRUE)
 })

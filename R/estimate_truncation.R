@@ -147,9 +147,6 @@ merge_trunc_pred_obs <- function(observations, predictions) {
 #' @param verbose Logical, should model fitting progress be returned.
 #'   Defaults to [interactive()].
 #'
-#' @param CrIs `r lifecycle::badge("deprecated")` Has had no effect since
-#'   EpiNow2 1.8.0. Pass `CrIs` to [summary()] instead.
-#'
 #' @param ... `r lifecycle::badge("deprecated")` Has had no effect since
 #'   EpiNow2 1.5.0. Set sampler options with [stan_opts()] in `stan`
 #'   instead.
@@ -165,13 +162,13 @@ merge_trunc_pred_obs <- function(observations, predictions) {
 #'   data set instead.
 #'
 #' @param zero_threshold `r lifecycle::badge("deprecated")` Has had no
-#'   effect since EpiNow2 1.7.1. Apply [apply_zero_threshold()] to each
-#'   data set instead.
+#'   effect since EpiNow2 1.7.1. Omit `zero_threshold`. Supply complete
+#'   daily counts in each snapshot. Keep observed zeros as zero.
 #'
 #' @seealso [get_samples()] [get_predictions()] [get_parameters()]
 #' @export
-#' @inheritParams calc_CrIs
 #' @inheritParams estimate_infections
+#' @inheritParams estimate_secondary
 #' @importFrom purrr map reduce map_dbl walk
 #' @importFrom rstan sampling
 #' @importFrom data.table copy .N as.data.table merge.data.table setDT
@@ -230,8 +227,8 @@ estimate_truncation <- function(data,
                                 ...) {
   if (lifecycle::is_present(CrIs)) {
     deprecate_warn(
-      "1.10.0", "estimate_truncation(CrIs)", "summary(CrIs)",
-      details = "It has had no effect since EpiNow2 1.8.0."
+      "1.10.0", "estimate_truncation(CrIs)",
+      details = .estimate_cris_details
     )
   }
   if (lifecycle::is_present(filter_leading_zeros)) {
@@ -248,7 +245,8 @@ estimate_truncation <- function(data,
       "1.10.0", "estimate_truncation(zero_threshold)",
       details = c(
         "It has had no effect since EpiNow2 1.7.1.",
-        "Apply `apply_zero_threshold()` to each data set instead."
+        "Omit `zero_threshold`. Supply complete daily counts in each snapshot.",
+        "Keep observed zeros as zero."
       )
     )
   }
