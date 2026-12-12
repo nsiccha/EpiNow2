@@ -197,5 +197,15 @@ correction was 1.75e-10 in both. The largest scaled difference from
 central differences in R was 8.72e-7. The trajectory checks covered
 `gen_R`, `infections` and `r` where supplied, and `secondary`.
 
+The [compiled checker](../rkppl/check_compiled.R) accepts the name in
+the first column of `programs.tsv` as its last argument. Give it one
+class at a time, with data from `entry_data(plan; derived = false)` and
+the reference points mapped to BRM coordinates. Pass `-` as the third
+argument to omit the native Julia comparison. The checker uses the
+generated `_paths` entry for all of a class's trajectories and checks
+that each rejected input leaves the next valid evaluation unchanged.
+The shared unit passed 13 rejection checks for secondary and seven for
+each of the four back-calculation classes.
+
 The remaining 109 infection groups, package installation, daily carry,
 browser fit and vignette-built archive checks need the complete export.
