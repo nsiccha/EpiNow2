@@ -71,6 +71,8 @@
 
 ## Bug fixes
 
+- Fixed the browser data preparation to ignore later breakpoints when Rt
+  is held constant, matching the parameter count in R.
 - Corrected the `zero_threshold` warning and help in `estimate_truncation()`
   to advise keeping observed zeros. The `CrIs` warnings and help for
   `estimate_truncation()` and `estimate_secondary()` now distinguish
