@@ -6,7 +6,8 @@ using Enzyme, ADTypes, LogDensityProblems
 using JSON
 
 include(joinpath(@__DIR__, "../../generated/brm_models.jl"))
-length(ARGS) >= 1 || error("usage: julia check_infections.jl POINTS.jl [smoke|all|REGEX] [OUTPUT.json]")
+include(joinpath(@__DIR__, "compiled_points.jl"))
+length(ARGS) >= 1 || error("usage: julia check_infections.jl POINTS.jl [smoke|all|REGEX] [OUTPUT.json] [COMPILED_DIR]")
 include(ARGS[1])
 
 const AD = AutoEnzyme(; mode = Enzyme.Reverse)
@@ -127,7 +128,33 @@ function build_coord_map(brm_names::Vector{Symbol}, stan_coords, d, bd)
        nuisance_bpsd, nuisance_bpeff, est_r)
 end
 
-function run_infections_gate(groups; output_json = nothing)
+# Stan's gradient of one point in BRM coordinates, where the renewal model's
+# coordinates differ from Stan's by more than a permutation: undoes both
+# bijections of run_infections_gate (log R0 = R_mean + delta_rt_1 and
+# z = bp_effects / bp_sd) applied to Stan's gradient less its attribution.
+function stan_gradient_in_brm(cmap, G, u, grad_d1, bp_sd_val, bp_n,
+        d_v_d_logR0, d_logJ_d_logR0)
+    g_mid = zeros(length(u))
+    for (si, bi) in cmap.direct_pairs
+        g_mid[bi] = G[si]
+    end
+    g_mid[cmap.brm_R0] = G[cmap.stan_Rmean]
+    if cmap.stan_bpsd > 0
+        dot_zg = 0.0
+        for (si, bi) in zip(cmap.stan_bpeff, cmap.brm_bpz)
+            g_mid[bi] = G[si] * bp_sd_val
+            dot_zg += u[bi] * g_mid[bi]
+        end
+        g_mid[cmap.brm_bpsd] = G[cmap.stan_bpsd] + dot_zg + bp_n
+    end
+    g_logR0 = g_mid[cmap.brm_R0]
+    target = g_mid .- g_logR0 .* grad_d1
+    target[cmap.brm_R0] = (g_logR0 - d_logJ_d_logR0) / d_v_d_logR0
+    target
+end
+
+function run_infections_gate(groups; output_json = nothing,
+        compiled_dir = nothing)
     # Group by structural class (gp, mode) so each class compiles once and reuses rk0.model!
     buckets = Dict{Tuple{Symbol,Symbol}, Vector{Any}}()
     for g in groups
@@ -153,6 +180,9 @@ function run_infections_gate(groups; output_json = nothing)
     for (gp, mode) in ordered_keys
         cls_groups = buckets[(gp, mode)]
         builder = epinow2_infections_model(; gp = gp, mode = mode)
+        program = mode === :renewal ? "epi_$gp" : "epi_$(mode)_$gp"
+        compiled_rows = Any[]
+        native_rows = Any[]
         rk0 = nothing
         println("\n=== CLASS (gp=:$gp, mode=:$mode) [$(length(cls_groups)) groups] ===")
         flush(stdout)
@@ -233,6 +263,14 @@ function run_infections_gate(groups; output_json = nothing)
 
             grad_brm = zeros(n_brm)
             grad_d1 = zeros(n_brm)
+
+            # Outside the renewal reparametrisation the coordinates are Stan's
+            # less the unused breakpoint coordinates of back-calculation.
+            stan_kept = first.(sort(cmap.direct_pairs))
+            old_to_program = cmap.est_r ? collect(1:n_brm) :
+                last.(sort(cmap.direct_pairs))
+            cpoints = Any[]
+            npoints = Any[]
 
             for pt in group.points
                 q = pt.q
@@ -324,6 +362,25 @@ function run_infections_gate(groups; output_json = nothing)
                     end
                 end
 
+                if cmap.est_r
+                    target = stan_gradient_in_brm(cmap,
+                        pt.stan_gradient .- pt.predicted, u, grad_d1,
+                        bp_sd_val, bp_n, d_v_d_logR0, d_logJ_d_logR0)
+                    track(group.gradient_exception ?
+                        "excepted_brm_coordinate_abs" : "brm_coordinate_abs",
+                        maximum(abs, target .- grad_brm; init = 0.0))
+                    push!(cpoints, compiled_point(pt, u,
+                        pt.stan_value - log_J_R0 - log_J_bp, target,
+                        zeros(n_brm)))
+                    push!(npoints, native_point(pt, val_brm, copy(grad_brm)))
+                else
+                    push!(cpoints, compiled_point(pt, u,
+                        pt.stan_value - log_J_nuis, pt.stan_gradient[stan_kept],
+                        pt.predicted[stan_kept]))
+                    push!(npoints, native_point(pt, val_brm,
+                        grad_brm[old_to_program]))
+                end
+
                 cut_diffs = Dict{String,Float64}()
                 if cuts_q !== nothing
                     vals = cuts_q(u)
@@ -370,6 +427,13 @@ function run_infections_gate(groups; output_json = nothing)
                 gradient_exception = group.gradient_exception,
                 value_exception = group.value_exception,
                 points = pt_records))
+            push!(compiled_rows, compiled_group(group, plan, old_to_program,
+                cpoints))
+            push!(native_rows, (; group.name, points = npoints))
+        end
+        if compiled_dir !== nothing
+            write_compiled_points(compiled_dir, program, compiled_rows,
+                native_rows)
         end
     end
 
@@ -404,6 +468,7 @@ const SMOKE_NAMES = Set([
 
 mode_arg = length(ARGS) >= 2 ? ARGS[2] : "all"
 out_arg = length(ARGS) >= 3 ? ARGS[3] : nothing
+compiled_arg = length(ARGS) >= 4 ? ARGS[4] : nothing
 
 selected = if mode_arg == "smoke"
     [g for g in REFERENCE_GROUPS if g.name in SMOKE_NAMES]
@@ -414,4 +479,5 @@ else
     [g for g in REFERENCE_GROUPS if occursin(rx, g.name)]
 end
 
-run_infections_gate(selected; output_json = out_arg)
+run_infections_gate(selected; output_json = out_arg,
+    compiled_dir = compiled_arg)

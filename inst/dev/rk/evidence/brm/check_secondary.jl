@@ -5,6 +5,7 @@ using ReactiveKernels, ReactiveKernelsPPL
 using Enzyme, ADTypes, LogDensityProblems
 
 include(joinpath(@__DIR__, "../../generated/brm_models.jl"))
+include(joinpath(@__DIR__, "compiled_points.jl"))
 
 function map_secondary_coords(brm_names::Vector{Symbol}, stan_coords, brm_data)
     # Build lookup from (stan_sym, stan_idx) -> brm_coord_index
@@ -43,7 +44,10 @@ end
 const SEC_MODEL = epinow2_secondary_model()
 const AD = AutoEnzyme(; mode = Enzyme.Reverse)
 
-function run_secondary_gate(files)
+# Usage: julia check_secondary.jl [COMPILED_DIR]
+function run_secondary_gate(files; compiled_dir = nothing)
+    compiled_rows = Any[]
+    native_rows = Any[]
     n_pass = 0
     n_fail = 0
     worst_spread = 0.0
@@ -92,6 +96,8 @@ function run_secondary_gate(files)
             o_max = 0.0
             c_max = 0.0
             grad = zeros(length(names))
+            cpoints = Any[]
+            npoints = Any[]
             for pt in group.points
                 u = zeros(length(names))
                 u[perm] .= pt.q
@@ -103,6 +109,9 @@ function run_secondary_gate(files)
                 g_max_abs = max(g_max_abs, ra)
                 g_max_rel = max(g_max_rel, rs)
                 push!(offsets, pt.stan_value - val)
+                push!(cpoints, compiled_point(pt, u, pt.stan_value,
+                    pt.stan_gradient, pt.predicted))
+                push!(npoints, native_point(pt, val, g_stan_order))
                 if hasproperty(pt, :oracle_value)
                     od = abs(val - pt.oracle_value) / (1 + abs(pt.oracle_value))
                     o_max = max(o_max, od)
@@ -114,6 +123,8 @@ function run_secondary_gate(files)
                 end
             end
             spread = maximum(abs.(offsets .- offsets[1]))
+            push!(compiled_rows, compiled_group(group, plan, perm, cpoints))
+            push!(native_rows, (; group.name, points = npoints))
             ok = (spread < 1e-9) && (g_max_abs < 5e-7) && (g_max_rel < 2e-7) && (o_max <= 1e-10) && (c_max <= 1e-10)
             worst_spread = max(worst_spread, spread)
             worst_oracle = max(worst_oracle, o_max)
@@ -133,6 +144,10 @@ function run_secondary_gate(files)
             flush(stdout)
         end
     end
+    if compiled_dir !== nothing
+        write_compiled_points(compiled_dir, "epinow2_secondary",
+            compiled_rows, native_rows)
+    end
     println("\nSUMMARY: ", n_pass, "/", n_pass + n_fail, " PASS (", n_fail, " FAIL), single-program reprocess reused=", reused)
     println("WORST: spread=", worst_spread, " oracle=", worst_oracle,
         " grad_abs=", worst_grad_abs, " grad_rel=", worst_grad_rel, " cut=", worst_cut)
@@ -141,6 +156,6 @@ function run_secondary_gate(files)
 end
 
 run_secondary_gate([
-    joinpath(@__DIR__, "../secondary/points-stage1.jl"),
-    joinpath(@__DIR__, "../secondary/points-stage2.jl"),
-])
+        joinpath(@__DIR__, "../secondary/points-stage1.jl"),
+        joinpath(@__DIR__, "../secondary/points-stage2.jl"),
+    ]; compiled_dir = isempty(ARGS) ? nothing : ARGS[1])
