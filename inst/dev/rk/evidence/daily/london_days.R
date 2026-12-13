@@ -11,10 +11,9 @@
 # of two steps per coordinate: 1e-4 resolves the smallest prior scales (bp_sd
 # near 8e-4 at some of Stan's initial points), 1e-3 keeps rounding below
 # 1e-6 when the density reaches 7e5 (day 203); a wrong gradient misses at both;
-# its largest difference from Stan's is reported, not gated. That difference
-# is Stan's implicit growth-rate derivative against the model's finite Newton
-# iterations, which delays/reference.R's attribution predicts, but that
-# oracle does not cover the random walk.
+# its largest difference from Stan's is reported separately. The archived
+# comparison used Stan's implicit growth-rate derivative. Current Stan and
+# the compiled model both differentiate the finite Newton steps.
 #
 # The options are those of the London retrospective configuration that the
 # daily-update research used: rt_opts(rw = 7), gp_opts(basis_prop = 1), the

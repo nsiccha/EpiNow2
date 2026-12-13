@@ -1503,18 +1503,17 @@ export function prepareEpiNow2Data({
   let useBreakpoints = Boolean(rtUse.useBreakpoints);
   if (rtUse.rw > 0) {
     bpVec = Array.from({ length: nTime }, (_, idx) => Math.floor((idx + 1) / rtUse.rw));
-    if (rtUse.future !== "project") {
-      const maxBps = nTime - horizon + fixedFrom;
-      if (maxBps >= 1 && maxBps < nTime) {
-        for (let idx = maxBps; idx < nTime; idx++) bpVec[idx] = bpVec[maxBps - 1];
-      }
-    }
   } else {
     let run = 0;
     bpVec = rawBp.map((b) => {
       run += b;
       return run;
     });
+  }
+  if (futureFixed) {
+    // A hold before the observations keeps the first level throughout.
+    const last = Math.max(1, nCentre + fixedFrom);
+    if (last < nTime) bpVec.fill(bpVec[last - 1], last);
   }
   if (bpVec.every((b) => b === 0)) useBreakpoints = false;
   const breakpoints = bpVec.map((b) => b + 1);

@@ -202,6 +202,42 @@ for (const [name, prepared] of coordinateCases) {
     `${name}: one starting value per coordinate`);
 }
 
+// create_rt_data() holds the last active level, including on forecast days.
+// With no GP or observation parameters only Rt, initial infections and the
+// active breakpoint coordinates remain.
+const breakDays = example40.slice(0, 10).map(({ date }, i) => ({
+  date, confirm: 10, breakpoint: i === 1 || i === 6,
+}));
+const both = [1, 2, 2, 2, 2, 2, 3, 3, 3, 3];
+for (const [future, rw, horizon, levels, count] of [
+  [-4, 0, 0, [1, 2, 2, 2, 2, 2, 2, 2, 2, 2], 1],
+  [-4, 0, 2, [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], 1],
+  [-4, 2, 0, [1, 2, 2, 3, 3, 4, 4, 4, 4, 4], 3],
+  [-12, 2, 0, Array(10).fill(1), 0],
+  [-12, 1, 0, Array(10).fill(2), 1],
+  ["latest", 0, 0, both, 2],
+  ["project", 0, 0, both, 2],
+]) {
+  const prepared = prepareEpiNow2Data({
+    data: breakDays,
+    generationTime: gtOpts(NonParametric([0, 1])),
+    obs: obsOpts({ weekEffect: false, family: "poisson" }),
+    gp: null,
+    rt: rtOpts({ future, rw }),
+    forecast: forecastOpts({ horizon }),
+  });
+  const label = `future=${future}, rw=${rw}, horizon=${horizon}`;
+  assert.deepEqual(prepared.data.breakpoints, levels, label);
+  assert.equal(prepared.data.bp_n, count, label);
+  const coordinates = ["R_mean.1", "initial_infections.1"];
+  if (count) coordinates.push("bp_sd.1");
+  for (let i = 1; i <= count; i++) coordinates.push(`bp_effects.${i}`);
+  assert.deepEqual(prepared.meta.coordinates, coordinates, label);
+  assert.equal(prepared.meta.dimension, coordinates.length, label);
+  assert.equal(prepared.createInitialUnconstrainedDraw(7).length,
+    coordinates.length, label);
+}
+
 // 1b. Reports covering several days: parity with upstream R on the same
 // example with reports covering 2, 3 and 7 days (prepare_accumulated.R,
 // results/inputs_accumulated.json, upstream's own Stan data). Both routes in:

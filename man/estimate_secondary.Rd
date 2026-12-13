@@ -65,7 +65,10 @@ This must be less than the number of observations in \code{data}; a \code{burn_i
 greater than or equal to \code{nrow(data)} is rejected with an error.}
 
 \item{CrIs}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Has had no effect since
-EpiNow2 1.8.0. Pass \code{CrIs} to \code{\link[=summary]{summary()}} instead.}
+EpiNow2 1.8.0. For example, to obtain 80\% intervals from a fitted
+object \code{fit}, use \code{\link[base:summary]{summary(fit, CrIs = 0.8)}} for
+parameters or \code{\link[=get_predictions]{get_predictions(fit, CrIs = 0.8)}}
+for predictions.}
 
 \item{priors}{A \verb{<data.frame>} of named priors to be used in model fitting
 rather than the defaults supplied from other arguments. This is typically
