@@ -111,8 +111,8 @@ ReactiveKernels 0.1.672 or later for the weekly random walk's nested row
 indices. BRM 0.2.581 with ReactiveKernels 0.1.689 adds the data entry that
 prepares the weekly walk's levels and rows. ReactiveKernels 0.1.697 adds
 the matrix concatenation used by the periodic Gaussian process's data
-entry. Static gradients through these inputs need an LLVM 21 Enzyme
-plugin built from libEnzyme `f9225657` or later.
+entry. Static gradients through the weekly walk's nested rows need an
+LLVM 21 Enzyme plugin built from libEnzyme `105f4496` or later.
 
 ### Standalone export environment
 
@@ -187,61 +187,95 @@ observation positions from the raw inputs. On BRM 0.2.568 and
 ReactiveKernels 0.1.677 the data entry had failed for all 11 renewal and
 depletion classes and for periodic back-calculation.
 
-Static LLVM 21 Enzyme `f9225657` exported four of these classes as
-single-class units with the same revisions:
+### Complete export
 
-| Class | Static export |
+All 17 infection classes and secondary compiled together as one
+translation unit with the revisions in the
+[environment above](#standalone-export-environment) and Julia 1.10.12.
+The static gradients used a Linux x86_64 LLVM 21.1.8 Enzyme plugin built
+from `nsiccha/Enzyme` `105f4496` (`LLVMEnzyme-21.so`, SHA-256
+`ef2835de8c7a51034fbd5de8f2444b7cc618cc149c6e1e27efec6e674030d17c`) with
+ordinary static reverse mode. The portable C came from LLVM CBE
+`b1f67b811` through [export_c.sh](../rkppl/export_c.sh)'s `export.py` call.
+
+| Output | Bytes |
 | --- | --- |
-| `epi_backcalc_periodic` | passes, 5,797,608 bytes of C |
-| `epi_backcalc_none` | refused at an integer XOR in type analysis |
-| `epi_exp_quad` | refused at a mixed-activity pointer store |
-| `epi_depletion_exp_quad` | refused at the same store |
+| `epinow2.cpp` from `emit_cpp.jl` (54 entries) | 27,577,956 |
+| `kernel.c` | 77,917,589 |
+| `kernel.c` with `gzip -9n` | 6,354,517 |
+| `kernel.h` | 726,050 |
+| GCC 15.2.0 shared object | 4,798,296 |
+| Clang 21.1.8 shared object | 7,621,568 |
+| Wasm module (`--matvec loop`, wasi-sdk 34.0) | 4,527,332 |
 
-The refused store is in `rk_cpp::filled<view<long>>`. Of the four, only
-these two classes take the weekly walk's nested rows.
-
-A plugin from Enzyme `14d6f49a`, the published dogfood tip since 13
-December, exported `epi_backcalc_none` (6,985,586 bytes). It still
-refuses the weekly walk store in both classes. Both kernels compiled
-with GCC 15.2 and Clang 21.1.8 without warnings under the flags below
-and linked with `-lm`. The
-[compiled checker](../rkppl/check_compiled.R) passed against the Stan
-reference: two periodic groups and the one GP-off group, with value
-spreads up to 8.53e-14, gradient residuals up to 1.93e-11 after the
-predicted correction and seven malformed-input refusals per class. The
-weekly walk failures still prevent a complete C build and archive size
-check.
-
-The five classes in the example compiled together as one translation
-unit with BRM 0.2.568 and ReactiveKernels 0.1.677. The probe used Julia
-1.10.12 with package precompile workloads disabled for ReactiveKernels,
-its distribution kernels and ReactiveKernelsPPL. The portable C export
-used LLVM CBE `b1f67b811`. Both GCC 15.2 and Clang 21.1.8 compiled the
-kernel without warnings under
+The static export took 3.6 minutes on one CPU and printed no
+`Mismatched activity` warnings. GCC and Clang compiled `kernel.c` under
 `-std=c11 -O2 -Wall -pedantic -Werror -fPIC` and linked it with
-`-Wl,--no-undefined -lm`. The kernel alone measured 21,546,840 bytes
-(2,003,641 with `gzip -9n`). The Wasm module used the same
-`--matvec loop` backend and measured 1,465,246 bytes with no imports.
+`-Wl,--no-undefined -lm`. GCC prints the same one note on
+`llvm_fmul_f64x4`'s 32-byte-aligned argument as for the vendored kernel.
+The Wasm module has no imports.
 
-The shared unit and separate exports passed fixed-point comparisons for
-all 20 secondary groups and nine back-calculation groups with the four
-non-periodic GP kernels (87 points in each runtime). The probes used the
-BRM coordinate mappings and generated bindings. The largest within-group
-change in the Stan log density offset was 5.82e-11 in R and 4.37e-11 in
-Node. The largest absolute gradient residual after the predicted
-correction was 1.75e-10 in both. The largest scaled difference from
-central differences in R was 8.72e-7. The trajectory checks covered
-`gen_R`, `infections` and `r` where supplied, and `secondary`.
+[check_infections.jl](check_infections.jl) and
+[check_secondary.jl](check_secondary.jl) write every group's reference
+points in program coordinates when given an output directory. For the
+renewal classes, the Stan gradient after the predicted growth-rate
+correction is mapped to BRM's `log R0` and standardised breakpoint
+coordinates, and the stored correction is zero. The back-calculation
+classes keep Stan's coordinates and correction and omit the unused
+breakpoint coordinates. Each class gets `<program>-points.json` and the
+native Julia results in `<program>-native.json`.
 
-The [compiled checker](../rkppl/check_compiled.R) accepts the name in
-the first column of `programs.tsv` as its last argument. Give it one
-class at a time, with data from `entry_data(plan; derived = false)` and
-the reference points mapped to BRM coordinates. Pass `-` as the third
-argument to omit the native Julia comparison. The checker uses the
-generated `_paths` entry for all of a class's trajectories and checks
-that each rejected input leaves the next valid evaluation unchanged.
-The shared unit passed 13 rejection checks for secondary and seven for
-each of the four back-calculation classes.
+```sh
+unit=$build/full    # emit_cpp.jl output with export/, epinow2.so and wasm/
+points=$build/compiled-points
+julia --startup-file=no --project="$build/env" \
+  "$evidence/brm/check_infections.jl" "$build/points.jl" all \
+  "$points/infections.json" "$points"
+julia --startup-file=no --project="$build/env" \
+  "$evidence/brm/check_secondary.jl" "$points"
+for program in $(cut -f1 "$unit/programs.tsv"); do
+  Rscript --vanilla "$evidence/rkppl/check_compiled.R" "$unit/epinow2.so" \
+    "$points/$program-points.json" "$points/$program-native.json" \
+    "$points/$program-compiled.json" "$program"
+  node "$evidence/brm/check_wasm.mjs" "$unit" \
+    "$points/$program-points.json" "$program"
+done
+```
 
-The remaining 106 infection groups, package installation, daily carry,
-browser fit and vignette-built archive checks need the complete export.
+`epinow2.so` links the GCC object with the generated R bindings
+(`R CMD SHLIB -o epinow2.so gcc.o bindings_r.c -lm`, R 4.5.2). The Wasm
+module links the generated Wasm bindings with `export.py`'s
+`--target wasm32-wasip1` route. Node 26.14.0 ran
+[check_wasm.mjs](check_wasm.mjs).
+
+All three runtimes passed every group: 118 infection groups with 354
+points and 20 secondary groups with 60 points. The native Julia checks
+reused one declaration per class through `reprocess` 101 times for the
+infection groups and 19 times for secondary. The compiled checker ran
+seven malformed-input refusals per infection class and 13 for secondary.
+
+| Largest difference | Julia | C from R | Wasm from Node |
+| --- | --- | --- | --- |
+| Stan density offset spread | 5.93e-11 | 5.85e-11 | 5.88e-11 |
+| Absolute gradient residual | 5.02e-8 | 5.02e-8 | 5.02e-8 |
+| Scaled gradient residual | 4.36e-8 | 2.84e-8 | 2.84e-8 |
+| Trajectory cut, scaled | 1.53e-14 | 1.51e-14 | 1.55e-14 |
+| Secondary oracle density, scaled | 8.73e-14 | 9.28e-14 | 8.45e-14 |
+
+The compiled values and gradients matched the native Julia results to
+1.33e-14 and 2.02e-12 (scaled), and central differences to 1.88e-6. The
+recorded Stan exceptions are unchanged: a density spread of 8.68e-8 in
+`periodic_lower_scale_length100` and gradient residuals up to 2.43e-3 in
+the three `gradient_exception` groups.
+
+The archive size does not pass. The kernel compresses to 6.35 MB, against
+1.72 MB for the vendored kernel, whose vignette-built source archive
+measured 3.93 MB of the 5 MB limit. The three renewal Matérn classes
+produce the same ReactiveKernels program text, because ν reaches the
+program through the `gp_noise_spectrum` input. The entries for
+`epi_matern12`, `epi_matern52`, `epi_depletion_matern12`,
+`epi_backcalc_matern12` and `epi_backcalc_matern52`, which repeat a
+Matérn class of the same mode, account for 16.1 MB of `kernel.c`. One
+program for every class needs the GP kind and the renewal, depletion or
+back-calculation mode chosen from data, which BRM's `hsgp` does not yet
+offer for the kind.
