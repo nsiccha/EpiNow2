@@ -200,9 +200,11 @@ single-class units with the same revisions:
 The refused store is in `rk_cpp::filled<view<long>>`. Of the four, only
 these two classes take the weekly walk's nested rows.
 
-A candidate plugin from Enzyme `14d6f49a` exported `epi_backcalc_none`
-(6,985,586 bytes). Both kernels compiled with GCC 15.2 and Clang 21.1.8
-without warnings under the flags below and linked with `-lm`. The
+A plugin from Enzyme `14d6f49a`, the published dogfood tip since 13
+December, exported `epi_backcalc_none` (6,985,586 bytes). It still
+refuses the weekly walk store in both classes. Both kernels compiled
+with GCC 15.2 and Clang 21.1.8 without warnings under the flags below
+and linked with `-lm`. The
 [compiled checker](../rkppl/check_compiled.R) passed against the Stan
 reference: two periodic groups and the one GP-off group, with value
 spreads up to 8.53e-14, gradient residuals up to 1.93e-11 after the
