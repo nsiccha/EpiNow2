@@ -108,7 +108,10 @@ on `BayesianRegressionModels.jl`'s ReactiveKernels backend (`RKBRMI`) and its
 BRM 0.2.548 supports C++ export of the HSGP terms. Version 0.2.549 adds
 the default `family_by` priors and observations. BRM 0.2.568 requires
 ReactiveKernels 0.1.672 or later for the weekly random walk's nested row
-indices. Static gradients through these inputs need an LLVM 21 Enzyme
+indices. BRM 0.2.581 with ReactiveKernels 0.1.689 adds the data entry that
+prepares the weekly walk's levels and rows. ReactiveKernels 0.1.697 adds
+the matrix concatenation used by the periodic Gaussian process's data
+entry. Static gradients through these inputs need an LLVM 21 Enzyme
 plugin built from libEnzyme `f9225657` or later.
 
 ### Standalone export environment
@@ -123,12 +126,19 @@ standalone ReactiveKernelsPPL package and StanBlocks, in that order.
 ```sh
 build=$(mktemp -d)
 bash inst/dev/rk/evidence/rkppl/setup.sh \
-  d9c8ec978af75ce4dbf1480f1f5a81efe999b86c \
+  3803d923511f2a996dcd502fc6ee6f0d057bea34 \
   0b1958ee91c595a01e94d7d53bb948f3726fc9ba \
-  0d89161dbb977a1805912fa9b97b67d26b84f311 \
+  374db1e6a9673d78cc4d88b41d261270aaa9f2eb \
   e3519030df95081ab2bd09e80cef0a46b4751244 \
   002fd1d8f9708461948286d98c96df214a236202 "$build"
 ```
+
+These are ReactiveKernels 0.1.697, Enzyme.jl 0.13.223, BRM 0.2.581,
+ReactiveKernelsPPL 0.1.404 and StanBlocks. To skip the package precompile
+workloads, write a `LocalPreferences.toml` with `precompile_workload = false`
+under `[ReactiveKernels]`, `[ReactiveKernelsPPL]` and
+`[ReactiveKernelsDistributionKernels]` into `$build/env` before running the
+script. The workloads do not change the emitted code.
 
 Use `--project="$build/env"` for Julia. The distribution kernels come
 from the ReactiveKernels checkout and EpiRenewal comes from BRM. The
@@ -169,22 +179,46 @@ The defaults cover `epi_<gp>` for renewal, `epi_depletion_<gp>` and
 The script stops on an unsupported entry before writing the shared unit.
 It does not replace package files.
 
-With BRM 0.2.568 and ReactiveKernels 0.1.677, all 18 classes emitted the
-sampler and trajectory entries in separate probes. The data entry failed
-for all 11 renewal and depletion classes at `brm_fit_levels` and for
-periodic back-calculation at matrix concatenation. LLVM 21 Enzyme
-`f9225657` also refused the exponential-quadratic renewal density at a
-pointer store and the GP-off back-calculation density at an integer XOR.
-These failures prevent a complete C build and archive size check.
+With BRM 0.2.581 and ReactiveKernels 0.1.697, all 54 entries emitted for
+the 17 infection classes and secondary: the sampler density with its
+gradient, the data entry and the trajectory entry of each. The renewal
+data entry derives the walk's fitted levels, step count, nested rows and
+observation positions from the raw inputs. On BRM 0.2.568 and
+ReactiveKernels 0.1.677 the data entry had failed for all 11 renewal and
+depletion classes and for periodic back-calculation.
+
+Static LLVM 21 Enzyme `f9225657` exported four of these classes as
+single-class units with the same revisions:
+
+| Class | Static export |
+| --- | --- |
+| `epi_backcalc_periodic` | passes, 5,797,608 bytes of C |
+| `epi_backcalc_none` | refused at an integer XOR in type analysis |
+| `epi_exp_quad` | refused at a mixed-activity pointer store |
+| `epi_depletion_exp_quad` | refused at the same store |
+
+The refused store is in `rk_cpp::filled<view<long>>`. Of the four, only
+these two classes take the weekly walk's nested rows.
+
+A candidate plugin from Enzyme `14d6f49a` exported `epi_backcalc_none`
+(6,985,586 bytes). Both kernels compiled with GCC 15.2 and Clang 21.1.8
+without warnings under the flags below and linked with `-lm`. The
+[compiled checker](../rkppl/check_compiled.R) passed against the Stan
+reference: two periodic groups and the one GP-off group, with value
+spreads up to 8.53e-14, gradient residuals up to 1.93e-11 after the
+predicted correction and seven malformed-input refusals per class. The
+weekly walk failures still prevent a complete C build and archive size
+check.
 
 The five classes in the example compiled together as one translation
-unit with the revisions above. The probe used Julia 1.10.12 with package
-precompile workloads disabled for ReactiveKernels, its distribution
-kernels and ReactiveKernelsPPL. The portable C export used LLVM CBE
-`b1f67b811`. Both GCC 15.2 and Clang 21.1.8 compiled the kernel without
-warnings under `-std=c11 -O2 -Wall -pedantic -Werror -fPIC` and linked
-it with `-Wl,--no-undefined -lm`. The kernel alone measured 21,546,840
-bytes (2,003,641 with `gzip -9n`). The Wasm module used the same
+unit with BRM 0.2.568 and ReactiveKernels 0.1.677. The probe used Julia
+1.10.12 with package precompile workloads disabled for ReactiveKernels,
+its distribution kernels and ReactiveKernelsPPL. The portable C export
+used LLVM CBE `b1f67b811`. Both GCC 15.2 and Clang 21.1.8 compiled the
+kernel without warnings under
+`-std=c11 -O2 -Wall -pedantic -Werror -fPIC` and linked it with
+`-Wl,--no-undefined -lm`. The kernel alone measured 21,546,840 bytes
+(2,003,641 with `gzip -9n`). The Wasm module used the same
 `--matvec loop` backend and measured 1,465,246 bytes with no imports.
 
 The shared unit and separate exports passed fixed-point comparisons for
@@ -207,5 +241,5 @@ that each rejected input leaves the next valid evaluation unchanged.
 The shared unit passed 13 rejection checks for secondary and seven for
 each of the four back-calculation classes.
 
-The remaining 109 infection groups, package installation, daily carry,
+The remaining 106 infection groups, package installation, daily carry,
 browser fit and vignette-built archive checks need the complete export.
