@@ -3,9 +3,10 @@
   "package": "EpiNow2",
   "name": "rk_daily",
   "reactivekernels": {
-    "version": "0.1.627",
-    "rkppl_version": "0.1.395",
-    "commit": "3f8ed2ec342cc5032b4f3286ab744c3a1f796303",
+    "version": "0.1.704",
+    "rkppl_version": "0.1.411",
+    "commit": "fbc66da9a453bd4165f08b5c5890e937013fa340",
+    "rkppl_commit": "3ab017e69e899b2ec08d5d3f9f1621325dfbe725",
     "dirty": false
   },
   "entries": [
@@ -16,25 +17,25 @@
   "sources": [
     {
       "path": "inst/dev/rk/generated/daily.jl",
-      "sha256": "ebf4651317d448e829e8b63ef3d94c421257a39f652dbb3ef31059b190e9dc0e",
-      "last_commit": "0675ebb963237b0e0fea1deae7d86387b8766166"
+      "sha256": "9146f68688220b3f4d075e1d608aa33ea52460b74c4d3cf4e18b37fb18f54bfd",
+      "last_commit": "a36d21b216d3dfc4cbb76d8d26fa7ebcd8ca371b"
     },
     {
-      "path": "inst/dev/rk/generated/primary.jl",
-      "sha256": "da60514885968e317416b0c5eb4bdb89956248148977410b02ee0d55a2f9e8b4",
-      "last_commit": "2a6bc446ca34a034602f43dfbbaf37168ba763ee"
+      "path": "inst/dev/rk/package/daily_entries.jl",
+      "sha256": "5e8726a39bec648fdc8dfcd184082ea8292d317f8bfb5f63dfe4ca0aaaa3e533",
+      "last_commit": "a36d21b216d3dfc4cbb76d8d26fa7ebcd8ca371b"
     },
     {
       "path": "inst/dev/rk/package/emit_daily.jl",
-      "sha256": "5e0df1ca6f943ab4ae34c6c158d4ba1b9e19d6646d4d78c65ce28b6ba3af2620",
-      "last_commit": "0675ebb963237b0e0fea1deae7d86387b8766166"
+      "sha256": "1a9faac3ba68c5330294271631dd7797ddfc902f32bda0263f93af22d4d6771c",
+      "last_commit": "a36d21b216d3dfc4cbb76d8d26fa7ebcd8ca371b"
     }
   ],
   "files": {
-    "inst/rk/DAILY_NOTICE": "5b6f94937a612368b0de6d6f5f8e1fef73b35b5b32f4817fb0c32a3edd33eb39",
-    "src/rk_daily.cpp": "783b82fb9e4df1b1486198680bb3a8f46e3c5415788ea4ebb8d2c9b64673b190",
-    "src/rk_daily.h": "3bd2ae8c6924e0fad49d6718783ef0ed19a7cbc0f029342279f7206eac54793a",
-    "src/rk_daily_bindings.c": "d861a0111be2899c692ae6e9a27f26cd9a11229b97aad1ccd67a46c04d8d16f5",
+    "inst/rk/DAILY_NOTICE": "9d45a492ad1b16f073e4fdfc61d6ffa399158be8cdd2bde2f4cc023f0fab6e43",
+    "src/rk_daily.cpp": "40344db735258348268cb5153bdeff930ff700a3fe783b0d80a4a7a7032807a2",
+    "src/rk_daily.h": "89744d2d8c75bc89a9ebb5df0f4ef0f8f3082868d55e331685a56cc29c3111bc",
+    "src/rk_daily_bindings.c": "5287f803fd4cd1560fe505ca3be5005e52e61d4c56f9cca96737308b6424de38",
     "src/rk_daily_exports.cpp": "b24790bb581fe565577ac72f28996aafd8fda07c84e574fab15ce48e7e099d19"
   }
 }

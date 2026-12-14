@@ -12,8 +12,8 @@ typedef struct rk_cpp_workspace rk_cpp_workspace;
 #ifdef __cplusplus
 extern "C" {
 #endif
-int epinow2_coordinate_layout(int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t rk_estimate_r, int64_t rk_bp_n, int64_t rk_n_delay_params, int64_t rk_n_delay_np_est, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
-int epinow2_coordinate_layout_ws(rk_cpp_workspace* rk_workspace, int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t rk_estimate_r, int64_t rk_bp_n, int64_t rk_n_delay_params, int64_t rk_n_delay_np_est, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
+int epinow2_coordinate_layout(int64_t rk_week_effect, int64_t rk_delay_params_free_length, int64_t rk_delay_params_pos_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_np_est_raw_length, int64_t rk_params_length, int64_t rk_n_rt, int64_t rk_n_bp_sd, int64_t rk_bp_n, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
+int epinow2_coordinate_layout_ws(rk_cpp_workspace* rk_workspace, int64_t rk_week_effect, int64_t rk_delay_params_free_length, int64_t rk_delay_params_pos_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_np_est_raw_length, int64_t rk_params_length, int64_t rk_n_rt, int64_t rk_n_bp_sd, int64_t rk_bp_n, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
 rk_cpp_workspace* epinow2_coordinate_layout_workspace_new(void);
 void epinow2_coordinate_layout_workspace_free(rk_cpp_workspace* rk_workspace);
 #ifdef __cplusplus
@@ -33,8 +33,8 @@ typedef struct rk_cpp_workspace rk_cpp_workspace;
 #ifdef __cplusplus
 extern "C" {
 #endif
-int epinow2_coordinate_layout(int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t rk_estimate_r, int64_t rk_bp_n, int64_t rk_n_delay_params, int64_t rk_n_delay_np_est, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
-int epinow2_coordinate_layout_ws(rk_cpp_workspace* rk_workspace, int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t rk_estimate_r, int64_t rk_bp_n, int64_t rk_n_delay_params, int64_t rk_n_delay_np_est, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
+int epinow2_coordinate_layout(int64_t rk_week_effect, int64_t rk_delay_params_free_length, int64_t rk_delay_params_pos_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_np_est_raw_length, int64_t rk_params_length, int64_t rk_n_rt, int64_t rk_n_bp_sd, int64_t rk_bp_n, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
+int epinow2_coordinate_layout_ws(rk_cpp_workspace* rk_workspace, int64_t rk_week_effect, int64_t rk_delay_params_free_length, int64_t rk_delay_params_pos_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_np_est_raw_length, int64_t rk_params_length, int64_t rk_n_rt, int64_t rk_n_bp_sd, int64_t rk_bp_n, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
 rk_cpp_workspace* epinow2_coordinate_layout_workspace_new(void);
 void epinow2_coordinate_layout_workspace_free(rk_cpp_workspace* rk_workspace);
 #ifdef __cplusplus
@@ -68,6 +68,7 @@ void epinow2_coordinate_layout_workspace_free(rk_cpp_workspace* rk_workspace);
 #include <tuple>
 #include <type_traits>
 #include <initializer_list>
+#include <new>
 // A caller's workspace (`rk_cpp_workspace` in the C ABI): the blocks the calls
 // given it have freed, kept for its next calls in one list per power-of-two
 // size class, so a repeated call takes its arrays from these lists instead of
@@ -88,10 +89,13 @@ namespace rk_cpp {
 using workspace = ::rk_cpp_workspace;
 // An exception message: a string literal, which a conditional can select.
 using message = const char*;
-struct owner { void* data; owner* next; };
+struct owner { owner* next; size_t bytes; };
 struct context { int error; owner* first; workspace* ws; };
 constexpr size_t owner_header = (sizeof(owner) + alignof(std::max_align_t) - 1)
                                 / alignof(std::max_align_t) * alignof(std::max_align_t);
+inline const void* owner_data(const owner* block) {
+  return reinterpret_cast<const unsigned char*>(block) + owner_header;
+}
 // A workspace block starts with two words, its size class and, while it is
 // listed, the next block of its list, padded as the owner header is. Static
 // Enzyme reads these functions' bodies: one word read both as an integer and
@@ -154,19 +158,48 @@ inline void release(context& ctx) {
   }
   ctx.first = nullptr;
 }
-// Whether a value holds the call storage that starts at `p`: an array or
-// matrix handle, or a view of one, by its data pointer (every handle points at
-// its storage's start), a tuple by any field; anything else holds none.
-template<class T> bool holds(const T& value, const void* p);
-template<class T> auto holds_storage(const T& a, const void* p, int)
+// Every portable numerical allocation belongs to this context. A rule must
+// snapshot such storage: later code can mutate it or release a loop temporary
+// before the reverse. Other numerical storage belongs to the entry's caller;
+// entries neither mutate it nor outlive it, so a rule may reread it. Check the
+// whole allocation, including a view starting inside it, not just its base.
+inline bool rule_borrowable(const context& ctx, const void* p) {
+  const std::uintptr_t address = reinterpret_cast<std::uintptr_t>(p);
+  for (const owner* block = ctx.first; block; block = block->next) {
+    const std::uintptr_t base = reinterpret_cast<std::uintptr_t>(owner_data(block));
+    if (address >= base && address - base < block->bytes) return false;
+  }
+  return true;
+}
+// Whether a value reaches the allocation at `p`: an array or matrix handle,
+// an interior view, a nested array's elements, or a record's fields.
+template<class T> struct array;
+template<class T> struct view;
+template<class T> struct matrix;
+template<class T> struct matrix_view;
+template<class T> struct has_storage : std::false_type {};
+template<class T> struct has_storage<array<T>> : std::true_type {};
+template<class T> struct has_storage<view<T>> : std::true_type {};
+template<class T> struct has_storage<matrix<T>> : std::true_type {};
+template<class T> struct has_storage<matrix_view<T>> : std::true_type {};
+template<class... T> struct has_storage<std::tuple<T...>>
+    : std::integral_constant<bool, (has_storage<T>::value || ...)> {};
+template<class T> bool holds(const T& value, const void* p, size_t bytes);
+template<class T> auto holds_storage(const T& a, const void* p, size_t bytes, int)
     -> decltype(static_cast<const void*>(a.data), bool()) {
-  return static_cast<const void*>(a.data) == p;
+  const std::uintptr_t address = reinterpret_cast<std::uintptr_t>(a.data);
+  const std::uintptr_t base = reinterpret_cast<std::uintptr_t>(p);
+  if (address >= base && address - base < bytes) return true;
+  using element = typename std::remove_cv<typename std::remove_reference<decltype(*a.data)>::type>::type;
+  if constexpr (has_storage<element>::value)
+    for (const auto& value : a) if (holds(value, p, bytes)) return true;
+  return false;
 }
-template<class... T> bool holds_storage(const std::tuple<T...>& t, const void* p, int) {
-  return std::apply([p](const auto&... x) { return (holds(x, p) || ...); }, t);
+template<class... T> bool holds_storage(const std::tuple<T...>& t, const void* p, size_t bytes, int) {
+  return std::apply([p, bytes](const auto&... x) { return (holds(x, p, bytes) || ...); }, t);
 }
-template<class T> bool holds_storage(const T&, const void*, long) { return false; }
-template<class T> bool holds(const T& value, const void* p) { return holds_storage(value, p, 0); }
+template<class T> bool holds_storage(const T&, const void*, size_t, long) { return false; }
+template<class T> bool holds(const T& value, const void* p, size_t bytes) { return holds_storage(value, p, bytes, 0); }
 // Frees what the call allocated after `mark` (the newest owners), except the
 // storage one of `roots` holds: a loop iteration's temporaries, while the
 // locals the loop carries keep their values. Owners stay in allocation order.
@@ -174,11 +207,20 @@ template<class... R> void release_to(context& ctx, owner* mark, const R&... root
   owner** link = &ctx.first;
   while (*link != mark) {
     owner* current = *link;
-    if ((holds(roots, current->data) || ...)) { link = &current->next; continue; }
+    if ((holds(roots, owner_data(current), current->bytes) || ...)) { link = &current->next; continue; }
     *link = current->next;
     workspace_give(current, ctx.ws);
   }
 }
+// A generated rule publishes copies of its result and retained temporaries.
+// Its scratch allocations belong to that rule invocation, not to the caller's
+// differentiated allocation history. Release them on every return, including
+// a failed stage, once the result and tape have their own storage.
+struct rule_scope {
+  context& ctx;
+  owner* mark;
+  ~rule_scope() { release_to(ctx, mark); }
+};
 template<class T> struct array;
 template<class T> struct view {
   const T* data; int64_t n;
@@ -235,12 +277,70 @@ RK_CPP_ALWAYS_INLINE int64_t get(context& ctx, const range& a, int64_t i) {
   if (i < 1 || i > n) { ctx.error = 3; return 0; }
   return a.first + (i - 1);
 }
-template<class T> RK_CPP_ALWAYS_INLINE void store(context& ctx, const array<T>& a, int64_t i, T value) {
+template<class T, class U> RK_CPP_ALWAYS_INLINE void store(context& ctx, const array<T>& a, int64_t i, U value) {
   if (ctx.error) return;
   if (i < 1 || i > a.n) { ctx.error = 3; return; }
   a.data[i-1] = value;
 }
+// Conservative index intervals. Overflow abandons a proof; it never changes
+// Julia's wrapping integer arithmetic in the actual loop or raises an error.
+struct index_interval { int64_t lo, hi; bool valid; };
+RK_CPP_ALWAYS_INLINE index_interval index_point(int64_t x) { return {x, x, true}; }
+RK_CPP_ALWAYS_INLINE bool index_add_exact(int64_t a, int64_t b, int64_t& out) {
+  if ((b > 0 && a > INT64_MAX - b) || (b < 0 && a < INT64_MIN - b)) return false;
+  out = a + b; return true;
+}
+RK_CPP_ALWAYS_INLINE bool index_sub_exact(int64_t a, int64_t b, int64_t& out) {
+  if ((b < 0 && a > INT64_MAX + b) || (b > 0 && a < INT64_MIN + b)) return false;
+  out = a - b; return true;
+}
+RK_CPP_ALWAYS_INLINE bool index_mul_exact(int64_t a, int64_t b, int64_t& out) {
+  if (a > 0 ? (b > 0 ? a > INT64_MAX / b : b < INT64_MIN / a) :
+      a < 0 ? (b > 0 ? a < INT64_MIN / b : b < 0 && a < INT64_MAX / b) : false) return false;
+  out = a * b; return true;
+}
+RK_CPP_ALWAYS_INLINE index_interval index_add(index_interval a, index_interval b) {
+  int64_t lo, hi;
+  if (!a.valid || !b.valid || !index_add_exact(a.lo, b.lo, lo) ||
+      !index_add_exact(a.hi, b.hi, hi)) return {0, 0, false};
+  return {lo, hi, true};
+}
+RK_CPP_ALWAYS_INLINE index_interval index_sub(index_interval a, index_interval b) {
+  int64_t lo, hi;
+  if (!a.valid || !b.valid || !index_sub_exact(a.lo, b.hi, lo) ||
+      !index_sub_exact(a.hi, b.lo, hi)) return {0, 0, false};
+  return {lo, hi, true};
+}
+RK_CPP_ALWAYS_INLINE index_interval index_mul(index_interval a, index_interval b) {
+  int64_t x, y, z, w;
+  if (!a.valid || !b.valid || !index_mul_exact(a.lo, b.lo, x) ||
+      !index_mul_exact(a.lo, b.hi, y) || !index_mul_exact(a.hi, b.lo, z) ||
+      !index_mul_exact(a.hi, b.hi, w)) return {0, 0, false};
+  return {std::min(std::min(x, y), std::min(z, w)),
+          std::max(std::max(x, y), std::max(z, w)), true};
+}
+RK_CPP_ALWAYS_INLINE index_interval index_min(index_interval a, index_interval b) {
+  return {std::min(a.lo, b.lo), std::min(a.hi, b.hi), a.valid && b.valid};
+}
+RK_CPP_ALWAYS_INLINE index_interval index_max(index_interval a, index_interval b) {
+  return {std::max(a.lo, b.lo), std::max(a.hi, b.hi), a.valid && b.valid};
+}
+RK_CPP_ALWAYS_INLINE bool index_fits(index_interval a, int64_t n) {
+  return a.valid && a.lo >= 1 && a.hi <= n;
+}
+template<class A> RK_CPP_ALWAYS_INLINE auto bounded_get(context& ctx, const A& a, int64_t i, bool proved)
+    -> typename std::remove_cv<typename std::remove_reference<decltype(a.data[0])>::type>::type {
+  if (!proved) return get(ctx, a, i);
+  if (ctx.error) return {};
+  return a.data[i-1];
+}
+template<class T, class U> RK_CPP_ALWAYS_INLINE void bounded_store(context& ctx, const array<T>& a, int64_t i, U value, bool proved) {
+  if (!proved) { store(ctx, a, i, value); return; }
+  if (!ctx.error) a.data[i-1] = value;
+}
 template<class T> array<T> filled(context& ctx, int64_t n, T value) {
+  static_assert(std::is_trivially_destructible<T>::value, "call storage requires trivial destruction");
+  static_assert(alignof(T) <= alignof(std::max_align_t), "call storage element alignment");
   if (ctx.error) return {nullptr, 0};
   if (n < 0 || static_cast<uint64_t>(n) > SIZE_MAX / sizeof(T)) {
     ctx.error = 2; return {nullptr, 0};
@@ -252,8 +352,8 @@ template<class T> array<T> filled(context& ctx, int64_t n, T value) {
   if (!block) { ctx.error = 5; return {nullptr, 0}; }
   owner* slot = reinterpret_cast<owner*>(block);
   T* data = reinterpret_cast<T*>(block + owner_header);
-  slot->data = data; slot->next = ctx.first; ctx.first = slot;
-  for (int64_t i = 0; i < n; ++i) data[i] = value;
+  slot->next = ctx.first; slot->bytes = bytes; ctx.first = slot;
+  for (int64_t i = 0; i < n; ++i) ::new (static_cast<void*>(data + i)) T(value);
   return {data, n};
 }
 template<class T> array<T> array_values(context& ctx, std::initializer_list<T> values) {
@@ -381,6 +481,12 @@ template<class T> RK_CPP_ALWAYS_INLINE auto sqrt(context& ctx, T x) {
   if (ctx.error) return R{};
   if (x < 0) { ctx.error = 4; return R{}; }
   return std::sqrt(x);
+}
+template<class T> RK_CPP_ALWAYS_INLINE auto atanh(context& ctx, T x) {
+  using R = decltype(std::atanh(x));
+  if (ctx.error) return R{};
+  if (x < -1.0 || x > 1.0) { ctx.error = 4; return R{}; }
+  return std::atanh(x);
 }
 template<class T> RK_CPP_ALWAYS_INLINE auto sin(context& ctx, T x) {
   using R = decltype(std::sin(x));
@@ -421,64 +527,67 @@ static void* __enzyme_allocation_like_rk_cpp_workspace_take[4] __attribute__((us
 #endif
 #endif
 
-static rk_cpp::array<int64_t> rk_epinow2_coordinate_layout_lengths(rk_cpp::context& rk_context, int64_t rk_week_effect_2, int64_t rk_n_params_2, bool rk_gp_on_2, int64_t rk_gp_type_2, int64_t rk_gp_M_2, int64_t rk_estimate_r_2, int64_t rk_bp_n_2, int64_t rk_n_delay_params_2, int64_t rk_n_delay_np_est_2) {
+#ifndef RK_CPP_HELPER_F4C2F210D8BA62C396DBCBF8677469C4175C0C8644D4071707AECCA0C92CBC94
+#define RK_CPP_HELPER_F4C2F210D8BA62C396DBCBF8677469C4175C0C8644D4071707AECCA0C92CBC94
+static rk_cpp::array<int64_t> rk_shared_f4c2f210d8ba62c396dbcbf8677469c4175c0c8644d4071707aecca0c92cbc94(rk_cpp::context& rk_context, int64_t rk_week_effect, int64_t rk_delay_params_free_length, int64_t rk_delay_params_pos_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_np_est_raw_length, int64_t rk_params_length, int64_t rk_n_rt, int64_t rk_n_bp_sd, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t rk_bp_n) {
   if (rk_context.error) return rk_cpp::array<int64_t>{};
-  auto rk_argument = int64_t(9);
+  auto rk_argument = int64_t(12);
   auto rk__out = rk_cpp::filled<int64_t>(rk_context, rk_argument, 0);
   if (rk_context.error) return rk_cpp::array<int64_t>{};
-  auto rk_argument_2 = rk_week_effect_2;
+  auto rk_argument_2 = rk_week_effect;
   auto rk_argument_3 = int64_t(1);
   rk_cpp::store(rk_context, rk__out, int64_t(1), rk_cpp::subtract<int64_t>(rk_argument_2, rk_argument_3));
   if (rk_context.error) return rk_cpp::array<int64_t>{};
-  rk_cpp::store(rk_context, rk__out, int64_t(2), rk_n_params_2);
+  rk_cpp::store(rk_context, rk__out, int64_t(2), rk_delay_params_free_length);
   if (rk_context.error) return rk_cpp::array<int64_t>{};
-  rk_cpp::store(rk_context, rk__out, int64_t(3), (rk_gp_on_2 ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
+  rk_cpp::store(rk_context, rk__out, int64_t(3), rk_delay_params_pos_length);
+  if (rk_context.error) return rk_cpp::array<int64_t>{};
+  rk_cpp::store(rk_context, rk__out, int64_t(4), rk_delay_params_flat_length);
+  if (rk_context.error) return rk_cpp::array<int64_t>{};
+  rk_cpp::store(rk_context, rk__out, int64_t(5), rk_delay_params_bvn_z_length);
+  if (rk_context.error) return rk_cpp::array<int64_t>{};
+  rk_cpp::store(rk_context, rk__out, int64_t(6), rk_delay_np_est_raw_length);
+  if (rk_context.error) return rk_cpp::array<int64_t>{};
+  rk_cpp::store(rk_context, rk__out, int64_t(7), rk_params_length);
+  if (rk_context.error) return rk_cpp::array<int64_t>{};
+  rk_cpp::store(rk_context, rk__out, int64_t(8), rk_n_rt);
+  if (rk_context.error) return rk_cpp::array<int64_t>{};
+  rk_cpp::store(rk_context, rk__out, int64_t(9), rk_n_rt);
+  if (rk_context.error) return rk_cpp::array<int64_t>{};
+  rk_cpp::store(rk_context, rk__out, int64_t(10), rk_n_bp_sd);
+  if (rk_context.error) return rk_cpp::array<int64_t>{};
+  rk_cpp::store(rk_context, rk__out, int64_t(11), (rk_gp_on ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
   if (rk_context.error) return int64_t{};
-  auto rk_argument_4 = rk_gp_type_2;
+  auto rk_argument_4 = rk_gp_type;
   auto rk_argument_5 = int64_t(1);
   return ((rk_argument_4 == rk_argument_5) ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
   if (rk_context.error) return int64_t{};
   auto rk_argument_6 = int64_t(2);
-  auto rk_argument_7 = rk_gp_M_2;
+  auto rk_argument_7 = rk_gp_M;
   return rk_cpp::multiply<int64_t>(rk_argument_6, rk_argument_7);
 }()) : ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
   if (rk_context.error) return int64_t{};
-  return rk_gp_M_2;
+  return rk_gp_M;
 }()));
 }()) : ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
   if (rk_context.error) return int64_t{};
   return int64_t(0);
 }())));
   if (rk_context.error) return rk_cpp::array<int64_t>{};
-  rk_cpp::store(rk_context, rk__out, int64_t(4), rk_estimate_r_2);
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  rk_cpp::store(rk_context, rk__out, int64_t(5), rk_estimate_r_2);
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  auto rk_argument_8 = rk_bp_n_2;
-  auto rk_argument_9 = int64_t(0);
-  rk_cpp::store(rk_context, rk__out, int64_t(6), ((rk_argument_8 > rk_argument_9) ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  return int64_t(1);
-}()) : ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  return int64_t(0);
-}())));
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  rk_cpp::store(rk_context, rk__out, int64_t(7), rk_bp_n_2);
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  rk_cpp::store(rk_context, rk__out, int64_t(8), rk_n_delay_params_2);
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  rk_cpp::store(rk_context, rk__out, int64_t(9), rk_n_delay_np_est_2);
+  auto rk_argument_8 = rk_n_bp_sd;
+  auto rk_argument_9 = rk_bp_n;
+  rk_cpp::store(rk_context, rk__out, int64_t(12), rk_cpp::multiply<int64_t>(rk_argument_8, rk_argument_9));
   if (rk_context.error) return rk_cpp::array<int64_t>{};
   return rk__out;
 }
+#endif
 
-extern "C" int epinow2_coordinate_layout_ws(rk_cpp_workspace* rk_workspace, int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t rk_estimate_r, int64_t rk_bp_n, int64_t rk_n_delay_params, int64_t rk_n_delay_np_est, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length) {
+extern "C" int epinow2_coordinate_layout_ws(rk_cpp_workspace* rk_workspace, int64_t rk_week_effect, int64_t rk_delay_params_free_length, int64_t rk_delay_params_pos_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_np_est_raw_length, int64_t rk_params_length, int64_t rk_n_rt, int64_t rk_n_bp_sd, int64_t rk_bp_n, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length) {
   if (rk_result_length == nullptr) return 1;
   rk_cpp::context rk_context{0, nullptr, rk_workspace};
   auto rk_result_value = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<int64_t> {
   if (rk_context.error) return rk_cpp::array<int64_t>{};
-  auto rk_lengths = rk_epinow2_coordinate_layout_lengths(rk_context, rk_week_effect, rk_n_params, rk_gp_on, rk_gp_type, rk_gp_M, rk_estimate_r, rk_bp_n, rk_n_delay_params, rk_n_delay_np_est);
+  auto rk_lengths = rk_shared_f4c2f210d8ba62c396dbcbf8677469c4175c0c8644d4071707aecca0c92cbc94(rk_context, rk_week_effect, rk_delay_params_free_length, rk_delay_params_pos_length, rk_delay_params_flat_length, rk_delay_params_bvn_z_length, rk_delay_np_est_raw_length, rk_params_length, rk_n_rt, rk_n_bp_sd, rk_gp_on, rk_gp_type, rk_gp_M, rk_bp_n);
   if (rk_context.error) return rk_cpp::array<int64_t>{};
   return rk_lengths;
 }());
@@ -492,8 +601,8 @@ extern "C" int epinow2_coordinate_layout_ws(rk_cpp_workspace* rk_workspace, int6
   rk_cpp::release(rk_context);
   return rk_context.error;
 }
-extern "C" int epinow2_coordinate_layout(int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t rk_estimate_r, int64_t rk_bp_n, int64_t rk_n_delay_params, int64_t rk_n_delay_np_est, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length) {
-  return epinow2_coordinate_layout_ws(nullptr, rk_week_effect, rk_n_params, rk_gp_on, rk_gp_type, rk_gp_M, rk_estimate_r, rk_bp_n, rk_n_delay_params, rk_n_delay_np_est, rk_result_data, rk_result_capacity, rk_result_length);
+extern "C" int epinow2_coordinate_layout(int64_t rk_week_effect, int64_t rk_delay_params_free_length, int64_t rk_delay_params_pos_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_np_est_raw_length, int64_t rk_params_length, int64_t rk_n_rt, int64_t rk_n_bp_sd, int64_t rk_bp_n, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length) {
+  return epinow2_coordinate_layout_ws(nullptr, rk_week_effect, rk_delay_params_free_length, rk_delay_params_pos_length, rk_delay_params_flat_length, rk_delay_params_bvn_z_length, rk_delay_np_est_raw_length, rk_params_length, rk_n_rt, rk_n_bp_sd, rk_bp_n, rk_gp_on, rk_gp_type, rk_gp_M, rk_result_data, rk_result_capacity, rk_result_length);
 }
 extern "C" rk_cpp_workspace* epinow2_coordinate_layout_workspace_new(void) { return rk_cpp::workspace_new(); }
 extern "C" void epinow2_coordinate_layout_workspace_free(rk_cpp_workspace* rk_workspace) { rk_cpp::workspace_free(rk_workspace); }
@@ -516,32 +625,27 @@ typedef struct epinow2_daily_carry_rotation_inputs_rk_new_normals {
   const double* data;
   int64_t length;
 } epinow2_daily_carry_rotation_inputs_rk_new_normals;
+typedef struct epinow2_daily_carry_rotation_inputs_rk_src_layout {
+  const int64_t* data;
+  int64_t length;
+} epinow2_daily_carry_rotation_inputs_rk_src_layout;
+typedef struct epinow2_daily_carry_rotation_inputs_rk_dst_layout {
+  const int64_t* data;
+  int64_t length;
+} epinow2_daily_carry_rotation_inputs_rk_dst_layout;
 typedef struct epinow2_daily_carry_rotation_inputs {
   epinow2_daily_carry_rotation_inputs_rk_unconstrained rk_unconstrained;
   epinow2_daily_carry_rotation_inputs_rk_new_normals rk_new_normals;
-  int64_t rk_week_effect;
-  int64_t rk_n_params;
+  epinow2_daily_carry_rotation_inputs_rk_src_layout rk_src_layout;
+  epinow2_daily_carry_rotation_inputs_rk_dst_layout rk_dst_layout;
   bool rk_gp_on;
   int64_t rk_gp_type;
-  int64_t rk_estimate_r;
-  bool rk_gp_stationary;
-  bool rk_gp_future_fixed;
-  int64_t rk_seeding_time;
-  int64_t rk_gp_fixed_from;
-  int64_t rk_n_delay_params;
-  int64_t rk_n_delay_np_est;
   double rk_bp_prior_sd;
   int64_t rk_max_terms;
-  int64_t rk_src_gp_M;
+  int64_t rk_src_gp_dim;
   double rk_src_gp_L;
-  int64_t rk_src_n_time;
-  int64_t rk_src_n_centre;
-  int64_t rk_src_bp_n;
-  int64_t rk_dst_gp_M;
+  int64_t rk_dst_gp_dim;
   double rk_dst_gp_L;
-  int64_t rk_dst_n_time;
-  int64_t rk_dst_n_centre;
-  int64_t rk_dst_bp_n;
 } epinow2_daily_carry_rotation_inputs;
 typedef struct epinow2_daily_carry_rotation_outputs_rk_carried {
   double* data;
@@ -580,32 +684,27 @@ typedef struct epinow2_daily_carry_rotation_inputs_rk_new_normals {
   const double* data;
   int64_t length;
 } epinow2_daily_carry_rotation_inputs_rk_new_normals;
+typedef struct epinow2_daily_carry_rotation_inputs_rk_src_layout {
+  const int64_t* data;
+  int64_t length;
+} epinow2_daily_carry_rotation_inputs_rk_src_layout;
+typedef struct epinow2_daily_carry_rotation_inputs_rk_dst_layout {
+  const int64_t* data;
+  int64_t length;
+} epinow2_daily_carry_rotation_inputs_rk_dst_layout;
 typedef struct epinow2_daily_carry_rotation_inputs {
   epinow2_daily_carry_rotation_inputs_rk_unconstrained rk_unconstrained;
   epinow2_daily_carry_rotation_inputs_rk_new_normals rk_new_normals;
-  int64_t rk_week_effect;
-  int64_t rk_n_params;
+  epinow2_daily_carry_rotation_inputs_rk_src_layout rk_src_layout;
+  epinow2_daily_carry_rotation_inputs_rk_dst_layout rk_dst_layout;
   bool rk_gp_on;
   int64_t rk_gp_type;
-  int64_t rk_estimate_r;
-  bool rk_gp_stationary;
-  bool rk_gp_future_fixed;
-  int64_t rk_seeding_time;
-  int64_t rk_gp_fixed_from;
-  int64_t rk_n_delay_params;
-  int64_t rk_n_delay_np_est;
   double rk_bp_prior_sd;
   int64_t rk_max_terms;
-  int64_t rk_src_gp_M;
+  int64_t rk_src_gp_dim;
   double rk_src_gp_L;
-  int64_t rk_src_n_time;
-  int64_t rk_src_n_centre;
-  int64_t rk_src_bp_n;
-  int64_t rk_dst_gp_M;
+  int64_t rk_dst_gp_dim;
   double rk_dst_gp_L;
-  int64_t rk_dst_n_time;
-  int64_t rk_dst_n_centre;
-  int64_t rk_dst_bp_n;
 } epinow2_daily_carry_rotation_inputs;
 typedef struct epinow2_daily_carry_rotation_outputs_rk_carried {
   double* data;
@@ -654,6 +753,7 @@ void epinow2_daily_carry_rotation_workspace_free(rk_cpp_workspace* rk_workspace)
 #include <tuple>
 #include <type_traits>
 #include <initializer_list>
+#include <new>
 // A caller's workspace (`rk_cpp_workspace` in the C ABI): the blocks the calls
 // given it have freed, kept for its next calls in one list per power-of-two
 // size class, so a repeated call takes its arrays from these lists instead of
@@ -674,10 +774,13 @@ namespace rk_cpp {
 using workspace = ::rk_cpp_workspace;
 // An exception message: a string literal, which a conditional can select.
 using message = const char*;
-struct owner { void* data; owner* next; };
+struct owner { owner* next; size_t bytes; };
 struct context { int error; owner* first; workspace* ws; };
 constexpr size_t owner_header = (sizeof(owner) + alignof(std::max_align_t) - 1)
                                 / alignof(std::max_align_t) * alignof(std::max_align_t);
+inline const void* owner_data(const owner* block) {
+  return reinterpret_cast<const unsigned char*>(block) + owner_header;
+}
 // A workspace block starts with two words, its size class and, while it is
 // listed, the next block of its list, padded as the owner header is. Static
 // Enzyme reads these functions' bodies: one word read both as an integer and
@@ -740,19 +843,48 @@ inline void release(context& ctx) {
   }
   ctx.first = nullptr;
 }
-// Whether a value holds the call storage that starts at `p`: an array or
-// matrix handle, or a view of one, by its data pointer (every handle points at
-// its storage's start), a tuple by any field; anything else holds none.
-template<class T> bool holds(const T& value, const void* p);
-template<class T> auto holds_storage(const T& a, const void* p, int)
+// Every portable numerical allocation belongs to this context. A rule must
+// snapshot such storage: later code can mutate it or release a loop temporary
+// before the reverse. Other numerical storage belongs to the entry's caller;
+// entries neither mutate it nor outlive it, so a rule may reread it. Check the
+// whole allocation, including a view starting inside it, not just its base.
+inline bool rule_borrowable(const context& ctx, const void* p) {
+  const std::uintptr_t address = reinterpret_cast<std::uintptr_t>(p);
+  for (const owner* block = ctx.first; block; block = block->next) {
+    const std::uintptr_t base = reinterpret_cast<std::uintptr_t>(owner_data(block));
+    if (address >= base && address - base < block->bytes) return false;
+  }
+  return true;
+}
+// Whether a value reaches the allocation at `p`: an array or matrix handle,
+// an interior view, a nested array's elements, or a record's fields.
+template<class T> struct array;
+template<class T> struct view;
+template<class T> struct matrix;
+template<class T> struct matrix_view;
+template<class T> struct has_storage : std::false_type {};
+template<class T> struct has_storage<array<T>> : std::true_type {};
+template<class T> struct has_storage<view<T>> : std::true_type {};
+template<class T> struct has_storage<matrix<T>> : std::true_type {};
+template<class T> struct has_storage<matrix_view<T>> : std::true_type {};
+template<class... T> struct has_storage<std::tuple<T...>>
+    : std::integral_constant<bool, (has_storage<T>::value || ...)> {};
+template<class T> bool holds(const T& value, const void* p, size_t bytes);
+template<class T> auto holds_storage(const T& a, const void* p, size_t bytes, int)
     -> decltype(static_cast<const void*>(a.data), bool()) {
-  return static_cast<const void*>(a.data) == p;
+  const std::uintptr_t address = reinterpret_cast<std::uintptr_t>(a.data);
+  const std::uintptr_t base = reinterpret_cast<std::uintptr_t>(p);
+  if (address >= base && address - base < bytes) return true;
+  using element = typename std::remove_cv<typename std::remove_reference<decltype(*a.data)>::type>::type;
+  if constexpr (has_storage<element>::value)
+    for (const auto& value : a) if (holds(value, p, bytes)) return true;
+  return false;
 }
-template<class... T> bool holds_storage(const std::tuple<T...>& t, const void* p, int) {
-  return std::apply([p](const auto&... x) { return (holds(x, p) || ...); }, t);
+template<class... T> bool holds_storage(const std::tuple<T...>& t, const void* p, size_t bytes, int) {
+  return std::apply([p, bytes](const auto&... x) { return (holds(x, p, bytes) || ...); }, t);
 }
-template<class T> bool holds_storage(const T&, const void*, long) { return false; }
-template<class T> bool holds(const T& value, const void* p) { return holds_storage(value, p, 0); }
+template<class T> bool holds_storage(const T&, const void*, size_t, long) { return false; }
+template<class T> bool holds(const T& value, const void* p, size_t bytes) { return holds_storage(value, p, bytes, 0); }
 // Frees what the call allocated after `mark` (the newest owners), except the
 // storage one of `roots` holds: a loop iteration's temporaries, while the
 // locals the loop carries keep their values. Owners stay in allocation order.
@@ -760,11 +892,20 @@ template<class... R> void release_to(context& ctx, owner* mark, const R&... root
   owner** link = &ctx.first;
   while (*link != mark) {
     owner* current = *link;
-    if ((holds(roots, current->data) || ...)) { link = &current->next; continue; }
+    if ((holds(roots, owner_data(current), current->bytes) || ...)) { link = &current->next; continue; }
     *link = current->next;
     workspace_give(current, ctx.ws);
   }
 }
+// A generated rule publishes copies of its result and retained temporaries.
+// Its scratch allocations belong to that rule invocation, not to the caller's
+// differentiated allocation history. Release them on every return, including
+// a failed stage, once the result and tape have their own storage.
+struct rule_scope {
+  context& ctx;
+  owner* mark;
+  ~rule_scope() { release_to(ctx, mark); }
+};
 template<class T> struct array;
 template<class T> struct view {
   const T* data; int64_t n;
@@ -821,12 +962,70 @@ RK_CPP_ALWAYS_INLINE int64_t get(context& ctx, const range& a, int64_t i) {
   if (i < 1 || i > n) { ctx.error = 3; return 0; }
   return a.first + (i - 1);
 }
-template<class T> RK_CPP_ALWAYS_INLINE void store(context& ctx, const array<T>& a, int64_t i, T value) {
+template<class T, class U> RK_CPP_ALWAYS_INLINE void store(context& ctx, const array<T>& a, int64_t i, U value) {
   if (ctx.error) return;
   if (i < 1 || i > a.n) { ctx.error = 3; return; }
   a.data[i-1] = value;
 }
+// Conservative index intervals. Overflow abandons a proof; it never changes
+// Julia's wrapping integer arithmetic in the actual loop or raises an error.
+struct index_interval { int64_t lo, hi; bool valid; };
+RK_CPP_ALWAYS_INLINE index_interval index_point(int64_t x) { return {x, x, true}; }
+RK_CPP_ALWAYS_INLINE bool index_add_exact(int64_t a, int64_t b, int64_t& out) {
+  if ((b > 0 && a > INT64_MAX - b) || (b < 0 && a < INT64_MIN - b)) return false;
+  out = a + b; return true;
+}
+RK_CPP_ALWAYS_INLINE bool index_sub_exact(int64_t a, int64_t b, int64_t& out) {
+  if ((b < 0 && a > INT64_MAX + b) || (b > 0 && a < INT64_MIN + b)) return false;
+  out = a - b; return true;
+}
+RK_CPP_ALWAYS_INLINE bool index_mul_exact(int64_t a, int64_t b, int64_t& out) {
+  if (a > 0 ? (b > 0 ? a > INT64_MAX / b : b < INT64_MIN / a) :
+      a < 0 ? (b > 0 ? a < INT64_MIN / b : b < 0 && a < INT64_MAX / b) : false) return false;
+  out = a * b; return true;
+}
+RK_CPP_ALWAYS_INLINE index_interval index_add(index_interval a, index_interval b) {
+  int64_t lo, hi;
+  if (!a.valid || !b.valid || !index_add_exact(a.lo, b.lo, lo) ||
+      !index_add_exact(a.hi, b.hi, hi)) return {0, 0, false};
+  return {lo, hi, true};
+}
+RK_CPP_ALWAYS_INLINE index_interval index_sub(index_interval a, index_interval b) {
+  int64_t lo, hi;
+  if (!a.valid || !b.valid || !index_sub_exact(a.lo, b.hi, lo) ||
+      !index_sub_exact(a.hi, b.lo, hi)) return {0, 0, false};
+  return {lo, hi, true};
+}
+RK_CPP_ALWAYS_INLINE index_interval index_mul(index_interval a, index_interval b) {
+  int64_t x, y, z, w;
+  if (!a.valid || !b.valid || !index_mul_exact(a.lo, b.lo, x) ||
+      !index_mul_exact(a.lo, b.hi, y) || !index_mul_exact(a.hi, b.lo, z) ||
+      !index_mul_exact(a.hi, b.hi, w)) return {0, 0, false};
+  return {std::min(std::min(x, y), std::min(z, w)),
+          std::max(std::max(x, y), std::max(z, w)), true};
+}
+RK_CPP_ALWAYS_INLINE index_interval index_min(index_interval a, index_interval b) {
+  return {std::min(a.lo, b.lo), std::min(a.hi, b.hi), a.valid && b.valid};
+}
+RK_CPP_ALWAYS_INLINE index_interval index_max(index_interval a, index_interval b) {
+  return {std::max(a.lo, b.lo), std::max(a.hi, b.hi), a.valid && b.valid};
+}
+RK_CPP_ALWAYS_INLINE bool index_fits(index_interval a, int64_t n) {
+  return a.valid && a.lo >= 1 && a.hi <= n;
+}
+template<class A> RK_CPP_ALWAYS_INLINE auto bounded_get(context& ctx, const A& a, int64_t i, bool proved)
+    -> typename std::remove_cv<typename std::remove_reference<decltype(a.data[0])>::type>::type {
+  if (!proved) return get(ctx, a, i);
+  if (ctx.error) return {};
+  return a.data[i-1];
+}
+template<class T, class U> RK_CPP_ALWAYS_INLINE void bounded_store(context& ctx, const array<T>& a, int64_t i, U value, bool proved) {
+  if (!proved) { store(ctx, a, i, value); return; }
+  if (!ctx.error) a.data[i-1] = value;
+}
 template<class T> array<T> filled(context& ctx, int64_t n, T value) {
+  static_assert(std::is_trivially_destructible<T>::value, "call storage requires trivial destruction");
+  static_assert(alignof(T) <= alignof(std::max_align_t), "call storage element alignment");
   if (ctx.error) return {nullptr, 0};
   if (n < 0 || static_cast<uint64_t>(n) > SIZE_MAX / sizeof(T)) {
     ctx.error = 2; return {nullptr, 0};
@@ -838,8 +1037,8 @@ template<class T> array<T> filled(context& ctx, int64_t n, T value) {
   if (!block) { ctx.error = 5; return {nullptr, 0}; }
   owner* slot = reinterpret_cast<owner*>(block);
   T* data = reinterpret_cast<T*>(block + owner_header);
-  slot->data = data; slot->next = ctx.first; ctx.first = slot;
-  for (int64_t i = 0; i < n; ++i) data[i] = value;
+  slot->next = ctx.first; slot->bytes = bytes; ctx.first = slot;
+  for (int64_t i = 0; i < n; ++i) ::new (static_cast<void*>(data + i)) T(value);
   return {data, n};
 }
 template<class T> array<T> array_values(context& ctx, std::initializer_list<T> values) {
@@ -967,6 +1166,12 @@ template<class T> RK_CPP_ALWAYS_INLINE auto sqrt(context& ctx, T x) {
   if (ctx.error) return R{};
   if (x < 0) { ctx.error = 4; return R{}; }
   return std::sqrt(x);
+}
+template<class T> RK_CPP_ALWAYS_INLINE auto atanh(context& ctx, T x) {
+  using R = decltype(std::atanh(x));
+  if (ctx.error) return R{};
+  if (x < -1.0 || x > 1.0) { ctx.error = 4; return R{}; }
+  return std::atanh(x);
 }
 template<class T> RK_CPP_ALWAYS_INLINE auto sin(context& ctx, T x) {
   using R = decltype(std::sin(x));
@@ -1060,11 +1265,15 @@ template<class T> RK_CPP_ALWAYS_INLINE T complex_abs(std::complex<T> z) {
 /* RK_CPP_THIRD_PARTY_NOTICE
 The Fourier transforms of this source are pocketfft's (https://github.com/mreineck/pocketfft,
 branch cpp, commit 2b80f5e8f323e5c5f5aa8f4f579265d9c364728d), whose header pocketfft_hdronly.h
-follows with two changes. Its handle_fatal_error, which pocketfft built without
+follows with five changes. Its handle_fatal_error, which pocketfft built without
 exceptions calls on a failure, executes a trap instruction instead of printing to
-stderr and calling abort(). Its sincos_2pibyn computes the angle of its twiddle
+stderr and calling abort(). POCKETFFT_THROW calls it without constructing the
+exception it names. Its sincos_2pibyn computes the angle of its twiddle
 factors in their own precision (double for float and double transforms) instead
-of long double.
+of long double. Its plans keep their factors in place instead of in a std::vector,
+and, built without exceptions, allocate themselves with malloc and free,
+trapping where malloc fails. Its Bluestein transform constructs its zero
+padding directly instead of multiplying its first work element by zero.
 
 This file is part of pocketfft.
 
@@ -1201,7 +1410,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   namespace POCKETFFT_NAMESPACE {
   namespace detail {
   // ReactiveKernels: a trap, where pocketfft prints to stderr and calls abort().
-  [[noreturn]] inline void handle_fatal_error(const std::exception &)
+  [[noreturn]] inline void handle_fatal_error()
     {
 #if defined(__GNUC__) || defined(__clang__)
     __builtin_trap();
@@ -1211,7 +1420,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     }
   }
   }
-#  define POCKETFFT_THROW(exception) POCKETFFT_NAMESPACE::detail::handle_fatal_error(exception)
+#  define POCKETFFT_THROW(exception) POCKETFFT_NAMESPACE::detail::handle_fatal_error()
 #else
 #  define POCKETFFT_THROW(exception) throw exception
 #endif
@@ -2151,8 +2360,39 @@ void thread_map(size_t nthreads, Func f)
 // complex FFTPACK transforms
 //
 
+// ReactiveKernels: a plan's factors in place, where pocketfft keeps them in a
+// std::vector, and its allocation through malloc without exceptions.
+template<typename T> struct rk_factor_list
+  {
+  T data[8*sizeof(size_t)];
+  size_t n = 0;
+  void push_back(const T &f)
+    {
+    if (n == 8*sizeof(size_t)) POCKETFFT_THROW(std::runtime_error("too many factors"));
+    data[n++] = f;
+    }
+  size_t size() const { return n; }
+  T &operator[](size_t i) { return data[i]; }
+  const T &operator[](size_t i) const { return data[i]; }
+  T &back() { return data[n-1]; }
+  };
+#ifdef POCKETFFT_NO_EXCEPTIONS
+#  define RK_POCKETFFT_PLAN_ALLOCATION \
+  public: \
+    static void *operator new(size_t size) \
+      { \
+      void *p = malloc(size); \
+      if (!p) POCKETFFT_THROW(std::bad_alloc()); \
+      return p; \
+      } \
+    static void operator delete(void *p) noexcept { free(p); }
+#else
+#  define RK_POCKETFFT_PLAN_ALLOCATION
+#endif
+
 template<typename T0> class cfftp
   {
+  RK_POCKETFFT_PLAN_ALLOCATION
   private:
     struct fctdata
       {
@@ -2162,7 +2402,7 @@ template<typename T0> class cfftp
 
     size_t length;
     arr<cmplx<T0>> mem;
-    std::vector<fctdata> fact;
+    rk_factor_list<fctdata> fact;
 
     void add_factor(size_t factor)
       { fact.push_back({factor, nullptr, nullptr}); }
@@ -2879,6 +3119,7 @@ template<bool fwd, typename T> void pass_all(T c[], T0 fct) const
 
 template<typename T0> class rfftp
   {
+  RK_POCKETFFT_PLAN_ALLOCATION
   private:
     struct fctdata
       {
@@ -2888,7 +3129,7 @@ template<typename T0> class rfftp
 
     size_t length;
     arr<T0> mem;
-    std::vector<fctdata> fact;
+    rk_factor_list<fctdata> fact;
 
     void add_factor(size_t factor)
       { fact.push_back({factor, nullptr, nullptr}); }
@@ -3688,6 +3929,7 @@ template<typename T> void radbg(size_t ido, size_t ip, size_t l1,
 
 template<typename T0> class fftblue
   {
+  RK_POCKETFFT_PLAN_ALLOCATION
   private:
     size_t n, n2;
     cfftp<T0> plan;
@@ -3701,7 +3943,7 @@ template<typename T0> class fftblue
       /* initialize a_k and FFT it */
       for (size_t m=0; m<n; ++m)
         special_mul<fwd>(c[m],bk[m],akf[m]);
-      auto zero = akf[0]*T0(0);
+      cmplx<T> zero(T(0), T(0));
       for (size_t m=n; m<n2; ++m)
         akf[m]=zero;
 
@@ -5051,11 +5293,18 @@ inline bool abi_span_valid(abi_span a) { return a.bytes <= UINTPTR_MAX - a.start
 inline bool abi_overlap(abi_span a, abi_span b) {
   return a.bytes && b.bytes && a.start < b.start + b.bytes && b.start < a.start + a.bytes;
 }
-template<class A> auto abi_stage(context& ctx, const A& a) {
-  if constexpr (std::is_const<typename std::remove_pointer<decltype(a.data)>::type>::value)
-    return copy(ctx, a);
-  else
-    return a;
+template<class E> struct abi_staged { const E* data; bool in_place; };
+template<class A, class D> auto abi_stage(context& ctx, const A& a, const D* destination,
+                                          const abi_span* spans, size_t n_spans) {
+  using E = typename std::remove_const<typename std::remove_pointer<decltype(a.data)>::type>::type;
+  if constexpr (std::is_const<typename std::remove_pointer<decltype(a.data)>::type>::value) {
+    if (std::is_same<E, D>::value && static_cast<const void*>(a.data) == static_cast<const void*>(destination))
+      return abi_staged<E>{a.data, true};
+    const abi_span read{reinterpret_cast<uintptr_t>(a.data), static_cast<size_t>(length(ctx, a)) * sizeof(E)};
+    for (size_t i = 0; i < n_spans; ++i)
+      if (abi_overlap(read, spans[i])) return abi_staged<E>{copy(ctx, a).data, false};
+  }
+  return abi_staged<E>{a.data, false};
 }
 // Whether an input array of `rows * cols` elements at `data` overlaps the
 // output record. Invalid extents answer false: the body refuses them before
@@ -5069,364 +5318,366 @@ template<class R, class T> bool abi_input_overlap(const R* record, const T* data
 }
 }
 #endif
+template<class R> bool rk_abi_overlap_epinow2_daily_carry_rotation_inputs_rk_unconstrained(const R* output, const epinow2_daily_carry_rotation_inputs_rk_unconstrained& input) {
+  if (rk_cpp::abi_input_overlap(output, input.data, input.length)) return true;
+  return false;
+}
 
-static rk_cpp::array<int64_t> rk_epinow2_daily_carry_rotation_lengths(rk_cpp::context& rk_context, int64_t rk_week_effect_2, int64_t rk_n_params_2, bool rk_gp_on_2, int64_t rk_gp_type_2, int64_t rk_gp_M, int64_t rk_estimate_r_2, int64_t rk_bp_n, int64_t rk_n_delay_params_2, int64_t rk_n_delay_np_est_2) {
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  auto rk_argument = int64_t(9);
-  auto rk__out = rk_cpp::filled<int64_t>(rk_context, rk_argument, 0);
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  auto rk_argument_2 = rk_week_effect_2;
+template<class R> bool rk_abi_overlap_epinow2_daily_carry_rotation_inputs_rk_new_normals(const R* output, const epinow2_daily_carry_rotation_inputs_rk_new_normals& input) {
+  if (rk_cpp::abi_input_overlap(output, input.data, input.length)) return true;
+  return false;
+}
+
+template<class R> bool rk_abi_overlap_epinow2_daily_carry_rotation_inputs_rk_src_layout(const R* output, const epinow2_daily_carry_rotation_inputs_rk_src_layout& input) {
+  if (rk_cpp::abi_input_overlap(output, input.data, input.length)) return true;
+  return false;
+}
+
+template<class R> bool rk_abi_overlap_epinow2_daily_carry_rotation_inputs_rk_dst_layout(const R* output, const epinow2_daily_carry_rotation_inputs_rk_dst_layout& input) {
+  if (rk_cpp::abi_input_overlap(output, input.data, input.length)) return true;
+  return false;
+}
+
+
+
+
+
+
+
+
+
+template<class R> bool rk_abi_overlap_epinow2_daily_carry_rotation_inputs(const R* output, const epinow2_daily_carry_rotation_inputs& input) {
+  if (rk_abi_overlap_epinow2_daily_carry_rotation_inputs_rk_unconstrained(output, input.rk_unconstrained)) return true;
+  if (rk_abi_overlap_epinow2_daily_carry_rotation_inputs_rk_new_normals(output, input.rk_new_normals)) return true;
+  if (rk_abi_overlap_epinow2_daily_carry_rotation_inputs_rk_src_layout(output, input.rk_src_layout)) return true;
+  if (rk_abi_overlap_epinow2_daily_carry_rotation_inputs_rk_dst_layout(output, input.rk_dst_layout)) return true;
+  return false;
+}
+
+#ifndef RK_CPP_HELPER_35F39E0ECC590B78093019FAEB8A850A1BFDAEAD1F1C2316203AE155C6A35ED2
+#define RK_CPP_HELPER_35F39E0ECC590B78093019FAEB8A850A1BFDAEAD1F1C2316203AE155C6A35ED2
+static rk_cpp::array<double> rk_shared_35f39e0ecc590b78093019faeb8a850a1bfdaead1f1c2316203ae155c6a35ed2(rk_cpp::context& rk_context, int64_t rk_n0, int64_t rk_n1, double rk_L0, double rk_L1) {
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk_argument = int64_t(2);
+  auto rk__out = rk_cpp::filled<double>(rk_context, rk_argument, 0);
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk_argument_2 = rk_n0;
   auto rk_argument_3 = int64_t(1);
-  rk_cpp::store(rk_context, rk__out, int64_t(1), rk_cpp::subtract<int64_t>(rk_argument_2, rk_argument_3));
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  rk_cpp::store(rk_context, rk__out, int64_t(2), rk_n_params_2);
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  rk_cpp::store(rk_context, rk__out, int64_t(3), (rk_gp_on_2 ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  auto rk_argument_4 = rk_gp_type_2;
+  if ((rk_argument_2 > rk_argument_3) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  if (rk_context.error) return bool{};
+  auto rk_argument_4 = rk_n1;
   auto rk_argument_5 = int64_t(1);
-  return ((rk_argument_4 == rk_argument_5) ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  auto rk_argument_6 = int64_t(2);
-  auto rk_argument_7 = rk_gp_M;
-  return rk_cpp::multiply<int64_t>(rk_argument_6, rk_argument_7);
-}()) : ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  return rk_gp_M;
-}()));
-}()) : ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  return int64_t(0);
-}())));
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  rk_cpp::store(rk_context, rk__out, int64_t(4), rk_estimate_r_2);
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  rk_cpp::store(rk_context, rk__out, int64_t(5), rk_estimate_r_2);
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  auto rk_argument_8 = rk_bp_n;
-  auto rk_argument_9 = int64_t(0);
-  rk_cpp::store(rk_context, rk__out, int64_t(6), ((rk_argument_8 > rk_argument_9) ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  return int64_t(1);
-}()) : ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  return int64_t(0);
-}())));
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  rk_cpp::store(rk_context, rk__out, int64_t(7), rk_bp_n);
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  rk_cpp::store(rk_context, rk__out, int64_t(8), rk_n_delay_params_2);
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  rk_cpp::store(rk_context, rk__out, int64_t(9), rk_n_delay_np_est_2);
-  if (rk_context.error) return rk_cpp::array<int64_t>{};
-  return rk__out;
-}
-
-static int64_t rk_epinow2_daily_carry_rotation_noise_time(rk_cpp::context& rk_context, int64_t rk_estimate_r_3, bool rk_gp_stationary_2, int64_t rk_n_time, int64_t rk_seeding_time_2) {
-  if (rk_context.error) return int64_t{};
-  auto rk_argument_10 = rk_estimate_r_3;
-  auto rk_argument_11 = int64_t(0);
-  return ((rk_argument_10 != rk_argument_11) ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  return (rk_gp_stationary_2 ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  return rk_n_time;
-}()) : ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  auto rk_argument_12 = rk_n_time;
-  auto rk_argument_13 = int64_t(1);
-  return rk_cpp::subtract<int64_t>(rk_argument_12, rk_argument_13);
-}()));
-}()) : ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  auto rk_argument_14 = rk_seeding_time_2;
-  auto rk_argument_15 = rk_n_time;
-  return rk_cpp::add<int64_t>(rk_argument_14, rk_argument_15);
-}()));
-}
-
-static int64_t rk_epinow2_daily_carry_rotation_terms(rk_cpp::context& rk_context, bool rk_gp_on_3, bool rk_gp_future_fixed_2, int64_t rk_noise_time, int64_t rk_n_time_2, int64_t rk_n_centre, int64_t rk_gp_fixed_from_2) {
-  if (rk_context.error) return int64_t{};
-  return (rk_gp_on_3 ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  return (rk_gp_future_fixed_2 ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  auto rk_argument_16 = rk_noise_time;
-  auto rk_argument_17 = rk_n_time_2;
-  auto rk_argument_18 = rk_n_centre;
-  auto rk_argument_19 = rk_cpp::subtract<int64_t>(rk_argument_17, rk_argument_18);
-  auto rk_argument_20 = rk_cpp::subtract<int64_t>(rk_argument_16, rk_argument_19);
-  auto rk_argument_21 = rk_gp_fixed_from_2;
-  return rk_cpp::add<int64_t>(rk_argument_20, rk_argument_21);
-}()) : ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  return rk_noise_time;
-}()));
-}()) : ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  return int64_t(0);
-}()));
-}
-
-static rk_cpp::array<double> rk_epinow2_daily_carry_rotation_generator(rk_cpp::context& rk_context, int64_t rk_n0, int64_t rk_n1, double rk_L0, double rk_L1) {
-  if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk_argument_22 = int64_t(2);
-  auto rk__out_2 = rk_cpp::filled<double>(rk_context, rk_argument_22, 0);
-  if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk_argument_23 = rk_n0;
-  auto rk_argument_24 = int64_t(1);
-  if ((rk_argument_23 > rk_argument_24) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  return ((rk_argument_4 > rk_argument_5) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
   if (rk_context.error) return bool{};
-  auto rk_argument_25 = rk_n1;
-  auto rk_argument_26 = int64_t(1);
-  return ((rk_argument_25 > rk_argument_26) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  auto rk_argument_6 = rk_L0;
+  auto rk_argument_7 = 0.0;
+  return ((rk_argument_6 > rk_argument_7) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
   if (rk_context.error) return bool{};
-  auto rk_argument_27 = rk_L0;
-  auto rk_argument_28 = 0.0;
-  return ((rk_argument_27 > rk_argument_28) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
-  if (rk_context.error) return bool{};
-  auto rk_argument_29 = rk_L1;
-  auto rk_argument_30 = 0.0;
-  return (rk_argument_29 > rk_argument_30);
+  auto rk_argument_8 = rk_L1;
+  auto rk_argument_9 = 0.0;
+  return (rk_argument_8 > rk_argument_9);
 }()));
 }()));
 }())) {
   if (rk_context.error) return rk_cpp::array<double>{};
-    auto rk_argument_31 = rk_n0;
-    auto rk_argument_32 = int64_t(1);
-    auto rk_argument_33 = rk_cpp::add<int64_t>(rk_argument_31, rk_argument_32);
-    auto rk_argument_34 = int64_t(2);
-    auto rk_argument_35 = (static_cast<double>(rk_argument_33) / rk_argument_34);
-    auto rk_argument_36 = rk_L0;
-    auto rk_argument_37 = rk_n0;
-    auto rk_argument_38 = int64_t(1);
-    auto rk_argument_39 = rk_cpp::subtract<int64_t>(rk_argument_37, rk_argument_38);
-    auto rk_argument_40 = (rk_argument_36 * rk_argument_39);
-    auto rk_argument_41 = int64_t(2);
-    auto rk_argument_42 = (static_cast<double>(rk_argument_40) / rk_argument_41);
-    auto rk__a0 = (rk_argument_35 - rk_argument_42);
-    auto rk_argument_43 = rk_n1;
-    auto rk_argument_44 = int64_t(1);
-    auto rk_argument_45 = rk_cpp::add<int64_t>(rk_argument_43, rk_argument_44);
-    auto rk_argument_46 = int64_t(2);
-    auto rk_argument_47 = (static_cast<double>(rk_argument_45) / rk_argument_46);
-    auto rk_argument_48 = rk_L1;
-    auto rk_argument_49 = rk_n1;
-    auto rk_argument_50 = int64_t(1);
-    auto rk_argument_51 = rk_cpp::subtract<int64_t>(rk_argument_49, rk_argument_50);
-    auto rk_argument_52 = (rk_argument_48 * rk_argument_51);
-    auto rk_argument_53 = int64_t(2);
-    auto rk_argument_54 = (static_cast<double>(rk_argument_52) / rk_argument_53);
-    auto rk__a1 = (rk_argument_47 - rk_argument_54);
-    auto rk_argument_55 = rk_L0;
-    auto rk_argument_56 = rk_n0;
-    auto rk_argument_57 = int64_t(1);
-    auto rk_argument_58 = rk_cpp::subtract<int64_t>(rk_argument_56, rk_argument_57);
-    auto rk_argument_59 = (rk_argument_55 * rk_argument_58);
-    auto rk_argument_60 = rk_L1;
-    auto rk_argument_61 = rk_n1;
-    auto rk_argument_62 = int64_t(1);
-    auto rk_argument_63 = rk_cpp::subtract<int64_t>(rk_argument_61, rk_argument_62);
-    auto rk_argument_64 = (rk_argument_60 * rk_argument_63);
-    auto rk__lambda = (static_cast<double>(rk_argument_59) / rk_argument_64);
-    auto rk_argument_65 = rk__a0;
-    auto rk_argument_66 = rk__a1;
-    auto rk_argument_67 = (rk_argument_65 - rk_argument_66);
-    auto rk_argument_68 = rk_L1;
-    auto rk_argument_69 = rk_n1;
-    auto rk_argument_70 = int64_t(1);
-    auto rk_argument_71 = rk_cpp::subtract<int64_t>(rk_argument_69, rk_argument_70);
-    auto rk_argument_72 = (rk_argument_68 * rk_argument_71);
-    auto rk__mu = (static_cast<double>(rk_argument_67) / rk_argument_72);
-    auto rk_argument_73 = rk__lambda;
-    auto rk_argument_74 = int64_t(1);
-    auto rk_argument_75 = (rk_argument_73 - rk_argument_74);
-    auto rk_argument_76 = std::abs(rk_argument_75);
-    auto rk_argument_77 = 1.0e-12;
-    if (rk_argument_76 < rk_argument_77) {
-      auto rk_argument_78 = rk__mu;
-      rk_cpp::store(rk_context, rk__out_2, int64_t(1), (-rk_argument_78));
+    auto rk_argument_10 = rk_n0;
+    auto rk_argument_11 = int64_t(1);
+    auto rk_argument_12 = rk_cpp::add<int64_t>(rk_argument_10, rk_argument_11);
+    auto rk_argument_13 = int64_t(2);
+    auto rk_argument_14 = (static_cast<double>(rk_argument_12) / rk_argument_13);
+    auto rk_argument_15 = rk_L0;
+    auto rk_argument_16 = rk_n0;
+    auto rk_argument_17 = int64_t(1);
+    auto rk_argument_18 = rk_cpp::subtract<int64_t>(rk_argument_16, rk_argument_17);
+    auto rk_argument_19 = (rk_argument_15 * rk_argument_18);
+    auto rk_argument_20 = int64_t(2);
+    auto rk_argument_21 = (static_cast<double>(rk_argument_19) / rk_argument_20);
+    auto rk__a0 = (rk_argument_14 - rk_argument_21);
+    auto rk_argument_22 = rk_n1;
+    auto rk_argument_23 = int64_t(1);
+    auto rk_argument_24 = rk_cpp::add<int64_t>(rk_argument_22, rk_argument_23);
+    auto rk_argument_25 = int64_t(2);
+    auto rk_argument_26 = (static_cast<double>(rk_argument_24) / rk_argument_25);
+    auto rk_argument_27 = rk_L1;
+    auto rk_argument_28 = rk_n1;
+    auto rk_argument_29 = int64_t(1);
+    auto rk_argument_30 = rk_cpp::subtract<int64_t>(rk_argument_28, rk_argument_29);
+    auto rk_argument_31 = (rk_argument_27 * rk_argument_30);
+    auto rk_argument_32 = int64_t(2);
+    auto rk_argument_33 = (static_cast<double>(rk_argument_31) / rk_argument_32);
+    auto rk__a1 = (rk_argument_26 - rk_argument_33);
+    auto rk_argument_34 = rk_L0;
+    auto rk_argument_35 = rk_n0;
+    auto rk_argument_36 = int64_t(1);
+    auto rk_argument_37 = rk_cpp::subtract<int64_t>(rk_argument_35, rk_argument_36);
+    auto rk_argument_38 = (rk_argument_34 * rk_argument_37);
+    auto rk_argument_39 = rk_L1;
+    auto rk_argument_40 = rk_n1;
+    auto rk_argument_41 = int64_t(1);
+    auto rk_argument_42 = rk_cpp::subtract<int64_t>(rk_argument_40, rk_argument_41);
+    auto rk_argument_43 = (rk_argument_39 * rk_argument_42);
+    auto rk__lambda = (static_cast<double>(rk_argument_38) / rk_argument_43);
+    auto rk_argument_44 = rk__a0;
+    auto rk_argument_45 = rk__a1;
+    auto rk_argument_46 = (rk_argument_44 - rk_argument_45);
+    auto rk_argument_47 = rk_L1;
+    auto rk_argument_48 = rk_n1;
+    auto rk_argument_49 = int64_t(1);
+    auto rk_argument_50 = rk_cpp::subtract<int64_t>(rk_argument_48, rk_argument_49);
+    auto rk_argument_51 = (rk_argument_47 * rk_argument_50);
+    auto rk__mu = (static_cast<double>(rk_argument_46) / rk_argument_51);
+    auto rk_argument_52 = rk__lambda;
+    auto rk_argument_53 = int64_t(1);
+    auto rk_argument_54 = (rk_argument_52 - rk_argument_53);
+    auto rk_argument_55 = std::abs(rk_argument_54);
+    auto rk_argument_56 = 1.0e-12;
+    if (rk_argument_55 < rk_argument_56) {
+      auto rk_argument_57 = rk__mu;
+      rk_cpp::store(rk_context, rk__out, int64_t(1), (-rk_argument_57));
       if (rk_context.error) return rk_cpp::array<double>{};
     } else {
-      auto rk_argument_79 = rk__lambda;
-      auto rk__kappa = rk_cpp::log(rk_context, rk_argument_79);
+      auto rk_argument_58 = rk__lambda;
+      auto rk__kappa = rk_cpp::log(rk_context, rk_argument_58);
       if (rk_context.error) return rk_cpp::array<double>{};
-      auto rk_argument_80 = rk__kappa;
-      auto rk_argument_81 = rk__mu;
-      auto rk_argument_82 = (rk_argument_80 * rk_argument_81);
-      auto rk_argument_83 = int64_t(1);
-      auto rk_argument_84 = rk__lambda;
-      auto rk_argument_85 = (rk_argument_83 - rk_argument_84);
-      rk_cpp::store(rk_context, rk__out_2, int64_t(1), (static_cast<double>(rk_argument_82) / rk_argument_85));
+      auto rk_argument_59 = rk__kappa;
+      auto rk_argument_60 = rk__mu;
+      auto rk_argument_61 = (rk_argument_59 * rk_argument_60);
+      auto rk_argument_62 = int64_t(1);
+      auto rk_argument_63 = rk__lambda;
+      auto rk_argument_64 = (rk_argument_62 - rk_argument_63);
+      rk_cpp::store(rk_context, rk__out, int64_t(1), (static_cast<double>(rk_argument_61) / rk_argument_64));
       if (rk_context.error) return rk_cpp::array<double>{};
-      auto rk_argument_86 = rk__kappa;
-      rk_cpp::store(rk_context, rk__out_2, int64_t(2), (-rk_argument_86));
+      auto rk_argument_65 = rk__kappa;
+      rk_cpp::store(rk_context, rk__out, int64_t(2), (-rk_argument_65));
       if (rk_context.error) return rk_cpp::array<double>{};
     }
   }
   if (rk_context.error) return rk_cpp::array<double>{};
-  return rk__out_2;
+  return rk__out;
 }
+#endif
 
-static bool rk_epinow2_daily_carry_rotation_fits(rk_cpp::context& rk_context, int64_t rk_estimate_r_4, bool rk_gp_on_4, int64_t rk_gp_type_3, rk_cpp::array<int64_t> rk_src_layout, rk_cpp::array<int64_t> rk_dst_layout, rk_cpp::view<double> rk_unconstrained_2, rk_cpp::view<double> rk_new_normals_2) {
+#ifndef RK_CPP_HELPER_0513E438B8261F9E12B1D7C7A58E3094AB864D176927AE4DB7A234A2DD73BFBA
+#define RK_CPP_HELPER_0513E438B8261F9E12B1D7C7A58E3094AB864D176927AE4DB7A234A2DD73BFBA
+static bool rk_shared_0513e438b8261f9e12b1d7c7a58e3094ab864d176927ae4db7a234a2dd73bfba(rk_cpp::context& rk_context, rk_cpp::view<int64_t> rk_src_layout, rk_cpp::view<int64_t> rk_dst_layout, bool rk_gp_on, int64_t rk_gp_type, rk_cpp::view<double> rk_unconstrained, rk_cpp::view<double> rk_new_normals) {
   if (rk_context.error) return bool{};
-  auto rk__src_total = int64_t(0);
-  auto rk_argument_87 = rk_estimate_r_4;
-  auto rk_argument_88 = int64_t(1);
-  auto rk__ok = ((rk_argument_87 == rk_argument_88) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  auto&& rk_argument = rk_src_layout;
+  auto rk_argument_2 = rk_cpp::length(rk_context, rk_argument);
   if (rk_context.error) return bool{};
-  auto rk_argument_89 = rk_gp_on_4;
-  return ((!rk_argument_89) || ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  auto rk_argument_3 = int64_t(12);
+  auto rk__ok = ((rk_argument_2 == rk_argument_3) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
   if (rk_context.error) return bool{};
-  auto rk_argument_90 = rk_gp_type_3;
-  auto rk_argument_91 = int64_t(1);
-  return (rk_argument_90 != rk_argument_91);
+  auto&& rk_argument_4 = rk_dst_layout;
+  auto rk_argument_5 = rk_cpp::length(rk_context, rk_argument_4);
+  if (rk_context.error) return bool{};
+  auto rk_argument_6 = int64_t(12);
+  return (rk_argument_5 == rk_argument_6);
 }()));
-}()));
   if (rk_context.error) return bool{};
-  auto rk_argument_92 = int64_t(1);
-  auto rk_argument_93 = int64_t(9);
-  const auto& rk_sequence = rk_cpp::range{rk_argument_92, rk_argument_93};
-  for (const int64_t rk__b : rk_sequence) {
-    auto rk_argument_94 = rk__src_total;
-    auto rk_argument_95 = rk_cpp::get(rk_context, rk_src_layout, rk__b);
+  if (rk__ok) {
+    auto rk_argument_7 = rk_cpp::get(rk_context, rk_src_layout, int64_t(8));
     if (rk_context.error) return bool{};
-    rk__src_total = rk_cpp::add<int64_t>(rk_argument_94, rk_argument_95);
+    auto rk_argument_8 = int64_t(1);
+    rk__ok = ((rk_argument_7 == rk_argument_8) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  if (rk_context.error) return bool{};
+  auto rk_argument_9 = rk_gp_on;
+  return ((!rk_argument_9) || ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  if (rk_context.error) return bool{};
+  auto rk_argument_10 = rk_gp_type;
+  auto rk_argument_11 = int64_t(1);
+  return (rk_argument_10 != rk_argument_11);
+}()));
+}()));
+    if (rk_context.error) return bool{};
+    auto rk__src_total = int64_t(0);
+    auto rk__n_new = int64_t(0);
+    auto rk_argument_12 = int64_t(1);
+    auto rk_argument_13 = int64_t(12);
+    const auto& rk_sequence = rk_cpp::range{rk_argument_12, rk_argument_13};
+    const bool rk_bounds_proved = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}, rk_src_layout.n);
+    const bool rk_bounds_proved_2 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}, rk_dst_layout.n);
+    auto rk_bounds_loop = [&](rk_cpp::context& rk_context, auto rk_bounds_tag) RK_CPP_INLINE_LAMBDA -> void {
+      for (const int64_t rk__b : rk_sequence) {
+        auto rk_argument_14 = rk__src_total;
+        auto rk_argument_15 = rk_cpp::bounded_get(rk_context, rk_src_layout, rk__b, decltype(rk_bounds_tag)::value);
+        if (rk_context.error) return;
+        rk__src_total = rk_cpp::add<int64_t>(rk_argument_14, rk_argument_15);
+        auto rk_argument_16 = rk_cpp::bounded_get(rk_context, rk_dst_layout, rk__b, decltype(rk_bounds_tag)::value);
+        if (rk_context.error) return;
+        auto rk_argument_17 = rk_cpp::bounded_get(rk_context, rk_src_layout, rk__b, decltype(rk_bounds_tag)::value);
+        if (rk_context.error) return;
+        auto rk__added = rk_cpp::subtract<int64_t>(rk_argument_16, rk_argument_17);
+        auto rk_argument_18 = rk__n_new;
+        auto rk_argument_19 = rk__added;
+        rk__n_new = rk_cpp::add<int64_t>(rk_argument_18, rk_argument_19);
+        rk__ok = (rk__ok && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  if (rk_context.error) return bool{};
+  auto rk_argument_20 = rk__added;
+  auto rk_argument_21 = int64_t(0);
+  return ((rk_argument_20 >= rk_argument_21) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  if (rk_context.error) return bool{};
+  auto rk_argument_22 = rk__b;
+  auto rk_argument_23 = int64_t(10);
+  return ((rk_argument_22 >= rk_argument_23) || ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  if (rk_context.error) return bool{};
+  auto rk_argument_24 = rk__added;
+  auto rk_argument_25 = int64_t(0);
+  return (rk_argument_24 == rk_argument_25);
+}()));
+}()));
+}()));
+        if (rk_context.error) return;
+      }
+    };
+    if (rk_bounds_proved && rk_bounds_proved_2) {
+      rk_bounds_loop(rk_context, std::true_type{});
+    if (rk_context.error) return bool{};
+    } else {
+      rk_bounds_loop(rk_context, std::false_type{});
+    if (rk_context.error) return bool{};
+    }
     rk__ok = (rk__ok && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
   if (rk_context.error) return bool{};
-  auto rk_argument_96 = rk_cpp::get(rk_context, rk_src_layout, rk__b);
+  auto&& rk_argument_26 = rk_unconstrained;
+  auto rk_argument_27 = rk_cpp::length(rk_context, rk_argument_26);
   if (rk_context.error) return bool{};
-  auto rk_argument_97 = rk_cpp::get(rk_context, rk_dst_layout, rk__b);
+  auto rk_argument_28 = rk__src_total;
+  return ((rk_argument_27 == rk_argument_28) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
   if (rk_context.error) return bool{};
-  return (rk_argument_96 <= rk_argument_97);
+  auto&& rk_argument_29 = rk_new_normals;
+  auto rk_argument_30 = rk_cpp::length(rk_context, rk_argument_29);
+  if (rk_context.error) return bool{};
+  auto rk_argument_31 = rk__n_new;
+  return (rk_argument_30 == rk_argument_31);
 }()));
-    if (rk_context.error) return bool{};
-    auto rk_argument_98 = rk__b;
-    auto rk_argument_99 = int64_t(3);
-    if ((rk_argument_98 != rk_argument_99) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
-  if (rk_context.error) return bool{};
-  auto rk_argument_100 = rk__b;
-  auto rk_argument_101 = int64_t(6);
-  return ((rk_argument_100 != rk_argument_101) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
-  if (rk_context.error) return bool{};
-  auto rk_argument_102 = rk__b;
-  auto rk_argument_103 = int64_t(7);
-  return (rk_argument_102 != rk_argument_103);
 }()));
-}())) {
-    if (rk_context.error) return bool{};
-      rk__ok = (rk__ok && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
-  if (rk_context.error) return bool{};
-  auto rk_argument_104 = rk_cpp::get(rk_context, rk_src_layout, rk__b);
-  if (rk_context.error) return bool{};
-  auto rk_argument_105 = rk_cpp::get(rk_context, rk_dst_layout, rk__b);
-  if (rk_context.error) return bool{};
-  return (rk_argument_104 == rk_argument_105);
-}()));
-      if (rk_context.error) return bool{};
-    }
     if (rk_context.error) return bool{};
   }
-  auto rk_argument_106 = rk_cpp::get(rk_context, rk_dst_layout, int64_t(3));
-  if (rk_context.error) return bool{};
-  auto rk_argument_107 = rk_cpp::get(rk_context, rk_src_layout, int64_t(3));
-  if (rk_context.error) return bool{};
-  auto rk_argument_108 = rk_cpp::subtract<int64_t>(rk_argument_106, rk_argument_107);
-  auto rk_argument_109 = rk_cpp::get(rk_context, rk_dst_layout, int64_t(6));
-  if (rk_context.error) return bool{};
-  auto rk_argument_110 = rk_cpp::add<int64_t>(rk_argument_108, rk_argument_109);
-  auto rk_argument_111 = rk_cpp::get(rk_context, rk_src_layout, int64_t(6));
-  if (rk_context.error) return bool{};
-  auto rk_argument_112 = rk_cpp::subtract<int64_t>(rk_argument_110, rk_argument_111);
-  auto rk_argument_113 = rk_cpp::get(rk_context, rk_dst_layout, int64_t(7));
-  if (rk_context.error) return bool{};
-  auto rk_argument_114 = rk_cpp::add<int64_t>(rk_argument_112, rk_argument_113);
-  auto rk_argument_115 = rk_cpp::get(rk_context, rk_src_layout, int64_t(7));
-  if (rk_context.error) return bool{};
-  auto rk__n_new = rk_cpp::subtract<int64_t>(rk_argument_114, rk_argument_115);
-  return (rk__ok && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
-  if (rk_context.error) return bool{};
-  auto&& rk_argument_116 = rk_unconstrained_2;
-  auto rk_argument_117 = rk_cpp::length(rk_context, rk_argument_116);
-  if (rk_context.error) return bool{};
-  auto rk_argument_118 = rk__src_total;
-  return ((rk_argument_117 == rk_argument_118) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
-  if (rk_context.error) return bool{};
-  auto&& rk_argument_119 = rk_new_normals_2;
-  auto rk_argument_120 = rk_cpp::length(rk_context, rk_argument_119);
-  if (rk_context.error) return bool{};
-  auto rk_argument_121 = rk__n_new;
-  return (rk_argument_120 == rk_argument_121);
-}()));
-}()));
+  return rk__ok;
 }
+#endif
 
-static int64_t rk_epinow2_daily_carry_rotation_src_eta_start(rk_cpp::context& rk_context, rk_cpp::array<int64_t> rk_src_layout_2) {
+#ifndef RK_CPP_HELPER_B8E35193D30A7E1077C3ECC7EF2E04F92AB77C7C0287CB62674F3C523C162196
+#define RK_CPP_HELPER_B8E35193D30A7E1077C3ECC7EF2E04F92AB77C7C0287CB62674F3C523C162196
+static int64_t rk_shared_b8e35193d30a7e1077c3ecc7ef2e04f92ab77c7c0287cb62674f3c523c162196(rk_cpp::context& rk_context, bool rk_fits, rk_cpp::view<int64_t> rk_src_layout) {
   if (rk_context.error) return int64_t{};
   auto rk__start = int64_t(1);
-  auto rk_argument_122 = int64_t(1);
-  auto rk_argument_123 = int64_t(2);
-  const auto& rk_sequence_2 = rk_cpp::range{rk_argument_122, rk_argument_123};
-  for (const int64_t rk__b_2 : rk_sequence_2) {
-    auto rk_argument_124 = rk__start;
-    auto rk_argument_125 = rk_cpp::get(rk_context, rk_src_layout_2, rk__b_2);
+  if (rk_fits) {
+    auto rk_argument = int64_t(1);
+    auto rk_argument_2 = int64_t(10);
+    const auto& rk_sequence = rk_cpp::range{rk_argument, rk_argument_2};
+    const bool rk_bounds_proved = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}, rk_src_layout.n);
+    auto rk_bounds_loop = [&](rk_cpp::context& rk_context, auto rk_bounds_tag) RK_CPP_INLINE_LAMBDA -> void {
+      for (const int64_t rk__b : rk_sequence) {
+        auto rk_argument_3 = rk__start;
+        auto rk_argument_4 = rk_cpp::bounded_get(rk_context, rk_src_layout, rk__b, decltype(rk_bounds_tag)::value);
+        if (rk_context.error) return;
+        rk__start = rk_cpp::add<int64_t>(rk_argument_3, rk_argument_4);
+      }
+    };
+    if (rk_bounds_proved) {
+      rk_bounds_loop(rk_context, std::true_type{});
     if (rk_context.error) return int64_t{};
-    rk__start = rk_cpp::add<int64_t>(rk_argument_124, rk_argument_125);
+    } else {
+      rk_bounds_loop(rk_context, std::false_type{});
+    if (rk_context.error) return int64_t{};
+    }
   }
   return rk__start;
 }
+#endif
 
-static rk_cpp::array<double> rk_epinow2_daily_carry_rotation_padded_eta(rk_cpp::context& rk_context, rk_cpp::array<int64_t> rk_dst_layout_2, bool rk_fits_2, rk_cpp::array<int64_t> rk_src_layout_3, rk_cpp::view<double> rk_unconstrained_3, int64_t rk_src_eta_start_2, rk_cpp::view<double> rk_new_normals_3) {
+#ifndef RK_CPP_HELPER_5A757D1143CD8D144FF30DC770156A8701C848F253E274C96CEAE307870F760C
+#define RK_CPP_HELPER_5A757D1143CD8D144FF30DC770156A8701C848F253E274C96CEAE307870F760C
+static rk_cpp::array<double> rk_shared_5a757d1143cd8d144ff30dc770156a8701c848f253e274c96ceae307870f760c(rk_cpp::context& rk_context, bool rk_fits, rk_cpp::view<int64_t> rk_dst_layout, rk_cpp::view<int64_t> rk_src_layout, rk_cpp::view<double> rk_unconstrained, int64_t rk_src_eta_start, rk_cpp::view<double> rk_new_normals) {
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk_argument_126 = rk_cpp::get(rk_context, rk_dst_layout_2, int64_t(3));
+  auto rk_argument = (rk_fits ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
+  if (rk_context.error) return int64_t{};
+  return rk_cpp::get(rk_context, rk_dst_layout, int64_t(11));
+}()) : ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
+  if (rk_context.error) return int64_t{};
+  return int64_t(0);
+}()));
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk__out_3 = rk_cpp::filled<double>(rk_context, rk_argument_126, 0);
+  auto rk__out = rk_cpp::filled<double>(rk_context, rk_argument, 0);
   if (rk_context.error) return rk_cpp::array<double>{};
-  if (rk_fits_2) {
-    auto rk_argument_127 = int64_t(1);
-    auto rk_argument_128 = rk_cpp::get(rk_context, rk_src_layout_3, int64_t(3));
+  if (rk_fits) {
+    auto rk_argument_2 = int64_t(1);
+    auto rk_argument_3 = rk_cpp::get(rk_context, rk_src_layout, int64_t(11));
     if (rk_context.error) return rk_cpp::array<double>{};
-    const auto& rk_sequence_3 = rk_cpp::range{rk_argument_127, rk_argument_128};
-    for (const int64_t rk__j : rk_sequence_3) {
-      auto rk_argument_129 = rk_src_eta_start_2;
-      auto rk_argument_130 = rk__j;
-      auto rk_argument_131 = rk_cpp::add<int64_t>(rk_argument_129, rk_argument_130);
-      auto rk_argument_132 = int64_t(1);
-      rk_cpp::store(rk_context, rk__out_3, rk__j, rk_cpp::get(rk_context, rk_unconstrained_3, rk_cpp::subtract<int64_t>(rk_argument_131, rk_argument_132)));
-      if (rk_context.error) return rk_cpp::array<double>{};
+    const auto& rk_sequence = rk_cpp::range{rk_argument_2, rk_argument_3};
+    const bool rk_bounds_proved = rk_cpp::index_fits(rk_cpp::index_sub(rk_cpp::index_add(rk_cpp::index_point(rk_src_eta_start), rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}), rk_cpp::index_point(int64_t(1))), rk_unconstrained.n);
+    const bool rk_bounds_proved_2 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}, rk__out.n);
+    auto rk_bounds_loop = [&](rk_cpp::context& rk_context, auto rk_bounds_tag) RK_CPP_INLINE_LAMBDA -> void {
+      for (const int64_t rk__j : rk_sequence) {
+        auto rk_argument_4 = rk_src_eta_start;
+        auto rk_argument_5 = rk__j;
+        auto rk_argument_6 = rk_cpp::add<int64_t>(rk_argument_4, rk_argument_5);
+        auto rk_argument_7 = int64_t(1);
+        rk_cpp::bounded_store(rk_context, rk__out, rk__j, rk_cpp::bounded_get(rk_context, rk_unconstrained, rk_cpp::subtract<int64_t>(rk_argument_6, rk_argument_7), decltype(rk_bounds_tag)::value), decltype(rk_bounds_tag)::value);
+        if (rk_context.error) return;
+      }
+    };
+    if (rk_bounds_proved && rk_bounds_proved_2) {
+      rk_bounds_loop(rk_context, std::true_type{});
+    if (rk_context.error) return rk_cpp::array<double>{};
+    } else {
+      rk_bounds_loop(rk_context, std::false_type{});
+    if (rk_context.error) return rk_cpp::array<double>{};
     }
-    auto rk_argument_133 = rk_cpp::get(rk_context, rk_src_layout_3, int64_t(3));
+    auto rk_argument_8 = rk_cpp::get(rk_context, rk_src_layout, int64_t(11));
     if (rk_context.error) return rk_cpp::array<double>{};
-    auto rk_argument_134 = int64_t(1);
-    auto rk_argument_135 = rk_cpp::add<int64_t>(rk_argument_133, rk_argument_134);
-    auto rk_argument_136 = rk_cpp::get(rk_context, rk_dst_layout_2, int64_t(3));
+    auto rk_argument_9 = int64_t(1);
+    auto rk_argument_10 = rk_cpp::add<int64_t>(rk_argument_8, rk_argument_9);
+    auto rk_argument_11 = rk_cpp::get(rk_context, rk_dst_layout, int64_t(11));
     if (rk_context.error) return rk_cpp::array<double>{};
-    const auto& rk_sequence_4 = rk_cpp::range{rk_argument_135, rk_argument_136};
-    for (const int64_t rk__j_2 : rk_sequence_4) {
-      auto rk_argument_137 = rk__j_2;
-      auto rk_argument_138 = rk_cpp::get(rk_context, rk_src_layout_3, int64_t(3));
-      if (rk_context.error) return rk_cpp::array<double>{};
-      rk_cpp::store(rk_context, rk__out_3, rk__j_2, rk_cpp::get(rk_context, rk_new_normals_3, rk_cpp::subtract<int64_t>(rk_argument_137, rk_argument_138)));
-      if (rk_context.error) return rk_cpp::array<double>{};
+    const auto& rk_sequence_2 = rk_cpp::range{rk_argument_10, rk_argument_11};
+    const bool rk_bounds_proved_3 = rk_cpp::index_fits(rk_cpp::index_point(int64_t(11)), rk_src_layout.n);
+    const bool rk_bounds_proved_4 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence_2.first, rk_sequence_2.last, rk_sequence_2.first <= rk_sequence_2.last}, rk__out.n);
+    auto rk_bounds_loop_2 = [&](rk_cpp::context& rk_context, auto rk_bounds_tag_2) RK_CPP_INLINE_LAMBDA -> void {
+      for (const int64_t rk__j_2 : rk_sequence_2) {
+        auto rk_argument_12 = rk__j_2;
+        auto rk_argument_13 = rk_cpp::bounded_get(rk_context, rk_src_layout, int64_t(11), decltype(rk_bounds_tag_2)::value);
+        if (rk_context.error) return;
+        rk_cpp::bounded_store(rk_context, rk__out, rk__j_2, rk_cpp::get(rk_context, rk_new_normals, rk_cpp::subtract<int64_t>(rk_argument_12, rk_argument_13)), decltype(rk_bounds_tag_2)::value);
+        if (rk_context.error) return;
+      }
+    };
+    if (rk_bounds_proved_3 && rk_bounds_proved_4) {
+      rk_bounds_loop_2(rk_context, std::true_type{});
+    if (rk_context.error) return rk_cpp::array<double>{};
+    } else {
+      rk_bounds_loop_2(rk_context, std::false_type{});
+    if (rk_context.error) return rk_cpp::array<double>{};
     }
   }
-  return rk__out_3;
+  return rk__out;
 }
+#endif
 
-static double rk_epinow2_daily_carry_rotation_kernel_argument(rk_cpp::context& rk_context, rk_cpp::array<double> rk_generator_2) {
+#ifndef RK_CPP_HELPER_69031191934BAB492157DB221891B29F78F23C13A7F48FEE9506EF08129DD17E
+#define RK_CPP_HELPER_69031191934BAB492157DB221891B29F78F23C13A7F48FEE9506EF08129DD17E
+static double rk_shared_69031191934bab492157db221891b29f78f23c13a7f48fee9506ef08129dd17e(rk_cpp::context& rk_context, rk_cpp::array<double> rk_generator) {
   if (rk_context.error) return double{};
-  return rk_cpp::get(rk_context, rk_generator_2, int64_t(1));
+  return rk_cpp::get(rk_context, rk_generator, int64_t(1));
 }
+#endif
 
-static double rk_epinow2_daily_carry_rotation_kernel_argument_2(rk_cpp::context& rk_context, rk_cpp::array<double> rk_generator_3) {
+#ifndef RK_CPP_HELPER_3D149EAD58749C60F91853BAFE2972A6A9FF0B7582010AC06ED5EA99BA351514
+#define RK_CPP_HELPER_3D149EAD58749C60F91853BAFE2972A6A9FF0B7582010AC06ED5EA99BA351514
+static double rk_shared_3d149ead58749c60f91853bafe2972a6a9ff0b7582010ac06ed5ea99ba351514(rk_cpp::context& rk_context, rk_cpp::array<double> rk_generator) {
   if (rk_context.error) return double{};
-  return rk_cpp::get(rk_context, rk_generator_3, int64_t(2));
+  return rk_cpp::get(rk_context, rk_generator, int64_t(2));
 }
+#endif
 
-RK_CPP_NOINLINE static void rk_epinow2_daily_carry_rotation_rule_fourier_rfft(rk_cpp::context& rk_context, const double* rk_rule_in1_data, int64_t rk_rule_in1_size, void** rk_rule_handle, int64_t* rk_rule_length) {
+#ifndef RK_CPP_HELPER_E0619AE35C65DBFB0DAFC40B69EF0FCA2E69133D0D117E7292A77D7DDDC7C1D0
+#define RK_CPP_HELPER_E0619AE35C65DBFB0DAFC40B69EF0FCA2E69133D0D117E7292A77D7DDDC7C1D0
+RK_CPP_NOINLINE static void rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0(rk_cpp::context& rk_context, const double* rk_rule_in1_data, int64_t rk_rule_in1_size, void** rk_rule_handle, int64_t* rk_rule_length) {
   *rk_rule_handle = nullptr;
   *rk_rule_length = 0;
   rk_cpp::view<double> rk_x{rk_rule_in1_data, rk_rule_in1_size};
+  rk_cpp::rule_scope rk_rule_temporaries{rk_context, rk_context.first};
   auto rk_X = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
   const auto& rk_fft_input = rk_x;
@@ -5450,7 +5701,7 @@ RK_CPP_NOINLINE static void rk_epinow2_daily_carry_rotation_rule_fourier_rfft(rk
   *rk_rule_length = rk_rule_count;
 }
 
-RK_CPP_NOINLINE static void rk_epinow2_daily_carry_rotation_rule_fourier_rfft_emit(rk_cpp::context& rk_context, void** rk_rule_handle, std::complex<double>* rk_rule_out, int64_t rk_rule_length) {
+RK_CPP_NOINLINE static void rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_emit(rk_cpp::context& rk_context, void** rk_rule_handle, std::complex<double>* rk_rule_out, int64_t rk_rule_length) {
   unsigned char* rk_block = static_cast<unsigned char*>(*rk_rule_handle);
   if (rk_block == nullptr) return;
   *rk_rule_handle = nullptr;
@@ -5458,12 +5709,13 @@ RK_CPP_NOINLINE static void rk_epinow2_daily_carry_rotation_rule_fourier_rfft_em
   rk_cpp::workspace_give(rk_block, rk_context.ws);
 }
 
-static void* rk_epinow2_daily_carry_rotation_rule_fourier_rfft_augment(rk_cpp::context& rk_context, rk_cpp::context& rk_context_shadow, const double* rk_rule_in1_data, const double* rk_rule_in1_data_shadow, int64_t rk_rule_in1_size, int64_t rk_rule_in1_size_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, int64_t* rk_rule_length, int64_t* rk_rule_length_shadow) {
+static void* rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_activity1_augment(rk_cpp::context& rk_context, rk_cpp::context& rk_context_shadow, const double* rk_rule_in1_data, const double* rk_rule_in1_data_shadow, int64_t rk_rule_in1_size, int64_t rk_rule_in1_size_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, int64_t* rk_rule_length, int64_t* rk_rule_length_shadow) {
   *rk_rule_handle = nullptr;
   *rk_rule_length = 0;
   if (rk_rule_handle_shadow != rk_rule_handle) *rk_rule_handle_shadow = nullptr;
   if (rk_rule_length_shadow != rk_rule_length) *rk_rule_length_shadow = 0;
   rk_cpp::view<double> rk_x_2{rk_rule_in1_data, rk_rule_in1_size};
+  rk_cpp::rule_scope rk_rule_temporaries_2{rk_context, rk_context.first};
   auto rk_X_2 = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
   const auto& rk_fft_input_2 = rk_x_2;
@@ -5486,6 +5738,7 @@ static void* rk_epinow2_daily_carry_rotation_rule_fourier_rfft_augment(rk_cpp::c
   unsigned char* rk_rule_gradient = static_cast<unsigned char*>(rk_cpp::workspace_take(rk_context.ws, rk_tape_bytes));
   if (rk_rule_gradient == nullptr) { rk_context.error = 5; return nullptr; }
   std::memcpy(rk_rule_gradient, &rk_rule_count_2, sizeof rk_rule_count_2);
+  { const int64_t rk_mask = 1; std::memcpy(rk_rule_gradient + 8, &rk_mask, sizeof rk_mask); }
   { std::complex<double>* rk_c = reinterpret_cast<std::complex<double>*>(rk_rule_gradient + 16); for (int64_t rk_i = 0; rk_i < rk_rule_count_2; ++rk_i) rk_c[rk_i] = std::complex<double>{}; }
   unsigned char* rk_tape_cursor = rk_rule_gradient + 16 + ((sizeof(std::complex<double>) * static_cast<std::size_t>(rk_rule_count_2) + 7) / 8) * 8;
   { const int64_t rk_v = rk_n_2; std::memcpy(rk_tape_cursor, &rk_v, sizeof rk_v); rk_tape_cursor += 8; }
@@ -5498,11 +5751,11 @@ static void* rk_epinow2_daily_carry_rotation_rule_fourier_rfft_augment(rk_cpp::c
   *rk_rule_handle = rk_rule_block_2;
   *rk_rule_length = rk_rule_count_3;
   if (rk_rule_handle_shadow != rk_rule_handle) *rk_rule_handle_shadow = *rk_rule_handle;
-  if (rk_rule_length_shadow != rk_rule_length) *rk_rule_length_shadow = rk_rule_count_3;
+  if (rk_rule_length_shadow != rk_rule_length) *rk_rule_length_shadow = rk_rule_count_2;
   return rk_rule_gradient;
 }
 
-static void rk_epinow2_daily_carry_rotation_rule_fourier_rfft_reverse(rk_cpp::context& rk_caller_context, rk_cpp::context& rk_caller_context_shadow, const double* rk_rule_in1_data, const double* rk_rule_in1_data_shadow, int64_t rk_rule_in1_size, int64_t rk_rule_in1_size_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, int64_t* rk_rule_length, int64_t* rk_rule_length_shadow, void* rk_rule_tape) {
+static void rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_activity1_reverse(rk_cpp::context& rk_caller_context, rk_cpp::context& rk_caller_context_shadow, const double* rk_rule_in1_data, const double* rk_rule_in1_data_shadow, int64_t rk_rule_in1_size, int64_t rk_rule_in1_size_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, int64_t* rk_rule_length, int64_t* rk_rule_length_shadow, void* rk_rule_tape) {
   if (rk_rule_tape == nullptr) return;
   rk_cpp::context rk_context{0, nullptr, rk_caller_context.ws};
   const unsigned char* rk_rule_gradient_2 = static_cast<const unsigned char*>(rk_rule_tape);
@@ -5515,28 +5768,28 @@ static void rk_epinow2_daily_carry_rotation_rule_fourier_rfft_reverse(rk_cpp::co
   if (rk_context.error) return rk_cpp::array<double>{};
   auto&& rk_X_bar = rk_rule_covector;
   auto rk_n_4 = rk_n_3;
-  auto&& rk_argument_200 = rk_X_bar;
-  auto rk_argument_201 = rk_n_4;
-  auto rk_argument_202 = 1.0;
-  auto rk_argument_203 = 0.5;
-  auto&& rk_argument_204 = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
+  auto&& rk_argument = rk_X_bar;
+  auto rk_argument_2 = rk_n_4;
+  auto rk_argument_3 = 1.0;
+  auto rk_argument_4 = 0.5;
+  auto&& rk_argument_5 = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  const auto& rk_weight_input = rk_argument_200;
+  const auto& rk_weight_input = rk_argument;
   const int64_t rk_weight_length = rk_cpp::length(rk_context, rk_weight_input);
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  const int64_t rk_d = static_cast<int64_t>(rk_argument_201);
-  const double rk_edge = static_cast<double>(rk_argument_202), rk_interior = static_cast<double>(rk_argument_203);
+  const int64_t rk_d = static_cast<int64_t>(rk_argument_2);
+  const double rk_edge = static_cast<double>(rk_argument_3), rk_interior = static_cast<double>(rk_argument_4);
   auto rk_weight_output = rk_cpp::filled<std::complex<double>>(rk_context, rk_weight_length, std::complex<double>{});
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
   for (int64_t rk_k = 0; rk_k < rk_weight_length; ++rk_k) rk_weight_output.data[rk_k] = rk_cpp::data_of(rk_weight_input)[rk_k] * (rk_k == 0 || 2 * rk_k == rk_d ? rk_edge : rk_interior);
   return rk_weight_output;
 }());
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk_argument_205 = rk_n_4;
+  auto rk_argument_6 = rk_n_4;
   return ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<double> {
   if (rk_context.error) return rk_cpp::array<double>{};
-  const auto& rk_fft_input_3 = rk_argument_204;
-  const int64_t rk_fft_length_3 = static_cast<int64_t>(rk_argument_205);
+  const auto& rk_fft_input_3 = rk_argument_5;
+  const int64_t rk_fft_length_3 = static_cast<int64_t>(rk_argument_6);
   if (rk_cpp::length(rk_context, rk_fft_input_3) != rk_cpp::fft_half_length(rk_fft_length_3)) { rk_context.error = 10; return rk_cpp::array<double>{}; }
   if (rk_context.error) return rk_cpp::array<double>{};
   if (rk_fft_length_3 < 1) { rk_context.error = 1; return rk_cpp::array<double>{}; }
@@ -5557,9 +5810,30 @@ static void rk_epinow2_daily_carry_rotation_rule_fourier_rfft_reverse(rk_cpp::co
   rk_cpp::release(rk_context);
 }
 
-void* __enzyme_register_gradient_rk_epinow2_daily_carry_rotation_rule_fourier_rfft[3] = {(void*)rk_epinow2_daily_carry_rotation_rule_fourier_rfft, (void*)rk_epinow2_daily_carry_rotation_rule_fourier_rfft_augment, (void*)rk_epinow2_daily_carry_rotation_rule_fourier_rfft_reverse};
+static void* rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_augment(rk_cpp::context& rk_context, rk_cpp::context& rk_context_shadow, const double* rk_rule_in1_data, const double* rk_rule_in1_data_shadow, int64_t rk_rule_in1_size, int64_t rk_rule_in1_size_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, int64_t* rk_rule_length, int64_t* rk_rule_length_shadow) {
+  const int64_t rk_activity = (rk_rule_in1_data_shadow != rk_rule_in1_data ? 1 : 0);
+  switch (rk_activity) {
+  case 1: return rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_activity1_augment(rk_context, rk_context_shadow, rk_rule_in1_data, rk_rule_in1_data_shadow, rk_rule_in1_size, rk_rule_in1_size_shadow, rk_rule_handle, rk_rule_handle_shadow, rk_rule_length, rk_rule_length_shadow);
+  default:
+    rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0(rk_context, rk_rule_in1_data, rk_rule_in1_size, rk_rule_handle, rk_rule_length);
+    if (rk_rule_handle_shadow != rk_rule_handle) *rk_rule_handle_shadow = *rk_rule_handle;
+    if (rk_rule_length_shadow != rk_rule_length) *rk_rule_length_shadow = *rk_rule_length;
+    return nullptr;
+  }
+}
 
-static void* rk_epinow2_daily_carry_rotation_rule_fourier_rfft_emit_augment(rk_cpp::context& rk_context, rk_cpp::context& rk_context_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, std::complex<double>* rk_rule_out, std::complex<double>* rk_rule_out_shadow, int64_t rk_rule_length, int64_t rk_rule_length_shadow) {
+static void rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_reverse(rk_cpp::context& rk_caller_context, rk_cpp::context& rk_caller_context_shadow, const double* rk_rule_in1_data, const double* rk_rule_in1_data_shadow, int64_t rk_rule_in1_size, int64_t rk_rule_in1_size_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, int64_t* rk_rule_length, int64_t* rk_rule_length_shadow, void* rk_rule_tape) {
+  if (rk_rule_tape == nullptr) return;
+  int64_t rk_activity = 0;
+  std::memcpy(&rk_activity, static_cast<const unsigned char*>(rk_rule_tape) + 8, sizeof rk_activity);
+  switch (rk_activity) {
+  case 1: rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_activity1_reverse(rk_caller_context, rk_caller_context_shadow, rk_rule_in1_data, rk_rule_in1_data_shadow, rk_rule_in1_size, rk_rule_in1_size_shadow, rk_rule_handle, rk_rule_handle_shadow, rk_rule_length, rk_rule_length_shadow, rk_rule_tape); return;
+  }
+}
+
+__attribute__((used)) static void* __enzyme_register_gradient_rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0[3] = {(void*)rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0, (void*)rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_augment, (void*)rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_reverse};
+
+static void* rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_emit_augment(rk_cpp::context& rk_context, rk_cpp::context& rk_context_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, std::complex<double>* rk_rule_out, std::complex<double>* rk_rule_out_shadow, int64_t rk_rule_length, int64_t rk_rule_length_shadow) {
   unsigned char* rk_block = static_cast<unsigned char*>(*rk_rule_handle);
   if (rk_block == nullptr) return nullptr;
   *rk_rule_handle = nullptr;
@@ -5569,750 +5843,817 @@ static void* rk_epinow2_daily_carry_rotation_rule_fourier_rfft_emit_augment(rk_c
   return rk_gradient;
 }
 
-static void rk_epinow2_daily_carry_rotation_rule_fourier_rfft_emit_reverse(rk_cpp::context& rk_caller_context, rk_cpp::context& rk_caller_context_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, std::complex<double>* rk_rule_out, std::complex<double>* rk_rule_out_shadow, int64_t rk_rule_length, int64_t rk_rule_length_shadow, void* rk_rule_tape) {
+static void rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_emit_reverse(rk_cpp::context& rk_caller_context, rk_cpp::context& rk_caller_context_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, std::complex<double>* rk_rule_out, std::complex<double>* rk_rule_out_shadow, int64_t rk_rule_length, int64_t rk_rule_length_shadow, void* rk_rule_tape) {
   if (rk_rule_out_shadow == nullptr || rk_rule_out_shadow == rk_rule_out) return;
   std::complex<double>* rk_c = rk_rule_tape == nullptr ? nullptr : reinterpret_cast<std::complex<double>*>(static_cast<unsigned char*>(rk_rule_tape) + 16);
   for (int64_t rk_i = 0; rk_i < rk_rule_length; ++rk_i) { if (rk_c != nullptr) rk_c[rk_i] += rk_rule_out_shadow[rk_i]; rk_rule_out_shadow[rk_i] = std::complex<double>{}; }
 }
 
-void* __enzyme_register_gradient_rk_epinow2_daily_carry_rotation_rule_fourier_rfft_emit[3] = {(void*)rk_epinow2_daily_carry_rotation_rule_fourier_rfft_emit, (void*)rk_epinow2_daily_carry_rotation_rule_fourier_rfft_emit_augment, (void*)rk_epinow2_daily_carry_rotation_rule_fourier_rfft_emit_reverse};
+__attribute__((used)) static void* __enzyme_register_gradient_rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_emit[3] = {(void*)rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_emit, (void*)rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_emit_augment, (void*)rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_emit_reverse};
+#endif
 
-static rk_cpp::array<std::complex<double>> rk_epinow2_daily_carry_rotation_shifted_3(rk_cpp::context& rk_context, rk_cpp::view<double> rk_x_bar_2, int64_t rk_d_3) {
+#ifndef RK_CPP_HELPER_494659D950D79DD00ECC645EB1AAF01C3B7FD5903F81EB520375C6B97729E619
+#define RK_CPP_HELPER_494659D950D79DD00ECC645EB1AAF01C3B7FD5903F81EB520375C6B97729E619
+static rk_cpp::array<std::complex<double>> rk_shared_494659d950d79dd00ecc645eb1aaf01c3b7fd5903f81eb520375c6b97729e619(rk_cpp::context& rk_context, rk_cpp::view<double> rk_x_bar, int64_t rk_d) {
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  auto&& rk_argument_211 = rk_x_bar_2;
-  auto&& rk_argument_212 = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
+  auto&& rk_argument = rk_x_bar;
+  auto&& rk_argument_2 = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  const auto& rk_fft_input_6 = rk_argument_211;
-  const int64_t rk_fft_length_6 = rk_cpp::length(rk_context, rk_fft_input_6);
+  const auto& rk_fft_input = rk_argument;
+  const int64_t rk_fft_length = rk_cpp::length(rk_context, rk_fft_input);
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  if (rk_fft_length_6 < 1) { rk_context.error = 1; return rk_cpp::array<std::complex<double>>{}; }
-  auto rk_fft_output_6 = rk_cpp::filled<std::complex<double>>(rk_context, rk_fft_length_6 / 2 + 1, std::complex<double>{});
+  if (rk_fft_length < 1) { rk_context.error = 1; return rk_cpp::array<std::complex<double>>{}; }
+  auto rk_fft_output = rk_cpp::filled<std::complex<double>>(rk_context, rk_fft_length / 2 + 1, std::complex<double>{});
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  rk_cpp::fft_r2c(rk_cpp::data_of(rk_fft_input_6), rk_fft_length_6, rk_fft_output_6.data);
-  return rk_fft_output_6;
+  rk_cpp::fft_r2c(rk_cpp::data_of(rk_fft_input), rk_fft_length, rk_fft_output.data);
+  return rk_fft_output;
 }());
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  auto rk_argument_213 = rk_d_3;
-  auto rk_argument_214 = int64_t(1);
-  auto rk_argument_215 = rk_d_3;
-  auto rk_argument_216 = (static_cast<double>(rk_argument_214) / rk_argument_215);
-  auto rk_argument_217 = int64_t(2);
-  auto rk_argument_218 = rk_d_3;
-  auto rk_argument_219 = (static_cast<double>(rk_argument_217) / rk_argument_218);
+  auto rk_argument_3 = rk_d;
+  auto rk_argument_4 = int64_t(1);
+  auto rk_argument_5 = rk_d;
+  auto rk_argument_6 = (static_cast<double>(rk_argument_4) / rk_argument_5);
+  auto rk_argument_7 = int64_t(2);
+  auto rk_argument_8 = rk_d;
+  auto rk_argument_9 = (static_cast<double>(rk_argument_7) / rk_argument_8);
   return ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  const auto& rk_weight_input_2 = rk_argument_212;
-  const int64_t rk_weight_length_2 = rk_cpp::length(rk_context, rk_weight_input_2);
+  const auto& rk_weight_input = rk_argument_2;
+  const int64_t rk_weight_length = rk_cpp::length(rk_context, rk_weight_input);
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  const int64_t rk_d = static_cast<int64_t>(rk_argument_213);
-  const double rk_edge = static_cast<double>(rk_argument_216), rk_interior = static_cast<double>(rk_argument_219);
-  auto rk_weight_output_2 = rk_cpp::filled<std::complex<double>>(rk_context, rk_weight_length_2, std::complex<double>{});
+  const int64_t rk_d = static_cast<int64_t>(rk_argument_3);
+  const double rk_edge = static_cast<double>(rk_argument_6), rk_interior = static_cast<double>(rk_argument_9);
+  auto rk_weight_output = rk_cpp::filled<std::complex<double>>(rk_context, rk_weight_length, std::complex<double>{});
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  for (int64_t rk_k = 0; rk_k < rk_weight_length_2; ++rk_k) rk_weight_output_2.data[rk_k] = rk_cpp::data_of(rk_weight_input_2)[rk_k] * (rk_k == 0 || 2 * rk_k == rk_d ? rk_edge : rk_interior);
-  return rk_weight_output_2;
+  for (int64_t rk_k = 0; rk_k < rk_weight_length; ++rk_k) rk_weight_output.data[rk_k] = rk_cpp::data_of(rk_weight_input)[rk_k] * (rk_k == 0 || 2 * rk_k == rk_d ? rk_edge : rk_interior);
+  return rk_weight_output;
 }());
 }
+#endif
 
-RK_CPP_NOINLINE static void rk_epinow2_daily_carry_rotation_rule_fourier_irfft(rk_cpp::context& rk_context, const std::complex<double>* rk_rule_in1_2_data, int64_t rk_rule_in1_2_size, int64_t rk_rule_in2, void** rk_rule_handle_4, int64_t* rk_rule_length_4) {
-  *rk_rule_handle_4 = nullptr;
-  *rk_rule_length_4 = 0;
-  rk_cpp::view<std::complex<double>> rk_X_3{rk_rule_in1_2_data, rk_rule_in1_2_size};
-  auto rk_x_3 = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<double> {
+#ifndef RK_CPP_HELPER_3DCF2B2FBC1DE2B86720B4134DBFF9E3EF89AA87077BEEDB2EA822266B02838F
+#define RK_CPP_HELPER_3DCF2B2FBC1DE2B86720B4134DBFF9E3EF89AA87077BEEDB2EA822266B02838F
+RK_CPP_NOINLINE static void rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f(rk_cpp::context& rk_context, const std::complex<double>* rk_rule_in1_data, int64_t rk_rule_in1_size, int64_t rk_rule_in2, void** rk_rule_handle, int64_t* rk_rule_length) {
+  *rk_rule_handle = nullptr;
+  *rk_rule_length = 0;
+  rk_cpp::view<std::complex<double>> rk_X{rk_rule_in1_data, rk_rule_in1_size};
+  rk_cpp::rule_scope rk_rule_temporaries{rk_context, rk_context.first};
+  auto rk_x = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<double> {
   if (rk_context.error) return rk_cpp::array<double>{};
-  const auto& rk_fft_input_4 = rk_X_3;
-  const int64_t rk_fft_length_4 = static_cast<int64_t>(rk_rule_in2);
-  if (rk_cpp::length(rk_context, rk_fft_input_4) != rk_cpp::fft_half_length(rk_fft_length_4)) { rk_context.error = 10; return rk_cpp::array<double>{}; }
+  const auto& rk_fft_input = rk_X;
+  const int64_t rk_fft_length = static_cast<int64_t>(rk_rule_in2);
+  if (rk_cpp::length(rk_context, rk_fft_input) != rk_cpp::fft_half_length(rk_fft_length)) { rk_context.error = 10; return rk_cpp::array<double>{}; }
   if (rk_context.error) return rk_cpp::array<double>{};
-  if (rk_fft_length_4 < 1) { rk_context.error = 1; return rk_cpp::array<double>{}; }
-  auto rk_fft_output_4 = rk_cpp::filled<double>(rk_context, rk_fft_length_4, double{});
+  if (rk_fft_length < 1) { rk_context.error = 1; return rk_cpp::array<double>{}; }
+  auto rk_fft_output = rk_cpp::filled<double>(rk_context, rk_fft_length, double{});
   if (rk_context.error) return rk_cpp::array<double>{};
-  rk_cpp::fft_c2r(rk_cpp::data_of(rk_fft_input_4), rk_fft_length_4, rk_fft_output_4.data, double(1) / static_cast<double>(rk_fft_length_4));
-  return rk_fft_output_4;
+  rk_cpp::fft_c2r(rk_cpp::data_of(rk_fft_input), rk_fft_length, rk_fft_output.data, double(1) / static_cast<double>(rk_fft_length));
+  return rk_fft_output;
 }());
   if (rk_context.error) return ;
-  auto&& rk_rule_value_3 = rk_x_3;
-  const int64_t rk_rule_count_5 = rk_cpp::length(rk_context, rk_rule_value_3);
-  unsigned char* rk_rule_block_3 = static_cast<unsigned char*>(rk_cpp::workspace_take(rk_context.ws, 16 + sizeof(double) * static_cast<std::size_t>(rk_rule_count_5)));
-  if (rk_rule_block_3 == nullptr) { rk_context.error = 5; return ; }
-  std::memcpy(rk_rule_block_3, &rk_rule_count_5, sizeof rk_rule_count_5);
-  { void* rk_g = nullptr; std::memcpy(rk_rule_block_3 + 8, &rk_g, sizeof rk_g); }
-  if (rk_rule_count_5 > 0) std::memcpy(rk_rule_block_3 + 16, rk_cpp::data_of(rk_rule_value_3), sizeof(double) * static_cast<std::size_t>(rk_rule_count_5));
-  *rk_rule_handle_4 = rk_rule_block_3;
-  *rk_rule_length_4 = rk_rule_count_5;
+  auto&& rk_rule_value = rk_x;
+  const int64_t rk_rule_count = rk_cpp::length(rk_context, rk_rule_value);
+  unsigned char* rk_rule_block = static_cast<unsigned char*>(rk_cpp::workspace_take(rk_context.ws, 16 + sizeof(double) * static_cast<std::size_t>(rk_rule_count)));
+  if (rk_rule_block == nullptr) { rk_context.error = 5; return ; }
+  std::memcpy(rk_rule_block, &rk_rule_count, sizeof rk_rule_count);
+  { void* rk_g = nullptr; std::memcpy(rk_rule_block + 8, &rk_g, sizeof rk_g); }
+  if (rk_rule_count > 0) std::memcpy(rk_rule_block + 16, rk_cpp::data_of(rk_rule_value), sizeof(double) * static_cast<std::size_t>(rk_rule_count));
+  *rk_rule_handle = rk_rule_block;
+  *rk_rule_length = rk_rule_count;
 }
 
-RK_CPP_NOINLINE static void rk_epinow2_daily_carry_rotation_rule_fourier_irfft_emit(rk_cpp::context& rk_context, void** rk_rule_handle_4, double* rk_rule_out_2, int64_t rk_rule_length_4) {
-  unsigned char* rk_block = static_cast<unsigned char*>(*rk_rule_handle_4);
+RK_CPP_NOINLINE static void rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_emit(rk_cpp::context& rk_context, void** rk_rule_handle, double* rk_rule_out, int64_t rk_rule_length) {
+  unsigned char* rk_block = static_cast<unsigned char*>(*rk_rule_handle);
   if (rk_block == nullptr) return;
-  *rk_rule_handle_4 = nullptr;
-  if (rk_rule_out_2 != nullptr && rk_rule_length_4 > 0) std::memcpy(rk_rule_out_2, rk_block + 16, sizeof(double) * static_cast<std::size_t>(rk_rule_length_4));
+  *rk_rule_handle = nullptr;
+  if (rk_rule_out != nullptr && rk_rule_length > 0) std::memcpy(rk_rule_out, rk_block + 16, sizeof(double) * static_cast<std::size_t>(rk_rule_length));
   rk_cpp::workspace_give(rk_block, rk_context.ws);
 }
 
-static void* rk_epinow2_daily_carry_rotation_rule_fourier_irfft_augment(rk_cpp::context& rk_context, rk_cpp::context& rk_context_shadow, const std::complex<double>* rk_rule_in1_2_data, const std::complex<double>* rk_rule_in1_2_data_shadow, int64_t rk_rule_in1_2_size, int64_t rk_rule_in1_2_size_shadow, int64_t rk_rule_in2, int64_t rk_rule_in2_shadow, void** rk_rule_handle_4, void** rk_rule_handle_4_shadow, int64_t* rk_rule_length_4, int64_t* rk_rule_length_4_shadow) {
-  *rk_rule_handle_4 = nullptr;
-  *rk_rule_length_4 = 0;
-  if (rk_rule_handle_4_shadow != rk_rule_handle_4) *rk_rule_handle_4_shadow = nullptr;
-  if (rk_rule_length_4_shadow != rk_rule_length_4) *rk_rule_length_4_shadow = 0;
-  rk_cpp::view<std::complex<double>> rk_X_4{rk_rule_in1_2_data, rk_rule_in1_2_size};
-  auto rk_x_4 = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<double> {
+static void* rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_activity1_augment(rk_cpp::context& rk_context, rk_cpp::context& rk_context_shadow, const std::complex<double>* rk_rule_in1_data, const std::complex<double>* rk_rule_in1_data_shadow, int64_t rk_rule_in1_size, int64_t rk_rule_in1_size_shadow, int64_t rk_rule_in2, int64_t rk_rule_in2_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, int64_t* rk_rule_length, int64_t* rk_rule_length_shadow) {
+  *rk_rule_handle = nullptr;
+  *rk_rule_length = 0;
+  if (rk_rule_handle_shadow != rk_rule_handle) *rk_rule_handle_shadow = nullptr;
+  if (rk_rule_length_shadow != rk_rule_length) *rk_rule_length_shadow = 0;
+  rk_cpp::view<std::complex<double>> rk_X_2{rk_rule_in1_data, rk_rule_in1_size};
+  rk_cpp::rule_scope rk_rule_temporaries_2{rk_context, rk_context.first};
+  auto rk_x_2 = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<double> {
   if (rk_context.error) return rk_cpp::array<double>{};
-  const auto& rk_fft_input_5 = rk_X_4;
-  const int64_t rk_fft_length_5 = static_cast<int64_t>(rk_rule_in2);
-  if (rk_cpp::length(rk_context, rk_fft_input_5) != rk_cpp::fft_half_length(rk_fft_length_5)) { rk_context.error = 10; return rk_cpp::array<double>{}; }
+  const auto& rk_fft_input_2 = rk_X_2;
+  const int64_t rk_fft_length_2 = static_cast<int64_t>(rk_rule_in2);
+  if (rk_cpp::length(rk_context, rk_fft_input_2) != rk_cpp::fft_half_length(rk_fft_length_2)) { rk_context.error = 10; return rk_cpp::array<double>{}; }
   if (rk_context.error) return rk_cpp::array<double>{};
-  if (rk_fft_length_5 < 1) { rk_context.error = 1; return rk_cpp::array<double>{}; }
-  auto rk_fft_output_5 = rk_cpp::filled<double>(rk_context, rk_fft_length_5, double{});
+  if (rk_fft_length_2 < 1) { rk_context.error = 1; return rk_cpp::array<double>{}; }
+  auto rk_fft_output_2 = rk_cpp::filled<double>(rk_context, rk_fft_length_2, double{});
   if (rk_context.error) return rk_cpp::array<double>{};
-  rk_cpp::fft_c2r(rk_cpp::data_of(rk_fft_input_5), rk_fft_length_5, rk_fft_output_5.data, double(1) / static_cast<double>(rk_fft_length_5));
-  return rk_fft_output_5;
+  rk_cpp::fft_c2r(rk_cpp::data_of(rk_fft_input_2), rk_fft_length_2, rk_fft_output_2.data, double(1) / static_cast<double>(rk_fft_length_2));
+  return rk_fft_output_2;
 }());
   if (rk_context.error) return nullptr;
-  auto&& rk_rule_value_4 = rk_x_4;
+  auto&& rk_rule_value_2 = rk_x_2;
   auto&& rk_d = rk_rule_in2;
-  const int64_t rk_rule_count_6 = rk_cpp::length(rk_context, rk_rule_value_4);
-  std::size_t rk_tape_bytes_2 = 16 + ((sizeof(double) * static_cast<std::size_t>(rk_rule_count_6) + 7) / 8) * 8;
-  rk_tape_bytes_2 += 8;
-  unsigned char* rk_rule_gradient_3 = static_cast<unsigned char*>(rk_cpp::workspace_take(rk_context.ws, rk_tape_bytes_2));
-  if (rk_rule_gradient_3 == nullptr) { rk_context.error = 5; return nullptr; }
-  std::memcpy(rk_rule_gradient_3, &rk_rule_count_6, sizeof rk_rule_count_6);
-  { double* rk_c = reinterpret_cast<double*>(rk_rule_gradient_3 + 16); for (int64_t rk_i = 0; rk_i < rk_rule_count_6; ++rk_i) rk_c[rk_i] = double{}; }
-  unsigned char* rk_tape_cursor_3 = rk_rule_gradient_3 + 16 + ((sizeof(double) * static_cast<std::size_t>(rk_rule_count_6) + 7) / 8) * 8;
-  { const int64_t rk_v = rk_d; std::memcpy(rk_tape_cursor_3, &rk_v, sizeof rk_v); rk_tape_cursor_3 += 8; }
-  const int64_t rk_rule_count_7 = rk_cpp::length(rk_context, rk_rule_value_4);
-  unsigned char* rk_rule_block_4 = static_cast<unsigned char*>(rk_cpp::workspace_take(rk_context.ws, 16 + sizeof(double) * static_cast<std::size_t>(rk_rule_count_7)));
-  if (rk_rule_block_4 == nullptr) { if (rk_rule_gradient_3 != nullptr) rk_cpp::workspace_give(rk_rule_gradient_3, rk_context.ws); rk_context.error = 5; return nullptr; }
-  std::memcpy(rk_rule_block_4, &rk_rule_count_7, sizeof rk_rule_count_7);
-  { void* rk_g = rk_rule_gradient_3; std::memcpy(rk_rule_block_4 + 8, &rk_g, sizeof rk_g); }
-  if (rk_rule_count_7 > 0) std::memcpy(rk_rule_block_4 + 16, rk_cpp::data_of(rk_rule_value_4), sizeof(double) * static_cast<std::size_t>(rk_rule_count_7));
-  *rk_rule_handle_4 = rk_rule_block_4;
-  *rk_rule_length_4 = rk_rule_count_7;
-  if (rk_rule_handle_4_shadow != rk_rule_handle_4) *rk_rule_handle_4_shadow = *rk_rule_handle_4;
-  if (rk_rule_length_4_shadow != rk_rule_length_4) *rk_rule_length_4_shadow = rk_rule_count_7;
-  return rk_rule_gradient_3;
+  const int64_t rk_rule_count_2 = rk_cpp::length(rk_context, rk_rule_value_2);
+  std::size_t rk_tape_bytes = 16 + ((sizeof(double) * static_cast<std::size_t>(rk_rule_count_2) + 7) / 8) * 8;
+  rk_tape_bytes += 8;
+  unsigned char* rk_rule_gradient = static_cast<unsigned char*>(rk_cpp::workspace_take(rk_context.ws, rk_tape_bytes));
+  if (rk_rule_gradient == nullptr) { rk_context.error = 5; return nullptr; }
+  std::memcpy(rk_rule_gradient, &rk_rule_count_2, sizeof rk_rule_count_2);
+  { const int64_t rk_mask = 1; std::memcpy(rk_rule_gradient + 8, &rk_mask, sizeof rk_mask); }
+  { double* rk_c = reinterpret_cast<double*>(rk_rule_gradient + 16); for (int64_t rk_i = 0; rk_i < rk_rule_count_2; ++rk_i) rk_c[rk_i] = double{}; }
+  unsigned char* rk_tape_cursor = rk_rule_gradient + 16 + ((sizeof(double) * static_cast<std::size_t>(rk_rule_count_2) + 7) / 8) * 8;
+  { const int64_t rk_v = rk_d; std::memcpy(rk_tape_cursor, &rk_v, sizeof rk_v); rk_tape_cursor += 8; }
+  const int64_t rk_rule_count_3 = rk_cpp::length(rk_context, rk_rule_value_2);
+  unsigned char* rk_rule_block_2 = static_cast<unsigned char*>(rk_cpp::workspace_take(rk_context.ws, 16 + sizeof(double) * static_cast<std::size_t>(rk_rule_count_3)));
+  if (rk_rule_block_2 == nullptr) { if (rk_rule_gradient != nullptr) rk_cpp::workspace_give(rk_rule_gradient, rk_context.ws); rk_context.error = 5; return nullptr; }
+  std::memcpy(rk_rule_block_2, &rk_rule_count_3, sizeof rk_rule_count_3);
+  { void* rk_g = rk_rule_gradient; std::memcpy(rk_rule_block_2 + 8, &rk_g, sizeof rk_g); }
+  if (rk_rule_count_3 > 0) std::memcpy(rk_rule_block_2 + 16, rk_cpp::data_of(rk_rule_value_2), sizeof(double) * static_cast<std::size_t>(rk_rule_count_3));
+  *rk_rule_handle = rk_rule_block_2;
+  *rk_rule_length = rk_rule_count_3;
+  if (rk_rule_handle_shadow != rk_rule_handle) *rk_rule_handle_shadow = *rk_rule_handle;
+  if (rk_rule_length_shadow != rk_rule_length) *rk_rule_length_shadow = rk_rule_count_2;
+  return rk_rule_gradient;
 }
 
-static void rk_epinow2_daily_carry_rotation_rule_fourier_irfft_reverse(rk_cpp::context& rk_caller_context, rk_cpp::context& rk_caller_context_shadow, const std::complex<double>* rk_rule_in1_2_data, const std::complex<double>* rk_rule_in1_2_data_shadow, int64_t rk_rule_in1_2_size, int64_t rk_rule_in1_2_size_shadow, int64_t rk_rule_in2, int64_t rk_rule_in2_shadow, void** rk_rule_handle_4, void** rk_rule_handle_4_shadow, int64_t* rk_rule_length_4, int64_t* rk_rule_length_4_shadow, void* rk_rule_tape_2) {
-  if (rk_rule_tape_2 == nullptr) return;
+static void rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_activity1_reverse(rk_cpp::context& rk_caller_context, rk_cpp::context& rk_caller_context_shadow, const std::complex<double>* rk_rule_in1_data, const std::complex<double>* rk_rule_in1_data_shadow, int64_t rk_rule_in1_size, int64_t rk_rule_in1_size_shadow, int64_t rk_rule_in2, int64_t rk_rule_in2_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, int64_t* rk_rule_length, int64_t* rk_rule_length_shadow, void* rk_rule_tape) {
+  if (rk_rule_tape == nullptr) return;
   rk_cpp::context rk_context{0, nullptr, rk_caller_context.ws};
-  const unsigned char* rk_rule_gradient_4 = static_cast<const unsigned char*>(rk_rule_tape_2);
-  int64_t rk_rule_count_8 = 0; std::memcpy(&rk_rule_count_8, rk_rule_gradient_4, sizeof rk_rule_count_8);
-  rk_cpp::view<double> rk_rule_covector_2{reinterpret_cast<const double*>(rk_rule_gradient_4 + 16), rk_rule_count_8};
-  const unsigned char* rk_tape_cursor_4 = rk_rule_gradient_4 + 16 + ((sizeof(double) * static_cast<std::size_t>(rk_rule_count_8) + 7) / 8) * 8;
-  int64_t rk_d_2{}; std::memcpy(&rk_d_2, rk_tape_cursor_4, sizeof rk_d_2); rk_tape_cursor_4 += 8;
+  const unsigned char* rk_rule_gradient_2 = static_cast<const unsigned char*>(rk_rule_tape);
+  int64_t rk_rule_count_4 = 0; std::memcpy(&rk_rule_count_4, rk_rule_gradient_2, sizeof rk_rule_count_4);
+  rk_cpp::view<double> rk_rule_covector{reinterpret_cast<const double*>(rk_rule_gradient_2 + 16), rk_rule_count_4};
+  const unsigned char* rk_tape_cursor_2 = rk_rule_gradient_2 + 16 + ((sizeof(double) * static_cast<std::size_t>(rk_rule_count_4) + 7) / 8) * 8;
+  int64_t rk_d_2{}; std::memcpy(&rk_d_2, rk_tape_cursor_2, sizeof rk_d_2); rk_tape_cursor_2 += 8;
   [&]() {
-    auto rk_X_bar_2 = rk_epinow2_daily_carry_rotation_shifted_3(rk_context, rk_rule_covector_2, rk_d_2);
+    auto rk_X_bar = rk_shared_494659d950d79dd00ecc645eb1aaf01c3b7fd5903f81eb520375c6b97729e619(rk_context, rk_rule_covector, rk_d_2);
     if (rk_context.error) return ;
-    auto&& rk_X_bar_cotangent = rk_X_bar_2;
-    if (rk_cpp::length(rk_context, rk_X_bar_cotangent) != rk_rule_in1_2_size) { rk_context.error = 1; return ; }
+    auto&& rk_X_bar_cotangent = rk_X_bar;
+    if (rk_cpp::length(rk_context, rk_X_bar_cotangent) != rk_rule_in1_size) { rk_context.error = 1; return ; }
     if (rk_context.error) return ;
-    if (rk_rule_in1_2_data_shadow != rk_rule_in1_2_data) { std::complex<double>* rk_d = const_cast<std::complex<double>*>(rk_rule_in1_2_data_shadow); for (int64_t rk_i = 0; rk_i < rk_rule_in1_2_size; ++rk_i) rk_d[rk_i] += rk_cpp::data_of(rk_X_bar_cotangent)[rk_i]; }
+    if (rk_rule_in1_data_shadow != rk_rule_in1_data) { std::complex<double>* rk_d = const_cast<std::complex<double>*>(rk_rule_in1_data_shadow); for (int64_t rk_i = 0; rk_i < rk_rule_in1_size; ++rk_i) rk_d[rk_i] += rk_cpp::data_of(rk_X_bar_cotangent)[rk_i]; }
   }();
-  rk_cpp::workspace_give(rk_rule_tape_2, rk_caller_context.ws);
+  rk_cpp::workspace_give(rk_rule_tape, rk_caller_context.ws);
   if (rk_caller_context.error == 0) rk_caller_context.error = rk_context.error;
   rk_cpp::release(rk_context);
 }
 
-void* __enzyme_register_gradient_rk_epinow2_daily_carry_rotation_rule_fourier_irfft[3] = {(void*)rk_epinow2_daily_carry_rotation_rule_fourier_irfft, (void*)rk_epinow2_daily_carry_rotation_rule_fourier_irfft_augment, (void*)rk_epinow2_daily_carry_rotation_rule_fourier_irfft_reverse};
+static void* rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_augment(rk_cpp::context& rk_context, rk_cpp::context& rk_context_shadow, const std::complex<double>* rk_rule_in1_data, const std::complex<double>* rk_rule_in1_data_shadow, int64_t rk_rule_in1_size, int64_t rk_rule_in1_size_shadow, int64_t rk_rule_in2, int64_t rk_rule_in2_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, int64_t* rk_rule_length, int64_t* rk_rule_length_shadow) {
+  const int64_t rk_activity = (rk_rule_in1_data_shadow != rk_rule_in1_data ? 1 : 0);
+  switch (rk_activity) {
+  case 1: return rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_activity1_augment(rk_context, rk_context_shadow, rk_rule_in1_data, rk_rule_in1_data_shadow, rk_rule_in1_size, rk_rule_in1_size_shadow, rk_rule_in2, rk_rule_in2_shadow, rk_rule_handle, rk_rule_handle_shadow, rk_rule_length, rk_rule_length_shadow);
+  default:
+    rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f(rk_context, rk_rule_in1_data, rk_rule_in1_size, rk_rule_in2, rk_rule_handle, rk_rule_length);
+    if (rk_rule_handle_shadow != rk_rule_handle) *rk_rule_handle_shadow = *rk_rule_handle;
+    if (rk_rule_length_shadow != rk_rule_length) *rk_rule_length_shadow = *rk_rule_length;
+    return nullptr;
+  }
+}
 
-static void* rk_epinow2_daily_carry_rotation_rule_fourier_irfft_emit_augment(rk_cpp::context& rk_context, rk_cpp::context& rk_context_shadow, void** rk_rule_handle_4, void** rk_rule_handle_4_shadow, double* rk_rule_out_2, double* rk_rule_out_2_shadow, int64_t rk_rule_length_4, int64_t rk_rule_length_4_shadow) {
-  unsigned char* rk_block = static_cast<unsigned char*>(*rk_rule_handle_4);
+static void rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_reverse(rk_cpp::context& rk_caller_context, rk_cpp::context& rk_caller_context_shadow, const std::complex<double>* rk_rule_in1_data, const std::complex<double>* rk_rule_in1_data_shadow, int64_t rk_rule_in1_size, int64_t rk_rule_in1_size_shadow, int64_t rk_rule_in2, int64_t rk_rule_in2_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, int64_t* rk_rule_length, int64_t* rk_rule_length_shadow, void* rk_rule_tape) {
+  if (rk_rule_tape == nullptr) return;
+  int64_t rk_activity = 0;
+  std::memcpy(&rk_activity, static_cast<const unsigned char*>(rk_rule_tape) + 8, sizeof rk_activity);
+  switch (rk_activity) {
+  case 1: rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_activity1_reverse(rk_caller_context, rk_caller_context_shadow, rk_rule_in1_data, rk_rule_in1_data_shadow, rk_rule_in1_size, rk_rule_in1_size_shadow, rk_rule_in2, rk_rule_in2_shadow, rk_rule_handle, rk_rule_handle_shadow, rk_rule_length, rk_rule_length_shadow, rk_rule_tape); return;
+  }
+}
+
+__attribute__((used)) static void* __enzyme_register_gradient_rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f[3] = {(void*)rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f, (void*)rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_augment, (void*)rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_reverse};
+
+static void* rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_emit_augment(rk_cpp::context& rk_context, rk_cpp::context& rk_context_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, double* rk_rule_out, double* rk_rule_out_shadow, int64_t rk_rule_length, int64_t rk_rule_length_shadow) {
+  unsigned char* rk_block = static_cast<unsigned char*>(*rk_rule_handle);
   if (rk_block == nullptr) return nullptr;
-  *rk_rule_handle_4 = nullptr;
+  *rk_rule_handle = nullptr;
   void* rk_gradient = nullptr; std::memcpy(&rk_gradient, rk_block + 8, sizeof rk_gradient);
-  if (rk_rule_out_2 != nullptr && rk_rule_length_4 > 0) std::memcpy(rk_rule_out_2, rk_block + 16, sizeof(double) * static_cast<std::size_t>(rk_rule_length_4));
+  if (rk_rule_out != nullptr && rk_rule_length > 0) std::memcpy(rk_rule_out, rk_block + 16, sizeof(double) * static_cast<std::size_t>(rk_rule_length));
   rk_cpp::workspace_give(rk_block, rk_context.ws);
   return rk_gradient;
 }
 
-static void rk_epinow2_daily_carry_rotation_rule_fourier_irfft_emit_reverse(rk_cpp::context& rk_caller_context, rk_cpp::context& rk_caller_context_shadow, void** rk_rule_handle_4, void** rk_rule_handle_4_shadow, double* rk_rule_out_2, double* rk_rule_out_2_shadow, int64_t rk_rule_length_4, int64_t rk_rule_length_4_shadow, void* rk_rule_tape_2) {
-  if (rk_rule_out_2_shadow == nullptr || rk_rule_out_2_shadow == rk_rule_out_2) return;
-  double* rk_c = rk_rule_tape_2 == nullptr ? nullptr : reinterpret_cast<double*>(static_cast<unsigned char*>(rk_rule_tape_2) + 16);
-  for (int64_t rk_i = 0; rk_i < rk_rule_length_4; ++rk_i) { if (rk_c != nullptr) rk_c[rk_i] += rk_rule_out_2_shadow[rk_i]; rk_rule_out_2_shadow[rk_i] = double{}; }
+static void rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_emit_reverse(rk_cpp::context& rk_caller_context, rk_cpp::context& rk_caller_context_shadow, void** rk_rule_handle, void** rk_rule_handle_shadow, double* rk_rule_out, double* rk_rule_out_shadow, int64_t rk_rule_length, int64_t rk_rule_length_shadow, void* rk_rule_tape) {
+  if (rk_rule_out_shadow == nullptr || rk_rule_out_shadow == rk_rule_out) return;
+  double* rk_c = rk_rule_tape == nullptr ? nullptr : reinterpret_cast<double*>(static_cast<unsigned char*>(rk_rule_tape) + 16);
+  for (int64_t rk_i = 0; rk_i < rk_rule_length; ++rk_i) { if (rk_c != nullptr) rk_c[rk_i] += rk_rule_out_shadow[rk_i]; rk_rule_out_shadow[rk_i] = double{}; }
 }
 
-void* __enzyme_register_gradient_rk_epinow2_daily_carry_rotation_rule_fourier_irfft_emit[3] = {(void*)rk_epinow2_daily_carry_rotation_rule_fourier_irfft_emit, (void*)rk_epinow2_daily_carry_rotation_rule_fourier_irfft_emit_augment, (void*)rk_epinow2_daily_carry_rotation_rule_fourier_irfft_emit_reverse};
+__attribute__((used)) static void* __enzyme_register_gradient_rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_emit[3] = {(void*)rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_emit, (void*)rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_emit_augment, (void*)rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_emit_reverse};
+#endif
 
-static rk_cpp::array<double> rk_epinow2_daily_carry_rotation_shifted_2(rk_cpp::context& rk_context, rk_cpp::array<double> rk_b, bool rk_odd) {
+#ifndef RK_CPP_HELPER_FCDCE062E81E275269835491201CBEAC637E114243CA97B98ACC8D1A536AC522
+#define RK_CPP_HELPER_FCDCE062E81E275269835491201CBEAC637E114243CA97B98ACC8D1A536AC522
+static rk_cpp::array<double> rk_shared_fcdce062e81e275269835491201cbeac637e114243ca97b98acc8d1a536ac522(rk_cpp::context& rk_context, rk_cpp::array<double> rk_b, bool rk_odd) {
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto&& rk_argument_164 = rk_b;
-  auto rk__M_2 = rk_cpp::length(rk_context, rk_argument_164);
+  auto&& rk_argument = rk_b;
+  auto rk__M = rk_cpp::length(rk_context, rk_argument);
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk_argument_165 = int64_t(6);
-  auto rk_argument_166 = rk__M_2;
-  auto rk_argument_167 = rk_cpp::multiply<int64_t>(rk_argument_165, rk_argument_166);
-  auto rk_argument_168 = int64_t(2);
-  auto rk__N = rk_cpp::add<int64_t>(rk_argument_167, rk_argument_168);
-  auto rk_argument_169 = rk__N;
-  auto rk__signal = rk_cpp::filled<double>(rk_context, rk_argument_169, 0);
+  auto rk_argument_2 = int64_t(6);
+  auto rk_argument_3 = rk__M;
+  auto rk_argument_4 = rk_cpp::multiply<int64_t>(rk_argument_2, rk_argument_3);
+  auto rk_argument_5 = int64_t(2);
+  auto rk__N = rk_cpp::add<int64_t>(rk_argument_4, rk_argument_5);
+  auto rk_argument_6 = rk__N;
+  auto rk__signal = rk_cpp::filled<double>(rk_context, rk_argument_6, 0);
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk_argument_170 = int64_t(1);
-  auto rk_argument_171 = rk__M_2;
-  const auto& rk_sequence_8 = rk_cpp::range{rk_argument_170, rk_argument_171};
-  for (const int64_t rk__k_2 : rk_sequence_8) {
-    auto rk_argument_172 = rk__M_2;
-    auto rk_argument_173 = int64_t(1);
-    auto rk_argument_174 = rk__k_2;
-    rk_cpp::store(rk_context, rk__signal, rk_cpp::add<int64_t>(rk_cpp::add<int64_t>(rk_argument_172, rk_argument_173), rk_argument_174), rk_cpp::get(rk_context, rk_b, rk__k_2));
-    if (rk_context.error) return rk_cpp::array<double>{};
-    auto rk_argument_175 = rk__M_2;
-    auto rk_argument_176 = int64_t(1);
-    auto rk_argument_177 = rk_cpp::add<int64_t>(rk_argument_175, rk_argument_176);
-    auto rk_argument_178 = rk__k_2;
-    rk_cpp::store(rk_context, rk__signal, rk_cpp::subtract<int64_t>(rk_argument_177, rk_argument_178), rk_cpp::get(rk_context, rk_b, rk__k_2));
-    if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk_argument_7 = int64_t(1);
+  auto rk_argument_8 = rk__M;
+  const auto& rk_sequence = rk_cpp::range{rk_argument_7, rk_argument_8};
+  const bool rk_bounds_proved = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}, rk_b.n);
+  const bool rk_bounds_proved_2 = rk_cpp::index_fits(rk_cpp::index_add(rk_cpp::index_add(rk_cpp::index_point(rk__M), rk_cpp::index_point(int64_t(1))), rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}), rk__signal.n);
+  const bool rk_bounds_proved_3 = rk_cpp::index_fits(rk_cpp::index_sub(rk_cpp::index_add(rk_cpp::index_point(rk__M), rk_cpp::index_point(int64_t(1))), rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}), rk__signal.n);
+  auto rk_bounds_loop = [&](rk_cpp::context& rk_context, auto rk_bounds_tag) RK_CPP_INLINE_LAMBDA -> void {
+    for (const int64_t rk__k : rk_sequence) {
+      auto rk_argument_9 = rk__M;
+      auto rk_argument_10 = int64_t(1);
+      auto rk_argument_11 = rk__k;
+      rk_cpp::bounded_store(rk_context, rk__signal, rk_cpp::add<int64_t>(rk_cpp::add<int64_t>(rk_argument_9, rk_argument_10), rk_argument_11), rk_cpp::bounded_get(rk_context, rk_b, rk__k, decltype(rk_bounds_tag)::value), decltype(rk_bounds_tag)::value);
+      if (rk_context.error) return;
+      auto rk_argument_12 = rk__M;
+      auto rk_argument_13 = int64_t(1);
+      auto rk_argument_14 = rk_cpp::add<int64_t>(rk_argument_12, rk_argument_13);
+      auto rk_argument_15 = rk__k;
+      rk_cpp::bounded_store(rk_context, rk__signal, rk_cpp::subtract<int64_t>(rk_argument_14, rk_argument_15), rk_cpp::bounded_get(rk_context, rk_b, rk__k, decltype(rk_bounds_tag)::value), decltype(rk_bounds_tag)::value);
+      if (rk_context.error) return;
+    }
+  };
+  if (rk_bounds_proved && rk_bounds_proved_2 && rk_bounds_proved_3) {
+    rk_bounds_loop(rk_context, std::true_type{});
+  if (rk_context.error) return rk_cpp::array<double>{};
+  } else {
+    rk_bounds_loop(rk_context, std::false_type{});
+  if (rk_context.error) return rk_cpp::array<double>{};
   }
-  auto rk_argument_179 = rk__N;
-  auto rk__kernel = rk_cpp::filled<double>(rk_context, rk_argument_179, 0);
+  auto rk_argument_16 = rk__N;
+  auto rk__kernel = rk_cpp::filled<double>(rk_context, rk_argument_16, 0);
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk_argument_180 = int64_t(1);
-  auto rk_argument_181 = int64_t(2);
-  auto rk_argument_182 = rk__M_2;
-  auto rk_argument_183 = rk_cpp::multiply<int64_t>(rk_argument_181, rk_argument_182);
-  const auto& rk_sequence_9 = rk_cpp::range{rk_argument_180, rk_argument_183};
-  for (const int64_t rk__m : rk_sequence_9) {
+  auto rk_argument_17 = int64_t(1);
+  auto rk_argument_18 = int64_t(2);
+  auto rk_argument_19 = rk__M;
+  auto rk_argument_20 = rk_cpp::multiply<int64_t>(rk_argument_18, rk_argument_19);
+  const auto& rk_sequence_2 = rk_cpp::range{rk_argument_17, rk_argument_20};
+  for (const int64_t rk__m : rk_sequence_2) {
     auto rk__value = ((rk_odd && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
   if (rk_context.error) return bool{};
-  auto rk_argument_184 = rk__m;
-  return ((rk_argument_184 & 1) == 0);
+  auto rk_argument_21 = rk__m;
+  return ((rk_argument_21 & 1) == 0);
 }())) ? ([&]() RK_CPP_INLINE_LAMBDA -> double {
   if (rk_context.error) return double{};
   return 0.0;
 }()) : ([&]() RK_CPP_INLINE_LAMBDA -> double {
   if (rk_context.error) return double{};
-  auto rk_argument_185 = 1.0;
-  auto rk_argument_186 = rk__m;
-  return (static_cast<double>(rk_argument_185) / rk_argument_186);
+  auto rk_argument_22 = 1.0;
+  auto rk_argument_23 = rk__m;
+  return (static_cast<double>(rk_argument_22) / rk_argument_23);
 }()));
     if (rk_context.error) return rk_cpp::array<double>{};
-    auto rk_argument_187 = int64_t(2);
-    auto rk_argument_188 = rk__M_2;
-    auto rk_argument_189 = rk_cpp::multiply<int64_t>(rk_argument_187, rk_argument_188);
-    auto rk_argument_190 = int64_t(1);
-    auto rk_argument_191 = rk__m;
-    rk_cpp::store(rk_context, rk__kernel, rk_cpp::add<int64_t>(rk_cpp::add<int64_t>(rk_argument_189, rk_argument_190), rk_argument_191), rk__value);
+    auto rk_argument_24 = int64_t(2);
+    auto rk_argument_25 = rk__M;
+    auto rk_argument_26 = rk_cpp::multiply<int64_t>(rk_argument_24, rk_argument_25);
+    auto rk_argument_27 = int64_t(1);
+    auto rk_argument_28 = rk__m;
+    rk_cpp::store(rk_context, rk__kernel, rk_cpp::add<int64_t>(rk_cpp::add<int64_t>(rk_argument_26, rk_argument_27), rk_argument_28), rk__value);
     if (rk_context.error) return rk_cpp::array<double>{};
-    auto rk_argument_192 = rk__value;
-    auto rk_argument_193 = int64_t(2);
-    auto rk_argument_194 = rk__M_2;
-    auto rk_argument_195 = rk_cpp::multiply<int64_t>(rk_argument_193, rk_argument_194);
-    auto rk_argument_196 = int64_t(1);
-    auto rk_argument_197 = rk_cpp::add<int64_t>(rk_argument_195, rk_argument_196);
-    auto rk_argument_198 = rk__m;
-    rk_cpp::store(rk_context, rk__kernel, rk_cpp::subtract<int64_t>(rk_argument_197, rk_argument_198), (-rk_argument_192));
+    auto rk_argument_29 = rk__value;
+    auto rk_argument_30 = int64_t(2);
+    auto rk_argument_31 = rk__M;
+    auto rk_argument_32 = rk_cpp::multiply<int64_t>(rk_argument_30, rk_argument_31);
+    auto rk_argument_33 = int64_t(1);
+    auto rk_argument_34 = rk_cpp::add<int64_t>(rk_argument_32, rk_argument_33);
+    auto rk_argument_35 = rk__m;
+    rk_cpp::store(rk_context, rk__kernel, rk_cpp::subtract<int64_t>(rk_argument_34, rk_argument_35), (-rk_argument_29));
     if (rk_context.error) return rk_cpp::array<double>{};
   }
-  auto&& rk_argument_199 = rk__signal;
-  auto&& rk_argument_206 [[maybe_unused]] = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
+  auto&& rk_argument_36 = rk__signal;
+  auto&& rk_argument_37 [[maybe_unused]] = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  auto&& rk_rule_input = rk_argument_199;
-  void* rk_rule_handle_2 = nullptr;
-  int64_t rk_rule_length_2 = 0;
-  rk_epinow2_daily_carry_rotation_rule_fourier_rfft(rk_context, rk_cpp::data_of(rk_rule_input), rk_cpp::length(rk_context, rk_rule_input), &rk_rule_handle_2, &rk_rule_length_2);
+  auto&& rk_rule_input = rk_argument_36;
+  void* rk_rule_handle = nullptr;
+  int64_t rk_rule_length = 0;
+  rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0(rk_context, rk_cpp::data_of(rk_rule_input), rk_cpp::length(rk_context, rk_rule_input), &rk_rule_handle, &rk_rule_length);
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  auto rk_rule_result = rk_cpp::filled<std::complex<double>>(rk_context, rk_rule_length_2, std::complex<double>{});
+  auto rk_rule_result = rk_cpp::filled<std::complex<double>>(rk_context, rk_rule_length, std::complex<double>{});
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  rk_epinow2_daily_carry_rotation_rule_fourier_rfft_emit(rk_context, &rk_rule_handle_2, rk_rule_result.data, rk_rule_length_2);
+  rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_emit(rk_context, &rk_rule_handle, rk_rule_result.data, rk_rule_length);
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
   return rk_rule_result;
 }());
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto&& rk_argument_207 = rk__kernel;
-  auto&& rk_argument_208 [[maybe_unused]] = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
+  auto&& rk_argument_38 = rk__kernel;
+  auto&& rk_argument_39 [[maybe_unused]] = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  auto&& rk_rule_input_2 = rk_argument_207;
-  void* rk_rule_handle_3 = nullptr;
-  int64_t rk_rule_length_3 = 0;
-  rk_epinow2_daily_carry_rotation_rule_fourier_rfft(rk_context, rk_cpp::data_of(rk_rule_input_2), rk_cpp::length(rk_context, rk_rule_input_2), &rk_rule_handle_3, &rk_rule_length_3);
+  auto&& rk_rule_input_2 = rk_argument_38;
+  void* rk_rule_handle_2 = nullptr;
+  int64_t rk_rule_length_2 = 0;
+  rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0(rk_context, rk_cpp::data_of(rk_rule_input_2), rk_cpp::length(rk_context, rk_rule_input_2), &rk_rule_handle_2, &rk_rule_length_2);
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  auto rk_rule_result_2 = rk_cpp::filled<std::complex<double>>(rk_context, rk_rule_length_3, std::complex<double>{});
+  auto rk_rule_result_2 = rk_cpp::filled<std::complex<double>>(rk_context, rk_rule_length_2, std::complex<double>{});
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  rk_epinow2_daily_carry_rotation_rule_fourier_rfft_emit(rk_context, &rk_rule_handle_3, rk_rule_result_2.data, rk_rule_length_3);
+  rk_shared_e0619ae35c65dbfb0dafc40b69ef0fca2e69133d0d117e7292a77d7dddc7c1d0_emit(rk_context, &rk_rule_handle_2, rk_rule_result_2.data, rk_rule_length_2);
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
   return rk_rule_result_2;
 }());
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto&& rk_argument_209 = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
+  auto&& rk_argument_40 = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<std::complex<double>> {
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
   int64_t rk_broadcast_length = 1;
-  rk_broadcast_length = rk_cpp::broadcast_length(rk_context, rk_broadcast_length, rk_cpp::length(rk_context, rk_argument_206));
+  rk_broadcast_length = rk_cpp::broadcast_length(rk_context, rk_broadcast_length, rk_cpp::length(rk_context, rk_argument_37));
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  rk_broadcast_length = rk_cpp::broadcast_length(rk_context, rk_broadcast_length, rk_cpp::length(rk_context, rk_argument_208));
+  rk_broadcast_length = rk_cpp::broadcast_length(rk_context, rk_broadcast_length, rk_cpp::length(rk_context, rk_argument_39));
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
   auto rk_broadcast_output = rk_cpp::filled<std::complex<double>>(rk_context, rk_broadcast_length, std::complex<double>{});
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
   for (int64_t rk_broadcast_index = 1; rk_broadcast_index <= rk_broadcast_length; ++rk_broadcast_index) {
-  auto rk_broadcast_argument = rk_cpp::get(rk_context, rk_argument_206, rk_cpp::length(rk_context, rk_argument_206) == 1 ? 1 : rk_broadcast_index);
+  auto rk_broadcast_argument = rk_cpp::get(rk_context, rk_argument_37, rk_cpp::length(rk_context, rk_argument_37) == 1 ? 1 : rk_broadcast_index);
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  auto rk_broadcast_argument_2 = rk_cpp::get(rk_context, rk_argument_208, rk_cpp::length(rk_context, rk_argument_208) == 1 ? 1 : rk_broadcast_index);
+  auto rk_broadcast_argument_2 = rk_cpp::get(rk_context, rk_argument_39, rk_cpp::length(rk_context, rk_argument_39) == 1 ? 1 : rk_broadcast_index);
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
-  rk_cpp::store(rk_context, rk_broadcast_output, rk_broadcast_index, rk_cpp::complex_multiply(rk_broadcast_argument, rk_broadcast_argument_2));
+  auto rk_broadcast_value = rk_cpp::complex_multiply(rk_broadcast_argument, rk_broadcast_argument_2);
+  rk_cpp::store(rk_context, rk_broadcast_output, rk_broadcast_index, rk_broadcast_value);
   if (rk_context.error) return rk_cpp::array<std::complex<double>>{};
   }
   return rk_broadcast_output;
 }());
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk_argument_210 = rk__N;
+  auto rk_argument_41 = rk__N;
   auto rk__full = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<double> {
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto&& rk_rule_input_3 = rk_argument_209;
-  int64_t rk_rule_input_4 = rk_argument_210;
-  void* rk_rule_handle_5 = nullptr;
-  int64_t rk_rule_length_5 = 0;
-  rk_epinow2_daily_carry_rotation_rule_fourier_irfft(rk_context, rk_cpp::data_of(rk_rule_input_3), rk_cpp::length(rk_context, rk_rule_input_3), rk_rule_input_4, &rk_rule_handle_5, &rk_rule_length_5);
+  auto&& rk_rule_input_3 = rk_argument_40;
+  int64_t rk_rule_input_4 = rk_argument_41;
+  void* rk_rule_handle_3 = nullptr;
+  int64_t rk_rule_length_3 = 0;
+  rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f(rk_context, rk_cpp::data_of(rk_rule_input_3), rk_cpp::length(rk_context, rk_rule_input_3), rk_rule_input_4, &rk_rule_handle_3, &rk_rule_length_3);
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk_rule_result_3 = rk_cpp::filled<double>(rk_context, rk_rule_length_5, double{});
+  auto rk_rule_result_3 = rk_cpp::filled<double>(rk_context, rk_rule_length_3, double{});
   if (rk_context.error) return rk_cpp::array<double>{};
-  rk_epinow2_daily_carry_rotation_rule_fourier_irfft_emit(rk_context, &rk_rule_handle_5, rk_rule_result_3.data, rk_rule_length_5);
+  rk_shared_3dcf2b2fbc1de2b86720b4134dbff9e3ef89aa87077beedb2ea822266b02838f_emit(rk_context, &rk_rule_handle_3, rk_rule_result_3.data, rk_rule_length_3);
   if (rk_context.error) return rk_cpp::array<double>{};
   return rk_rule_result_3;
 }());
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk_argument_220 = rk__M_2;
-  auto rk__out_5 = rk_cpp::filled<double>(rk_context, rk_argument_220, 0);
+  auto rk_argument_42 = rk__M;
+  auto rk__out = rk_cpp::filled<double>(rk_context, rk_argument_42, 0);
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk_argument_221 = int64_t(1);
-  auto rk_argument_222 = rk__M_2;
-  const auto& rk_sequence_10 = rk_cpp::range{rk_argument_221, rk_argument_222};
-  for (const int64_t rk__j_4 : rk_sequence_10) {
-    auto rk_argument_223 = int64_t(3);
-    auto rk_argument_224 = rk__M_2;
-    auto rk_argument_225 = rk_cpp::multiply<int64_t>(rk_argument_223, rk_argument_224);
-    auto rk_argument_226 = int64_t(1);
-    auto rk_argument_227 = rk__j_4;
-    rk_cpp::store(rk_context, rk__out_5, rk__j_4, rk_cpp::get(rk_context, rk__full, rk_cpp::add<int64_t>(rk_cpp::add<int64_t>(rk_argument_225, rk_argument_226), rk_argument_227)));
-    if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk_argument_43 = int64_t(1);
+  auto rk_argument_44 = rk__M;
+  const auto& rk_sequence_3 = rk_cpp::range{rk_argument_43, rk_argument_44};
+  const bool rk_bounds_proved_4 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence_3.first, rk_sequence_3.last, rk_sequence_3.first <= rk_sequence_3.last}, rk__out.n);
+  auto rk_bounds_loop_2 = [&](rk_cpp::context& rk_context, auto rk_bounds_tag_2) RK_CPP_INLINE_LAMBDA -> void {
+    for (const int64_t rk__j : rk_sequence_3) {
+      auto rk_argument_45 = int64_t(3);
+      auto rk_argument_46 = rk__M;
+      auto rk_argument_47 = rk_cpp::multiply<int64_t>(rk_argument_45, rk_argument_46);
+      auto rk_argument_48 = int64_t(1);
+      auto rk_argument_49 = rk__j;
+      rk_cpp::bounded_store(rk_context, rk__out, rk__j, rk_cpp::get(rk_context, rk__full, rk_cpp::add<int64_t>(rk_cpp::add<int64_t>(rk_argument_47, rk_argument_48), rk_argument_49)), decltype(rk_bounds_tag_2)::value);
+      if (rk_context.error) return;
+    }
+  };
+  if (rk_bounds_proved_4) {
+    rk_bounds_loop_2(rk_context, std::true_type{});
+  if (rk_context.error) return rk_cpp::array<double>{};
+  } else {
+    rk_bounds_loop_2(rk_context, std::false_type{});
+  if (rk_context.error) return rk_cpp::array<double>{};
   }
-  return rk__out_5;
+  return rk__out;
 }
+#endif
 
-static rk_cpp::array<double> rk_epinow2_daily_carry_rotation_shifted(rk_cpp::context& rk_context, rk_cpp::array<double> rk_v, int64_t rk_max_terms_2, double rk_alpha, double rk_beta) {
+#ifndef RK_CPP_HELPER_688C357907E77CEF20C14ED4CE7D21453BCC4848BE1753093AAEEF9890EAD744
+#define RK_CPP_HELPER_688C357907E77CEF20C14ED4CE7D21453BCC4848BE1753093AAEEF9890EAD744
+static rk_cpp::array<double> rk_shared_688c357907e77cef20c14ed4ce7d21453bcc4848be1753093aaeef9890ead744(rk_cpp::context& rk_context, rk_cpp::array<double> rk_v, int64_t rk_max_terms, double rk_alpha, double rk_beta) {
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto&& rk_argument_139 = rk_v;
-  auto rk__M = rk_cpp::length(rk_context, rk_argument_139);
+  auto&& rk_argument = rk_v;
+  auto rk__M = rk_cpp::length(rk_context, rk_argument);
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk_argument_140 = rk__M;
-  auto rk__out_4 = rk_cpp::filled<double>(rk_context, rk_argument_140, 0);
+  auto rk_argument_2 = rk__M;
+  auto rk__out = rk_cpp::filled<double>(rk_context, rk_argument_2, 0);
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk_argument_141 = rk__M;
-  auto rk__term = rk_cpp::filled<double>(rk_context, rk_argument_141, 0);
+  auto rk_argument_3 = rk__M;
+  auto rk__term = rk_cpp::filled<double>(rk_context, rk_argument_3, 0);
   if (rk_context.error) return rk_cpp::array<double>{};
   auto rk__scale = 0.0;
-  auto rk_argument_142 = int64_t(1);
-  auto rk_argument_143 = rk__M;
-  const auto& rk_sequence_5 = rk_cpp::range{rk_argument_142, rk_argument_143};
-  for (const int64_t rk__j_3 : rk_sequence_5) {
-    rk_cpp::store(rk_context, rk__out_4, rk__j_3, rk_cpp::get(rk_context, rk_v, rk__j_3));
-    if (rk_context.error) return rk_cpp::array<double>{};
-    rk_cpp::store(rk_context, rk__term, rk__j_3, rk_cpp::get(rk_context, rk_v, rk__j_3));
-    if (rk_context.error) return rk_cpp::array<double>{};
-    auto rk_argument_144 = rk__scale;
-    auto rk_argument_145 = rk_cpp::get(rk_context, rk_v, rk__j_3);
-    if (rk_context.error) return rk_cpp::array<double>{};
-    auto rk_argument_146 = std::abs(rk_argument_145);
-    rk__scale = rk_cpp::max<double>({rk_argument_144, rk_argument_146});
+  auto rk_argument_4 = int64_t(1);
+  auto rk_argument_5 = rk__M;
+  const auto& rk_sequence = rk_cpp::range{rk_argument_4, rk_argument_5};
+  const bool rk_bounds_proved = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}, rk_v.n);
+  const bool rk_bounds_proved_2 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}, rk__out.n);
+  const bool rk_bounds_proved_3 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}, rk__term.n);
+  auto rk_bounds_loop = [&](rk_cpp::context& rk_context, auto rk_bounds_tag) RK_CPP_INLINE_LAMBDA -> void {
+    for (const int64_t rk__j : rk_sequence) {
+      rk_cpp::bounded_store(rk_context, rk__out, rk__j, rk_cpp::bounded_get(rk_context, rk_v, rk__j, decltype(rk_bounds_tag)::value), decltype(rk_bounds_tag)::value);
+      if (rk_context.error) return;
+      rk_cpp::bounded_store(rk_context, rk__term, rk__j, rk_cpp::bounded_get(rk_context, rk_v, rk__j, decltype(rk_bounds_tag)::value), decltype(rk_bounds_tag)::value);
+      if (rk_context.error) return;
+      auto rk_argument_6 = rk__scale;
+      auto rk_argument_7 = rk_cpp::bounded_get(rk_context, rk_v, rk__j, decltype(rk_bounds_tag)::value);
+      if (rk_context.error) return;
+      auto rk_argument_8 = std::abs(rk_argument_7);
+      rk__scale = rk_cpp::max<double>({rk_argument_6, rk_argument_8});
+    }
+  };
+  if (rk_bounds_proved && rk_bounds_proved_2 && rk_bounds_proved_3) {
+    rk_bounds_loop(rk_context, std::true_type{});
+  if (rk_context.error) return rk_cpp::array<double>{};
+  } else {
+    rk_bounds_loop(rk_context, std::false_type{});
+  if (rk_context.error) return rk_cpp::array<double>{};
   }
-  auto rk_argument_147 = rk__scale;
-  auto rk_argument_148 = 0.0;
-  auto rk__converged = (rk_argument_147 == rk_argument_148);
-  auto rk_argument_149 = int64_t(1);
-  auto rk_argument_150 = rk_max_terms_2;
-  const auto& rk_sequence_6 = rk_cpp::range{rk_argument_149, rk_argument_150};
+  auto rk_argument_9 = rk__scale;
+  auto rk_argument_10 = 0.0;
+  auto rk__converged = (rk_argument_9 == rk_argument_10);
+  auto rk_argument_11 = int64_t(1);
+  auto rk_argument_12 = rk_max_terms;
+  const auto& rk_sequence_2 = rk_cpp::range{rk_argument_11, rk_argument_12};
   rk_cpp::owner* rk_loop_mark = rk_context.first;
-  for (const int64_t rk__p : rk_sequence_6) {
+  for (const int64_t rk__p : rk_sequence_2) {
     rk_cpp::release_to(rk_context, rk_loop_mark);
-    auto rk_argument_151 = rk__converged;
-    if (!rk_argument_151) {
-      auto rk_argument_152 = rk__M;
-      auto rk__weighted = rk_cpp::filled<double>(rk_context, rk_argument_152, 0);
+    auto rk_argument_13 = rk__converged;
+    if (!rk_argument_13) {
+      auto rk_argument_14 = rk__M;
+      auto rk__weighted = rk_cpp::filled<double>(rk_context, rk_argument_14, 0);
       if (rk_context.error) return rk_cpp::array<double>{};
-      auto rk_argument_153 = rk__M;
-      auto rk__signed = rk_cpp::filled<double>(rk_context, rk_argument_153, 0);
+      auto rk_argument_15 = rk__M;
+      auto rk__signed = rk_cpp::filled<double>(rk_context, rk_argument_15, 0);
       if (rk_context.error) return rk_cpp::array<double>{};
-      auto rk_argument_154 = int64_t(1);
-      auto rk_argument_155 = rk__M;
-      const auto& rk_sequence_7 = rk_cpp::range{rk_argument_154, rk_argument_155};
-      for (const int64_t rk__k : rk_sequence_7) {
-        auto rk_argument_156 = rk__k;
-        auto rk_argument_157 = rk_cpp::get(rk_context, rk__term, rk__k);
-        if (rk_context.error) return rk_cpp::array<double>{};
-        rk_cpp::store(rk_context, rk__weighted, rk__k, (rk_argument_156 * rk_argument_157));
-        if (rk_context.error) return rk_cpp::array<double>{};
-        auto rk_argument_158 = rk__k;
-        auto rk_argument_160 = (((rk_argument_158 & 1) != 0) ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
+      auto rk_argument_16 = int64_t(1);
+      auto rk_argument_17 = rk__M;
+      const auto& rk_sequence_3 = rk_cpp::range{rk_argument_16, rk_argument_17};
+      const bool rk_bounds_proved_4 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence_3.first, rk_sequence_3.last, rk_sequence_3.first <= rk_sequence_3.last}, rk__term.n);
+      const bool rk_bounds_proved_5 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence_3.first, rk_sequence_3.last, rk_sequence_3.first <= rk_sequence_3.last}, rk__weighted.n);
+      const bool rk_bounds_proved_6 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence_3.first, rk_sequence_3.last, rk_sequence_3.first <= rk_sequence_3.last}, rk__signed.n);
+      auto rk_bounds_loop_2 = [&](rk_cpp::context& rk_context, auto rk_bounds_tag_2) RK_CPP_INLINE_LAMBDA -> void {
+        for (const int64_t rk__k : rk_sequence_3) {
+          auto rk_argument_18 = rk__k;
+          auto rk_argument_19 = rk_cpp::bounded_get(rk_context, rk__term, rk__k, decltype(rk_bounds_tag_2)::value);
+          if (rk_context.error) return;
+          rk_cpp::bounded_store(rk_context, rk__weighted, rk__k, (rk_argument_18 * rk_argument_19), decltype(rk_bounds_tag_2)::value);
+          if (rk_context.error) return;
+          auto rk_argument_20 = rk__k;
+          auto rk_argument_22 = (((rk_argument_20 & 1) != 0) ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
   if (rk_context.error) return int64_t{};
-  auto rk_argument_159 = rk__k;
-  return rk_cpp::subtract<int64_t>(0, rk_argument_159);
+  auto rk_argument_21 = rk__k;
+  return rk_cpp::subtract<int64_t>(0, rk_argument_21);
 }()) : ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
   if (rk_context.error) return int64_t{};
   return rk__k;
 }()));
-        if (rk_context.error) return rk_cpp::array<double>{};
-        auto rk_argument_161 = rk_cpp::get(rk_context, rk__term, rk__k);
-        if (rk_context.error) return rk_cpp::array<double>{};
-        rk_cpp::store(rk_context, rk__signed, rk__k, (rk_argument_160 * rk_argument_161));
-        if (rk_context.error) return rk_cpp::array<double>{};
+          if (rk_context.error) return;
+          auto rk_argument_23 = rk_cpp::bounded_get(rk_context, rk__term, rk__k, decltype(rk_bounds_tag_2)::value);
+          if (rk_context.error) return;
+          rk_cpp::bounded_store(rk_context, rk__signed, rk__k, (rk_argument_22 * rk_argument_23), decltype(rk_bounds_tag_2)::value);
+          if (rk_context.error) return;
+        }
+      };
+      if (rk_bounds_proved_4 && rk_bounds_proved_5 && rk_bounds_proved_6) {
+        rk_bounds_loop_2(rk_context, std::true_type{});
+      if (rk_context.error) return rk_cpp::array<double>{};
+      } else {
+        rk_bounds_loop_2(rk_context, std::false_type{});
+      if (rk_context.error) return rk_cpp::array<double>{};
       }
       auto rk__odd_part = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<double> {
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto&& rk_argument_162 = rk__weighted;
-  auto rk_argument_163 = true;
-  auto rk__convolved = rk_epinow2_daily_carry_rotation_shifted_2(rk_context, rk_argument_162, rk_argument_163);
+  auto&& rk_argument_24 = rk__weighted;
+  auto rk_argument_25 = true;
+  auto rk__convolved = rk_shared_fcdce062e81e275269835491201cbeac637e114243ca97b98acc8d1a536ac522(rk_context, rk_argument_24, rk_argument_25);
   if (rk_context.error) return rk_cpp::array<double>{};
   return rk__convolved;
 }());
       if (rk_context.error) return rk_cpp::array<double>{};
       auto rk__all_part = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<double> {
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto&& rk_argument_228 = rk__signed;
-  auto rk_argument_229 = false;
-  auto rk__convolved_2 = rk_epinow2_daily_carry_rotation_shifted_2(rk_context, rk_argument_228, rk_argument_229);
+  auto&& rk_argument_26 = rk__signed;
+  auto rk_argument_27 = false;
+  auto rk__convolved_2 = rk_shared_fcdce062e81e275269835491201cbeac637e114243ca97b98acc8d1a536ac522(rk_context, rk_argument_26, rk_argument_27);
   if (rk_context.error) return rk_cpp::array<double>{};
   return rk__convolved_2;
 }());
       if (rk_context.error) return rk_cpp::array<double>{};
       auto rk__largest = 0.0;
-      auto rk_argument_230 = int64_t(1);
-      auto rk_argument_231 = rk__M;
-      const auto& rk_sequence_11 = rk_cpp::range{rk_argument_230, rk_argument_231};
-      for (const int64_t rk__j_5 : rk_sequence_11) {
-        auto rk_argument_232 = int64_t(2);
-        auto rk_argument_233 = rk_alpha;
-        auto rk_argument_234 = rk_cpp::get(rk_context, rk__odd_part, rk__j_5);
-        if (rk_context.error) return rk_cpp::array<double>{};
-        auto rk_argument_235 = (rk_argument_232 * rk_argument_233 * rk_argument_234);
-        auto rk_argument_236 = rk_beta;
-        auto rk_argument_237 = 0.5;
-        auto rk_argument_238 = rk_cpp::get(rk_context, rk__term, rk__j_5);
-        if (rk_context.error) return rk_cpp::array<double>{};
-        auto rk_argument_239 = (rk_argument_237 * rk_argument_238);
-        auto rk_argument_240 = rk__j_5;
-        auto rk_argument_241 = (((rk_argument_240 & 1) != 0) ? ([&]() RK_CPP_INLINE_LAMBDA -> double {
+      auto rk_argument_28 = int64_t(1);
+      auto rk_argument_29 = rk__M;
+      const auto& rk_sequence_4 = rk_cpp::range{rk_argument_28, rk_argument_29};
+      const bool rk_bounds_proved_7 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence_4.first, rk_sequence_4.last, rk_sequence_4.first <= rk_sequence_4.last}, rk__odd_part.n);
+      const bool rk_bounds_proved_8 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence_4.first, rk_sequence_4.last, rk_sequence_4.first <= rk_sequence_4.last}, rk__term.n);
+      const bool rk_bounds_proved_9 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence_4.first, rk_sequence_4.last, rk_sequence_4.first <= rk_sequence_4.last}, rk__all_part.n);
+      const bool rk_bounds_proved_10 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence_4.first, rk_sequence_4.last, rk_sequence_4.first <= rk_sequence_4.last}, rk__out.n);
+      auto rk_bounds_loop_3 = [&](rk_cpp::context& rk_context, auto rk_bounds_tag_3) RK_CPP_INLINE_LAMBDA -> void {
+        for (const int64_t rk__j_2 : rk_sequence_4) {
+          auto rk_argument_30 = int64_t(2);
+          auto rk_argument_31 = rk_alpha;
+          auto rk_argument_32 = rk_cpp::bounded_get(rk_context, rk__odd_part, rk__j_2, decltype(rk_bounds_tag_3)::value);
+          if (rk_context.error) return;
+          auto rk_argument_33 = (rk_argument_30 * rk_argument_31 * rk_argument_32);
+          auto rk_argument_34 = rk_beta;
+          auto rk_argument_35 = 0.5;
+          auto rk_argument_36 = rk_cpp::bounded_get(rk_context, rk__term, rk__j_2, decltype(rk_bounds_tag_3)::value);
+          if (rk_context.error) return;
+          auto rk_argument_37 = (rk_argument_35 * rk_argument_36);
+          auto rk_argument_38 = rk__j_2;
+          auto rk_argument_39 = (((rk_argument_38 & 1) != 0) ? ([&]() RK_CPP_INLINE_LAMBDA -> double {
   if (rk_context.error) return double{};
   return -1.0;
 }()) : ([&]() RK_CPP_INLINE_LAMBDA -> double {
   if (rk_context.error) return double{};
   return 1.0;
 }()));
-        if (rk_context.error) return rk_cpp::array<double>{};
-        auto rk_argument_242 = rk_cpp::get(rk_context, rk__all_part, rk__j_5);
-        if (rk_context.error) return rk_cpp::array<double>{};
-        auto rk_argument_243 = (rk_argument_241 * rk_argument_242);
-        auto rk_argument_244 = (rk_argument_239 - rk_argument_243);
-        auto rk_argument_245 = (rk_argument_236 * rk_argument_244);
-        auto rk__g = (rk_argument_235 + rk_argument_245);
-        auto rk_argument_246 = rk__g;
-        auto rk_argument_247 = rk__p;
-        rk_cpp::store(rk_context, rk__term, rk__j_5, (static_cast<double>(rk_argument_246) / rk_argument_247));
-        if (rk_context.error) return rk_cpp::array<double>{};
-        auto rk_argument_248 = rk_cpp::get(rk_context, rk__out_4, rk__j_5);
-        if (rk_context.error) return rk_cpp::array<double>{};
-        auto rk_argument_249 = rk_cpp::get(rk_context, rk__term, rk__j_5);
-        if (rk_context.error) return rk_cpp::array<double>{};
-        rk_cpp::store(rk_context, rk__out_4, rk__j_5, (rk_argument_248 + rk_argument_249));
-        if (rk_context.error) return rk_cpp::array<double>{};
-        auto rk_argument_250 = rk__largest;
-        auto rk_argument_251 = rk_cpp::get(rk_context, rk__term, rk__j_5);
-        if (rk_context.error) return rk_cpp::array<double>{};
-        auto rk_argument_252 = std::abs(rk_argument_251);
-        rk__largest = rk_cpp::max<double>({rk_argument_250, rk_argument_252});
+          if (rk_context.error) return;
+          auto rk_argument_40 = rk_cpp::bounded_get(rk_context, rk__all_part, rk__j_2, decltype(rk_bounds_tag_3)::value);
+          if (rk_context.error) return;
+          auto rk_argument_41 = (rk_argument_39 * rk_argument_40);
+          auto rk_argument_42 = (rk_argument_37 - rk_argument_41);
+          auto rk_argument_43 = (rk_argument_34 * rk_argument_42);
+          auto rk__g = (rk_argument_33 + rk_argument_43);
+          auto rk_argument_44 = rk__g;
+          auto rk_argument_45 = rk__p;
+          rk_cpp::bounded_store(rk_context, rk__term, rk__j_2, (static_cast<double>(rk_argument_44) / rk_argument_45), decltype(rk_bounds_tag_3)::value);
+          if (rk_context.error) return;
+          auto rk_argument_46 = rk_cpp::bounded_get(rk_context, rk__out, rk__j_2, decltype(rk_bounds_tag_3)::value);
+          if (rk_context.error) return;
+          auto rk_argument_47 = rk_cpp::bounded_get(rk_context, rk__term, rk__j_2, decltype(rk_bounds_tag_3)::value);
+          if (rk_context.error) return;
+          rk_cpp::bounded_store(rk_context, rk__out, rk__j_2, (rk_argument_46 + rk_argument_47), decltype(rk_bounds_tag_3)::value);
+          if (rk_context.error) return;
+          auto rk_argument_48 = rk__largest;
+          auto rk_argument_49 = rk_cpp::bounded_get(rk_context, rk__term, rk__j_2, decltype(rk_bounds_tag_3)::value);
+          if (rk_context.error) return;
+          auto rk_argument_50 = std::abs(rk_argument_49);
+          rk__largest = rk_cpp::max<double>({rk_argument_48, rk_argument_50});
+        }
+      };
+      if (rk_bounds_proved_10 && rk_bounds_proved_7 && rk_bounds_proved_8 && rk_bounds_proved_9) {
+        rk_bounds_loop_3(rk_context, std::true_type{});
+      if (rk_context.error) return rk_cpp::array<double>{};
+      } else {
+        rk_bounds_loop_3(rk_context, std::false_type{});
+      if (rk_context.error) return rk_cpp::array<double>{};
       }
-      auto rk_argument_253 = rk__largest;
-      auto rk_argument_254 = 1.0e-17;
-      auto rk_argument_255 = rk__scale;
-      auto rk_argument_256 = (rk_argument_254 * rk_argument_255);
-      rk__converged = (rk_argument_253 < rk_argument_256);
+      auto rk_argument_51 = rk__largest;
+      auto rk_argument_52 = 1.0e-17;
+      auto rk_argument_53 = rk__scale;
+      auto rk_argument_54 = (rk_argument_52 * rk_argument_53);
+      rk__converged = (rk_argument_51 < rk_argument_54);
     }
   }
   rk_cpp::release_to(rk_context, rk_loop_mark);
-  auto rk_argument_257 = rk__converged;
-  if (!rk_argument_257) {
-    auto rk_argument_258 = int64_t(1);
-    auto rk_argument_259 = rk__M;
-    const auto& rk_sequence_12 = rk_cpp::range{rk_argument_258, rk_argument_259};
-    for (const int64_t rk__j_6 : rk_sequence_12) {
-      rk_cpp::store(rk_context, rk__out_4, rk__j_6, std::numeric_limits<double>::quiet_NaN());
-      if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk_argument_55 = rk__converged;
+  if (!rk_argument_55) {
+    auto rk_argument_56 = int64_t(1);
+    auto rk_argument_57 = rk__M;
+    const auto& rk_sequence_5 = rk_cpp::range{rk_argument_56, rk_argument_57};
+    const bool rk_bounds_proved_11 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence_5.first, rk_sequence_5.last, rk_sequence_5.first <= rk_sequence_5.last}, rk__out.n);
+    auto rk_bounds_loop_4 = [&](rk_cpp::context& rk_context, auto rk_bounds_tag_4) RK_CPP_INLINE_LAMBDA -> void {
+      for (const int64_t rk__j_3 : rk_sequence_5) {
+        rk_cpp::bounded_store(rk_context, rk__out, rk__j_3, std::numeric_limits<double>::quiet_NaN(), decltype(rk_bounds_tag_4)::value);
+        if (rk_context.error) return;
+      }
+    };
+    if (rk_bounds_proved_11) {
+      rk_bounds_loop_4(rk_context, std::true_type{});
+    if (rk_context.error) return rk_cpp::array<double>{};
+    } else {
+      rk_bounds_loop_4(rk_context, std::false_type{});
+    if (rk_context.error) return rk_cpp::array<double>{};
     }
   }
-  return rk__out_4;
+  return rk__out;
 }
+#endif
 
-static rk_cpp::array<double> rk_epinow2_daily_carry_rotation_carried(rk_cpp::context& rk_context, rk_cpp::array<int64_t> rk_dst_layout_3, bool rk_fits_3, rk_cpp::array<int64_t> rk_src_layout_4, rk_cpp::array<double> rk_shifted_eta_2, double rk_bp_prior_sd_2, rk_cpp::view<double> rk_new_normals_4, rk_cpp::view<double> rk_unconstrained_4) {
+#ifndef RK_CPP_HELPER_7228566BAC7EA2DB99FD52A76FE99BD1CCB050376BB0AD5D3E1A7C18640F858C
+#define RK_CPP_HELPER_7228566BAC7EA2DB99FD52A76FE99BD1CCB050376BB0AD5D3E1A7C18640F858C
+static rk_cpp::array<double> rk_shared_7228566bac7ea2db99fd52a76fe99bd1ccb050376bb0ad5d3e1a7c18640f858c(rk_cpp::context& rk_context, rk_cpp::view<int64_t> rk_dst_layout, bool rk_fits, rk_cpp::view<int64_t> rk_src_layout, rk_cpp::array<double> rk_shifted_eta, rk_cpp::view<double> rk_unconstrained, double rk_bp_prior_sd, rk_cpp::view<double> rk_new_normals) {
   if (rk_context.error) return rk_cpp::array<double>{};
   auto rk__dst_total = int64_t(0);
-  auto rk_argument_260 = int64_t(1);
-  auto rk_argument_261 = int64_t(9);
-  const auto& rk_sequence_13 = rk_cpp::range{rk_argument_260, rk_argument_261};
-  for (const int64_t rk__b_3 : rk_sequence_13) {
-    auto rk_argument_262 = rk__dst_total;
-    auto rk_argument_263 = rk_cpp::get(rk_context, rk_dst_layout_3, rk__b_3);
-    if (rk_context.error) return rk_cpp::array<double>{};
-    rk__dst_total = rk_cpp::add<int64_t>(rk_argument_262, rk_argument_263);
-  }
-  auto rk_argument_264 = rk__dst_total;
-  auto rk__out_6 = rk_cpp::filled<double>(rk_context, rk_argument_264, 0);
+  auto rk_argument = int64_t(1);
+  auto&& rk_argument_2 = rk_dst_layout;
+  auto rk_argument_3 = rk_cpp::length(rk_context, rk_argument_2);
   if (rk_context.error) return rk_cpp::array<double>{};
-  if (rk_fits_3) {
+  const auto& rk_sequence = rk_cpp::range{rk_argument, rk_argument_3};
+  const bool rk_bounds_proved = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}, rk_dst_layout.n);
+  auto rk_bounds_loop = [&](rk_cpp::context& rk_context, auto rk_bounds_tag) RK_CPP_INLINE_LAMBDA -> void {
+    for (const int64_t rk__b : rk_sequence) {
+      auto rk_argument_4 = rk__dst_total;
+      auto rk_argument_5 = rk_cpp::bounded_get(rk_context, rk_dst_layout, rk__b, decltype(rk_bounds_tag)::value);
+      if (rk_context.error) return;
+      rk__dst_total = rk_cpp::add<int64_t>(rk_argument_4, rk_argument_5);
+    }
+  };
+  if (rk_bounds_proved) {
+    rk_bounds_loop(rk_context, std::true_type{});
+  if (rk_context.error) return rk_cpp::array<double>{};
+  } else {
+    rk_bounds_loop(rk_context, std::false_type{});
+  if (rk_context.error) return rk_cpp::array<double>{};
+  }
+  auto rk_argument_6 = rk__dst_total;
+  auto rk__out = rk_cpp::filled<double>(rk_context, rk_argument_6, 0);
+  if (rk_context.error) return rk_cpp::array<double>{};
+  if (rk_fits) {
     auto rk__src_at = int64_t(1);
     auto rk__dst_at = int64_t(1);
-    auto rk_argument_265 = rk_cpp::get(rk_context, rk_dst_layout_3, int64_t(3));
+    auto rk_argument_7 = rk_cpp::get(rk_context, rk_dst_layout, int64_t(11));
     if (rk_context.error) return rk_cpp::array<double>{};
-    auto rk_argument_266 = rk_cpp::get(rk_context, rk_src_layout_4, int64_t(3));
+    auto rk_argument_8 = rk_cpp::get(rk_context, rk_src_layout, int64_t(11));
     if (rk_context.error) return rk_cpp::array<double>{};
-    auto rk_argument_267 = rk_cpp::subtract<int64_t>(rk_argument_265, rk_argument_266);
-    auto rk_argument_268 = int64_t(1);
-    auto rk__z_at = rk_cpp::add<int64_t>(rk_argument_267, rk_argument_268);
-    auto rk_argument_269 = int64_t(1);
-    auto rk_argument_270 = int64_t(9);
-    const auto& rk_sequence_14 = rk_cpp::range{rk_argument_269, rk_argument_270};
-    for (const int64_t rk__b_4 : rk_sequence_14) {
-      auto rk_argument_271 = rk__b_4;
-      auto rk_argument_272 = int64_t(3);
-      if (rk_argument_271 == rk_argument_272) {
-        auto rk_argument_273 = int64_t(1);
-        auto rk_argument_274 = rk_cpp::get(rk_context, rk_dst_layout_3, int64_t(3));
+    auto rk_argument_9 = rk_cpp::subtract<int64_t>(rk_argument_7, rk_argument_8);
+    auto rk_argument_10 = int64_t(1);
+    auto rk__z_at = rk_cpp::add<int64_t>(rk_argument_9, rk_argument_10);
+    auto rk_argument_11 = int64_t(1);
+    auto rk_argument_12 = int64_t(12);
+    const auto& rk_sequence_2 = rk_cpp::range{rk_argument_11, rk_argument_12};
+    const bool rk_bounds_proved_2 = rk_cpp::index_fits(rk_cpp::index_point(int64_t(11)), rk_dst_layout.n);
+    const bool rk_bounds_proved_4 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence_2.first, rk_sequence_2.last, rk_sequence_2.first <= rk_sequence_2.last}, rk_src_layout.n);
+    const bool rk_bounds_proved_5 = rk_cpp::index_fits(rk_cpp::index_point(int64_t(10)), rk_src_layout.n);
+    const bool rk_bounds_proved_6 = rk_cpp::index_fits(rk_cpp::index_point(int64_t(10)), rk_dst_layout.n);
+    const bool rk_bounds_proved_7 = rk_cpp::index_fits(rk_cpp::index_point(int64_t(12)), rk_src_layout.n);
+    const bool rk_bounds_proved_8 = rk_cpp::index_fits(rk_cpp::index_point(int64_t(12)), rk_dst_layout.n);
+    const bool rk_bounds_proved_9 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence_2.first, rk_sequence_2.last, rk_sequence_2.first <= rk_sequence_2.last}, rk_dst_layout.n);
+    for (const int64_t rk__b_2 : rk_sequence_2) {
+      auto rk_argument_13 = rk__b_2;
+      auto rk_argument_14 = int64_t(11);
+      if (rk_argument_13 == rk_argument_14) {
+        auto rk_argument_15 = int64_t(1);
+        auto rk_argument_16 = rk_cpp::bounded_get(rk_context, rk_dst_layout, int64_t(11), rk_bounds_proved_2);
         if (rk_context.error) return rk_cpp::array<double>{};
-        const auto& rk_sequence_15 = rk_cpp::range{rk_argument_273, rk_argument_274};
-        for (const int64_t rk__j_7 : rk_sequence_15) {
-          auto rk_argument_275 = rk__dst_at;
-          auto rk_argument_276 = rk__j_7;
-          auto rk_argument_277 = rk_cpp::add<int64_t>(rk_argument_275, rk_argument_276);
-          auto rk_argument_278 = int64_t(1);
-          rk_cpp::store(rk_context, rk__out_6, rk_cpp::subtract<int64_t>(rk_argument_277, rk_argument_278), rk_cpp::get(rk_context, rk_shifted_eta_2, rk__j_7));
-          if (rk_context.error) return rk_cpp::array<double>{};
+        const auto& rk_sequence_3 = rk_cpp::range{rk_argument_15, rk_argument_16};
+        const bool rk_bounds_proved_3 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence_3.first, rk_sequence_3.last, rk_sequence_3.first <= rk_sequence_3.last}, rk_shifted_eta.n);
+        auto rk_bounds_loop_2 = [&](rk_cpp::context& rk_context, auto rk_bounds_tag_2) RK_CPP_INLINE_LAMBDA -> void {
+          for (const int64_t rk__j : rk_sequence_3) {
+            auto rk_argument_17 = rk__dst_at;
+            auto rk_argument_18 = rk__j;
+            auto rk_argument_19 = rk_cpp::add<int64_t>(rk_argument_17, rk_argument_18);
+            auto rk_argument_20 = int64_t(1);
+            rk_cpp::store(rk_context, rk__out, rk_cpp::subtract<int64_t>(rk_argument_19, rk_argument_20), rk_cpp::bounded_get(rk_context, rk_shifted_eta, rk__j, decltype(rk_bounds_tag_2)::value));
+            if (rk_context.error) return;
+          }
+        };
+        if (rk_bounds_proved_3) {
+          rk_bounds_loop_2(rk_context, std::true_type{});
+        if (rk_context.error) return rk_cpp::array<double>{};
+        } else {
+          rk_bounds_loop_2(rk_context, std::false_type{});
+        if (rk_context.error) return rk_cpp::array<double>{};
         }
       } else {
-        auto rk_argument_279 = rk__b_4;
-        auto rk_argument_280 = int64_t(6);
-        if ((rk_argument_279 == rk_argument_280) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+        auto rk_argument_21 = int64_t(1);
+        auto rk_argument_22 = rk_cpp::bounded_get(rk_context, rk_src_layout, rk__b_2, rk_bounds_proved_4);
+        if (rk_context.error) return rk_cpp::array<double>{};
+        const auto& rk_sequence_4 = rk_cpp::range{rk_argument_21, rk_argument_22};
+        for (const int64_t rk__j_2 : rk_sequence_4) {
+          auto rk_argument_23 = rk__src_at;
+          auto rk_argument_24 = rk__j_2;
+          auto rk_argument_25 = rk_cpp::add<int64_t>(rk_argument_23, rk_argument_24);
+          auto rk_argument_26 = int64_t(1);
+          auto rk_argument_27 = rk__dst_at;
+          auto rk_argument_28 = rk__j_2;
+          auto rk_argument_29 = rk_cpp::add<int64_t>(rk_argument_27, rk_argument_28);
+          auto rk_argument_30 = int64_t(1);
+          rk_cpp::store(rk_context, rk__out, rk_cpp::subtract<int64_t>(rk_argument_29, rk_argument_30), rk_cpp::get(rk_context, rk_unconstrained, rk_cpp::subtract<int64_t>(rk_argument_25, rk_argument_26)));
+          if (rk_context.error) return rk_cpp::array<double>{};
+        }
+        auto rk_argument_31 = rk__b_2;
+        auto rk_argument_32 = int64_t(10);
+        if ((rk_argument_31 == rk_argument_32) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
   if (rk_context.error) return bool{};
-  auto rk_argument_281 = rk_cpp::get(rk_context, rk_src_layout_4, int64_t(6));
+  auto rk_argument_33 = rk_cpp::bounded_get(rk_context, rk_src_layout, int64_t(10), rk_bounds_proved_5);
   if (rk_context.error) return bool{};
-  auto rk_argument_282 = rk_cpp::get(rk_context, rk_dst_layout_3, int64_t(6));
+  auto rk_argument_34 = rk_cpp::bounded_get(rk_context, rk_dst_layout, int64_t(10), rk_bounds_proved_6);
   if (rk_context.error) return bool{};
-  return (rk_argument_281 < rk_argument_282);
+  return (rk_argument_33 < rk_argument_34);
 }())) {
         if (rk_context.error) return rk_cpp::array<double>{};
-          auto rk_argument_283 = rk_bp_prior_sd_2;
-          auto rk_argument_284 = rk_cpp::get(rk_context, rk_new_normals_4, rk__z_at);
+          auto rk_argument_35 = rk_bp_prior_sd;
+          auto rk_argument_36 = rk_cpp::get(rk_context, rk_new_normals, rk__z_at);
           if (rk_context.error) return rk_cpp::array<double>{};
-          auto rk_argument_285 = (rk_argument_283 * rk_argument_284);
-          auto rk_argument_286 = std::abs(rk_argument_285);
-          rk_cpp::store(rk_context, rk__out_6, rk__dst_at, rk_cpp::log(rk_context, rk_argument_286));
+          auto rk_argument_37 = (rk_argument_35 * rk_argument_36);
+          auto rk_argument_38 = std::abs(rk_argument_37);
+          rk_cpp::store(rk_context, rk__out, rk__dst_at, rk_cpp::log(rk_context, rk_argument_38));
           if (rk_context.error) return rk_cpp::array<double>{};
-          auto rk_argument_287 = rk__z_at;
-          auto rk_argument_288 = int64_t(1);
-          rk__z_at = rk_cpp::add<int64_t>(rk_argument_287, rk_argument_288);
+          auto rk_argument_39 = rk__z_at;
+          auto rk_argument_40 = int64_t(1);
+          rk__z_at = rk_cpp::add<int64_t>(rk_argument_39, rk_argument_40);
         } else {
         if (rk_context.error) return rk_cpp::array<double>{};
-          auto rk_argument_289 = rk__b_4;
-          auto rk_argument_290 = int64_t(7);
-          if (rk_argument_289 == rk_argument_290) {
-            auto rk_argument_291 = int64_t(1);
-            auto rk_argument_292 = rk_cpp::get(rk_context, rk_src_layout_4, int64_t(7));
+          auto rk_argument_41 = rk__b_2;
+          auto rk_argument_42 = int64_t(12);
+          if (rk_argument_41 == rk_argument_42) {
+            auto rk_argument_43 = rk_cpp::bounded_get(rk_context, rk_src_layout, int64_t(12), rk_bounds_proved_7);
             if (rk_context.error) return rk_cpp::array<double>{};
-            const auto& rk_sequence_16 = rk_cpp::range{rk_argument_291, rk_argument_292};
-            for (const int64_t rk__j_8 : rk_sequence_16) {
-              auto rk_argument_293 = rk__src_at;
-              auto rk_argument_294 = rk__j_8;
-              auto rk_argument_295 = rk_cpp::add<int64_t>(rk_argument_293, rk_argument_294);
-              auto rk_argument_296 = int64_t(1);
-              auto rk_argument_297 = rk__dst_at;
-              auto rk_argument_298 = rk__j_8;
-              auto rk_argument_299 = rk_cpp::add<int64_t>(rk_argument_297, rk_argument_298);
-              auto rk_argument_300 = int64_t(1);
-              rk_cpp::store(rk_context, rk__out_6, rk_cpp::subtract<int64_t>(rk_argument_299, rk_argument_300), rk_cpp::get(rk_context, rk_unconstrained_4, rk_cpp::subtract<int64_t>(rk_argument_295, rk_argument_296)));
+            auto rk_argument_44 = int64_t(1);
+            auto rk_argument_45 = rk_cpp::add<int64_t>(rk_argument_43, rk_argument_44);
+            auto rk_argument_46 = rk_cpp::bounded_get(rk_context, rk_dst_layout, int64_t(12), rk_bounds_proved_8);
+            if (rk_context.error) return rk_cpp::array<double>{};
+            const auto& rk_sequence_5 = rk_cpp::range{rk_argument_45, rk_argument_46};
+            for (const int64_t rk__j_3 : rk_sequence_5) {
+              auto rk_argument_47 = rk__dst_at;
+              auto rk_argument_48 = rk__j_3;
+              auto rk_argument_49 = rk_cpp::add<int64_t>(rk_argument_47, rk_argument_48);
+              auto rk_argument_50 = int64_t(1);
+              rk_cpp::store(rk_context, rk__out, rk_cpp::subtract<int64_t>(rk_argument_49, rk_argument_50), rk_cpp::get(rk_context, rk_new_normals, rk__z_at));
               if (rk_context.error) return rk_cpp::array<double>{};
-            }
-            auto rk_argument_301 = rk__dst_at;
-            auto rk_argument_302 = int64_t(1);
-            auto rk_argument_303 = rk_cpp::get(rk_context, rk__out_6, rk_cpp::subtract<int64_t>(rk_argument_301, rk_argument_302));
-            if (rk_context.error) return rk_cpp::array<double>{};
-            auto rk__scale_2 = std::exp(rk_argument_303);
-            auto rk_argument_304 = rk_cpp::get(rk_context, rk_src_layout_4, int64_t(7));
-            if (rk_context.error) return rk_cpp::array<double>{};
-            auto rk_argument_305 = int64_t(1);
-            auto rk_argument_306 = rk_cpp::add<int64_t>(rk_argument_304, rk_argument_305);
-            auto rk_argument_307 = rk_cpp::get(rk_context, rk_dst_layout_3, int64_t(7));
-            if (rk_context.error) return rk_cpp::array<double>{};
-            const auto& rk_sequence_17 = rk_cpp::range{rk_argument_306, rk_argument_307};
-            for (const int64_t rk__j_9 : rk_sequence_17) {
-              auto rk_argument_308 = rk__scale_2;
-              auto rk_argument_309 = rk_cpp::get(rk_context, rk_new_normals_4, rk__z_at);
-              if (rk_context.error) return rk_cpp::array<double>{};
-              auto rk_argument_310 = rk__dst_at;
-              auto rk_argument_311 = rk__j_9;
-              auto rk_argument_312 = rk_cpp::add<int64_t>(rk_argument_310, rk_argument_311);
-              auto rk_argument_313 = int64_t(1);
-              rk_cpp::store(rk_context, rk__out_6, rk_cpp::subtract<int64_t>(rk_argument_312, rk_argument_313), (rk_argument_308 * rk_argument_309));
-              if (rk_context.error) return rk_cpp::array<double>{};
-              auto rk_argument_314 = rk__z_at;
-              auto rk_argument_315 = int64_t(1);
-              rk__z_at = rk_cpp::add<int64_t>(rk_argument_314, rk_argument_315);
-            }
-          } else {
-            auto rk_argument_316 = int64_t(1);
-            auto rk_argument_317 = rk_cpp::get(rk_context, rk_dst_layout_3, rk__b_4);
-            if (rk_context.error) return rk_cpp::array<double>{};
-            const auto& rk_sequence_18 = rk_cpp::range{rk_argument_316, rk_argument_317};
-            for (const int64_t rk__j_10 : rk_sequence_18) {
-              auto rk_argument_318 = rk__src_at;
-              auto rk_argument_319 = rk__j_10;
-              auto rk_argument_320 = rk_cpp::add<int64_t>(rk_argument_318, rk_argument_319);
-              auto rk_argument_321 = int64_t(1);
-              auto rk_argument_322 = rk__dst_at;
-              auto rk_argument_323 = rk__j_10;
-              auto rk_argument_324 = rk_cpp::add<int64_t>(rk_argument_322, rk_argument_323);
-              auto rk_argument_325 = int64_t(1);
-              rk_cpp::store(rk_context, rk__out_6, rk_cpp::subtract<int64_t>(rk_argument_324, rk_argument_325), rk_cpp::get(rk_context, rk_unconstrained_4, rk_cpp::subtract<int64_t>(rk_argument_320, rk_argument_321)));
-              if (rk_context.error) return rk_cpp::array<double>{};
+              auto rk_argument_51 = rk__z_at;
+              auto rk_argument_52 = int64_t(1);
+              rk__z_at = rk_cpp::add<int64_t>(rk_argument_51, rk_argument_52);
             }
           }
         }
       }
-      auto rk_argument_326 = rk__src_at;
-      auto rk_argument_327 = rk_cpp::get(rk_context, rk_src_layout_4, rk__b_4);
+      auto rk_argument_53 = rk__src_at;
+      auto rk_argument_54 = rk_cpp::bounded_get(rk_context, rk_src_layout, rk__b_2, rk_bounds_proved_4);
       if (rk_context.error) return rk_cpp::array<double>{};
-      rk__src_at = rk_cpp::add<int64_t>(rk_argument_326, rk_argument_327);
-      auto rk_argument_328 = rk__dst_at;
-      auto rk_argument_329 = rk_cpp::get(rk_context, rk_dst_layout_3, rk__b_4);
+      rk__src_at = rk_cpp::add<int64_t>(rk_argument_53, rk_argument_54);
+      auto rk_argument_55 = rk__dst_at;
+      auto rk_argument_56 = rk_cpp::bounded_get(rk_context, rk_dst_layout, rk__b_2, rk_bounds_proved_9);
       if (rk_context.error) return rk_cpp::array<double>{};
-      rk__dst_at = rk_cpp::add<int64_t>(rk_argument_328, rk_argument_329);
+      rk__dst_at = rk_cpp::add<int64_t>(rk_argument_55, rk_argument_56);
     }
   } else {
-    auto rk_argument_330 = int64_t(1);
-    auto rk_argument_331 = rk__dst_total;
-    const auto& rk_sequence_19 = rk_cpp::range{rk_argument_330, rk_argument_331};
-    for (const int64_t rk__j_11 : rk_sequence_19) {
-      rk_cpp::store(rk_context, rk__out_6, rk__j_11, std::numeric_limits<double>::quiet_NaN());
-      if (rk_context.error) return rk_cpp::array<double>{};
+    auto rk_argument_57 = int64_t(1);
+    auto rk_argument_58 = rk__dst_total;
+    const auto& rk_sequence_6 = rk_cpp::range{rk_argument_57, rk_argument_58};
+    const bool rk_bounds_proved_10 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence_6.first, rk_sequence_6.last, rk_sequence_6.first <= rk_sequence_6.last}, rk__out.n);
+    auto rk_bounds_loop_3 = [&](rk_cpp::context& rk_context, auto rk_bounds_tag_3) RK_CPP_INLINE_LAMBDA -> void {
+      for (const int64_t rk__j_4 : rk_sequence_6) {
+        rk_cpp::bounded_store(rk_context, rk__out, rk__j_4, std::numeric_limits<double>::quiet_NaN(), decltype(rk_bounds_tag_3)::value);
+        if (rk_context.error) return;
+      }
+    };
+    if (rk_bounds_proved_10) {
+      rk_bounds_loop_3(rk_context, std::true_type{});
+    if (rk_context.error) return rk_cpp::array<double>{};
+    } else {
+      rk_bounds_loop_3(rk_context, std::false_type{});
+    if (rk_context.error) return rk_cpp::array<double>{};
     }
   }
-  return rk__out_6;
+  return rk__out;
 }
+#endif
 
-static double rk_epinow2_daily_carry_rotation_log_new(rk_cpp::context& rk_context, bool rk_fits_4, rk_cpp::array<int64_t> rk_dst_layout_4, rk_cpp::array<int64_t> rk_src_layout_5, rk_cpp::view<double> rk_new_normals_5, double rk_bp_prior_sd_3, rk_cpp::array<double> rk_carried_2) {
+#ifndef RK_CPP_HELPER_9E371EDD66CC078EF282CBB279E328962E2157D5B321816DE9CEBA686ADF5050
+#define RK_CPP_HELPER_9E371EDD66CC078EF282CBB279E328962E2157D5B321816DE9CEBA686ADF5050
+static double rk_shared_9e371edd66cc078ef282cbb279e328962e2157d5b321816de9ceba686adf5050(rk_cpp::context& rk_context, bool rk_fits, rk_cpp::view<double> rk_new_normals, rk_cpp::view<int64_t> rk_src_layout, rk_cpp::view<int64_t> rk_dst_layout) {
   if (rk_context.error) return double{};
-  return (rk_fits_4 ? ([&]() RK_CPP_INLINE_LAMBDA -> double {
+  return (rk_fits ? ([&]() RK_CPP_INLINE_LAMBDA -> double {
   if (rk_context.error) return double{};
   auto rk_total = 0.0;
-  auto rk_argument_332 = 0.5;
-  auto rk_argument_333 = int64_t(2);
-  auto rk_argument_334 = 3.141592653589793;
-  auto rk_argument_335 = (rk_argument_333 * rk_argument_334);
-  auto rk_argument_336 = rk_cpp::log(rk_context, rk_argument_335);
+  auto rk_argument = 0.5;
+  auto rk_argument_2 = int64_t(2);
+  auto rk_argument_3 = 3.141592653589793;
+  auto rk_argument_4 = (rk_argument_2 * rk_argument_3);
+  auto rk_argument_5 = rk_cpp::log(rk_context, rk_argument_4);
   if (rk_context.error) return double{};
-  auto rk_half_log_two_pi = (rk_argument_332 * rk_argument_336);
-  auto rk_argument_337 = rk_cpp::get(rk_context, rk_dst_layout_4, int64_t(3));
+  auto rk_half_log_two_pi = (rk_argument * rk_argument_5);
+  auto rk_argument_6 = int64_t(1);
+  auto&& rk_argument_7 = rk_new_normals;
+  auto rk_argument_8 = rk_cpp::length(rk_context, rk_argument_7);
   if (rk_context.error) return double{};
-  auto rk_argument_338 = rk_cpp::get(rk_context, rk_src_layout_5, int64_t(3));
-  if (rk_context.error) return double{};
-  auto rk_n_eta_new = rk_cpp::subtract<int64_t>(rk_argument_337, rk_argument_338);
-  auto rk_argument_339 = int64_t(1);
-  auto rk_argument_340 = rk_n_eta_new;
-  const auto& rk_sequence_20 = rk_cpp::range{rk_argument_339, rk_argument_340};
-  for (const int64_t rk_j : rk_sequence_20) {
-    auto rk_argument_341 = rk_total;
-    auto rk_argument_342 = -0.5;
-    auto rk_argument_343 = rk_cpp::get(rk_context, rk_new_normals_5, rk_j);
-    if (rk_context.error) return double{};
-    auto rk_argument_344 = int64_t(2);
-    auto rk_argument_345 = rk_cpp::power(rk_context, rk_argument_343, rk_argument_344);
-    if (rk_context.error) return double{};
-    auto rk_argument_346 = (rk_argument_342 * rk_argument_345);
-    auto rk_argument_347 = rk_half_log_two_pi;
-    auto rk_argument_348 = (rk_argument_346 - rk_argument_347);
-    rk_total = (rk_argument_341 + rk_argument_348);
-  }
-  auto rk_argument_349 = rk_n_eta_new;
-  auto rk_argument_350 = int64_t(1);
-  auto rk_z_at = rk_cpp::add<int64_t>(rk_argument_349, rk_argument_350);
-  auto rk_argument_351 = rk_cpp::get(rk_context, rk_src_layout_5, int64_t(6));
-  if (rk_context.error) return double{};
-  auto rk_argument_352 = rk_cpp::get(rk_context, rk_dst_layout_4, int64_t(6));
-  if (rk_context.error) return double{};
-  if (rk_argument_351 < rk_argument_352) {
-    auto rk_argument_353 = rk_bp_prior_sd_3;
-    auto rk_argument_354 = rk_cpp::get(rk_context, rk_new_normals_5, rk_z_at);
-    if (rk_context.error) return double{};
-    auto rk_argument_355 = (rk_argument_353 * rk_argument_354);
-    auto rk_sd = std::abs(rk_argument_355);
-    auto rk_argument_356 = rk_total;
-    auto rk_argument_357 = 2.0;
-    auto rk_argument_358 = rk_cpp::log(rk_context, rk_argument_357);
-    if (rk_context.error) return double{};
-    auto rk_argument_359 = 0.5;
-    auto rk_argument_360 = rk_sd;
-    auto rk_argument_361 = rk_bp_prior_sd_3;
-    auto rk_argument_362 = (static_cast<double>(rk_argument_360) / rk_argument_361);
-    auto rk_argument_363 = int64_t(2);
-    auto rk_argument_364 = rk_cpp::power(rk_context, rk_argument_362, rk_argument_363);
-    if (rk_context.error) return double{};
-    auto rk_argument_365 = (rk_argument_359 * rk_argument_364);
-    auto rk_argument_366 = (rk_argument_358 - rk_argument_365);
-    auto rk_argument_367 = rk_bp_prior_sd_3;
-    auto rk_argument_368 = rk_cpp::log(rk_context, rk_argument_367);
-    if (rk_context.error) return double{};
-    auto rk_argument_369 = (rk_argument_366 - rk_argument_368);
-    auto rk_argument_370 = rk_half_log_two_pi;
-    auto rk_argument_371 = (rk_argument_369 - rk_argument_370);
-    auto rk_argument_372 = rk_sd;
-    auto rk_argument_373 = rk_cpp::log(rk_context, rk_argument_372);
-    if (rk_context.error) return double{};
-    auto rk_argument_374 = (rk_argument_371 + rk_argument_373);
-    rk_total = (rk_argument_356 + rk_argument_374);
-    auto rk_argument_375 = rk_z_at;
-    auto rk_argument_376 = int64_t(1);
-    rk_z_at = rk_cpp::add<int64_t>(rk_argument_375, rk_argument_376);
-  }
-  auto rk_argument_377 = rk_cpp::get(rk_context, rk_dst_layout_4, int64_t(7));
-  if (rk_context.error) return double{};
-  auto rk_argument_378 = rk_cpp::get(rk_context, rk_src_layout_5, int64_t(7));
-  if (rk_context.error) return double{};
-  if (rk_argument_377 > rk_argument_378) {
-    auto rk_scale_at = int64_t(1);
-    auto rk_argument_379 = int64_t(1);
-    auto rk_argument_380 = int64_t(5);
-    const auto& rk_sequence_21 = rk_cpp::range{rk_argument_379, rk_argument_380};
-    for (const int64_t rk_b_2 : rk_sequence_21) {
-      auto rk_argument_381 = rk_scale_at;
-      auto rk_argument_382 = rk_cpp::get(rk_context, rk_dst_layout_4, rk_b_2);
-      if (rk_context.error) return double{};
-      rk_scale_at = rk_cpp::add<int64_t>(rk_argument_381, rk_argument_382);
+  const auto& rk_sequence = rk_cpp::range{rk_argument_6, rk_argument_8};
+  const bool rk_bounds_proved = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}, rk_new_normals.n);
+  auto rk_bounds_loop = [&](rk_cpp::context& rk_context, auto rk_bounds_tag) RK_CPP_INLINE_LAMBDA -> void {
+    for (const int64_t rk_j : rk_sequence) {
+      auto rk_argument_9 = rk_total;
+      auto rk_argument_10 = -0.5;
+      auto rk_argument_11 = rk_cpp::bounded_get(rk_context, rk_new_normals, rk_j, decltype(rk_bounds_tag)::value);
+      if (rk_context.error) return;
+      auto rk_argument_12 = int64_t(2);
+      auto rk_argument_13 = rk_cpp::power(rk_context, rk_argument_11, rk_argument_12);
+      if (rk_context.error) return;
+      auto rk_argument_14 = (rk_argument_10 * rk_argument_13);
+      auto rk_argument_15 = rk_half_log_two_pi;
+      auto rk_argument_16 = (rk_argument_14 - rk_argument_15);
+      rk_total = (rk_argument_9 + rk_argument_16);
     }
-    auto rk_log_scale = rk_cpp::get(rk_context, rk_carried_2, rk_scale_at);
+  };
+  if (rk_bounds_proved) {
+    rk_bounds_loop(rk_context, std::true_type{});
+  if (rk_context.error) return double{};
+  } else {
+    rk_bounds_loop(rk_context, std::false_type{});
+  if (rk_context.error) return double{};
+  }
+  auto rk_argument_17 = rk_cpp::get(rk_context, rk_src_layout, int64_t(10));
+  if (rk_context.error) return double{};
+  auto rk_argument_18 = rk_cpp::get(rk_context, rk_dst_layout, int64_t(10));
+  if (rk_context.error) return double{};
+  if (rk_argument_17 < rk_argument_18) {
+    auto rk_argument_19 = rk_total;
+    auto rk_argument_20 = 2.0;
+    auto rk_argument_21 = rk_cpp::log(rk_context, rk_argument_20);
     if (rk_context.error) return double{};
-    auto rk_argument_383 = rk_z_at;
-    auto rk_argument_384 = rk_cpp::get(rk_context, rk_src_layout_5, int64_t(7));
+    auto rk_argument_22 = rk_cpp::get(rk_context, rk_dst_layout, int64_t(11));
     if (rk_context.error) return double{};
-    auto rk_argument_385 = rk_cpp::subtract<int64_t>(rk_argument_383, rk_argument_384);
-    auto rk_argument_386 = int64_t(1);
-    auto rk_z_offset = rk_cpp::subtract<int64_t>(rk_argument_385, rk_argument_386);
-    auto rk_argument_387 = rk_cpp::get(rk_context, rk_src_layout_5, int64_t(7));
+    auto rk_argument_23 = rk_cpp::get(rk_context, rk_src_layout, int64_t(11));
     if (rk_context.error) return double{};
-    auto rk_argument_388 = int64_t(1);
-    auto rk_argument_389 = rk_cpp::add<int64_t>(rk_argument_387, rk_argument_388);
-    auto rk_argument_390 = rk_cpp::get(rk_context, rk_dst_layout_4, int64_t(7));
+    auto rk_argument_24 = rk_cpp::subtract<int64_t>(rk_argument_22, rk_argument_23);
+    auto rk_argument_25 = int64_t(1);
+    auto rk_argument_26 = rk_cpp::get(rk_context, rk_new_normals, rk_cpp::add<int64_t>(rk_argument_24, rk_argument_25));
     if (rk_context.error) return double{};
-    const auto& rk_sequence_22 = rk_cpp::range{rk_argument_389, rk_argument_390};
-    for (const int64_t rk_j_2 : rk_sequence_22) {
-      auto rk_argument_391 = rk_total;
-      auto rk_argument_392 = -0.5;
-      auto rk_argument_393 = rk_z_offset;
-      auto rk_argument_394 = rk_j_2;
-      auto rk_argument_395 = rk_cpp::get(rk_context, rk_new_normals_5, rk_cpp::add<int64_t>(rk_argument_393, rk_argument_394));
-      if (rk_context.error) return double{};
-      auto rk_argument_396 = int64_t(2);
-      auto rk_argument_397 = rk_cpp::power(rk_context, rk_argument_395, rk_argument_396);
-      if (rk_context.error) return double{};
-      auto rk_argument_398 = (rk_argument_392 * rk_argument_397);
-      auto rk_argument_399 = rk_half_log_two_pi;
-      auto rk_argument_400 = (rk_argument_398 - rk_argument_399);
-      auto rk_argument_401 = rk_log_scale;
-      auto rk_argument_402 = (rk_argument_400 - rk_argument_401);
-      rk_total = (rk_argument_391 + rk_argument_402);
-    }
+    auto rk_argument_27 = std::abs(rk_argument_26);
+    auto rk_argument_28 = rk_cpp::log(rk_context, rk_argument_27);
+    if (rk_context.error) return double{};
+    auto rk_argument_29 = (rk_argument_21 + rk_argument_28);
+    rk_total = (rk_argument_19 + rk_argument_29);
   }
   return rk_total;
 }()) : ([&]() RK_CPP_INLINE_LAMBDA -> double {
@@ -6320,8 +6661,9 @@ static double rk_epinow2_daily_carry_rotation_log_new(rk_cpp::context& rk_contex
   return std::numeric_limits<double>::quiet_NaN();
 }()));
 }
+#endif
 
-static int rk_epinow2_daily_carry_rotation_body(rk_cpp_workspace* rk_workspace, const double* rk_unconstrained_data, int64_t rk_unconstrained_length, const double* rk_new_normals_data, int64_t rk_new_normals_length, int64_t rk_week_effect_value, int64_t rk_n_params_value, bool rk_gp_on_value, int64_t rk_gp_type_value, int64_t rk_estimate_r_value, bool rk_gp_stationary_value, bool rk_gp_future_fixed_value, int64_t rk_seeding_time_value, int64_t rk_gp_fixed_from_value, int64_t rk_n_delay_params_value, int64_t rk_n_delay_np_est_value, double rk_bp_prior_sd_value, int64_t rk_max_terms_value, int64_t rk_src_gp_M_value, double rk_src_gp_L_value, int64_t rk_src_n_time_value, int64_t rk_src_n_centre_value, int64_t rk_src_bp_n_value, int64_t rk_dst_gp_M_value, double rk_dst_gp_L_value, int64_t rk_dst_n_time_value, int64_t rk_dst_n_centre_value, int64_t rk_dst_bp_n_value, epinow2_daily_carry_rotation_outputs* __restrict rk_outputs) {
+static int rk_epinow2_daily_carry_rotation_body(rk_cpp_workspace* rk_workspace, const double* rk_unconstrained_data, int64_t rk_unconstrained_length, const double* rk_new_normals_data, int64_t rk_new_normals_length, const int64_t* rk_src_layout_data, int64_t rk_src_layout_length, const int64_t* rk_dst_layout_data, int64_t rk_dst_layout_length, bool rk_gp_on_value, int64_t rk_gp_type_value, double rk_bp_prior_sd_value, int64_t rk_max_terms_value, int64_t rk_src_gp_dim_value, double rk_src_gp_L_value, int64_t rk_dst_gp_dim_value, double rk_dst_gp_L_value, epinow2_daily_carry_rotation_outputs* __restrict rk_outputs) {
   rk_cpp::context rk_context{0, nullptr, rk_workspace};
   auto rk_result_value = ([&]() RK_CPP_INLINE_LAMBDA -> std::tuple<rk_cpp::array<double>, double> {
   if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
@@ -6331,62 +6673,39 @@ static int rk_epinow2_daily_carry_rotation_body(rk_cpp_workspace* rk_workspace, 
   if (rk_new_normals_length < 0) { rk_context.error = 1; return std::tuple<rk_cpp::array<double>, double>{}; }
   if (static_cast<uint64_t>(rk_new_normals_length) > SIZE_MAX / sizeof(double) || ((rk_new_normals_length) != 0 && rk_new_normals_data == nullptr)) { rk_context.error = 1; return std::tuple<rk_cpp::array<double>, double>{}; }
   auto rk_new_normals = rk_cpp::view<double>{rk_new_normals_data, rk_new_normals_length};
-  auto rk_week_effect = rk_week_effect_value;
-  auto rk_n_params = rk_n_params_value;
+  if (rk_src_layout_length < 0) { rk_context.error = 1; return std::tuple<rk_cpp::array<double>, double>{}; }
+  if (static_cast<uint64_t>(rk_src_layout_length) > SIZE_MAX / sizeof(int64_t) || ((rk_src_layout_length) != 0 && rk_src_layout_data == nullptr)) { rk_context.error = 1; return std::tuple<rk_cpp::array<double>, double>{}; }
+  auto rk_src_layout = rk_cpp::view<int64_t>{rk_src_layout_data, rk_src_layout_length};
+  if (rk_dst_layout_length < 0) { rk_context.error = 1; return std::tuple<rk_cpp::array<double>, double>{}; }
+  if (static_cast<uint64_t>(rk_dst_layout_length) > SIZE_MAX / sizeof(int64_t) || ((rk_dst_layout_length) != 0 && rk_dst_layout_data == nullptr)) { rk_context.error = 1; return std::tuple<rk_cpp::array<double>, double>{}; }
+  auto rk_dst_layout = rk_cpp::view<int64_t>{rk_dst_layout_data, rk_dst_layout_length};
   auto rk_gp_on = rk_gp_on_value;
   auto rk_gp_type = rk_gp_type_value;
-  auto rk_estimate_r = rk_estimate_r_value;
-  auto rk_gp_stationary = rk_gp_stationary_value;
-  auto rk_gp_future_fixed = rk_gp_future_fixed_value;
-  auto rk_seeding_time = rk_seeding_time_value;
-  auto rk_gp_fixed_from = rk_gp_fixed_from_value;
-  auto rk_n_delay_params = rk_n_delay_params_value;
-  auto rk_n_delay_np_est = rk_n_delay_np_est_value;
   auto rk_bp_prior_sd = rk_bp_prior_sd_value;
   auto rk_max_terms = rk_max_terms_value;
-  auto rk_src_gp_M = rk_src_gp_M_value;
+  auto rk_src_gp_dim = rk_src_gp_dim_value;
   auto rk_src_gp_L = rk_src_gp_L_value;
-  auto rk_src_n_time = rk_src_n_time_value;
-  auto rk_src_n_centre = rk_src_n_centre_value;
-  auto rk_src_bp_n = rk_src_bp_n_value;
-  auto rk_dst_gp_M = rk_dst_gp_M_value;
+  auto rk_dst_gp_dim = rk_dst_gp_dim_value;
   auto rk_dst_gp_L = rk_dst_gp_L_value;
-  auto rk_dst_n_time = rk_dst_n_time_value;
-  auto rk_dst_n_centre = rk_dst_n_centre_value;
-  auto rk_dst_bp_n = rk_dst_bp_n_value;
-  auto rk_lengths = rk_epinow2_daily_carry_rotation_lengths(rk_context, rk_week_effect, rk_n_params, rk_gp_on, rk_gp_type, rk_src_gp_M, rk_estimate_r, rk_src_bp_n, rk_n_delay_params, rk_n_delay_np_est);
+  auto rk_generator = rk_shared_35f39e0ecc590b78093019faeb8a850a1bfdaead1f1c2316203ae155c6a35ed2(rk_context, rk_src_gp_dim, rk_dst_gp_dim, rk_src_gp_L, rk_dst_gp_L);
   if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
-  auto rk_lengths_2 = rk_epinow2_daily_carry_rotation_lengths(rk_context, rk_week_effect, rk_n_params, rk_gp_on, rk_gp_type, rk_dst_gp_M, rk_estimate_r, rk_dst_bp_n, rk_n_delay_params, rk_n_delay_np_est);
+  auto rk_fits = rk_shared_0513e438b8261f9e12b1d7c7a58e3094ab864d176927ae4db7a234a2dd73bfba(rk_context, rk_src_layout, rk_dst_layout, rk_gp_on, rk_gp_type, rk_unconstrained, rk_new_normals);
   if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
-  auto rk_src_dimension_noise_time = rk_epinow2_daily_carry_rotation_noise_time(rk_context, rk_estimate_r, rk_gp_stationary, rk_src_n_time, rk_seeding_time);
+  auto rk_src_eta_start = rk_shared_b8e35193d30a7e1077c3ecc7ef2e04f92ab77c7c0287cb62674f3c523c162196(rk_context, rk_fits, rk_src_layout);
   if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
-  auto rk_terms = rk_epinow2_daily_carry_rotation_terms(rk_context, rk_gp_on, rk_gp_future_fixed, rk_src_dimension_noise_time, rk_src_n_time, rk_src_n_centre, rk_gp_fixed_from);
+  auto rk_padded_eta = rk_shared_5a757d1143cd8d144ff30dc770156a8701c848f253e274c96ceae307870f760c(rk_context, rk_fits, rk_dst_layout, rk_src_layout, rk_unconstrained, rk_src_eta_start, rk_new_normals);
   if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
-  auto rk_dst_dimension_noise_time = rk_epinow2_daily_carry_rotation_noise_time(rk_context, rk_estimate_r, rk_gp_stationary, rk_dst_n_time, rk_seeding_time);
+  auto rk___kernel_argument = rk_shared_69031191934bab492157db221891b29f78f23c13a7f48fee9506ef08129dd17e(rk_context, rk_generator);
   if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
-  auto rk_terms_2 = rk_epinow2_daily_carry_rotation_terms(rk_context, rk_gp_on, rk_gp_future_fixed, rk_dst_dimension_noise_time, rk_dst_n_time, rk_dst_n_centre, rk_gp_fixed_from);
+  auto rk___kernel_argument_2 = rk_shared_3d149ead58749c60f91853bafe2972a6a9ff0b7582010ac06ed5ea99ba351514(rk_context, rk_generator);
   if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
-  auto rk_generator_generator = rk_epinow2_daily_carry_rotation_generator(rk_context, rk_terms, rk_terms_2, rk_src_gp_L, rk_dst_gp_L);
-  if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
-  auto rk_generator_checked_call = rk_generator_generator;
-  auto rk_generator = rk_generator_checked_call;
-  auto rk_fits = rk_epinow2_daily_carry_rotation_fits(rk_context, rk_estimate_r, rk_gp_on, rk_gp_type, rk_lengths, rk_lengths_2, rk_unconstrained, rk_new_normals);
-  if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
-  auto rk_src_eta_start = rk_epinow2_daily_carry_rotation_src_eta_start(rk_context, rk_lengths);
-  if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
-  auto rk_padded_eta = rk_epinow2_daily_carry_rotation_padded_eta(rk_context, rk_lengths_2, rk_fits, rk_lengths, rk_unconstrained, rk_src_eta_start, rk_new_normals);
-  if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
-  auto rk___kernel_argument = rk_epinow2_daily_carry_rotation_kernel_argument(rk_context, rk_generator);
-  if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
-  auto rk___kernel_argument_2 = rk_epinow2_daily_carry_rotation_kernel_argument_2(rk_context, rk_generator);
-  if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
-  auto rk_shifted_eta_shifted = rk_epinow2_daily_carry_rotation_shifted(rk_context, rk_padded_eta, rk_max_terms, rk___kernel_argument, rk___kernel_argument_2);
+  auto rk_shifted_eta_shifted = rk_shared_688c357907e77cef20c14ed4ce7d21453bcc4848be1753093aaeef9890ead744(rk_context, rk_padded_eta, rk_max_terms, rk___kernel_argument, rk___kernel_argument_2);
   if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
   auto rk_shifted_eta_checked_call = rk_shifted_eta_shifted;
   auto rk_shifted_eta = rk_shifted_eta_checked_call;
-  auto rk_carried = rk_epinow2_daily_carry_rotation_carried(rk_context, rk_lengths_2, rk_fits, rk_lengths, rk_shifted_eta, rk_bp_prior_sd, rk_new_normals, rk_unconstrained);
+  auto rk_carried = rk_shared_7228566bac7ea2db99fd52a76fe99bd1ccb050376bb0ad5d3e1a7c18640f858c(rk_context, rk_dst_layout, rk_fits, rk_src_layout, rk_shifted_eta, rk_unconstrained, rk_bp_prior_sd, rk_new_normals);
   if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
-  auto rk_log_new = rk_epinow2_daily_carry_rotation_log_new(rk_context, rk_fits, rk_lengths_2, rk_lengths, rk_new_normals, rk_bp_prior_sd, rk_carried);
+  auto rk_log_new = rk_shared_9e371edd66cc078ef282cbb279e328962e2157d5b321816de9ceba686adf5050(rk_context, rk_fits, rk_new_normals, rk_src_layout, rk_dst_layout);
   if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
   return std::make_tuple(rk_carried, rk_log_new);
 }());
@@ -6404,9 +6723,9 @@ static int rk_epinow2_daily_carry_rotation_body(rk_cpp_workspace* rk_workspace, 
     if (!rk_cpp::abi_span_valid(rk_spans[i])) rk_context.error = 1;
     for (size_t j = 0; j < i; ++j) if (rk_cpp::abi_overlap(rk_spans[i], rk_spans[j])) rk_context.error = 1;
   }
-  auto rk_stage_1 = (!rk_query_1 && !rk_context.error) ? rk_cpp::abi_stage(rk_context, std::get<0>(rk_result_value)) : decltype(rk_cpp::abi_stage(rk_context, std::get<0>(rk_result_value))){};
+  auto rk_stage_1 = (!rk_query_1 && !rk_context.error) ? rk_cpp::abi_stage(rk_context, std::get<0>(rk_result_value), rk_pending.rk_carried.data, rk_spans, sizeof(rk_spans) / sizeof(*rk_spans)) : decltype(rk_cpp::abi_stage(rk_context, std::get<0>(rk_result_value), rk_pending.rk_carried.data, rk_spans, sizeof(rk_spans) / sizeof(*rk_spans))){};
   if (!rk_context.error) {
-    if (!rk_query_1) for (int64_t i = 0; i < rk_count_1; ++i) rk_pending.rk_carried.data[i] = rk_stage_1.data[i];
+    if (!rk_query_1 && !rk_stage_1.in_place) for (int64_t i = 0; i < rk_count_1; ++i) rk_pending.rk_carried.data[i] = rk_stage_1.data[i];
     *rk_outputs = rk_pending;
   }
   rk_cpp::release(rk_context);
@@ -6414,9 +6733,8 @@ static int rk_epinow2_daily_carry_rotation_body(rk_cpp_workspace* rk_workspace, 
 }
 extern "C" int epinow2_daily_carry_rotation_ws(rk_cpp_workspace* rk_workspace, const epinow2_daily_carry_rotation_inputs* rk_inputs, epinow2_daily_carry_rotation_outputs* rk_outputs) {
   if (rk_inputs == nullptr || rk_outputs == nullptr) return 1;
-  if (rk_cpp::abi_input_overlap(rk_outputs, rk_inputs->rk_unconstrained.data, rk_inputs->rk_unconstrained.length)) return 1;
-  if (rk_cpp::abi_input_overlap(rk_outputs, rk_inputs->rk_new_normals.data, rk_inputs->rk_new_normals.length)) return 1;
-  return rk_epinow2_daily_carry_rotation_body(rk_workspace, rk_inputs->rk_unconstrained.data, rk_inputs->rk_unconstrained.length, rk_inputs->rk_new_normals.data, rk_inputs->rk_new_normals.length, rk_inputs->rk_week_effect, rk_inputs->rk_n_params, rk_inputs->rk_gp_on, rk_inputs->rk_gp_type, rk_inputs->rk_estimate_r, rk_inputs->rk_gp_stationary, rk_inputs->rk_gp_future_fixed, rk_inputs->rk_seeding_time, rk_inputs->rk_gp_fixed_from, rk_inputs->rk_n_delay_params, rk_inputs->rk_n_delay_np_est, rk_inputs->rk_bp_prior_sd, rk_inputs->rk_max_terms, rk_inputs->rk_src_gp_M, rk_inputs->rk_src_gp_L, rk_inputs->rk_src_n_time, rk_inputs->rk_src_n_centre, rk_inputs->rk_src_bp_n, rk_inputs->rk_dst_gp_M, rk_inputs->rk_dst_gp_L, rk_inputs->rk_dst_n_time, rk_inputs->rk_dst_n_centre, rk_inputs->rk_dst_bp_n, rk_outputs);
+  if (rk_abi_overlap_epinow2_daily_carry_rotation_inputs(rk_outputs, *rk_inputs)) return 1;
+  return rk_epinow2_daily_carry_rotation_body(rk_workspace, rk_inputs->rk_unconstrained.data, rk_inputs->rk_unconstrained.length, rk_inputs->rk_new_normals.data, rk_inputs->rk_new_normals.length, rk_inputs->rk_src_layout.data, rk_inputs->rk_src_layout.length, rk_inputs->rk_dst_layout.data, rk_inputs->rk_dst_layout.length, rk_inputs->rk_gp_on, rk_inputs->rk_gp_type, rk_inputs->rk_bp_prior_sd, rk_inputs->rk_max_terms, rk_inputs->rk_src_gp_dim, rk_inputs->rk_src_gp_L, rk_inputs->rk_dst_gp_dim, rk_inputs->rk_dst_gp_L, rk_outputs);
 }
 extern "C" int epinow2_daily_carry_rotation(const epinow2_daily_carry_rotation_inputs* rk_inputs, epinow2_daily_carry_rotation_outputs* rk_outputs) {
   return epinow2_daily_carry_rotation_ws(nullptr, rk_inputs, rk_outputs);
@@ -6434,12 +6752,45 @@ extern "C" void epinow2_daily_carry_rotation_workspace_free(rk_cpp_workspace* rk
 #define RK_CPP_WORKSPACE_TYPEDEF
 typedef struct rk_cpp_workspace rk_cpp_workspace;
 #endif
-
+typedef struct epinow2_daily_carry_recentre_inputs_rk_carried {
+  const double* data;
+  int64_t length;
+} epinow2_daily_carry_recentre_inputs_rk_carried;
+typedef struct epinow2_daily_carry_recentre_inputs_rk_src_R {
+  const double* data;
+  int64_t length;
+} epinow2_daily_carry_recentre_inputs_rk_src_R;
+typedef struct epinow2_daily_carry_recentre_inputs_rk_dst_R {
+  const double* data;
+  int64_t length;
+} epinow2_daily_carry_recentre_inputs_rk_dst_R;
+typedef struct epinow2_daily_carry_recentre_inputs_rk_dst_layout {
+  const int64_t* data;
+  int64_t length;
+} epinow2_daily_carry_recentre_inputs_rk_dst_layout;
+typedef struct epinow2_daily_carry_recentre_inputs {
+  epinow2_daily_carry_recentre_inputs_rk_carried rk_carried;
+  epinow2_daily_carry_recentre_inputs_rk_src_R rk_src_R;
+  epinow2_daily_carry_recentre_inputs_rk_dst_R rk_dst_R;
+  int64_t rk_src_n_centre;
+  epinow2_daily_carry_recentre_inputs_rk_dst_layout rk_dst_layout;
+  double rk_rt_prior_lower;
+  double rk_rt_prior_upper;
+} epinow2_daily_carry_recentre_inputs;
+typedef struct epinow2_daily_carry_recentre_outputs_rk_recentred {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_daily_carry_recentre_outputs_rk_recentred;
+typedef struct epinow2_daily_carry_recentre_outputs {
+  epinow2_daily_carry_recentre_outputs_rk_recentred rk_recentred;
+  double rk_log_jacobian;
+} epinow2_daily_carry_recentre_outputs;
 #ifdef __cplusplus
 extern "C" {
 #endif
-int epinow2_daily_carry_recentre(const double* rk_carried_data, int64_t rk_carried_size, const double* rk_src_R_data, int64_t rk_src_R_size, const double* rk_dst_R_data, int64_t rk_dst_R_size, int64_t rk_src_n_centre, int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_dst_gp_M, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
-int epinow2_daily_carry_recentre_ws(rk_cpp_workspace* rk_workspace, const double* rk_carried_data, int64_t rk_carried_size, const double* rk_src_R_data, int64_t rk_src_R_size, const double* rk_dst_R_data, int64_t rk_dst_R_size, int64_t rk_src_n_centre, int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_dst_gp_M, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
+int epinow2_daily_carry_recentre(const epinow2_daily_carry_recentre_inputs* rk_inputs, epinow2_daily_carry_recentre_outputs* rk_outputs);
+int epinow2_daily_carry_recentre_ws(rk_cpp_workspace* rk_workspace, const epinow2_daily_carry_recentre_inputs* rk_inputs, epinow2_daily_carry_recentre_outputs* rk_outputs);
 rk_cpp_workspace* epinow2_daily_carry_recentre_workspace_new(void);
 void epinow2_daily_carry_recentre_workspace_free(rk_cpp_workspace* rk_workspace);
 #ifdef __cplusplus
@@ -6455,12 +6806,45 @@ void epinow2_daily_carry_recentre_workspace_free(rk_cpp_workspace* rk_workspace)
 #define RK_CPP_WORKSPACE_TYPEDEF
 typedef struct rk_cpp_workspace rk_cpp_workspace;
 #endif
-
+typedef struct epinow2_daily_carry_recentre_inputs_rk_carried {
+  const double* data;
+  int64_t length;
+} epinow2_daily_carry_recentre_inputs_rk_carried;
+typedef struct epinow2_daily_carry_recentre_inputs_rk_src_R {
+  const double* data;
+  int64_t length;
+} epinow2_daily_carry_recentre_inputs_rk_src_R;
+typedef struct epinow2_daily_carry_recentre_inputs_rk_dst_R {
+  const double* data;
+  int64_t length;
+} epinow2_daily_carry_recentre_inputs_rk_dst_R;
+typedef struct epinow2_daily_carry_recentre_inputs_rk_dst_layout {
+  const int64_t* data;
+  int64_t length;
+} epinow2_daily_carry_recentre_inputs_rk_dst_layout;
+typedef struct epinow2_daily_carry_recentre_inputs {
+  epinow2_daily_carry_recentre_inputs_rk_carried rk_carried;
+  epinow2_daily_carry_recentre_inputs_rk_src_R rk_src_R;
+  epinow2_daily_carry_recentre_inputs_rk_dst_R rk_dst_R;
+  int64_t rk_src_n_centre;
+  epinow2_daily_carry_recentre_inputs_rk_dst_layout rk_dst_layout;
+  double rk_rt_prior_lower;
+  double rk_rt_prior_upper;
+} epinow2_daily_carry_recentre_inputs;
+typedef struct epinow2_daily_carry_recentre_outputs_rk_recentred {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_daily_carry_recentre_outputs_rk_recentred;
+typedef struct epinow2_daily_carry_recentre_outputs {
+  epinow2_daily_carry_recentre_outputs_rk_recentred rk_recentred;
+  double rk_log_jacobian;
+} epinow2_daily_carry_recentre_outputs;
 #ifdef __cplusplus
 extern "C" {
 #endif
-int epinow2_daily_carry_recentre(const double* rk_carried_data, int64_t rk_carried_size, const double* rk_src_R_data, int64_t rk_src_R_size, const double* rk_dst_R_data, int64_t rk_dst_R_size, int64_t rk_src_n_centre, int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_dst_gp_M, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
-int epinow2_daily_carry_recentre_ws(rk_cpp_workspace* rk_workspace, const double* rk_carried_data, int64_t rk_carried_size, const double* rk_src_R_data, int64_t rk_src_R_size, const double* rk_dst_R_data, int64_t rk_dst_R_size, int64_t rk_src_n_centre, int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_dst_gp_M, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
+int epinow2_daily_carry_recentre(const epinow2_daily_carry_recentre_inputs* rk_inputs, epinow2_daily_carry_recentre_outputs* rk_outputs);
+int epinow2_daily_carry_recentre_ws(rk_cpp_workspace* rk_workspace, const epinow2_daily_carry_recentre_inputs* rk_inputs, epinow2_daily_carry_recentre_outputs* rk_outputs);
 rk_cpp_workspace* epinow2_daily_carry_recentre_workspace_new(void);
 void epinow2_daily_carry_recentre_workspace_free(rk_cpp_workspace* rk_workspace);
 #ifdef __cplusplus
@@ -6494,6 +6878,7 @@ void epinow2_daily_carry_recentre_workspace_free(rk_cpp_workspace* rk_workspace)
 #include <tuple>
 #include <type_traits>
 #include <initializer_list>
+#include <new>
 // A caller's workspace (`rk_cpp_workspace` in the C ABI): the blocks the calls
 // given it have freed, kept for its next calls in one list per power-of-two
 // size class, so a repeated call takes its arrays from these lists instead of
@@ -6514,10 +6899,13 @@ namespace rk_cpp {
 using workspace = ::rk_cpp_workspace;
 // An exception message: a string literal, which a conditional can select.
 using message = const char*;
-struct owner { void* data; owner* next; };
+struct owner { owner* next; size_t bytes; };
 struct context { int error; owner* first; workspace* ws; };
 constexpr size_t owner_header = (sizeof(owner) + alignof(std::max_align_t) - 1)
                                 / alignof(std::max_align_t) * alignof(std::max_align_t);
+inline const void* owner_data(const owner* block) {
+  return reinterpret_cast<const unsigned char*>(block) + owner_header;
+}
 // A workspace block starts with two words, its size class and, while it is
 // listed, the next block of its list, padded as the owner header is. Static
 // Enzyme reads these functions' bodies: one word read both as an integer and
@@ -6580,19 +6968,48 @@ inline void release(context& ctx) {
   }
   ctx.first = nullptr;
 }
-// Whether a value holds the call storage that starts at `p`: an array or
-// matrix handle, or a view of one, by its data pointer (every handle points at
-// its storage's start), a tuple by any field; anything else holds none.
-template<class T> bool holds(const T& value, const void* p);
-template<class T> auto holds_storage(const T& a, const void* p, int)
+// Every portable numerical allocation belongs to this context. A rule must
+// snapshot such storage: later code can mutate it or release a loop temporary
+// before the reverse. Other numerical storage belongs to the entry's caller;
+// entries neither mutate it nor outlive it, so a rule may reread it. Check the
+// whole allocation, including a view starting inside it, not just its base.
+inline bool rule_borrowable(const context& ctx, const void* p) {
+  const std::uintptr_t address = reinterpret_cast<std::uintptr_t>(p);
+  for (const owner* block = ctx.first; block; block = block->next) {
+    const std::uintptr_t base = reinterpret_cast<std::uintptr_t>(owner_data(block));
+    if (address >= base && address - base < block->bytes) return false;
+  }
+  return true;
+}
+// Whether a value reaches the allocation at `p`: an array or matrix handle,
+// an interior view, a nested array's elements, or a record's fields.
+template<class T> struct array;
+template<class T> struct view;
+template<class T> struct matrix;
+template<class T> struct matrix_view;
+template<class T> struct has_storage : std::false_type {};
+template<class T> struct has_storage<array<T>> : std::true_type {};
+template<class T> struct has_storage<view<T>> : std::true_type {};
+template<class T> struct has_storage<matrix<T>> : std::true_type {};
+template<class T> struct has_storage<matrix_view<T>> : std::true_type {};
+template<class... T> struct has_storage<std::tuple<T...>>
+    : std::integral_constant<bool, (has_storage<T>::value || ...)> {};
+template<class T> bool holds(const T& value, const void* p, size_t bytes);
+template<class T> auto holds_storage(const T& a, const void* p, size_t bytes, int)
     -> decltype(static_cast<const void*>(a.data), bool()) {
-  return static_cast<const void*>(a.data) == p;
+  const std::uintptr_t address = reinterpret_cast<std::uintptr_t>(a.data);
+  const std::uintptr_t base = reinterpret_cast<std::uintptr_t>(p);
+  if (address >= base && address - base < bytes) return true;
+  using element = typename std::remove_cv<typename std::remove_reference<decltype(*a.data)>::type>::type;
+  if constexpr (has_storage<element>::value)
+    for (const auto& value : a) if (holds(value, p, bytes)) return true;
+  return false;
 }
-template<class... T> bool holds_storage(const std::tuple<T...>& t, const void* p, int) {
-  return std::apply([p](const auto&... x) { return (holds(x, p) || ...); }, t);
+template<class... T> bool holds_storage(const std::tuple<T...>& t, const void* p, size_t bytes, int) {
+  return std::apply([p, bytes](const auto&... x) { return (holds(x, p, bytes) || ...); }, t);
 }
-template<class T> bool holds_storage(const T&, const void*, long) { return false; }
-template<class T> bool holds(const T& value, const void* p) { return holds_storage(value, p, 0); }
+template<class T> bool holds_storage(const T&, const void*, size_t, long) { return false; }
+template<class T> bool holds(const T& value, const void* p, size_t bytes) { return holds_storage(value, p, bytes, 0); }
 // Frees what the call allocated after `mark` (the newest owners), except the
 // storage one of `roots` holds: a loop iteration's temporaries, while the
 // locals the loop carries keep their values. Owners stay in allocation order.
@@ -6600,11 +7017,20 @@ template<class... R> void release_to(context& ctx, owner* mark, const R&... root
   owner** link = &ctx.first;
   while (*link != mark) {
     owner* current = *link;
-    if ((holds(roots, current->data) || ...)) { link = &current->next; continue; }
+    if ((holds(roots, owner_data(current), current->bytes) || ...)) { link = &current->next; continue; }
     *link = current->next;
     workspace_give(current, ctx.ws);
   }
 }
+// A generated rule publishes copies of its result and retained temporaries.
+// Its scratch allocations belong to that rule invocation, not to the caller's
+// differentiated allocation history. Release them on every return, including
+// a failed stage, once the result and tape have their own storage.
+struct rule_scope {
+  context& ctx;
+  owner* mark;
+  ~rule_scope() { release_to(ctx, mark); }
+};
 template<class T> struct array;
 template<class T> struct view {
   const T* data; int64_t n;
@@ -6661,12 +7087,70 @@ RK_CPP_ALWAYS_INLINE int64_t get(context& ctx, const range& a, int64_t i) {
   if (i < 1 || i > n) { ctx.error = 3; return 0; }
   return a.first + (i - 1);
 }
-template<class T> RK_CPP_ALWAYS_INLINE void store(context& ctx, const array<T>& a, int64_t i, T value) {
+template<class T, class U> RK_CPP_ALWAYS_INLINE void store(context& ctx, const array<T>& a, int64_t i, U value) {
   if (ctx.error) return;
   if (i < 1 || i > a.n) { ctx.error = 3; return; }
   a.data[i-1] = value;
 }
+// Conservative index intervals. Overflow abandons a proof; it never changes
+// Julia's wrapping integer arithmetic in the actual loop or raises an error.
+struct index_interval { int64_t lo, hi; bool valid; };
+RK_CPP_ALWAYS_INLINE index_interval index_point(int64_t x) { return {x, x, true}; }
+RK_CPP_ALWAYS_INLINE bool index_add_exact(int64_t a, int64_t b, int64_t& out) {
+  if ((b > 0 && a > INT64_MAX - b) || (b < 0 && a < INT64_MIN - b)) return false;
+  out = a + b; return true;
+}
+RK_CPP_ALWAYS_INLINE bool index_sub_exact(int64_t a, int64_t b, int64_t& out) {
+  if ((b < 0 && a > INT64_MAX + b) || (b > 0 && a < INT64_MIN + b)) return false;
+  out = a - b; return true;
+}
+RK_CPP_ALWAYS_INLINE bool index_mul_exact(int64_t a, int64_t b, int64_t& out) {
+  if (a > 0 ? (b > 0 ? a > INT64_MAX / b : b < INT64_MIN / a) :
+      a < 0 ? (b > 0 ? a < INT64_MIN / b : b < 0 && a < INT64_MAX / b) : false) return false;
+  out = a * b; return true;
+}
+RK_CPP_ALWAYS_INLINE index_interval index_add(index_interval a, index_interval b) {
+  int64_t lo, hi;
+  if (!a.valid || !b.valid || !index_add_exact(a.lo, b.lo, lo) ||
+      !index_add_exact(a.hi, b.hi, hi)) return {0, 0, false};
+  return {lo, hi, true};
+}
+RK_CPP_ALWAYS_INLINE index_interval index_sub(index_interval a, index_interval b) {
+  int64_t lo, hi;
+  if (!a.valid || !b.valid || !index_sub_exact(a.lo, b.hi, lo) ||
+      !index_sub_exact(a.hi, b.lo, hi)) return {0, 0, false};
+  return {lo, hi, true};
+}
+RK_CPP_ALWAYS_INLINE index_interval index_mul(index_interval a, index_interval b) {
+  int64_t x, y, z, w;
+  if (!a.valid || !b.valid || !index_mul_exact(a.lo, b.lo, x) ||
+      !index_mul_exact(a.lo, b.hi, y) || !index_mul_exact(a.hi, b.lo, z) ||
+      !index_mul_exact(a.hi, b.hi, w)) return {0, 0, false};
+  return {std::min(std::min(x, y), std::min(z, w)),
+          std::max(std::max(x, y), std::max(z, w)), true};
+}
+RK_CPP_ALWAYS_INLINE index_interval index_min(index_interval a, index_interval b) {
+  return {std::min(a.lo, b.lo), std::min(a.hi, b.hi), a.valid && b.valid};
+}
+RK_CPP_ALWAYS_INLINE index_interval index_max(index_interval a, index_interval b) {
+  return {std::max(a.lo, b.lo), std::max(a.hi, b.hi), a.valid && b.valid};
+}
+RK_CPP_ALWAYS_INLINE bool index_fits(index_interval a, int64_t n) {
+  return a.valid && a.lo >= 1 && a.hi <= n;
+}
+template<class A> RK_CPP_ALWAYS_INLINE auto bounded_get(context& ctx, const A& a, int64_t i, bool proved)
+    -> typename std::remove_cv<typename std::remove_reference<decltype(a.data[0])>::type>::type {
+  if (!proved) return get(ctx, a, i);
+  if (ctx.error) return {};
+  return a.data[i-1];
+}
+template<class T, class U> RK_CPP_ALWAYS_INLINE void bounded_store(context& ctx, const array<T>& a, int64_t i, U value, bool proved) {
+  if (!proved) { store(ctx, a, i, value); return; }
+  if (!ctx.error) a.data[i-1] = value;
+}
 template<class T> array<T> filled(context& ctx, int64_t n, T value) {
+  static_assert(std::is_trivially_destructible<T>::value, "call storage requires trivial destruction");
+  static_assert(alignof(T) <= alignof(std::max_align_t), "call storage element alignment");
   if (ctx.error) return {nullptr, 0};
   if (n < 0 || static_cast<uint64_t>(n) > SIZE_MAX / sizeof(T)) {
     ctx.error = 2; return {nullptr, 0};
@@ -6678,8 +7162,8 @@ template<class T> array<T> filled(context& ctx, int64_t n, T value) {
   if (!block) { ctx.error = 5; return {nullptr, 0}; }
   owner* slot = reinterpret_cast<owner*>(block);
   T* data = reinterpret_cast<T*>(block + owner_header);
-  slot->data = data; slot->next = ctx.first; ctx.first = slot;
-  for (int64_t i = 0; i < n; ++i) data[i] = value;
+  slot->next = ctx.first; slot->bytes = bytes; ctx.first = slot;
+  for (int64_t i = 0; i < n; ++i) ::new (static_cast<void*>(data + i)) T(value);
   return {data, n};
 }
 template<class T> array<T> array_values(context& ctx, std::initializer_list<T> values) {
@@ -6808,6 +7292,12 @@ template<class T> RK_CPP_ALWAYS_INLINE auto sqrt(context& ctx, T x) {
   if (x < 0) { ctx.error = 4; return R{}; }
   return std::sqrt(x);
 }
+template<class T> RK_CPP_ALWAYS_INLINE auto atanh(context& ctx, T x) {
+  using R = decltype(std::atanh(x));
+  if (ctx.error) return R{};
+  if (x < -1.0 || x > 1.0) { ctx.error = 4; return R{}; }
+  return std::atanh(x);
+}
 template<class T> RK_CPP_ALWAYS_INLINE auto sin(context& ctx, T x) {
   using R = decltype(std::sin(x));
   if (ctx.error) return R{};
@@ -6846,97 +7336,446 @@ static void* __enzyme_allocation_like_rk_cpp_workspace_take[4] __attribute__((us
     {(void*)&rk_cpp::workspace_take, (void*)1, (void*)"-1,0", (void*)&rk_cpp::workspace_give};
 #endif
 #endif
+#ifndef REACTIVEKERNELS_CPP_ABI_RUNTIME_HPP
+#define REACTIVEKERNELS_CPP_ABI_RUNTIME_HPP
+namespace rk_cpp {
+struct abi_span { uintptr_t start; size_t bytes; };
+inline bool abi_span_valid(abi_span a) { return a.bytes <= UINTPTR_MAX - a.start; }
+inline bool abi_overlap(abi_span a, abi_span b) {
+  return a.bytes && b.bytes && a.start < b.start + b.bytes && b.start < a.start + a.bytes;
+}
+template<class E> struct abi_staged { const E* data; bool in_place; };
+template<class A, class D> auto abi_stage(context& ctx, const A& a, const D* destination,
+                                          const abi_span* spans, size_t n_spans) {
+  using E = typename std::remove_const<typename std::remove_pointer<decltype(a.data)>::type>::type;
+  if constexpr (std::is_const<typename std::remove_pointer<decltype(a.data)>::type>::value) {
+    if (std::is_same<E, D>::value && static_cast<const void*>(a.data) == static_cast<const void*>(destination))
+      return abi_staged<E>{a.data, true};
+    const abi_span read{reinterpret_cast<uintptr_t>(a.data), static_cast<size_t>(length(ctx, a)) * sizeof(E)};
+    for (size_t i = 0; i < n_spans; ++i)
+      if (abi_overlap(read, spans[i])) return abi_staged<E>{copy(ctx, a).data, false};
+  }
+  return abi_staged<E>{a.data, false};
+}
+// Whether an input array of `rows * cols` elements at `data` overlaps the
+// output record. Invalid extents answer false: the body refuses them before
+// it writes anything.
+template<class R, class T> bool abi_input_overlap(const R* record, const T* data, int64_t rows, int64_t cols = 1) {
+  if (rows < 0 || cols < 0 || (rows != 0 && cols > INT64_MAX / rows)) return false;
+  const uint64_t n = static_cast<uint64_t>(rows) * static_cast<uint64_t>(cols);
+  if (n > SIZE_MAX / sizeof(T)) return false;
+  const abi_span input{reinterpret_cast<uintptr_t>(data), static_cast<size_t>(n) * sizeof(T)};
+  return abi_span_valid(input) && abi_overlap({reinterpret_cast<uintptr_t>(record), sizeof(R)}, input);
+}
+}
+#endif
+template<class R> bool rk_abi_overlap_epinow2_daily_carry_recentre_inputs_rk_carried(const R* output, const epinow2_daily_carry_recentre_inputs_rk_carried& input) {
+  if (rk_cpp::abi_input_overlap(output, input.data, input.length)) return true;
+  return false;
+}
 
-static rk_cpp::array<double> rk_epinow2_daily_carry_recentre_recentred(rk_cpp::context& rk_context, int64_t rk_src_n_centre_2, rk_cpp::view<double> rk_src_R_2, rk_cpp::view<double> rk_dst_R_2, int64_t rk_week_effect_2, int64_t rk_n_params_2, bool rk_gp_on_2, int64_t rk_gp_type_2, int64_t rk_dst_gp_M_2, rk_cpp::view<double> rk_carried_2) {
-  if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk__shift = 0.0;
+template<class R> bool rk_abi_overlap_epinow2_daily_carry_recentre_inputs_rk_src_R(const R* output, const epinow2_daily_carry_recentre_inputs_rk_src_R& input) {
+  if (rk_cpp::abi_input_overlap(output, input.data, input.length)) return true;
+  return false;
+}
+
+template<class R> bool rk_abi_overlap_epinow2_daily_carry_recentre_inputs_rk_dst_R(const R* output, const epinow2_daily_carry_recentre_inputs_rk_dst_R& input) {
+  if (rk_cpp::abi_input_overlap(output, input.data, input.length)) return true;
+  return false;
+}
+
+
+template<class R> bool rk_abi_overlap_epinow2_daily_carry_recentre_inputs_rk_dst_layout(const R* output, const epinow2_daily_carry_recentre_inputs_rk_dst_layout& input) {
+  if (rk_cpp::abi_input_overlap(output, input.data, input.length)) return true;
+  return false;
+}
+
+
+
+template<class R> bool rk_abi_overlap_epinow2_daily_carry_recentre_inputs(const R* output, const epinow2_daily_carry_recentre_inputs& input) {
+  if (rk_abi_overlap_epinow2_daily_carry_recentre_inputs_rk_carried(output, input.rk_carried)) return true;
+  if (rk_abi_overlap_epinow2_daily_carry_recentre_inputs_rk_src_R(output, input.rk_src_R)) return true;
+  if (rk_abi_overlap_epinow2_daily_carry_recentre_inputs_rk_dst_R(output, input.rk_dst_R)) return true;
+  if (rk_abi_overlap_epinow2_daily_carry_recentre_inputs_rk_dst_layout(output, input.rk_dst_layout)) return true;
+  return false;
+}
+
+#ifndef RK_CPP_HELPER_E9A10BEE37483894284D56035A783F8887DCAA00D52E1F268D2F45DC534A5106
+#define RK_CPP_HELPER_E9A10BEE37483894284D56035A783F8887DCAA00D52E1F268D2F45DC534A5106
+static double rk_shared_e9a10bee37483894284d56035a783f8887dcaa00d52e1f268d2f45dc534a5106(rk_cpp::context& rk_context, int64_t rk_src_n_centre, rk_cpp::view<double> rk_src_R, rk_cpp::view<double> rk_dst_R) {
+  if (rk_context.error) return double{};
+  auto rk__total = 0.0;
   auto rk_argument = int64_t(1);
-  auto rk_argument_2 = rk_src_n_centre_2;
+  auto rk_argument_2 = rk_src_n_centre;
   const auto& rk_sequence = rk_cpp::range{rk_argument, rk_argument_2};
-  for (const int64_t rk__i : rk_sequence) {
-    auto rk_argument_3 = rk__shift;
-    auto rk_argument_4 = rk_cpp::get(rk_context, rk_src_R_2, rk__i);
-    if (rk_context.error) return rk_cpp::array<double>{};
-    auto rk_argument_5 = rk_cpp::log(rk_context, rk_argument_4);
-    if (rk_context.error) return rk_cpp::array<double>{};
-    auto rk_argument_6 = rk_cpp::get(rk_context, rk_dst_R_2, rk__i);
-    if (rk_context.error) return rk_cpp::array<double>{};
-    auto rk_argument_7 = rk_cpp::log(rk_context, rk_argument_6);
-    if (rk_context.error) return rk_cpp::array<double>{};
-    auto rk_argument_8 = (rk_argument_5 - rk_argument_7);
-    rk__shift = (rk_argument_3 + rk_argument_8);
+  const bool rk_bounds_proved = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}, rk_src_R.n);
+  const bool rk_bounds_proved_2 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}, rk_dst_R.n);
+  auto rk_bounds_loop = [&](rk_cpp::context& rk_context, auto rk_bounds_tag) RK_CPP_INLINE_LAMBDA -> void {
+    for (const int64_t rk__i : rk_sequence) {
+      auto rk_argument_3 = rk__total;
+      auto rk_argument_4 = rk_cpp::bounded_get(rk_context, rk_src_R, rk__i, decltype(rk_bounds_tag)::value);
+      if (rk_context.error) return;
+      auto rk_argument_5 = rk_cpp::log(rk_context, rk_argument_4);
+      if (rk_context.error) return;
+      auto rk_argument_6 = rk_cpp::bounded_get(rk_context, rk_dst_R, rk__i, decltype(rk_bounds_tag)::value);
+      if (rk_context.error) return;
+      auto rk_argument_7 = rk_cpp::log(rk_context, rk_argument_6);
+      if (rk_context.error) return;
+      auto rk_argument_8 = (rk_argument_5 - rk_argument_7);
+      rk__total = (rk_argument_3 + rk_argument_8);
+    }
+  };
+  if (rk_bounds_proved && rk_bounds_proved_2) {
+    rk_bounds_loop(rk_context, std::true_type{});
+  if (rk_context.error) return double{};
+  } else {
+    rk_bounds_loop(rk_context, std::false_type{});
+  if (rk_context.error) return double{};
   }
-  auto rk_argument_9 = rk__shift;
-  auto rk_argument_10 = rk_src_n_centre_2;
-  rk__shift = (static_cast<double>(rk_argument_9) / rk_argument_10);
-  auto rk_argument_11 = rk_week_effect_2;
-  auto rk_argument_12 = rk_n_params_2;
-  auto rk_argument_17 = (rk_gp_on_2 ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
+  auto rk_argument_9 = rk__total;
+  auto rk_argument_10 = rk_src_n_centre;
+  return (static_cast<double>(rk_argument_9) / rk_argument_10);
+}
+#endif
+
+#ifndef RK_CPP_HELPER_A9FB7501C8391AD1619B95F8464A02CC29A4A51E558A2084DF08130432E69F19
+#define RK_CPP_HELPER_A9FB7501C8391AD1619B95F8464A02CC29A4A51E558A2084DF08130432E69F19
+static int64_t rk_shared_a9fb7501c8391ad1619b95f8464a02cc29a4a51e558a2084df08130432e69f19(rk_cpp::context& rk_context, rk_cpp::view<int64_t> rk_dst_layout) {
   if (rk_context.error) return int64_t{};
-  auto rk_argument_13 = rk_gp_type_2;
-  auto rk_argument_14 = int64_t(1);
-  return ((rk_argument_13 == rk_argument_14) ? ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
+  auto rk__at = int64_t(1);
+  auto rk_argument = int64_t(1);
+  auto rk_argument_2 = int64_t(7);
+  const auto& rk_sequence = rk_cpp::range{rk_argument, rk_argument_2};
+  const bool rk_bounds_proved = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}, rk_dst_layout.n);
+  auto rk_bounds_loop = [&](rk_cpp::context& rk_context, auto rk_bounds_tag) RK_CPP_INLINE_LAMBDA -> void {
+    for (const int64_t rk__b : rk_sequence) {
+      auto rk_argument_3 = rk__at;
+      auto rk_argument_4 = rk_cpp::bounded_get(rk_context, rk_dst_layout, rk__b, decltype(rk_bounds_tag)::value);
+      if (rk_context.error) return;
+      rk__at = rk_cpp::add<int64_t>(rk_argument_3, rk_argument_4);
+    }
+  };
+  if (rk_bounds_proved) {
+    rk_bounds_loop(rk_context, std::true_type{});
   if (rk_context.error) return int64_t{};
-  auto rk_argument_15 = int64_t(2);
-  auto rk_argument_16 = rk_dst_gp_M_2;
-  return rk_cpp::multiply<int64_t>(rk_argument_15, rk_argument_16);
-}()) : ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
+  } else {
+    rk_bounds_loop(rk_context, std::false_type{});
   if (rk_context.error) return int64_t{};
-  return rk_dst_gp_M_2;
-}()));
-}()) : ([&]() RK_CPP_INLINE_LAMBDA -> int64_t {
-  if (rk_context.error) return int64_t{};
-  return int64_t(0);
-}()));
-  if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk__position = rk_cpp::add<int64_t>(rk_cpp::add<int64_t>(rk_argument_11, rk_argument_12), rk_argument_17);
-  auto&& rk_argument_18 = rk_carried_2;
-  auto rk_argument_19 = rk_cpp::length(rk_context, rk_argument_18);
-  if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk__out = rk_cpp::filled<double>(rk_context, rk_argument_19, 0);
-  if (rk_context.error) return rk_cpp::array<double>{};
-  auto&& rk_argument_20 = rk_carried_2;
-  const auto& rk_sequence_2 = rk_cpp::range{1, rk_cpp::length(rk_context, rk_argument_20)};
-  if (rk_context.error) return rk_cpp::array<double>{};
-  for (const int64_t rk__j : rk_sequence_2) {
-    rk_cpp::store(rk_context, rk__out, rk__j, rk_cpp::get(rk_context, rk_carried_2, rk__j));
-    if (rk_context.error) return rk_cpp::array<double>{};
   }
-  auto rk_argument_21 = rk_cpp::get(rk_context, rk__out, rk__position);
+  return rk__at;
+}
+#endif
+
+#ifndef RK_CPP_HELPER_81A5C0B4959512FEE7D32AC84EFA5281C4C3DEC9D3843B8D7562B156A08149DC
+#define RK_CPP_HELPER_81A5C0B4959512FEE7D32AC84EFA5281C4C3DEC9D3843B8D7562B156A08149DC
+static rk_cpp::array<double> rk_shared_81a5c0b4959512fee7d32ac84efa5281c4c3dec9d3843b8d7562b156a08149dc(rk_cpp::context& rk_context, double rk_lower, double rk_upper, double rk_v) {
   if (rk_context.error) return rk_cpp::array<double>{};
-  auto rk_argument_22 = rk__shift;
-  rk_cpp::store(rk_context, rk__out, rk__position, (rk_argument_21 + rk_argument_22));
+  auto rk_argument = int64_t(2);
+  auto rk__out = rk_cpp::filled<double>(rk_context, rk_argument, 0);
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk_argument_2 = rk_lower;
+  if (std::isfinite(rk_argument_2) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  if (rk_context.error) return bool{};
+  auto rk_argument_3 = rk_upper;
+  return std::isfinite(rk_argument_3);
+}())) {
+  if (rk_context.error) return rk_cpp::array<double>{};
+    auto rk_argument_4 = int64_t(1);
+    auto rk_argument_5 = int64_t(1);
+    auto rk_argument_6 = rk_v;
+    auto rk_argument_7 = (-rk_argument_6);
+    auto rk_argument_8 = std::exp(rk_argument_7);
+    auto rk_argument_9 = (rk_argument_5 + rk_argument_8);
+    auto rk__p = (static_cast<double>(rk_argument_4) / rk_argument_9);
+    auto rk_argument_10 = rk_lower;
+    auto rk_argument_11 = rk_upper;
+    auto rk_argument_12 = rk_lower;
+    auto rk_argument_13 = (rk_argument_11 - rk_argument_12);
+    auto rk_argument_14 = rk__p;
+    auto rk_argument_15 = (rk_argument_13 * rk_argument_14);
+    rk_cpp::store(rk_context, rk__out, int64_t(1), (rk_argument_10 + rk_argument_15));
+    if (rk_context.error) return rk_cpp::array<double>{};
+    auto rk_argument_16 = rk_upper;
+    auto rk_argument_17 = rk_lower;
+    auto rk_argument_18 = (rk_argument_16 - rk_argument_17);
+    auto rk_argument_19 = rk_cpp::log(rk_context, rk_argument_18);
+    if (rk_context.error) return rk_cpp::array<double>{};
+    auto rk_argument_20 = rk_v;
+    auto rk_argument_21 = (-rk_argument_20);
+    auto rk_argument_22 = std::exp(rk_argument_21);
+    auto rk_argument_23 = rk_cpp::log1p(rk_context, rk_argument_22);
+    if (rk_context.error) return rk_cpp::array<double>{};
+    auto rk_argument_24 = (rk_argument_19 - rk_argument_23);
+    auto rk_argument_25 = rk_v;
+    auto rk_argument_26 = std::exp(rk_argument_25);
+    auto rk_argument_27 = rk_cpp::log1p(rk_context, rk_argument_26);
+    if (rk_context.error) return rk_cpp::array<double>{};
+    rk_cpp::store(rk_context, rk__out, int64_t(2), (rk_argument_24 - rk_argument_27));
+    if (rk_context.error) return rk_cpp::array<double>{};
+  } else {
+  if (rk_context.error) return rk_cpp::array<double>{};
+    auto rk_argument_28 = rk_lower;
+    if (std::isfinite(rk_argument_28)) {
+      auto rk_argument_29 = rk_lower;
+      auto rk_argument_30 = rk_v;
+      auto rk_argument_31 = std::exp(rk_argument_30);
+      rk_cpp::store(rk_context, rk__out, int64_t(1), (rk_argument_29 + rk_argument_31));
+      if (rk_context.error) return rk_cpp::array<double>{};
+      rk_cpp::store(rk_context, rk__out, int64_t(2), rk_v);
+      if (rk_context.error) return rk_cpp::array<double>{};
+    } else {
+      auto rk_argument_32 = rk_upper;
+      if (std::isfinite(rk_argument_32)) {
+        auto rk_argument_33 = rk_upper;
+        auto rk_argument_34 = rk_v;
+        auto rk_argument_35 = std::exp(rk_argument_34);
+        rk_cpp::store(rk_context, rk__out, int64_t(1), (rk_argument_33 - rk_argument_35));
+        if (rk_context.error) return rk_cpp::array<double>{};
+        rk_cpp::store(rk_context, rk__out, int64_t(2), rk_v);
+        if (rk_context.error) return rk_cpp::array<double>{};
+      } else {
+        rk_cpp::store(rk_context, rk__out, int64_t(1), rk_v);
+        if (rk_context.error) return rk_cpp::array<double>{};
+      }
+    }
+  }
+  return rk__out;
+}
+#endif
+
+#ifndef RK_CPP_HELPER_8560DC83832305FD23FE53DED53A0AEB6FE604C15250787E57867A8C97D26660
+#define RK_CPP_HELPER_8560DC83832305FD23FE53DED53A0AEB6FE604C15250787E57867A8C97D26660
+static double rk_shared_8560dc83832305fd23fe53ded53a0aeb6fe604c15250787e57867a8c97d26660(rk_cpp::context& rk_context, rk_cpp::view<double> rk_carried, int64_t rk_position, double rk_shift, double rk_rt_prior_lower, double rk_rt_prior_upper) {
+  if (rk_context.error) return double{};
+  auto rk__v = rk_cpp::get(rk_context, rk_carried, rk_position);
+  if (rk_context.error) return double{};
+  auto rk_argument = rk__v;
+  auto rk_argument_2 = rk_shift;
+  auto rk__out = (rk_argument + rk_argument_2);
+  auto rk_argument_3 = rk_rt_prior_lower;
+  auto rk_argument_4 = 0.0;
+  auto rk_argument_7 = ((rk_argument_3 == rk_argument_4) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  if (rk_context.error) return bool{};
+  auto rk_argument_5 = rk_rt_prior_upper;
+  auto rk_argument_6 = std::numeric_limits<double>::infinity();
+  return (rk_argument_5 == rk_argument_6);
+}()));
+  if (rk_context.error) return double{};
+  if (!rk_argument_7) {
+    auto rk__before = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<double> {
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk_argument_8 = rk_rt_prior_lower;
+  auto rk_argument_9 = rk_rt_prior_upper;
+  auto rk_argument_10 = rk__v;
+  auto rk__value_and_slope = rk_shared_81a5c0b4959512fee7d32ac84efa5281c4c3dec9d3843b8d7562b156a08149dc(rk_context, rk_argument_8, rk_argument_9, rk_argument_10);
+  if (rk_context.error) return rk_cpp::array<double>{};
+  return rk__value_and_slope;
+}());
+    if (rk_context.error) return double{};
+    auto rk_argument_11 = rk_cpp::get(rk_context, rk__before, int64_t(1));
+    if (rk_context.error) return double{};
+    auto rk_argument_12 = rk_shift;
+    auto rk_argument_13 = std::exp(rk_argument_12);
+    auto rk__value = (rk_argument_11 * rk_argument_13);
+    auto rk_argument_14 = rk__value;
+    auto rk_argument_15 = rk_rt_prior_lower;
+    auto rk__inside = ((rk_argument_14 > rk_argument_15) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  if (rk_context.error) return bool{};
+  auto rk_argument_16 = rk__value;
+  auto rk_argument_17 = rk_rt_prior_upper;
+  return (rk_argument_16 < rk_argument_17);
+}()));
+    if (rk_context.error) return double{};
+    auto rk_argument_18 = rk__inside;
+    if (!rk_argument_18) {
+      rk__out = std::numeric_limits<double>::quiet_NaN();
+    } else {
+      auto rk_argument_19 = rk_rt_prior_lower;
+      if (std::isfinite(rk_argument_19) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  if (rk_context.error) return bool{};
+  auto rk_argument_20 = rk_rt_prior_upper;
+  return std::isfinite(rk_argument_20);
+}())) {
+      if (rk_context.error) return double{};
+        auto rk_argument_21 = rk__value;
+        auto rk_argument_22 = rk_rt_prior_lower;
+        auto rk_argument_23 = (rk_argument_21 - rk_argument_22);
+        auto rk_argument_24 = rk_rt_prior_upper;
+        auto rk_argument_25 = rk__value;
+        auto rk_argument_26 = (rk_argument_24 - rk_argument_25);
+        auto rk_argument_27 = (static_cast<double>(rk_argument_23) / rk_argument_26);
+        rk__out = rk_cpp::log(rk_context, rk_argument_27);
+        if (rk_context.error) return double{};
+      } else {
+      if (rk_context.error) return double{};
+        auto rk_argument_28 = rk_rt_prior_lower;
+        if (std::isfinite(rk_argument_28)) {
+          auto rk_argument_29 = rk__value;
+          auto rk_argument_30 = rk_rt_prior_lower;
+          auto rk_argument_31 = (rk_argument_29 - rk_argument_30);
+          rk__out = rk_cpp::log(rk_context, rk_argument_31);
+          if (rk_context.error) return double{};
+        } else {
+          auto rk_argument_32 = rk_rt_prior_upper;
+          if (std::isfinite(rk_argument_32)) {
+            auto rk_argument_33 = rk_rt_prior_upper;
+            auto rk_argument_34 = rk__value;
+            auto rk_argument_35 = (rk_argument_33 - rk_argument_34);
+            rk__out = rk_cpp::log(rk_context, rk_argument_35);
+            if (rk_context.error) return double{};
+          } else {
+            rk__out = rk__value;
+          }
+        }
+      }
+    }
+  }
+  return rk__out;
+}
+#endif
+
+#ifndef RK_CPP_HELPER_861D9BECECACFE47400B2D9CC7E20D2F2E069B8C1B38B4A711DA1F844EC275BD
+#define RK_CPP_HELPER_861D9BECECACFE47400B2D9CC7E20D2F2E069B8C1B38B4A711DA1F844EC275BD
+static double rk_shared_861d9bececacfe47400b2d9cc7e20d2f2e069b8c1b38b4a711da1f844ec275bd(rk_cpp::context& rk_context, double rk_rt_prior_lower, double rk_rt_prior_upper, rk_cpp::view<double> rk_carried, int64_t rk_position, double rk_coordinate, double rk_shift) {
+  if (rk_context.error) return double{};
+  auto rk__out = 0.0;
+  auto rk_argument = rk_rt_prior_lower;
+  auto rk_argument_2 = 0.0;
+  auto rk_argument_5 = ((rk_argument == rk_argument_2) && ([&]() RK_CPP_INLINE_LAMBDA -> bool {
+  if (rk_context.error) return bool{};
+  auto rk_argument_3 = rk_rt_prior_upper;
+  auto rk_argument_4 = std::numeric_limits<double>::infinity();
+  return (rk_argument_3 == rk_argument_4);
+}()));
+  if (rk_context.error) return double{};
+  if (!rk_argument_5) {
+    auto rk__before = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<double> {
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk__v = rk_cpp::get(rk_context, rk_carried, rk_position);
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk_argument_6 = rk_rt_prior_lower;
+  auto rk_argument_7 = rk_rt_prior_upper;
+  auto rk_argument_8 = rk__v;
+  auto rk__value_and_slope = rk_shared_81a5c0b4959512fee7d32ac84efa5281c4c3dec9d3843b8d7562b156a08149dc(rk_context, rk_argument_6, rk_argument_7, rk_argument_8);
+  if (rk_context.error) return rk_cpp::array<double>{};
+  return rk__value_and_slope;
+}());
+    if (rk_context.error) return double{};
+    auto rk__after = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<double> {
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk_argument_9 = rk_rt_prior_lower;
+  auto rk_argument_10 = rk_rt_prior_upper;
+  auto rk_argument_11 = rk_coordinate;
+  auto rk__value_and_slope_2 = rk_shared_81a5c0b4959512fee7d32ac84efa5281c4c3dec9d3843b8d7562b156a08149dc(rk_context, rk_argument_9, rk_argument_10, rk_argument_11);
+  if (rk_context.error) return rk_cpp::array<double>{};
+  return rk__value_and_slope_2;
+}());
+    if (rk_context.error) return double{};
+    auto rk_argument_12 = rk_shift;
+    auto rk_argument_13 = rk_cpp::get(rk_context, rk__before, int64_t(2));
+    if (rk_context.error) return double{};
+    auto rk_argument_14 = (rk_argument_12 + rk_argument_13);
+    auto rk_argument_15 = rk_cpp::get(rk_context, rk__after, int64_t(2));
+    if (rk_context.error) return double{};
+    rk__out = (rk_argument_14 - rk_argument_15);
+  }
+  return rk__out;
+}
+#endif
+
+#ifndef RK_CPP_HELPER_525CF6A7D311A63B7E8053A709FD73A97C843944CB7638209029DA2F43BA4EDB
+#define RK_CPP_HELPER_525CF6A7D311A63B7E8053A709FD73A97C843944CB7638209029DA2F43BA4EDB
+static rk_cpp::array<double> rk_shared_525cf6a7d311a63b7e8053a709fd73a97c843944cb7638209029da2f43ba4edb(rk_cpp::context& rk_context, rk_cpp::view<double> rk_carried, double rk_coordinate, int64_t rk_position) {
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto&& rk_argument = rk_carried;
+  auto rk_argument_2 = rk_cpp::length(rk_context, rk_argument);
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto rk__out = rk_cpp::filled<double>(rk_context, rk_argument_2, 0);
+  if (rk_context.error) return rk_cpp::array<double>{};
+  auto&& rk_argument_3 = rk_carried;
+  const auto& rk_sequence = rk_cpp::range{1, rk_cpp::length(rk_context, rk_argument_3)};
+  if (rk_context.error) return rk_cpp::array<double>{};
+  const bool rk_bounds_proved = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}, rk_carried.n);
+  const bool rk_bounds_proved_2 = rk_cpp::index_fits(rk_cpp::index_interval{rk_sequence.first, rk_sequence.last, rk_sequence.first <= rk_sequence.last}, rk__out.n);
+  auto rk_bounds_loop = [&](rk_cpp::context& rk_context, auto rk_bounds_tag) RK_CPP_INLINE_LAMBDA -> void {
+    for (const int64_t rk__j : rk_sequence) {
+      rk_cpp::bounded_store(rk_context, rk__out, rk__j, rk_cpp::bounded_get(rk_context, rk_carried, rk__j, decltype(rk_bounds_tag)::value), decltype(rk_bounds_tag)::value);
+      if (rk_context.error) return;
+    }
+  };
+  if (rk_bounds_proved && rk_bounds_proved_2) {
+    rk_bounds_loop(rk_context, std::true_type{});
+  if (rk_context.error) return rk_cpp::array<double>{};
+  } else {
+    rk_bounds_loop(rk_context, std::false_type{});
+  if (rk_context.error) return rk_cpp::array<double>{};
+  }
+  rk_cpp::store(rk_context, rk__out, rk_position, rk_coordinate);
   if (rk_context.error) return rk_cpp::array<double>{};
   return rk__out;
 }
+#endif
 
-extern "C" int epinow2_daily_carry_recentre_ws(rk_cpp_workspace* rk_workspace, const double* rk_carried_data, int64_t rk_carried_size, const double* rk_src_R_data, int64_t rk_src_R_size, const double* rk_dst_R_data, int64_t rk_dst_R_size, int64_t rk_src_n_centre, int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_dst_gp_M, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length) {
-  if (rk_result_length == nullptr) return 1;
+static int rk_epinow2_daily_carry_recentre_body(rk_cpp_workspace* rk_workspace, const double* rk_carried_data, int64_t rk_carried_length, const double* rk_src_R_data, int64_t rk_src_R_length, const double* rk_dst_R_data, int64_t rk_dst_R_length, int64_t rk_src_n_centre_value, const int64_t* rk_dst_layout_data, int64_t rk_dst_layout_length, double rk_rt_prior_lower_value, double rk_rt_prior_upper_value, epinow2_daily_carry_recentre_outputs* __restrict rk_outputs) {
   rk_cpp::context rk_context{0, nullptr, rk_workspace};
-  auto rk_result_value = ([&]() RK_CPP_INLINE_LAMBDA -> rk_cpp::array<double> {
-  if (rk_context.error) return rk_cpp::array<double>{};
-  if (rk_carried_size < 0 || (rk_carried_size != 0 && rk_carried_data == nullptr)) { rk_context.error = 1; return rk_cpp::array<double>{}; }
-  rk_cpp::view<double> rk_carried{rk_carried_data, rk_carried_size};
-  if (rk_src_R_size < 0 || (rk_src_R_size != 0 && rk_src_R_data == nullptr)) { rk_context.error = 1; return rk_cpp::array<double>{}; }
-  rk_cpp::view<double> rk_src_R{rk_src_R_data, rk_src_R_size};
-  if (rk_dst_R_size < 0 || (rk_dst_R_size != 0 && rk_dst_R_data == nullptr)) { rk_context.error = 1; return rk_cpp::array<double>{}; }
-  rk_cpp::view<double> rk_dst_R{rk_dst_R_data, rk_dst_R_size};
-  auto rk_recentred = rk_epinow2_daily_carry_recentre_recentred(rk_context, rk_src_n_centre, rk_src_R, rk_dst_R, rk_week_effect, rk_n_params, rk_gp_on, rk_gp_type, rk_dst_gp_M, rk_carried);
-  if (rk_context.error) return rk_cpp::array<double>{};
-  return rk_recentred;
+  auto rk_result_value = ([&]() RK_CPP_INLINE_LAMBDA -> std::tuple<rk_cpp::array<double>, double> {
+  if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
+  if (rk_carried_length < 0) { rk_context.error = 1; return std::tuple<rk_cpp::array<double>, double>{}; }
+  if (static_cast<uint64_t>(rk_carried_length) > SIZE_MAX / sizeof(double) || ((rk_carried_length) != 0 && rk_carried_data == nullptr)) { rk_context.error = 1; return std::tuple<rk_cpp::array<double>, double>{}; }
+  auto rk_carried = rk_cpp::view<double>{rk_carried_data, rk_carried_length};
+  if (rk_src_R_length < 0) { rk_context.error = 1; return std::tuple<rk_cpp::array<double>, double>{}; }
+  if (static_cast<uint64_t>(rk_src_R_length) > SIZE_MAX / sizeof(double) || ((rk_src_R_length) != 0 && rk_src_R_data == nullptr)) { rk_context.error = 1; return std::tuple<rk_cpp::array<double>, double>{}; }
+  auto rk_src_R = rk_cpp::view<double>{rk_src_R_data, rk_src_R_length};
+  if (rk_dst_R_length < 0) { rk_context.error = 1; return std::tuple<rk_cpp::array<double>, double>{}; }
+  if (static_cast<uint64_t>(rk_dst_R_length) > SIZE_MAX / sizeof(double) || ((rk_dst_R_length) != 0 && rk_dst_R_data == nullptr)) { rk_context.error = 1; return std::tuple<rk_cpp::array<double>, double>{}; }
+  auto rk_dst_R = rk_cpp::view<double>{rk_dst_R_data, rk_dst_R_length};
+  auto rk_src_n_centre = rk_src_n_centre_value;
+  if (rk_dst_layout_length < 0) { rk_context.error = 1; return std::tuple<rk_cpp::array<double>, double>{}; }
+  if (static_cast<uint64_t>(rk_dst_layout_length) > SIZE_MAX / sizeof(int64_t) || ((rk_dst_layout_length) != 0 && rk_dst_layout_data == nullptr)) { rk_context.error = 1; return std::tuple<rk_cpp::array<double>, double>{}; }
+  auto rk_dst_layout = rk_cpp::view<int64_t>{rk_dst_layout_data, rk_dst_layout_length};
+  auto rk_rt_prior_lower = rk_rt_prior_lower_value;
+  auto rk_rt_prior_upper = rk_rt_prior_upper_value;
+  auto rk_shift = rk_shared_e9a10bee37483894284d56035a783f8887dcaa00d52e1f268d2f45dc534a5106(rk_context, rk_src_n_centre, rk_src_R, rk_dst_R);
+  if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
+  auto rk_position = rk_shared_a9fb7501c8391ad1619b95f8464a02cc29a4a51e558a2084df08130432e69f19(rk_context, rk_dst_layout);
+  if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
+  auto rk_coordinate = rk_shared_8560dc83832305fd23fe53ded53a0aeb6fe604c15250787e57867a8c97d26660(rk_context, rk_carried, rk_position, rk_shift, rk_rt_prior_lower, rk_rt_prior_upper);
+  if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
+  auto rk_log_jacobian = rk_shared_861d9bececacfe47400b2d9cc7e20d2f2e069b8c1b38b4a711da1f844ec275bd(rk_context, rk_rt_prior_lower, rk_rt_prior_upper, rk_carried, rk_position, rk_coordinate, rk_shift);
+  if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
+  auto rk_recentred = rk_shared_525cf6a7d311a63b7e8053a709fd73a97c843944cb7638209029da2f43ba4edb(rk_context, rk_carried, rk_coordinate, rk_position);
+  if (rk_context.error) return std::tuple<rk_cpp::array<double>, double>{};
+  return std::make_tuple(rk_recentred, rk_log_jacobian);
 }());
+  epinow2_daily_carry_recentre_outputs rk_pending{};
+  rk_pending.rk_recentred.data = rk_outputs->rk_recentred.data;
+  rk_pending.rk_recentred.capacity = rk_outputs->rk_recentred.capacity;
+  const int64_t rk_count_1 = rk_cpp::length(rk_context, std::get<0>(rk_result_value));
+  const bool rk_query_1 = rk_pending.rk_recentred.data == nullptr && rk_pending.rk_recentred.capacity == 0;
+  if (!rk_context.error && !rk_query_1 && (rk_pending.rk_recentred.capacity < rk_count_1 || (rk_count_1 != 0 && rk_pending.rk_recentred.data == nullptr))) rk_context.error = 6;
+  if (!rk_context.error && static_cast<uint64_t>(rk_count_1) > SIZE_MAX / sizeof(*rk_pending.rk_recentred.data)) rk_context.error = 8;
+  rk_pending.rk_recentred.length = rk_count_1;
+  rk_pending.rk_log_jacobian = std::get<1>(rk_result_value);
+  const rk_cpp::abi_span rk_spans[] = {{reinterpret_cast<uintptr_t>(rk_outputs), sizeof(*rk_outputs)}, {reinterpret_cast<uintptr_t>(rk_pending.rk_recentred.data), rk_query_1 ? 0 : static_cast<size_t>(rk_count_1) * sizeof(*rk_pending.rk_recentred.data)}};
+  if (!rk_context.error) for (size_t i = 0; i < sizeof(rk_spans) / sizeof(*rk_spans); ++i) {
+    if (!rk_cpp::abi_span_valid(rk_spans[i])) rk_context.error = 1;
+    for (size_t j = 0; j < i; ++j) if (rk_cpp::abi_overlap(rk_spans[i], rk_spans[j])) rk_context.error = 1;
+  }
+  auto rk_stage_1 = (!rk_query_1 && !rk_context.error) ? rk_cpp::abi_stage(rk_context, std::get<0>(rk_result_value), rk_pending.rk_recentred.data, rk_spans, sizeof(rk_spans) / sizeof(*rk_spans)) : decltype(rk_cpp::abi_stage(rk_context, std::get<0>(rk_result_value), rk_pending.rk_recentred.data, rk_spans, sizeof(rk_spans) / sizeof(*rk_spans))){};
   if (!rk_context.error) {
-    const int64_t n = rk_cpp::length(rk_context, rk_result_value);
-    if (rk_context.error) { /* no result is published */ }
-    else if (rk_result_data == nullptr && rk_result_capacity == 0) *rk_result_length = n;
-    else if (rk_result_capacity < n || rk_result_data == nullptr) rk_context.error = 6;
-    else { for (int64_t i = 0; i < n; ++i) rk_result_data[i] = rk_cpp::get(rk_context, rk_result_value, i + 1); *rk_result_length = n; }
+    if (!rk_query_1 && !rk_stage_1.in_place) for (int64_t i = 0; i < rk_count_1; ++i) rk_pending.rk_recentred.data[i] = rk_stage_1.data[i];
+    *rk_outputs = rk_pending;
   }
   rk_cpp::release(rk_context);
   return rk_context.error;
 }
-extern "C" int epinow2_daily_carry_recentre(const double* rk_carried_data, int64_t rk_carried_size, const double* rk_src_R_data, int64_t rk_src_R_size, const double* rk_dst_R_data, int64_t rk_dst_R_size, int64_t rk_src_n_centre, int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_dst_gp_M, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length) {
-  return epinow2_daily_carry_recentre_ws(nullptr, rk_carried_data, rk_carried_size, rk_src_R_data, rk_src_R_size, rk_dst_R_data, rk_dst_R_size, rk_src_n_centre, rk_week_effect, rk_n_params, rk_gp_on, rk_gp_type, rk_dst_gp_M, rk_result_data, rk_result_capacity, rk_result_length);
+extern "C" int epinow2_daily_carry_recentre_ws(rk_cpp_workspace* rk_workspace, const epinow2_daily_carry_recentre_inputs* rk_inputs, epinow2_daily_carry_recentre_outputs* rk_outputs) {
+  if (rk_inputs == nullptr || rk_outputs == nullptr) return 1;
+  if (rk_abi_overlap_epinow2_daily_carry_recentre_inputs(rk_outputs, *rk_inputs)) return 1;
+  return rk_epinow2_daily_carry_recentre_body(rk_workspace, rk_inputs->rk_carried.data, rk_inputs->rk_carried.length, rk_inputs->rk_src_R.data, rk_inputs->rk_src_R.length, rk_inputs->rk_dst_R.data, rk_inputs->rk_dst_R.length, rk_inputs->rk_src_n_centre, rk_inputs->rk_dst_layout.data, rk_inputs->rk_dst_layout.length, rk_inputs->rk_rt_prior_lower, rk_inputs->rk_rt_prior_upper, rk_outputs);
+}
+extern "C" int epinow2_daily_carry_recentre(const epinow2_daily_carry_recentre_inputs* rk_inputs, epinow2_daily_carry_recentre_outputs* rk_outputs) {
+  return epinow2_daily_carry_recentre_ws(nullptr, rk_inputs, rk_outputs);
 }
 extern "C" rk_cpp_workspace* epinow2_daily_carry_recentre_workspace_new(void) { return rk_cpp::workspace_new(); }
 extern "C" void epinow2_daily_carry_recentre_workspace_free(rk_cpp_workspace* rk_workspace) { rk_cpp::workspace_free(rk_workspace); }

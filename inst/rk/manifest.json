@@ -1,9 +1,10 @@
 {
   "input": "${input_dir}/epinow2.cpp",
-  "input_sha256": "bcf22c68e7145e006d9642876e4279bc2c85eae6f929113b269901e5198b0822",
+  "input_sha256": "eef159375a187ccaf979505a4b06b9527b0fe305c171f3569819c0b600f4fed7",
   "enzyme_plugin": "${enzyme_plugin_dir}/LLVMEnzyme-21.so",
-  "enzyme_plugin_sha256": "9f20d0a8eee92335596ed6a3f1154241a6d154a19b2c5c40bb8b8528269d1854",
+  "enzyme_plugin_sha256": "ef2835de8c7a51034fbd5de8f2444b7cc618cc149c6e1e27efec6e674030d17c",
   "enzyme_options": [],
+  "matvec_backend": "loop",
   "isystem": [
     "${BH}"
   ],
@@ -39,6 +40,7 @@
       "-fno-unroll-loops",
       "-fno-builtin-fmax",
       "-fno-builtin-fmin",
+      "-DRK_CPP_MATVEC_LOOP",
       "-ivfsoverlay",
       "${export}/include-overlay.json",
       "-isystem",
@@ -96,12 +98,12 @@
     "${export}"
   ],
   "artifacts": {
-    "translation-unit.ii": "b5d43b38c7aeb0119cacaf881290db78f23ee7fd9243af133214530677115fec",
-    "primal.ll": "88cd296b587ad888d66d134d816055dbf210c82474fa5751ededfcd041fce732",
-    "enzyme.ll": "3af62b8989c88c466c1e21843692fb1f729377a2d5ed3a91120880d5bec68b68",
-    "optimized.ll": "94e8ac9114657a1076dc601aa4fcb079a96a86049db304dd2397994904ccabba",
-    "kernel.c": "a03a13d010d1d37916d2269fd19a3e5c17084e6501cbd500d3a4972b53ecaeb1",
-    "kernel.h": "f856a79eb66a3cc6864ff7909df36e023950579be344c6cf9cd7042b0487eff2"
+    "translation-unit.ii": "f7824295faa9b88f42ca69b948e8b3be740cd033d7a4121c7aecb17577f4b881",
+    "primal.ll": "b2282e24e129458174c83d7b290a01792dc7eda19e7eae74529b9fb2f715a694",
+    "enzyme.ll": "41cd0e1f277cd1d95be802a6641f381270cac5b91c40c985657aae87905df225",
+    "optimized.ll": "722d54dfaf558d7abb5f6109551daf7335fd51cb46477c4589c7ecb93ad7fd87",
+    "kernel.c": "4e60b749155b6e379b18dca9640c6b5382a4bc23d243db325b13c7da81eadbd4",
+    "kernel.h": "78da9c4a6458de83cc4b1065dfc19c48fab22aa06c5fd7d61ff2dfef95fa5601"
   },
   "acceptance": "Source export only; numerical, error, ABI and platform checks are separate."
 }

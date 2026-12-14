@@ -3,18 +3,18 @@
   "package": "EpiNow2",
   "name": "rk",
   "reactivekernels": {
-    "version": "0.1.627",
+    "version": "0.1.704",
     "tools": {
-      "export.py": "3fcac733bb51d1f01ec7c36ec7ce713b7bf940fff0c073988b1efb04f210c85a",
+      "export.py": "9c498e00c396880993432a28854f455a2b3d3ccf30eb85d739eb41910dc633cf",
       "vendor.py": "6dd744a333a0193619d51fb0f483311352e5741d589a09330c4f80f0a78e91a6"
     },
-    "commit": "3f8ed2ec342cc5032b4f3286ab744c3a1f796303",
+    "commit": "fbc66da9a453bd4165f08b5c5890e937013fa340",
     "dirty": false
   },
   "export": {
-    "manifest_sha256": "a882b0a3cf358c4b1b96fda1b223b81f4c1298388abd455ff2228711d2b56635",
-    "input_sha256": "bcf22c68e7145e006d9642876e4279bc2c85eae6f929113b269901e5198b0822",
-    "enzyme_plugin_sha256": "9f20d0a8eee92335596ed6a3f1154241a6d154a19b2c5c40bb8b8528269d1854",
+    "manifest_sha256": "8c3d6b73dae52ee07ca781638db85e5848dd704ce9b0b3b8a17c6a34e4fb9940",
+    "input_sha256": "eef159375a187ccaf979505a4b06b9527b0fe305c171f3569819c0b600f4fed7",
+    "enzyme_plugin_sha256": "ef2835de8c7a51034fbd5de8f2444b7cc618cc149c6e1e27efec6e674030d17c",
     "versions": {
       "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: ${clang_dir}\n",
       "opt": "Ubuntu LLVM version 21.1.8\n  Optimized build.\n  Default target: x86_64-pc-linux-gnu\n  Host CPU: znver5\n",
@@ -26,12 +26,12 @@
       "cbe": "fae67893dc4e6e143620195c6c83ba2dd9b9a9a50b2e7d16f9da9156c4bb6c48"
     },
     "artifacts": {
-      "translation-unit.ii": "b5d43b38c7aeb0119cacaf881290db78f23ee7fd9243af133214530677115fec",
-      "primal.ll": "88cd296b587ad888d66d134d816055dbf210c82474fa5751ededfcd041fce732",
-      "enzyme.ll": "3af62b8989c88c466c1e21843692fb1f729377a2d5ed3a91120880d5bec68b68",
-      "optimized.ll": "94e8ac9114657a1076dc601aa4fcb079a96a86049db304dd2397994904ccabba",
-      "kernel.c": "a03a13d010d1d37916d2269fd19a3e5c17084e6501cbd500d3a4972b53ecaeb1",
-      "kernel.h": "f856a79eb66a3cc6864ff7909df36e023950579be344c6cf9cd7042b0487eff2"
+      "translation-unit.ii": "f7824295faa9b88f42ca69b948e8b3be740cd033d7a4121c7aecb17577f4b881",
+      "primal.ll": "b2282e24e129458174c83d7b290a01792dc7eda19e7eae74529b9fb2f715a694",
+      "enzyme.ll": "41cd0e1f277cd1d95be802a6641f381270cac5b91c40c985657aae87905df225",
+      "optimized.ll": "722d54dfaf558d7abb5f6109551daf7335fd51cb46477c4589c7ecb93ad7fd87",
+      "kernel.c": "4e60b749155b6e379b18dca9640c6b5382a4bc23d243db325b13c7da81eadbd4",
+      "kernel.h": "78da9c4a6458de83cc4b1065dfc19c48fab22aa06c5fd7d61ff2dfef95fa5601"
     }
   },
   "files": {
@@ -39,17 +39,22 @@
     "inst/rk/licences/Apache-2.0-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "inst/rk/licences/LLVM-CBE-LICENSE.txt": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
     "inst/rk/licences/ReactiveKernels-LICENSE.txt": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
-    "inst/rk/manifest.json": "dc95400d5e191505f304f814cd2898934bcd1a8ef92dbc2801a9909c608db832",
-    "src/rk_bindings.c": "e81869a7cc39427cec38c02f0d0523ef8fa13b6558de235af043fa6815c353cb",
-    "src/rk_exports.cpp": "482cd584eec9f867736633dedd692a3ec214fe3197f35d9eb3f04de1693ecb33",
-    "src/rk_kernel.c": "a03a13d010d1d37916d2269fd19a3e5c17084e6501cbd500d3a4972b53ecaeb1",
-    "src/rk_kernel.h": "f856a79eb66a3cc6864ff7909df36e023950579be344c6cf9cd7042b0487eff2"
+    "inst/rk/manifest.json": "6743289d9fe2fef4df28194ab20dda5df294a5241219659396fb1ca2a71054f1",
+    "src/rk_bindings.c": "db93be336c7c4f67ec0678c766e42bab3867ef98be9df9ee9fdb3f2c290d5a10",
+    "src/rk_exports.cpp": "b5a88c6830c899f37af2339b2f6cb5c8cc058a87fd2849956534ae484e2fbf45",
+    "src/rk_kernel.c": "4e60b749155b6e379b18dca9640c6b5382a4bc23d243db325b13c7da81eadbd4",
+    "src/rk_kernel.h": "78da9c4a6458de83cc4b1065dfc19c48fab22aa06c5fd7d61ff2dfef95fa5601"
   },
   "consumer": {
     "model": {
-      "path": "inst/dev/rk/generated/primary.jl",
-      "sha256": "da60514885968e317416b0c5eb4bdb89956248148977410b02ee0d55a2f9e8b4",
-      "last_commit": "2a6bc446ca34a034602f43dfbbaf37168ba763ee"
+      "path": "inst/dev/rk/generated/brm_models.jl",
+      "sha256": "33d646aaaf260e953b25607a0a14cf655bb0269811e60d83fc5f27252c3d39da",
+      "last_commit": "4ad2cdc6a074dea887b4b42e22d596022a12ba09"
+    },
+    "emitter": {
+      "path": "inst/dev/rk/evidence/brm/emit_cpp.jl",
+      "sha256": "f482b1680d270ed73e60f331d66892173fdcd8e56b3129fc864ff9dc1a50b22f",
+      "last_commit": "a36d21b216d3dfc4cbb76d8d26fa7ebcd8ca371b"
     },
     "programs": [
       {
@@ -58,12 +63,14 @@
       },
       {
         "name": "epinow2_secondary",
-        "bound_to": "incidence_negbin_scaled"
+        "bound_to": "incidence_poisson"
       }
     ],
-    "brm_commit": "8d7e30155f81299dc9009c6d3f0be2e7585d4f45",
-    "enzyme_jl_dogfood": "3974b26f308cc29aa979f12d0f9fcc0db44b8ac8",
-    "static_enzyme_plugin_sha256": "9f20d0a8eee92335596ed6a3f1154241a6d154a19b2c5c40bb8b8528269d1854",
-    "static_enzyme_plugin_commit": "9423ee9f5271d416ac2a9b4b555dc8f1e5091ad7"
+    "brm_commit": "dcb356003a8ab846fefa77a1124ca111ebb5b0af",
+    "rkppl_commit": "3ab017e69e899b2ec08d5d3f9f1621325dfbe725",
+    "stanblocks_commit": "e8750dd23b1d5af5e97a75c89170a969493081cf",
+    "enzyme_jl_dogfood": "0b1958ee91c595a01e94d7d53bb948f3726fc9ba",
+    "static_enzyme_plugin_sha256": "ef2835de8c7a51034fbd5de8f2444b7cc618cc149c6e1e27efec6e674030d17c",
+    "static_enzyme_plugin_commit": "105f4496809d24aacc6453dd5b578f568f1c4697"
   }
 }

@@ -158,10 +158,25 @@ static void *rk_r_buffer(int64_t n, size_t element) {
 /* A double vector is passed as R holds it; an integer one is converted. */
 static const double *rk_r_double_vector(SEXP x, const char *name, const char *entry,
                                         int64_t *n, int *protections) {
-    rk_r_numeric(x, name, entry);
+    (void)protections; rk_r_numeric(x, name, entry);
     *n = rk_r_length(x, sizeof(double), name, entry);
-    SEXP value = PROTECT(Rf_coerceVector(x, REALSXP)); ++*protections;
-    return *n ? REAL(value) : NULL;
+    /* Input objects remain rooted by the .Call arguments. Converted leaves
+       use call storage, so a ragged input needs no PROTECT slot per row. */
+    if (TYPEOF(x) == REALSXP) return *n ? REAL(x) : NULL;
+    double *out = (double *)rk_r_buffer(*n, sizeof(double));
+    for (R_xlen_t j = 0; j < *n; ++j) out[j] = rk_r_double_element(x, j);
+    return out;
+}
+#endif
+#ifndef RK_R_INT64_VECTOR_DEFINED
+#define RK_R_INT64_VECTOR_DEFINED
+static const int64_t *rk_r_int64_vector(SEXP x, const char *name, const char *entry,
+                                        int64_t *n, int *protections) {
+    (void)protections; rk_r_numeric(x, name, entry);
+    *n = rk_r_length(x, sizeof(int64_t), name, entry);
+    int64_t *out = (int64_t *)rk_r_buffer(*n, sizeof(int64_t));
+    for (R_xlen_t j = 0; j < *n; ++j) out[j] = rk_r_int64_element(x, j, name, entry);
+    return out;
 }
 #endif
 #ifndef RK_R_STATUS_DEFINED
@@ -213,8 +228,8 @@ typedef struct rk_cpp_workspace rk_cpp_workspace;
 #ifdef __cplusplus
 extern "C" {
 #endif
-int epinow2_coordinate_layout(int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t rk_estimate_r, int64_t rk_bp_n, int64_t rk_n_delay_params, int64_t rk_n_delay_np_est, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
-int epinow2_coordinate_layout_ws(rk_cpp_workspace* rk_workspace, int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t rk_estimate_r, int64_t rk_bp_n, int64_t rk_n_delay_params, int64_t rk_n_delay_np_est, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
+int epinow2_coordinate_layout(int64_t rk_week_effect, int64_t rk_delay_params_free_length, int64_t rk_delay_params_pos_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_np_est_raw_length, int64_t rk_params_length, int64_t rk_n_rt, int64_t rk_n_bp_sd, int64_t rk_bp_n, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
+int epinow2_coordinate_layout_ws(rk_cpp_workspace* rk_workspace, int64_t rk_week_effect, int64_t rk_delay_params_free_length, int64_t rk_delay_params_pos_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_np_est_raw_length, int64_t rk_params_length, int64_t rk_n_rt, int64_t rk_n_bp_sd, int64_t rk_bp_n, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_gp_M, int64_t* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
 rk_cpp_workspace* epinow2_coordinate_layout_workspace_new(void);
 void epinow2_coordinate_layout_workspace_free(rk_cpp_workspace* rk_workspace);
 #ifdef __cplusplus
@@ -230,28 +245,36 @@ static rk_cpp_workspace *rk_r_epinow2_coordinate_layout_workspace(void) {
 typedef struct {
     int64_t rk_0;
     int64_t rk_1;
-    bool rk_2;
+    int64_t rk_2;
     int64_t rk_3;
     int64_t rk_4;
     int64_t rk_5;
     int64_t rk_6;
     int64_t rk_7;
     int64_t rk_8;
+    int64_t rk_9;
+    bool rk_10;
+    int64_t rk_11;
+    int64_t rk_12;
 } rk_r_epinow2_coordinate_layout_inputs;
 static void rk_r_epinow2_coordinate_layout_read(SEXP inputs, rk_r_epinow2_coordinate_layout_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"week_effect", "n_params", "gp_on", "gp_type", "gp_M", "estimate_r", "bp_n", "n_delay_params", "n_delay_np_est"};
-    static const int rk_in_order[] = {6, 5, 4, 2, 3, 8, 7, 1, 0};
-    SEXP rk_in[9];
-    rk_r_inputs(inputs, 9, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_coordinate_layout");
+    static const char *const rk_in_keys[] = {"week_effect", "delay_params_free_length", "delay_params_pos_length", "delay_params_flat_length", "delay_params_bvn_z_length", "delay_np_est_raw_length", "params_length", "n_rt", "n_bp_sd", "bp_n", "gp_on", "gp_type", "gp_M"};
+    static const int rk_in_order[] = {9, 5, 4, 3, 1, 2, 12, 10, 11, 8, 7, 6, 0};
+    SEXP rk_in[13];
+    rk_r_inputs(inputs, 13, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_coordinate_layout");
     a->rk_0 = rk_r_int64(rk_in[0], "week_effect", "epinow2_coordinate_layout");
-    a->rk_1 = rk_r_int64(rk_in[1], "n_params", "epinow2_coordinate_layout");
-    a->rk_2 = rk_r_bool(rk_in[2], "gp_on", "epinow2_coordinate_layout");
-    a->rk_3 = rk_r_int64(rk_in[3], "gp_type", "epinow2_coordinate_layout");
-    a->rk_4 = rk_r_int64(rk_in[4], "gp_M", "epinow2_coordinate_layout");
-    a->rk_5 = rk_r_int64(rk_in[5], "estimate_r", "epinow2_coordinate_layout");
-    a->rk_6 = rk_r_int64(rk_in[6], "bp_n", "epinow2_coordinate_layout");
-    a->rk_7 = rk_r_int64(rk_in[7], "n_delay_params", "epinow2_coordinate_layout");
-    a->rk_8 = rk_r_int64(rk_in[8], "n_delay_np_est", "epinow2_coordinate_layout");
+    a->rk_1 = rk_r_int64(rk_in[1], "delay_params_free_length", "epinow2_coordinate_layout");
+    a->rk_2 = rk_r_int64(rk_in[2], "delay_params_pos_length", "epinow2_coordinate_layout");
+    a->rk_3 = rk_r_int64(rk_in[3], "delay_params_flat_length", "epinow2_coordinate_layout");
+    a->rk_4 = rk_r_int64(rk_in[4], "delay_params_bvn_z_length", "epinow2_coordinate_layout");
+    a->rk_5 = rk_r_int64(rk_in[5], "delay_np_est_raw_length", "epinow2_coordinate_layout");
+    a->rk_6 = rk_r_int64(rk_in[6], "params_length", "epinow2_coordinate_layout");
+    a->rk_7 = rk_r_int64(rk_in[7], "n_rt", "epinow2_coordinate_layout");
+    a->rk_8 = rk_r_int64(rk_in[8], "n_bp_sd", "epinow2_coordinate_layout");
+    a->rk_9 = rk_r_int64(rk_in[9], "bp_n", "epinow2_coordinate_layout");
+    a->rk_10 = rk_r_bool(rk_in[10], "gp_on", "epinow2_coordinate_layout");
+    a->rk_11 = rk_r_int64(rk_in[11], "gp_type", "epinow2_coordinate_layout");
+    a->rk_12 = rk_r_int64(rk_in[12], "gp_M", "epinow2_coordinate_layout");
 }
 SEXP rk_r_epinow2_coordinate_layout(SEXP inputs) {
     int protections = 0;
@@ -265,15 +288,15 @@ SEXP rk_r_epinow2_coordinate_layout(SEXP inputs) {
         R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_coordinate_layout");
         (void)length;
         buffer = (int64_t *)rk_r_buffer(c, sizeof(int64_t));
-        status = epinow2_coordinate_layout_ws(rk_r_epinow2_coordinate_layout_workspace(), a.rk_0, a.rk_1, a.rk_2, a.rk_3, a.rk_4, a.rk_5, a.rk_6, a.rk_7, a.rk_8, buffer, c, &filled);
+        status = epinow2_coordinate_layout_ws(rk_r_epinow2_coordinate_layout_workspace(), a.rk_0, a.rk_1, a.rk_2, a.rk_3, a.rk_4, a.rk_5, a.rk_6, a.rk_7, a.rk_8, a.rk_9, a.rk_10, a.rk_11, a.rk_12, buffer, c, &filled);
         if (status != 6) rk_r_status(status, "epinow2_coordinate_layout");
         n = filled;
     }
     if (status == 6) {
-        rk_r_status(epinow2_coordinate_layout_ws(rk_r_epinow2_coordinate_layout_workspace(), a.rk_0, a.rk_1, a.rk_2, a.rk_3, a.rk_4, a.rk_5, a.rk_6, a.rk_7, a.rk_8, NULL, 0, &n), "epinow2_coordinate_layout");
+        rk_r_status(epinow2_coordinate_layout_ws(rk_r_epinow2_coordinate_layout_workspace(), a.rk_0, a.rk_1, a.rk_2, a.rk_3, a.rk_4, a.rk_5, a.rk_6, a.rk_7, a.rk_8, a.rk_9, a.rk_10, a.rk_11, a.rk_12, NULL, 0, &n), "epinow2_coordinate_layout");
         R_xlen_t length = rk_r_result_length(n, sizeof(int64_t), "epinow2_coordinate_layout");
         buffer = (int64_t *)rk_r_buffer(n, sizeof(int64_t));
-        if (length) { rk_r_status(epinow2_coordinate_layout_ws(rk_r_epinow2_coordinate_layout_workspace(), a.rk_0, a.rk_1, a.rk_2, a.rk_3, a.rk_4, a.rk_5, a.rk_6, a.rk_7, a.rk_8, buffer, n, &filled), "epinow2_coordinate_layout"); n = filled; }
+        if (length) { rk_r_status(epinow2_coordinate_layout_ws(rk_r_epinow2_coordinate_layout_workspace(), a.rk_0, a.rk_1, a.rk_2, a.rk_3, a.rk_4, a.rk_5, a.rk_6, a.rk_7, a.rk_8, a.rk_9, a.rk_10, a.rk_11, a.rk_12, buffer, n, &filled), "epinow2_coordinate_layout"); n = filled; }
     }
     rk_r_epinow2_coordinate_layout_capacity = n;
     SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)n))); ++protections;
@@ -297,32 +320,27 @@ typedef struct epinow2_daily_carry_rotation_inputs_rk_new_normals {
   const double* data;
   int64_t length;
 } epinow2_daily_carry_rotation_inputs_rk_new_normals;
+typedef struct epinow2_daily_carry_rotation_inputs_rk_src_layout {
+  const int64_t* data;
+  int64_t length;
+} epinow2_daily_carry_rotation_inputs_rk_src_layout;
+typedef struct epinow2_daily_carry_rotation_inputs_rk_dst_layout {
+  const int64_t* data;
+  int64_t length;
+} epinow2_daily_carry_rotation_inputs_rk_dst_layout;
 typedef struct epinow2_daily_carry_rotation_inputs {
   epinow2_daily_carry_rotation_inputs_rk_unconstrained rk_unconstrained;
   epinow2_daily_carry_rotation_inputs_rk_new_normals rk_new_normals;
-  int64_t rk_week_effect;
-  int64_t rk_n_params;
+  epinow2_daily_carry_rotation_inputs_rk_src_layout rk_src_layout;
+  epinow2_daily_carry_rotation_inputs_rk_dst_layout rk_dst_layout;
   bool rk_gp_on;
   int64_t rk_gp_type;
-  int64_t rk_estimate_r;
-  bool rk_gp_stationary;
-  bool rk_gp_future_fixed;
-  int64_t rk_seeding_time;
-  int64_t rk_gp_fixed_from;
-  int64_t rk_n_delay_params;
-  int64_t rk_n_delay_np_est;
   double rk_bp_prior_sd;
   int64_t rk_max_terms;
-  int64_t rk_src_gp_M;
+  int64_t rk_src_gp_dim;
   double rk_src_gp_L;
-  int64_t rk_src_n_time;
-  int64_t rk_src_n_centre;
-  int64_t rk_src_bp_n;
-  int64_t rk_dst_gp_M;
+  int64_t rk_dst_gp_dim;
   double rk_dst_gp_L;
-  int64_t rk_dst_n_time;
-  int64_t rk_dst_n_centre;
-  int64_t rk_dst_bp_n;
 } epinow2_daily_carry_rotation_inputs;
 typedef struct epinow2_daily_carry_rotation_outputs_rk_carried {
   double* data;
@@ -350,35 +368,22 @@ static rk_cpp_workspace *rk_r_epinow2_daily_carry_rotation_workspace(void) {
     return workspace;
 }
 static void rk_r_epinow2_daily_carry_rotation_read(SEXP inputs, epinow2_daily_carry_rotation_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"unconstrained", "new_normals", "week_effect", "n_params", "gp_on", "gp_type", "estimate_r", "gp_stationary", "gp_future_fixed", "seeding_time", "gp_fixed_from", "n_delay_params", "n_delay_np_est", "bp_prior_sd", "max_terms", "src_gp_M", "src_gp_L", "src_n_time", "src_n_centre", "src_bp_n", "dst_gp_M", "dst_gp_L", "dst_n_time", "dst_n_centre", "dst_bp_n"};
-    static const int rk_in_order[] = {13, 24, 21, 20, 23, 22, 6, 10, 8, 4, 7, 5, 14, 12, 11, 3, 1, 9, 19, 16, 15, 18, 17, 0, 2};
-    SEXP rk_in[25];
-    rk_r_inputs(inputs, 25, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_daily_carry_rotation");
+    static const char *const rk_in_keys[] = {"unconstrained", "new_normals", "src_layout", "dst_layout", "gp_on", "gp_type", "bp_prior_sd", "max_terms", "src_gp_dim", "src_gp_L", "dst_gp_dim", "dst_gp_L"};
+    static const int rk_in_order[] = {6, 11, 10, 3, 4, 5, 7, 1, 9, 8, 2, 0};
+    SEXP rk_in[12];
+    rk_r_inputs(inputs, 12, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_daily_carry_rotation");
     a->rk_unconstrained.data = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_daily_carry_rotation", &a->rk_unconstrained.length, protections);
     a->rk_new_normals.data = rk_r_double_vector(rk_in[1], "new_normals", "epinow2_daily_carry_rotation", &a->rk_new_normals.length, protections);
-    a->rk_week_effect = rk_r_int64(rk_in[2], "week_effect", "epinow2_daily_carry_rotation");
-    a->rk_n_params = rk_r_int64(rk_in[3], "n_params", "epinow2_daily_carry_rotation");
+    a->rk_src_layout.data = rk_r_int64_vector(rk_in[2], "src_layout", "epinow2_daily_carry_rotation", &a->rk_src_layout.length, protections);
+    a->rk_dst_layout.data = rk_r_int64_vector(rk_in[3], "dst_layout", "epinow2_daily_carry_rotation", &a->rk_dst_layout.length, protections);
     a->rk_gp_on = rk_r_bool(rk_in[4], "gp_on", "epinow2_daily_carry_rotation");
     a->rk_gp_type = rk_r_int64(rk_in[5], "gp_type", "epinow2_daily_carry_rotation");
-    a->rk_estimate_r = rk_r_int64(rk_in[6], "estimate_r", "epinow2_daily_carry_rotation");
-    a->rk_gp_stationary = rk_r_bool(rk_in[7], "gp_stationary", "epinow2_daily_carry_rotation");
-    a->rk_gp_future_fixed = rk_r_bool(rk_in[8], "gp_future_fixed", "epinow2_daily_carry_rotation");
-    a->rk_seeding_time = rk_r_int64(rk_in[9], "seeding_time", "epinow2_daily_carry_rotation");
-    a->rk_gp_fixed_from = rk_r_int64(rk_in[10], "gp_fixed_from", "epinow2_daily_carry_rotation");
-    a->rk_n_delay_params = rk_r_int64(rk_in[11], "n_delay_params", "epinow2_daily_carry_rotation");
-    a->rk_n_delay_np_est = rk_r_int64(rk_in[12], "n_delay_np_est", "epinow2_daily_carry_rotation");
-    a->rk_bp_prior_sd = rk_r_double(rk_in[13], "bp_prior_sd", "epinow2_daily_carry_rotation");
-    a->rk_max_terms = rk_r_int64(rk_in[14], "max_terms", "epinow2_daily_carry_rotation");
-    a->rk_src_gp_M = rk_r_int64(rk_in[15], "src_gp_M", "epinow2_daily_carry_rotation");
-    a->rk_src_gp_L = rk_r_double(rk_in[16], "src_gp_L", "epinow2_daily_carry_rotation");
-    a->rk_src_n_time = rk_r_int64(rk_in[17], "src_n_time", "epinow2_daily_carry_rotation");
-    a->rk_src_n_centre = rk_r_int64(rk_in[18], "src_n_centre", "epinow2_daily_carry_rotation");
-    a->rk_src_bp_n = rk_r_int64(rk_in[19], "src_bp_n", "epinow2_daily_carry_rotation");
-    a->rk_dst_gp_M = rk_r_int64(rk_in[20], "dst_gp_M", "epinow2_daily_carry_rotation");
-    a->rk_dst_gp_L = rk_r_double(rk_in[21], "dst_gp_L", "epinow2_daily_carry_rotation");
-    a->rk_dst_n_time = rk_r_int64(rk_in[22], "dst_n_time", "epinow2_daily_carry_rotation");
-    a->rk_dst_n_centre = rk_r_int64(rk_in[23], "dst_n_centre", "epinow2_daily_carry_rotation");
-    a->rk_dst_bp_n = rk_r_int64(rk_in[24], "dst_bp_n", "epinow2_daily_carry_rotation");
+    a->rk_bp_prior_sd = rk_r_double(rk_in[6], "bp_prior_sd", "epinow2_daily_carry_rotation");
+    a->rk_max_terms = rk_r_int64(rk_in[7], "max_terms", "epinow2_daily_carry_rotation");
+    a->rk_src_gp_dim = rk_r_int64(rk_in[8], "src_gp_dim", "epinow2_daily_carry_rotation");
+    a->rk_src_gp_L = rk_r_double(rk_in[9], "src_gp_L", "epinow2_daily_carry_rotation");
+    a->rk_dst_gp_dim = rk_r_int64(rk_in[10], "dst_gp_dim", "epinow2_daily_carry_rotation");
+    a->rk_dst_gp_L = rk_r_double(rk_in[11], "dst_gp_L", "epinow2_daily_carry_rotation");
 }
 static int64_t rk_r_epinow2_daily_carry_rotation_sizes[1];
 static int rk_r_epinow2_daily_carry_rotation_sized = 0;
@@ -418,13 +423,13 @@ SEXP rk_r_epinow2_daily_carry_rotation(SEXP inputs) {
     rk_r_status(status, "epinow2_daily_carry_rotation");
     rk_r_epinow2_daily_carry_rotation_measure(&rk_r_record_out, rk_r_epinow2_daily_carry_rotation_sizes);
     rk_r_epinow2_daily_carry_rotation_sized = 1;
-    SEXP rk_v74 = rk_keep[0];
-    if (XLENGTH(rk_v74) != (R_xlen_t)rk_r_record_out.rk_carried.length) { rk_v74 = PROTECT(Rf_xlengthgets(rk_v74, (R_xlen_t)rk_r_record_out.rk_carried.length)); ++protections; }
-    SEXP rk_v76 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_log_new)); ++protections;
+    SEXP rk_v61 = rk_keep[0];
+    if (XLENGTH(rk_v61) != (R_xlen_t)rk_r_record_out.rk_carried.length) { rk_v61 = PROTECT(Rf_xlengthgets(rk_v61, (R_xlen_t)rk_r_record_out.rk_carried.length)); ++protections; }
+    SEXP rk_v63 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_log_new)); ++protections;
     static const char *const result_labels[] = {"carried", "log_new"};
     SEXP result = rk_r_named_list(2, result_labels, &protections);
-    SET_VECTOR_ELT(result, 0, rk_v74);
-    SET_VECTOR_ELT(result, 1, rk_v76);
+    SET_VECTOR_ELT(result, 0, rk_v61);
+    SET_VECTOR_ELT(result, 1, rk_v63);
     UNPROTECT(protections);
     return result;
 }
@@ -436,75 +441,114 @@ SEXP rk_r_epinow2_daily_carry_rotation(SEXP inputs) {
 #define RK_CPP_WORKSPACE_TYPEDEF
 typedef struct rk_cpp_workspace rk_cpp_workspace;
 #endif
-
+typedef struct epinow2_daily_carry_recentre_inputs_rk_carried {
+  const double* data;
+  int64_t length;
+} epinow2_daily_carry_recentre_inputs_rk_carried;
+typedef struct epinow2_daily_carry_recentre_inputs_rk_src_R {
+  const double* data;
+  int64_t length;
+} epinow2_daily_carry_recentre_inputs_rk_src_R;
+typedef struct epinow2_daily_carry_recentre_inputs_rk_dst_R {
+  const double* data;
+  int64_t length;
+} epinow2_daily_carry_recentre_inputs_rk_dst_R;
+typedef struct epinow2_daily_carry_recentre_inputs_rk_dst_layout {
+  const int64_t* data;
+  int64_t length;
+} epinow2_daily_carry_recentre_inputs_rk_dst_layout;
+typedef struct epinow2_daily_carry_recentre_inputs {
+  epinow2_daily_carry_recentre_inputs_rk_carried rk_carried;
+  epinow2_daily_carry_recentre_inputs_rk_src_R rk_src_R;
+  epinow2_daily_carry_recentre_inputs_rk_dst_R rk_dst_R;
+  int64_t rk_src_n_centre;
+  epinow2_daily_carry_recentre_inputs_rk_dst_layout rk_dst_layout;
+  double rk_rt_prior_lower;
+  double rk_rt_prior_upper;
+} epinow2_daily_carry_recentre_inputs;
+typedef struct epinow2_daily_carry_recentre_outputs_rk_recentred {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_daily_carry_recentre_outputs_rk_recentred;
+typedef struct epinow2_daily_carry_recentre_outputs {
+  epinow2_daily_carry_recentre_outputs_rk_recentred rk_recentred;
+  double rk_log_jacobian;
+} epinow2_daily_carry_recentre_outputs;
 #ifdef __cplusplus
 extern "C" {
 #endif
-int epinow2_daily_carry_recentre(const double* rk_carried_data, int64_t rk_carried_size, const double* rk_src_R_data, int64_t rk_src_R_size, const double* rk_dst_R_data, int64_t rk_dst_R_size, int64_t rk_src_n_centre, int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_dst_gp_M, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
-int epinow2_daily_carry_recentre_ws(rk_cpp_workspace* rk_workspace, const double* rk_carried_data, int64_t rk_carried_size, const double* rk_src_R_data, int64_t rk_src_R_size, const double* rk_dst_R_data, int64_t rk_dst_R_size, int64_t rk_src_n_centre, int64_t rk_week_effect, int64_t rk_n_params, bool rk_gp_on, int64_t rk_gp_type, int64_t rk_dst_gp_M, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
+int epinow2_daily_carry_recentre(const epinow2_daily_carry_recentre_inputs* rk_inputs, epinow2_daily_carry_recentre_outputs* rk_outputs);
+int epinow2_daily_carry_recentre_ws(rk_cpp_workspace* rk_workspace, const epinow2_daily_carry_recentre_inputs* rk_inputs, epinow2_daily_carry_recentre_outputs* rk_outputs);
 rk_cpp_workspace* epinow2_daily_carry_recentre_workspace_new(void);
 void epinow2_daily_carry_recentre_workspace_free(rk_cpp_workspace* rk_workspace);
 #ifdef __cplusplus
 }
 #endif
 #endif
-static int64_t rk_r_epinow2_daily_carry_recentre_capacity = -1;
 static rk_cpp_workspace *rk_r_epinow2_daily_carry_recentre_workspace(void) {
     static rk_cpp_workspace *workspace = NULL;
     if (workspace == NULL) workspace = epinow2_daily_carry_recentre_workspace_new();
     return workspace;
 }
-typedef struct {
-    const double *rk_0; int64_t rk_0_n;
-    const double *rk_1; int64_t rk_1_n;
-    const double *rk_2; int64_t rk_2_n;
-    int64_t rk_3;
-    int64_t rk_4;
-    int64_t rk_5;
-    bool rk_6;
-    int64_t rk_7;
-    int64_t rk_8;
-} rk_r_epinow2_daily_carry_recentre_inputs;
-static void rk_r_epinow2_daily_carry_recentre_read(SEXP inputs, rk_r_epinow2_daily_carry_recentre_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"carried", "src_R", "dst_R", "src_n_centre", "week_effect", "n_params", "gp_on", "gp_type", "dst_gp_M"};
-    static const int rk_in_order[] = {0, 2, 8, 6, 7, 5, 1, 3, 4};
-    SEXP rk_in[9];
-    rk_r_inputs(inputs, 9, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_daily_carry_recentre");
-    a->rk_0 = rk_r_double_vector(rk_in[0], "carried", "epinow2_daily_carry_recentre", &a->rk_0_n, protections);
-    a->rk_1 = rk_r_double_vector(rk_in[1], "src_R", "epinow2_daily_carry_recentre", &a->rk_1_n, protections);
-    a->rk_2 = rk_r_double_vector(rk_in[2], "dst_R", "epinow2_daily_carry_recentre", &a->rk_2_n, protections);
-    a->rk_3 = rk_r_int64(rk_in[3], "src_n_centre", "epinow2_daily_carry_recentre");
-    a->rk_4 = rk_r_int64(rk_in[4], "week_effect", "epinow2_daily_carry_recentre");
-    a->rk_5 = rk_r_int64(rk_in[5], "n_params", "epinow2_daily_carry_recentre");
-    a->rk_6 = rk_r_bool(rk_in[6], "gp_on", "epinow2_daily_carry_recentre");
-    a->rk_7 = rk_r_int64(rk_in[7], "gp_type", "epinow2_daily_carry_recentre");
-    a->rk_8 = rk_r_int64(rk_in[8], "dst_gp_M", "epinow2_daily_carry_recentre");
+static void rk_r_epinow2_daily_carry_recentre_read(SEXP inputs, epinow2_daily_carry_recentre_inputs *a, int *protections) {
+    static const char *const rk_in_keys[] = {"carried", "src_R", "dst_R", "src_n_centre", "dst_layout", "rt_prior_lower", "rt_prior_upper"};
+    static const int rk_in_order[] = {0, 2, 4, 5, 6, 1, 3};
+    SEXP rk_in[7];
+    rk_r_inputs(inputs, 7, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_daily_carry_recentre");
+    a->rk_carried.data = rk_r_double_vector(rk_in[0], "carried", "epinow2_daily_carry_recentre", &a->rk_carried.length, protections);
+    a->rk_src_R.data = rk_r_double_vector(rk_in[1], "src_R", "epinow2_daily_carry_recentre", &a->rk_src_R.length, protections);
+    a->rk_dst_R.data = rk_r_double_vector(rk_in[2], "dst_R", "epinow2_daily_carry_recentre", &a->rk_dst_R.length, protections);
+    a->rk_src_n_centre = rk_r_int64(rk_in[3], "src_n_centre", "epinow2_daily_carry_recentre");
+    a->rk_dst_layout.data = rk_r_int64_vector(rk_in[4], "dst_layout", "epinow2_daily_carry_recentre", &a->rk_dst_layout.length, protections);
+    a->rk_rt_prior_lower = rk_r_double(rk_in[5], "rt_prior_lower", "epinow2_daily_carry_recentre");
+    a->rk_rt_prior_upper = rk_r_double(rk_in[6], "rt_prior_upper", "epinow2_daily_carry_recentre");
+}
+static int64_t rk_r_epinow2_daily_carry_recentre_sizes[1];
+static int rk_r_epinow2_daily_carry_recentre_sized = 0;
+static void rk_r_epinow2_daily_carry_recentre_buffers(epinow2_daily_carry_recentre_outputs *o, const int64_t *sizes, SEXP *keep, int *protections) {
+    memset(o, 0, sizeof *o);
+    {
+        int64_t c = sizes[0] > 0 ? sizes[0] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_daily_carry_recentre");
+        keep[0] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_recentred.data = REAL(keep[0]);
+        o->rk_recentred.capacity = c;
+    }
+}
+static void rk_r_epinow2_daily_carry_recentre_measure(const epinow2_daily_carry_recentre_outputs *o, int64_t *sizes) {
+    sizes[0] = o->rk_recentred.length;
 }
 SEXP rk_r_epinow2_daily_carry_recentre(SEXP inputs) {
     int protections = 0;
-    rk_r_epinow2_daily_carry_recentre_inputs a;
-    rk_r_epinow2_daily_carry_recentre_read(inputs, &a, &protections);
-    int64_t n = 0, filled = 0;
+    epinow2_daily_carry_recentre_inputs rk_r_record_in;
+    memset(&rk_r_record_in, 0, sizeof rk_r_record_in);
+    rk_r_epinow2_daily_carry_recentre_read(inputs, &rk_r_record_in, &protections);
+    epinow2_daily_carry_recentre_outputs rk_r_record_out;
+    SEXP rk_keep[1];
     int status = 6;
-    SEXP result = R_NilValue;
-    if (rk_r_epinow2_daily_carry_recentre_capacity >= 0) {
-        int64_t c = rk_r_epinow2_daily_carry_recentre_capacity > 0 ? rk_r_epinow2_daily_carry_recentre_capacity : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_daily_carry_recentre");
-        result = PROTECT(Rf_allocVector(REALSXP, length)); ++protections;
-        status = epinow2_daily_carry_recentre_ws(rk_r_epinow2_daily_carry_recentre_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_1_n, a.rk_2, a.rk_2_n, a.rk_3, a.rk_4, a.rk_5, a.rk_6, a.rk_7, a.rk_8, REAL(result), c, &filled);
-        if (status != 6) rk_r_status(status, "epinow2_daily_carry_recentre");
-        n = filled;
+    if (rk_r_epinow2_daily_carry_recentre_sized) {
+        rk_r_epinow2_daily_carry_recentre_buffers(&rk_r_record_out, rk_r_epinow2_daily_carry_recentre_sizes, rk_keep, &protections);
+        status = epinow2_daily_carry_recentre_ws(rk_r_epinow2_daily_carry_recentre_workspace(), &rk_r_record_in, &rk_r_record_out);
     }
     if (status == 6) {
-        rk_r_status(epinow2_daily_carry_recentre_ws(rk_r_epinow2_daily_carry_recentre_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_1_n, a.rk_2, a.rk_2_n, a.rk_3, a.rk_4, a.rk_5, a.rk_6, a.rk_7, a.rk_8, NULL, 0, &n), "epinow2_daily_carry_recentre");
-        R_xlen_t length = rk_r_result_length(n, sizeof(double), "epinow2_daily_carry_recentre");
-        result = PROTECT(Rf_allocVector(REALSXP, length)); ++protections;
-        if (length) { rk_r_status(epinow2_daily_carry_recentre_ws(rk_r_epinow2_daily_carry_recentre_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_1_n, a.rk_2, a.rk_2_n, a.rk_3, a.rk_4, a.rk_5, a.rk_6, a.rk_7, a.rk_8, REAL(result), n, &filled), "epinow2_daily_carry_recentre"); n = filled; }
+        int64_t sizes[1];
+        memset(&rk_r_record_out, 0, sizeof rk_r_record_out);
+        rk_r_status(epinow2_daily_carry_recentre_ws(rk_r_epinow2_daily_carry_recentre_workspace(), &rk_r_record_in, &rk_r_record_out), "epinow2_daily_carry_recentre");
+        rk_r_epinow2_daily_carry_recentre_measure(&rk_r_record_out, sizes);
+        rk_r_epinow2_daily_carry_recentre_buffers(&rk_r_record_out, sizes, rk_keep, &protections);
+        status = epinow2_daily_carry_recentre_ws(rk_r_epinow2_daily_carry_recentre_workspace(), &rk_r_record_in, &rk_r_record_out);
     }
-    rk_r_epinow2_daily_carry_recentre_capacity = n;
-    if (XLENGTH(result) != (R_xlen_t)n) {
-        result = PROTECT(Rf_xlengthgets(result, (R_xlen_t)n)); ++protections;
-    }
+    rk_r_status(status, "epinow2_daily_carry_recentre");
+    rk_r_epinow2_daily_carry_recentre_measure(&rk_r_record_out, rk_r_epinow2_daily_carry_recentre_sizes);
+    rk_r_epinow2_daily_carry_recentre_sized = 1;
+    SEXP rk_v56 = rk_keep[0];
+    if (XLENGTH(rk_v56) != (R_xlen_t)rk_r_record_out.rk_recentred.length) { rk_v56 = PROTECT(Rf_xlengthgets(rk_v56, (R_xlen_t)rk_r_record_out.rk_recentred.length)); ++protections; }
+    SEXP rk_v58 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_log_jacobian)); ++protections;
+    static const char *const result_labels[] = {"recentred", "log_jacobian"};
+    SEXP result = rk_r_named_list(2, result_labels, &protections);
+    SET_VECTOR_ELT(result, 0, rk_v56);
+    SET_VECTOR_ELT(result, 1, rk_v58);
     UNPROTECT(protections);
     return result;
 }
