@@ -8,6 +8,9 @@ using JSON
 encode(x::AbstractFloat) = isfinite(x) ? x : string(x)
 encode(x::Union{Integer, Bool}) = x
 encode(x::AbstractVector) = map(encode, x)
+# The form the generated JavaScript bindings take, by column.
+encode(x::AbstractMatrix) = (; data = encode(vec(x)), rows = size(x, 1),
+    cols = size(x, 2))
 encode(x::NamedTuple) = Dict(string(k) => encode(v) for (k, v) in pairs(x))
 
 function compiled_point(pt, unconstrained, stan_value, stan_gradient,

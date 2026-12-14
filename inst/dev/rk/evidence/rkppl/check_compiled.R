@@ -49,6 +49,9 @@ names(native) <- vapply(native, `[[`, "", "name")
 
 number <- function(x) {
   if (is.logical(x)) return(x)
+  if (setequal(names(x), c("data", "rows", "cols"))) {
+    return(matrix(number(x$data), x$rows, x$cols))
+  }
   if (is.list(x)) return(vapply(x, function(e) as.numeric(e), 0.0))
   as.numeric(x)
 }
