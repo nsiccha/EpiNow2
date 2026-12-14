@@ -167,19 +167,21 @@ check_density <- function(group, point, inputs, kept, map_old) {
   out
 }
 
-# Each trajectory the oracle has at one point.
+# Each trajectory the oracle has at one point. A combined entry runs at every
+# point, so that it must succeed where the oracle has no trajectory too.
 check_trajectories <- function(group, point, inputs) {
   differences <- list()
   available <- intersect(names(point$cuts), cuts)
-  if (!length(available)) {
-    return(differences)
-  }
   if (combined) {
     values <- call_entry(paths, inputs)
     if (secondary) {
       values <- list(secondary = values)
     }
-  } else {
+  }
+  if (!length(available)) {
+    return(differences)
+  }
+  if (!combined) {
     values <- lapply(trajectories[available], call_entry, inputs = inputs)
   }
   for (cut in available) {
@@ -323,3 +325,4 @@ jsonlite::write_json(
   list(gradient_checked = has_gradient, worst = worst, results = results,
        errors = errors, failures = failures),
   args[[4]], auto_unbox = TRUE, digits = NA, pretty = TRUE)
+if (length(failures) > 0) quit(status = 1)
