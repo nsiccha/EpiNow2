@@ -86,8 +86,8 @@ table view lists every value for either initial draws or the posterior fit.
     `(zone, delay, pwindow, swindow, obs_time)` rows with a count `n`,
     measured in days from the start of the primary window as epidist's
     `delay_lwr` and `relative_obs_time` are. These are the data of BRM's
-    `weighted(double_interval_censored(dist; primary_event =
-    Uniform(0, pwindow), upper = obs_time, interval = swindow), fweights(n))`.
+    `weighted.(double_interval_censored.(dist, Uniform.(0, pwindow), nothing,
+    obs_time, swindow), fweights(n))`.
   - `node inst/dev/rk/browser/test_line_list.mjs` checks the refusals, the
     merge, the default observation date, French-locale exports and the
     day/month order.

@@ -1,6 +1,6 @@
 // Line lists: `csvToLineList` reads one case per row and refuses what a delay
 // fit cannot use; `lineListToDelayRows` merges the cases into the unique rows
-// of BRM's censored-delay family (`weighted(double_interval_censored(...),
+// of BRM's censored-delay family (`weighted.(double_interval_censored.(...),
 // fweights(n))`, epidist's aggregate data).
 //
 //   node test_line_list.mjs
