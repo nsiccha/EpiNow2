@@ -34,65 +34,39 @@ on `BayesianRegressionModels.jl`'s ReactiveKernels backend (`RKBRMI`) and its
   (`use_pop ∈ {1, 2}`), back-calculation (`estimate_r == 0`), secondary report
   dynamics (`epinow2_secondary_reports`), and Rt / growth-rate post-processing.
 
-## Tested pins
+## Tested revisions
 
-These are the revisions of the checks in `summary.json`. The one-program checks
-and export [below](#one-program-for-every-data-set) used newer ones.
-
-| Dependency | Version | Commit / source |
-| --- | --- | --- |
-| `BayesianRegressionModels` | `0.2.538` | `34d95be71219caa4145ddd496f7c670860a3fdb5` |
-| `EpiRenewal` | `0.1.0` | `BayesianRegressionModels/examples/EpiRenewal@34d95be71` |
-| `ReactiveKernels` | `0.1.636` | `4f3c3beb6cd16427810e9c258aec51a32504ea20` |
-| `ReactiveKernelsPPL` | `0.1.396` | `ReactiveKernels/packages/ReactiveKernelsPPL@4f3c3beb6` |
-| `StanBlocks` | `0.2.93` | `373fc62776a56adb8d45308d5a046fc65f477848` |
-| `Enzyme` | `0.13.223` | `3974b26f308cc29aa979f12d0f9fcc0db44b8ac8` |
-| `EpiNow2` base | — | `055a01c6ba69d22050c96f1ebbd96cdeb800df97` |
-
-## BayesianRegressionModels 0.3.0
-
-Version 0.3.0 reads `@brm` model code outside predictor formulas as Julia.
-One law per observation is written with dots, as in
-`cases .~ weighted.(Poisson.(expected_cases), weights(obs_weights))`.
-Scalar priors and predictor formulas stay undotted. An empty report from
-BRM's `tools/syntax_harvest.jl` does not show that a model builds: the
-harvest skips the backend and cannot see the shape of a value returned by
-one of EpiNow2's own functions, such as `expected_cases`. Build each
-changed declaration with `RKBRMI` as well.
-
-The declarations were checked with these revisions on Julia 1.10.12:
+The Stan checks, the compiled checks and the vendored kernel all use these
+revisions, on Julia 1.10.12:
 
 | Dependency | Version | Commit |
 | --- | --- | --- |
-| `BayesianRegressionModels`, `EpiRenewal` | `0.3.0`, `0.1.0` | `90eb261ed865e1aaf6a6177853ea8981d97fbdaf` |
+| `BayesianRegressionModels`, `EpiRenewal` | `0.3.2`, `0.1.0` | `dcb356003a8ab846fefa77a1124ca111ebb5b0af` |
 | `ReactiveKernels` | `0.1.704` | `fbc66da9a453bd4165f08b5c5890e937013fa340` |
 | `ReactiveKernelsPPL` (own repository) | `0.1.411` | `3ab017e69e899b2ec08d5d3f9f1621325dfbe725` |
 | `StanBlocks` | `0.2.102` | `e8750dd23b1d5af5e97a75c89170a969493081cf` |
 | `Enzyme` | `0.13.223` | `0b1958ee91c595a01e94d7d53bb948f3726fc9ba` |
 
-- **Densities:** 17 models at three points each have the same value and
-  gradient, bit for bit, as the undotted sources on BRM 0.2.590
-  (`d9821f27`). They cover the three infection modes with the Matérn 3/2
-  kernel, a fixed GP domain, every observation and prior fragment of both
-  models, and the two-zone model.
-- **Stan, `estimate_secondary`:** 20/20 groups pass.
-- **Stan, `estimate_infections`:** 61 of the 118 groups were run and pass.
-  They cover all 17 `(gp, mode)` classes and the three groups with recorded
-  Stan exceptions. Outside those exceptions the worst density spread is
-  `3.18e-12` and the worst absolute gradient difference `5.79e-10`.
-- **`check_jax_and_drc.jl all`** passes with `CHECK_ENZYME=1`: JAX for
-  infections, secondary and the two-zone model, the comparison with
-  `primary.jl`, and the secondary `cpp_entry`.
+`check_jax_and_drc.jl all` last ran on BRM 0.3.0
+(`90eb261ed865e1aaf6a6177853ea8981d97fbdaf`) with the other revisions above and
+`CHECK_ENZYME=1`. It passed: JAX for infections, secondary and the two-zone
+model, the comparison with `primary.jl`, and the secondary `cpp_entry`.
 
-The other 57 infection groups were not repeated on 0.3.0. Binding a
-declaration to data took about 30 s there, because BRM's binding time doubles with
-each chained assignment (snag
-`BayesianRegressionModels/snags/builder-exponent-53370bcf`), and the check
-binds once per group.
+BRM 0.3 reads `@brm` model code outside predictor formulas as Julia. One law
+per observation is written with dots, as in
+`cases .~ weighted.(Poisson.(expected_cases), weights(obs_weights))`. Scalar
+priors and predictor formulas stay undotted. An empty report from BRM's
+`tools/syntax_harvest.jl` does not show that a model builds: the harvest skips
+the backend and cannot see the shape of a value returned by one of EpiNow2's
+own functions, such as `expected_cases`. Build each changed declaration with
+`RKBRMI` as well.
 
-The pins above and the summary below describe the original 0.2.538 run.
+## Original verification (`summary.json`)
 
-## Verification summary (`summary.json`)
+This run used BRM 0.2.538 (`34d95be7`), ReactiveKernels 0.1.636 (`4f3c3beb6`)
+with its ReactiveKernelsPPL 0.1.396, StanBlocks 0.2.93 (`373fc627`) and
+Enzyme.jl `3974b26f`, on EpiNow2 `055a01c6`. The current Stan results are under
+[One program for every data set](#one-program-for-every-data-set).
 
 1. **Data-free `BRMBuilder` introspection** ([check_jax_and_drc.jl](check_jax_and_drc.jl)):
    `epinow2_infections_model()` (`85` columns, `3,527` `show` chars) and
@@ -163,7 +137,7 @@ the matrix concatenation used by the periodic Gaussian process's data
 entry. Static gradients through the weekly walk's nested rows need an
 LLVM 21 Enzyme plugin built from libEnzyme `105f4496` or later. BRM 0.2.589
 with ReactiveKernels 0.1.704 adds `cov_by` and `k = 0`, which the default
-declaration needs.
+declaration needs. The declarations are written for BRM 0.3.
 
 ### Standalone export environment
 
@@ -179,13 +153,12 @@ build=$(mktemp -d)
 bash inst/dev/rk/evidence/rkppl/setup.sh \
   fbc66da9a453bd4165f08b5c5890e937013fa340 \
   0b1958ee91c595a01e94d7d53bb948f3726fc9ba \
-  89f173b08e5953580d015e68df30b8438d48cab5 \
+  dcb356003a8ab846fefa77a1124ca111ebb5b0af \
   3ab017e69e899b2ec08d5d3f9f1621325dfbe725 \
   e8750dd23b1d5af5e97a75c89170a969493081cf "$build"
 ```
 
-These are ReactiveKernels 0.1.704, Enzyme.jl 0.13.223, BRM 0.2.589,
-ReactiveKernelsPPL 0.1.411 and StanBlocks 0.2.102. To skip the package precompile
+These are the [tested revisions](#tested-revisions). To skip the package precompile
 workloads, write a `LocalPreferences.toml` with `precompile_workload = false`
 under `[ReactiveKernels]`, `[ReactiveKernelsPPL]` and
 `[ReactiveKernelsDistributionKernels]` into `$build/env` before running the
@@ -222,16 +195,20 @@ Only 25 of the 118 groups have trajectories in the Stan reference. The other 93
 are compared with Stan in value and gradient, and the compiled checks only
 require their trajectories to evaluate.
 
-Binding the declaration takes about 6 minutes on BRM 0.2.589, because the
-builder's cost grows exponentially with statements that share earlier ones.
-`reprocess` does not repeat it.
+Building the first model from the declaration took 263 seconds on a busy host,
+and a second one in the same session 16 seconds. `reprocess` repeats neither.
+
+Upstream's data reach both programs through kernels in
+[brm_models.jl](../../generated/brm_models.jl) that derive the declarations'
+data. Julia uses them when it binds a declaration, and the export compiles them
+as one more entry, so R and the browser need no copy of the derivation.
 
 ### Export
 
 [emit_cpp.jl](emit_cpp.jl) emits two programs, `epinow2` and
-`epinow2_secondary`, as one translation unit: for each, the sampler density with
-its static gradient, a data preparation entry and one entry returning every
-trajectory. The [package emitter](../rkppl/emit_cpp.jl) writes the shared C++
+`epinow2_secondary`, as one translation unit. Each has an entry deriving its
+inputs from upstream's data, the sampler density with its static gradient, a
+data preparation entry and one entry returning every trajectory. The [package emitter](../rkppl/emit_cpp.jl) writes the shared C++
 source, header, R bindings, registration and Wasm bindings, and `programs.tsv`
 names the reference group that bound each program. Choose a fresh output
 directory. The script does not replace package files.
@@ -245,15 +222,16 @@ Julia 1.10.12 and the [environment above](#standalone-export-environment).
 
 | Output | One program | Three modes | 17 combinations |
 | --- | --- | --- | --- |
-| `epinow2.cpp` | 3,082,296 | 6,596,249 | 27,577,956 |
-| `kernel.c` | 17,660,917 | 27,351,190 | 77,917,589 |
-| `kernel.c` with `gzip -9n` | 1,475,134 | 2,203,475 | 6,354,517 |
-| `kernel.h` | 71,601 | 155,609 | 726,050 |
-| GCC 15.2.0 shared object | 1,368,024 | 2,334,976 | 4,798,296 |
-| Clang 21.1.8 shared object | 1,609,176 | 2,617,160 | 7,621,568 |
-| Wasm module (`--matvec loop`, wasi-sdk 34.0) | 1,125,949 | not built | 4,527,332 |
+| `epinow2.cpp` | 3,591,900 | 6,596,249 | 27,577,956 |
+| `kernel.c` | 18,227,583 | 27,351,190 | 77,917,589 |
+| `kernel.c` with `gzip -9n` | 1,534,317 | 2,203,475 | 6,354,517 |
+| `kernel.h` | 92,816 | 155,609 | 726,050 |
+| GCC 15.2.0 shared object | 1,466,168 | 2,334,976 | 4,798,296 |
+| Clang 21.1.8 shared object | 1,708,600 | 2,617,160 | 7,621,568 |
+| Wasm module (`--matvec loop`, wasi-sdk 34.0) | 1,173,946 | not built | 4,527,332 |
 
-Sizes are in bytes and every unit includes secondary. The three-mode unit takes
+Sizes are in bytes and every unit includes secondary. Only the one-program unit
+has the input entries. The three-mode unit takes
 the GP from data and fixes the mode. It was built for its size only, from the
 declaration before `epinow2_sampled_generation_pmf` skipped absent delay
 samples. The 17-combination unit came from BRM 0.2.581 and ReactiveKernels
@@ -261,7 +239,12 @@ samples. The 17-combination unit came from BRM 0.2.581 and ReactiveKernels
 1,723,504 compressed, in a vignette-built source archive of 3.93 MB against
 CRAN's 5 MB limit. The archive with the one-program kernel has not been built.
 
-The export printed no `Mismatched activity` messages. GCC and Clang compiled
+Enzyme's log (`export/enzyme.log`) holds 11 `Mismatched activity` warnings.
+Each is at a pointer that can refer to memory Enzyme takes as constant or empty,
+whose derivative it then assumes to be zero. The log of the unit before the
+input entries has the same 11. No warning shows whether that assumption holds,
+so the evidence for the gradient is its agreement with Stan and with central
+differences at every group below. GCC and Clang compiled
 `kernel.c` under `-std=c11 -O2 -Wall -pedantic -Werror -fPIC` and linked it with
 `-Wl,--no-undefined -lm`. The Wasm module has no imports.
 
@@ -304,8 +287,9 @@ module links the generated Wasm bindings with `export.py`'s
 [check_wasm.mjs](check_wasm.mjs).
 
 All three runtimes passed every group: 118 infection groups with 354
-points and 20 secondary groups with 60 points. The compiled checker also ran
-seven malformed-input refusals for infections and 13 for secondary.
+points and 20 secondary groups with 60 points. The inputs the compiled entry
+derives from upstream's data equal Julia's in every field. The compiled checker
+also ran 11 malformed-input refusals for infections and 17 for secondary.
 
 | Largest difference | Julia | C from R | Wasm from Node |
 | --- | --- | --- | --- |

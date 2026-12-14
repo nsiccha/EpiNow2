@@ -345,8 +345,10 @@ if (length(groups) > 0 && isTRUE(groups[[1]]$mapped)) {
           function() call_entry(paste0(program, "_data"), data[-1]))
   if (derives) {
     upstream <- lapply(group$upstream, number)
+    # One bound too many is malformed even without estimated parameters.
     changes <- list(prior_dist = 5, delay_np_pmf_groups = numeric(),
-                    params_upper = numeric(), delay_weight = NULL)
+                    params_upper = c(upstream$params_upper, 1),
+                    delay_weight = NULL)
     for (field in names(changes)) {
       bad <- upstream
       bad[field] <- changes[field]
