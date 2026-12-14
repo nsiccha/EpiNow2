@@ -1284,8 +1284,8 @@ export function csvToLineList(csvText, { delimiter = null, dateOrder = null } = 
 /**
  * Merges a line list (`csvToLineList`'s `rows`) into the unique rows of a
  * censored-delay fit, each with how many cases it stands for: BRM's
- * `weighted(double_interval_censored(dist; primary_event = Uniform(0, pwindow),
- * upper = obs_time, interval = swindow), fweights(n))` and epidist's
+ * `weighted.(double_interval_censored.(dist, Uniform.(0, pwindow), nothing,
+ * obs_time, swindow), fweights(n))` and epidist's
  * aggregate data (`as_epidist_aggregate_data`). Per unique
  * `(zone, delay, pwindow, swindow, obs_time)`:
  *

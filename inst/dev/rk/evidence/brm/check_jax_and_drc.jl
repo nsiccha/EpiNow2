@@ -481,9 +481,9 @@ if part == "part3" || part == "jax_all" || part == "all"
         # Shared reporting delay jointly estimated from line list + renewal counts
         mu_rep ~ Normal(1.2, 0.5)
         sigma_rep ~ restricted(Normal(0.5, 0.25), 0.05, Inf)
-        report_delay ~ weighted(
-            double_interval_censored(LogNormal(mu_rep, sigma_rep);
-                primary_event = Uniform(0, 1), upper = obs_time, interval = 1),
+        report_delay .~ weighted.(
+            double_interval_censored.(LogNormal(mu_rep, sigma_rep),
+                Uniform(0, 1), nothing, obs_time; interval = 1),
             fweights(ll_count))
         reporting_pmf = censored_pmf(LogNormal(mu_rep, sigma_rep); D = 15)
 
