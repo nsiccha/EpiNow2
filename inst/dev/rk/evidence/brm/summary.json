@@ -248,5 +248,69 @@
       "BayesianRegressionModels/snags/rkbrmi-rw-cpp-en-cdf08b45",
       "BayesianRegressionModels/snags/rkbrmi-family-by-81276f59"
     ]
+  },
+  "brm_0_3_0": {
+    "pins": {
+      "BayesianRegressionModels": {
+        "version": "0.3.0",
+        "commit": "90eb261ed865e1aaf6a6177853ea8981d97fbdaf"
+      },
+      "EpiRenewal": {
+        "version": "0.1.0",
+        "source": "BayesianRegressionModels/examples/EpiRenewal@90eb261ed"
+      },
+      "ReactiveKernels": {
+        "version": "0.1.704",
+        "commit": "fbc66da9a453bd4165f08b5c5890e937013fa340"
+      },
+      "ReactiveKernelsPPL": {
+        "version": "0.1.411",
+        "commit": "3ab017e69e899b2ec08d5d3f9f1621325dfbe725"
+      },
+      "StanBlocks": {
+        "version": "0.2.102",
+        "commit": "e8750dd23b1d5af5e97a75c89170a969493081cf"
+      },
+      "Enzyme": {
+        "version": "0.13.223",
+        "commit": "0b1958ee91c595a01e94d7d53bb948f3726fc9ba"
+      }
+    },
+    "density_vs_brm_0_2_590": {
+      "models": 17,
+      "points": 51,
+      "bit_identical_values_and_gradients": 51
+    },
+    "stan_parity_secondary": {
+      "passed": 20,
+      "failed": 0,
+      "worst": {
+        "spread": 5.820766091346741e-11,
+        "oracle": 8.72562183065772e-14,
+        "grad_abs": 1.7496404325356707e-10,
+        "grad_rel": 4.2996683134249174e-12,
+        "cut": 1.531621463803016e-14
+      }
+    },
+    "stan_parity_infections": {
+      "passed": 61,
+      "failed": 0,
+      "not_run": 57,
+      "structural_classes": 17,
+      "worst": {
+        "spread": 3.18e-12,
+        "grad_abs": 5.79e-10,
+        "cut": 2.24e-15,
+        "excepted_spread": 8.683764463057742e-08,
+        "excepted_grad_abs": 0.0024283472552610874
+      }
+    },
+    "jax_and_drc": {
+      "passed": true,
+      "drc_bvn_value_spread": 1.4210854715202004e-14,
+      "drc_bvn_max_grad_err": 2.842170943040401e-14,
+      "two_zone_fd_rel": 2.08e-07,
+      "secondary_cpp_entry_bytes": 628055
+    }
   }
 }

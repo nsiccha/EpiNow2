@@ -507,7 +507,8 @@ if part == "part3" || part == "jax_all" || part == "all"
 
         dispersion ~ restricted(Normal(0.0, 0.25), 0.0, Inf)
         phi = 1.0 / (dispersion * dispersion)
-        cases ~ weighted(NegativeBinomial2(expected_cases, phi), weights(obs_weights))
+        cases .~ weighted.(
+            NegativeBinomial2.(expected_cases, phi), weights(obs_weights))
     end
 
     rk_mz = RKBRMI(m_mz(bd_mz))

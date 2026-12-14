@@ -49,6 +49,49 @@ and export [below](#one-program-for-every-data-set) used newer ones.
 | `Enzyme` | `0.13.223` | `3974b26f308cc29aa979f12d0f9fcc0db44b8ac8` |
 | `EpiNow2` base | — | `055a01c6ba69d22050c96f1ebbd96cdeb800df97` |
 
+## BayesianRegressionModels 0.3.0
+
+Version 0.3.0 reads `@brm` model code outside predictor formulas as Julia.
+One law per observation is written with dots, as in
+`cases .~ weighted.(Poisson.(expected_cases), weights(obs_weights))`.
+Scalar priors and predictor formulas stay undotted. An empty report from
+BRM's `tools/syntax_harvest.jl` does not show that a model builds: the
+harvest skips the backend and cannot see the shape of a value returned by
+one of EpiNow2's own functions, such as `expected_cases`. Build each
+changed declaration with `RKBRMI` as well.
+
+The declarations were checked with these revisions on Julia 1.10.12:
+
+| Dependency | Version | Commit |
+| --- | --- | --- |
+| `BayesianRegressionModels`, `EpiRenewal` | `0.3.0`, `0.1.0` | `90eb261ed865e1aaf6a6177853ea8981d97fbdaf` |
+| `ReactiveKernels` | `0.1.704` | `fbc66da9a453bd4165f08b5c5890e937013fa340` |
+| `ReactiveKernelsPPL` (own repository) | `0.1.411` | `3ab017e69e899b2ec08d5d3f9f1621325dfbe725` |
+| `StanBlocks` | `0.2.102` | `e8750dd23b1d5af5e97a75c89170a969493081cf` |
+| `Enzyme` | `0.13.223` | `0b1958ee91c595a01e94d7d53bb948f3726fc9ba` |
+
+- **Densities:** 17 models at three points each have the same value and
+  gradient, bit for bit, as the undotted sources on BRM 0.2.590
+  (`d9821f27`). They cover the three infection modes with the Matérn 3/2
+  kernel, a fixed GP domain, every observation and prior fragment of both
+  models, and the two-zone model.
+- **Stan, `estimate_secondary`:** 20/20 groups pass.
+- **Stan, `estimate_infections`:** 61 of the 118 groups were run and pass.
+  They cover all 17 `(gp, mode)` classes and the three groups with recorded
+  Stan exceptions. Outside those exceptions the worst density spread is
+  `3.18e-12` and the worst absolute gradient difference `5.79e-10`.
+- **`check_jax_and_drc.jl all`** passes with `CHECK_ENZYME=1`: JAX for
+  infections, secondary and the two-zone model, the comparison with
+  `primary.jl`, and the secondary `cpp_entry`.
+
+The other 57 infection groups were not repeated on 0.3.0. Binding a
+declaration to data took about 30 s there, because BRM's binding time doubles with
+each chained assignment (snag
+`BayesianRegressionModels/snags/builder-exponent-53370bcf`), and the check
+binds once per group.
+
+The pins above and the summary below describe the original 0.2.538 run.
+
 ## Verification summary (`summary.json`)
 
 1. **Data-free `BRMBuilder` introspection** ([check_jax_and_drc.jl](check_jax_and_drc.jl)):

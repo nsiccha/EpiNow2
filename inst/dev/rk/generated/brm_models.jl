@@ -1323,19 +1323,20 @@ const _EPINOW2_PARAMS_SPLIT = @brm begin
 end
 
 const _EPINOW2_OBS_DATA = @brm begin
-    cases ~ weighted(
-        family_by(obs_family_code,
-                  Poisson(expected_cases),
-                  NegativeBinomial2(expected_cases, phi)),
+    cases .~ weighted.(
+        family_by.(obs_family_code,
+                   Poisson.(expected_cases),
+                   NegativeBinomial2.(expected_cases, phi)),
         weights(obs_weights))
 end
 
 const _EPINOW2_OBS_NEGBIN = @brm begin
-    cases ~ weighted(NegativeBinomial2(expected_cases, phi), weights(obs_weights))
+    cases .~ weighted.(
+        NegativeBinomial2.(expected_cases, phi), weights(obs_weights))
 end
 
 const _EPINOW2_OBS_POISSON = @brm begin
-    cases ~ weighted(Poisson(expected_cases), weights(obs_weights))
+    cases .~ weighted.(Poisson.(expected_cases), weights(obs_weights))
 end
 
 # Secondary-model dynamics fragment
