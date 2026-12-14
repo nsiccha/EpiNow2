@@ -7,7 +7,7 @@ using JSON
 
 include(joinpath(@__DIR__, "../../generated/brm_models.jl"))
 include(joinpath(@__DIR__, "compiled_points.jl"))
-length(ARGS) >= 1 || error("usage: julia check_infections.jl POINTS.jl [smoke|all|REGEX] [OUTPUT.json] [COMPILED_DIR]")
+length(ARGS) >= 1 || error("usage: julia check_infections.jl POINTS.jl [smoke|all|REGEX] [OUTPUT.json] [COMPILED_DIR] [fixed]")
 include(ARGS[1])
 
 const AD = AutoEnzyme(; mode = Enzyme.Reverse)
@@ -55,6 +55,8 @@ end
 # - nuisance_bpeff: Vector{Int} (Stan dead bp_effects coords when estimate_r == 0 && bp_n > 0)
 function build_coord_map(brm_names::Vector{Symbol}, stan_coords, d, bd)
     brm_idx = Dict{Symbol,Int}(n => i for (i, n) in enumerate(brm_names))
+    # With `mode = :data` the starting values are vectors of length estimate_r.
+    start_coordinate(name) = haskey(brm_idx, name) ? name : Symbol(name, ".1")
     free_rev = Dict{Int,Int}(p => i for (i, p) in enumerate(bd.dp_free_pos))
     pos_rev  = Dict{Int,Int}(p => i for (i, p) in enumerate(bd.dp_pos_pos))
     flat_rev = Dict{Int,Int}(p => i for (i, p) in enumerate(bd.dp_flat_pos))
@@ -74,7 +76,7 @@ function build_coord_map(brm_names::Vector{Symbol}, stan_coords, d, bd)
     for (si, (sym, k)) in enumerate(stan_coords)
         if sym === :R_mean
             stan_Rmean = si
-            brm_R0 = brm_idx[:R0]
+            brm_R0 = brm_idx[start_coordinate(:R0)]
             used_brm[brm_R0] = true
         elseif sym === :bp_sd
             if est_r
@@ -95,7 +97,7 @@ function build_coord_map(brm_names::Vector{Symbol}, stan_coords, d, bd)
             end
         else
             target = if sym === :initial_infections
-                :initial_infections
+                start_coordinate(:initial_infections)
             elseif sym === :params
                 Symbol("params.", k)
             elseif sym === :eta
@@ -154,11 +156,13 @@ function stan_gradient_in_brm(cmap, G, u, grad_d1, bp_sd_val, bp_n,
 end
 
 function run_infections_gate(groups; output_json = nothing,
-        compiled_dir = nothing)
-    # Group by structural class (gp, mode) so each class compiles once and reuses rk0.model!
+        compiled_dir = nothing, fixed = false)
+    # One declaration serves every group. `fixed` instead checks the
+    # declarations with the GP and mode fixed, one per (gp, mode) in use.
     buckets = Dict{Tuple{Symbol,Symbol}, Vector{Any}}()
     for g in groups
-        cfg = epinow2_infections_config(g.data)
+        cfg = fixed ? epinow2_infections_config(g.data) :
+            (gp = :data, mode = :data)
         push!(get!(buckets, (cfg.gp, cfg.mode), Any[]), g)
     end
     # Sort classes largest-first so the big renewal classes run first
@@ -180,7 +184,8 @@ function run_infections_gate(groups; output_json = nothing,
     for (gp, mode) in ordered_keys
         cls_groups = buckets[(gp, mode)]
         builder = epinow2_infections_model(; gp = gp, mode = mode)
-        program = mode === :renewal ? "epi_$gp" : "epi_$(mode)_$gp"
+        program = !fixed ? "epinow2" :
+            mode === :renewal ? "epi_$gp" : "epi_$(mode)_$gp"
         compiled_rows = Any[]
         native_rows = Any[]
         rk0 = nothing
@@ -469,6 +474,7 @@ const SMOKE_NAMES = Set([
 mode_arg = length(ARGS) >= 2 ? ARGS[2] : "all"
 out_arg = length(ARGS) >= 3 ? ARGS[3] : nothing
 compiled_arg = length(ARGS) >= 4 ? ARGS[4] : nothing
+fixed_arg = length(ARGS) >= 5 && ARGS[5] == "fixed"
 
 selected = if mode_arg == "smoke"
     [g for g in REFERENCE_GROUPS if g.name in SMOKE_NAMES]
@@ -480,4 +486,4 @@ else
 end
 
 run_infections_gate(selected; output_json = out_arg,
-    compiled_dir = compiled_arg)
+    compiled_dir = compiled_arg, fixed = fixed_arg)
