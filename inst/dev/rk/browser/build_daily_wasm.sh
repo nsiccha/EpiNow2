@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build epinow2_daily.wasm and epinow2_daily.bindings.mjs from the committed
-# kernels (../generated/daily.jl and ../generated/primary.jl):
+# kernels (../generated/daily.jl):
 # 1. build_daily_wasm.jl emits the portable C++ entries (using pocketfft via
 #    ReactiveKernels >= 0.1.609) and ReactiveKernels' wasm bindings;
 # 2. ReactiveKernels' exporter (benchmark/cpp_export/export.py) compiles the
@@ -56,7 +56,7 @@ here, plugin, work = map(Path, sys.argv[1:])
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 rk_ver, ppl_ver, rk_sha, ppl_sha = (work / "versions.txt").read_text().split()
 manifest = json.loads((work / "export" / "manifest.json").read_text())
-sources = ["../generated/daily.jl", "../generated/primary.jl",
+sources = ["../generated/daily.jl", "../package/daily_entries.jl",
            "build_daily_wasm.jl"]
 record = {
     "kernel_sources": {s: sha(here / s) for s in sources},

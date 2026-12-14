@@ -66,9 +66,10 @@ end
 
 # The entry that derives, from upstream's fields, every input of the program's
 # other entries that upstream's data does not hold already: `raw` is the bound
-# plan's own record of those inputs, `upstream` the group's fields.
-function input_entry(name, kernels, raw, upstream)
-    want = Tuple(k for k in keys(raw) if !haskey(upstream, k))
+# plan's own record of those inputs, `upstream` the group's fields. `extra`
+# names results for the daily carry (generated/daily.jl) alone.
+function input_entry(name, kernels, raw, upstream; extra = ())
+    want = (Tuple(k for k in keys(raw) if !haskey(upstream, k))..., extra...)
     kernel = foldl(compose, kernels)
     types = merge(EPINOW2_INPUT_TYPES, (; gp_L = Float64))
     made = Set(port.name for k in kernels for port in outputs(k))
@@ -88,10 +89,11 @@ function brm_programs(infections, secondary)
     [(; name = :epinow2, group = group.name,
         paths = (:R, :infections, :reports, :obs_reports, :R_adj, :gen_R, :r),
         builder = epinow2_infections_model(), upstream = group.data,
+        extra = (:gp_dim,),
         data = epinow2_infections_brm_data(group.data)),
      (; name = :epinow2_secondary, group = secondary_group.name,
         paths = :secondary, builder = epinow2_secondary_model(),
-        upstream = secondary_group.data,
+        upstream = secondary_group.data, extra = (),
         data = epinow2_secondary_brm_data(secondary_group.data))]
 end
 
@@ -110,7 +112,7 @@ function emit_brm_cpp(dir, programs, names = getproperty.(programs, :name))
         name = Symbol(p.name, :_inputs)
         println("Emitting ", name)
         push!(entries, Base.invokelatest(input_entry, name,
-            input_kernels(p.name, raw), raw, p.upstream))
+            input_kernels(p.name, raw), raw, p.upstream; extra = p.extra))
         outputs = ((:lp, :sampler), (:data, :data), (:paths, p.paths))
         for (suffix, want) in outputs
             name = Symbol(p.name, "_", suffix)

@@ -1,53 +1,62 @@
 # The daily update's model side: carrying a draw of EpiNow2's model of the
 # first t days into the coordinates of the model of a later day, so that
-# yesterday's draws can be reweighted for today. Requires primary.jl.
+# yesterday's draws can be reweighted for today. The points are in the
+# coordinates of the infections declaration of brm_models.jl, and each day is
+# described by the model's own data for it.
 #
 # A carry is three steps, each a kernel or an entry of the program:
-# 1. `daily_carry_rotation`: every block of the unconstrained point copied by
-#    name into the later day's layout, the GP coefficients carried by one
-#    fixed orthogonal map `exp(G)` (the same for every draw), and the
-#    coordinates the later day adds drawn from their prior: a basis
-#    coefficient per day, a random-walk step per week, the walk's scale with
-#    its first step. It returns the carried point and the log density of
-#    the added coordinates.
+# 1. `daily_carry_rotation`: every block of the unconstrained point copied
+#    into the later day's layout, the GP coefficients carried by one fixed
+#    orthogonal map `exp(G)` (the same for every draw), and the coordinates
+#    the later day adds drawn from their prior: a basis coefficient per day,
+#    a standardised random-walk step per week, the walk's scale with its
+#    first step. It returns the carried point and the log density of the
+#    added coordinates.
 # 2. The program's `R` at the source point (its own day's data) and at the
 #    carried point (the later day's data).
 # 3. `daily_carry_recentre`: upstream centres log R on the days seen, so a
-#    later day moves log R on every earlier day. The step shifts the
-#    unconstrained R_mean (log R_mean, the program declares it
-#    `restricted(Flat(), 0, Inf)`) by the mean, over the source's days, of
-#    the source's log R minus the carried point's. Log R on the source's
-#    days is then the source's up to the GP's change of basis.
+#    later day moves log R on every earlier day. The step shifts log R0 by
+#    the mean, over the source's days, of the source's log R minus the
+#    carried point's. Log R on the source's days is then the source's up to
+#    the GP's change of basis.
 #
-# The map has unit Jacobian: `exp(G)` is orthogonal and depends on no
-# coordinate, and the shift moves one coordinate by a function of the
-# others. The proposal's log density at the carried point is therefore the
-# source day's log density at the source point plus the added coordinates'
-# log density, exactly.
+# `exp(G)` is orthogonal and depends on no coordinate, and the shift moves
+# log R0 by a function of the other coordinates. With an R0 prior on
+# (0, Inf) the model's coordinate is log R0, so the map has unit Jacobian.
+# With other bounds the coordinate is another function of R0, and the third
+# step returns the map's log Jacobian. The proposal's log density at the
+# carried point is the source day's log density at the source point plus the
+# added coordinates' log density minus that log Jacobian, exactly.
 
 using AbstractFFTs: rfft, irfft
 
-# The blocks of the estimate_infections program's unconstrained point, in the
-# order `coordinate_names(built.layout)` lists them.
-const COORDINATE_BLOCKS = (:day_of_week_simplex, :params, :eta, :R_mean,
-    :initial_infections, :bp_sd, :bp_effects, :delay_params,
-    :delay_np_est_raw)
+# The blocks of the infections program's unconstrained point, in the order
+# `coordinate_names(built.layout)` lists them.
+const COORDINATE_BLOCKS = (:day_of_week_simplex, :delay_params_free,
+    :delay_params_pos, :delay_params_flat, :delay_params_bvn_z,
+    :delay_np_est_raw, :params, :R0, :initial_infections, :bp_sd, :gp_noise,
+    :bp_raw)
 
-# The length of each block of COORDINATE_BLOCKS for the program's data.
-@kernel coordinate_layout(week_effect::Int64, n_params::Int64, gp_on::Bool,
-    gp_type::Int64, gp_M::Int64, estimate_r::Int64, bp_n::Int64,
-    n_delay_params::Int64, n_delay_np_est::Int64) = begin
+# The length of each block of COORDINATE_BLOCKS for one day's data.
+@kernel coordinate_layout(week_effect::Int64, delay_params_free_length::Int64,
+    delay_params_pos_length::Int64, delay_params_flat_length::Int64,
+    delay_params_bvn_z_length::Int64, delay_np_est_raw_length::Int64,
+    params_length::Int64, n_rt::Int64, n_bp_sd::Int64, bp_n::Int64,
+    gp_on::Bool, gp_type::Int64, gp_M::Int64) = begin
     lengths = begin
-        out = zeros(Int64, 9)
+        out = zeros(Int64, 12)
         out[1] = week_effect - 1
-        out[2] = n_params
-        out[3] = gp_on ? (gp_type == 1 ? 2 * gp_M : gp_M) : 0
-        out[4] = estimate_r
-        out[5] = estimate_r
-        out[6] = bp_n > 0 ? 1 : 0
-        out[7] = bp_n
-        out[8] = n_delay_params
-        out[9] = n_delay_np_est
+        out[2] = delay_params_free_length
+        out[3] = delay_params_pos_length
+        out[4] = delay_params_flat_length
+        out[5] = delay_params_bvn_z_length
+        out[6] = delay_np_est_raw_length
+        out[7] = params_length
+        out[8] = n_rt
+        out[9] = n_rt
+        out[10] = n_bp_sd
+        out[11] = gp_on ? (gp_type == 1 ? 2 * gp_M : gp_M) : 0
+        out[12] = n_bp_sd * bp_n
         out
     end
     return lengths
@@ -162,68 +171,56 @@ end
     return shifted
 end
 
-# Step 1 of the carry. The point `unconstrained` is in the source day's
-# layout; `new_normals` are standard normal draws for the coordinates the
-# later day adds, in the order: basis coefficients, the walk's scale (when the
-# source has no step), the walk's steps. Fields shared by both days come
-# once; the day-dependent sizes come prefixed `src_` and `dst_`. NaN when the
-# days do not fit (a smaller later day, or other lengths), or the model has
-# no carry (periodic GP, or no R: estimate_r = 0).
+# Step 1 of the carry. `src_layout` and `dst_layout` are the two days'
+# `coordinate_layout`, `gp_dim` the number of days each day's GP covers.
+# `new_normals` are standard normal draws for the coordinates the later day
+# adds, in the order: basis coefficients, the walk's scale (when the source
+# has no step), the walk's steps. NaN when the days do not fit (a smaller
+# later day, or other lengths), or the model has no carry (periodic GP, or no
+# R: estimate_r = 0).
 @kernel daily_carry_rotation(unconstrained::AbstractVector{Float64},
-    new_normals::AbstractVector{Float64}, week_effect::Int64,
-    n_params::Int64, gp_on::Bool, gp_type::Int64, estimate_r::Int64,
-    gp_stationary::Bool, gp_future_fixed::Bool, seeding_time::Int64,
-    gp_fixed_from::Int64, n_delay_params::Int64, n_delay_np_est::Int64,
-    bp_prior_sd::Float64, max_terms::Int64,
-    src_gp_M::Int64, src_gp_L::Float64, src_n_time::Int64,
-    src_n_centre::Int64, src_bp_n::Int64,
-    dst_gp_M::Int64, dst_gp_L::Float64, dst_n_time::Int64,
-    dst_n_centre::Int64, dst_bp_n::Int64) = begin
-    src_layout = coordinate_layout(week_effect, n_params, gp_on, gp_type,
-        src_gp_M, estimate_r, src_bp_n, n_delay_params, n_delay_np_est)
-    dst_layout = coordinate_layout(week_effect, n_params, gp_on, gp_type,
-        dst_gp_M, estimate_r, dst_bp_n, n_delay_params, n_delay_np_est)
-    src_dimension = gp_noise_terms(gp_on, estimate_r, gp_stationary,
-        gp_future_fixed, src_n_time, src_n_centre, seeding_time,
-        gp_fixed_from)
-    dst_dimension = gp_noise_terms(gp_on, estimate_r, gp_stationary,
-        gp_future_fixed, dst_n_time, dst_n_centre, seeding_time,
-        gp_fixed_from)
-    generator = gp_shift_generator(src_dimension, src_gp_L, dst_dimension,
-        dst_gp_L)
-    # Whether the days fit: only the coefficients and the walk grow, the
-    # point has the source's length and there is a draw per added
-    # coordinate.
+    new_normals::AbstractVector{Float64}, src_layout::AbstractVector{Int64},
+    dst_layout::AbstractVector{Int64}, gp_on::Bool, gp_type::Int64,
+    bp_prior_sd::Float64, max_terms::Int64, src_gp_dim::Int64,
+    src_gp_L::Float64, dst_gp_dim::Int64, dst_gp_L::Float64) = begin
+    generator = gp_shift_generator(src_gp_dim, src_gp_L, dst_gp_dim, dst_gp_L)
+    # Whether the days fit: only the walk's scale, the coefficients and the
+    # walk's steps grow, the point has the source's length and there is a
+    # draw per added coordinate.
     fits = begin
-        src_total = 0
-        ok = estimate_r == 1 && (!gp_on || gp_type != 1)
-        for b in 1:9
-            src_total += src_layout[b]
-            ok = ok && src_layout[b] <= dst_layout[b]
-            if b != 3 && b != 6 && b != 7
-                ok = ok && src_layout[b] == dst_layout[b]
+        ok = length(src_layout) == 12 && length(dst_layout) == 12
+        if ok
+            ok = src_layout[8] == 1 && (!gp_on || gp_type != 1)
+            src_total = 0
+            n_new = 0
+            for b in 1:12
+                src_total += src_layout[b]
+                added = dst_layout[b] - src_layout[b]
+                n_new += added
+                ok = ok && added >= 0 && (b >= 10 || added == 0)
             end
+            ok = ok && length(unconstrained) == src_total &&
+                length(new_normals) == n_new
         end
-        n_new = dst_layout[3] - src_layout[3] + dst_layout[6] -
-            src_layout[6] + dst_layout[7] - src_layout[7]
-        ok && length(unconstrained) == src_total &&
-            length(new_normals) == n_new
+        ok
     end
     src_eta_start = begin
         start = 1
-        for b in 1:2
-            start += src_layout[b]
+        if fits
+            for b in 1:10
+                start += src_layout[b]
+            end
         end
         start
     end
     padded_eta = begin
-        out = zeros(dst_layout[3])
+        out = zeros(fits ? dst_layout[11] : 0)
         if fits
-            for j in 1:src_layout[3]
+            for j in 1:src_layout[11]
                 out[j] = unconstrained[src_eta_start + j - 1]
             end
-            for j in (src_layout[3] + 1):dst_layout[3]
-                out[j] = new_normals[j - src_layout[3]]
+            for j in (src_layout[11] + 1):dst_layout[11]
+                out[j] = new_normals[j - src_layout[11]]
             end
         end
         out
@@ -231,36 +228,33 @@ end
     shifted_eta = gp_shift(padded_eta, generator[1], generator[2], max_terms)
     carried = begin
         dst_total = 0
-        for b in 1:9
+        for b in 1:length(dst_layout)
             dst_total += dst_layout[b]
         end
         out = zeros(dst_total)
         if fits
             src_at = 1
             dst_at = 1
-            z_at = dst_layout[3] - src_layout[3] + 1
-            for b in 1:9
-                if b == 3
-                    for j in 1:dst_layout[3]
+            z_at = dst_layout[11] - src_layout[11] + 1
+            for b in 1:12
+                if b == 11
+                    for j in 1:dst_layout[11]
                         out[dst_at + j - 1] = shifted_eta[j]
                     end
-                elseif b == 6 && src_layout[6] < dst_layout[6]
-                    # The walk's scale: half-normal(0, bp_prior_sd), on the
-                    # log scale.
-                    out[dst_at] = log(abs(bp_prior_sd * new_normals[z_at]))
-                    z_at += 1
-                elseif b == 7
-                    for j in 1:src_layout[7]
-                        out[dst_at + j - 1] = unconstrained[src_at + j - 1]
-                    end
-                    scale = exp(out[dst_at - 1])
-                    for j in (src_layout[7] + 1):dst_layout[7]
-                        out[dst_at + j - 1] = scale * new_normals[z_at]
-                        z_at += 1
-                    end
                 else
-                    for j in 1:dst_layout[b]
+                    for j in 1:src_layout[b]
                         out[dst_at + j - 1] = unconstrained[src_at + j - 1]
+                    end
+                    if b == 10 && src_layout[10] < dst_layout[10]
+                        # The walk's scale: half-normal(0, bp_prior_sd), on
+                        # the log scale.
+                        out[dst_at] = log(abs(bp_prior_sd * new_normals[z_at]))
+                        z_at += 1
+                    elseif b == 12
+                        for j in (src_layout[12] + 1):dst_layout[12]
+                            out[dst_at + j - 1] = new_normals[z_at]
+                            z_at += 1
+                        end
                     end
                 end
                 src_at += src_layout[b]
@@ -273,60 +267,109 @@ end
         end
         out
     end
-    # The log density of the added coordinates at their values, given the
-    # carried ones: standard normal coefficients, the half-normal scale in
-    # its log coordinate, normal steps with the walk's scale.
+    # The log density of the added coordinates: standard normal coefficients
+    # and steps, and the half-normal scale in its log coordinate.
     log_new = fits ? begin
         total = 0.0
         half_log_two_pi = 0.5 * log(2 * pi)
-        n_eta_new = dst_layout[3] - src_layout[3]
-        for j in 1:n_eta_new
+        for j in 1:length(new_normals)
             total += -0.5 * new_normals[j]^2 - half_log_two_pi
         end
-        z_at = n_eta_new + 1
-        if src_layout[6] < dst_layout[6]
-            sd = abs(bp_prior_sd * new_normals[z_at])
-            total += log(2.0) - 0.5 * (sd / bp_prior_sd)^2 -
-                log(bp_prior_sd) - half_log_two_pi + log(sd)
-            z_at += 1
-        end
-        if dst_layout[7] > src_layout[7]
-            scale_at = 1
-            for b in 1:5
-                scale_at += dst_layout[b]
-            end
-            log_scale = carried[scale_at]
-            z_offset = z_at - src_layout[7] - 1
-            for j in (src_layout[7] + 1):dst_layout[7]
-                total += -0.5 * new_normals[z_offset + j]^2 - half_log_two_pi -
-                    log_scale
-            end
+        if src_layout[10] < dst_layout[10]
+            # A half-normal's density is twice the normal's, and the scale's
+            # log coordinate multiplies it by the scale over bp_prior_sd.
+            total += log(2.0) +
+                log(abs(new_normals[dst_layout[11] - src_layout[11] + 1]))
         end
         total
     end : NaN
     return (carried, log_new)
 end
 
-# Step 3 of the carry: the carried point with its unconstrained R_mean shifted
-# by the mean, over the source's n_centre days, of log src_R - log dst_R.
+# R0 and the log of its derivative at the model's coordinate `v`, for a prior
+# on (lower, upper).
+@kernel bounded_value(v::Float64, lower::Float64, upper::Float64) = begin
+    value_and_slope = begin
+        out = zeros(2)
+        if isfinite(lower) && isfinite(upper)
+            p = 1 / (1 + exp(-v))
+            out[1] = lower + (upper - lower) * p
+            out[2] = log(upper - lower) - log1p(exp(-v)) - log1p(exp(v))
+        elseif isfinite(lower)
+            out[1] = lower + exp(v)
+            out[2] = v
+        elseif isfinite(upper)
+            out[1] = upper - exp(v)
+            out[2] = v
+        else
+            out[1] = v
+        end
+        out
+    end
+    return value_and_slope
+end
+
+# Step 3 of the carry: the carried point with log R0 shifted by the mean, over
+# the source's n_centre days, of log src_R - log dst_R, and the log Jacobian
+# of that shift in the model's coordinate. Both are NaN when the shifted R0
+# is outside the prior's bounds: today's model gives such a draw no weight.
 @kernel daily_carry_recentre(carried::AbstractVector{Float64},
     src_R::AbstractVector{Float64}, dst_R::AbstractVector{Float64},
-    src_n_centre::Int64, week_effect::Int64, n_params::Int64, gp_on::Bool,
-    gp_type::Int64, dst_gp_M::Int64) = begin
-    recentred = begin
-        shift = 0.0
+    src_n_centre::Int64, dst_layout::AbstractVector{Int64},
+    rt_prior_lower::Float64, rt_prior_upper::Float64) = begin
+    shift = begin
+        total = 0.0
         for i in 1:src_n_centre
-            shift += log(src_R[i]) - log(dst_R[i])
+            total += log(src_R[i]) - log(dst_R[i])
         end
-        shift /= src_n_centre
-        position = week_effect + n_params +
-            (gp_on ? (gp_type == 1 ? 2 * dst_gp_M : dst_gp_M) : 0)
+        total / src_n_centre
+    end
+    position = begin
+        at = 1
+        for b in 1:7
+            at += dst_layout[b]
+        end
+        at
+    end
+    coordinate = begin
+        v = carried[position]
+        out = v + shift
+        # With an R0 prior on (0, Inf) the coordinate is log R0 itself.
+        if !(rt_prior_lower == 0.0 && rt_prior_upper == Inf)
+            before = bounded_value(v, rt_prior_lower, rt_prior_upper)
+            value = before[1] * exp(shift)
+            inside = value > rt_prior_lower && value < rt_prior_upper
+            if !inside
+                out = NaN
+            elseif isfinite(rt_prior_lower) && isfinite(rt_prior_upper)
+                out = log((value - rt_prior_lower) / (rt_prior_upper - value))
+            elseif isfinite(rt_prior_lower)
+                out = log(value - rt_prior_lower)
+            elseif isfinite(rt_prior_upper)
+                out = log(rt_prior_upper - value)
+            else
+                out = value
+            end
+        end
+        out
+    end
+    log_jacobian = begin
+        out = 0.0
+        if !(rt_prior_lower == 0.0 && rt_prior_upper == Inf)
+            before = bounded_value(carried[position], rt_prior_lower,
+                rt_prior_upper)
+            after = bounded_value(coordinate, rt_prior_lower, rt_prior_upper)
+            out = shift + before[2] - after[2]
+        end
+        out
+    end
+    recentred = begin
         out = zeros(length(carried))
         for j in eachindex(carried)
             out[j] = carried[j]
         end
-        out[position] += shift
+        out[position] = coordinate
         out
     end
-    return recentred
+    return (recentred, log_jacobian)
 end

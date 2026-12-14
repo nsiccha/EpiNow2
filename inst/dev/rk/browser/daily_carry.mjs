@@ -6,17 +6,41 @@
 
 import { bind } from "./epinow2_daily.bindings.mjs";
 
+// A day's data here are the model's inputs by name: upstream's data joined
+// with the results of the program's `epinow2_inputs` entry.
+
+// The blocks of the program's unconstrained point, in its order
+// (COORDINATE_BLOCKS in ../generated/daily.jl).
 export const COORDINATE_BLOCKS = Object.freeze([
   "day_of_week_simplex",
+  "delay_params_free",
+  "delay_params_pos",
+  "delay_params_flat",
+  "delay_params_bvn_z",
+  "delay_np_est_raw",
   "params",
-  "eta",
-  "R_mean",
+  "R0",
   "initial_infections",
   "bp_sd",
-  "bp_effects",
-  "delay_params",
-  "delay_np_est_raw",
+  "gp_noise",
+  "bp_raw",
 ]);
+
+const LAYOUT_INPUTS = [
+  "week_effect",
+  "delay_params_free_length",
+  "delay_params_pos_length",
+  "delay_params_flat_length",
+  "delay_params_bvn_z_length",
+  "delay_np_est_raw_length",
+  "params_length",
+  "n_rt",
+  "n_bp_sd",
+  "bp_n",
+  "gp_on",
+  "gp_type",
+  "gp_M",
+];
 
 const SHARED_SCALARS = [
   "week_effect",
@@ -28,6 +52,8 @@ const SHARED_SCALARS = [
   "seeding_time",
   "gp_fixed_from",
   "bp_prior_sd",
+  "rt_prior_lower",
+  "rt_prior_upper",
 ];
 
 const SHARED_VECTORS = [
@@ -84,28 +110,21 @@ export async function loadDailyCarryWasm(bytesOrUrl = null) {
 }
 
 /**
- * Compute the coordinate block layout of one day's RK data record as data.
+ * The coordinate blocks of one day's model: the compiled kernel's `lengths`,
+ * the same by name (`blocks`), each block's first position (`starts`, -1 when
+ * empty), a label per coordinate and their number `n`.
  */
 export function coordinateLayout(api, data) {
-  const raw = api.epinow2_coordinate_layout({
-    week_effect: data.week_effect,
-    n_params: data.params_lower.length,
-    gp_on: Boolean(data.gp_on),
-    gp_type: data.gp_type,
-    gp_M: data.gp_M,
-    estimate_r: data.estimate_r,
-    bp_n: data.bp_n,
-    n_delay_params: data.delay_params_lower.length,
-    n_delay_np_est: data.delay_np_est_alpha.length,
-  });
-  const lengths = Array.from(raw, Number);
+  const lengths = api.epinow2_coordinate_layout(
+    Object.fromEntries(LAYOUT_INPUTS.map((name) => [name, data[name]]))
+  );
   const blocks = {};
   const starts = {};
   const names = [];
   let offset = 0;
   for (let i = 0; i < COORDINATE_BLOCKS.length; i++) {
     const name = COORDINATE_BLOCKS[i];
-    const k = lengths[i];
+    const k = Number(lengths[i]);
     blocks[name] = k;
     starts[name] = k > 0 ? offset : -1;
     if (k === 1) {
@@ -115,16 +134,15 @@ export function coordinateLayout(api, data) {
     }
     offset += k;
   }
-  return { blocks, starts, names, n: offset };
+  return { lengths, blocks, starts, names, n: offset };
 }
 
 /**
- * Exact count of new standard-normal coordinates added between srcData and dstData.
+ * The number of standard normal draws a carry from srcData to dstData takes:
+ * one per coordinate the later day adds.
  */
 export function dailyCarryNNew(api, srcData, dstData) {
-  const a = coordinateLayout(api, srcData).blocks;
-  const b = coordinateLayout(api, dstData).blocks;
-  const nNew = (b.eta - a.eta) + (b.bp_sd - a.bp_sd) + (b.bp_effects - a.bp_effects);
+  const nNew = coordinateLayout(api, dstData).n - coordinateLayout(api, srcData).n;
   if (nNew < 0) {
     throw new RangeError("destination day has fewer coordinates than source day");
   }
@@ -132,11 +150,15 @@ export function dailyCarryNNew(api, srcData, dstData) {
 }
 
 /**
- * Execute the unit-Jacobian daily carry in RK coordinate order:
- *   1. epinow2_daily_carry_rotation (FFT GP basis rotation + new prior draws),
- *   2. evaluate R(srcData, uSrc) and R(dstData, carried) via caller-supplied hooks,
- *   3. epinow2_daily_carry_recentre (shift log R_mean to preserve log R on src days),
- *   4. p0 = lpSrc + logNew (exact proposal log density because Jacobian = 1).
+ * Carry a draw of one day's model to a later day's:
+ *   1. epinow2_daily_carry_rotation (GP basis rotation and new prior draws),
+ *   2. R of both days through the caller's evalSrcR and evalDstR,
+ *   3. epinow2_daily_carry_recentre (shift log R0 to keep the mean of log R
+ *      over the source's days).
+ * p0 = lpSrc + logNew - logJacobian is the proposal's log density at `point`.
+ * logJacobian is zero when the initial Rt prior is on (0, Infinity). Where
+ * re-centring leaves the prior's bounds, the later day has no density and
+ * logJacobian, p0 and that coordinate are NaN.
  */
 export function dailyCarry(api, {
   srcData,
@@ -158,57 +180,43 @@ export function dailyCarry(api, {
       throw new Error(`source and destination days differ in ${field}`);
     }
   }
+  const src = coordinateLayout(api, srcData);
+  const dst = coordinateLayout(api, dstData);
   const nNew = dailyCarryNNew(api, srcData, dstData);
   if (!newNormals || newNormals.length !== nNew) {
     throw new RangeError(`newNormals must have length ${nNew}`);
   }
-  const rot = api.epinow2_daily_carry_rotation({
+  const rotation = api.epinow2_daily_carry_rotation({
     unconstrained: Float64Array.from(unconstrained),
     new_normals: Float64Array.from(newNormals),
-    week_effect: srcData.week_effect,
-    n_params: srcData.params_lower.length,
-    gp_on: Boolean(srcData.gp_on),
+    src_layout: src.lengths,
+    dst_layout: dst.lengths,
+    gp_on: srcData.gp_on,
     gp_type: srcData.gp_type,
-    estimate_r: srcData.estimate_r,
-    gp_stationary: Boolean(srcData.gp_stationary),
-    gp_future_fixed: Boolean(srcData.gp_future_fixed),
-    seeding_time: srcData.seeding_time,
-    gp_fixed_from: srcData.gp_fixed_from,
-    n_delay_params: srcData.delay_params_lower.length,
-    n_delay_np_est: srcData.delay_np_est_alpha.length,
     bp_prior_sd: srcData.bp_prior_sd,
     max_terms: maxTerms,
-    src_gp_M: srcData.gp_M,
+    src_gp_dim: srcData.gp_dim,
     src_gp_L: srcData.gp_L,
-    src_n_time: srcData.n_time,
-    src_n_centre: srcData.n_centre,
-    src_bp_n: srcData.bp_n,
-    dst_gp_M: dstData.gp_M,
+    dst_gp_dim: dstData.gp_dim,
     dst_gp_L: dstData.gp_L,
-    dst_n_time: dstData.n_time,
-    dst_n_centre: dstData.n_centre,
-    dst_bp_n: dstData.bp_n,
   });
-  const carried = rot.carried;
-  const logNew = Number(rot.log_new);
+  const carried = rotation.carried;
+  const logNew = Number(rotation.log_new);
   if (!Number.isFinite(logNew) || carried.some((x) => Number.isNaN(x))) {
     throw new Error(
       "daily carry failed: incompatible days, unsupported model (periodic GP or estimate_r == 0), or rotation did not converge"
     );
   }
-  const srcR = Float64Array.from(evalSrcR(unconstrained));
-  const dstR = Float64Array.from(evalDstR(carried));
-  const point = api.epinow2_daily_carry_recentre({
+  const { recentred, log_jacobian } = api.epinow2_daily_carry_recentre({
     carried,
-    src_R: srcR,
-    dst_R: dstR,
+    src_R: Float64Array.from(evalSrcR(unconstrained)),
+    dst_R: Float64Array.from(evalDstR(carried)),
     src_n_centre: srcData.n_centre,
-    week_effect: srcData.week_effect,
-    n_params: srcData.params_lower.length,
-    gp_on: Boolean(srcData.gp_on),
-    gp_type: srcData.gp_type,
-    dst_gp_M: dstData.gp_M,
+    dst_layout: dst.lengths,
+    rt_prior_lower: srcData.rt_prior_lower,
+    rt_prior_upper: srcData.rt_prior_upper,
   });
-  const p0 = lpSrc === null ? null : Number(lpSrc) + logNew;
-  return { point, rotated: carried, logNew, p0 };
+  const logJacobian = Number(log_jacobian);
+  const p0 = lpSrc === null ? null : Number(lpSrc) + logNew - logJacobian;
+  return { point: recentred, rotated: carried, logNew, logJacobian, p0 };
 }

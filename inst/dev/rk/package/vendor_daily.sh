@@ -7,7 +7,7 @@
 # Usage, from the worktree root:
 #   vendor_daily.sh ENV RK_DIR [--verify]
 #   ENV     Julia environment with ReactiveKernels (>= 0.1.620) from RK_DIR,
-#           ReactiveKernelsPPL and AbstractFFTs
+#           ReactiveKernelsPPL and AbstractFFTs, such as vendor.sh's
 #   RK_DIR  that clean ReactiveKernels checkout
 set -euo pipefail
 ENV=$(realpath "${1:?Julia environment}")
@@ -73,7 +73,7 @@ provenance = {
     ],
     "sources": [
         model_meta("inst/dev/rk/generated/daily.jl"),
-        model_meta("inst/dev/rk/generated/primary.jl"),
+        model_meta("inst/dev/rk/package/daily_entries.jl"),
         model_meta("inst/dev/rk/package/emit_daily.jl"),
     ],
     "files": {k: sha(v) for k, v in sorted(files.items())},

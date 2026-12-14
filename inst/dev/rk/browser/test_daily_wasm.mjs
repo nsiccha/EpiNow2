@@ -1,8 +1,10 @@
-// Node provenance & parity verification for epinow2_daily.wasm and
-// daily_carry.mjs (compiled from ../generated/daily.jl).
+// Node checks of epinow2_daily.wasm and daily_carry.mjs (compiled from
+// ../generated/daily.jl): the module matches its build record, gives the R
+// package's results on the recorded cases (daily_cases.R), and refuses what
+// has no carry.
 //
 // Usage:
-//   node inst/dev/rk/browser/test_daily_wasm.mjs [PARITY_FIXTURE.json]
+//   node inst/dev/rk/browser/test_daily_wasm.mjs
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -47,126 +49,99 @@ for (const [file, recorded] of Object.entries(build.kernel_sources)) {
 
 const api = await loadDailyCarryWasm();
 
-// 1. Structural checks: layout, disabled GP (gp_on = false, gp_L = 0), and refusals.
-const baseDay = {
-  week_effect: 7,
-  params_lower: [0, 0, 0],
-  params_upper: [Infinity, Infinity, Infinity],
-  delay_params_lower: [],
-  delay_np_est_alpha: [],
-  gp_on: false,
-  gp_type: 0,
-  gp_M: 0,
-  gp_L: 0.0,
+// 1. The R package's results.
+const cases = JSON.parse(
+  fs.readFileSync(path.join(here, "results/daily_cases.json"), "utf8"),
+  (key, value) => value === "Inf" ? Infinity : value === "-Inf" ? -Infinity : value
+);
+const shared = {
   estimate_r: 1,
   gp_stationary: false,
   gp_future_fixed: false,
   seeding_time: 7,
   gp_fixed_from: 0,
-  bp_prior_sd: 0.1,
-  n_time: 30,
-  n_centre: 23,
-  bp_n: 0,
+  params_lower: [0, 0, 0, 0],
+  params_upper: [Infinity, Infinity, Infinity, Infinity],
+  delay_params_lower: [-Infinity, 0, 0],
+  delay_np_est_alpha: [1, 1, 1],
 };
-const noGpNext = { ...baseDay, n_time: 31, n_centre: 24, bp_n: 1 };
-assert.equal(dailyCarryNNew(api, baseDay, noGpNext), 2);
-const noGpLay = coordinateLayout(api, baseDay);
-assert.equal(noGpLay.n, 11);
-assert.deepEqual(Object.keys(noGpLay.blocks), [...COORDINATE_BLOCKS]);
-const noGpCarry = dailyCarry(api, {
-  srcData: baseDay,
-  dstData: noGpNext,
-  unconstrained: new Float64Array(noGpLay.n).fill(0.1),
-  newNormals: [0.5, -0.25],
-  evalSrcR: () => new Float64Array(baseDay.n_centre).fill(1.2),
-  evalDstR: () => new Float64Array(noGpNext.n_centre).fill(1.2 * Math.exp(0.1)),
-  lpSrc: -42.5,
-});
-assert.equal(noGpCarry.point.length, 13);
-assert.ok(Math.abs(noGpCarry.point[noGpLay.starts.R_mean] - 0.0) < 1e-14);
-assert.ok(Number.isFinite(noGpCarry.p0) && Math.abs(noGpCarry.p0 - (-42.5 + noGpCarry.logNew)) < 1e-14);
+const distance = (a, b) => {
+  assert.equal(a.length, b.length);
+  return a.reduce((most, x, i) => Math.max(most, Math.abs(x - b[i])), 0);
+};
+const carryCase = (c, changes = {}) =>
+  dailyCarry(api, {
+    srcData: { ...shared, ...c.src },
+    dstData: { ...shared, ...c.dst },
+    unconstrained: c.unconstrained,
+    newNormals: c.new_normals,
+    evalSrcR: () => c.src_R,
+    evalDstR: () => c.dst_R,
+    lpSrc: -100,
+    ...changes,
+  });
+let largest = 0;
+for (const [name, c] of Object.entries(cases)) {
+  const layout = coordinateLayout(api, c.src);
+  assert.deepEqual(Object.keys(layout.blocks), [...COORDINATE_BLOCKS]);
+  assert.deepEqual(Object.values(layout.blocks), c.src_layout, name);
+  assert.equal(layout.names.length, layout.n);
+  assert.equal(dailyCarryNNew(api, c.src, c.dst), c.new_normals.length);
+  const step = carryCase(c);
+  largest = Math.max(
+    largest,
+    distance(step.rotated, c.carried),
+    distance(step.point, c.recentred),
+    Math.abs(step.logNew - c.log_new),
+    Math.abs(step.logJacobian - c.log_jacobian),
+    Math.abs(step.p0 - (-100 + c.log_new - c.log_jacobian))
+  );
+}
+assert.ok(largest < 1e-12, `largest difference ${largest}`);
 
-// Periodic GP is refused cleanly.
-const periodicSrc = { ...baseDay, gp_on: true, gp_type: 1, gp_M: 4, gp_L: 1.5 };
-const periodicDst = { ...periodicSrc, n_time: 31, n_centre: 24 };
+// 2. Without a GP only the walk grows.
+const first = cases.first_step;
+const without = { gp_on: false, gp_type: 0, gp_M: 0, gp_dim: 0, gp_L: 0 };
+const noGp = { src: { ...first.src, ...without }, dst: { ...first.dst, ...without } };
+const start = coordinateLayout(api, noGp.src);
+const grown = carryCase({
+  ...first,
+  ...noGp,
+  unconstrained: new Array(start.n).fill(0.1),
+  new_normals: [0.5, -0.25],
+  src_R: new Array(first.src.n_centre).fill(1.2),
+  dst_R: new Array(first.dst.n_centre).fill(1.2 * Math.exp(0.1)),
+});
+assert.equal(grown.point.length, start.n + 2);
+assert.ok(Math.abs(grown.point[start.starts.R0]) < 1e-14);
+assert.equal(grown.logJacobian, 0);
+
+// 3. Refusals.
+const periodic = (d) => ({ ...d, gp_type: 1 });
+const twice = coordinateLayout(api, periodic(first.src)).n;
+const added = dailyCarryNNew(api, periodic(first.src), periodic(first.dst));
 assert.throws(
-  () =>
-    dailyCarry(api, {
-      srcData: periodicSrc,
-      dstData: periodicDst,
-      unconstrained: new Float64Array(coordinateLayout(api, periodicSrc).n),
-      newNormals: [],
-      evalSrcR: () => new Float64Array(periodicSrc.n_centre).fill(1),
-      evalDstR: () => new Float64Array(periodicDst.n_centre).fill(1),
-    }),
+  () => carryCase({
+    ...first,
+    src: periodic(first.src),
+    dst: periodic(first.dst),
+    unconstrained: new Array(twice).fill(0),
+    new_normals: new Array(added).fill(0.1),
+  }),
   /daily carry failed/
 );
-
-// 2. Optional native Julia parity fixture (London days + widening + bp_sd).
-const fixturePath = process.argv[2];
-let maxCarried = 0;
-let maxLogNew = 0;
-let maxRecentered = 0;
-let fixtureCount = 0;
-if (fixturePath) {
-  const cases = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
-  fixtureCount = cases.length;
-  for (const c of cases) {
-    const lay = Array.from(api.epinow2_coordinate_layout(c.src_layout_args), Number);
-    assert.deepEqual(lay, c.src_layout, `layout mismatch at t=${c.t}`);
-    const r = c.rotation_args;
-    const srcData = {
-      week_effect: r.week_effect,
-      params_lower: new Array(r.n_params).fill(0),
-      params_upper: new Array(r.n_params).fill(Infinity),
-      delay_params_lower: new Array(r.n_delay_params).fill(0),
-      delay_np_est_alpha: new Array(r.n_delay_np_est).fill(1),
-      gp_on: r.gp_on,
-      gp_type: r.gp_type,
-      estimate_r: r.estimate_r,
-      gp_stationary: r.gp_stationary,
-      gp_future_fixed: r.gp_future_fixed,
-      seeding_time: r.seeding_time,
-      gp_fixed_from: r.gp_fixed_from,
-      bp_prior_sd: r.bp_prior_sd,
-      gp_M: r.src_gp_M,
-      gp_L: r.src_gp_L,
-      n_time: r.src_n_time,
-      n_centre: r.src_n_centre,
-      bp_n: r.src_bp_n,
-    };
-    const dstData = {
-      ...srcData,
-      gp_M: r.dst_gp_M,
-      gp_L: r.dst_gp_L,
-      n_time: r.dst_n_time,
-      n_centre: r.dst_n_centre,
-      bp_n: r.dst_bp_n,
-    };
-    const res = dailyCarry(api, {
-      srcData,
-      dstData,
-      unconstrained: r.unconstrained,
-      newNormals: r.new_normals,
-      evalSrcR: () => c.recentre_args.src_R,
-      evalDstR: () => c.recentre_args.dst_R,
-      lpSrc: -100.0,
-      maxTerms: r.max_terms,
-    });
-    for (let i = 0; i < res.rotated.length; i++) {
-      maxCarried = Math.max(maxCarried, Math.abs(res.rotated[i] - c.carried[i]));
-    }
-    maxLogNew = Math.max(maxLogNew, Math.abs(res.logNew - c.log_new));
-    for (let i = 0; i < res.point.length; i++) {
-      maxRecentered = Math.max(maxRecentered, Math.abs(res.point[i] - c.recentred[i]));
-    }
-    assert.ok(Math.abs(res.p0 - (-100.0 + c.log_new)) < 1e-13);
-  }
-  assert.ok(maxCarried < 1e-12, `maxCarried too large: ${maxCarried}`);
-  assert.ok(maxLogNew < 1e-13, `maxLogNew too large: ${maxLogNew}`);
-  assert.ok(maxRecentered < 1e-12, `maxRecentered too large: ${maxRecentered}`);
-}
+assert.throws(() => carryCase(first, { newNormals: [] }), RangeError);
+assert.throws(() => dailyCarryNNew(api, first.dst, first.src), RangeError);
+assert.throws(
+  () => carryCase({ ...first, dst: { ...first.dst, bp_prior_sd: 0.2 } }),
+  /differ in bp_prior_sd/
+);
+const outside = carryCase({
+  ...cases.upper,
+  src_R: cases.upper.src_R.map((r) => 100 * r),
+});
+assert.ok(Number.isNaN(outside.p0));
 
 console.log(
-  `DAILY_WASM_TEST_PASS provenance=ok structural=ok fixture_cases=${fixtureCount} maxCarried=${maxCarried} maxLogNew=${maxLogNew} maxRecentered=${maxRecentered}`
+  `DAILY_WASM_TEST_PASS cases=${Object.keys(cases).length} largest=${largest}`
 );
