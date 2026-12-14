@@ -248,6 +248,23 @@ differences at every group below. GCC and Clang compiled
 `kernel.c` under `-std=c11 -O2 -Wall -pedantic -Werror -fPIC` and linked it with
 `-Wl,--no-undefined -lm`. The Wasm module has no imports.
 
+### Speed
+
+Time a new export before running the checks below: a correct kernel that is
+slower than the one the package ships is not a candidate.
+[time_gradient.R](time_gradient.R) compares two builds of the package's
+compiled kernel, each driven by its own commit's `R/rk.R`, with Stan on the
+same data and at the same point.
+
+```sh
+Rscript --vanilla "$evidence/brm/time_gradient.R" \
+  shipped.so shipped-rk.R new.so R/rk.R builder-attributed-program.rds \
+  timing.json
+```
+
+`package/build_check.sh` writes the points file. Each library holds one
+commit's `src/rk_kernel.c` and `src/rk_bindings.c`.
+
 ### Compiled checks
 
 [check_infections.jl](check_infections.jl) and
