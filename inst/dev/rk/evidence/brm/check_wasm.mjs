@@ -18,9 +18,22 @@ const groups = JSON.parse(readFileSync(pointsFile, "utf8"),
 const known = new Set(["R_adj", "gen_R", "infections", "r", "secondary"]);
 let spread = 0, grad = 0, rel = 0, cut = 0, points = 0, oracle = 0;
 let spreadExcepted = 0, gradExcepted = 0;
+// A value or vector with plain numbers, whatever array type holds it.
+const plain = (x) => typeof x === "bigint" ? Number(x) :
+  x?.data !== undefined ? { ...x, data: Array.from(x.data, Number) } :
+    typeof x === "object" ? Array.from(x, Number) : x;
+// The inputs as the page derives them: from upstream's fields by the compiled
+// input entry, equal to those the points record.
+const readData = (g) => {
+  const made = { ...g.upstream, ...api[prefix + "_inputs"](g.upstream) };
+  return Object.fromEntries(Object.keys(g.data).map((name) => {
+    assert.deepEqual(plain(made[name]), plain(g.data[name]), name);
+    return [name, made[name]];
+  }));
+};
 for (const g of groups) {
   let base = null, groupSpread = 0;
-  const raw = g.data;
+  const raw = readData(g);
   const prepared = api[prefix + "_data"](raw);
   const fields = secondary ? { params_lower: prepared } : prepared;
   for (const p of g.points) {

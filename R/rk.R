@@ -1,9 +1,12 @@
-# Private interface to the compiled entries of the ReactiveKernelsPPL models
-# (src/rk_*, generated from inst/dev/rk/generated/primary.jl by
+# Private interface to the compiled entries of the @brm models (src/rk_*,
+# generated from inst/dev/rk/generated/brm_models.jl by
 # inst/dev/rk/package/vendor.sh). The input is the data list EpiNow2 assembles
 # for estimate_infections.stan or estimate_secondary.stan. This file only
-# validates it, renames fields and permutes unconstrained coordinates: the
-# transforms, every model equation and the gradient are in the generated code.
+# validates it and renames fields: the models' own data, the transforms, every
+# model equation and the gradient are in the generated code. Unconstrained
+# points are in the compiled programs' coordinates, which differ from Stan's:
+# the infections program samples the initial reproduction number where Stan
+# samples the mean of log R, and standardised weekly steps.
 
 # Stan data fields both models read under upstream's names: the delays, the
 # estimated parameters and the observation model.
@@ -81,14 +84,13 @@
   )
 }
 
-#' Map estimate_infections Stan data onto the compiled model's data
+#' Rename estimate_infections Stan data to the compiled entries' fields
 #'
 #' @param stan_data The list `create_stan_data()` returns for
 #'   `estimate_infections`.
 #' @param delay_params_sample Sampled delay parameters, empty when the delays
 #'   are estimated.
-#' @return A list: `data`, the model's data by name, and `order`, for each of
-#'   the model's unconstrained coordinates, its position in Stan's.
+#' @return The fields by name.
 #' @keywords internal
 #' @noRd
 .rk_stan_data <- function(stan_data, delay_params_sample = numeric()) {
@@ -98,10 +100,9 @@
     "gp_type", "nu", "w0", "stationary", "future_fixed", "fixed_from",
     "bp_n", "model_type", "likelihood", "obs_weight", "n_params_variable",
     "params_fixed_lookup", "params_variable_lookup", "params_value",
-    "delay_params_length", "delay_np_est_length", "n_init_priors", "cases",
-    "case_times", "breakpoints", "use_pop", "pop_floor", "future_time",
-    "backcalc_prior", "shifted_cases", "rt_half_window", "growth_method",
-    "delay_id_generation_time"
+    "n_init_priors", "cases", "case_times", "breakpoints", "use_pop",
+    "pop_floor", "future_time", "backcalc_prior", "shifted_cases",
+    "rt_half_window", "growth_method", "delay_id_generation_time"
   ), "estimate_infections")
   variable <- lookup$variable
   fixed <- lookup$fixed
@@ -159,23 +160,14 @@
       rt_meanlog = 0, rt_sdlog = 1
     ))
   }
-  # Stan declares the day-of-week simplex last; the model lays it out first.
-  # Every other coordinate keeps Stan's order.
-  n <- s$n_params_variable +
-    (if (gp) s$M * (if (s$gp_type == 1L) 2L else 1L) else 0L) +
-    2L * s$estimate_r + s$bp_n + as.integer(s$bp_n > 0L) +
-    s$delay_params_length + s$delay_np_est_length + s$week_effect - 1L
-  week <- n - s$week_effect + 1L + seq_len(s$week_effect - 1L)
-  order <- c(week, setdiff(seq_len(n), week))
-  list(data = data, order = as.integer(order))
+  data
 }
 
-#' Map estimate_secondary Stan data onto the compiled model's data
+#' Rename estimate_secondary Stan data to the compiled entries' fields
 #'
 #' @param stan_data The list `estimate_secondary()` assembles for
 #'   `estimate_secondary`.
-#' @return A list: `data`, the model's data by name, and `order`, for each of
-#'   the model's unconstrained coordinates, its position in Stan's.
+#' @return The fields by name.
 #' @keywords internal
 #' @noRd
 .rk_secondary_stan_data <- function(stan_data) {
@@ -187,14 +179,13 @@
   lookup <- .rk_parameters(s, c(
     "t", "obs", "obs_time", "primary", "burn_in", flags, "model_type",
     "likelihood", "n_params_variable", "params_fixed_lookup",
-    "params_variable_lookup", "params_value", "delay_params_length",
-    "delay_np_est_length"
+    "params_variable_lookup", "params_value"
   ), "estimate_secondary")
   # Upstream scores the observations after the burn-in at obs_time, with
   # weight 1 whatever obs_weight is.
   times <- s$burn_in + as.integer(s$obs_time)
   data <- lapply(s[.rk_shared_fields], as.vector)
-  data <- c(data, lapply(s[flags], function(x) x != 0), list(
+  c(data, lapply(s[flags], function(x) x != 0), list(
     primary = as.numeric(s$primary), obs = as.integer(s$obs),
     n_time = s$t, predict = s$t,
     cases = as.integer(s$obs[times]), case_times = times,
@@ -205,59 +196,53 @@
     reporting_overdispersion = lookup$fixed("reporting_overdispersion", 0.25),
     fraction_observed = lookup$fixed("fraction_observed", 1)
   ), .rk_delay_extension(s))
-  # Stan declares the delays, the day-of-week simplex, then the parameters;
-  # the model lays the simplex out first.
-  n <- s$delay_params_length + s$delay_np_est_length + s$week_effect - 1L +
-    s$n_params_variable
-  week <- s$delay_params_length + s$delay_np_est_length +
-    seq_len(s$week_effect - 1L)
-  order <- c(week, setdiff(seq_len(n), week))
-  list(data = data, order = as.integer(order))
+}
+
+#' Add named values to a list of inputs, replacing those of the same name
+#' @keywords internal
+#' @noRd
+.rk_join <- function(inputs, values) {
+  inputs[names(values)] <- values
+  inputs
 }
 
 #' Prepare the compiled model for one data set
 #'
-#' Maps the Stan data and runs the model's data entry once, so that no later
-#' call rebuilds data-only work.
+#' Renames the Stan data's fields and runs the model's two data entries once,
+#' so that no later call rebuilds data-only work: the first derives the model's
+#' own data from upstream's, the second what the density needs of them.
 #'
 #' @inheritParams .rk_stan_data
 #' @param model The Stan model the data are for: `"estimate_infections"` or
 #'   `"estimate_secondary"`.
 #' @return A list: `inputs`, every entry's inputs but the unconstrained point,
-#'   `order` (see `.rk_stan_data()`) and `model`.
+#'   and `model`.
 #' @keywords internal
 #' @noRd
 .rk_prepare <- function(stan_data, delay_params_sample = numeric(),
                         model = "estimate_infections") {
   program <- .rk_program(model)
-  mapped <- program$map(stan_data, delay_params_sample)
-  list(
-    inputs = c(mapped$data, program$data(mapped$data)),
-    order = mapped$order,
-    model = model
-  )
+  inputs <- program$map(stan_data, delay_params_sample)
+  inputs <- .rk_join(inputs, program$inputs(inputs))
+  list(inputs = .rk_join(inputs, program$data(inputs)), model = model)
 }
 
 #' The compiled program of one Stan model
 #'
 #' @inheritParams .rk_prepare
-#' @return A list: `map`, the Stan data mapping; `data`, `lp` and
-#'   `lp_gradient`, the data, density and gradient entries; and
-#'   `trajectories`, the trajectory entries by name.
+#' @return A list: `map`, the renaming of Stan's data; `inputs` and `data`, the
+#'   data entries; `lp` and `lp_gradient`, the density and its gradient; and
+#'   `paths`, the trajectories by name.
 #' @keywords internal
 #' @noRd
 .rk_program <- function(model) {
   switch(model,
     estimate_infections = list(
-      map = .rk_stan_data, data = .rk_epinow2_data, lp = .rk_epinow2_lp,
-      lp_gradient = .rk_epinow2_lp_gradient,
-      trajectories = list(
-        R = .rk_epinow2_R, infections = .rk_epinow2_infections,
-        reports = .rk_epinow2_reports, obs_reports = .rk_epinow2_obs_reports,
-        R_adj = .rk_epinow2_R_adj, gen_R = .rk_epinow2_gen_R,
-        r = .rk_epinow2_r
-      )
+      map = .rk_stan_data, inputs = .rk_epinow2_inputs,
+      data = .rk_epinow2_data, lp = .rk_epinow2_lp,
+      lp_gradient = .rk_epinow2_lp_gradient, paths = .rk_epinow2_paths
     ),
+    # An entry of one value returns it without its name.
     estimate_secondary = list(
       map = function(stan_data, delay_params_sample) {
         if (length(delay_params_sample) > 0) {
@@ -265,49 +250,49 @@
         }
         .rk_secondary_stan_data(stan_data)
       },
-      data = .rk_epinow2_secondary_data, lp = .rk_epinow2_secondary_lp,
+      inputs = .rk_epinow2_secondary_inputs,
+      data = function(inputs) {
+        list(params_lower = .rk_epinow2_secondary_data(inputs))
+      },
+      lp = .rk_epinow2_secondary_lp,
       lp_gradient = .rk_epinow2_secondary_lp_gradient,
-      trajectories = list(secondary = .rk_epinow2_secondary)
+      paths = function(inputs) {
+        list(secondary = .rk_epinow2_secondary_paths(inputs))
+      }
     ),
     stop("no compiled program for ", model)
   )
 }
 
-#' The prepared inputs at an unconstrained point in Stan's order
+#' The prepared inputs at an unconstrained point
 #' @keywords internal
 #' @noRd
-.rk_at <- function(prepared, upars) {
-  if (!is.numeric(upars) || length(upars) != length(prepared$order)) {
-    stop(
-      "upars must be a numeric vector of length ",
-      length(prepared$order)
-    )
+.rk_at <- function(prepared, unconstrained) {
+  if (!is.numeric(unconstrained)) {
+    stop("the unconstrained point must be a numeric vector")
   }
-  inputs <- prepared$inputs
-  inputs$unconstrained <- as.numeric(upars)[prepared$order]
-  inputs
+  .rk_join(
+    prepared$inputs, list(unconstrained = as.numeric(unconstrained))
+  )
 }
 
 #' Log density, and optionally its gradient, of the compiled model
 #'
 #' @param prepared The result of `.rk_prepare()`.
-#' @param upars Unconstrained parameters in the order of Stan's
-#'   `log_prob()`.
+#' @param unconstrained A point in the compiled program's coordinates.
 #' @param gradient Whether to return the gradient as well.
 #' @return The log density, or with `gradient = TRUE` a list of `value` and
-#'   `gradient`, the gradient in Stan's order.
+#'   `gradient`.
 #' @keywords internal
 #' @noRd
-.rk_log_prob <- function(prepared, upars, gradient = FALSE) {
+.rk_log_prob <- function(prepared, unconstrained, gradient = FALSE) {
   program <- .rk_program(prepared$model)
-  inputs <- .rk_at(prepared, upars)
+  inputs <- .rk_at(prepared, unconstrained)
   if (!gradient) {
     return(program$lp(inputs))
   }
   result <- program$lp_gradient(inputs)
-  out <- numeric(length(upars))
-  out[prepared$order] <- result$gradient$unconstrained
-  list(value = result$value, gradient = out)
+  list(value = result$value, gradient = result$gradient$unconstrained)
 }
 
 #' Trajectories of the compiled model at one point
@@ -319,20 +304,19 @@
 #' @return A named list of the trajectories.
 #' @keywords internal
 #' @noRd
-.rk_trajectories <- function(prepared, upars, which = NULL) {
-  entries <- .rk_program(prepared$model)$trajectories
+.rk_trajectories <- function(prepared, unconstrained, which = NULL) {
+  paths <- .rk_program(prepared$model)$paths(.rk_at(prepared, unconstrained))
   if (is.null(which)) {
-    which <- names(entries)
+    return(paths)
   }
-  unknown <- setdiff(which, names(entries))
+  unknown <- setdiff(which, names(paths))
   if (length(unknown) > 0) {
     stop(
       prepared$model, " has no trajectory ",
       paste(unknown, collapse = ", ")
     )
   }
-  inputs <- .rk_at(prepared, upars)
-  lapply(entries[which], function(entry) entry(inputs))
+  paths[which]
 }
 
 # Coordinate block names of the compiled estimate_infections program, in the

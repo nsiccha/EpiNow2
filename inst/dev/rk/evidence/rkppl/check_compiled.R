@@ -81,6 +81,25 @@ trajectories <- if (combined) {
   stop("unknown program ", program)
 }
 
+# The inputs as the package derives them: from upstream's fields by the
+# compiled input entry, equal to those the points record.
+derives <- is.loaded(paste0("rk_r_", program, "_inputs"),
+                     PACKAGE = dll[["name"]])
+cat("input entry:", derives, "\n")
+read_data <- function(group) {
+  data <- lapply(group$data, number)
+  if (!derives) return(data)
+  upstream <- lapply(group$upstream, number)
+  derived <- call_entry(paste0(program, "_inputs"), upstream)
+  made <- c(derived, upstream[setdiff(names(upstream), names(derived))])
+  for (name in names(data)) {
+    identical(as.numeric(made[[name]]), as.numeric(data[[name]])) &&
+      identical(dim(made[[name]]), dim(data[[name]])) ||
+      fail(group$name, "derived input", name)
+  }
+  made[names(data)]
+}
+
 prepare_inputs <- function(data) {
   derived <- call_entry(paste0(program, "_data"), data)
   if (combined && secondary) {
@@ -210,8 +229,7 @@ check_group <- function(group) {
     return(invisible())
   }
   started <- Sys.time()
-  data <- lapply(group$data, number)
-  inputs <- prepare_inputs(data)
+  inputs <- prepare_inputs(read_data(group))
   map_old <- unlist(group$old_to_program)
   offsets <- numeric()
   points <- list()
@@ -316,6 +334,18 @@ if (length(groups) > 0 && isTRUE(groups[[1]]$mapped)) {
   }
   refused("a data field removed", paste0(program, "_data"),
           function() call_entry(paste0(program, "_data"), data[-1]))
+  if (derives) {
+    upstream <- lapply(group$upstream, number)
+    changes <- list(prior_dist = 5, delay_np_pmf_groups = numeric(),
+                    params_upper = numeric(), delay_weight = NULL)
+    for (field in names(changes)) {
+      bad <- upstream
+      bad[field] <- changes[field]
+      if (is.null(changes[[field]])) bad[[field]] <- NULL
+      refused(paste("upstream", field), paste0(program, "_inputs"),
+              function() call_entry(paste0(program, "_inputs"), bad))
+    }
+  }
 }
 cat("refusals checked:", refusal_count, "\n")
 str(worst)

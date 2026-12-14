@@ -1,8 +1,9 @@
 # Reference points in the form ../rkppl/check_compiled.R reads, one file per
 # compiled program, and the native values and gradients at the same points.
-# A group records its raw data (`entry_data(plan; derived = false)`), the
-# unconstrained point in program coordinates, and Stan's value and gradient
-# in the coordinates `old_to_program` selects from the program's gradient.
+# A group records upstream's fields, the raw data the binding made of them
+# (`entry_data(plan; derived = false)`), the unconstrained point in program
+# coordinates, and Stan's value and gradient in the coordinates
+# `old_to_program` selects from the program's gradient.
 using JSON
 
 encode(x::AbstractFloat) = isfinite(x) ? x : string(x)
@@ -31,6 +32,7 @@ native_point(pt, value, gradient) = Dict{String, Any}("point" => pt.point,
 
 compiled_group(group, plan, old_to_program, points) = (; group.name,
     group.source, group.gradient_exception, group.value_exception,
+    upstream = encode(group.data),
     data = encode(entry_data(plan; derived = false)), mapped = true,
     old_to_program, points)
 

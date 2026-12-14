@@ -1168,8 +1168,8 @@ end
         out
     end
     return gp_dim, gp_step, gp_rho_scale, gp_period, gp_code, gp_k, n_bp_sd,
-        bp_week, rt_prior_code, rt_prior_codes, rt_gamma_scale, initial_guess, n_rt,
-        rt_days, rt_centre, rt_seeding, rt_delay_id, backcalc_days,
+        bp_week, rt_prior_code, rt_prior_codes, rt_gamma_scale,
+        initial_guess, n_rt, rt_days, rt_centre, rt_seeding, rt_delay_id, backcalc_days,
         backcalc_total_days, backcalc_delay_id, total_days, past_idx,
         active_idx
 end
