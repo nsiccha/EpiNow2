@@ -158,7 +158,8 @@ dense_rotation <- function(from, to, M) {
     entry <- 2 * j * k / (j^2 - k^2) * (a * (1 - parity) - b * parity)
     ifelse(j == k, 0, entry)
   })
-  halvings <- 12
+  # Each squaring doubles the rounding error: halve to norm 1, no further.
+  halvings <- max(0, ceiling(log2(norm(generator, "1"))))
   scaled <- generator / 2^halvings
   term <- total <- diag(M)
   for (i in 1:20) {

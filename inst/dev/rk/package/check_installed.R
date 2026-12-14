@@ -68,8 +68,11 @@ for (name in names(builders)) {
         stop(port, " differs from Stan: ", name)
       }
     }
+    oracle <- point$oracle_trajectories
+    # As in Stan, only a model that estimates Rt has an adjusted one.
+    if (group$stan_data$estimate_r == 0L) oracle$R_adj <- numeric()
     for (port in c("R_adj", "gen_R", "r")) {
-      if (scaled(paths[[port]], point$oracle_trajectories[[port]]) > 1e-10) {
+      if (scaled(paths[[port]], oracle[[port]]) > 1e-10) {
         stop(port, " differs from the oracle: ", name)
       }
     }
