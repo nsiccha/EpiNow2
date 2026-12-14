@@ -6,8 +6,11 @@ source("inst/dev/rk/evidence/delays/reference.R")
 groups <- readRDS(args[1])
 for (name in names(groups)) {
   group <- groups[[name]]
+  week <- group$stan_data$week_effect - 1L
   for (j in seq_along(group$points)) {
-    q <- group$points[[j]]$q
+    # The oracle takes the day-of-week coordinates, Stan's last, first.
+    q <- group$points[[j]]$stan_q
+    q <- c(tail(q, week), head(q, length(q) - week))
     oracle <- delay_reference(q, group$data)
     group$points[[j]]$oracle_value <- oracle$log_density
     # Back-calculation's generation-time draw is an explicit kernel input.

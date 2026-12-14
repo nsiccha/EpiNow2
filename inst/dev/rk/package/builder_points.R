@@ -154,7 +154,6 @@ for (i in seq_along(plans)) {
   mapped <- .rk_stan_data(s, as.numeric(initial$delay_params))
   evaluator <- rstan::sampling(model, data = s, chains = 0, refresh = 0)
   u <- as.numeric(rstan::unconstrain_pars(evaluator, initial))
-  stopifnot(length(u) == length(mapped$order))
   points <- lapply(c(0, -0.02, 0.03), function(delta) {
     at <- u + delta * sin(seq_along(u))
     # constrain_pars also evaluates generated quantities in this RStan API.
@@ -162,8 +161,8 @@ for (i in seq_along(plans)) {
     set.seed(2400 + i)
     transformed <- rstan::constrain_pars(evaluator, at)
     list(
-      q = at[mapped$order], stan_q = at,
-      value = rstan::log_prob(evaluator, at, adjust_transform = TRUE),
+      stan_q = at,
+      stan_value = rstan::log_prob(evaluator, at, adjust_transform = TRUE),
       stan_gradient = as.numeric(rstan::grad_log_prob(
         evaluator, at,
         adjust_transform = TRUE
@@ -175,7 +174,7 @@ for (i in seq_along(plans)) {
     )
   })
   results[[name]] <- list(
-    stan_data = s, data = mapped$data,
+    stan_data = s, data = mapped,
     points = points
   )
   saveRDS(results, args[1])

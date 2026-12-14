@@ -37,7 +37,7 @@ lines <- c(
   "const COORDINATE_CASES = ["
 )
 for (name in names(cases)) {
-  data <- .rk_stan_data(capture(cases[[name]])$data)$data
+  data <- .rk_stan_data(capture(cases[[name]])$data)
   fields <- vapply(
     names(data), function(f) field(f, data[[f]]), character(1)
   )

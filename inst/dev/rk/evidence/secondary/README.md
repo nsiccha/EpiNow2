@@ -196,19 +196,9 @@ the four configurations after it have new points.
 
 `.rk_prepare(stan_data, model = "estimate_secondary")`, `.rk_log_prob` and
 `.rk_trajectories` (R/rk.R) serve both programs through one table,
-`.rk_program`. [`check_interface.R`](check_interface.R) binds the entries to
-the development libraries and sources R/rk.R:
+`.rk_program`.
 
-- **estimate_secondary:** all 19 configurations match Stan (spread 2.9e-11,
-  gradient within 2.0e-10, secondary series within 1.2e-14). Each call
-  repeats its bits and leaves the prepared inputs unchanged.
-- **estimate_infections:** all 27 builder points give exactly the bits of
-  the interface before it covered both programs.
-- **Refusals:** an unknown model, an unknown trajectory, sampled delay
-  parameters for `estimate_secondary`, and a point of the wrong length are
-  all refused.
-
-`check_installed.R` checks the same against the installed package, at
+`check_installed.R` checks them in the installed package, at
 `estimate_secondary()`'s own builders' points (`make_points.R`, captured by
 `build_check.sh`). In the package re-vendored through the ten-patch
 llvm-cbe and installed from `b7c9da96`'s source archive, all 20 of those

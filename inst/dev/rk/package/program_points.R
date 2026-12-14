@@ -101,7 +101,7 @@ bounded_R0 <- function(log_R0, lower, upper) {
 convert_point <- function(point, map, s, evaluator) {
   at <- map$at
   q <- point$stan_q
-  value <- if (is.null(point$stan_value)) point$value else point$stan_value
+  value <- point$stan_value
   gradient <- point$stan_gradient
   u <- q
   if (length(at$unused_bp_sd) > 0L) {
