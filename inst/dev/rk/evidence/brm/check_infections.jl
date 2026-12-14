@@ -6,7 +6,8 @@ using Enzyme, ADTypes, LogDensityProblems
 using JSON
 
 include(joinpath(@__DIR__, "../../generated/brm_models.jl"))
-length(ARGS) >= 1 || error("usage: julia check_infections.jl POINTS.jl [smoke|all|REGEX] [OUTPUT.json]")
+include(joinpath(@__DIR__, "compiled_points.jl"))
+length(ARGS) >= 1 || error("usage: julia check_infections.jl POINTS.jl [smoke|all|REGEX] [OUTPUT.json] [COMPILED_DIR] [fixed]")
 include(ARGS[1])
 
 const AD = AutoEnzyme(; mode = Enzyme.Reverse)
@@ -54,6 +55,8 @@ end
 # - nuisance_bpeff: Vector{Int} (Stan dead bp_effects coords when estimate_r == 0 && bp_n > 0)
 function build_coord_map(brm_names::Vector{Symbol}, stan_coords, d, bd)
     brm_idx = Dict{Symbol,Int}(n => i for (i, n) in enumerate(brm_names))
+    # With `mode = :data` the starting values are vectors of length estimate_r.
+    start_coordinate(name) = haskey(brm_idx, name) ? name : Symbol(name, ".1")
     free_rev = Dict{Int,Int}(p => i for (i, p) in enumerate(bd.dp_free_pos))
     pos_rev  = Dict{Int,Int}(p => i for (i, p) in enumerate(bd.dp_pos_pos))
     flat_rev = Dict{Int,Int}(p => i for (i, p) in enumerate(bd.dp_flat_pos))
@@ -73,7 +76,7 @@ function build_coord_map(brm_names::Vector{Symbol}, stan_coords, d, bd)
     for (si, (sym, k)) in enumerate(stan_coords)
         if sym === :R_mean
             stan_Rmean = si
-            brm_R0 = brm_idx[:R0]
+            brm_R0 = brm_idx[start_coordinate(:R0)]
             used_brm[brm_R0] = true
         elseif sym === :bp_sd
             if est_r
@@ -94,7 +97,7 @@ function build_coord_map(brm_names::Vector{Symbol}, stan_coords, d, bd)
             end
         else
             target = if sym === :initial_infections
-                :initial_infections
+                start_coordinate(:initial_infections)
             elseif sym === :params
                 Symbol("params.", k)
             elseif sym === :eta
@@ -127,11 +130,39 @@ function build_coord_map(brm_names::Vector{Symbol}, stan_coords, d, bd)
        nuisance_bpsd, nuisance_bpeff, est_r)
 end
 
-function run_infections_gate(groups; output_json = nothing)
-    # Group by structural class (gp, mode) so each class compiles once and reuses rk0.model!
+# Stan's gradient of one point in BRM coordinates, where the renewal model's
+# coordinates differ from Stan's by more than a permutation: undoes both
+# bijections of run_infections_gate (log R0 = R_mean + delta_rt_1 and
+# z = bp_effects / bp_sd) applied to Stan's gradient less its attribution.
+function stan_gradient_in_brm(cmap, G, u, grad_d1, bp_sd_val, bp_n,
+        d_v_d_logR0, d_logJ_d_logR0)
+    g_mid = zeros(length(u))
+    for (si, bi) in cmap.direct_pairs
+        g_mid[bi] = G[si]
+    end
+    g_mid[cmap.brm_R0] = G[cmap.stan_Rmean]
+    if cmap.stan_bpsd > 0
+        dot_zg = 0.0
+        for (si, bi) in zip(cmap.stan_bpeff, cmap.brm_bpz)
+            g_mid[bi] = G[si] * bp_sd_val
+            dot_zg += u[bi] * g_mid[bi]
+        end
+        g_mid[cmap.brm_bpsd] = G[cmap.stan_bpsd] + dot_zg + bp_n
+    end
+    g_logR0 = g_mid[cmap.brm_R0]
+    target = g_mid .- g_logR0 .* grad_d1
+    target[cmap.brm_R0] = (g_logR0 - d_logJ_d_logR0) / d_v_d_logR0
+    target
+end
+
+function run_infections_gate(groups; output_json = nothing,
+        compiled_dir = nothing, fixed = false)
+    # One declaration serves every group. `fixed` instead checks the
+    # declarations with the GP and mode fixed, one per (gp, mode) in use.
     buckets = Dict{Tuple{Symbol,Symbol}, Vector{Any}}()
     for g in groups
-        cfg = epinow2_infections_config(g.data)
+        cfg = fixed ? epinow2_infections_config(g.data) :
+            (gp = :data, mode = :data)
         push!(get!(buckets, (cfg.gp, cfg.mode), Any[]), g)
     end
     # Sort classes largest-first so the big renewal classes run first
@@ -153,6 +184,10 @@ function run_infections_gate(groups; output_json = nothing)
     for (gp, mode) in ordered_keys
         cls_groups = buckets[(gp, mode)]
         builder = epinow2_infections_model(; gp = gp, mode = mode)
+        program = !fixed ? "epinow2" :
+            mode === :renewal ? "epi_$gp" : "epi_$(mode)_$gp"
+        compiled_rows = Any[]
+        native_rows = Any[]
         rk0 = nothing
         println("\n=== CLASS (gp=:$gp, mode=:$mode) [$(length(cls_groups)) groups] ===")
         flush(stdout)
@@ -233,6 +268,14 @@ function run_infections_gate(groups; output_json = nothing)
 
             grad_brm = zeros(n_brm)
             grad_d1 = zeros(n_brm)
+
+            # Outside the renewal reparametrisation the coordinates are Stan's
+            # less the unused breakpoint coordinates of back-calculation.
+            stan_kept = first.(sort(cmap.direct_pairs))
+            old_to_program = cmap.est_r ? collect(1:n_brm) :
+                last.(sort(cmap.direct_pairs))
+            cpoints = Any[]
+            npoints = Any[]
 
             for pt in group.points
                 q = pt.q
@@ -324,6 +367,25 @@ function run_infections_gate(groups; output_json = nothing)
                     end
                 end
 
+                if cmap.est_r
+                    target = stan_gradient_in_brm(cmap,
+                        pt.stan_gradient .- pt.predicted, u, grad_d1,
+                        bp_sd_val, bp_n, d_v_d_logR0, d_logJ_d_logR0)
+                    track(group.gradient_exception ?
+                        "excepted_brm_coordinate_abs" : "brm_coordinate_abs",
+                        maximum(abs, target .- grad_brm; init = 0.0))
+                    push!(cpoints, compiled_point(pt, u,
+                        pt.stan_value - log_J_R0 - log_J_bp, target,
+                        zeros(n_brm)))
+                    push!(npoints, native_point(pt, val_brm, copy(grad_brm)))
+                else
+                    push!(cpoints, compiled_point(pt, u,
+                        pt.stan_value - log_J_nuis, pt.stan_gradient[stan_kept],
+                        pt.predicted[stan_kept]))
+                    push!(npoints, native_point(pt, val_brm,
+                        grad_brm[old_to_program]))
+                end
+
                 cut_diffs = Dict{String,Float64}()
                 if cuts_q !== nothing
                     vals = cuts_q(u)
@@ -370,6 +432,13 @@ function run_infections_gate(groups; output_json = nothing)
                 gradient_exception = group.gradient_exception,
                 value_exception = group.value_exception,
                 points = pt_records))
+            push!(compiled_rows, compiled_group(group, plan, old_to_program,
+                cpoints))
+            push!(native_rows, (; group.name, points = npoints))
+        end
+        if compiled_dir !== nothing
+            write_compiled_points(compiled_dir, program, compiled_rows,
+                native_rows)
         end
     end
 
@@ -404,6 +473,8 @@ const SMOKE_NAMES = Set([
 
 mode_arg = length(ARGS) >= 2 ? ARGS[2] : "all"
 out_arg = length(ARGS) >= 3 ? ARGS[3] : nothing
+compiled_arg = length(ARGS) >= 4 ? ARGS[4] : nothing
+fixed_arg = length(ARGS) >= 5 && ARGS[5] == "fixed"
 
 selected = if mode_arg == "smoke"
     [g for g in REFERENCE_GROUPS if g.name in SMOKE_NAMES]
@@ -414,4 +485,5 @@ else
     [g for g in REFERENCE_GROUPS if occursin(rx, g.name)]
 end
 
-run_infections_gate(selected; output_json = out_arg)
+run_infections_gate(selected; output_json = out_arg,
+    compiled_dir = compiled_arg, fixed = fixed_arg)

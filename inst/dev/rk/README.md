@@ -1,16 +1,16 @@
 # Compiled EpiNow2 models
 
-The current vendored R-package model is [primary.jl](generated/primary.jl): one
-ReactiveKernelsPPL program, `epinow2`, over EpiNow2's own epidemiology
-kernels. Composable `@brm` declarations for both `estimate_infections` and
+The package builds both `epinow2` and `epinow2_secondary` from the
+ReactiveKernelsPPL programs in [primary.jl](generated/primary.jl).
+Composable `@brm` declarations for both `estimate_infections` and
 `estimate_secondary` on `BayesianRegressionModels.jl`'s RK backend (`RKBRMI`)
 and its `EpiRenewal` epi layer now live alongside it in
 [brm_models.jl](generated/brm_models.jl), with [full parity, JAX, and C++
 evidence](evidence/brm/README.md) (118/118 infections + 20/20 secondary Stan
 reference groups, Form-2 BVN parity vs `primary.jl`, standalone Python/JAX
-including 2-zone pooled DRC, and `estimate_secondary` `cpp_entry`). Re-vendoring
-`src/epinow2.c` from `brm_models.jl` awaits the three upstream BRM `cpp_entry`
-snags listed in that receipt.
+including 2-zone pooled DRC, and `estimate_secondary` `cpp_entry`). The
+[package build](package/README.md) records the source and checks for
+`src/rk_kernel.c`.
 
 `primary.jl` covers the primary infection model, including its delay,
 observation, population, back-calculation and Gaussian process components.
@@ -155,9 +155,7 @@ The naming repair is checked locally; the revised script has not run on macOS.
 
 The other model entry points (`estimate_truncation`,
 `estimate_dist`, `dist_fit`, `simulate_infections` and `simulate_secondary`)
-are not yet ported (`estimate_secondary` is ported as a `@brm` declaration in
-[brm_models.jl](generated/brm_models.jl) and checked natively, via JAX, and via
-`cpp_entry`, but not yet vendored into the R package). Production integration still needs the existing option/data
+still need package integration. Production integration needs the option and data
 builders, initialisation, fit extraction and prediction interfaces to work
 across those configurations, with reference comparisons for each branch.
 The separate GP graph increment takes basis count `M` and boundary `L` as

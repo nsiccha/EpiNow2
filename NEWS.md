@@ -21,6 +21,11 @@
 
 ## Package changes
 
+- Added developer checks for exporting BRM models and recorded the standalone
+  ReactiveKernelsPPL revision in daily carry and browser builds.
+- The developer BRM declaration of `estimate_infections()` now chooses its
+  Gaussian process kernel and infections model from data, so one compiled
+  program serves every data set.
 - Updated the developer RK checks to compare gradients directly with Stan
   now that both differentiate the same Newton steps.
 - Updated the minimum version of `distspec` to 0.3.2. Fitting models,

@@ -4,13 +4,16 @@
 #
 # Ownership boundary (decision `1rqnm9m`, todo `1rcyvjn`):
 # - BayesianRegressionModels supplies the statistical terms and laws:
-#   `hsgp` (Matérn 1/2/3/2/5/2, exp-quad, periodic, with `c=` or explicit `domain=`),
+#   `hsgp` (Matérn 1/2/3/2/5/2, exp-quad, periodic, chosen from data by `cov_by`
+#   and switched off by `k = 0`, with `c=` or explicit `domain=`),
 #   `rw(bp_week)` (weekly breakpoints), `Dirichlet(week_effect, 1.0)` (day-of-week
 #   share), `censored_pmf` (primary-censored daily delay PMFs with optional shift),
 #   `family_by` (data-chosen prior and observation families), `restricted`, and
 #   `weighted`.
-# - `EpiRenewal` supplies the plain renewal equation (`renewal(gen_pmf, R, past)`)
-#   and reporting delay convolution (`delay(pmf, I, past)`).
+# - `EpiRenewal` supplies reporting delay convolution (`delay(pmf, I, past)`)
+#   and, where the declaration fixes `mode = :renewal`, the plain renewal
+#   equation (`renewal(gen_pmf, R, past)`). The data-chosen mode runs EpiNow2's
+#   own renewal scan, because EpiRenewal's susceptible pool follows another rule.
 # - EpiNow2 keeps its own domain helpers via BRM's `_rk_callable_source!` hook:
 #   delay-type composition, nonparametric Dirichlet-via-Gamma combining, Form-2
 #   correlated bivariate normal log-delay parameterization, truncation,
@@ -358,7 +361,7 @@ function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_gen
             delay_types_p::AbstractVector{Int64},
             delay_id::Int64) = begin
         $(compose.args...)
-        gen_len = out_len - 1
+        gen_len = max(out_len - 1, 0)
         gen = begin
             mass = 0.0
             for k in 2:out_len
@@ -415,12 +418,14 @@ function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_sam
             end
             offs
         end
+        # Without a generation time (`delay_id == 0`) there need be no sample.
+        n_sampled = delay_id == 0 ? 0 : length(delay_max)
         sampled_comp = begin
             out = zeros(n_comp)
             for k in 1:n_np_values
                 out[k] = component_pmf[k]
             end
-            for d in eachindex(delay_max)
+            for d in 1:n_sampled
                 n = delay_max[d] + 1
                 a = delay_params_sample[delay_params_groups[d]]
                 b = delay_params_sample[delay_params_groups[d] + 1]
@@ -444,7 +449,7 @@ function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_sam
             out
         end
         $(compose.args...)
-        gen_len = out_len - 1
+        gen_len = max(out_len - 1, 0)
         gen = begin
             mass = 0.0
             for k in 2:out_len
@@ -601,8 +606,8 @@ function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_rt_
             for t in 1:n_centre
                 bp_total += bp_raw[t]
             end
-            centre = bp_total / n_centre
-            if !gp_stationary
+            centre = n_centre > 0 ? bp_total / n_centre : 0.0
+            if !gp_stationary && n_centre > 0
                 gp_total = 0.0
                 for t in 1:n_centre
                     gp_total += gp_path[t]
@@ -632,8 +637,11 @@ function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_gro
             for s in eachindex(gen_pmf)
                 mean_gt += gen_pmf[s] * s
             end
-            r = max((reproduction_number - 1.0) / (reproduction_number * mean_gt), -1.0)
-            step = growth_tolerance + 1.0
+            # No generation time (no Rt path): no growth to solve for.
+            active = length(gen_pmf) > 0
+            r = active ? max((reproduction_number - 1.0) /
+                (reproduction_number * mean_gt), -1.0) : 0.0
+            step = active ? growth_tolerance + 1.0 : 0.0
             for _ in 1:growth_max_steps
                 if abs(step) > growth_tolerance
                     s0 = 0.0
@@ -768,14 +776,17 @@ function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_dep
     :done
 end
 
-# EpiNow2's back-calculation (`estimate_r == 0`) latent infections over `1:(seeding_time + n_time)`.
+# EpiNow2's back-calculation (`estimate_r == 0`) latent infections over
+# `1:total_days`; none when `total_days == 0`.
 function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_backcalc_infections))
     push!(definitions, :(ReactiveKernels.@kernel $entry(
             gp_on::Bool, backcalc_prior::Int64,
             shifted_cases::AbstractVector{Float64},
             gp_noise::AbstractVector{Float64},
             total_days::Int64) = begin
-        first_seed = if !gp_on
+        first_seed = if total_days == 0
+            0.0
+        elseif !gp_on
             1e-5 + shifted_cases[1]
         elseif backcalc_prior == 1 || backcalc_prior == 2
             1e-5 + shifted_cases[1] * exp(gp_noise[1])
@@ -784,7 +795,7 @@ function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_bac
         else
             1e-5
         end
-        infections = ReactiveKernels.scan(2:total_days; init = 0.0,
+        path = ReactiveKernels.scan(2:total_days; init = 0.0,
                 history = [first_seed]) do _, t, earlier
             next = if !gp_on
                 1e-5 + shifted_cases[t]
@@ -799,17 +810,19 @@ function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_bac
             end
             (0.0, next)
         end
+        infections = path[1:total_days]
         return infections
     end))
     :done
 end
 
+# Upstream calculate_Rt over the `n` days after seeding (0: not computed).
 function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_cori_rt))
     push!(definitions, :(ReactiveKernels.@kernel $entry(
             infections::AbstractVector{Float64}, seeding_time::Int64,
-            gen_pmf::AbstractVector{Float64}, smooth::Int64) = begin
+            gen_pmf::AbstractVector{Float64}, smooth::Int64,
+            n::Int64) = begin
         rt = begin
-            n = length(infections) - seeding_time
             G = length(gen_pmf)
             raw = zeros(n)
             for day in 1:n
@@ -1035,6 +1048,16 @@ function epinow2_infections_config(d)
     (; gp, mode)
 end
 
+# The kernels `cov_by` lists in the data-chosen GP, in code order.
+const _EPINOW2_GP_KERNELS = (:exp_quad, :matern12, :matern32, :matern52, :periodic)
+
+# The position of upstream's GP choice in `_EPINOW2_GP_KERNELS`; a switched-off
+# GP reads the first, with no basis functions.
+function _epinow2_gp_code(d)
+    gp = epinow2_infections_config(d).gp
+    gp === :none ? Int64(1) : Int64(findfirst(==(gp), _EPINOW2_GP_KERNELS))
+end
+
 """
     epinow2_secondary_brm_data(d) -> NamedTuple
 
@@ -1065,10 +1088,11 @@ function epinow2_infections_brm_data(d; domain = nothing)
     noise_time = Int(d.estimate_r) != 0 ?
         (Bool(d.gp_stationary) ? Int(d.n_time) : Int(d.n_time) - 1) :
         Int(d.seeding_time) + Int(d.n_time)
-    gp_dim = Bool(d.gp_on) ?
-        (Bool(d.gp_future_fixed) ?
-            noise_time - (Int(d.n_time) - Int(d.n_centre)) + Int(d.gp_fixed_from) :
-            noise_time) : 0
+    # A switched-off GP keeps its axis: with no basis functions (`gp_k = 0`)
+    # its path over these days is zero.
+    gp_dim = Bool(d.gp_on) && Bool(d.gp_future_fixed) ?
+        noise_time - (Int(d.n_time) - Int(d.n_centre)) + Int(d.gp_fixed_from) :
+        noise_time
     if domain === nothing
         centre = (gp_dim + 1) / 2.0
         gp_step = gp_dim >= 2 ? Float64[2.0 * (t - centre) / (gp_dim - 1) for t in 1:gp_dim] : Float64[]
@@ -1081,7 +1105,8 @@ function epinow2_infections_brm_data(d; domain = nothing)
         gp_dom_lo = Float64(domain[1])
         gp_dom_hi = Float64(domain[2])
     end
-    has_bp = Int(d.bp_n) > 0 && Int(d.estimate_r) != 0
+    est_r = Int(d.estimate_r) != 0
+    has_bp = Int(d.bp_n) > 0 && est_r
     seeding = Int64(d.seeding_time)
     nt = Int64(d.n_time)
     merge(d,
@@ -1093,12 +1118,23 @@ function epinow2_infections_brm_data(d; domain = nothing)
             gp_dom_lo = gp_dom_lo,
             gp_dom_hi = gp_dom_hi,
             gp_period = 2.0 * pi / Float64(d.w0),
+            gp_code = _epinow2_gp_code(d),
+            gp_k = Bool(d.gp_on) ? Int64(d.gp_M) : Int64(0),
             empty_gp = Float64[],
             n_bp_sd = Int64(has_bp ? 1 : 0),
             bp_week = has_bp ? Int64.(d.breakpoints) : ones(Int64, nt),
             rt_prior_code = Int64(d.rt_prior_dist) + 1,
+            rt_prior_codes = fill(Int64(d.rt_prior_dist) + 1, est_r ? 1 : 0),
             rt_gamma_scale = inv(Float64(d.rt_sdlog)),
             initial_guess = _epinow2_initial_guess(d.cases, d.initial_window),
+            n_rt = Int64(est_r ? 1 : 0),
+            rt_days = est_r ? nt : Int64(0),
+            rt_centre = est_r ? Int64(d.n_centre) : Int64(0),
+            rt_seeding = est_r ? seeding : Int64(0),
+            rt_delay_id = est_r ? Int64(d.delay_id_generation_time) : Int64(0),
+            backcalc_days = est_r ? Int64(0) : nt,
+            backcalc_total_days = est_r ? Int64(0) : seeding + nt,
+            backcalc_delay_id = est_r ? Int64(0) : Int64(d.delay_id_generation_time),
             total_days = seeding + nt,
             past_idx = collect(Int64, 1:seeding),
             active_idx = collect(Int64, (seeding + 1):(seeding + nt)),
@@ -1203,6 +1239,12 @@ end
 
 const _EPINOW2_GP_C = Dict{Symbol,Any}(
     :none => _EPINOW2_GP_NONE,
+    :data => @brm(begin
+        gp_noise ~ 0 + hsgp(gp_step; k = gp_k, c = gp_L, period = gp_period,
+            cov = cov_by(gp_code, :exp_quad, :matern12, :matern32, :matern52, :periodic))
+        sd(gp_noise, hsgp(gp_step)) = gp_alpha
+        length_scale(gp_noise, hsgp(gp_step)) = gp_rho_eff
+    end),
     :exp_quad => @brm(begin
         gp_noise ~ 0 + hsgp(gp_step; k = gp_M, c = gp_L, cov = :exp_quad)
         sd(gp_noise, hsgp(gp_step)) = gp_alpha
@@ -1232,6 +1274,12 @@ const _EPINOW2_GP_C = Dict{Symbol,Any}(
 
 const _EPINOW2_GP_DOMAIN = Dict{Symbol,Any}(
     :none => _EPINOW2_GP_NONE,
+    :data => @brm(begin
+        gp_noise ~ 0 + hsgp(gp_step; k = gp_k, domain = (gp_dom_lo, gp_dom_hi), period = gp_period,
+            cov = cov_by(gp_code, :exp_quad, :matern12, :matern32, :matern52, :periodic))
+        sd(gp_noise, hsgp(gp_step)) = gp_alpha
+        length_scale(gp_noise, hsgp(gp_step)) = gp_rho_eff
+    end),
     :exp_quad => @brm(begin
         gp_noise ~ 0 + hsgp(gp_step; k = gp_M, domain = (gp_dom_lo, gp_dom_hi), cov = :exp_quad)
         sd(gp_noise, hsgp(gp_step)) = gp_alpha
@@ -1276,43 +1324,87 @@ const _EPINOW2_RT_PRIOR = Dict{Symbol,Any}(
     end),
 )
 
-# Shared Rt trajectory + seeding fragment for `:renewal` and `:depletion`
+# Starting values of a declaration that always has an Rt path
+const _EPINOW2_RT_START = @brm begin
+    initial_infections ~ Normal(initial_guess, initial_sd)
+    initial_rt    = 1.0 * R0
+    initial_level = 1.0 * initial_infections
+end
+
+# Starting values chosen by the data: `n_rt` is 1 with `estimate_r` and 0 with
+# back-calculation, which has neither coordinate.
+const _EPINOW2_RT_START_DATA = @brm begin
+    R0[1:n_rt] .~ restricted.(
+        family_by.(rt_prior_codes,
+                   LogNormal.(rt_meanlog, rt_sdlog),
+                   Gamma.(rt_meanlog, rt_gamma_scale),
+                   Normal.(rt_meanlog, rt_sdlog)),
+        rt_prior_lower, rt_prior_upper)
+    initial_infections[1:n_rt] .~ Normal.(initial_guess, initial_sd)
+    initial_rt    = epinow2_pick_param(R0, n_rt, 1.0)
+    initial_level = epinow2_pick_param(initial_infections, n_rt, 0.0)
+end
+
+# Rt trajectory and seeding over `rt_days` days: all of them with `estimate_r`,
+# none (every quantity empty) with back-calculation.
 const _EPINOW2_RT_PATH = @brm begin
     bp_sd[1:n_bp_sd] .~ restricted.(Normal.(0.0, bp_prior_sd), 0.0, Inf)
     bp_sd_val = epinow2_pick_param(bp_sd, n_bp_sd, 1.0)
     bp_raw ~ 0 + rw(bp_week)
     sd(bp_raw, rw(bp_week)) = bp_sd_val
 
-    delta_rt   = epinow2_rt_delta(bp_raw, gp_noise, gp_stationary, n_time, n_centre)
-    delta_rt_1 = delta_rt[1]
-    log_R      = log(R0) .+ (delta_rt .- delta_rt_1)
+    delta_rt   = epinow2_rt_delta(bp_raw, gp_noise, gp_stationary, rt_days, rt_centre)
+    delta_rt_1 = epinow2_pick_param(delta_rt, n_rt, 0.0)
+    log_R      = log(initial_rt) .+ (delta_rt .- delta_rt_1)
     R          = exp.(log_R)
 
     generation_pmf = epinow2_generation_pmf(
         delay_components, n_np_values, delay_np_pmf_groups, delay_max,
-        delay_types_groups, delay_types_id, delay_types_p,
-        delay_id_generation_time)
-    initial_infections ~ Normal(initial_guess, initial_sd)
-    growth = epinow2_growth_rate(R0, generation_pmf, growth_tolerance, growth_max_steps)
-    past   = epinow2_seeded_past(
-        initial_infections, growth, seeding_time, obs_scale, fraction,
+        delay_types_groups, delay_types_id, delay_types_p, rt_delay_id)
+    growth  = epinow2_growth_rate(
+        initial_rt, generation_pmf, growth_tolerance, growth_max_steps)
+    rt_past = epinow2_seeded_past(
+        initial_level, growth, rt_seeding, obs_scale, fraction,
         initial_as_scale)
 end
 
-const _EPINOW2_MODE_RENEWAL = @brm begin
-    I          = renewal(generation_pmf, R, past)
-    infections = vcat(past, I)
+# Infections of either kind: the renewal path (plain, or depleted with
+# `use_pop`) and the back-calculated path, of which one is empty.
+const _EPINOW2_MODE_DATA = @brm begin
+    renewed    = epinow2_depletion_renewal(
+        generation_pmf, R, rt_past, use_pop, future_time, population, pop_floor)
+    backcalculated = epinow2_backcalc_infections(
+        gp_on, backcalc_prior, shifted_cases, gp_noise, backcalc_total_days)
+    infections = vcat(rt_past, renewed, backcalculated)
+    past       = infections[past_idx]
+    I          = infections[active_idx]
     convolved  = delay(reporting_pmf, I, past)
-    R_adj      = epinow2_cori_rt(infections, seeding_time, generation_pmf, 0)
+    sampled_gen_pmf = epinow2_sampled_generation_pmf(
+        delay_components, n_np_values, delay_params_sample, delay_max,
+        delay_dist, delay_params_groups, delay_shift, delay_np_pmf_groups,
+        delay_types_groups, delay_types_id, delay_types_p,
+        backcalc_delay_id)
+    R_adj      = epinow2_cori_rt(infections, seeding_time, generation_pmf, 0, rt_days)
+    gen_R      = epinow2_cori_rt(
+        infections, seeding_time, sampled_gen_pmf, rt_half_window, backcalc_days)
+    rate_pmf   = vcat(generation_pmf, sampled_gen_pmf)
+    r          = epinow2_growth_rates(infections, seeding_time, rate_pmf, growth_method)
+end
+
+const _EPINOW2_MODE_RENEWAL = @brm begin
+    I          = renewal(generation_pmf, R, rt_past)
+    infections = vcat(rt_past, I)
+    convolved  = delay(reporting_pmf, I, rt_past)
+    R_adj      = epinow2_cori_rt(infections, seeding_time, generation_pmf, 0, n_time)
     r          = epinow2_growth_rates(infections, seeding_time, generation_pmf, growth_method)
 end
 
 const _EPINOW2_MODE_DEPLETION = @brm begin
     I          = epinow2_depletion_renewal(
-        generation_pmf, R, past, use_pop, future_time, population, pop_floor)
-    infections = vcat(past, I)
-    convolved  = delay(reporting_pmf, I, past)
-    R_adj      = epinow2_cori_rt(infections, seeding_time, generation_pmf, 0)
+        generation_pmf, R, rt_past, use_pop, future_time, population, pop_floor)
+    infections = vcat(rt_past, I)
+    convolved  = delay(reporting_pmf, I, rt_past)
+    R_adj      = epinow2_cori_rt(infections, seeding_time, generation_pmf, 0, n_time)
     r          = epinow2_growth_rates(infections, seeding_time, generation_pmf, growth_method)
 end
 
@@ -1327,7 +1419,8 @@ const _EPINOW2_MODE_BACKCALC = @brm begin
         delay_dist, delay_params_groups, delay_shift, delay_np_pmf_groups,
         delay_types_groups, delay_types_id, delay_types_p,
         delay_id_generation_time)
-    gen_R      = epinow2_cori_rt(infections, seeding_time, sampled_gen_pmf, rt_half_window)
+    gen_R      = epinow2_cori_rt(
+        infections, seeding_time, sampled_gen_pmf, rt_half_window, n_time)
     r          = epinow2_growth_rates(infections, seeding_time, sampled_gen_pmf, growth_method)
 end
 
@@ -1363,11 +1456,12 @@ Data-free `@brm` builder for EpiNow2's `estimate_secondary` model.
 - `obs_family = :data` (default): selects Poisson (`observation_family == 0`) or
   NegativeBinomial2 (`observation_family == 1`) at runtime via BRM's `family_by`,
   serving all 20 upstream Stan reference groups from one declaration.
-  Pass `:negbin` or `:poisson` to fix the observation family statically (required
-  for `jax_source` / `cpp_entry` until BRM `rkbrmi-family-by-81276f59` lands).
+  Pass `:negbin` or `:poisson` to fix the observation family statically.
 - `prior_dispatch = :family_by` (default): declares `params` through `family_by`.
-  Pass `:split` to split `params` by prior family (`LogNormal`, `Gamma`, `Normal`)
-  with zero `family_by` calls (enables `jax_source` and `cpp_entry` today).
+  Pass `:split` to group parameters by prior family.
+
+BRM 0.2.549 added `jax_source` and `cpp_entry` support for both uses of
+`family_by` in the default declaration.
 """
 function epinow2_secondary_model(; obs_family::Symbol = :data,
                                    prior_dispatch::Symbol = :family_by)
@@ -1378,16 +1472,26 @@ function epinow2_secondary_model(; obs_family::Symbol = :data,
 end
 
 """
-    epinow2_infections_model(; gp = :matern32, mode = :renewal, domain = false,
+    epinow2_infections_model(; gp = :data, mode = :data, domain = false,
                                obs_family = :data, prior_dispatch = :family_by,
                                rt_family = :auto) -> BRMBuilder
 
 Data-free `@brm` builder for EpiNow2's `estimate_infections` model.
 
-- `gp ∈ (:none, :exp_quad, :matern12, :matern32, :matern52, :periodic)`:
-  selects BRM's `hsgp(...)` kernel (or omits the GP when `:none`).
-- `mode ∈ (:renewal, :depletion, :backcalc)`:
-  - `:renewal` (default, `estimate_r = 1, use_pop = 0`): delegates the renewal
+By default one declaration, and so one compiled program, serves every data set:
+the data choose the Gaussian process and its kernel (`gp_on`, `gp_type`, `nu`,
+`gp_M`) and the infections model (`estimate_r`, `use_pop`), as in upstream's Stan
+model. The other values of `gp` and `mode` fix a choice in the declaration.
+
+- `gp = :data` (default): BRM's `hsgp(...)` with `cov_by`, whose kernel
+  `gp_type` and `nu` select; `gp_on = 0` gives it no basis functions.
+  `gp ∈ (:none, :exp_quad, :matern12, :matern32, :matern52, :periodic)` fixes
+  the kernel (or omits the GP when `:none`).
+- `mode ∈ (:data, :renewal, :depletion, :backcalc)`:
+  - `:data` (default): the renewal path, depleted where `use_pop` says, and the
+    back-calculated path, of which `estimate_r` leaves one empty. The initial
+    Rt `R0` and `initial_infections` are vectors of length `estimate_r`.
+  - `:renewal` (`estimate_r = 1, use_pop = 0`): delegates the renewal
     equation directly to `EpiRenewal.renewal(generation_pmf, R, past)` and
     reporting convolution to `EpiRenewal.delay(reporting_pmf, I, past)`.
   - `:depletion` (`estimate_r = 1, use_pop ∈ {1, 2}`): uses EpiNow2's
@@ -1399,13 +1503,13 @@ Data-free `@brm` builder for EpiNow2's `estimate_infections` model.
   to fix the physical approximation interval for next-day IS carry.
 - `obs_family ∈ (:data, :negbin, :poisson)`, `prior_dispatch ∈ (:family_by, :split)`,
   and `rt_family ∈ (:auto, :data, :lognormal, :gamma, :normal)`:
-  defaults (`:data` / `:family_by`) serve all 118 Stan reference groups; setting
-  `obs_family = :negbin` (or `:poisson`) and `prior_dispatch = :split` emits zero
-  `family_by` calls so `jax_source` emits a standalone Python/JAX module
-  (verified with `jax.jit`, `jax.grad`, and `jax.vmap`) today.
+  the defaults use `family_by` to select the observation, parameter and initial
+  Rt distributions from the data. BRM 0.2.549 added `jax_source` and `cpp_entry`
+  support for these selections. For C++ export of the weekly random walk use
+  ReactiveKernels 0.1.672 or later.
 """
-function epinow2_infections_model(; gp::Symbol = :matern32,
-                                    mode::Symbol = :renewal,
+function epinow2_infections_model(; gp::Symbol = :data,
+                                    mode::Symbol = :data,
                                     domain::Bool = false,
                                     obs_family::Symbol = :data,
                                     prior_dispatch::Symbol = :family_by,
@@ -1413,10 +1517,13 @@ function epinow2_infections_model(; gp::Symbol = :matern32,
     gp_table = domain ? _EPINOW2_GP_DOMAIN : _EPINOW2_GP_C
     haskey(gp_table, gp) || throw(ArgumentError(
         "unsupported gp: $gp (expected one of $(collect(keys(gp_table))))"))
-    mode in (:renewal, :depletion, :backcalc) || throw(ArgumentError(
-        "unsupported mode: $mode (expected :renewal, :depletion, or :backcalc)"))
+    mode in (:data, :renewal, :depletion, :backcalc) || throw(ArgumentError(
+        "unsupported mode: $mode (expected :data, :renewal, :depletion, or :backcalc)"))
     rt_fam = rt_family === :auto ?
-        (prior_dispatch === :family_by ? :data : :lognormal) : rt_family
+        (prior_dispatch === :family_by || mode === :data ? :data : :lognormal) :
+        rt_family
+    mode === :data && rt_fam !== :data && throw(ArgumentError(
+        "rt_family = :$rt_fam fixes the initial Rt prior, which mode = :data reads from the data"))
     haskey(_EPINOW2_RT_PRIOR, rt_fam) || throw(ArgumentError(
         "unsupported rt_family: $rt_fam (expected :auto, :data, :lognormal, :gamma, or :normal)"))
 
@@ -1426,10 +1533,14 @@ function epinow2_infections_model(; gp::Symbol = :matern32,
         _EPINOW2_INF_EXTRACT,
         gp_table[gp],
     ]
-    if mode === :renewal
-        push!(frags, _EPINOW2_RT_PRIOR[rt_fam], _EPINOW2_RT_PATH, _EPINOW2_MODE_RENEWAL)
+    if mode === :data
+        push!(frags, _EPINOW2_RT_START_DATA, _EPINOW2_RT_PATH, _EPINOW2_MODE_DATA)
+    elseif mode === :renewal
+        push!(frags, _EPINOW2_RT_PRIOR[rt_fam], _EPINOW2_RT_START, _EPINOW2_RT_PATH,
+            _EPINOW2_MODE_RENEWAL)
     elseif mode === :depletion
-        push!(frags, _EPINOW2_RT_PRIOR[rt_fam], _EPINOW2_RT_PATH, _EPINOW2_MODE_DEPLETION)
+        push!(frags, _EPINOW2_RT_PRIOR[rt_fam], _EPINOW2_RT_START, _EPINOW2_RT_PATH,
+            _EPINOW2_MODE_DEPLETION)
     else
         push!(frags, _EPINOW2_MODE_BACKCALC)
     end

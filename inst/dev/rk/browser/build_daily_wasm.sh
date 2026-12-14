@@ -10,8 +10,8 @@
 #
 # Usage, from the worktree root:
 #   build_daily_wasm.sh ENV RK_DIR PLUGIN WASI_SDK BOOST_INCLUDE WORK_DIR
-#   ENV            Julia environment with ReactiveKernels (>= 0.1.609),
-#                  ReactiveKernelsPPL and AbstractFFTs from RK_DIR
+#   ENV            Julia environment with ReactiveKernels from RK_DIR
+#                  (>= 0.1.609), ReactiveKernelsPPL and AbstractFFTs
 #   RK_DIR         that ReactiveKernels checkout, clean
 #   PLUGIN         LLVMEnzyme-21.so (../evidence/rkppl/build_plugin.sh)
 #   WASI_SDK       wasi-sdk 34 root (contains wasi-sysroot and libclang_rt)
@@ -28,11 +28,9 @@ if [ -e "$WORK" ]; then
   echo "$WORK exists; give a new directory" >&2
   exit 1
 fi
-test -z "$(git -C "$RK" status --porcelain)" || {
-  echo "$RK has uncommitted changes; the record names its commit" >&2
-  exit 1
-}
 mkdir -p "$WORK"
+julia --startup-file=no --project="$ENV" \
+  "$HERE/../package/rk_versions.jl" "$RK" > "$WORK/versions.txt"
 julia --startup-file=no --project="$ENV" "$HERE/build_daily_wasm.jl" \
   "$WORK/emit"
 clang-21 --target=wasm32-wasip1 --sysroot="$SYSROOT" -std=c11 -O2 \
@@ -51,26 +49,22 @@ python3 "$RK/benchmark/cpp_export/export.py" "$WORK/emit/unit.cpp" \
   --link-flag=-zstack-size=8388608
 cp "$WORK/export/epinow2_daily.wasm" "$HERE/epinow2_daily.wasm"
 cp "$WORK/emit/bindings.mjs" "$HERE/epinow2_daily.bindings.mjs"
-julia --startup-file=no --project="$ENV" -e '
-using ReactiveKernels, ReactiveKernelsPPL
-println(pkgversion(ReactiveKernels), " ", pkgversion(ReactiveKernelsPPL))' \
-  > "$WORK/versions.txt"
-python3 - "$HERE" "$RK" "$PLUGIN" "$WORK" <<'PY'
-import hashlib, json, subprocess, sys
+python3 - "$HERE" "$PLUGIN" "$WORK" <<'PY'
+import hashlib, json, sys
 from pathlib import Path
-here, rk, plugin, work = map(Path, sys.argv[1:])
+here, plugin, work = map(Path, sys.argv[1:])
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
-rk_version, rkppl_version = (work / "versions.txt").read_text().split()
+rk_ver, ppl_ver, rk_sha, ppl_sha = (work / "versions.txt").read_text().split()
 manifest = json.loads((work / "export" / "manifest.json").read_text())
 sources = ["../generated/daily.jl", "../generated/primary.jl",
            "build_daily_wasm.jl"]
 record = {
     "kernel_sources": {s: sha(here / s) for s in sources},
     "cpp_sha256": sha(work / "emit" / "unit.cpp"),
-    "rk_version": rk_version,
-    "rkppl_version": rkppl_version,
-    "rk_commit": subprocess.check_output(
-        ["git", "-C", str(rk), "rev-parse", "HEAD"], text=True).strip(),
+    "rk_version": rk_ver,
+    "rkppl_version": ppl_ver,
+    "rk_commit": rk_sha,
+    **({"rkppl_commit": ppl_sha} if ppl_sha != rk_sha else {}),
     "enzyme_plugin_sha256": sha(plugin),
     "clang": manifest["versions"]["clang"].splitlines()[0],
     "simd128": manifest["simd128"],

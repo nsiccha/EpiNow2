@@ -9,8 +9,9 @@ on `BayesianRegressionModels.jl`'s ReactiveKernels backend (`RKBRMI`) and its
 ## Ownership boundary
 
 - **BayesianRegressionModels.jl** owns the statistical terms and laws:
-  - `hsgp` (`:exp_quad`, `:matern12`, `:matern32`, `:matern52`, `:periodic`),
-    supporting both Stan's `c = gp_L` scaling and explicit physical
+  - `hsgp` (`:exp_quad`, `:matern12`, `:matern32`, `:matern52`, `:periodic`,
+    chosen from data by `cov_by` and switched off by `k = 0`), supporting both
+    Stan's `c = gp_L` scaling and explicit physical
     `domain = (gp_dom_lo, gp_dom_hi)` for fixed-basis next-day IS carry;
   - `rw(bp_week)` for weekly breakpoints (producing 0 coordinates and a zero
     path when `bp_n == 0`);
@@ -18,9 +19,11 @@ on `BayesianRegressionModels.jl`'s ReactiveKernels backend (`RKBRMI`) and its
   - `censored_pmf` (with integer `shift`) for primary-censored parametric delay
     PMFs;
   - `family_by`, `restricted`, and `weighted`.
-- **`EpiRenewal`** owns the plain renewal equation (`renewal(generation_pmf, R, past)`)
-  and reporting delay convolution (`delay(reporting_pmf, I, past)`), including
-  multi-patch (`H × P` matrix `past`) execution and `per_patch`.
+- **`EpiRenewal`** owns the plain renewal equation
+  (`renewal(generation_pmf, R, past)`), used where a declaration fixes
+  `mode = :renewal`, and reporting delay convolution
+  (`delay(reporting_pmf, I, past)`), including multi-patch (`H × P` matrix
+  `past`) execution and `per_patch`.
 - **EpiNow2** keeps its own domain helpers registered through BRM's
   `_rk_callable_source!` graph hook: delay-type composition, nonparametric
   Dirichlet-via-Gamma combining, Form-2 correlated bivariate-normal log-delay
@@ -32,6 +35,9 @@ on `BayesianRegressionModels.jl`'s ReactiveKernels backend (`RKBRMI`) and its
   dynamics (`epinow2_secondary_reports`), and Rt / growth-rate post-processing.
 
 ## Tested pins
+
+These are the revisions of the checks in `summary.json`. The one-program checks
+and export [below](#one-program-for-every-data-set) used newer ones.
 
 | Dependency | Version | Commit / source |
 | --- | --- | --- |
@@ -146,15 +152,171 @@ The pins above and the summary below describe the original 0.2.538 run.
      `1.0 * obs[i - 1]` C++ type-unification edits; items 1, 4, 5, and 6 ran on
      the final committed `brm_models.jl`.
 
-## Scope boundary and follow-up
+## Export requirements
 
-This increment adds the `@brm` declarations and verification receipts under
-`inst/dev/rk/` only. It does **not** alter `generated/primary.jl`, the vendored
-C kernel (`src/epinow2.c`, `package/vendor.sh`), or any exported R API.
-Re-vendoring EpiNow2's compiled C kernel from `brm_models.jl` (and checking the
-4-GP shared-TU CRAN archive size against the 5 MB ceiling) is tracked as a
-separate follow-up waiting on three upstream BRM `cpp_entry` snags:
+BRM 0.2.548 supports C++ export of the HSGP terms. Version 0.2.549 adds
+the default `family_by` priors and observations. BRM 0.2.568 requires
+ReactiveKernels 0.1.672 or later for the weekly random walk's nested row
+indices. BRM 0.2.581 with ReactiveKernels 0.1.689 adds the data entry that
+prepares the weekly walk's levels and rows. ReactiveKernels 0.1.697 adds
+the matrix concatenation used by the periodic Gaussian process's data
+entry. Static gradients through the weekly walk's nested rows need an
+LLVM 21 Enzyme plugin built from libEnzyme `105f4496` or later. BRM 0.2.589
+with ReactiveKernels 0.1.704 adds `cov_by` and `k = 0`, which the default
+declaration needs.
 
-- `BayesianRegressionModels/snags/rkbrmi-hsgp-cpp-0e2a48e0`
-- `BayesianRegressionModels/snags/rkbrmi-rw-cpp-en-cdf08b45`
-- `BayesianRegressionModels/snags/rkbrmi-family-by-81276f59`
+### Standalone export environment
+
+The six-argument form of [setup.sh](../rkppl/setup.sh) resolves a separate
+build directory for the BRM declarations. It needs Python 3.11 or later,
+the local package mirrors and the Julia resolver used for the package
+build. Run from the repository root with a fresh directory per set of
+commits. The arguments select ReactiveKernels, Enzyme.jl, BRM, the
+standalone ReactiveKernelsPPL package and StanBlocks, in that order.
+
+```sh
+build=$(mktemp -d)
+bash inst/dev/rk/evidence/rkppl/setup.sh \
+  fbc66da9a453bd4165f08b5c5890e937013fa340 \
+  0b1958ee91c595a01e94d7d53bb948f3726fc9ba \
+  89f173b08e5953580d015e68df30b8438d48cab5 \
+  3ab017e69e899b2ec08d5d3f9f1621325dfbe725 \
+  e8750dd23b1d5af5e97a75c89170a969493081cf "$build"
+```
+
+These are ReactiveKernels 0.1.704, Enzyme.jl 0.13.223, BRM 0.2.589,
+ReactiveKernelsPPL 0.1.411 and StanBlocks 0.2.102. To skip the package precompile
+workloads, write a `LocalPreferences.toml` with `precompile_workload = false`
+under `[ReactiveKernels]`, `[ReactiveKernelsPPL]` and
+`[ReactiveKernelsDistributionKernels]` into `$build/env` before running the
+script. The workloads do not change the emitted code.
+
+Use `--project="$build/env"` for Julia. The distribution kernels come
+from the ReactiveKernels checkout and EpiRenewal comes from BRM. The
+consumer project pins Distributions, SpecialFunctions and StatsFuns so
+both model layers use the same numerical libraries. The three-argument
+form of the script retains the environment for the vendored build.
+
+The results above cover the stated revisions and entry points. The
+[package checks](../../package/README.md) cover the vendored C kernel
+in `src/rk_kernel.c`. The browser module has its own
+[runtime checks](../../browser/README.md).
+
+## One program for every data set
+
+`epinow2_infections_model()` is one declaration whose data choose the Gaussian
+process (`gp_on`, `gp_type`, `nu`, `gp_M`) and the infections model
+(`estimate_r`, `use_pop`), as in upstream's Stan model. The paths a data set
+does not use are empty vectors. `gp` and `mode` still fix a choice in the
+declaration.
+
+[check_infections.jl](check_infections.jl) binds the declaration once and moves
+it to the other 117 groups with `reprocess`. All 118 groups (354 points) pass.
+With `fixed` as its fifth argument it checks the declarations that fix the GP
+and the mode instead. Eight groups covering 7 of the 17 `(gp, mode)`
+combinations passed that way: renewal with Matérn 3/2, periodic and no GP,
+depletion with Matérn 3/2 and no GP, and back-calculation with Matérn 3/2 and
+squared exponential.
+
+Only 25 of the 118 groups have trajectories in the Stan reference. The other 93
+are compared with Stan in value and gradient, and the compiled checks only
+require their trajectories to evaluate.
+
+Binding the declaration takes about 6 minutes on BRM 0.2.589, because the
+builder's cost grows exponentially with statements that share earlier ones.
+`reprocess` does not repeat it.
+
+### Export
+
+[emit_cpp.jl](emit_cpp.jl) emits two programs, `epinow2` and
+`epinow2_secondary`, as one translation unit: for each, the sampler density with
+its static gradient, a data preparation entry and one entry returning every
+trajectory. The [package emitter](../rkppl/emit_cpp.jl) writes the shared C++
+source, header, R bindings, registration and Wasm bindings, and `programs.tsv`
+names the reference group that bound each program. Choose a fresh output
+directory. The script does not replace package files.
+
+The static gradients used a Linux x86_64 LLVM 21.1.8 Enzyme plugin built
+from `nsiccha/Enzyme` `105f4496` (`LLVMEnzyme-21.so`, SHA-256
+`ef2835de8c7a51034fbd5de8f2444b7cc618cc149c6e1e27efec6e674030d17c`) with
+ordinary static reverse mode. The portable C came from LLVM CBE
+`b1f67b811` through [export_c.sh](../rkppl/export_c.sh)'s `export.py` call, on
+Julia 1.10.12 and the [environment above](#standalone-export-environment).
+
+| Output | One program | Three modes | 17 combinations |
+| --- | --- | --- | --- |
+| `epinow2.cpp` | 3,082,296 | 6,596,249 | 27,577,956 |
+| `kernel.c` | 17,660,917 | 27,351,190 | 77,917,589 |
+| `kernel.c` with `gzip -9n` | 1,475,134 | 2,203,475 | 6,354,517 |
+| `kernel.h` | 71,601 | 155,609 | 726,050 |
+| GCC 15.2.0 shared object | 1,368,024 | 2,334,976 | 4,798,296 |
+| Clang 21.1.8 shared object | 1,609,176 | 2,617,160 | 7,621,568 |
+| Wasm module (`--matvec loop`, wasi-sdk 34.0) | 1,125,949 | not built | 4,527,332 |
+
+Sizes are in bytes and every unit includes secondary. The three-mode unit takes
+the GP from data and fixes the mode. It was built for its size only, from the
+declaration before `epinow2_sampled_generation_pmf` skipped absent delay
+samples. The 17-combination unit came from BRM 0.2.581 and ReactiveKernels
+0.1.697. The vendored kernel, from `primary.jl`, is 19,755,662 bytes and
+1,723,504 compressed, in a vignette-built source archive of 3.93 MB against
+CRAN's 5 MB limit. The archive with the one-program kernel has not been built.
+
+The export printed no `Mismatched activity` messages. GCC and Clang compiled
+`kernel.c` under `-std=c11 -O2 -Wall -pedantic -Werror -fPIC` and linked it with
+`-Wl,--no-undefined -lm`. The Wasm module has no imports.
+
+### Compiled checks
+
+[check_infections.jl](check_infections.jl) and
+[check_secondary.jl](check_secondary.jl) write every group's reference points in
+program coordinates when given an output directory. With an Rt path, the Stan
+gradient after the predicted growth-rate correction is mapped to BRM's `log R0`
+and standardised breakpoint coordinates, and the stored correction is zero.
+Back-calculation keeps Stan's coordinates and correction and omits the unused
+breakpoint coordinates.
+
+```sh
+evidence=inst/dev/rk/evidence
+unit=$build/unit
+points=$build/compiled-points
+python3 "$evidence/rkppl/rkppl_points.py" "$build/points.jl"
+julia --startup-file=no --project="$build/env" "$evidence/brm/emit_cpp.jl" \
+  "$unit" "$build/points.jl"
+# Here export "$unit" to C and Wasm and build "$unit/epinow2.so", as below.
+julia --startup-file=no --project="$build/env" \
+  "$evidence/brm/check_infections.jl" "$build/points.jl" all \
+  "$points/infections.json" "$points"
+julia --startup-file=no --project="$build/env" \
+  "$evidence/brm/check_secondary.jl" "$points"
+for program in epinow2 epinow2_secondary; do
+  Rscript --vanilla "$evidence/rkppl/check_compiled.R" "$unit/epinow2.so" \
+    "$points/$program-points.json" "$points/$program-native.json" \
+    "$points/$program-compiled.json" "$program"
+  node "$evidence/brm/check_wasm.mjs" "$unit" \
+    "$points/$program-points.json" "$program"
+done
+```
+
+`epinow2.so` links the GCC object with the generated R bindings
+(`R CMD SHLIB -o epinow2.so gcc.o bindings_r.c -lm`, R 4.5.2). The Wasm
+module links the generated Wasm bindings with `export.py`'s
+`--target wasm32-wasip1` route. Node 26.14.0 ran
+[check_wasm.mjs](check_wasm.mjs).
+
+All three runtimes passed every group: 118 infection groups with 354
+points and 20 secondary groups with 60 points. The compiled checker also ran
+seven malformed-input refusals for infections and 13 for secondary.
+
+| Largest difference | Julia | C from R | Wasm from Node |
+| --- | --- | --- | --- |
+| Stan density offset spread | 5.93e-11 | 5.85e-11 | 5.88e-11 |
+| Absolute gradient residual | 5.02e-8 | 5.02e-8 | 5.02e-8 |
+| Scaled gradient residual | 4.36e-8 | 2.84e-8 | 2.84e-8 |
+| Trajectory cut, scaled | 1.53e-14 | 1.51e-14 | 1.55e-14 |
+| Secondary oracle density, scaled | 8.73e-14 | 9.28e-14 | 8.45e-14 |
+
+The compiled values and gradients matched the native Julia results to
+1.33e-14 and 2.02e-12 (scaled), and central differences to 1.88e-6. The
+recorded Stan exceptions are unchanged: a density spread of 8.68e-8 in
+`periodic_lower_scale_length100` and gradient residuals up to 2.43e-3 in
+the three `gradient_exception` groups.

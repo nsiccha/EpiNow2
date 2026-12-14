@@ -34,16 +34,24 @@
 #
 # Usage: Rscript check_compiled.R LIBRARY INPUTS.json NATIVE.json OUTPUT.json
 #   [PROGRAM]
-# PROGRAM is the entries' prefix: epinow2 (the default) or epinow2_secondary.
+# PROGRAM is epinow2 (the default), epinow2_secondary or a BRM class name
+# from programs.tsv. Use - for NATIVE.json to omit the native comparison.
 args <- commandArgs(trailingOnly = TRUE)
 program <- if (length(args) >= 5) args[[5]] else "epinow2"
 dll <- dyn.load(normalizePath(args[[1]]))
 groups <- jsonlite::fromJSON(args[[2]], simplifyVector = FALSE)
-native <- jsonlite::fromJSON(args[[3]], simplifyVector = FALSE)$results
+native <- if (args[[3]] == "-") {
+  list()
+} else {
+  jsonlite::fromJSON(args[[3]], simplifyVector = FALSE)$results
+}
 names(native) <- vapply(native, `[[`, "", "name")
 
 number <- function(x) {
   if (is.logical(x)) return(x)
+  if (setequal(names(x), c("data", "rows", "cols"))) {
+    return(matrix(number(x$data), x$rows, x$cols))
+  }
   if (is.list(x)) return(vapply(x, function(e) as.numeric(e), 0.0))
   as.numeric(x)
 }
@@ -57,11 +65,30 @@ cat("gradient entry:", has_gradient, "\n")
 same_bits <- function(a, b) identical(serialize(a, NULL), serialize(b, NULL))
 scaled <- function(a, b) max(c(0, abs(a - b) / (1 + abs(b))))
 
-trajectories <- switch(program,
-  epinow2 = c(R_adj = "epinow2_R_adj", gen_R = "epinow2_gen_R",
-              infections = "epinow2_infections", r = "epinow2_r"),
-  epinow2_secondary = c(secondary = "epinow2_secondary"),
-  stop("unknown program ", program))
+# BRM emits one trajectory entry per class. The generated binding returns
+# a vector for a single output and a named list for multiple outputs.
+paths <- paste0(program, "_paths")
+combined <- is.loaded(paste0("rk_r_", paths), PACKAGE = dll[["name"]])
+secondary <- program == "epinow2_secondary"
+cuts <- if (secondary) "secondary" else c("R_adj", "gen_R", "infections", "r")
+trajectories <- if (combined) {
+  paths
+} else if (secondary) {
+  c(secondary = program)
+} else if (program == "epinow2") {
+  setNames(paste0(program, "_", cuts), cuts)
+} else {
+  stop("unknown program ", program)
+}
+
+prepare_inputs <- function(data) {
+  derived <- call_entry(paste0(program, "_data"), data)
+  if (combined && secondary) {
+    derived <- list(params_lower = derived)
+  }
+  c(data, derived)
+}
+
 worst <- list()
 track <- function(key, value) {
   if (!is.na(value)) worst[[key]] <<- max(worst[[key]], value, 0)
@@ -140,16 +167,36 @@ check_density <- function(group, point, inputs, kept, map_old) {
   out
 }
 
-# Each trajectory the oracle has at one point.
+# Each trajectory the oracle has at one point. A combined entry runs at every
+# point, so that it must succeed where the oracle has no trajectory too.
 check_trajectories <- function(group, point, inputs) {
   differences <- list()
-  for (cut in intersect(names(point$cuts), names(trajectories))) {
-    value <- call_entry(trajectories[[cut]], inputs)
+  available <- intersect(names(point$cuts), cuts)
+  if (combined) {
+    values <- call_entry(paths, inputs)
+    if (secondary) {
+      values <- list(secondary = values)
+    }
+  }
+  if (!length(available)) {
+    return(differences)
+  }
+  if (!combined) {
+    values <- lapply(trajectories[available], call_entry, inputs = inputs)
+  }
+  for (cut in available) {
+    value <- values[[cut]]
+    if (is.null(value)) {
+      stop("missing trajectory ", cut)
+    }
     oracle <- number(point$cuts[[cut]])
     known <- !is.nan(oracle)
     d <- if (length(value) != length(oracle) ||
-             !identical(is.nan(value), !known)) Inf else
+      !identical(is.nan(value), !known)) {
+      Inf
+    } else {
       scaled(value[known], oracle[known])
+    }
     differences[[cut]] <- d
     track(paste0("cut_", cut, "_scaled"), d)
     d <= 1e-10 || fail(group$name, point$point, cut)
@@ -164,7 +211,7 @@ check_group <- function(group) {
   }
   started <- Sys.time()
   data <- lapply(group$data, number)
-  inputs <- c(data, call_entry(paste0(program, "_data"), data))
+  inputs <- prepare_inputs(data)
   map_old <- unlist(group$old_to_program)
   offsets <- numeric()
   points <- list()
@@ -231,7 +278,7 @@ refusal_count <- 0L
 if (length(groups) > 0 && isTRUE(groups[[1]]$mapped)) {
   group <- groups[[1]]
   data <- lapply(group$data, number)
-  inputs <- c(data, call_entry(paste0(program, "_data"), data))
+  inputs <- prepare_inputs(data)
   inputs$unconstrained <- number(group$points[[1]]$unconstrained)
   entry <- if (has_gradient) paste0(lp, "_gradient") else lp
   expected <- call_entry(entry, inputs)
@@ -261,7 +308,7 @@ if (length(groups) > 0 && isTRUE(groups[[1]]$mapped)) {
       bad <- data
       bad[names(change)] <- change
       refused(label, entry, function() {
-        rebuilt <- c(bad, call_entry(paste0(program, "_data"), bad))
+        rebuilt <- prepare_inputs(bad)
         rebuilt$unconstrained <- inputs$unconstrained
         call_entry(entry, rebuilt)
       })
@@ -278,3 +325,4 @@ jsonlite::write_json(
   list(gradient_checked = has_gradient, worst = worst, results = results,
        errors = errors, failures = failures),
   args[[4]], auto_unbox = TRUE, digits = NA, pretty = TRUE)
+if (length(failures) > 0) quit(status = 1)
