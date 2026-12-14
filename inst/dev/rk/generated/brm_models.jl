@@ -1112,7 +1112,16 @@ end
         out
     end
     gp_code = epinow2_gp_choice(gp_on, gp_type, nu)
-    gp_k = gp_on ? gp_M : 0
+    gp_k = begin
+        modes = 0
+        if gp_on
+            if gp_M < 1
+                error("a Gaussian process needs at least one basis function")
+            end
+            modes = gp_M
+        end
+        modes
+    end
     gp_period = 2.0 * pi / w0
     n_rt = estimate_r == 0 ? 0 : 1
     n_bp_sd = bp_n > 0 ? n_rt : 0
