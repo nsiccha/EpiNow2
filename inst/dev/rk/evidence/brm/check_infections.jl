@@ -432,7 +432,8 @@ function run_infections_gate(groups; output_json = nothing,
                 gradient_exception = group.gradient_exception,
                 value_exception = group.value_exception,
                 points = pt_records))
-            push!(compiled_rows, compiled_group(group, plan, old_to_program,
+            push!(compiled_rows, compiled_group(group, bd,
+                keys(entry_data(rk0; derived = false)), old_to_program,
                 cpoints))
             push!(native_rows, (; group.name, points = npoints))
         end

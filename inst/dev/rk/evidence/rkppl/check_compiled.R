@@ -110,11 +110,7 @@ read_data <- function(group) {
 }
 
 prepare_inputs <- function(data) {
-  derived <- call_entry(paste0(program, "_data"), data)
-  if (combined && secondary) {
-    derived <- list(params_lower = derived)
-  }
-  c(data, derived)
+  c(data, call_entry(paste0(program, "_data"), data))
 }
 
 worst <- list()

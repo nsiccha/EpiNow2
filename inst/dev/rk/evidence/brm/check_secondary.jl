@@ -123,7 +123,8 @@ function run_secondary_gate(files; compiled_dir = nothing)
                 end
             end
             spread = maximum(abs.(offsets .- offsets[1]))
-            push!(compiled_rows, compiled_group(group, plan, perm, cpoints))
+            push!(compiled_rows, compiled_group(group, bd,
+                keys(entry_data(rk0; derived = false)), perm, cpoints))
             push!(native_rows, (; group.name, points = npoints))
             ok = (spread < 1e-9) && (g_max_abs < 5e-7) && (g_max_rel < 2e-7) && (o_max <= 1e-10) && (c_max <= 1e-10)
             worst_spread = max(worst_spread, spread)

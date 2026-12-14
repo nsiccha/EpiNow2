@@ -35,9 +35,8 @@ for (const g of groups) {
   let base = null, groupSpread = 0;
   const raw = readData(g);
   const prepared = api[prefix + "_data"](raw);
-  const fields = secondary ? { params_lower: prepared } : prepared;
   for (const p of g.points) {
-    const inputs = { ...raw, ...fields, unconstrained: p.unconstrained };
+    const inputs = { ...raw, ...prepared, unconstrained: p.unconstrained };
     const before = structuredClone(inputs);
     const out = api[prefix + "_lp_gradient"](inputs);
     assert.deepEqual(out, api[prefix + "_lp_gradient"](inputs));
