@@ -7,6 +7,10 @@ generated kernel, at the four configurations every earlier timing used. No
 fits, chains or Stan compilation: the timing bridge is the only thing
 compiled.
 
+The scripts here read the interface of that kernel, which the package no longer
+ships: rerun them at commit `d89cef75`.
+[`time_gradient.R`](../../brm/time_gradient.R) times the current one.
+
 ## How
 
 - `bench_bridge.c` includes the package's generated R bindings
