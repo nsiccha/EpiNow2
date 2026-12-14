@@ -9,8 +9,9 @@
 # with llvm-cbe. ReactiveKernels' vendor.py then copies the C, the bindings
 # and the registration byte for byte into src/, and the notices, licences and
 # provenance into inst/rk/. The licences beside ReactiveKernels' own are
-# LLVM-CBE's (the C it writes) and Apache-2.0 (upstream R_to_r's Newton
-# iteration, which the model follows); Boost.Math's digamma carries its
+# BayesianRegressionModels' and ReactiveKernelsPPL's (the source they
+# generate), LLVM-CBE's (the C it writes) and Apache-2.0 (upstream R_to_r's
+# Newton iteration, which the model follows); Boost.Math's digamma carries its
 # licence in the kernel's notice.
 #
 # Usage, from the worktree root:
@@ -86,6 +87,8 @@ fi
 python3 "$D/rk/benchmark/cpp_export/vendor.py" "$OUT/export" "$W" \
   --package EpiNow2 --source "$OUT/rk_bindings.c" \
   --source "$OUT/rk_exports.cpp" --provenance "$OUT/provenance-input.json" \
+  --licence "BayesianRegressionModels=$D/brm/LICENSE" \
+  --licence "ReactiveKernelsPPL=$D/rkppl/LICENSE" \
   --licence "Apache-2.0=$L/Apache-2.0-LICENSE.txt" \
   --licence "LLVM-CBE=$L/LLVM-CBE-LICENSE.txt" \
   --root "BH=$BOOST" "${VERIFY[@]}"

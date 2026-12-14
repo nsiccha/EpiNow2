@@ -37,8 +37,10 @@
   "files": {
     "inst/rk/NOTICE": "a0d452c540107dd80de5d67fcbbf176b9e4a44726b5d3265c4ef52fa1aa47d1b",
     "inst/rk/licences/Apache-2.0-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "inst/rk/licences/BayesianRegressionModels-LICENSE.txt": "98f5ad34d2fd96bdce2628a9fef9a4af07b86d6908bb42544e6791de069ad339",
     "inst/rk/licences/LLVM-CBE-LICENSE.txt": "68cc66c69df53acbed3f2a7ecb449c3f6f0035eb6839aebd0377b37daf087476",
     "inst/rk/licences/ReactiveKernels-LICENSE.txt": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
+    "inst/rk/licences/ReactiveKernelsPPL-LICENSE.txt": "0f7eda731b7f183bdcd0a9d3b1959ea32fd69c71f58f32660346598ee1b3b0f2",
     "inst/rk/manifest.json": "6743289d9fe2fef4df28194ab20dda5df294a5241219659396fb1ca2a71054f1",
     "src/rk_bindings.c": "db93be336c7c4f67ec0678c766e42bab3867ef98be9df9ee9fdb3f2c290d5a10",
     "src/rk_exports.cpp": "b5a88c6830c899f37af2339b2f6cb5c8cc058a87fd2849956534ae484e2fbf45",
