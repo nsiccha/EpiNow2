@@ -137,7 +137,10 @@ the matrix concatenation used by the periodic Gaussian process's data
 entry. Static gradients through the weekly walk's nested rows need an
 LLVM 21 Enzyme plugin built from libEnzyme `105f4496` or later. BRM 0.2.589
 with ReactiveKernels 0.1.704 adds `cov_by` and `k = 0`, which the default
-declaration needs. The declarations are written for BRM 0.3.
+declaration needs. The declarations are written for BRM 0.3. BRM 0.3.7 adds
+the data entry that takes only the declaration's data and derives BRM's own
+inputs from it, such as the length of each parameter block and the Gaussian
+process's settings, which [emit_cpp.jl](emit_cpp.jl) uses.
 
 ### Standalone export environment
 
@@ -206,9 +209,10 @@ as one more entry, so R and the browser need no copy of the derivation.
 ### Export
 
 [emit_cpp.jl](emit_cpp.jl) emits two programs, `epinow2` and
-`epinow2_secondary`, as one translation unit. Each has an entry deriving its
-inputs from upstream's data, the sampler density with its static gradient, a
-data preparation entry and one entry returning every trajectory. The [package emitter](../rkppl/emit_cpp.jl) writes the shared C++
+`epinow2_secondary`, as one translation unit. Each has an entry deriving the
+declaration's data from upstream's, BRM's data entry for everything the other
+entries need beyond it, the sampler density with its static gradient and one
+entry returning every trajectory. The [package emitter](../rkppl/emit_cpp.jl) writes the shared C++
 source, header, R bindings, registration and Wasm bindings, and `programs.tsv`
 names the reference group that bound each program. Choose a fresh output
 directory. The script does not replace package files.
