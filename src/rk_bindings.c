@@ -18,50 +18,71 @@
    entry's inputs (`path` NULL) or the fields of the nested input record
    `path` (a tuple or named tuple). A named list gives each key its first
    element of that name and may hold other elements; an unnamed list holds
-   exactly the `count` elements in order. `order` lists the keys' positions
-   in strcmp order, so one pass over the list's names finds each key by
-   binary search. */
+   exactly the `count` elements in order.
+   `at` keeps the position of each key's element in the last named list, and
+   `*seen` a copy of that list's names. R stores equal strings once, and the
+   copy keeps these alive, so a list whose names are the same pointers has the
+   same names, and its elements are at the same positions. Any other names are
+   searched again: `order` lists the keys' positions in strcmp order, so one
+   pass over the names finds each key by binary search. at[0] < 0 marks a
+   search that did not finish. */
 static void rk_r_inputs(SEXP list, R_xlen_t count, const char *const *keys, const int *order,
-                        SEXP *found, const char *path, const char *entry) {
+                        SEXP *seen, R_xlen_t *at, SEXP *found, const char *path, const char *entry) {
     if (TYPEOF(list) != VECSXP) {
         if (path) Rf_error("%s: input '%s' must be a list", entry, path);
         Rf_error("%s: the inputs must be a list", entry);
     }
     if (count == 0) return;
     SEXP names = Rf_getAttrib(list, R_NamesSymbol);
+    const R_xlen_t n = XLENGTH(list);
     if (TYPEOF(names) != STRSXP) {
-        if (XLENGTH(list) != count) {
+        if (n != count) {
             if (path)
                 Rf_error("%s: an unnamed list for input '%s' holds its %lld fields in order, not %lld",
-                         entry, path, (long long)count, (long long)XLENGTH(list));
+                         entry, path, (long long)count, (long long)n);
             Rf_error("%s: an unnamed input list holds the entry's %lld inputs in order, not %lld",
-                     entry, (long long)count, (long long)XLENGTH(list));
+                     entry, (long long)count, (long long)n);
         }
         for (R_xlen_t k = 0; k < count; ++k) found[k] = VECTOR_ELT(list, k);
         return;
     }
-    R_xlen_t matched = 0;
-    for (R_xlen_t k = 0; k < count; ++k) found[k] = NULL;
-    for (R_xlen_t j = 0, n = XLENGTH(list); j < n && matched < count; ++j) {
-        SEXP name = STRING_ELT(names, j);
-        if (name == NA_STRING) continue;
-        const char *s = CHAR(name);
-        R_xlen_t lo = 0, hi = count;
-        while (lo < hi) {
-            R_xlen_t mid = lo + (hi - lo) / 2;
-            int c = strcmp(s, keys[order[mid]]);
-            if (c == 0) {
-                if (found[order[mid]] == NULL) { found[order[mid]] = VECTOR_ELT(list, j); ++matched; }
-                break;
+    if (*seen == NULL || at[0] < 0 || XLENGTH(*seen) != n ||
+        memcmp(STRING_PTR_RO(names), STRING_PTR_RO(*seen), (size_t)n * sizeof(SEXP)) != 0) {
+        R_xlen_t matched = 0, missing = -1;
+        at[0] = -1;
+        if (*seen == NULL || XLENGTH(*seen) != n) {
+            SEXP copy = PROTECT(Rf_allocVector(STRSXP, n));
+            R_PreserveObject(copy);
+            if (*seen != NULL) R_ReleaseObject(*seen);
+            *seen = copy;
+            UNPROTECT(1);
+        }
+        for (R_xlen_t j = 0; j < n; ++j) SET_STRING_ELT(*seen, j, STRING_ELT(names, j));
+        for (R_xlen_t k = 0; k < count; ++k) at[k] = -1;
+        for (R_xlen_t j = 0; j < n && matched < count; ++j) {
+            SEXP name = STRING_ELT(names, j);
+            if (name == NA_STRING) continue;
+            const char *s = CHAR(name);
+            R_xlen_t lo = 0, hi = count;
+            while (lo < hi) {
+                R_xlen_t mid = lo + (hi - lo) / 2;
+                int c = strcmp(s, keys[order[mid]]);
+                if (c == 0) {
+                    if (at[order[mid]] < 0) { at[order[mid]] = j; ++matched; }
+                    break;
+                }
+                if (c < 0) hi = mid; else lo = mid + 1;
             }
-            if (c < 0) hi = mid; else lo = mid + 1;
+        }
+        for (R_xlen_t k = 0; matched < count && missing < 0; ++k)
+            if (at[k] < 0) missing = k;
+        if (missing >= 0) {
+            at[0] = -1;
+            if (path) Rf_error("%s: missing input '%s.%s'", entry, path, keys[missing]);
+            Rf_error("%s: missing input '%s'", entry, keys[missing]);
         }
     }
-    for (R_xlen_t k = 0; matched < count && k < count; ++k)
-        if (found[k] == NULL) {
-            if (path) Rf_error("%s: missing input '%s.%s'", entry, path, keys[k]);
-            Rf_error("%s: missing input '%s'", entry, keys[k]);
-        }
+    for (R_xlen_t k = 0; k < count; ++k) found[k] = VECTOR_ELT(list, at[k]);
 }
 #endif
 #ifndef RK_R_MATRIX_DEFINED
@@ -541,8 +562,10 @@ static rk_cpp_workspace *rk_r_epinow2_inputs_workspace(void) {
 static void rk_r_epinow2_inputs_read(SEXP inputs, epinow2_inputs_inputs *a, int *protections) {
     static const char *const rk_in_keys[] = {"delay_params_lower", "delay_params_mean", "delay_params_sd", "delay_params_groups", "delay_weight", "delay_prior_log", "delay_prior_corr", "delay_np_pmf_groups", "delay_np_est_alpha", "params_lower", "params_upper", "prior_dist", "prior_dist_params", "observation_family", "obs_weight", "cases", "n_time", "n_centre", "seeding_time", "estimate_r", "gp_on", "gp_type", "nu", "gp_M", "w0", "gp_stationary", "gp_future_fixed", "gp_fixed_from", "bp_n", "breakpoints", "rt_prior_dist", "rt_sdlog", "initial_window", "delay_id_generation_time"};
     static const int rk_in_order[] = {28, 29, 15, 33, 8, 7, 3, 0, 1, 2, 6, 5, 4, 19, 23, 27, 26, 20, 25, 21, 32, 17, 16, 22, 14, 13, 9, 10, 11, 12, 30, 31, 18, 24};
+    static SEXP rk_in_seen = NULL;
+    static R_xlen_t rk_in_at[34];
     SEXP rk_in[34];
-    rk_r_inputs(inputs, 34, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_inputs");
+    rk_r_inputs(inputs, 34, rk_in_keys, rk_in_order, &rk_in_seen, rk_in_at, rk_in, NULL, "epinow2_inputs");
     a->rk_delay_params_lower.data = rk_r_double_vector(rk_in[0], "delay_params_lower", "epinow2_inputs", &a->rk_delay_params_lower.length, protections);
     a->rk_delay_params_mean.data = rk_r_double_vector(rk_in[1], "delay_params_mean", "epinow2_inputs", &a->rk_delay_params_mean.length, protections);
     a->rk_delay_params_sd.data = rk_r_double_vector(rk_in[2], "delay_params_sd", "epinow2_inputs", &a->rk_delay_params_sd.length, protections);
@@ -808,133 +831,133 @@ SEXP rk_r_epinow2_inputs(SEXP inputs) {
     rk_r_status(status, "epinow2_inputs");
     rk_r_epinow2_inputs_measure(&rk_r_record_out, rk_r_epinow2_inputs_sizes);
     rk_r_epinow2_inputs_sized = 1;
-    SEXP rk_v275 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_active_idx.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_active_idx.length); ++j) REAL(rk_v275)[j] = rk_r_from_int64(rk_r_record_out.rk_active_idx.data[j], "epinow2_inputs");
-    SEXP rk_v277 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_backcalc_days, "epinow2_inputs"))); ++protections;
-    SEXP rk_v278 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_backcalc_delay_id, "epinow2_inputs"))); ++protections;
-    SEXP rk_v279 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_backcalc_total_days, "epinow2_inputs"))); ++protections;
-    SEXP rk_v280 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week.length); ++j) REAL(rk_v280)[j] = rk_r_from_int64(rk_r_record_out.rk_bp_week.data[j], "epinow2_inputs");
-    SEXP rk_v282 = rk_keep[2];
-    if (XLENGTH(rk_v282) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length) { rk_v282 = PROTECT(Rf_xlengthgets(rk_v282, (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length)); ++protections; }
-    SEXP rk_v284 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length); ++j) REAL(rk_v284)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_bvn_pos.data[j], "epinow2_inputs");
-    SEXP rk_v286 = rk_keep[4];
-    if (XLENGTH(rk_v286) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length) { rk_v286 = PROTECT(Rf_xlengthgets(rk_v286, (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length)); ++protections; }
-    SEXP rk_v288 = rk_keep[5];
-    if (XLENGTH(rk_v288) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length) { rk_v288 = PROTECT(Rf_xlengthgets(rk_v288, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length)); ++protections; }
-    SEXP rk_v290 = rk_keep[6];
-    if (XLENGTH(rk_v290) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length) { rk_v290 = PROTECT(Rf_xlengthgets(rk_v290, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length)); ++protections; }
-    SEXP rk_v292 = rk_keep[7];
-    if (XLENGTH(rk_v292) != (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length) { rk_v292 = PROTECT(Rf_xlengthgets(rk_v292, (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length)); ++protections; }
-    SEXP rk_v294 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length); ++j) REAL(rk_v294)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_flat_pos.data[j], "epinow2_inputs");
-    SEXP rk_v296 = rk_keep[9];
-    if (XLENGTH(rk_v296) != (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length) { rk_v296 = PROTECT(Rf_xlengthgets(rk_v296, (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length)); ++protections; }
-    SEXP rk_v298 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length); ++j) REAL(rk_v298)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_free_pos.data[j], "epinow2_inputs");
-    SEXP rk_v300 = rk_keep[11];
-    if (XLENGTH(rk_v300) != (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length) { rk_v300 = PROTECT(Rf_xlengthgets(rk_v300, (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length)); ++protections; }
-    SEXP rk_v302 = rk_keep[12];
-    if (XLENGTH(rk_v302) != (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length) { rk_v302 = PROTECT(Rf_xlengthgets(rk_v302, (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length)); ++protections; }
-    SEXP rk_v304 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length); ++j) REAL(rk_v304)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_pos_pos.data[j], "epinow2_inputs");
-    SEXP rk_v306 = rk_keep[14];
-    if (XLENGTH(rk_v306) != (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length) { rk_v306 = PROTECT(Rf_xlengthgets(rk_v306, (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length)); ++protections; }
-    SEXP rk_v308 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_code, "epinow2_inputs"))); ++protections;
-    SEXP rk_v309 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_k, "epinow2_inputs"))); ++protections;
-    SEXP rk_v310 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_gp_period)); ++protections;
-    SEXP rk_v311 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_gp_rho_scale)); ++protections;
-    SEXP rk_v312 = rk_keep[15];
-    if (XLENGTH(rk_v312) != (R_xlen_t)rk_r_record_out.rk_gp_step.length) { rk_v312 = PROTECT(Rf_xlengthgets(rk_v312, (R_xlen_t)rk_r_record_out.rk_gp_step.length)); ++protections; }
-    SEXP rk_v314 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_initial_guess)); ++protections;
-    SEXP rk_v315 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_bp_sd, "epinow2_inputs"))); ++protections;
-    SEXP rk_v316 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp, "epinow2_inputs"))); ++protections;
-    SEXP rk_v317 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_bvn, "epinow2_inputs"))); ++protections;
-    SEXP rk_v318 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_flat, "epinow2_inputs"))); ++protections;
-    SEXP rk_v319 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_free, "epinow2_inputs"))); ++protections;
-    SEXP rk_v320 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_pos, "epinow2_inputs"))); ++protections;
-    SEXP rk_v321 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_np_est, "epinow2_inputs"))); ++protections;
-    SEXP rk_v322 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_np_values, "epinow2_inputs"))); ++protections;
-    SEXP rk_v323 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_params, "epinow2_inputs"))); ++protections;
-    SEXP rk_v324 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_rt, "epinow2_inputs"))); ++protections;
-    SEXP rk_v325 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_obs_family_code, "epinow2_inputs"))); ++protections;
-    SEXP rk_v326 = rk_keep[16];
-    if (XLENGTH(rk_v326) != (R_xlen_t)rk_r_record_out.rk_obs_weights.length) { rk_v326 = PROTECT(Rf_xlengthgets(rk_v326, (R_xlen_t)rk_r_record_out.rk_obs_weights.length)); ++protections; }
-    SEXP rk_v328 = rk_keep[17];
-    if (XLENGTH(rk_v328) != (R_xlen_t)rk_r_record_out.rk_params_hi.length) { rk_v328 = PROTECT(Rf_xlengthgets(rk_v328, (R_xlen_t)rk_r_record_out.rk_params_hi.length)); ++protections; }
-    SEXP rk_v330 = rk_keep[18];
-    if (XLENGTH(rk_v330) != (R_xlen_t)rk_r_record_out.rk_params_lo.length) { rk_v330 = PROTECT(Rf_xlengthgets(rk_v330, (R_xlen_t)rk_r_record_out.rk_params_lo.length)); ++protections; }
-    SEXP rk_v332 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_past_idx.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_past_idx.length); ++j) REAL(rk_v332)[j] = rk_r_from_int64(rk_r_record_out.rk_past_idx.data[j], "epinow2_inputs");
-    SEXP rk_v334 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_code.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_code.length); ++j) REAL(rk_v334)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_code.data[j], "epinow2_inputs");
-    SEXP rk_v336 = rk_keep[21];
-    if (XLENGTH(rk_v336) != (R_xlen_t)rk_r_record_out.rk_prior_gamma_scale.length) { rk_v336 = PROTECT(Rf_xlengthgets(rk_v336, (R_xlen_t)rk_r_record_out.rk_prior_gamma_scale.length)); ++protections; }
-    SEXP rk_v338 = rk_keep[22];
-    if (XLENGTH(rk_v338) != (R_xlen_t)rk_r_record_out.rk_prior_p1.length) { rk_v338 = PROTECT(Rf_xlengthgets(rk_v338, (R_xlen_t)rk_r_record_out.rk_prior_p1.length)); ++protections; }
-    SEXP rk_v340 = rk_keep[23];
-    if (XLENGTH(rk_v340) != (R_xlen_t)rk_r_record_out.rk_prior_p2.length) { rk_v340 = PROTECT(Rf_xlengthgets(rk_v340, (R_xlen_t)rk_r_record_out.rk_prior_p2.length)); ++protections; }
-    SEXP rk_v342 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_centre, "epinow2_inputs"))); ++protections;
-    SEXP rk_v343 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_days, "epinow2_inputs"))); ++protections;
-    SEXP rk_v344 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_delay_id, "epinow2_inputs"))); ++protections;
-    SEXP rk_v345 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_rt_gamma_scale)); ++protections;
-    SEXP rk_v346 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rt_prior_codes.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rt_prior_codes.length); ++j) REAL(rk_v346)[j] = rk_r_from_int64(rk_r_record_out.rk_rt_prior_codes.data[j], "epinow2_inputs");
-    SEXP rk_v348 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_seeding, "epinow2_inputs"))); ++protections;
-    SEXP rk_v349 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_dim, "epinow2_inputs"))); ++protections;
+    SEXP rk_v277 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_active_idx.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_active_idx.length); ++j) REAL(rk_v277)[j] = rk_r_from_int64(rk_r_record_out.rk_active_idx.data[j], "epinow2_inputs");
+    SEXP rk_v279 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_backcalc_days, "epinow2_inputs"))); ++protections;
+    SEXP rk_v280 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_backcalc_delay_id, "epinow2_inputs"))); ++protections;
+    SEXP rk_v281 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_backcalc_total_days, "epinow2_inputs"))); ++protections;
+    SEXP rk_v282 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week.length); ++j) REAL(rk_v282)[j] = rk_r_from_int64(rk_r_record_out.rk_bp_week.data[j], "epinow2_inputs");
+    SEXP rk_v284 = rk_keep[2];
+    if (XLENGTH(rk_v284) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length) { rk_v284 = PROTECT(Rf_xlengthgets(rk_v284, (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length)); ++protections; }
+    SEXP rk_v286 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length); ++j) REAL(rk_v286)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_bvn_pos.data[j], "epinow2_inputs");
+    SEXP rk_v288 = rk_keep[4];
+    if (XLENGTH(rk_v288) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length) { rk_v288 = PROTECT(Rf_xlengthgets(rk_v288, (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length)); ++protections; }
+    SEXP rk_v290 = rk_keep[5];
+    if (XLENGTH(rk_v290) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length) { rk_v290 = PROTECT(Rf_xlengthgets(rk_v290, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length)); ++protections; }
+    SEXP rk_v292 = rk_keep[6];
+    if (XLENGTH(rk_v292) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length) { rk_v292 = PROTECT(Rf_xlengthgets(rk_v292, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length)); ++protections; }
+    SEXP rk_v294 = rk_keep[7];
+    if (XLENGTH(rk_v294) != (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length) { rk_v294 = PROTECT(Rf_xlengthgets(rk_v294, (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length)); ++protections; }
+    SEXP rk_v296 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length); ++j) REAL(rk_v296)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_flat_pos.data[j], "epinow2_inputs");
+    SEXP rk_v298 = rk_keep[9];
+    if (XLENGTH(rk_v298) != (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length) { rk_v298 = PROTECT(Rf_xlengthgets(rk_v298, (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length)); ++protections; }
+    SEXP rk_v300 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length); ++j) REAL(rk_v300)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_free_pos.data[j], "epinow2_inputs");
+    SEXP rk_v302 = rk_keep[11];
+    if (XLENGTH(rk_v302) != (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length) { rk_v302 = PROTECT(Rf_xlengthgets(rk_v302, (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length)); ++protections; }
+    SEXP rk_v304 = rk_keep[12];
+    if (XLENGTH(rk_v304) != (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length) { rk_v304 = PROTECT(Rf_xlengthgets(rk_v304, (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length)); ++protections; }
+    SEXP rk_v306 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length); ++j) REAL(rk_v306)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_pos_pos.data[j], "epinow2_inputs");
+    SEXP rk_v308 = rk_keep[14];
+    if (XLENGTH(rk_v308) != (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length) { rk_v308 = PROTECT(Rf_xlengthgets(rk_v308, (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length)); ++protections; }
+    SEXP rk_v310 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_code, "epinow2_inputs"))); ++protections;
+    SEXP rk_v311 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_k, "epinow2_inputs"))); ++protections;
+    SEXP rk_v312 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_gp_period)); ++protections;
+    SEXP rk_v313 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_gp_rho_scale)); ++protections;
+    SEXP rk_v314 = rk_keep[15];
+    if (XLENGTH(rk_v314) != (R_xlen_t)rk_r_record_out.rk_gp_step.length) { rk_v314 = PROTECT(Rf_xlengthgets(rk_v314, (R_xlen_t)rk_r_record_out.rk_gp_step.length)); ++protections; }
+    SEXP rk_v316 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_initial_guess)); ++protections;
+    SEXP rk_v317 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_bp_sd, "epinow2_inputs"))); ++protections;
+    SEXP rk_v318 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp, "epinow2_inputs"))); ++protections;
+    SEXP rk_v319 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_bvn, "epinow2_inputs"))); ++protections;
+    SEXP rk_v320 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_flat, "epinow2_inputs"))); ++protections;
+    SEXP rk_v321 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_free, "epinow2_inputs"))); ++protections;
+    SEXP rk_v322 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_pos, "epinow2_inputs"))); ++protections;
+    SEXP rk_v323 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_np_est, "epinow2_inputs"))); ++protections;
+    SEXP rk_v324 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_np_values, "epinow2_inputs"))); ++protections;
+    SEXP rk_v325 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_params, "epinow2_inputs"))); ++protections;
+    SEXP rk_v326 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_rt, "epinow2_inputs"))); ++protections;
+    SEXP rk_v327 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_obs_family_code, "epinow2_inputs"))); ++protections;
+    SEXP rk_v328 = rk_keep[16];
+    if (XLENGTH(rk_v328) != (R_xlen_t)rk_r_record_out.rk_obs_weights.length) { rk_v328 = PROTECT(Rf_xlengthgets(rk_v328, (R_xlen_t)rk_r_record_out.rk_obs_weights.length)); ++protections; }
+    SEXP rk_v330 = rk_keep[17];
+    if (XLENGTH(rk_v330) != (R_xlen_t)rk_r_record_out.rk_params_hi.length) { rk_v330 = PROTECT(Rf_xlengthgets(rk_v330, (R_xlen_t)rk_r_record_out.rk_params_hi.length)); ++protections; }
+    SEXP rk_v332 = rk_keep[18];
+    if (XLENGTH(rk_v332) != (R_xlen_t)rk_r_record_out.rk_params_lo.length) { rk_v332 = PROTECT(Rf_xlengthgets(rk_v332, (R_xlen_t)rk_r_record_out.rk_params_lo.length)); ++protections; }
+    SEXP rk_v334 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_past_idx.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_past_idx.length); ++j) REAL(rk_v334)[j] = rk_r_from_int64(rk_r_record_out.rk_past_idx.data[j], "epinow2_inputs");
+    SEXP rk_v336 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_code.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_code.length); ++j) REAL(rk_v336)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_code.data[j], "epinow2_inputs");
+    SEXP rk_v338 = rk_keep[21];
+    if (XLENGTH(rk_v338) != (R_xlen_t)rk_r_record_out.rk_prior_gamma_scale.length) { rk_v338 = PROTECT(Rf_xlengthgets(rk_v338, (R_xlen_t)rk_r_record_out.rk_prior_gamma_scale.length)); ++protections; }
+    SEXP rk_v340 = rk_keep[22];
+    if (XLENGTH(rk_v340) != (R_xlen_t)rk_r_record_out.rk_prior_p1.length) { rk_v340 = PROTECT(Rf_xlengthgets(rk_v340, (R_xlen_t)rk_r_record_out.rk_prior_p1.length)); ++protections; }
+    SEXP rk_v342 = rk_keep[23];
+    if (XLENGTH(rk_v342) != (R_xlen_t)rk_r_record_out.rk_prior_p2.length) { rk_v342 = PROTECT(Rf_xlengthgets(rk_v342, (R_xlen_t)rk_r_record_out.rk_prior_p2.length)); ++protections; }
+    SEXP rk_v344 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_centre, "epinow2_inputs"))); ++protections;
+    SEXP rk_v345 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_days, "epinow2_inputs"))); ++protections;
+    SEXP rk_v346 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_delay_id, "epinow2_inputs"))); ++protections;
+    SEXP rk_v347 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_rt_gamma_scale)); ++protections;
+    SEXP rk_v348 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rt_prior_codes.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rt_prior_codes.length); ++j) REAL(rk_v348)[j] = rk_r_from_int64(rk_r_record_out.rk_rt_prior_codes.data[j], "epinow2_inputs");
+    SEXP rk_v350 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_seeding, "epinow2_inputs"))); ++protections;
+    SEXP rk_v351 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_dim, "epinow2_inputs"))); ++protections;
     static const char *const result_labels[] = {"active_idx", "backcalc_days", "backcalc_delay_id", "backcalc_total_days", "bp_week", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "gp_code", "gp_k", "gp_period", "gp_rho_scale", "gp_step", "initial_guess", "n_bp_sd", "n_dp", "n_dp_bvn", "n_dp_flat", "n_dp_free", "n_dp_pos", "n_np_est", "n_np_values", "n_params", "n_rt", "obs_family_code", "obs_weights", "params_hi", "params_lo", "past_idx", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2", "rt_centre", "rt_days", "rt_delay_id", "rt_gamma_scale", "rt_prior_codes", "rt_seeding", "gp_dim"};
     SEXP result = rk_r_named_list(50, result_labels, &protections);
-    SET_VECTOR_ELT(result, 0, rk_v275);
-    SET_VECTOR_ELT(result, 1, rk_v277);
-    SET_VECTOR_ELT(result, 2, rk_v278);
-    SET_VECTOR_ELT(result, 3, rk_v279);
-    SET_VECTOR_ELT(result, 4, rk_v280);
-    SET_VECTOR_ELT(result, 5, rk_v282);
-    SET_VECTOR_ELT(result, 6, rk_v284);
-    SET_VECTOR_ELT(result, 7, rk_v286);
-    SET_VECTOR_ELT(result, 8, rk_v288);
-    SET_VECTOR_ELT(result, 9, rk_v290);
-    SET_VECTOR_ELT(result, 10, rk_v292);
-    SET_VECTOR_ELT(result, 11, rk_v294);
-    SET_VECTOR_ELT(result, 12, rk_v296);
-    SET_VECTOR_ELT(result, 13, rk_v298);
-    SET_VECTOR_ELT(result, 14, rk_v300);
-    SET_VECTOR_ELT(result, 15, rk_v302);
-    SET_VECTOR_ELT(result, 16, rk_v304);
-    SET_VECTOR_ELT(result, 17, rk_v306);
-    SET_VECTOR_ELT(result, 18, rk_v308);
-    SET_VECTOR_ELT(result, 19, rk_v309);
-    SET_VECTOR_ELT(result, 20, rk_v310);
-    SET_VECTOR_ELT(result, 21, rk_v311);
-    SET_VECTOR_ELT(result, 22, rk_v312);
-    SET_VECTOR_ELT(result, 23, rk_v314);
-    SET_VECTOR_ELT(result, 24, rk_v315);
-    SET_VECTOR_ELT(result, 25, rk_v316);
-    SET_VECTOR_ELT(result, 26, rk_v317);
-    SET_VECTOR_ELT(result, 27, rk_v318);
-    SET_VECTOR_ELT(result, 28, rk_v319);
-    SET_VECTOR_ELT(result, 29, rk_v320);
-    SET_VECTOR_ELT(result, 30, rk_v321);
-    SET_VECTOR_ELT(result, 31, rk_v322);
-    SET_VECTOR_ELT(result, 32, rk_v323);
-    SET_VECTOR_ELT(result, 33, rk_v324);
-    SET_VECTOR_ELT(result, 34, rk_v325);
-    SET_VECTOR_ELT(result, 35, rk_v326);
-    SET_VECTOR_ELT(result, 36, rk_v328);
-    SET_VECTOR_ELT(result, 37, rk_v330);
-    SET_VECTOR_ELT(result, 38, rk_v332);
-    SET_VECTOR_ELT(result, 39, rk_v334);
-    SET_VECTOR_ELT(result, 40, rk_v336);
-    SET_VECTOR_ELT(result, 41, rk_v338);
-    SET_VECTOR_ELT(result, 42, rk_v340);
-    SET_VECTOR_ELT(result, 43, rk_v342);
-    SET_VECTOR_ELT(result, 44, rk_v343);
-    SET_VECTOR_ELT(result, 45, rk_v344);
-    SET_VECTOR_ELT(result, 46, rk_v345);
-    SET_VECTOR_ELT(result, 47, rk_v346);
-    SET_VECTOR_ELT(result, 48, rk_v348);
-    SET_VECTOR_ELT(result, 49, rk_v349);
+    SET_VECTOR_ELT(result, 0, rk_v277);
+    SET_VECTOR_ELT(result, 1, rk_v279);
+    SET_VECTOR_ELT(result, 2, rk_v280);
+    SET_VECTOR_ELT(result, 3, rk_v281);
+    SET_VECTOR_ELT(result, 4, rk_v282);
+    SET_VECTOR_ELT(result, 5, rk_v284);
+    SET_VECTOR_ELT(result, 6, rk_v286);
+    SET_VECTOR_ELT(result, 7, rk_v288);
+    SET_VECTOR_ELT(result, 8, rk_v290);
+    SET_VECTOR_ELT(result, 9, rk_v292);
+    SET_VECTOR_ELT(result, 10, rk_v294);
+    SET_VECTOR_ELT(result, 11, rk_v296);
+    SET_VECTOR_ELT(result, 12, rk_v298);
+    SET_VECTOR_ELT(result, 13, rk_v300);
+    SET_VECTOR_ELT(result, 14, rk_v302);
+    SET_VECTOR_ELT(result, 15, rk_v304);
+    SET_VECTOR_ELT(result, 16, rk_v306);
+    SET_VECTOR_ELT(result, 17, rk_v308);
+    SET_VECTOR_ELT(result, 18, rk_v310);
+    SET_VECTOR_ELT(result, 19, rk_v311);
+    SET_VECTOR_ELT(result, 20, rk_v312);
+    SET_VECTOR_ELT(result, 21, rk_v313);
+    SET_VECTOR_ELT(result, 22, rk_v314);
+    SET_VECTOR_ELT(result, 23, rk_v316);
+    SET_VECTOR_ELT(result, 24, rk_v317);
+    SET_VECTOR_ELT(result, 25, rk_v318);
+    SET_VECTOR_ELT(result, 26, rk_v319);
+    SET_VECTOR_ELT(result, 27, rk_v320);
+    SET_VECTOR_ELT(result, 28, rk_v321);
+    SET_VECTOR_ELT(result, 29, rk_v322);
+    SET_VECTOR_ELT(result, 30, rk_v323);
+    SET_VECTOR_ELT(result, 31, rk_v324);
+    SET_VECTOR_ELT(result, 32, rk_v325);
+    SET_VECTOR_ELT(result, 33, rk_v326);
+    SET_VECTOR_ELT(result, 34, rk_v327);
+    SET_VECTOR_ELT(result, 35, rk_v328);
+    SET_VECTOR_ELT(result, 36, rk_v330);
+    SET_VECTOR_ELT(result, 37, rk_v332);
+    SET_VECTOR_ELT(result, 38, rk_v334);
+    SET_VECTOR_ELT(result, 39, rk_v336);
+    SET_VECTOR_ELT(result, 40, rk_v338);
+    SET_VECTOR_ELT(result, 41, rk_v340);
+    SET_VECTOR_ELT(result, 42, rk_v342);
+    SET_VECTOR_ELT(result, 43, rk_v344);
+    SET_VECTOR_ELT(result, 44, rk_v345);
+    SET_VECTOR_ELT(result, 45, rk_v346);
+    SET_VECTOR_ELT(result, 46, rk_v347);
+    SET_VECTOR_ELT(result, 47, rk_v348);
+    SET_VECTOR_ELT(result, 48, rk_v350);
+    SET_VECTOR_ELT(result, 49, rk_v351);
     UNPROTECT(protections);
     return result;
 }
@@ -1551,8 +1574,10 @@ static rk_cpp_workspace *rk_r_epinow2_lp_workspace(void) {
 static void rk_r_epinow2_lp_read(SEXP inputs, epinow2_lp_inputs *a, int *protections) {
     static const char *const rk_in_keys[] = {"unconstrained", "R0_length", "accumulate", "active_idx", "alpha_value", "any_accumulate", "backcalc_days", "backcalc_delay_id", "backcalc_prior", "backcalc_total_days", "bp_prior_sd", "bp_sd_length", "bp_week", "bp_week_fit", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_est_raw_length", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_groups", "delay_params_pos_length", "delay_params_sample", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "fraction_observed", "future_time", "gp_noise_boundary_fit", "gp_noise_kernel_fit", "gp_noise_kernels", "gp_noise_modes_fit", "gp_noise_period_fit", "gp_on", "gp_rho_scale", "gp_stationary", "gp_step", "gp_step_fit", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_guess", "initial_infections_length", "initial_sd", "n_bp_sd", "n_centre", "n_dp", "n_np_values", "n_rt", "obs_family_code", "obs_scale", "obs_weights", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_hi", "params_length", "params_lo", "past_idx", "pop", "pop_floor", "prior_code", "prior_gamma_scale", "prior_input_delay_np_est_alpha", "prior_input_dp_flat_lo", "prior_input_dp_free_mean", "prior_input_dp_free_sd", "prior_input_dp_pos_mean", "prior_input_dp_pos_sd", "prior_input_params_hi", "prior_input_params_lo", "prior_input_prior_code", "prior_input_prior_gamma_scale", "prior_input_prior_p1", "prior_input_prior_p2", "prior_input_rt_prior_codes", "prior_p1", "prior_p2", "reporting_overdispersion", "rho_value", "rt_centre", "rt_days", "rt_delay_id", "rt_gamma_scale", "rt_half_window", "rt_meanlog", "rt_prior_codes", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "rt_seeding", "seeding_time", "shifted_cases", "use_pop", "week_effect", "R0_lower", "bp_week_fit_levels", "gp_noise.modes", "gp_noise.spectrum", "gp_noise.weights", "params_lower", "prior_delay_np_est_alpha", "prior_dp_flat_lo", "prior_dp_free_mean", "prior_dp_free_sd", "prior_dp_pos_mean", "prior_dp_pos_sd", "prior_params_hi", "prior_params_lo", "prior_prior_code", "prior_prior_gamma_scale", "prior_prior_p1", "prior_prior_p2", "prior_rt_prior_codes", "rw_bp_raw_bp_week.n", "rw_bp_raw_bp_week.rows", "rw_bp_raw_bp_week_bp_week", "gp_noise.spectral_scale.omega2", "gp_noise.PHI", "_ppl_last_day_of_week_simplex", "delay_components.np_est_starts", "delay_components.np_est_stops", "delay_components.n_comp", "delay_components.p_offsets", "reporting_pmf.out_len", "reporting_pmf.comp_lens", "truncation_cmf.out_len", "truncation_cmf.comp_lens", "reporting_pmf.comp_starts", "truncation_cmf.comp_starts", "generation_pmf.out_len", "generation_pmf.comp_starts", "generation_pmf.comp_lens", "_ppl_dirichlet_valid_day_of_week_simplex", "_ppl_dirichlet_powers_day_of_week_simplex", "gp_noise.spectral_scale.frequencies", "reporting_pmf.comp_prev_n", "truncation_cmf.comp_prev_n", "generation_pmf.comp_prev_n", "_ppl_dirichlet_normalizer_day_of_week_simplex", "gp_noise.spectral_scale.orders"};
     static const int rk_in_order[] = {1, 122, 166, 161, 160, 146, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 123, 14, 15, 16, 149, 147, 148, 150, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 159, 165, 158, 157, 145, 124, 162, 144, 167, 125, 126, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 127, 85, 86, 87, 88, 128, 129, 130, 131, 132, 133, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 134, 135, 136, 137, 138, 139, 140, 105, 152, 163, 155, 151, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 141, 142, 143, 118, 119, 154, 164, 156, 153, 0, 120, 121};
+    static SEXP rk_in_seen = NULL;
+    static R_xlen_t rk_in_at[168];
     SEXP rk_in[168];
-    rk_r_inputs(inputs, 168, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_lp");
+    rk_r_inputs(inputs, 168, rk_in_keys, rk_in_order, &rk_in_seen, rk_in_at, rk_in, NULL, "epinow2_lp");
     a->rk_unconstrained.data = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_lp", &a->rk_unconstrained.length, protections);
     a->rk_R0_length = rk_r_int64(rk_in[1], "R0_length", "epinow2_lp");
     a->rk_accumulate.data = rk_r_int64_vector(rk_in[2], "accumulate", "epinow2_lp", &a->rk_accumulate.length, protections);
@@ -1780,8 +1805,8 @@ SEXP rk_r_epinow2_lp(SEXP inputs) {
     rk_r_epinow2_lp_measure(&rk_r_record_out, rk_r_epinow2_lp_sizes);
     rk_r_epinow2_lp_sized = 1;
     (void)rk_keep;
-    SEXP rk_v237 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_sampler)); ++protections;
-    SEXP result = rk_v237;
+    SEXP rk_v239 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_sampler)); ++protections;
+    SEXP result = rk_v239;
     UNPROTECT(protections);
     return result;
 }
@@ -2477,8 +2502,10 @@ static rk_cpp_workspace *rk_r_epinow2_data_workspace(void) {
 static void rk_r_epinow2_data_read(SEXP inputs, epinow2_data_inputs *a, int *protections) {
     static const char *const rk_in_keys[] = {"accumulate", "active_idx", "alpha_value", "any_accumulate", "backcalc_days", "backcalc_delay_id", "backcalc_prior", "backcalc_total_days", "bp_prior_sd", "bp_week", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_sample", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "fraction_observed", "future_time", "gp_L", "gp_code", "gp_k", "gp_on", "gp_period", "gp_rho_scale", "gp_stationary", "gp_step", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_guess", "initial_sd", "n_bp_sd", "n_centre", "n_dp", "n_dp_bvn", "n_dp_flat", "n_dp_free", "n_dp_pos", "n_np_est", "n_np_values", "n_params", "n_rt", "obs_family_code", "obs_scale", "obs_weights", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_hi", "params_lo", "past_idx", "pop", "pop_floor", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2", "reporting_overdispersion", "rho_value", "rt_centre", "rt_days", "rt_delay_id", "rt_gamma_scale", "rt_half_window", "rt_meanlog", "rt_prior_codes", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "rt_seeding", "seeding_time", "shifted_cases", "use_pop", "week_effect"};
     static const int rk_in_order[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101};
+    static SEXP rk_in_seen = NULL;
+    static R_xlen_t rk_in_at[102];
     SEXP rk_in[102];
-    rk_r_inputs(inputs, 102, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_data");
+    rk_r_inputs(inputs, 102, rk_in_keys, rk_in_order, &rk_in_seen, rk_in_at, rk_in, NULL, "epinow2_data");
     a->rk_accumulate.data = rk_r_int64_vector(rk_in[0], "accumulate", "epinow2_data", &a->rk_accumulate.length, protections);
     a->rk_active_idx.data = rk_r_int64_vector(rk_in[1], "active_idx", "epinow2_data", &a->rk_active_idx.length, protections);
     a->rk_alpha_value = rk_r_double(rk_in[2], "alpha_value", "epinow2_data");
@@ -3076,225 +3103,225 @@ SEXP rk_r_epinow2_data(SEXP inputs) {
     rk_r_status(status, "epinow2_data");
     rk_r_epinow2_data_measure(&rk_r_record_out, rk_r_epinow2_data_sizes);
     rk_r_epinow2_data_sized = 1;
-    SEXP rk_v607 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_R0_length, "epinow2_data"))); ++protections;
-    SEXP rk_v608 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_bp_sd_length, "epinow2_data"))); ++protections;
-    SEXP rk_v609 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit.length); ++j) REAL(rk_v609)[j] = rk_r_from_int64(rk_r_record_out.rk_bp_week_fit.data[j], "epinow2_data");
-    SEXP rk_v611 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_np_est_raw_length, "epinow2_data"))); ++protections;
-    SEXP rk_v612 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_bvn_z_length, "epinow2_data"))); ++protections;
-    SEXP rk_v613 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_flat_length, "epinow2_data"))); ++protections;
-    SEXP rk_v614 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_free_length, "epinow2_data"))); ++protections;
-    SEXP rk_v615 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_pos_length, "epinow2_data"))); ++protections;
-    SEXP rk_v616 = rk_keep[1];
-    if (XLENGTH(rk_v616) != (R_xlen_t)rk_r_record_out.rk_gp_noise_boundary_fit.length) { rk_v616 = PROTECT(Rf_xlengthgets(rk_v616, (R_xlen_t)rk_r_record_out.rk_gp_noise_boundary_fit.length)); ++protections; }
-    SEXP rk_v618 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_kernel_fit.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_kernel_fit.length); ++j) REAL(rk_v618)[j] = rk_r_from_int64(rk_r_record_out.rk_gp_noise_kernel_fit.data[j], "epinow2_data");
-    SEXP rk_v620 = rk_keep[3];
-    if (XLENGTH(rk_v620) != (R_xlen_t)(rk_r_record_out.rk_gp_noise_kernels.rows * rk_r_record_out.rk_gp_noise_kernels.cols)) { rk_v620 = PROTECT(Rf_xlengthgets(rk_v620, (R_xlen_t)(rk_r_record_out.rk_gp_noise_kernels.rows * rk_r_record_out.rk_gp_noise_kernels.cols))); ++protections; }
-    rk_r_set_dim(rk_v620, rk_r_record_out.rk_gp_noise_kernels.rows, rk_r_record_out.rk_gp_noise_kernels.cols, "epinow2_data");
-    SEXP rk_v623 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes_fit.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes_fit.length); ++j) REAL(rk_v623)[j] = rk_r_from_int64(rk_r_record_out.rk_gp_noise_modes_fit.data[j], "epinow2_data");
-    SEXP rk_v625 = rk_keep[5];
-    if (XLENGTH(rk_v625) != (R_xlen_t)rk_r_record_out.rk_gp_noise_period_fit.length) { rk_v625 = PROTECT(Rf_xlengthgets(rk_v625, (R_xlen_t)rk_r_record_out.rk_gp_noise_period_fit.length)); ++protections; }
-    SEXP rk_v627 = rk_keep[6];
-    if (XLENGTH(rk_v627) != (R_xlen_t)rk_r_record_out.rk_gp_step_fit.length) { rk_v627 = PROTECT(Rf_xlengthgets(rk_v627, (R_xlen_t)rk_r_record_out.rk_gp_step_fit.length)); ++protections; }
-    SEXP rk_v629 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_initial_infections_length, "epinow2_data"))); ++protections;
-    SEXP rk_v630 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_params_length, "epinow2_data"))); ++protections;
-    SEXP rk_v631 = rk_keep[7];
-    if (XLENGTH(rk_v631) != (R_xlen_t)rk_r_record_out.rk_prior_input_delay_np_est_alpha.length) { rk_v631 = PROTECT(Rf_xlengthgets(rk_v631, (R_xlen_t)rk_r_record_out.rk_prior_input_delay_np_est_alpha.length)); ++protections; }
-    SEXP rk_v633 = rk_keep[8];
-    if (XLENGTH(rk_v633) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_flat_lo.length) { rk_v633 = PROTECT(Rf_xlengthgets(rk_v633, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_flat_lo.length)); ++protections; }
-    SEXP rk_v635 = rk_keep[9];
-    if (XLENGTH(rk_v635) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_mean.length) { rk_v635 = PROTECT(Rf_xlengthgets(rk_v635, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_mean.length)); ++protections; }
-    SEXP rk_v637 = rk_keep[10];
-    if (XLENGTH(rk_v637) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_sd.length) { rk_v637 = PROTECT(Rf_xlengthgets(rk_v637, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_sd.length)); ++protections; }
-    SEXP rk_v639 = rk_keep[11];
-    if (XLENGTH(rk_v639) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_mean.length) { rk_v639 = PROTECT(Rf_xlengthgets(rk_v639, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_mean.length)); ++protections; }
-    SEXP rk_v641 = rk_keep[12];
-    if (XLENGTH(rk_v641) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_sd.length) { rk_v641 = PROTECT(Rf_xlengthgets(rk_v641, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_sd.length)); ++protections; }
-    SEXP rk_v643 = rk_keep[13];
-    if (XLENGTH(rk_v643) != (R_xlen_t)rk_r_record_out.rk_prior_input_params_hi.length) { rk_v643 = PROTECT(Rf_xlengthgets(rk_v643, (R_xlen_t)rk_r_record_out.rk_prior_input_params_hi.length)); ++protections; }
-    SEXP rk_v645 = rk_keep[14];
-    if (XLENGTH(rk_v645) != (R_xlen_t)rk_r_record_out.rk_prior_input_params_lo.length) { rk_v645 = PROTECT(Rf_xlengthgets(rk_v645, (R_xlen_t)rk_r_record_out.rk_prior_input_params_lo.length)); ++protections; }
-    SEXP rk_v647 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_prior_code.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_prior_code.length); ++j) REAL(rk_v647)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_input_prior_code.data[j], "epinow2_data");
-    SEXP rk_v649 = rk_keep[16];
-    if (XLENGTH(rk_v649) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_gamma_scale.length) { rk_v649 = PROTECT(Rf_xlengthgets(rk_v649, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_gamma_scale.length)); ++protections; }
-    SEXP rk_v651 = rk_keep[17];
-    if (XLENGTH(rk_v651) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p1.length) { rk_v651 = PROTECT(Rf_xlengthgets(rk_v651, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p1.length)); ++protections; }
-    SEXP rk_v653 = rk_keep[18];
-    if (XLENGTH(rk_v653) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p2.length) { rk_v653 = PROTECT(Rf_xlengthgets(rk_v653, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p2.length)); ++protections; }
-    SEXP rk_v655 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_rt_prior_codes.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_rt_prior_codes.length); ++j) REAL(rk_v655)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_input_rt_prior_codes.data[j], "epinow2_data");
-    SEXP rk_v657 = rk_keep[20];
-    if (XLENGTH(rk_v657) != (R_xlen_t)rk_r_record_out.rk_R0_lower.length) { rk_v657 = PROTECT(Rf_xlengthgets(rk_v657, (R_xlen_t)rk_r_record_out.rk_R0_lower.length)); ++protections; }
-    SEXP rk_v659 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit_levels.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit_levels.length); ++j) REAL(rk_v659)[j] = rk_r_from_int64(rk_r_record_out.rk_bp_week_fit_levels.data[j], "epinow2_data");
-    SEXP rk_v661 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes.length); ++j) REAL(rk_v661)[j] = rk_r_from_int64(rk_r_record_out.rk_gp_noise_modes.data[j], "epinow2_data");
-    SEXP rk_v663 = rk_keep[23];
-    if (XLENGTH(rk_v663) != (R_xlen_t)rk_r_record_out.rk_gp_noise_spectrum.length) { rk_v663 = PROTECT(Rf_xlengthgets(rk_v663, (R_xlen_t)rk_r_record_out.rk_gp_noise_spectrum.length)); ++protections; }
-    SEXP rk_v665 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_noise_weights, "epinow2_data"))); ++protections;
-    SEXP rk_v666 = rk_keep[24];
-    if (XLENGTH(rk_v666) != (R_xlen_t)rk_r_record_out.rk_params_lower.length) { rk_v666 = PROTECT(Rf_xlengthgets(rk_v666, (R_xlen_t)rk_r_record_out.rk_params_lower.length)); ++protections; }
-    SEXP rk_v668 = rk_keep[25];
-    if (XLENGTH(rk_v668) != (R_xlen_t)rk_r_record_out.rk_prior_delay_np_est_alpha.length) { rk_v668 = PROTECT(Rf_xlengthgets(rk_v668, (R_xlen_t)rk_r_record_out.rk_prior_delay_np_est_alpha.length)); ++protections; }
-    SEXP rk_v670 = rk_keep[26];
-    if (XLENGTH(rk_v670) != (R_xlen_t)rk_r_record_out.rk_prior_dp_flat_lo.length) { rk_v670 = PROTECT(Rf_xlengthgets(rk_v670, (R_xlen_t)rk_r_record_out.rk_prior_dp_flat_lo.length)); ++protections; }
-    SEXP rk_v672 = rk_keep[27];
-    if (XLENGTH(rk_v672) != (R_xlen_t)rk_r_record_out.rk_prior_dp_free_mean.length) { rk_v672 = PROTECT(Rf_xlengthgets(rk_v672, (R_xlen_t)rk_r_record_out.rk_prior_dp_free_mean.length)); ++protections; }
-    SEXP rk_v674 = rk_keep[28];
-    if (XLENGTH(rk_v674) != (R_xlen_t)rk_r_record_out.rk_prior_dp_free_sd.length) { rk_v674 = PROTECT(Rf_xlengthgets(rk_v674, (R_xlen_t)rk_r_record_out.rk_prior_dp_free_sd.length)); ++protections; }
-    SEXP rk_v676 = rk_keep[29];
-    if (XLENGTH(rk_v676) != (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_mean.length) { rk_v676 = PROTECT(Rf_xlengthgets(rk_v676, (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_mean.length)); ++protections; }
-    SEXP rk_v678 = rk_keep[30];
-    if (XLENGTH(rk_v678) != (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_sd.length) { rk_v678 = PROTECT(Rf_xlengthgets(rk_v678, (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_sd.length)); ++protections; }
-    SEXP rk_v680 = rk_keep[31];
-    if (XLENGTH(rk_v680) != (R_xlen_t)rk_r_record_out.rk_prior_params_hi.length) { rk_v680 = PROTECT(Rf_xlengthgets(rk_v680, (R_xlen_t)rk_r_record_out.rk_prior_params_hi.length)); ++protections; }
-    SEXP rk_v682 = rk_keep[32];
-    if (XLENGTH(rk_v682) != (R_xlen_t)rk_r_record_out.rk_prior_params_lo.length) { rk_v682 = PROTECT(Rf_xlengthgets(rk_v682, (R_xlen_t)rk_r_record_out.rk_prior_params_lo.length)); ++protections; }
-    SEXP rk_v684 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_prior_code.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_prior_code.length); ++j) REAL(rk_v684)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_prior_code.data[j], "epinow2_data");
-    SEXP rk_v686 = rk_keep[34];
-    if (XLENGTH(rk_v686) != (R_xlen_t)rk_r_record_out.rk_prior_prior_gamma_scale.length) { rk_v686 = PROTECT(Rf_xlengthgets(rk_v686, (R_xlen_t)rk_r_record_out.rk_prior_prior_gamma_scale.length)); ++protections; }
-    SEXP rk_v688 = rk_keep[35];
-    if (XLENGTH(rk_v688) != (R_xlen_t)rk_r_record_out.rk_prior_prior_p1.length) { rk_v688 = PROTECT(Rf_xlengthgets(rk_v688, (R_xlen_t)rk_r_record_out.rk_prior_prior_p1.length)); ++protections; }
-    SEXP rk_v690 = rk_keep[36];
-    if (XLENGTH(rk_v690) != (R_xlen_t)rk_r_record_out.rk_prior_prior_p2.length) { rk_v690 = PROTECT(Rf_xlengthgets(rk_v690, (R_xlen_t)rk_r_record_out.rk_prior_prior_p2.length)); ++protections; }
-    SEXP rk_v692 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_rt_prior_codes.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_rt_prior_codes.length); ++j) REAL(rk_v692)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_rt_prior_codes.data[j], "epinow2_data");
-    SEXP rk_v694 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rw_bp_raw_bp_week_n, "epinow2_data"))); ++protections;
-    SEXP rk_v695 = PROTECT(Rf_allocVector(VECSXP, (R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.length)); ++protections;
-    for (R_xlen_t rk_v695_i = 0; rk_v695_i < (R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.length; ++rk_v695_i) {
-        int rk_v695_base = protections;
-        SEXP rk_v698 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.data[rk_v695_i].length))); ++protections;
-        for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.data[rk_v695_i].length); ++j) REAL(rk_v698)[j] = rk_r_from_int64(rk_r_record_out.rk_rw_bp_raw_bp_week_rows.data[rk_v695_i].data[j], "epinow2_data");
-        SET_VECTOR_ELT(rk_v695, rk_v695_i, rk_v698);
-        UNPROTECT(protections - rk_v695_base);
-        protections = rk_v695_base;
+    SEXP rk_v609 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_R0_length, "epinow2_data"))); ++protections;
+    SEXP rk_v610 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_bp_sd_length, "epinow2_data"))); ++protections;
+    SEXP rk_v611 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit.length); ++j) REAL(rk_v611)[j] = rk_r_from_int64(rk_r_record_out.rk_bp_week_fit.data[j], "epinow2_data");
+    SEXP rk_v613 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_np_est_raw_length, "epinow2_data"))); ++protections;
+    SEXP rk_v614 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_bvn_z_length, "epinow2_data"))); ++protections;
+    SEXP rk_v615 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_flat_length, "epinow2_data"))); ++protections;
+    SEXP rk_v616 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_free_length, "epinow2_data"))); ++protections;
+    SEXP rk_v617 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_pos_length, "epinow2_data"))); ++protections;
+    SEXP rk_v618 = rk_keep[1];
+    if (XLENGTH(rk_v618) != (R_xlen_t)rk_r_record_out.rk_gp_noise_boundary_fit.length) { rk_v618 = PROTECT(Rf_xlengthgets(rk_v618, (R_xlen_t)rk_r_record_out.rk_gp_noise_boundary_fit.length)); ++protections; }
+    SEXP rk_v620 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_kernel_fit.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_kernel_fit.length); ++j) REAL(rk_v620)[j] = rk_r_from_int64(rk_r_record_out.rk_gp_noise_kernel_fit.data[j], "epinow2_data");
+    SEXP rk_v622 = rk_keep[3];
+    if (XLENGTH(rk_v622) != (R_xlen_t)(rk_r_record_out.rk_gp_noise_kernels.rows * rk_r_record_out.rk_gp_noise_kernels.cols)) { rk_v622 = PROTECT(Rf_xlengthgets(rk_v622, (R_xlen_t)(rk_r_record_out.rk_gp_noise_kernels.rows * rk_r_record_out.rk_gp_noise_kernels.cols))); ++protections; }
+    rk_r_set_dim(rk_v622, rk_r_record_out.rk_gp_noise_kernels.rows, rk_r_record_out.rk_gp_noise_kernels.cols, "epinow2_data");
+    SEXP rk_v625 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes_fit.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes_fit.length); ++j) REAL(rk_v625)[j] = rk_r_from_int64(rk_r_record_out.rk_gp_noise_modes_fit.data[j], "epinow2_data");
+    SEXP rk_v627 = rk_keep[5];
+    if (XLENGTH(rk_v627) != (R_xlen_t)rk_r_record_out.rk_gp_noise_period_fit.length) { rk_v627 = PROTECT(Rf_xlengthgets(rk_v627, (R_xlen_t)rk_r_record_out.rk_gp_noise_period_fit.length)); ++protections; }
+    SEXP rk_v629 = rk_keep[6];
+    if (XLENGTH(rk_v629) != (R_xlen_t)rk_r_record_out.rk_gp_step_fit.length) { rk_v629 = PROTECT(Rf_xlengthgets(rk_v629, (R_xlen_t)rk_r_record_out.rk_gp_step_fit.length)); ++protections; }
+    SEXP rk_v631 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_initial_infections_length, "epinow2_data"))); ++protections;
+    SEXP rk_v632 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_params_length, "epinow2_data"))); ++protections;
+    SEXP rk_v633 = rk_keep[7];
+    if (XLENGTH(rk_v633) != (R_xlen_t)rk_r_record_out.rk_prior_input_delay_np_est_alpha.length) { rk_v633 = PROTECT(Rf_xlengthgets(rk_v633, (R_xlen_t)rk_r_record_out.rk_prior_input_delay_np_est_alpha.length)); ++protections; }
+    SEXP rk_v635 = rk_keep[8];
+    if (XLENGTH(rk_v635) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_flat_lo.length) { rk_v635 = PROTECT(Rf_xlengthgets(rk_v635, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_flat_lo.length)); ++protections; }
+    SEXP rk_v637 = rk_keep[9];
+    if (XLENGTH(rk_v637) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_mean.length) { rk_v637 = PROTECT(Rf_xlengthgets(rk_v637, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_mean.length)); ++protections; }
+    SEXP rk_v639 = rk_keep[10];
+    if (XLENGTH(rk_v639) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_sd.length) { rk_v639 = PROTECT(Rf_xlengthgets(rk_v639, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_sd.length)); ++protections; }
+    SEXP rk_v641 = rk_keep[11];
+    if (XLENGTH(rk_v641) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_mean.length) { rk_v641 = PROTECT(Rf_xlengthgets(rk_v641, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_mean.length)); ++protections; }
+    SEXP rk_v643 = rk_keep[12];
+    if (XLENGTH(rk_v643) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_sd.length) { rk_v643 = PROTECT(Rf_xlengthgets(rk_v643, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_sd.length)); ++protections; }
+    SEXP rk_v645 = rk_keep[13];
+    if (XLENGTH(rk_v645) != (R_xlen_t)rk_r_record_out.rk_prior_input_params_hi.length) { rk_v645 = PROTECT(Rf_xlengthgets(rk_v645, (R_xlen_t)rk_r_record_out.rk_prior_input_params_hi.length)); ++protections; }
+    SEXP rk_v647 = rk_keep[14];
+    if (XLENGTH(rk_v647) != (R_xlen_t)rk_r_record_out.rk_prior_input_params_lo.length) { rk_v647 = PROTECT(Rf_xlengthgets(rk_v647, (R_xlen_t)rk_r_record_out.rk_prior_input_params_lo.length)); ++protections; }
+    SEXP rk_v649 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_prior_code.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_prior_code.length); ++j) REAL(rk_v649)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_input_prior_code.data[j], "epinow2_data");
+    SEXP rk_v651 = rk_keep[16];
+    if (XLENGTH(rk_v651) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_gamma_scale.length) { rk_v651 = PROTECT(Rf_xlengthgets(rk_v651, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_gamma_scale.length)); ++protections; }
+    SEXP rk_v653 = rk_keep[17];
+    if (XLENGTH(rk_v653) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p1.length) { rk_v653 = PROTECT(Rf_xlengthgets(rk_v653, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p1.length)); ++protections; }
+    SEXP rk_v655 = rk_keep[18];
+    if (XLENGTH(rk_v655) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p2.length) { rk_v655 = PROTECT(Rf_xlengthgets(rk_v655, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p2.length)); ++protections; }
+    SEXP rk_v657 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_rt_prior_codes.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_rt_prior_codes.length); ++j) REAL(rk_v657)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_input_rt_prior_codes.data[j], "epinow2_data");
+    SEXP rk_v659 = rk_keep[20];
+    if (XLENGTH(rk_v659) != (R_xlen_t)rk_r_record_out.rk_R0_lower.length) { rk_v659 = PROTECT(Rf_xlengthgets(rk_v659, (R_xlen_t)rk_r_record_out.rk_R0_lower.length)); ++protections; }
+    SEXP rk_v661 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit_levels.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit_levels.length); ++j) REAL(rk_v661)[j] = rk_r_from_int64(rk_r_record_out.rk_bp_week_fit_levels.data[j], "epinow2_data");
+    SEXP rk_v663 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes.length); ++j) REAL(rk_v663)[j] = rk_r_from_int64(rk_r_record_out.rk_gp_noise_modes.data[j], "epinow2_data");
+    SEXP rk_v665 = rk_keep[23];
+    if (XLENGTH(rk_v665) != (R_xlen_t)rk_r_record_out.rk_gp_noise_spectrum.length) { rk_v665 = PROTECT(Rf_xlengthgets(rk_v665, (R_xlen_t)rk_r_record_out.rk_gp_noise_spectrum.length)); ++protections; }
+    SEXP rk_v667 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_noise_weights, "epinow2_data"))); ++protections;
+    SEXP rk_v668 = rk_keep[24];
+    if (XLENGTH(rk_v668) != (R_xlen_t)rk_r_record_out.rk_params_lower.length) { rk_v668 = PROTECT(Rf_xlengthgets(rk_v668, (R_xlen_t)rk_r_record_out.rk_params_lower.length)); ++protections; }
+    SEXP rk_v670 = rk_keep[25];
+    if (XLENGTH(rk_v670) != (R_xlen_t)rk_r_record_out.rk_prior_delay_np_est_alpha.length) { rk_v670 = PROTECT(Rf_xlengthgets(rk_v670, (R_xlen_t)rk_r_record_out.rk_prior_delay_np_est_alpha.length)); ++protections; }
+    SEXP rk_v672 = rk_keep[26];
+    if (XLENGTH(rk_v672) != (R_xlen_t)rk_r_record_out.rk_prior_dp_flat_lo.length) { rk_v672 = PROTECT(Rf_xlengthgets(rk_v672, (R_xlen_t)rk_r_record_out.rk_prior_dp_flat_lo.length)); ++protections; }
+    SEXP rk_v674 = rk_keep[27];
+    if (XLENGTH(rk_v674) != (R_xlen_t)rk_r_record_out.rk_prior_dp_free_mean.length) { rk_v674 = PROTECT(Rf_xlengthgets(rk_v674, (R_xlen_t)rk_r_record_out.rk_prior_dp_free_mean.length)); ++protections; }
+    SEXP rk_v676 = rk_keep[28];
+    if (XLENGTH(rk_v676) != (R_xlen_t)rk_r_record_out.rk_prior_dp_free_sd.length) { rk_v676 = PROTECT(Rf_xlengthgets(rk_v676, (R_xlen_t)rk_r_record_out.rk_prior_dp_free_sd.length)); ++protections; }
+    SEXP rk_v678 = rk_keep[29];
+    if (XLENGTH(rk_v678) != (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_mean.length) { rk_v678 = PROTECT(Rf_xlengthgets(rk_v678, (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_mean.length)); ++protections; }
+    SEXP rk_v680 = rk_keep[30];
+    if (XLENGTH(rk_v680) != (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_sd.length) { rk_v680 = PROTECT(Rf_xlengthgets(rk_v680, (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_sd.length)); ++protections; }
+    SEXP rk_v682 = rk_keep[31];
+    if (XLENGTH(rk_v682) != (R_xlen_t)rk_r_record_out.rk_prior_params_hi.length) { rk_v682 = PROTECT(Rf_xlengthgets(rk_v682, (R_xlen_t)rk_r_record_out.rk_prior_params_hi.length)); ++protections; }
+    SEXP rk_v684 = rk_keep[32];
+    if (XLENGTH(rk_v684) != (R_xlen_t)rk_r_record_out.rk_prior_params_lo.length) { rk_v684 = PROTECT(Rf_xlengthgets(rk_v684, (R_xlen_t)rk_r_record_out.rk_prior_params_lo.length)); ++protections; }
+    SEXP rk_v686 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_prior_code.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_prior_code.length); ++j) REAL(rk_v686)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_prior_code.data[j], "epinow2_data");
+    SEXP rk_v688 = rk_keep[34];
+    if (XLENGTH(rk_v688) != (R_xlen_t)rk_r_record_out.rk_prior_prior_gamma_scale.length) { rk_v688 = PROTECT(Rf_xlengthgets(rk_v688, (R_xlen_t)rk_r_record_out.rk_prior_prior_gamma_scale.length)); ++protections; }
+    SEXP rk_v690 = rk_keep[35];
+    if (XLENGTH(rk_v690) != (R_xlen_t)rk_r_record_out.rk_prior_prior_p1.length) { rk_v690 = PROTECT(Rf_xlengthgets(rk_v690, (R_xlen_t)rk_r_record_out.rk_prior_prior_p1.length)); ++protections; }
+    SEXP rk_v692 = rk_keep[36];
+    if (XLENGTH(rk_v692) != (R_xlen_t)rk_r_record_out.rk_prior_prior_p2.length) { rk_v692 = PROTECT(Rf_xlengthgets(rk_v692, (R_xlen_t)rk_r_record_out.rk_prior_prior_p2.length)); ++protections; }
+    SEXP rk_v694 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_rt_prior_codes.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_rt_prior_codes.length); ++j) REAL(rk_v694)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_rt_prior_codes.data[j], "epinow2_data");
+    SEXP rk_v696 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rw_bp_raw_bp_week_n, "epinow2_data"))); ++protections;
+    SEXP rk_v697 = PROTECT(Rf_allocVector(VECSXP, (R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.length)); ++protections;
+    for (R_xlen_t rk_v697_i = 0; rk_v697_i < (R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.length; ++rk_v697_i) {
+        int rk_v697_base = protections;
+        SEXP rk_v700 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.data[rk_v697_i].length))); ++protections;
+        for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.data[rk_v697_i].length); ++j) REAL(rk_v700)[j] = rk_r_from_int64(rk_r_record_out.rk_rw_bp_raw_bp_week_rows.data[rk_v697_i].data[j], "epinow2_data");
+        SET_VECTOR_ELT(rk_v697, rk_v697_i, rk_v700);
+        UNPROTECT(protections - rk_v697_base);
+        protections = rk_v697_base;
     }
-    SEXP rk_v704 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_bp_week.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_bp_week.length); ++j) REAL(rk_v704)[j] = rk_r_from_int64(rk_r_record_out.rk_rw_bp_raw_bp_week_bp_week.data[j], "epinow2_data");
-    SEXP rk_v706 = rk_keep[41];
-    if (XLENGTH(rk_v706) != (R_xlen_t)(rk_r_record_out.rk_gp_noise_spectral_scale_omega2.rows * rk_r_record_out.rk_gp_noise_spectral_scale_omega2.cols)) { rk_v706 = PROTECT(Rf_xlengthgets(rk_v706, (R_xlen_t)(rk_r_record_out.rk_gp_noise_spectral_scale_omega2.rows * rk_r_record_out.rk_gp_noise_spectral_scale_omega2.cols))); ++protections; }
-    rk_r_set_dim(rk_v706, rk_r_record_out.rk_gp_noise_spectral_scale_omega2.rows, rk_r_record_out.rk_gp_noise_spectral_scale_omega2.cols, "epinow2_data");
-    SEXP rk_v709 = rk_keep[42];
-    if (XLENGTH(rk_v709) != (R_xlen_t)(rk_r_record_out.rk_gp_noise_PHI.rows * rk_r_record_out.rk_gp_noise_PHI.cols)) { rk_v709 = PROTECT(Rf_xlengthgets(rk_v709, (R_xlen_t)(rk_r_record_out.rk_gp_noise_PHI.rows * rk_r_record_out.rk_gp_noise_PHI.cols))); ++protections; }
-    rk_r_set_dim(rk_v709, rk_r_record_out.rk_gp_noise_PHI.rows, rk_r_record_out.rk_gp_noise_PHI.cols, "epinow2_data");
-    SEXP rk_v712 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk__ppl_last_day_of_week_simplex, "epinow2_data"))); ++protections;
-    SEXP rk_v713 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_starts.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_starts.length); ++j) REAL(rk_v713)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_np_est_starts.data[j], "epinow2_data");
-    SEXP rk_v715 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_stops.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_stops.length); ++j) REAL(rk_v715)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_np_est_stops.data[j], "epinow2_data");
-    SEXP rk_v717 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_components_n_comp, "epinow2_data"))); ++protections;
-    SEXP rk_v718 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_p_offsets.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_p_offsets.length); ++j) REAL(rk_v718)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_p_offsets.data[j], "epinow2_data");
-    SEXP rk_v720 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_out_len, "epinow2_data"))); ++protections;
-    SEXP rk_v721 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_lens.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_lens.length); ++j) REAL(rk_v721)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_lens.data[j], "epinow2_data");
-    SEXP rk_v723 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_out_len, "epinow2_data"))); ++protections;
-    SEXP rk_v724 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_lens.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_lens.length); ++j) REAL(rk_v724)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_lens.data[j], "epinow2_data");
-    SEXP rk_v726 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_starts.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_starts.length); ++j) REAL(rk_v726)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_starts.data[j], "epinow2_data");
-    SEXP rk_v728 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_starts.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_starts.length); ++j) REAL(rk_v728)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_starts.data[j], "epinow2_data");
-    SEXP rk_v730 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_generation_pmf_out_len, "epinow2_data"))); ++protections;
-    SEXP rk_v731 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_starts.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_starts.length); ++j) REAL(rk_v731)[j] = rk_r_from_int64(rk_r_record_out.rk_generation_pmf_comp_starts.data[j], "epinow2_data");
-    SEXP rk_v733 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_lens.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_lens.length); ++j) REAL(rk_v733)[j] = rk_r_from_int64(rk_r_record_out.rk_generation_pmf_comp_lens.data[j], "epinow2_data");
-    SEXP rk_v735 = PROTECT(Rf_ScalarLogical((rk_r_record_out.rk__ppl_dirichlet_valid_day_of_week_simplex ? 1 : 0))); ++protections;
-    SEXP rk_v736 = rk_keep[52];
-    if (XLENGTH(rk_v736) != (R_xlen_t)rk_r_record_out.rk__ppl_dirichlet_powers_day_of_week_simplex.length) { rk_v736 = PROTECT(Rf_xlengthgets(rk_v736, (R_xlen_t)rk_r_record_out.rk__ppl_dirichlet_powers_day_of_week_simplex.length)); ++protections; }
-    SEXP rk_v738 = rk_keep[53];
-    if (XLENGTH(rk_v738) != (R_xlen_t)rk_r_record_out.rk_gp_noise_spectral_scale_frequencies.length) { rk_v738 = PROTECT(Rf_xlengthgets(rk_v738, (R_xlen_t)rk_r_record_out.rk_gp_noise_spectral_scale_frequencies.length)); ++protections; }
-    SEXP rk_v740 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_prev_n.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_prev_n.length); ++j) REAL(rk_v740)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_prev_n.data[j], "epinow2_data");
-    SEXP rk_v742 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_prev_n.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_prev_n.length); ++j) REAL(rk_v742)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_prev_n.data[j], "epinow2_data");
-    SEXP rk_v744 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_prev_n.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_prev_n.length); ++j) REAL(rk_v744)[j] = rk_r_from_int64(rk_r_record_out.rk_generation_pmf_comp_prev_n.data[j], "epinow2_data");
-    SEXP rk_v746 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk__ppl_dirichlet_normalizer_day_of_week_simplex)); ++protections;
-    SEXP rk_v747 = rk_keep[57];
-    if (XLENGTH(rk_v747) != (R_xlen_t)rk_r_record_out.rk_gp_noise_spectral_scale_orders.length) { rk_v747 = PROTECT(Rf_xlengthgets(rk_v747, (R_xlen_t)rk_r_record_out.rk_gp_noise_spectral_scale_orders.length)); ++protections; }
+    SEXP rk_v706 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_bp_week.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_bp_week.length); ++j) REAL(rk_v706)[j] = rk_r_from_int64(rk_r_record_out.rk_rw_bp_raw_bp_week_bp_week.data[j], "epinow2_data");
+    SEXP rk_v708 = rk_keep[41];
+    if (XLENGTH(rk_v708) != (R_xlen_t)(rk_r_record_out.rk_gp_noise_spectral_scale_omega2.rows * rk_r_record_out.rk_gp_noise_spectral_scale_omega2.cols)) { rk_v708 = PROTECT(Rf_xlengthgets(rk_v708, (R_xlen_t)(rk_r_record_out.rk_gp_noise_spectral_scale_omega2.rows * rk_r_record_out.rk_gp_noise_spectral_scale_omega2.cols))); ++protections; }
+    rk_r_set_dim(rk_v708, rk_r_record_out.rk_gp_noise_spectral_scale_omega2.rows, rk_r_record_out.rk_gp_noise_spectral_scale_omega2.cols, "epinow2_data");
+    SEXP rk_v711 = rk_keep[42];
+    if (XLENGTH(rk_v711) != (R_xlen_t)(rk_r_record_out.rk_gp_noise_PHI.rows * rk_r_record_out.rk_gp_noise_PHI.cols)) { rk_v711 = PROTECT(Rf_xlengthgets(rk_v711, (R_xlen_t)(rk_r_record_out.rk_gp_noise_PHI.rows * rk_r_record_out.rk_gp_noise_PHI.cols))); ++protections; }
+    rk_r_set_dim(rk_v711, rk_r_record_out.rk_gp_noise_PHI.rows, rk_r_record_out.rk_gp_noise_PHI.cols, "epinow2_data");
+    SEXP rk_v714 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk__ppl_last_day_of_week_simplex, "epinow2_data"))); ++protections;
+    SEXP rk_v715 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_starts.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_starts.length); ++j) REAL(rk_v715)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_np_est_starts.data[j], "epinow2_data");
+    SEXP rk_v717 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_stops.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_stops.length); ++j) REAL(rk_v717)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_np_est_stops.data[j], "epinow2_data");
+    SEXP rk_v719 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_components_n_comp, "epinow2_data"))); ++protections;
+    SEXP rk_v720 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_p_offsets.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_p_offsets.length); ++j) REAL(rk_v720)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_p_offsets.data[j], "epinow2_data");
+    SEXP rk_v722 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_out_len, "epinow2_data"))); ++protections;
+    SEXP rk_v723 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_lens.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_lens.length); ++j) REAL(rk_v723)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_lens.data[j], "epinow2_data");
+    SEXP rk_v725 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_out_len, "epinow2_data"))); ++protections;
+    SEXP rk_v726 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_lens.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_lens.length); ++j) REAL(rk_v726)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_lens.data[j], "epinow2_data");
+    SEXP rk_v728 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_starts.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_starts.length); ++j) REAL(rk_v728)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_starts.data[j], "epinow2_data");
+    SEXP rk_v730 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_starts.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_starts.length); ++j) REAL(rk_v730)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_starts.data[j], "epinow2_data");
+    SEXP rk_v732 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_generation_pmf_out_len, "epinow2_data"))); ++protections;
+    SEXP rk_v733 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_starts.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_starts.length); ++j) REAL(rk_v733)[j] = rk_r_from_int64(rk_r_record_out.rk_generation_pmf_comp_starts.data[j], "epinow2_data");
+    SEXP rk_v735 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_lens.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_lens.length); ++j) REAL(rk_v735)[j] = rk_r_from_int64(rk_r_record_out.rk_generation_pmf_comp_lens.data[j], "epinow2_data");
+    SEXP rk_v737 = PROTECT(Rf_ScalarLogical((rk_r_record_out.rk__ppl_dirichlet_valid_day_of_week_simplex ? 1 : 0))); ++protections;
+    SEXP rk_v738 = rk_keep[52];
+    if (XLENGTH(rk_v738) != (R_xlen_t)rk_r_record_out.rk__ppl_dirichlet_powers_day_of_week_simplex.length) { rk_v738 = PROTECT(Rf_xlengthgets(rk_v738, (R_xlen_t)rk_r_record_out.rk__ppl_dirichlet_powers_day_of_week_simplex.length)); ++protections; }
+    SEXP rk_v740 = rk_keep[53];
+    if (XLENGTH(rk_v740) != (R_xlen_t)rk_r_record_out.rk_gp_noise_spectral_scale_frequencies.length) { rk_v740 = PROTECT(Rf_xlengthgets(rk_v740, (R_xlen_t)rk_r_record_out.rk_gp_noise_spectral_scale_frequencies.length)); ++protections; }
+    SEXP rk_v742 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_prev_n.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_prev_n.length); ++j) REAL(rk_v742)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_prev_n.data[j], "epinow2_data");
+    SEXP rk_v744 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_prev_n.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_prev_n.length); ++j) REAL(rk_v744)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_prev_n.data[j], "epinow2_data");
+    SEXP rk_v746 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_prev_n.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_prev_n.length); ++j) REAL(rk_v746)[j] = rk_r_from_int64(rk_r_record_out.rk_generation_pmf_comp_prev_n.data[j], "epinow2_data");
+    SEXP rk_v748 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk__ppl_dirichlet_normalizer_day_of_week_simplex)); ++protections;
+    SEXP rk_v749 = rk_keep[57];
+    if (XLENGTH(rk_v749) != (R_xlen_t)rk_r_record_out.rk_gp_noise_spectral_scale_orders.length) { rk_v749 = PROTECT(Rf_xlengthgets(rk_v749, (R_xlen_t)rk_r_record_out.rk_gp_noise_spectral_scale_orders.length)); ++protections; }
     static const char *const result_labels[] = {"R0_length", "bp_sd_length", "bp_week_fit", "delay_np_est_raw_length", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_pos_length", "gp_noise_boundary_fit", "gp_noise_kernel_fit", "gp_noise_kernels", "gp_noise_modes_fit", "gp_noise_period_fit", "gp_step_fit", "initial_infections_length", "params_length", "prior_input_delay_np_est_alpha", "prior_input_dp_flat_lo", "prior_input_dp_free_mean", "prior_input_dp_free_sd", "prior_input_dp_pos_mean", "prior_input_dp_pos_sd", "prior_input_params_hi", "prior_input_params_lo", "prior_input_prior_code", "prior_input_prior_gamma_scale", "prior_input_prior_p1", "prior_input_prior_p2", "prior_input_rt_prior_codes", "R0_lower", "bp_week_fit_levels", "gp_noise.modes", "gp_noise.spectrum", "gp_noise.weights", "params_lower", "prior_delay_np_est_alpha", "prior_dp_flat_lo", "prior_dp_free_mean", "prior_dp_free_sd", "prior_dp_pos_mean", "prior_dp_pos_sd", "prior_params_hi", "prior_params_lo", "prior_prior_code", "prior_prior_gamma_scale", "prior_prior_p1", "prior_prior_p2", "prior_rt_prior_codes", "rw_bp_raw_bp_week.n", "rw_bp_raw_bp_week.rows", "rw_bp_raw_bp_week_bp_week", "gp_noise.spectral_scale.omega2", "gp_noise.PHI", "_ppl_last_day_of_week_simplex", "delay_components.np_est_starts", "delay_components.np_est_stops", "delay_components.n_comp", "delay_components.p_offsets", "reporting_pmf.out_len", "reporting_pmf.comp_lens", "truncation_cmf.out_len", "truncation_cmf.comp_lens", "reporting_pmf.comp_starts", "truncation_cmf.comp_starts", "generation_pmf.out_len", "generation_pmf.comp_starts", "generation_pmf.comp_lens", "_ppl_dirichlet_valid_day_of_week_simplex", "_ppl_dirichlet_powers_day_of_week_simplex", "gp_noise.spectral_scale.frequencies", "reporting_pmf.comp_prev_n", "truncation_cmf.comp_prev_n", "generation_pmf.comp_prev_n", "_ppl_dirichlet_normalizer_day_of_week_simplex", "gp_noise.spectral_scale.orders"};
     SEXP result = rk_r_named_list(75, result_labels, &protections);
-    SET_VECTOR_ELT(result, 0, rk_v607);
-    SET_VECTOR_ELT(result, 1, rk_v608);
-    SET_VECTOR_ELT(result, 2, rk_v609);
-    SET_VECTOR_ELT(result, 3, rk_v611);
-    SET_VECTOR_ELT(result, 4, rk_v612);
-    SET_VECTOR_ELT(result, 5, rk_v613);
-    SET_VECTOR_ELT(result, 6, rk_v614);
-    SET_VECTOR_ELT(result, 7, rk_v615);
-    SET_VECTOR_ELT(result, 8, rk_v616);
-    SET_VECTOR_ELT(result, 9, rk_v618);
-    SET_VECTOR_ELT(result, 10, rk_v620);
-    SET_VECTOR_ELT(result, 11, rk_v623);
-    SET_VECTOR_ELT(result, 12, rk_v625);
-    SET_VECTOR_ELT(result, 13, rk_v627);
-    SET_VECTOR_ELT(result, 14, rk_v629);
-    SET_VECTOR_ELT(result, 15, rk_v630);
-    SET_VECTOR_ELT(result, 16, rk_v631);
-    SET_VECTOR_ELT(result, 17, rk_v633);
-    SET_VECTOR_ELT(result, 18, rk_v635);
-    SET_VECTOR_ELT(result, 19, rk_v637);
-    SET_VECTOR_ELT(result, 20, rk_v639);
-    SET_VECTOR_ELT(result, 21, rk_v641);
-    SET_VECTOR_ELT(result, 22, rk_v643);
-    SET_VECTOR_ELT(result, 23, rk_v645);
-    SET_VECTOR_ELT(result, 24, rk_v647);
-    SET_VECTOR_ELT(result, 25, rk_v649);
-    SET_VECTOR_ELT(result, 26, rk_v651);
-    SET_VECTOR_ELT(result, 27, rk_v653);
-    SET_VECTOR_ELT(result, 28, rk_v655);
-    SET_VECTOR_ELT(result, 29, rk_v657);
-    SET_VECTOR_ELT(result, 30, rk_v659);
-    SET_VECTOR_ELT(result, 31, rk_v661);
-    SET_VECTOR_ELT(result, 32, rk_v663);
-    SET_VECTOR_ELT(result, 33, rk_v665);
-    SET_VECTOR_ELT(result, 34, rk_v666);
-    SET_VECTOR_ELT(result, 35, rk_v668);
-    SET_VECTOR_ELT(result, 36, rk_v670);
-    SET_VECTOR_ELT(result, 37, rk_v672);
-    SET_VECTOR_ELT(result, 38, rk_v674);
-    SET_VECTOR_ELT(result, 39, rk_v676);
-    SET_VECTOR_ELT(result, 40, rk_v678);
-    SET_VECTOR_ELT(result, 41, rk_v680);
-    SET_VECTOR_ELT(result, 42, rk_v682);
-    SET_VECTOR_ELT(result, 43, rk_v684);
-    SET_VECTOR_ELT(result, 44, rk_v686);
-    SET_VECTOR_ELT(result, 45, rk_v688);
-    SET_VECTOR_ELT(result, 46, rk_v690);
-    SET_VECTOR_ELT(result, 47, rk_v692);
-    SET_VECTOR_ELT(result, 48, rk_v694);
-    SET_VECTOR_ELT(result, 49, rk_v695);
-    SET_VECTOR_ELT(result, 50, rk_v704);
-    SET_VECTOR_ELT(result, 51, rk_v706);
-    SET_VECTOR_ELT(result, 52, rk_v709);
-    SET_VECTOR_ELT(result, 53, rk_v712);
-    SET_VECTOR_ELT(result, 54, rk_v713);
-    SET_VECTOR_ELT(result, 55, rk_v715);
-    SET_VECTOR_ELT(result, 56, rk_v717);
-    SET_VECTOR_ELT(result, 57, rk_v718);
-    SET_VECTOR_ELT(result, 58, rk_v720);
-    SET_VECTOR_ELT(result, 59, rk_v721);
-    SET_VECTOR_ELT(result, 60, rk_v723);
-    SET_VECTOR_ELT(result, 61, rk_v724);
-    SET_VECTOR_ELT(result, 62, rk_v726);
-    SET_VECTOR_ELT(result, 63, rk_v728);
-    SET_VECTOR_ELT(result, 64, rk_v730);
-    SET_VECTOR_ELT(result, 65, rk_v731);
-    SET_VECTOR_ELT(result, 66, rk_v733);
-    SET_VECTOR_ELT(result, 67, rk_v735);
-    SET_VECTOR_ELT(result, 68, rk_v736);
-    SET_VECTOR_ELT(result, 69, rk_v738);
-    SET_VECTOR_ELT(result, 70, rk_v740);
-    SET_VECTOR_ELT(result, 71, rk_v742);
-    SET_VECTOR_ELT(result, 72, rk_v744);
-    SET_VECTOR_ELT(result, 73, rk_v746);
-    SET_VECTOR_ELT(result, 74, rk_v747);
+    SET_VECTOR_ELT(result, 0, rk_v609);
+    SET_VECTOR_ELT(result, 1, rk_v610);
+    SET_VECTOR_ELT(result, 2, rk_v611);
+    SET_VECTOR_ELT(result, 3, rk_v613);
+    SET_VECTOR_ELT(result, 4, rk_v614);
+    SET_VECTOR_ELT(result, 5, rk_v615);
+    SET_VECTOR_ELT(result, 6, rk_v616);
+    SET_VECTOR_ELT(result, 7, rk_v617);
+    SET_VECTOR_ELT(result, 8, rk_v618);
+    SET_VECTOR_ELT(result, 9, rk_v620);
+    SET_VECTOR_ELT(result, 10, rk_v622);
+    SET_VECTOR_ELT(result, 11, rk_v625);
+    SET_VECTOR_ELT(result, 12, rk_v627);
+    SET_VECTOR_ELT(result, 13, rk_v629);
+    SET_VECTOR_ELT(result, 14, rk_v631);
+    SET_VECTOR_ELT(result, 15, rk_v632);
+    SET_VECTOR_ELT(result, 16, rk_v633);
+    SET_VECTOR_ELT(result, 17, rk_v635);
+    SET_VECTOR_ELT(result, 18, rk_v637);
+    SET_VECTOR_ELT(result, 19, rk_v639);
+    SET_VECTOR_ELT(result, 20, rk_v641);
+    SET_VECTOR_ELT(result, 21, rk_v643);
+    SET_VECTOR_ELT(result, 22, rk_v645);
+    SET_VECTOR_ELT(result, 23, rk_v647);
+    SET_VECTOR_ELT(result, 24, rk_v649);
+    SET_VECTOR_ELT(result, 25, rk_v651);
+    SET_VECTOR_ELT(result, 26, rk_v653);
+    SET_VECTOR_ELT(result, 27, rk_v655);
+    SET_VECTOR_ELT(result, 28, rk_v657);
+    SET_VECTOR_ELT(result, 29, rk_v659);
+    SET_VECTOR_ELT(result, 30, rk_v661);
+    SET_VECTOR_ELT(result, 31, rk_v663);
+    SET_VECTOR_ELT(result, 32, rk_v665);
+    SET_VECTOR_ELT(result, 33, rk_v667);
+    SET_VECTOR_ELT(result, 34, rk_v668);
+    SET_VECTOR_ELT(result, 35, rk_v670);
+    SET_VECTOR_ELT(result, 36, rk_v672);
+    SET_VECTOR_ELT(result, 37, rk_v674);
+    SET_VECTOR_ELT(result, 38, rk_v676);
+    SET_VECTOR_ELT(result, 39, rk_v678);
+    SET_VECTOR_ELT(result, 40, rk_v680);
+    SET_VECTOR_ELT(result, 41, rk_v682);
+    SET_VECTOR_ELT(result, 42, rk_v684);
+    SET_VECTOR_ELT(result, 43, rk_v686);
+    SET_VECTOR_ELT(result, 44, rk_v688);
+    SET_VECTOR_ELT(result, 45, rk_v690);
+    SET_VECTOR_ELT(result, 46, rk_v692);
+    SET_VECTOR_ELT(result, 47, rk_v694);
+    SET_VECTOR_ELT(result, 48, rk_v696);
+    SET_VECTOR_ELT(result, 49, rk_v697);
+    SET_VECTOR_ELT(result, 50, rk_v706);
+    SET_VECTOR_ELT(result, 51, rk_v708);
+    SET_VECTOR_ELT(result, 52, rk_v711);
+    SET_VECTOR_ELT(result, 53, rk_v714);
+    SET_VECTOR_ELT(result, 54, rk_v715);
+    SET_VECTOR_ELT(result, 55, rk_v717);
+    SET_VECTOR_ELT(result, 56, rk_v719);
+    SET_VECTOR_ELT(result, 57, rk_v720);
+    SET_VECTOR_ELT(result, 58, rk_v722);
+    SET_VECTOR_ELT(result, 59, rk_v723);
+    SET_VECTOR_ELT(result, 60, rk_v725);
+    SET_VECTOR_ELT(result, 61, rk_v726);
+    SET_VECTOR_ELT(result, 62, rk_v728);
+    SET_VECTOR_ELT(result, 63, rk_v730);
+    SET_VECTOR_ELT(result, 64, rk_v732);
+    SET_VECTOR_ELT(result, 65, rk_v733);
+    SET_VECTOR_ELT(result, 66, rk_v735);
+    SET_VECTOR_ELT(result, 67, rk_v737);
+    SET_VECTOR_ELT(result, 68, rk_v738);
+    SET_VECTOR_ELT(result, 69, rk_v740);
+    SET_VECTOR_ELT(result, 70, rk_v742);
+    SET_VECTOR_ELT(result, 71, rk_v744);
+    SET_VECTOR_ELT(result, 72, rk_v746);
+    SET_VECTOR_ELT(result, 73, rk_v748);
+    SET_VECTOR_ELT(result, 74, rk_v749);
     UNPROTECT(protections);
     return result;
 }
@@ -3950,8 +3977,10 @@ static rk_cpp_workspace *rk_r_epinow2_paths_workspace(void) {
 static void rk_r_epinow2_paths_read(SEXP inputs, epinow2_paths_inputs *a, int *protections) {
     static const char *const rk_in_keys[] = {"unconstrained", "R0_length", "accumulate", "active_idx", "alpha_value", "any_accumulate", "backcalc_days", "backcalc_delay_id", "backcalc_prior", "backcalc_total_days", "bp_prior_sd", "bp_sd_length", "bp_week", "bp_week_fit", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_est_raw_length", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_groups", "delay_params_pos_length", "delay_params_sample", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "fraction_observed", "future_time", "gp_noise_boundary_fit", "gp_noise_kernel_fit", "gp_noise_kernels", "gp_noise_modes_fit", "gp_noise_period_fit", "gp_on", "gp_rho_scale", "gp_stationary", "gp_step", "gp_step_fit", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_guess", "initial_infections_length", "initial_sd", "n_bp_sd", "n_centre", "n_dp", "n_np_values", "n_rt", "obs_family_code", "obs_scale", "obs_weights", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_hi", "params_length", "params_lo", "past_idx", "pop", "pop_floor", "prior_code", "prior_gamma_scale", "prior_input_delay_np_est_alpha", "prior_input_dp_flat_lo", "prior_input_dp_free_mean", "prior_input_dp_free_sd", "prior_input_dp_pos_mean", "prior_input_dp_pos_sd", "prior_input_params_hi", "prior_input_params_lo", "prior_input_prior_code", "prior_input_prior_gamma_scale", "prior_input_prior_p1", "prior_input_prior_p2", "prior_input_rt_prior_codes", "prior_p1", "prior_p2", "reporting_overdispersion", "rho_value", "rt_centre", "rt_days", "rt_delay_id", "rt_gamma_scale", "rt_half_window", "rt_meanlog", "rt_prior_codes", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "rt_seeding", "seeding_time", "shifted_cases", "use_pop", "week_effect", "R0_lower", "bp_week_fit_levels", "gp_noise.modes", "gp_noise.spectrum", "gp_noise.weights", "params_lower", "prior_delay_np_est_alpha", "prior_dp_flat_lo", "prior_dp_free_mean", "prior_dp_free_sd", "prior_dp_pos_mean", "prior_dp_pos_sd", "prior_params_hi", "prior_params_lo", "prior_prior_code", "prior_prior_gamma_scale", "prior_prior_p1", "prior_prior_p2", "prior_rt_prior_codes", "rw_bp_raw_bp_week.n", "rw_bp_raw_bp_week.rows", "rw_bp_raw_bp_week_bp_week", "gp_noise.spectral_scale.omega2", "gp_noise.PHI", "_ppl_last_day_of_week_simplex", "delay_components.np_est_starts", "delay_components.np_est_stops", "delay_components.n_comp", "delay_components.p_offsets", "reporting_pmf.out_len", "reporting_pmf.comp_lens", "truncation_cmf.out_len", "truncation_cmf.comp_lens", "reporting_pmf.comp_starts", "truncation_cmf.comp_starts", "generation_pmf.out_len", "generation_pmf.comp_starts", "generation_pmf.comp_lens", "_ppl_dirichlet_valid_day_of_week_simplex", "_ppl_dirichlet_powers_day_of_week_simplex", "gp_noise.spectral_scale.frequencies", "reporting_pmf.comp_prev_n", "truncation_cmf.comp_prev_n", "generation_pmf.comp_prev_n", "_ppl_dirichlet_normalizer_day_of_week_simplex", "gp_noise.spectral_scale.orders"};
     static const int rk_in_order[] = {1, 122, 166, 161, 160, 146, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 123, 14, 15, 16, 149, 147, 148, 150, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 159, 165, 158, 157, 145, 124, 162, 144, 167, 125, 126, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 127, 85, 86, 87, 88, 128, 129, 130, 131, 132, 133, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 134, 135, 136, 137, 138, 139, 140, 105, 152, 163, 155, 151, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 141, 142, 143, 118, 119, 154, 164, 156, 153, 0, 120, 121};
+    static SEXP rk_in_seen = NULL;
+    static R_xlen_t rk_in_at[168];
     SEXP rk_in[168];
-    rk_r_inputs(inputs, 168, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_paths");
+    rk_r_inputs(inputs, 168, rk_in_keys, rk_in_order, &rk_in_seen, rk_in_at, rk_in, NULL, "epinow2_paths");
     a->rk_unconstrained.data = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_paths", &a->rk_unconstrained.length, protections);
     a->rk_R0_length = rk_r_int64(rk_in[1], "R0_length", "epinow2_paths");
     a->rk_accumulate.data = rk_r_int64_vector(rk_in[2], "accumulate", "epinow2_paths", &a->rk_accumulate.length, protections);
@@ -4232,29 +4261,29 @@ SEXP rk_r_epinow2_paths(SEXP inputs) {
     rk_r_status(status, "epinow2_paths");
     rk_r_epinow2_paths_measure(&rk_r_record_out, rk_r_epinow2_paths_sizes);
     rk_r_epinow2_paths_sized = 1;
-    SEXP rk_v290 = rk_keep[0];
-    if (XLENGTH(rk_v290) != (R_xlen_t)rk_r_record_out.rk_R.length) { rk_v290 = PROTECT(Rf_xlengthgets(rk_v290, (R_xlen_t)rk_r_record_out.rk_R.length)); ++protections; }
-    SEXP rk_v292 = rk_keep[1];
-    if (XLENGTH(rk_v292) != (R_xlen_t)rk_r_record_out.rk_infections.length) { rk_v292 = PROTECT(Rf_xlengthgets(rk_v292, (R_xlen_t)rk_r_record_out.rk_infections.length)); ++protections; }
-    SEXP rk_v294 = rk_keep[2];
-    if (XLENGTH(rk_v294) != (R_xlen_t)rk_r_record_out.rk_reports.length) { rk_v294 = PROTECT(Rf_xlengthgets(rk_v294, (R_xlen_t)rk_r_record_out.rk_reports.length)); ++protections; }
-    SEXP rk_v296 = rk_keep[3];
-    if (XLENGTH(rk_v296) != (R_xlen_t)rk_r_record_out.rk_obs_reports.length) { rk_v296 = PROTECT(Rf_xlengthgets(rk_v296, (R_xlen_t)rk_r_record_out.rk_obs_reports.length)); ++protections; }
-    SEXP rk_v298 = rk_keep[4];
-    if (XLENGTH(rk_v298) != (R_xlen_t)rk_r_record_out.rk_R_adj.length) { rk_v298 = PROTECT(Rf_xlengthgets(rk_v298, (R_xlen_t)rk_r_record_out.rk_R_adj.length)); ++protections; }
-    SEXP rk_v300 = rk_keep[5];
-    if (XLENGTH(rk_v300) != (R_xlen_t)rk_r_record_out.rk_gen_R.length) { rk_v300 = PROTECT(Rf_xlengthgets(rk_v300, (R_xlen_t)rk_r_record_out.rk_gen_R.length)); ++protections; }
-    SEXP rk_v302 = rk_keep[6];
-    if (XLENGTH(rk_v302) != (R_xlen_t)rk_r_record_out.rk_r.length) { rk_v302 = PROTECT(Rf_xlengthgets(rk_v302, (R_xlen_t)rk_r_record_out.rk_r.length)); ++protections; }
+    SEXP rk_v292 = rk_keep[0];
+    if (XLENGTH(rk_v292) != (R_xlen_t)rk_r_record_out.rk_R.length) { rk_v292 = PROTECT(Rf_xlengthgets(rk_v292, (R_xlen_t)rk_r_record_out.rk_R.length)); ++protections; }
+    SEXP rk_v294 = rk_keep[1];
+    if (XLENGTH(rk_v294) != (R_xlen_t)rk_r_record_out.rk_infections.length) { rk_v294 = PROTECT(Rf_xlengthgets(rk_v294, (R_xlen_t)rk_r_record_out.rk_infections.length)); ++protections; }
+    SEXP rk_v296 = rk_keep[2];
+    if (XLENGTH(rk_v296) != (R_xlen_t)rk_r_record_out.rk_reports.length) { rk_v296 = PROTECT(Rf_xlengthgets(rk_v296, (R_xlen_t)rk_r_record_out.rk_reports.length)); ++protections; }
+    SEXP rk_v298 = rk_keep[3];
+    if (XLENGTH(rk_v298) != (R_xlen_t)rk_r_record_out.rk_obs_reports.length) { rk_v298 = PROTECT(Rf_xlengthgets(rk_v298, (R_xlen_t)rk_r_record_out.rk_obs_reports.length)); ++protections; }
+    SEXP rk_v300 = rk_keep[4];
+    if (XLENGTH(rk_v300) != (R_xlen_t)rk_r_record_out.rk_R_adj.length) { rk_v300 = PROTECT(Rf_xlengthgets(rk_v300, (R_xlen_t)rk_r_record_out.rk_R_adj.length)); ++protections; }
+    SEXP rk_v302 = rk_keep[5];
+    if (XLENGTH(rk_v302) != (R_xlen_t)rk_r_record_out.rk_gen_R.length) { rk_v302 = PROTECT(Rf_xlengthgets(rk_v302, (R_xlen_t)rk_r_record_out.rk_gen_R.length)); ++protections; }
+    SEXP rk_v304 = rk_keep[6];
+    if (XLENGTH(rk_v304) != (R_xlen_t)rk_r_record_out.rk_r.length) { rk_v304 = PROTECT(Rf_xlengthgets(rk_v304, (R_xlen_t)rk_r_record_out.rk_r.length)); ++protections; }
     static const char *const result_labels[] = {"R", "infections", "reports", "obs_reports", "R_adj", "gen_R", "r"};
     SEXP result = rk_r_named_list(7, result_labels, &protections);
-    SET_VECTOR_ELT(result, 0, rk_v290);
-    SET_VECTOR_ELT(result, 1, rk_v292);
-    SET_VECTOR_ELT(result, 2, rk_v294);
-    SET_VECTOR_ELT(result, 3, rk_v296);
-    SET_VECTOR_ELT(result, 4, rk_v298);
-    SET_VECTOR_ELT(result, 5, rk_v300);
-    SET_VECTOR_ELT(result, 6, rk_v302);
+    SET_VECTOR_ELT(result, 0, rk_v292);
+    SET_VECTOR_ELT(result, 1, rk_v294);
+    SET_VECTOR_ELT(result, 2, rk_v296);
+    SET_VECTOR_ELT(result, 3, rk_v298);
+    SET_VECTOR_ELT(result, 4, rk_v300);
+    SET_VECTOR_ELT(result, 5, rk_v302);
+    SET_VECTOR_ELT(result, 6, rk_v304);
     UNPROTECT(protections);
     return result;
 }
@@ -4496,8 +4525,10 @@ static rk_cpp_workspace *rk_r_epinow2_secondary_inputs_workspace(void) {
 static void rk_r_epinow2_secondary_inputs_read(SEXP inputs, epinow2_secondary_inputs_inputs *a, int *protections) {
     static const char *const rk_in_keys[] = {"delay_params_lower", "delay_params_mean", "delay_params_sd", "delay_params_groups", "delay_weight", "delay_prior_log", "delay_prior_corr", "delay_np_pmf_groups", "delay_np_est_alpha", "params_lower", "params_upper", "prior_dist", "prior_dist_params", "observation_family", "obs_weight", "cases"};
     static const int rk_in_order[] = {15, 8, 7, 3, 0, 1, 2, 6, 5, 4, 14, 13, 9, 10, 11, 12};
+    static SEXP rk_in_seen = NULL;
+    static R_xlen_t rk_in_at[16];
     SEXP rk_in[16];
-    rk_r_inputs(inputs, 16, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_secondary_inputs");
+    rk_r_inputs(inputs, 16, rk_in_keys, rk_in_order, &rk_in_seen, rk_in_at, rk_in, NULL, "epinow2_secondary_inputs");
     a->rk_delay_params_lower.data = rk_r_double_vector(rk_in[0], "delay_params_lower", "epinow2_secondary_inputs", &a->rk_delay_params_lower.length, protections);
     a->rk_delay_params_mean.data = rk_r_double_vector(rk_in[1], "delay_params_mean", "epinow2_secondary_inputs", &a->rk_delay_params_mean.length, protections);
     a->rk_delay_params_sd.data = rk_r_double_vector(rk_in[2], "delay_params_sd", "epinow2_secondary_inputs", &a->rk_delay_params_sd.length, protections);
@@ -4713,89 +4744,89 @@ SEXP rk_r_epinow2_secondary_inputs(SEXP inputs) {
     rk_r_status(status, "epinow2_secondary_inputs");
     rk_r_epinow2_secondary_inputs_measure(&rk_r_record_out, rk_r_epinow2_secondary_inputs_sizes);
     rk_r_epinow2_secondary_inputs_sized = 1;
-    SEXP rk_v225 = rk_keep[0];
-    if (XLENGTH(rk_v225) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length) { rk_v225 = PROTECT(Rf_xlengthgets(rk_v225, (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length)); ++protections; }
-    SEXP rk_v227 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length); ++j) REAL(rk_v227)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_bvn_pos.data[j], "epinow2_secondary_inputs");
-    SEXP rk_v229 = rk_keep[2];
-    if (XLENGTH(rk_v229) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length) { rk_v229 = PROTECT(Rf_xlengthgets(rk_v229, (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length)); ++protections; }
-    SEXP rk_v231 = rk_keep[3];
-    if (XLENGTH(rk_v231) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length) { rk_v231 = PROTECT(Rf_xlengthgets(rk_v231, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length)); ++protections; }
-    SEXP rk_v233 = rk_keep[4];
-    if (XLENGTH(rk_v233) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length) { rk_v233 = PROTECT(Rf_xlengthgets(rk_v233, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length)); ++protections; }
-    SEXP rk_v235 = rk_keep[5];
-    if (XLENGTH(rk_v235) != (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length) { rk_v235 = PROTECT(Rf_xlengthgets(rk_v235, (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length)); ++protections; }
-    SEXP rk_v237 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length); ++j) REAL(rk_v237)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_flat_pos.data[j], "epinow2_secondary_inputs");
-    SEXP rk_v239 = rk_keep[7];
-    if (XLENGTH(rk_v239) != (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length) { rk_v239 = PROTECT(Rf_xlengthgets(rk_v239, (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length)); ++protections; }
-    SEXP rk_v241 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length); ++j) REAL(rk_v241)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_free_pos.data[j], "epinow2_secondary_inputs");
-    SEXP rk_v243 = rk_keep[9];
-    if (XLENGTH(rk_v243) != (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length) { rk_v243 = PROTECT(Rf_xlengthgets(rk_v243, (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length)); ++protections; }
-    SEXP rk_v245 = rk_keep[10];
-    if (XLENGTH(rk_v245) != (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length) { rk_v245 = PROTECT(Rf_xlengthgets(rk_v245, (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length)); ++protections; }
-    SEXP rk_v247 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length); ++j) REAL(rk_v247)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_pos_pos.data[j], "epinow2_secondary_inputs");
-    SEXP rk_v249 = rk_keep[12];
-    if (XLENGTH(rk_v249) != (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length) { rk_v249 = PROTECT(Rf_xlengthgets(rk_v249, (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length)); ++protections; }
-    SEXP rk_v251 = rk_keep[13];
-    if (XLENGTH(rk_v251) != (R_xlen_t)rk_r_record_out.rk_empty_past.length) { rk_v251 = PROTECT(Rf_xlengthgets(rk_v251, (R_xlen_t)rk_r_record_out.rk_empty_past.length)); ++protections; }
-    SEXP rk_v253 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v254 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_bvn, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v255 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_flat, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v256 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_free, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v257 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_pos, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v258 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_np_est, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v259 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_np_values, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v260 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_params, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v261 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_obs_family_code, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v262 = rk_keep[14];
-    if (XLENGTH(rk_v262) != (R_xlen_t)rk_r_record_out.rk_obs_weights.length) { rk_v262 = PROTECT(Rf_xlengthgets(rk_v262, (R_xlen_t)rk_r_record_out.rk_obs_weights.length)); ++protections; }
-    SEXP rk_v264 = rk_keep[15];
-    if (XLENGTH(rk_v264) != (R_xlen_t)rk_r_record_out.rk_params_hi.length) { rk_v264 = PROTECT(Rf_xlengthgets(rk_v264, (R_xlen_t)rk_r_record_out.rk_params_hi.length)); ++protections; }
-    SEXP rk_v266 = rk_keep[16];
-    if (XLENGTH(rk_v266) != (R_xlen_t)rk_r_record_out.rk_params_lo.length) { rk_v266 = PROTECT(Rf_xlengthgets(rk_v266, (R_xlen_t)rk_r_record_out.rk_params_lo.length)); ++protections; }
-    SEXP rk_v268 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_code.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_code.length); ++j) REAL(rk_v268)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_code.data[j], "epinow2_secondary_inputs");
-    SEXP rk_v270 = rk_keep[18];
-    if (XLENGTH(rk_v270) != (R_xlen_t)rk_r_record_out.rk_prior_gamma_scale.length) { rk_v270 = PROTECT(Rf_xlengthgets(rk_v270, (R_xlen_t)rk_r_record_out.rk_prior_gamma_scale.length)); ++protections; }
-    SEXP rk_v272 = rk_keep[19];
-    if (XLENGTH(rk_v272) != (R_xlen_t)rk_r_record_out.rk_prior_p1.length) { rk_v272 = PROTECT(Rf_xlengthgets(rk_v272, (R_xlen_t)rk_r_record_out.rk_prior_p1.length)); ++protections; }
-    SEXP rk_v274 = rk_keep[20];
-    if (XLENGTH(rk_v274) != (R_xlen_t)rk_r_record_out.rk_prior_p2.length) { rk_v274 = PROTECT(Rf_xlengthgets(rk_v274, (R_xlen_t)rk_r_record_out.rk_prior_p2.length)); ++protections; }
+    SEXP rk_v227 = rk_keep[0];
+    if (XLENGTH(rk_v227) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length) { rk_v227 = PROTECT(Rf_xlengthgets(rk_v227, (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length)); ++protections; }
+    SEXP rk_v229 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length); ++j) REAL(rk_v229)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_bvn_pos.data[j], "epinow2_secondary_inputs");
+    SEXP rk_v231 = rk_keep[2];
+    if (XLENGTH(rk_v231) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length) { rk_v231 = PROTECT(Rf_xlengthgets(rk_v231, (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length)); ++protections; }
+    SEXP rk_v233 = rk_keep[3];
+    if (XLENGTH(rk_v233) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length) { rk_v233 = PROTECT(Rf_xlengthgets(rk_v233, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length)); ++protections; }
+    SEXP rk_v235 = rk_keep[4];
+    if (XLENGTH(rk_v235) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length) { rk_v235 = PROTECT(Rf_xlengthgets(rk_v235, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length)); ++protections; }
+    SEXP rk_v237 = rk_keep[5];
+    if (XLENGTH(rk_v237) != (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length) { rk_v237 = PROTECT(Rf_xlengthgets(rk_v237, (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length)); ++protections; }
+    SEXP rk_v239 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length); ++j) REAL(rk_v239)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_flat_pos.data[j], "epinow2_secondary_inputs");
+    SEXP rk_v241 = rk_keep[7];
+    if (XLENGTH(rk_v241) != (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length) { rk_v241 = PROTECT(Rf_xlengthgets(rk_v241, (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length)); ++protections; }
+    SEXP rk_v243 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length); ++j) REAL(rk_v243)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_free_pos.data[j], "epinow2_secondary_inputs");
+    SEXP rk_v245 = rk_keep[9];
+    if (XLENGTH(rk_v245) != (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length) { rk_v245 = PROTECT(Rf_xlengthgets(rk_v245, (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length)); ++protections; }
+    SEXP rk_v247 = rk_keep[10];
+    if (XLENGTH(rk_v247) != (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length) { rk_v247 = PROTECT(Rf_xlengthgets(rk_v247, (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length)); ++protections; }
+    SEXP rk_v249 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length); ++j) REAL(rk_v249)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_pos_pos.data[j], "epinow2_secondary_inputs");
+    SEXP rk_v251 = rk_keep[12];
+    if (XLENGTH(rk_v251) != (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length) { rk_v251 = PROTECT(Rf_xlengthgets(rk_v251, (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length)); ++protections; }
+    SEXP rk_v253 = rk_keep[13];
+    if (XLENGTH(rk_v253) != (R_xlen_t)rk_r_record_out.rk_empty_past.length) { rk_v253 = PROTECT(Rf_xlengthgets(rk_v253, (R_xlen_t)rk_r_record_out.rk_empty_past.length)); ++protections; }
+    SEXP rk_v255 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v256 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_bvn, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v257 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_flat, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v258 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_free, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v259 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_pos, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v260 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_np_est, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v261 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_np_values, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v262 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_params, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v263 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_obs_family_code, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v264 = rk_keep[14];
+    if (XLENGTH(rk_v264) != (R_xlen_t)rk_r_record_out.rk_obs_weights.length) { rk_v264 = PROTECT(Rf_xlengthgets(rk_v264, (R_xlen_t)rk_r_record_out.rk_obs_weights.length)); ++protections; }
+    SEXP rk_v266 = rk_keep[15];
+    if (XLENGTH(rk_v266) != (R_xlen_t)rk_r_record_out.rk_params_hi.length) { rk_v266 = PROTECT(Rf_xlengthgets(rk_v266, (R_xlen_t)rk_r_record_out.rk_params_hi.length)); ++protections; }
+    SEXP rk_v268 = rk_keep[16];
+    if (XLENGTH(rk_v268) != (R_xlen_t)rk_r_record_out.rk_params_lo.length) { rk_v268 = PROTECT(Rf_xlengthgets(rk_v268, (R_xlen_t)rk_r_record_out.rk_params_lo.length)); ++protections; }
+    SEXP rk_v270 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_code.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_code.length); ++j) REAL(rk_v270)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_code.data[j], "epinow2_secondary_inputs");
+    SEXP rk_v272 = rk_keep[18];
+    if (XLENGTH(rk_v272) != (R_xlen_t)rk_r_record_out.rk_prior_gamma_scale.length) { rk_v272 = PROTECT(Rf_xlengthgets(rk_v272, (R_xlen_t)rk_r_record_out.rk_prior_gamma_scale.length)); ++protections; }
+    SEXP rk_v274 = rk_keep[19];
+    if (XLENGTH(rk_v274) != (R_xlen_t)rk_r_record_out.rk_prior_p1.length) { rk_v274 = PROTECT(Rf_xlengthgets(rk_v274, (R_xlen_t)rk_r_record_out.rk_prior_p1.length)); ++protections; }
+    SEXP rk_v276 = rk_keep[20];
+    if (XLENGTH(rk_v276) != (R_xlen_t)rk_r_record_out.rk_prior_p2.length) { rk_v276 = PROTECT(Rf_xlengthgets(rk_v276, (R_xlen_t)rk_r_record_out.rk_prior_p2.length)); ++protections; }
     static const char *const result_labels[] = {"dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "empty_past", "n_dp", "n_dp_bvn", "n_dp_flat", "n_dp_free", "n_dp_pos", "n_np_est", "n_np_values", "n_params", "obs_family_code", "obs_weights", "params_hi", "params_lo", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2"};
     SEXP result = rk_r_named_list(30, result_labels, &protections);
-    SET_VECTOR_ELT(result, 0, rk_v225);
-    SET_VECTOR_ELT(result, 1, rk_v227);
-    SET_VECTOR_ELT(result, 2, rk_v229);
-    SET_VECTOR_ELT(result, 3, rk_v231);
-    SET_VECTOR_ELT(result, 4, rk_v233);
-    SET_VECTOR_ELT(result, 5, rk_v235);
-    SET_VECTOR_ELT(result, 6, rk_v237);
-    SET_VECTOR_ELT(result, 7, rk_v239);
-    SET_VECTOR_ELT(result, 8, rk_v241);
-    SET_VECTOR_ELT(result, 9, rk_v243);
-    SET_VECTOR_ELT(result, 10, rk_v245);
-    SET_VECTOR_ELT(result, 11, rk_v247);
-    SET_VECTOR_ELT(result, 12, rk_v249);
-    SET_VECTOR_ELT(result, 13, rk_v251);
-    SET_VECTOR_ELT(result, 14, rk_v253);
-    SET_VECTOR_ELT(result, 15, rk_v254);
-    SET_VECTOR_ELT(result, 16, rk_v255);
-    SET_VECTOR_ELT(result, 17, rk_v256);
-    SET_VECTOR_ELT(result, 18, rk_v257);
-    SET_VECTOR_ELT(result, 19, rk_v258);
-    SET_VECTOR_ELT(result, 20, rk_v259);
-    SET_VECTOR_ELT(result, 21, rk_v260);
-    SET_VECTOR_ELT(result, 22, rk_v261);
-    SET_VECTOR_ELT(result, 23, rk_v262);
-    SET_VECTOR_ELT(result, 24, rk_v264);
-    SET_VECTOR_ELT(result, 25, rk_v266);
-    SET_VECTOR_ELT(result, 26, rk_v268);
-    SET_VECTOR_ELT(result, 27, rk_v270);
-    SET_VECTOR_ELT(result, 28, rk_v272);
-    SET_VECTOR_ELT(result, 29, rk_v274);
+    SET_VECTOR_ELT(result, 0, rk_v227);
+    SET_VECTOR_ELT(result, 1, rk_v229);
+    SET_VECTOR_ELT(result, 2, rk_v231);
+    SET_VECTOR_ELT(result, 3, rk_v233);
+    SET_VECTOR_ELT(result, 4, rk_v235);
+    SET_VECTOR_ELT(result, 5, rk_v237);
+    SET_VECTOR_ELT(result, 6, rk_v239);
+    SET_VECTOR_ELT(result, 7, rk_v241);
+    SET_VECTOR_ELT(result, 8, rk_v243);
+    SET_VECTOR_ELT(result, 9, rk_v245);
+    SET_VECTOR_ELT(result, 10, rk_v247);
+    SET_VECTOR_ELT(result, 11, rk_v249);
+    SET_VECTOR_ELT(result, 12, rk_v251);
+    SET_VECTOR_ELT(result, 13, rk_v253);
+    SET_VECTOR_ELT(result, 14, rk_v255);
+    SET_VECTOR_ELT(result, 15, rk_v256);
+    SET_VECTOR_ELT(result, 16, rk_v257);
+    SET_VECTOR_ELT(result, 17, rk_v258);
+    SET_VECTOR_ELT(result, 18, rk_v259);
+    SET_VECTOR_ELT(result, 19, rk_v260);
+    SET_VECTOR_ELT(result, 20, rk_v261);
+    SET_VECTOR_ELT(result, 21, rk_v262);
+    SET_VECTOR_ELT(result, 22, rk_v263);
+    SET_VECTOR_ELT(result, 23, rk_v264);
+    SET_VECTOR_ELT(result, 24, rk_v266);
+    SET_VECTOR_ELT(result, 25, rk_v268);
+    SET_VECTOR_ELT(result, 26, rk_v270);
+    SET_VECTOR_ELT(result, 27, rk_v272);
+    SET_VECTOR_ELT(result, 28, rk_v274);
+    SET_VECTOR_ELT(result, 29, rk_v276);
     UNPROTECT(protections);
     return result;
 }
@@ -4937,8 +4968,10 @@ typedef struct {
 static void rk_r_epinow2_secondary_lp_read(SEXP inputs, rk_r_epinow2_secondary_lp_inputs *a, int *protections) {
     static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "any_accumulate", "case_times", "cases", "cumulative", "current", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_est_raw_length", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_groups", "delay_params_pos_length", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "empty_past", "fraction_observed", "historic", "n_dp", "n_np_values", "n_time", "obs", "obs_family_code", "obs_scale", "obs_weights", "param_id_dispersion", "param_id_fraction", "params_hi", "params_length", "params_lo", "predict", "primary", "primary_current_additive", "primary_hist_additive", "prior_code", "prior_gamma_scale", "prior_input_delay_np_est_alpha", "prior_input_dp_flat_lo", "prior_input_dp_free_mean", "prior_input_dp_free_sd", "prior_input_dp_pos_mean", "prior_input_dp_pos_sd", "prior_input_params_hi", "prior_input_params_lo", "prior_input_prior_code", "prior_input_prior_gamma_scale", "prior_input_prior_p1", "prior_input_prior_p2", "prior_p1", "prior_p2", "reporting_overdispersion", "week_effect", "params_lower", "prior_delay_np_est_alpha", "prior_dp_flat_lo", "prior_dp_free_mean", "prior_dp_free_sd", "prior_dp_pos_mean", "prior_dp_pos_sd", "prior_params_hi", "prior_params_lo", "prior_prior_code", "prior_prior_gamma_scale", "prior_prior_p1", "prior_prior_p2", "_ppl_last_day_of_week_simplex", "delay_components.np_est_starts", "delay_components.np_est_stops", "delay_components.n_comp", "delay_components.p_offsets", "reporting_pmf.out_len", "reporting_pmf.comp_lens", "truncation_cmf.out_len", "truncation_cmf.comp_lens", "reporting_pmf.comp_starts", "truncation_cmf.comp_starts", "_ppl_dirichlet_valid_day_of_week_simplex", "_ppl_dirichlet_powers_day_of_week_simplex", "reporting_pmf.comp_prev_n", "truncation_cmf.comp_prev_n", "_ppl_dirichlet_normalizer_day_of_week_simplex"};
     static const int rk_in_order[] = {105, 102, 101, 90, 1, 2, 3, 4, 5, 6, 7, 93, 91, 92, 94, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 77, 55, 56, 57, 58, 59, 78, 79, 80, 81, 82, 83, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 84, 85, 86, 87, 88, 89, 75, 96, 103, 99, 95, 98, 104, 100, 97, 0, 76};
+    static SEXP rk_in_seen = NULL;
+    static R_xlen_t rk_in_at[106];
     SEXP rk_in[106];
-    rk_r_inputs(inputs, 106, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_secondary_lp");
+    rk_r_inputs(inputs, 106, rk_in_keys, rk_in_order, &rk_in_seen, rk_in_at, rk_in, NULL, "epinow2_secondary_lp");
     a->rk_0 = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_secondary_lp", &a->rk_0_n, protections);
     a->rk_1 = rk_r_int64_vector(rk_in[1], "accumulate", "epinow2_secondary_lp", &a->rk_1_n, protections);
     a->rk_2 = rk_r_bool(rk_in[2], "any_accumulate", "epinow2_secondary_lp");
@@ -5547,8 +5580,10 @@ static rk_cpp_workspace *rk_r_epinow2_secondary_data_workspace(void) {
 static void rk_r_epinow2_secondary_data_read(SEXP inputs, epinow2_secondary_data_inputs *a, int *protections) {
     static const char *const rk_in_keys[] = {"accumulate", "any_accumulate", "case_times", "cases", "cumulative", "current", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "empty_past", "fraction_observed", "historic", "n_dp", "n_dp_bvn", "n_dp_flat", "n_dp_free", "n_dp_pos", "n_np_est", "n_np_values", "n_params", "n_time", "obs", "obs_family_code", "obs_scale", "obs_weights", "param_id_dispersion", "param_id_fraction", "params_hi", "params_lo", "predict", "primary", "primary_current_additive", "primary_hist_additive", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2", "reporting_overdispersion", "week_effect"};
     static const int rk_in_order[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63};
+    static SEXP rk_in_seen = NULL;
+    static R_xlen_t rk_in_at[64];
     SEXP rk_in[64];
-    rk_r_inputs(inputs, 64, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_secondary_data");
+    rk_r_inputs(inputs, 64, rk_in_keys, rk_in_order, &rk_in_seen, rk_in_at, rk_in, NULL, "epinow2_secondary_data");
     a->rk_accumulate.data = rk_r_int64_vector(rk_in[0], "accumulate", "epinow2_secondary_data", &a->rk_accumulate.length, protections);
     a->rk_any_accumulate = rk_r_bool(rk_in[1], "any_accumulate", "epinow2_secondary_data");
     a->rk_case_times.data = rk_r_int64_vector(rk_in[2], "case_times", "epinow2_secondary_data", &a->rk_case_times.length, protections);
@@ -5924,137 +5959,137 @@ SEXP rk_r_epinow2_secondary_data(SEXP inputs) {
     rk_r_status(status, "epinow2_secondary_data");
     rk_r_epinow2_secondary_data_measure(&rk_r_record_out, rk_r_epinow2_secondary_data_sizes);
     rk_r_epinow2_secondary_data_sized = 1;
-    SEXP rk_v385 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_np_est_raw_length, "epinow2_secondary_data"))); ++protections;
-    SEXP rk_v386 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_bvn_z_length, "epinow2_secondary_data"))); ++protections;
-    SEXP rk_v387 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_flat_length, "epinow2_secondary_data"))); ++protections;
-    SEXP rk_v388 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_free_length, "epinow2_secondary_data"))); ++protections;
-    SEXP rk_v389 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_pos_length, "epinow2_secondary_data"))); ++protections;
-    SEXP rk_v390 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_params_length, "epinow2_secondary_data"))); ++protections;
-    SEXP rk_v391 = rk_keep[0];
-    if (XLENGTH(rk_v391) != (R_xlen_t)rk_r_record_out.rk_prior_input_delay_np_est_alpha.length) { rk_v391 = PROTECT(Rf_xlengthgets(rk_v391, (R_xlen_t)rk_r_record_out.rk_prior_input_delay_np_est_alpha.length)); ++protections; }
-    SEXP rk_v393 = rk_keep[1];
-    if (XLENGTH(rk_v393) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_flat_lo.length) { rk_v393 = PROTECT(Rf_xlengthgets(rk_v393, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_flat_lo.length)); ++protections; }
-    SEXP rk_v395 = rk_keep[2];
-    if (XLENGTH(rk_v395) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_mean.length) { rk_v395 = PROTECT(Rf_xlengthgets(rk_v395, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_mean.length)); ++protections; }
-    SEXP rk_v397 = rk_keep[3];
-    if (XLENGTH(rk_v397) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_sd.length) { rk_v397 = PROTECT(Rf_xlengthgets(rk_v397, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_sd.length)); ++protections; }
-    SEXP rk_v399 = rk_keep[4];
-    if (XLENGTH(rk_v399) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_mean.length) { rk_v399 = PROTECT(Rf_xlengthgets(rk_v399, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_mean.length)); ++protections; }
-    SEXP rk_v401 = rk_keep[5];
-    if (XLENGTH(rk_v401) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_sd.length) { rk_v401 = PROTECT(Rf_xlengthgets(rk_v401, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_sd.length)); ++protections; }
-    SEXP rk_v403 = rk_keep[6];
-    if (XLENGTH(rk_v403) != (R_xlen_t)rk_r_record_out.rk_prior_input_params_hi.length) { rk_v403 = PROTECT(Rf_xlengthgets(rk_v403, (R_xlen_t)rk_r_record_out.rk_prior_input_params_hi.length)); ++protections; }
-    SEXP rk_v405 = rk_keep[7];
-    if (XLENGTH(rk_v405) != (R_xlen_t)rk_r_record_out.rk_prior_input_params_lo.length) { rk_v405 = PROTECT(Rf_xlengthgets(rk_v405, (R_xlen_t)rk_r_record_out.rk_prior_input_params_lo.length)); ++protections; }
-    SEXP rk_v407 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_prior_code.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_prior_code.length); ++j) REAL(rk_v407)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_input_prior_code.data[j], "epinow2_secondary_data");
-    SEXP rk_v409 = rk_keep[9];
-    if (XLENGTH(rk_v409) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_gamma_scale.length) { rk_v409 = PROTECT(Rf_xlengthgets(rk_v409, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_gamma_scale.length)); ++protections; }
-    SEXP rk_v411 = rk_keep[10];
-    if (XLENGTH(rk_v411) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p1.length) { rk_v411 = PROTECT(Rf_xlengthgets(rk_v411, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p1.length)); ++protections; }
-    SEXP rk_v413 = rk_keep[11];
-    if (XLENGTH(rk_v413) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p2.length) { rk_v413 = PROTECT(Rf_xlengthgets(rk_v413, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p2.length)); ++protections; }
-    SEXP rk_v415 = rk_keep[12];
-    if (XLENGTH(rk_v415) != (R_xlen_t)rk_r_record_out.rk_params_lower.length) { rk_v415 = PROTECT(Rf_xlengthgets(rk_v415, (R_xlen_t)rk_r_record_out.rk_params_lower.length)); ++protections; }
-    SEXP rk_v417 = rk_keep[13];
-    if (XLENGTH(rk_v417) != (R_xlen_t)rk_r_record_out.rk_prior_delay_np_est_alpha.length) { rk_v417 = PROTECT(Rf_xlengthgets(rk_v417, (R_xlen_t)rk_r_record_out.rk_prior_delay_np_est_alpha.length)); ++protections; }
-    SEXP rk_v419 = rk_keep[14];
-    if (XLENGTH(rk_v419) != (R_xlen_t)rk_r_record_out.rk_prior_dp_flat_lo.length) { rk_v419 = PROTECT(Rf_xlengthgets(rk_v419, (R_xlen_t)rk_r_record_out.rk_prior_dp_flat_lo.length)); ++protections; }
-    SEXP rk_v421 = rk_keep[15];
-    if (XLENGTH(rk_v421) != (R_xlen_t)rk_r_record_out.rk_prior_dp_free_mean.length) { rk_v421 = PROTECT(Rf_xlengthgets(rk_v421, (R_xlen_t)rk_r_record_out.rk_prior_dp_free_mean.length)); ++protections; }
-    SEXP rk_v423 = rk_keep[16];
-    if (XLENGTH(rk_v423) != (R_xlen_t)rk_r_record_out.rk_prior_dp_free_sd.length) { rk_v423 = PROTECT(Rf_xlengthgets(rk_v423, (R_xlen_t)rk_r_record_out.rk_prior_dp_free_sd.length)); ++protections; }
-    SEXP rk_v425 = rk_keep[17];
-    if (XLENGTH(rk_v425) != (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_mean.length) { rk_v425 = PROTECT(Rf_xlengthgets(rk_v425, (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_mean.length)); ++protections; }
-    SEXP rk_v427 = rk_keep[18];
-    if (XLENGTH(rk_v427) != (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_sd.length) { rk_v427 = PROTECT(Rf_xlengthgets(rk_v427, (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_sd.length)); ++protections; }
-    SEXP rk_v429 = rk_keep[19];
-    if (XLENGTH(rk_v429) != (R_xlen_t)rk_r_record_out.rk_prior_params_hi.length) { rk_v429 = PROTECT(Rf_xlengthgets(rk_v429, (R_xlen_t)rk_r_record_out.rk_prior_params_hi.length)); ++protections; }
-    SEXP rk_v431 = rk_keep[20];
-    if (XLENGTH(rk_v431) != (R_xlen_t)rk_r_record_out.rk_prior_params_lo.length) { rk_v431 = PROTECT(Rf_xlengthgets(rk_v431, (R_xlen_t)rk_r_record_out.rk_prior_params_lo.length)); ++protections; }
-    SEXP rk_v433 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_prior_code.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_prior_code.length); ++j) REAL(rk_v433)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_prior_code.data[j], "epinow2_secondary_data");
-    SEXP rk_v435 = rk_keep[22];
-    if (XLENGTH(rk_v435) != (R_xlen_t)rk_r_record_out.rk_prior_prior_gamma_scale.length) { rk_v435 = PROTECT(Rf_xlengthgets(rk_v435, (R_xlen_t)rk_r_record_out.rk_prior_prior_gamma_scale.length)); ++protections; }
-    SEXP rk_v437 = rk_keep[23];
-    if (XLENGTH(rk_v437) != (R_xlen_t)rk_r_record_out.rk_prior_prior_p1.length) { rk_v437 = PROTECT(Rf_xlengthgets(rk_v437, (R_xlen_t)rk_r_record_out.rk_prior_prior_p1.length)); ++protections; }
-    SEXP rk_v439 = rk_keep[24];
-    if (XLENGTH(rk_v439) != (R_xlen_t)rk_r_record_out.rk_prior_prior_p2.length) { rk_v439 = PROTECT(Rf_xlengthgets(rk_v439, (R_xlen_t)rk_r_record_out.rk_prior_prior_p2.length)); ++protections; }
-    SEXP rk_v441 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk__ppl_last_day_of_week_simplex, "epinow2_secondary_data"))); ++protections;
-    SEXP rk_v442 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_starts.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_starts.length); ++j) REAL(rk_v442)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_np_est_starts.data[j], "epinow2_secondary_data");
-    SEXP rk_v444 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_stops.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_stops.length); ++j) REAL(rk_v444)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_np_est_stops.data[j], "epinow2_secondary_data");
-    SEXP rk_v446 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_components_n_comp, "epinow2_secondary_data"))); ++protections;
-    SEXP rk_v447 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_p_offsets.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_p_offsets.length); ++j) REAL(rk_v447)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_p_offsets.data[j], "epinow2_secondary_data");
-    SEXP rk_v449 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_out_len, "epinow2_secondary_data"))); ++protections;
-    SEXP rk_v450 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_lens.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_lens.length); ++j) REAL(rk_v450)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_lens.data[j], "epinow2_secondary_data");
-    SEXP rk_v452 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_out_len, "epinow2_secondary_data"))); ++protections;
-    SEXP rk_v453 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_lens.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_lens.length); ++j) REAL(rk_v453)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_lens.data[j], "epinow2_secondary_data");
-    SEXP rk_v455 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_starts.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_starts.length); ++j) REAL(rk_v455)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_starts.data[j], "epinow2_secondary_data");
-    SEXP rk_v457 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_starts.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_starts.length); ++j) REAL(rk_v457)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_starts.data[j], "epinow2_secondary_data");
-    SEXP rk_v459 = PROTECT(Rf_ScalarLogical((rk_r_record_out.rk__ppl_dirichlet_valid_day_of_week_simplex ? 1 : 0))); ++protections;
-    SEXP rk_v460 = rk_keep[32];
-    if (XLENGTH(rk_v460) != (R_xlen_t)rk_r_record_out.rk__ppl_dirichlet_powers_day_of_week_simplex.length) { rk_v460 = PROTECT(Rf_xlengthgets(rk_v460, (R_xlen_t)rk_r_record_out.rk__ppl_dirichlet_powers_day_of_week_simplex.length)); ++protections; }
-    SEXP rk_v462 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_prev_n.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_prev_n.length); ++j) REAL(rk_v462)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_prev_n.data[j], "epinow2_secondary_data");
-    SEXP rk_v464 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_prev_n.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_prev_n.length); ++j) REAL(rk_v464)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_prev_n.data[j], "epinow2_secondary_data");
-    SEXP rk_v466 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk__ppl_dirichlet_normalizer_day_of_week_simplex)); ++protections;
+    SEXP rk_v387 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_np_est_raw_length, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v388 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_bvn_z_length, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v389 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_flat_length, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v390 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_free_length, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v391 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_pos_length, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v392 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_params_length, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v393 = rk_keep[0];
+    if (XLENGTH(rk_v393) != (R_xlen_t)rk_r_record_out.rk_prior_input_delay_np_est_alpha.length) { rk_v393 = PROTECT(Rf_xlengthgets(rk_v393, (R_xlen_t)rk_r_record_out.rk_prior_input_delay_np_est_alpha.length)); ++protections; }
+    SEXP rk_v395 = rk_keep[1];
+    if (XLENGTH(rk_v395) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_flat_lo.length) { rk_v395 = PROTECT(Rf_xlengthgets(rk_v395, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_flat_lo.length)); ++protections; }
+    SEXP rk_v397 = rk_keep[2];
+    if (XLENGTH(rk_v397) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_mean.length) { rk_v397 = PROTECT(Rf_xlengthgets(rk_v397, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_mean.length)); ++protections; }
+    SEXP rk_v399 = rk_keep[3];
+    if (XLENGTH(rk_v399) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_sd.length) { rk_v399 = PROTECT(Rf_xlengthgets(rk_v399, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_sd.length)); ++protections; }
+    SEXP rk_v401 = rk_keep[4];
+    if (XLENGTH(rk_v401) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_mean.length) { rk_v401 = PROTECT(Rf_xlengthgets(rk_v401, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_mean.length)); ++protections; }
+    SEXP rk_v403 = rk_keep[5];
+    if (XLENGTH(rk_v403) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_sd.length) { rk_v403 = PROTECT(Rf_xlengthgets(rk_v403, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_sd.length)); ++protections; }
+    SEXP rk_v405 = rk_keep[6];
+    if (XLENGTH(rk_v405) != (R_xlen_t)rk_r_record_out.rk_prior_input_params_hi.length) { rk_v405 = PROTECT(Rf_xlengthgets(rk_v405, (R_xlen_t)rk_r_record_out.rk_prior_input_params_hi.length)); ++protections; }
+    SEXP rk_v407 = rk_keep[7];
+    if (XLENGTH(rk_v407) != (R_xlen_t)rk_r_record_out.rk_prior_input_params_lo.length) { rk_v407 = PROTECT(Rf_xlengthgets(rk_v407, (R_xlen_t)rk_r_record_out.rk_prior_input_params_lo.length)); ++protections; }
+    SEXP rk_v409 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_prior_code.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_prior_code.length); ++j) REAL(rk_v409)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_input_prior_code.data[j], "epinow2_secondary_data");
+    SEXP rk_v411 = rk_keep[9];
+    if (XLENGTH(rk_v411) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_gamma_scale.length) { rk_v411 = PROTECT(Rf_xlengthgets(rk_v411, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_gamma_scale.length)); ++protections; }
+    SEXP rk_v413 = rk_keep[10];
+    if (XLENGTH(rk_v413) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p1.length) { rk_v413 = PROTECT(Rf_xlengthgets(rk_v413, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p1.length)); ++protections; }
+    SEXP rk_v415 = rk_keep[11];
+    if (XLENGTH(rk_v415) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p2.length) { rk_v415 = PROTECT(Rf_xlengthgets(rk_v415, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p2.length)); ++protections; }
+    SEXP rk_v417 = rk_keep[12];
+    if (XLENGTH(rk_v417) != (R_xlen_t)rk_r_record_out.rk_params_lower.length) { rk_v417 = PROTECT(Rf_xlengthgets(rk_v417, (R_xlen_t)rk_r_record_out.rk_params_lower.length)); ++protections; }
+    SEXP rk_v419 = rk_keep[13];
+    if (XLENGTH(rk_v419) != (R_xlen_t)rk_r_record_out.rk_prior_delay_np_est_alpha.length) { rk_v419 = PROTECT(Rf_xlengthgets(rk_v419, (R_xlen_t)rk_r_record_out.rk_prior_delay_np_est_alpha.length)); ++protections; }
+    SEXP rk_v421 = rk_keep[14];
+    if (XLENGTH(rk_v421) != (R_xlen_t)rk_r_record_out.rk_prior_dp_flat_lo.length) { rk_v421 = PROTECT(Rf_xlengthgets(rk_v421, (R_xlen_t)rk_r_record_out.rk_prior_dp_flat_lo.length)); ++protections; }
+    SEXP rk_v423 = rk_keep[15];
+    if (XLENGTH(rk_v423) != (R_xlen_t)rk_r_record_out.rk_prior_dp_free_mean.length) { rk_v423 = PROTECT(Rf_xlengthgets(rk_v423, (R_xlen_t)rk_r_record_out.rk_prior_dp_free_mean.length)); ++protections; }
+    SEXP rk_v425 = rk_keep[16];
+    if (XLENGTH(rk_v425) != (R_xlen_t)rk_r_record_out.rk_prior_dp_free_sd.length) { rk_v425 = PROTECT(Rf_xlengthgets(rk_v425, (R_xlen_t)rk_r_record_out.rk_prior_dp_free_sd.length)); ++protections; }
+    SEXP rk_v427 = rk_keep[17];
+    if (XLENGTH(rk_v427) != (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_mean.length) { rk_v427 = PROTECT(Rf_xlengthgets(rk_v427, (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_mean.length)); ++protections; }
+    SEXP rk_v429 = rk_keep[18];
+    if (XLENGTH(rk_v429) != (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_sd.length) { rk_v429 = PROTECT(Rf_xlengthgets(rk_v429, (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_sd.length)); ++protections; }
+    SEXP rk_v431 = rk_keep[19];
+    if (XLENGTH(rk_v431) != (R_xlen_t)rk_r_record_out.rk_prior_params_hi.length) { rk_v431 = PROTECT(Rf_xlengthgets(rk_v431, (R_xlen_t)rk_r_record_out.rk_prior_params_hi.length)); ++protections; }
+    SEXP rk_v433 = rk_keep[20];
+    if (XLENGTH(rk_v433) != (R_xlen_t)rk_r_record_out.rk_prior_params_lo.length) { rk_v433 = PROTECT(Rf_xlengthgets(rk_v433, (R_xlen_t)rk_r_record_out.rk_prior_params_lo.length)); ++protections; }
+    SEXP rk_v435 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_prior_code.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_prior_code.length); ++j) REAL(rk_v435)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_prior_code.data[j], "epinow2_secondary_data");
+    SEXP rk_v437 = rk_keep[22];
+    if (XLENGTH(rk_v437) != (R_xlen_t)rk_r_record_out.rk_prior_prior_gamma_scale.length) { rk_v437 = PROTECT(Rf_xlengthgets(rk_v437, (R_xlen_t)rk_r_record_out.rk_prior_prior_gamma_scale.length)); ++protections; }
+    SEXP rk_v439 = rk_keep[23];
+    if (XLENGTH(rk_v439) != (R_xlen_t)rk_r_record_out.rk_prior_prior_p1.length) { rk_v439 = PROTECT(Rf_xlengthgets(rk_v439, (R_xlen_t)rk_r_record_out.rk_prior_prior_p1.length)); ++protections; }
+    SEXP rk_v441 = rk_keep[24];
+    if (XLENGTH(rk_v441) != (R_xlen_t)rk_r_record_out.rk_prior_prior_p2.length) { rk_v441 = PROTECT(Rf_xlengthgets(rk_v441, (R_xlen_t)rk_r_record_out.rk_prior_prior_p2.length)); ++protections; }
+    SEXP rk_v443 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk__ppl_last_day_of_week_simplex, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v444 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_starts.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_starts.length); ++j) REAL(rk_v444)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_np_est_starts.data[j], "epinow2_secondary_data");
+    SEXP rk_v446 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_stops.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_stops.length); ++j) REAL(rk_v446)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_np_est_stops.data[j], "epinow2_secondary_data");
+    SEXP rk_v448 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_components_n_comp, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v449 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_p_offsets.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_p_offsets.length); ++j) REAL(rk_v449)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_p_offsets.data[j], "epinow2_secondary_data");
+    SEXP rk_v451 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_out_len, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v452 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_lens.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_lens.length); ++j) REAL(rk_v452)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_lens.data[j], "epinow2_secondary_data");
+    SEXP rk_v454 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_out_len, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v455 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_lens.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_lens.length); ++j) REAL(rk_v455)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_lens.data[j], "epinow2_secondary_data");
+    SEXP rk_v457 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_starts.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_starts.length); ++j) REAL(rk_v457)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_starts.data[j], "epinow2_secondary_data");
+    SEXP rk_v459 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_starts.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_starts.length); ++j) REAL(rk_v459)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_starts.data[j], "epinow2_secondary_data");
+    SEXP rk_v461 = PROTECT(Rf_ScalarLogical((rk_r_record_out.rk__ppl_dirichlet_valid_day_of_week_simplex ? 1 : 0))); ++protections;
+    SEXP rk_v462 = rk_keep[32];
+    if (XLENGTH(rk_v462) != (R_xlen_t)rk_r_record_out.rk__ppl_dirichlet_powers_day_of_week_simplex.length) { rk_v462 = PROTECT(Rf_xlengthgets(rk_v462, (R_xlen_t)rk_r_record_out.rk__ppl_dirichlet_powers_day_of_week_simplex.length)); ++protections; }
+    SEXP rk_v464 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_prev_n.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_prev_n.length); ++j) REAL(rk_v464)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_prev_n.data[j], "epinow2_secondary_data");
+    SEXP rk_v466 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_prev_n.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_prev_n.length); ++j) REAL(rk_v466)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_prev_n.data[j], "epinow2_secondary_data");
+    SEXP rk_v468 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk__ppl_dirichlet_normalizer_day_of_week_simplex)); ++protections;
     static const char *const result_labels[] = {"delay_np_est_raw_length", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_pos_length", "params_length", "prior_input_delay_np_est_alpha", "prior_input_dp_flat_lo", "prior_input_dp_free_mean", "prior_input_dp_free_sd", "prior_input_dp_pos_mean", "prior_input_dp_pos_sd", "prior_input_params_hi", "prior_input_params_lo", "prior_input_prior_code", "prior_input_prior_gamma_scale", "prior_input_prior_p1", "prior_input_prior_p2", "params_lower", "prior_delay_np_est_alpha", "prior_dp_flat_lo", "prior_dp_free_mean", "prior_dp_free_sd", "prior_dp_pos_mean", "prior_dp_pos_sd", "prior_params_hi", "prior_params_lo", "prior_prior_code", "prior_prior_gamma_scale", "prior_prior_p1", "prior_prior_p2", "_ppl_last_day_of_week_simplex", "delay_components.np_est_starts", "delay_components.np_est_stops", "delay_components.n_comp", "delay_components.p_offsets", "reporting_pmf.out_len", "reporting_pmf.comp_lens", "truncation_cmf.out_len", "truncation_cmf.comp_lens", "reporting_pmf.comp_starts", "truncation_cmf.comp_starts", "_ppl_dirichlet_valid_day_of_week_simplex", "_ppl_dirichlet_powers_day_of_week_simplex", "reporting_pmf.comp_prev_n", "truncation_cmf.comp_prev_n", "_ppl_dirichlet_normalizer_day_of_week_simplex"};
     SEXP result = rk_r_named_list(47, result_labels, &protections);
-    SET_VECTOR_ELT(result, 0, rk_v385);
-    SET_VECTOR_ELT(result, 1, rk_v386);
-    SET_VECTOR_ELT(result, 2, rk_v387);
-    SET_VECTOR_ELT(result, 3, rk_v388);
-    SET_VECTOR_ELT(result, 4, rk_v389);
-    SET_VECTOR_ELT(result, 5, rk_v390);
-    SET_VECTOR_ELT(result, 6, rk_v391);
-    SET_VECTOR_ELT(result, 7, rk_v393);
-    SET_VECTOR_ELT(result, 8, rk_v395);
-    SET_VECTOR_ELT(result, 9, rk_v397);
-    SET_VECTOR_ELT(result, 10, rk_v399);
-    SET_VECTOR_ELT(result, 11, rk_v401);
-    SET_VECTOR_ELT(result, 12, rk_v403);
-    SET_VECTOR_ELT(result, 13, rk_v405);
-    SET_VECTOR_ELT(result, 14, rk_v407);
-    SET_VECTOR_ELT(result, 15, rk_v409);
-    SET_VECTOR_ELT(result, 16, rk_v411);
-    SET_VECTOR_ELT(result, 17, rk_v413);
-    SET_VECTOR_ELT(result, 18, rk_v415);
-    SET_VECTOR_ELT(result, 19, rk_v417);
-    SET_VECTOR_ELT(result, 20, rk_v419);
-    SET_VECTOR_ELT(result, 21, rk_v421);
-    SET_VECTOR_ELT(result, 22, rk_v423);
-    SET_VECTOR_ELT(result, 23, rk_v425);
-    SET_VECTOR_ELT(result, 24, rk_v427);
-    SET_VECTOR_ELT(result, 25, rk_v429);
-    SET_VECTOR_ELT(result, 26, rk_v431);
-    SET_VECTOR_ELT(result, 27, rk_v433);
-    SET_VECTOR_ELT(result, 28, rk_v435);
-    SET_VECTOR_ELT(result, 29, rk_v437);
-    SET_VECTOR_ELT(result, 30, rk_v439);
-    SET_VECTOR_ELT(result, 31, rk_v441);
-    SET_VECTOR_ELT(result, 32, rk_v442);
-    SET_VECTOR_ELT(result, 33, rk_v444);
-    SET_VECTOR_ELT(result, 34, rk_v446);
-    SET_VECTOR_ELT(result, 35, rk_v447);
-    SET_VECTOR_ELT(result, 36, rk_v449);
-    SET_VECTOR_ELT(result, 37, rk_v450);
-    SET_VECTOR_ELT(result, 38, rk_v452);
-    SET_VECTOR_ELT(result, 39, rk_v453);
-    SET_VECTOR_ELT(result, 40, rk_v455);
-    SET_VECTOR_ELT(result, 41, rk_v457);
-    SET_VECTOR_ELT(result, 42, rk_v459);
-    SET_VECTOR_ELT(result, 43, rk_v460);
-    SET_VECTOR_ELT(result, 44, rk_v462);
-    SET_VECTOR_ELT(result, 45, rk_v464);
-    SET_VECTOR_ELT(result, 46, rk_v466);
+    SET_VECTOR_ELT(result, 0, rk_v387);
+    SET_VECTOR_ELT(result, 1, rk_v388);
+    SET_VECTOR_ELT(result, 2, rk_v389);
+    SET_VECTOR_ELT(result, 3, rk_v390);
+    SET_VECTOR_ELT(result, 4, rk_v391);
+    SET_VECTOR_ELT(result, 5, rk_v392);
+    SET_VECTOR_ELT(result, 6, rk_v393);
+    SET_VECTOR_ELT(result, 7, rk_v395);
+    SET_VECTOR_ELT(result, 8, rk_v397);
+    SET_VECTOR_ELT(result, 9, rk_v399);
+    SET_VECTOR_ELT(result, 10, rk_v401);
+    SET_VECTOR_ELT(result, 11, rk_v403);
+    SET_VECTOR_ELT(result, 12, rk_v405);
+    SET_VECTOR_ELT(result, 13, rk_v407);
+    SET_VECTOR_ELT(result, 14, rk_v409);
+    SET_VECTOR_ELT(result, 15, rk_v411);
+    SET_VECTOR_ELT(result, 16, rk_v413);
+    SET_VECTOR_ELT(result, 17, rk_v415);
+    SET_VECTOR_ELT(result, 18, rk_v417);
+    SET_VECTOR_ELT(result, 19, rk_v419);
+    SET_VECTOR_ELT(result, 20, rk_v421);
+    SET_VECTOR_ELT(result, 21, rk_v423);
+    SET_VECTOR_ELT(result, 22, rk_v425);
+    SET_VECTOR_ELT(result, 23, rk_v427);
+    SET_VECTOR_ELT(result, 24, rk_v429);
+    SET_VECTOR_ELT(result, 25, rk_v431);
+    SET_VECTOR_ELT(result, 26, rk_v433);
+    SET_VECTOR_ELT(result, 27, rk_v435);
+    SET_VECTOR_ELT(result, 28, rk_v437);
+    SET_VECTOR_ELT(result, 29, rk_v439);
+    SET_VECTOR_ELT(result, 30, rk_v441);
+    SET_VECTOR_ELT(result, 31, rk_v443);
+    SET_VECTOR_ELT(result, 32, rk_v444);
+    SET_VECTOR_ELT(result, 33, rk_v446);
+    SET_VECTOR_ELT(result, 34, rk_v448);
+    SET_VECTOR_ELT(result, 35, rk_v449);
+    SET_VECTOR_ELT(result, 36, rk_v451);
+    SET_VECTOR_ELT(result, 37, rk_v452);
+    SET_VECTOR_ELT(result, 38, rk_v454);
+    SET_VECTOR_ELT(result, 39, rk_v455);
+    SET_VECTOR_ELT(result, 40, rk_v457);
+    SET_VECTOR_ELT(result, 41, rk_v459);
+    SET_VECTOR_ELT(result, 42, rk_v461);
+    SET_VECTOR_ELT(result, 43, rk_v462);
+    SET_VECTOR_ELT(result, 44, rk_v464);
+    SET_VECTOR_ELT(result, 45, rk_v466);
+    SET_VECTOR_ELT(result, 46, rk_v468);
     UNPROTECT(protections);
     return result;
 }
@@ -6195,8 +6230,10 @@ typedef struct {
 static void rk_r_epinow2_secondary_paths_read(SEXP inputs, rk_r_epinow2_secondary_paths_inputs *a, int *protections) {
     static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "any_accumulate", "case_times", "cases", "cumulative", "current", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_est_raw_length", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_groups", "delay_params_pos_length", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "empty_past", "fraction_observed", "historic", "n_dp", "n_np_values", "n_time", "obs", "obs_family_code", "obs_scale", "obs_weights", "param_id_dispersion", "param_id_fraction", "params_hi", "params_length", "params_lo", "predict", "primary", "primary_current_additive", "primary_hist_additive", "prior_code", "prior_gamma_scale", "prior_input_delay_np_est_alpha", "prior_input_dp_flat_lo", "prior_input_dp_free_mean", "prior_input_dp_free_sd", "prior_input_dp_pos_mean", "prior_input_dp_pos_sd", "prior_input_params_hi", "prior_input_params_lo", "prior_input_prior_code", "prior_input_prior_gamma_scale", "prior_input_prior_p1", "prior_input_prior_p2", "prior_p1", "prior_p2", "reporting_overdispersion", "week_effect", "params_lower", "prior_delay_np_est_alpha", "prior_dp_flat_lo", "prior_dp_free_mean", "prior_dp_free_sd", "prior_dp_pos_mean", "prior_dp_pos_sd", "prior_params_hi", "prior_params_lo", "prior_prior_code", "prior_prior_gamma_scale", "prior_prior_p1", "prior_prior_p2", "_ppl_last_day_of_week_simplex", "delay_components.np_est_starts", "delay_components.np_est_stops", "delay_components.n_comp", "delay_components.p_offsets", "reporting_pmf.out_len", "reporting_pmf.comp_lens", "truncation_cmf.out_len", "truncation_cmf.comp_lens", "reporting_pmf.comp_starts", "truncation_cmf.comp_starts", "_ppl_dirichlet_valid_day_of_week_simplex", "_ppl_dirichlet_powers_day_of_week_simplex", "reporting_pmf.comp_prev_n", "truncation_cmf.comp_prev_n", "_ppl_dirichlet_normalizer_day_of_week_simplex"};
     static const int rk_in_order[] = {105, 102, 101, 90, 1, 2, 3, 4, 5, 6, 7, 93, 91, 92, 94, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 77, 55, 56, 57, 58, 59, 78, 79, 80, 81, 82, 83, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 84, 85, 86, 87, 88, 89, 75, 96, 103, 99, 95, 98, 104, 100, 97, 0, 76};
+    static SEXP rk_in_seen = NULL;
+    static R_xlen_t rk_in_at[106];
     SEXP rk_in[106];
-    rk_r_inputs(inputs, 106, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_secondary_paths");
+    rk_r_inputs(inputs, 106, rk_in_keys, rk_in_order, &rk_in_seen, rk_in_at, rk_in, NULL, "epinow2_secondary_paths");
     a->rk_0 = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_secondary_paths", &a->rk_0_n, protections);
     a->rk_1 = rk_r_int64_vector(rk_in[1], "accumulate", "epinow2_secondary_paths", &a->rk_1_n, protections);
     a->rk_2 = rk_r_bool(rk_in[2], "any_accumulate", "epinow2_secondary_paths");

@@ -18,50 +18,71 @@
    entry's inputs (`path` NULL) or the fields of the nested input record
    `path` (a tuple or named tuple). A named list gives each key its first
    element of that name and may hold other elements; an unnamed list holds
-   exactly the `count` elements in order. `order` lists the keys' positions
-   in strcmp order, so one pass over the list's names finds each key by
-   binary search. */
+   exactly the `count` elements in order.
+   `at` keeps the position of each key's element in the last named list, and
+   `*seen` a copy of that list's names. R stores equal strings once, and the
+   copy keeps these alive, so a list whose names are the same pointers has the
+   same names, and its elements are at the same positions. Any other names are
+   searched again: `order` lists the keys' positions in strcmp order, so one
+   pass over the names finds each key by binary search. at[0] < 0 marks a
+   search that did not finish. */
 static void rk_r_inputs(SEXP list, R_xlen_t count, const char *const *keys, const int *order,
-                        SEXP *found, const char *path, const char *entry) {
+                        SEXP *seen, R_xlen_t *at, SEXP *found, const char *path, const char *entry) {
     if (TYPEOF(list) != VECSXP) {
         if (path) Rf_error("%s: input '%s' must be a list", entry, path);
         Rf_error("%s: the inputs must be a list", entry);
     }
     if (count == 0) return;
     SEXP names = Rf_getAttrib(list, R_NamesSymbol);
+    const R_xlen_t n = XLENGTH(list);
     if (TYPEOF(names) != STRSXP) {
-        if (XLENGTH(list) != count) {
+        if (n != count) {
             if (path)
                 Rf_error("%s: an unnamed list for input '%s' holds its %lld fields in order, not %lld",
-                         entry, path, (long long)count, (long long)XLENGTH(list));
+                         entry, path, (long long)count, (long long)n);
             Rf_error("%s: an unnamed input list holds the entry's %lld inputs in order, not %lld",
-                     entry, (long long)count, (long long)XLENGTH(list));
+                     entry, (long long)count, (long long)n);
         }
         for (R_xlen_t k = 0; k < count; ++k) found[k] = VECTOR_ELT(list, k);
         return;
     }
-    R_xlen_t matched = 0;
-    for (R_xlen_t k = 0; k < count; ++k) found[k] = NULL;
-    for (R_xlen_t j = 0, n = XLENGTH(list); j < n && matched < count; ++j) {
-        SEXP name = STRING_ELT(names, j);
-        if (name == NA_STRING) continue;
-        const char *s = CHAR(name);
-        R_xlen_t lo = 0, hi = count;
-        while (lo < hi) {
-            R_xlen_t mid = lo + (hi - lo) / 2;
-            int c = strcmp(s, keys[order[mid]]);
-            if (c == 0) {
-                if (found[order[mid]] == NULL) { found[order[mid]] = VECTOR_ELT(list, j); ++matched; }
-                break;
+    if (*seen == NULL || at[0] < 0 || XLENGTH(*seen) != n ||
+        memcmp(STRING_PTR_RO(names), STRING_PTR_RO(*seen), (size_t)n * sizeof(SEXP)) != 0) {
+        R_xlen_t matched = 0, missing = -1;
+        at[0] = -1;
+        if (*seen == NULL || XLENGTH(*seen) != n) {
+            SEXP copy = PROTECT(Rf_allocVector(STRSXP, n));
+            R_PreserveObject(copy);
+            if (*seen != NULL) R_ReleaseObject(*seen);
+            *seen = copy;
+            UNPROTECT(1);
+        }
+        for (R_xlen_t j = 0; j < n; ++j) SET_STRING_ELT(*seen, j, STRING_ELT(names, j));
+        for (R_xlen_t k = 0; k < count; ++k) at[k] = -1;
+        for (R_xlen_t j = 0; j < n && matched < count; ++j) {
+            SEXP name = STRING_ELT(names, j);
+            if (name == NA_STRING) continue;
+            const char *s = CHAR(name);
+            R_xlen_t lo = 0, hi = count;
+            while (lo < hi) {
+                R_xlen_t mid = lo + (hi - lo) / 2;
+                int c = strcmp(s, keys[order[mid]]);
+                if (c == 0) {
+                    if (at[order[mid]] < 0) { at[order[mid]] = j; ++matched; }
+                    break;
+                }
+                if (c < 0) hi = mid; else lo = mid + 1;
             }
-            if (c < 0) hi = mid; else lo = mid + 1;
+        }
+        for (R_xlen_t k = 0; matched < count && missing < 0; ++k)
+            if (at[k] < 0) missing = k;
+        if (missing >= 0) {
+            at[0] = -1;
+            if (path) Rf_error("%s: missing input '%s.%s'", entry, path, keys[missing]);
+            Rf_error("%s: missing input '%s'", entry, keys[missing]);
         }
     }
-    for (R_xlen_t k = 0; matched < count && k < count; ++k)
-        if (found[k] == NULL) {
-            if (path) Rf_error("%s: missing input '%s.%s'", entry, path, keys[k]);
-            Rf_error("%s: missing input '%s'", entry, keys[k]);
-        }
+    for (R_xlen_t k = 0; k < count; ++k) found[k] = VECTOR_ELT(list, at[k]);
 }
 #endif
 #ifndef RK_R_NUMERIC_DEFINED
@@ -260,8 +281,10 @@ typedef struct {
 static void rk_r_epinow2_coordinate_layout_read(SEXP inputs, rk_r_epinow2_coordinate_layout_inputs *a, int *protections) {
     static const char *const rk_in_keys[] = {"week_effect", "delay_params_free_length", "delay_params_pos_length", "delay_params_flat_length", "delay_params_bvn_z_length", "delay_np_est_raw_length", "params_length", "n_rt", "n_bp_sd", "bp_n", "gp_on", "gp_type", "gp_M"};
     static const int rk_in_order[] = {9, 5, 4, 3, 1, 2, 12, 10, 11, 8, 7, 6, 0};
+    static SEXP rk_in_seen = NULL;
+    static R_xlen_t rk_in_at[13];
     SEXP rk_in[13];
-    rk_r_inputs(inputs, 13, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_coordinate_layout");
+    rk_r_inputs(inputs, 13, rk_in_keys, rk_in_order, &rk_in_seen, rk_in_at, rk_in, NULL, "epinow2_coordinate_layout");
     a->rk_0 = rk_r_int64(rk_in[0], "week_effect", "epinow2_coordinate_layout");
     a->rk_1 = rk_r_int64(rk_in[1], "delay_params_free_length", "epinow2_coordinate_layout");
     a->rk_2 = rk_r_int64(rk_in[2], "delay_params_pos_length", "epinow2_coordinate_layout");
@@ -370,8 +393,10 @@ static rk_cpp_workspace *rk_r_epinow2_daily_carry_rotation_workspace(void) {
 static void rk_r_epinow2_daily_carry_rotation_read(SEXP inputs, epinow2_daily_carry_rotation_inputs *a, int *protections) {
     static const char *const rk_in_keys[] = {"unconstrained", "new_normals", "src_layout", "dst_layout", "gp_on", "gp_type", "bp_prior_sd", "max_terms", "src_gp_dim", "src_gp_L", "dst_gp_dim", "dst_gp_L"};
     static const int rk_in_order[] = {6, 11, 10, 3, 4, 5, 7, 1, 9, 8, 2, 0};
+    static SEXP rk_in_seen = NULL;
+    static R_xlen_t rk_in_at[12];
     SEXP rk_in[12];
-    rk_r_inputs(inputs, 12, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_daily_carry_rotation");
+    rk_r_inputs(inputs, 12, rk_in_keys, rk_in_order, &rk_in_seen, rk_in_at, rk_in, NULL, "epinow2_daily_carry_rotation");
     a->rk_unconstrained.data = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_daily_carry_rotation", &a->rk_unconstrained.length, protections);
     a->rk_new_normals.data = rk_r_double_vector(rk_in[1], "new_normals", "epinow2_daily_carry_rotation", &a->rk_new_normals.length, protections);
     a->rk_src_layout.data = rk_r_int64_vector(rk_in[2], "src_layout", "epinow2_daily_carry_rotation", &a->rk_src_layout.length, protections);
@@ -423,13 +448,13 @@ SEXP rk_r_epinow2_daily_carry_rotation(SEXP inputs) {
     rk_r_status(status, "epinow2_daily_carry_rotation");
     rk_r_epinow2_daily_carry_rotation_measure(&rk_r_record_out, rk_r_epinow2_daily_carry_rotation_sizes);
     rk_r_epinow2_daily_carry_rotation_sized = 1;
-    SEXP rk_v61 = rk_keep[0];
-    if (XLENGTH(rk_v61) != (R_xlen_t)rk_r_record_out.rk_carried.length) { rk_v61 = PROTECT(Rf_xlengthgets(rk_v61, (R_xlen_t)rk_r_record_out.rk_carried.length)); ++protections; }
-    SEXP rk_v63 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_log_new)); ++protections;
+    SEXP rk_v63 = rk_keep[0];
+    if (XLENGTH(rk_v63) != (R_xlen_t)rk_r_record_out.rk_carried.length) { rk_v63 = PROTECT(Rf_xlengthgets(rk_v63, (R_xlen_t)rk_r_record_out.rk_carried.length)); ++protections; }
+    SEXP rk_v65 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_log_new)); ++protections;
     static const char *const result_labels[] = {"carried", "log_new"};
     SEXP result = rk_r_named_list(2, result_labels, &protections);
-    SET_VECTOR_ELT(result, 0, rk_v61);
-    SET_VECTOR_ELT(result, 1, rk_v63);
+    SET_VECTOR_ELT(result, 0, rk_v63);
+    SET_VECTOR_ELT(result, 1, rk_v65);
     UNPROTECT(protections);
     return result;
 }
@@ -494,8 +519,10 @@ static rk_cpp_workspace *rk_r_epinow2_daily_carry_recentre_workspace(void) {
 static void rk_r_epinow2_daily_carry_recentre_read(SEXP inputs, epinow2_daily_carry_recentre_inputs *a, int *protections) {
     static const char *const rk_in_keys[] = {"carried", "src_R", "dst_R", "src_n_centre", "dst_layout", "rt_prior_lower", "rt_prior_upper"};
     static const int rk_in_order[] = {0, 2, 4, 5, 6, 1, 3};
+    static SEXP rk_in_seen = NULL;
+    static R_xlen_t rk_in_at[7];
     SEXP rk_in[7];
-    rk_r_inputs(inputs, 7, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_daily_carry_recentre");
+    rk_r_inputs(inputs, 7, rk_in_keys, rk_in_order, &rk_in_seen, rk_in_at, rk_in, NULL, "epinow2_daily_carry_recentre");
     a->rk_carried.data = rk_r_double_vector(rk_in[0], "carried", "epinow2_daily_carry_recentre", &a->rk_carried.length, protections);
     a->rk_src_R.data = rk_r_double_vector(rk_in[1], "src_R", "epinow2_daily_carry_recentre", &a->rk_src_R.length, protections);
     a->rk_dst_R.data = rk_r_double_vector(rk_in[2], "dst_R", "epinow2_daily_carry_recentre", &a->rk_dst_R.length, protections);
@@ -542,13 +569,13 @@ SEXP rk_r_epinow2_daily_carry_recentre(SEXP inputs) {
     rk_r_status(status, "epinow2_daily_carry_recentre");
     rk_r_epinow2_daily_carry_recentre_measure(&rk_r_record_out, rk_r_epinow2_daily_carry_recentre_sizes);
     rk_r_epinow2_daily_carry_recentre_sized = 1;
-    SEXP rk_v56 = rk_keep[0];
-    if (XLENGTH(rk_v56) != (R_xlen_t)rk_r_record_out.rk_recentred.length) { rk_v56 = PROTECT(Rf_xlengthgets(rk_v56, (R_xlen_t)rk_r_record_out.rk_recentred.length)); ++protections; }
-    SEXP rk_v58 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_log_jacobian)); ++protections;
+    SEXP rk_v58 = rk_keep[0];
+    if (XLENGTH(rk_v58) != (R_xlen_t)rk_r_record_out.rk_recentred.length) { rk_v58 = PROTECT(Rf_xlengthgets(rk_v58, (R_xlen_t)rk_r_record_out.rk_recentred.length)); ++protections; }
+    SEXP rk_v60 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_log_jacobian)); ++protections;
     static const char *const result_labels[] = {"recentred", "log_jacobian"};
     SEXP result = rk_r_named_list(2, result_labels, &protections);
-    SET_VECTOR_ELT(result, 0, rk_v56);
-    SET_VECTOR_ELT(result, 1, rk_v58);
+    SET_VECTOR_ELT(result, 0, rk_v58);
+    SET_VECTOR_ELT(result, 1, rk_v60);
     UNPROTECT(protections);
     return result;
 }
