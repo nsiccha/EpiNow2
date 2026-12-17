@@ -120,6 +120,13 @@ function check_program(program, builder, prepare_data, groups, cuts;
             end
             for cut in cuts
                 found = Base.invokelatest(cut_q[cut], u)
+                # `:pointwise` holds one array per observed site; these
+                # programs observe `cases` alone.
+                if cut === :pointwise
+                    keys(found) == (:cases,) || error(group.name,
+                        ": pointwise has the sites ", keys(found), ", not (:cases,)")
+                    found = found.cases
+                end
                 wanted = getproperty(pt.cuts, cut)
                 length(found) == length(wanted) ||
                     error(group.name, ": ", cut, " has ", length(found),
@@ -158,5 +165,5 @@ function check_program(program, builder, prepare_data, groups, cuts;
     println("WORST: spread=", worst_spread, " oracle=", worst_oracle,
         " grad_abs=", worst_grad_abs, " grad_rel=", worst_grad_rel, " cut=", worst_cut)
     flush(stdout)
-    n_fail == 0 || exit(1)
+    n_fail == 0 || error(n_fail, " of ", n_pass + n_fail, " groups failed")
 end
