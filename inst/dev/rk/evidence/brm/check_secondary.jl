@@ -117,7 +117,7 @@ function run_secondary_gate(files; compiled_dir = nothing)
                     o_max = max(o_max, od)
                 end
                 if hasproperty(pt.cuts, :secondary)
-                    sec_val = cut_q(u)
+                    sec_val = Base.invokelatest(cut_q, u)
                     cd = maximum(abs(a - b) / (1 + abs(b)) for (a, b) in zip(sec_val, pt.cuts.secondary))
                     c_max = max(c_max, cd)
                 end
