@@ -458,7 +458,7 @@ function run_infections_gate(groups; output_json = nothing,
                 pretty = 1, allownan = true)
         end
     end
-    n_fail == 0 || exit(1)
+    n_fail == 0 || error(n_fail, " of ", n_pass + n_fail, " groups failed")
 end
 
 const SMOKE_NAMES = Set([
