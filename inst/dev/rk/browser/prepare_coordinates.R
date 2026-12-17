@@ -24,7 +24,7 @@ source(file.path(here, "prepare_common.R"))
 source(file.path(here, "..", "evidence", "secondary", "julia_literals.R"))
 ns <- load_epinow2(source_dir)
 
-example <- example_options(example_confirmed[1:40])
+example <- example_options(EpiNow2::example_confirmed[1:40])
 every_block <- example
 every_block$delays <- delay_opts(
   NonParametric(pmf = Dirichlet(alpha = c(2, 5, 3)))

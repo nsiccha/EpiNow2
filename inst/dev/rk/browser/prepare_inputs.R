@@ -23,7 +23,7 @@ source(file.path(here, "prepare_common.R"))
 ns <- load_epinow2(source_dir)
 
 # The example of man/estimate_infections.Rd, unchanged.
-reported_cases <- example_confirmed[1:40]
+reported_cases <- EpiNow2::example_confirmed[1:40]
 captured <- capture(example_options(reported_cases))
 s <- captured$data
 

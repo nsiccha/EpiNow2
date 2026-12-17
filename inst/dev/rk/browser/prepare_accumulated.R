@@ -21,7 +21,7 @@ here <- dirname(normalizePath(
 source(file.path(here, "prepare_common.R"))
 ns <- load_epinow2(source_dir)
 
-reported <- data.table::copy(example_confirmed[1:40])
+reported <- data.table::copy(EpiNow2::example_confirmed[1:40])
 # Each report keeps its date and holds the total of the dropped days before it.
 covers <- list(`11` = 10:11, `22` = 20:22, `37` = 31:37)
 for (day in names(covers)) {
