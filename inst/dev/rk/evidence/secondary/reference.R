@@ -58,7 +58,7 @@ convolve_reference <- function(x, pmf) {
 #   uniform as upstream's implicit one, whose density on the simplex is
 #   Gamma(week_effect) rather than 1.
 form_constant <- function(s) {
-  total <- -lgamma(s$week_effect)
+  total <- if (is.null(s$week_effect)) 0 else -lgamma(s$week_effect)
   for (k in seq_len(length(s$delay_params_groups) - 1L)) {
     rows <- seq.int(s$delay_params_groups[k], s$delay_params_groups[k + 1L] - 1L)
     for (j in rows[s$delay_params_sd[rows] > 0]) {

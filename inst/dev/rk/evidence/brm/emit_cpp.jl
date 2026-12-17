@@ -1,5 +1,6 @@
 # Export one shared translation unit from the BRM declarations: the
-# infections and the secondary program. Name one to export it alone.
+# infections, the secondary and the truncation program. Name one to export it
+# alone.
 # Usage: julia --project=ENV emit_cpp.jl OUT POINTS.jl [PROGRAM ...]
 using ReactiveKernels, ReactiveKernelsPPL, BayesianRegressionModels
 
@@ -11,11 +12,20 @@ include(joinpath(@__DIR__, "../rkppl/emit_cpp.jl"))
     return empty_past
 end
 
-function input_kernels(program)
-    shared = [epinow2_delay_inputs, epinow2_prior_inputs]
-    [shared; program === :epinow2_secondary ? epinow2_no_past :
-        epinow2_path_inputs]
+@kernel epinow2_no_accumulation() = begin
+    no_accumulation = zeros(Int64, 0)
+    return no_accumulation
 end
+
+# In order: a kernel reads what those before it return.
+const INPUT_KERNELS = (;
+    epinow2 = [epinow2_delay_inputs, epinow2_prior_inputs,
+        epinow2_path_inputs],
+    epinow2_secondary = [epinow2_delay_inputs, epinow2_prior_inputs,
+        epinow2_no_past],
+    epinow2_truncation = [epinow2_snapshot_inputs, epinow2_delay_inputs,
+        epinow2_prior_inputs, epinow2_no_accumulation],
+)
 
 # The entry that derives, from upstream's fields, every field of the
 # declaration's data that upstream's data does not hold already: `raw` is the
@@ -34,11 +44,12 @@ function input_entry(name, kernels, raw, upstream; extra = ())
     cpp_entry(kernel; name, have, want, types = EPINOW2_INPUT_TYPES[have])
 end
 
-# One declaration, so one program, serves every infections data set: the
+# One declaration, so one program, serves every data set of a model: the
 # group only binds it.
-function brm_programs(infections, secondary)
+function brm_programs(infections, secondary, truncation)
     group = first(infections)
     secondary_group = first(secondary)
+    truncation_group = first(truncation)
     [(; name = :epinow2, group = group.name,
         paths = (:R, :infections, :reports, :obs_reports, :R_adj, :gen_R, :r),
         builder = epinow2_infections_model(), upstream = group.data,
@@ -47,7 +58,12 @@ function brm_programs(infections, secondary)
      (; name = :epinow2_secondary, group = secondary_group.name,
         paths = :secondary, builder = epinow2_secondary_model(),
         upstream = secondary_group.data, extra = (),
-        data = epinow2_secondary_brm_data(secondary_group.data))]
+        data = epinow2_secondary_brm_data(secondary_group.data)),
+     (; name = :epinow2_truncation, group = truncation_group.name,
+        paths = (:truncation_cmf, :trunc_obs, :recon_obs, :pointwise),
+        builder = epinow2_truncation_model(),
+        upstream = truncation_group.data, extra = (),
+        data = epinow2_truncation_brm_data(truncation_group.data))]
 end
 
 function emit_brm_cpp(dir, programs, names = getproperty.(programs, :name))
@@ -63,7 +79,7 @@ function emit_brm_cpp(dir, programs, names = getproperty.(programs, :name))
         name = Symbol(p.name, :_inputs)
         println("Emitting ", name)
         push!(entries, Base.invokelatest(input_entry, name,
-            input_kernels(p.name), raw, p.upstream; extra = p.extra))
+            INPUT_KERNELS[p.name], raw, p.upstream; extra = p.extra))
         outputs = ((:lp, :sampler), (:data, :data), (:paths, p.paths))
         for (suffix, want) in outputs
             name = Symbol(p.name, "_", suffix)
@@ -85,7 +101,9 @@ end
 if abspath(PROGRAM_FILE) == @__FILE__
     include(abspath(ARGS[2]))
     include(joinpath(@__DIR__, "../secondary/points-stage1.jl"))
-    programs = brm_programs(REFERENCE_GROUPS, SECONDARY_GROUPS)
+    include(joinpath(@__DIR__, "../truncation/points.jl"))
+    programs = brm_programs(REFERENCE_GROUPS, SECONDARY_GROUPS,
+        TRUNCATION_GROUPS)
     names = length(ARGS) == 2 ? getproperty.(programs, :name) :
         Symbol.(ARGS[3:end])
     emit_brm_cpp(ARGS[1], programs, names)

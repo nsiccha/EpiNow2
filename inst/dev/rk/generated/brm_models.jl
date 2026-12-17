@@ -1,5 +1,5 @@
-# EpiNow2's `estimate_infections` and `estimate_secondary` models expressed as
-# composable `@brm` declarations on BayesianRegressionModels.jl's ReactiveKernels
+# EpiNow2's `estimate_infections`, `estimate_secondary` and
+# `estimate_truncation` models expressed as composable `@brm` declarations on BayesianRegressionModels.jl's ReactiveKernels
 # backend (`RKBRMI`) and its `EpiRenewal` epi layer.
 #
 # Ownership boundary (decision `1rqnm9m`, todo `1rcyvjn`):
@@ -20,8 +20,9 @@
 #   (`estimate_r = 0`), secondary report dynamics, and Rt / growth-rate
 #   post-processing.
 #
-# Derived from EpiNow2 main `5f089a4d` (and `636d4b43` for `estimate_secondary`),
-# MIT EpiForecasts; `epinow2_growth_rate` carries Apache-2.0 CDCgov provenance.
+# Derived from EpiNow2 main `5f089a4d` (`636d4b43` for `estimate_secondary`,
+# `ceaa91dd` for `estimate_truncation`), MIT EpiForecasts; `epinow2_growth_rate`
+# carries Apache-2.0 CDCgov provenance.
 
 using BayesianRegressionModels
 using BayesianRegressionModels: censored_pmf
@@ -1148,6 +1149,91 @@ end
         active_idx
 end
 
+# The truncation model's cells. `snapshots` holds the series as reported at
+# each snapshot, one after the other over the same `n_time` days; the last is
+# the latest, and snapshot `i` ends `obs_dist[i]` days before it. A snapshot's
+# cells are its days that the truncation delay reaches back to from its last
+# one. A cell's entry in the reversed cumulative PMF is its `curve` position:
+# the last entry is the newest day's.
+@kernel epinow2_snapshot_inputs(snapshots, obs_dist, n_time, delay_max,
+    delay_np_pmf_groups, delay_types_groups, delay_types_id, delay_types_p,
+    delay_id_truncation) = begin
+    n_snapshots = length(obs_dist)
+    n_curve = begin
+        if length(snapshots) != n_time * n_snapshots
+            error("each snapshot needs a count for every day")
+        end
+        n = 1
+        for c in delay_types_groups[delay_id_truncation]:(delay_types_groups[delay_id_truncation + 1] - 1)
+            k = delay_types_id[c]
+            n += delay_types_p[c] != 0 ? delay_max[k] :
+                delay_np_pmf_groups[k + 1] - delay_np_pmf_groups[k] - 1
+        end
+        n
+    end
+    n_recon = begin
+        n = 0
+        for i in 1:n_snapshots
+            if obs_dist[i] < 0 || obs_dist[i] >= n_time
+                error("a snapshot ends outside the latest one's days")
+            end
+            n += min(n_time - obs_dist[i], n_curve)
+        end
+        n
+    end
+    n_cells = n_recon - min(n_time - obs_dist[n_snapshots], n_curve)
+    recon_days = begin
+        out = zeros(Int64, n_recon)
+        at = 0
+        for i in 1:n_snapshots
+            last_day = n_time - obs_dist[i]
+            for day in max(1, last_day - n_curve + 1):last_day
+                at += 1
+                out[at] = day
+            end
+        end
+        out
+    end
+    recon_curve = begin
+        out = zeros(Int64, n_recon)
+        at = 0
+        for i in 1:n_snapshots
+            last_day = n_time - obs_dist[i]
+            for day in max(1, last_day - n_curve + 1):last_day
+                at += 1
+                out[at] = n_curve - (last_day - day)
+            end
+        end
+        out
+    end
+    recon_counts = begin
+        out = zeros(Int64, n_recon)
+        at = 0
+        for i in 1:n_snapshots
+            last_day = n_time - obs_dist[i]
+            for day in max(1, last_day - n_curve + 1):last_day
+                at += 1
+                out[at] = snapshots[(i - 1) * n_time + day]
+            end
+        end
+        out
+    end
+    case_times = recon_days[1:n_cells]
+    case_curve = recon_curve[1:n_cells]
+    cases = recon_counts[1:n_cells]
+    recon_reports = 1.0 .* recon_counts
+    latest_reports = begin
+        out = zeros(n_time)
+        for day in 1:n_time
+            out[day] = snapshots[(n_snapshots - 1) * n_time + day]
+        end
+        out
+    end
+    whole_days = ones(n_time)
+    return case_times, case_curve, cases, recon_curve, recon_reports,
+        latest_reports, whole_days
+end
+
 # The types of upstream's fields at these kernels' inputs, in Julia and in the
 # compiled entries.
 const EPINOW2_INPUT_TYPES = (;
@@ -1164,7 +1250,10 @@ const EPINOW2_INPUT_TYPES = (;
     gp_stationary = Bool, gp_future_fixed = Bool, gp_fixed_from = Int64,
     bp_n = Int64, breakpoints = Vector{Int64}, rt_prior_dist = Int64,
     rt_sdlog = Float64, initial_window = Int64,
-    delay_id_generation_time = Int64,
+    delay_id_generation_time = Int64, snapshots = Vector{Int64},
+    obs_dist = Vector{Int64}, delay_max = Vector{Int64},
+    delay_types_groups = Vector{Int64}, delay_types_id = Vector{Int64},
+    delay_types_p = Vector{Int64}, delay_id_truncation = Int64,
 )
 
 # Fields upstream's data may leave out, and what they then are.
@@ -1216,7 +1305,7 @@ function epinow2_infections_config(d)
     (; gp, mode)
 end
 
-# What both models' declarations read beside their own paths.
+# What every model's declaration reads beside its own paths.
 function _epinow2_shared_data(d)
     prior = _epinow2_prepare(epinow2_prior_inputs, d)
     merge((; delay_shift = convert(Vector{Int64},
@@ -1232,6 +1321,16 @@ Prepare upstream `estimate_secondary` Stan data `d` for [`epinow2_secondary_mode
 """
 epinow2_secondary_brm_data(d) =
     merge(d, _epinow2_shared_data(d), (; empty_past = Float64[]))
+
+"""
+    epinow2_truncation_brm_data(d) -> NamedTuple
+
+Prepare upstream `estimate_truncation` Stan data `d` for [`epinow2_truncation_model`](@ref).
+"""
+function epinow2_truncation_brm_data(d)
+    cells = merge(d, _epinow2_prepare(epinow2_snapshot_inputs, d))
+    merge(cells, _epinow2_shared_data(cells), (; no_accumulation = Int64[]))
+end
 
 """
     epinow2_infections_brm_data(d; domain = nothing) -> NamedTuple
@@ -1263,10 +1362,6 @@ const _EPINOW2_DELAYS_FRAG = @brm begin
         delay_params, delay_max, delay_dist, delay_params_groups,
         delay_shift, delay_np_pmf, delay_np_est_groups,
         delay_np_est_pos, delay_np_est_raw, n_np_values)
-    reporting_pmf = epinow2_composed_pmf(
-        delay_components, n_np_values, delay_np_pmf_groups, delay_max,
-        delay_types_groups, delay_types_id, delay_types_p,
-        delay_id_reporting)
     truncation_cmf = epinow2_truncation_rev_cmf(
         delay_components, n_np_values, delay_np_pmf_groups, delay_max,
         delay_types_groups, delay_types_id, delay_types_p,
@@ -1276,6 +1371,13 @@ const _EPINOW2_DELAYS_FRAG = @brm begin
     delay_params_flat[1:n_dp_flat] .~ restricted.(Flat.(), dp_flat_lo, Inf)
     delay_params_bvn_z[1:n_dp_bvn] .~ Normal.(0.0, 1.0)
     delay_np_est_raw[1:n_np_est] .~ Gamma.(delay_np_est_alpha, 1.0)
+end
+
+const _EPINOW2_REPORTING_PMF = @brm begin
+    reporting_pmf = epinow2_composed_pmf(
+        delay_components, n_np_values, delay_np_pmf_groups, delay_max,
+        delay_types_groups, delay_types_id, delay_types_p,
+        delay_id_reporting)
 end
 
 const _EPINOW2_PARAMS_FAMILY_BY = @brm begin
@@ -1328,6 +1430,20 @@ const _EPINOW2_SEC_BODY = @brm begin
         weekly, n_time, truncation_cmf, any_accumulate, accumulate)
     expected_cases = secondary[case_times]
     day_of_week_simplex ~ Dirichlet(week_effect, 1.0)
+end
+
+# Truncation-model dynamics: the latest snapshot divided by the fraction of each
+# day's reports it holds, then each earlier snapshot's own fraction of that.
+const _EPINOW2_TRUNC_BODY = @brm begin
+    dispersion = epinow2_pick_param(params, param_id_dispersion, reporting_overdispersion)
+    noise      = epinow2_pick_param(params, param_id_sigma, sigma)
+    phi        = 1.0 / (dispersion * dispersion)
+    latest_fraction = epinow2_observed_reports(
+        whole_days, n_time, truncation_cmf, false, no_accumulation)
+    latest_complete = latest_reports ./ latest_fraction
+    trunc_obs  = latest_complete[case_times] .* truncation_cmf[case_curve] .+ noise
+    recon_obs  = recon_reports ./ truncation_cmf[recon_curve]
+    expected_cases = trunc_obs
 end
 
 # Infections-model parameter extraction
@@ -1588,8 +1704,23 @@ BRM 0.2.549 added `jax_source` and `cpp_entry` support for both uses of
 function epinow2_secondary_model(; obs_family::Symbol = :data,
                                    prior_dispatch::Symbol = :family_by)
     merge(_EPINOW2_DELAYS_FRAG,
+          _EPINOW2_REPORTING_PMF,
           _epinow2_params_fragment(prior_dispatch),
           _EPINOW2_SEC_BODY,
+          _epinow2_obs_fragment(obs_family))
+end
+
+"""
+    epinow2_truncation_model(; obs_family = :data, prior_dispatch = :family_by) -> BRMBuilder
+
+Data-free `@brm` builder for EpiNow2's `estimate_truncation` model, with the
+keywords of [`epinow2_secondary_model`](@ref).
+"""
+function epinow2_truncation_model(; obs_family::Symbol = :data,
+                                    prior_dispatch::Symbol = :family_by)
+    merge(_EPINOW2_DELAYS_FRAG,
+          _epinow2_params_fragment(prior_dispatch),
+          _EPINOW2_TRUNC_BODY,
           _epinow2_obs_fragment(obs_family))
 end
 
@@ -1651,6 +1782,7 @@ function epinow2_infections_model(; gp::Symbol = :data,
 
     frags = Any[
         _EPINOW2_DELAYS_FRAG,
+        _EPINOW2_REPORTING_PMF,
         _epinow2_params_fragment(prior_dispatch),
         _EPINOW2_INF_EXTRACT,
         gp_table[gp],
