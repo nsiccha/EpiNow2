@@ -75,9 +75,10 @@ elementwise <- function(f, u, lower, upper) {
   vapply(seq_along(u), function(k) f(u[k], lower[k], upper[k]), numeric(1))
 }
 
-# Log density and mean at the unconstrained point u (Stan's order:
-# delay_params, delay_np_est_raw, day_of_week_simplex, params).
-secondary_reference <- function(u, s) {
+# The parameters both models share at the unconstrained point u (Stan's order:
+# delay_params, delay_np_est_raw, day_of_week_simplex, params), with their log
+# prior density and the log Jacobian.
+constrained_parameters <- function(u, s) {
   at <- 0L
   take <- function(n) {
     x <- u[at + seq_len(n)]
@@ -111,6 +112,20 @@ secondary_reference <- function(u, s) {
     prior <- prior + prior_log_density(params[k], s$prior_dist[k],
       s$prior_dist_params[2L * k - 1L], s$prior_dist_params[2L * k])
   }
+  list(
+    delay_params = delay_params, raw = raw, params = params, week = week,
+    jacobian = jacobian, prior = prior
+  )
+}
+
+# Log density and mean at the unconstrained point u.
+secondary_reference <- function(u, s) {
+  parts <- constrained_parameters(u, s)
+  params <- parts$params
+  raw <- parts$raw
+  week <- parts$week
+  d <- s
+  d$delay_params <- parts$delay_params
 
   fraction <- secondary_param(s, s$param_id_fraction_observed, params)
   dispersion <- secondary_param(s, s$param_id_reporting_overdispersion,
@@ -140,7 +155,8 @@ secondary_reference <- function(u, s) {
     sum(dpois(cases, mean, log = TRUE))
   }
   list(
-    log_density = jacobian + prior + likelihood, secondary = secondary,
+    log_density = parts$jacobian + parts$prior + likelihood,
+    secondary = secondary,
     scaled = scaled, convolved = convolved
   )
 }

@@ -107,7 +107,7 @@ for (name in names(secondary)) {
     offsets <- c(offsets, point$program_value - result$value)
     check_gradient(name, point$program_gradient, result$gradient)
     paths <- trajectories(prepared, u)
-    if (scaled(paths$secondary, as.numeric(point$stan_secondary)) > 1e-10) {
+    if (scaled(paths$secondary, as.numeric(point$stan_paths$secondary)) > 1e-10) {
       stop("secondary differs from Stan: ", name)
     }
     stopifnot(

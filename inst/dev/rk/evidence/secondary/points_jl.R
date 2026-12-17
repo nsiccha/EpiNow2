@@ -44,7 +44,7 @@ for (name in names(groups)) {
       ", stan_gradient = ", floats_text(p$stan_gradient),
       ", predicted = zeros(", length(p$stan_q), ")",
       ", oracle_value = ", float_text(p$value - form_constant(s)),
-      ", cuts = (; secondary = ", floats_text(p$secondary), "))"
+      ", cuts = (; secondary = ", floats_text(p$paths$secondary), "))"
     )
   }, character(1))
   writeLines(c(

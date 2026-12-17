@@ -1,9 +1,6 @@
-# Capture estimate_secondary's real data builders immediately before fitting,
-# evaluate the installed package's upstream Stan model at points around its
-# initial values with zero chains, and check the R oracle against it: the
-# secondary trajectory to 1e-10, Stan minus the oracle constant per
-# configuration (Stan's `~` drops constants), and Stan's gradient against the
-# oracle's central differences.
+# Capture estimate_secondary's real data builders immediately before fitting
+# and evaluate the installed package's upstream Stan model at points around its
+# initial values, checked against the R oracle (stan_points.R). No chain runs.
 # Usage (from the worktree root):
 #   Rscript inst/dev/rk/evidence/secondary/make_points.R OUTPUT_RDS [STAGE]
 args <- commandArgs(trailingOnly = TRUE)
@@ -11,25 +8,8 @@ stopifnot(length(args) %in% 1:2)
 stage <- if (length(args) == 2L) as.integer(args[2]) else 1L
 suppressPackageStartupMessages(library(EpiNow2))
 suppressPackageStartupMessages(library(distspec))
+source("inst/dev/rk/evidence/stan_points.R")
 source("inst/dev/rk/evidence/secondary/reference.R")
-
-capture <- function(options) {
-  intercept <- function(stan, data, init, ...) {
-    stop(structure(
-      list(
-        message = "captured before fitting", call = NULL,
-        data = data, init = init
-      ),
-      class = c("rk_builder_capture", "error", "condition")
-    ))
-  }
-  testthat::with_mocked_bindings(
-    tryCatch(do.call(estimate_secondary, options),
-      rk_builder_capture = function(e) list(data = e$data, init = e$init)
-    ),
-    fit_estimate_model = intercept, .package = "EpiNow2"
-  )
-}
 
 days <- 42L
 primary <- round(80 + 40 * sin(seq_len(days) / 6) + 3 * seq_len(days))
@@ -172,12 +152,6 @@ stages[[2]] <- list(
 stopifnot(stage %in% seq_along(stages))
 plans <- stages[[stage]]
 
-central_gradient <- function(f, x, h = 1e-6) {
-  vapply(seq_along(x), function(k) {
-    e <- replace(numeric(length(x)), k, h)
-    (f(x + e) - f(x - e)) / (2 * h)
-  }, numeric(1))
-}
 model <- getFromNamespace("stanmodels", "EpiNow2")$estimate_secondary
 results <- list()
 for (i in seq_along(plans)) {
@@ -187,46 +161,14 @@ for (i in seq_along(plans)) {
   plans[[i]]$stan_data <- NULL
   options[names(plans[[i]])] <- plans[[i]]
   options$data <- data.table::copy(options$data)
-  s <- capture(options)$data
+  s <- capture_fit(estimate_secondary, options)$data
   if (!is.null(edit)) s <- edit(s)
+  # Building the data draws too, so the seed precedes a second capture.
   set.seed(3100 + i)
-  initial <- capture(options)$init()
-  evaluator <- rstan::sampling(model, data = s, chains = 0, refresh = 0)
-  u <- as.numeric(rstan::unconstrain_pars(evaluator, initial))
-  points <- lapply(c(0, -0.04, 0.05), function(delta) {
-    at <- u + delta * sin(seq_along(u))
-    # constrain_pars also evaluates generated quantities in this RStan API;
-    # only the transformed parameter `secondary` is kept. No chain runs.
-    set.seed(4100 + i)
-    secondary <- rstan::constrain_pars(evaluator, at)$secondary
-    oracle <- secondary_reference(at, s)
-    trajectory <- max(abs(oracle$secondary - secondary) /
-      pmax(1, abs(secondary)))
-    if (!(trajectory < 1e-10)) {
-      stop(name, ": the oracle's secondary differs from Stan's by ",
-        trajectory)
-    }
-    gradient <- as.numeric(rstan::grad_log_prob(evaluator, at,
-      adjust_transform = TRUE))
-    oracle_gradient <- central_gradient(function(x) {
-      secondary_reference(x, s)$log_density
-    }, at)
-    gap <- max(abs(oracle_gradient - gradient) / pmax(1, abs(gradient)))
-    if (!(gap < 1e-5)) {
-      stop(name, ": oracle differences and Stan's gradient differ by ", gap)
-    }
-    list(
-      stan_q = at,
-      stan_value = rstan::log_prob(evaluator, at, adjust_transform = TRUE),
-      stan_gradient = gradient, value = oracle$log_density,
-      secondary = oracle$secondary, stan_secondary = secondary,
-      fd_gap = gap
-    )
-  })
-  offsets <- vapply(points, function(p) p$stan_value - p$value, numeric(1))
-  if (!(diff(range(offsets)) < 1e-9)) {
-    stop(name, ": Stan minus the oracle is not constant")
-  }
+  initial <- capture_fit(estimate_secondary, options)$init()
+  points <- stan_points(
+    name, model, s, initial, secondary_reference, "secondary", 4100 + i
+  )
   # Days on which the clamp is active at each point.
   clamped <- if (s$historic != 0 && s$primary_hist_additive == 0) {
     previous <- if (s$cumulative != 0) c(0, s$obs[-s$t]) else 0
@@ -236,12 +178,7 @@ for (i in seq_along(plans)) {
   } else 0
   results[[name]] <- list(stan_data = s, points = points)
   saveRDS(results, args[1])
-  cat(sprintf(
-    "%-26s parameters %2d points %d offset %.6f spread %.1e fd %.1e clamped %s\n",
-    name, length(u), length(points), offsets[1], diff(range(offsets)),
-    max(vapply(points, `[[`, numeric(1), "fd_gap")),
-    paste(clamped, collapse = "/")
-  ))
+  cat("  days with the clamp active:", clamped, "\n")
 }
 cat("SECONDARY_POINTS_PASS stage", stage, "configurations", length(results),
   "fits 0 chains 0\n")
