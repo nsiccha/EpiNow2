@@ -182,7 +182,7 @@ static const int64_t *rk_r_int64_vector(SEXP x, const char *name, const char *en
 #ifndef RK_R_STATUS_DEFINED
 #define RK_R_STATUS_DEFINED
 static void rk_r_status(int status, const char *entry) {
-    static const char *const meaning[] = {"success", "input shape", "length", "bounds", "domain", "allocation", "output capacity", "inexact conversion", "integer overflow", "ODE solve failure", "authored error"};
+    static const char *const meaning[] = {"success", "input shape", "length", "bounds", "domain", "allocation", "output capacity", "inexact conversion", "integer overflow", "ODE solve failure", "authored error", "factorization failure"};
     if (status)
         Rf_error("RK entry '%s' failed with status %d (%s)", entry, status,
                  status > 0 && status < (int)(sizeof(meaning) / sizeof(*meaning)) ? meaning[status] : "unknown");

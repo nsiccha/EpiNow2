@@ -207,7 +207,7 @@ static const int64_t *rk_r_int64_vector(SEXP x, const char *name, const char *en
 #ifndef RK_R_STATUS_DEFINED
 #define RK_R_STATUS_DEFINED
 static void rk_r_status(int status, const char *entry) {
-    static const char *const meaning[] = {"success", "input shape", "length", "bounds", "domain", "allocation", "output capacity", "inexact conversion", "integer overflow", "ODE solve failure", "authored error"};
+    static const char *const meaning[] = {"success", "input shape", "length", "bounds", "domain", "allocation", "output capacity", "inexact conversion", "integer overflow", "ODE solve failure", "authored error", "factorization failure"};
     if (status)
         Rf_error("RK entry '%s' failed with status %d (%s)", entry, status,
                  status > 0 && status < (int)(sizeof(meaning) / sizeof(*meaning)) ? meaning[status] : "unknown");
@@ -344,7 +344,6 @@ typedef struct epinow2_inputs_inputs {
   double rk_rt_sdlog;
   int64_t rk_initial_window;
   int64_t rk_delay_id_generation_time;
-  double rk_gp_L;
 } epinow2_inputs_inputs;
 typedef struct epinow2_inputs_outputs_rk_active_idx {
   int64_t* data;
@@ -356,11 +355,6 @@ typedef struct epinow2_inputs_outputs_rk_bp_week {
   int64_t capacity;
   int64_t length;
 } epinow2_inputs_outputs_rk_bp_week;
-typedef struct epinow2_inputs_outputs_rk_bp_week_fit {
-  int64_t* data;
-  int64_t capacity;
-  int64_t length;
-} epinow2_inputs_outputs_rk_bp_week_fit;
 typedef struct epinow2_inputs_outputs_rk_dp_bvn_mean {
   double* data;
   int64_t capacity;
@@ -426,42 +420,11 @@ typedef struct epinow2_inputs_outputs_rk_dp_pos_sd {
   int64_t capacity;
   int64_t length;
 } epinow2_inputs_outputs_rk_dp_pos_sd;
-typedef struct epinow2_inputs_outputs_rk_gp_noise_boundary_fit {
-  double* data;
-  int64_t capacity;
-  int64_t length;
-} epinow2_inputs_outputs_rk_gp_noise_boundary_fit;
-typedef struct epinow2_inputs_outputs_rk_gp_noise_kernel_fit {
-  int64_t* data;
-  int64_t capacity;
-  int64_t length;
-} epinow2_inputs_outputs_rk_gp_noise_kernel_fit;
-typedef struct epinow2_inputs_outputs_rk_gp_noise_kernels {
-  double* data;
-  int64_t capacity;
-  int64_t rows;
-  int64_t cols;
-} epinow2_inputs_outputs_rk_gp_noise_kernels;
-typedef struct epinow2_inputs_outputs_rk_gp_noise_modes_fit {
-  int64_t* data;
-  int64_t capacity;
-  int64_t length;
-} epinow2_inputs_outputs_rk_gp_noise_modes_fit;
-typedef struct epinow2_inputs_outputs_rk_gp_noise_period_fit {
-  double* data;
-  int64_t capacity;
-  int64_t length;
-} epinow2_inputs_outputs_rk_gp_noise_period_fit;
 typedef struct epinow2_inputs_outputs_rk_gp_step {
   double* data;
   int64_t capacity;
   int64_t length;
 } epinow2_inputs_outputs_rk_gp_step;
-typedef struct epinow2_inputs_outputs_rk_gp_step_fit {
-  double* data;
-  int64_t capacity;
-  int64_t length;
-} epinow2_inputs_outputs_rk_gp_step_fit;
 typedef struct epinow2_inputs_outputs_rk_obs_weights {
   double* data;
   int64_t capacity;
@@ -508,19 +471,11 @@ typedef struct epinow2_inputs_outputs_rk_rt_prior_codes {
   int64_t length;
 } epinow2_inputs_outputs_rk_rt_prior_codes;
 typedef struct epinow2_inputs_outputs {
-  int64_t rk_R0_length;
   epinow2_inputs_outputs_rk_active_idx rk_active_idx;
   int64_t rk_backcalc_days;
   int64_t rk_backcalc_delay_id;
   int64_t rk_backcalc_total_days;
-  int64_t rk_bp_sd_length;
   epinow2_inputs_outputs_rk_bp_week rk_bp_week;
-  epinow2_inputs_outputs_rk_bp_week_fit rk_bp_week_fit;
-  int64_t rk_delay_np_est_raw_length;
-  int64_t rk_delay_params_bvn_z_length;
-  int64_t rk_delay_params_flat_length;
-  int64_t rk_delay_params_free_length;
-  int64_t rk_delay_params_pos_length;
   epinow2_inputs_outputs_rk_dp_bvn_mean rk_dp_bvn_mean;
   epinow2_inputs_outputs_rk_dp_bvn_pos rk_dp_bvn_pos;
   epinow2_inputs_outputs_rk_dp_bvn_rho rk_dp_bvn_rho;
@@ -534,24 +489,25 @@ typedef struct epinow2_inputs_outputs {
   epinow2_inputs_outputs_rk_dp_pos_mean rk_dp_pos_mean;
   epinow2_inputs_outputs_rk_dp_pos_pos rk_dp_pos_pos;
   epinow2_inputs_outputs_rk_dp_pos_sd rk_dp_pos_sd;
-  epinow2_inputs_outputs_rk_gp_noise_boundary_fit rk_gp_noise_boundary_fit;
-  epinow2_inputs_outputs_rk_gp_noise_kernel_fit rk_gp_noise_kernel_fit;
-  epinow2_inputs_outputs_rk_gp_noise_kernels rk_gp_noise_kernels;
-  epinow2_inputs_outputs_rk_gp_noise_modes_fit rk_gp_noise_modes_fit;
-  epinow2_inputs_outputs_rk_gp_noise_period_fit rk_gp_noise_period_fit;
+  int64_t rk_gp_code;
+  int64_t rk_gp_k;
+  double rk_gp_period;
   double rk_gp_rho_scale;
   epinow2_inputs_outputs_rk_gp_step rk_gp_step;
-  epinow2_inputs_outputs_rk_gp_step_fit rk_gp_step_fit;
   double rk_initial_guess;
-  int64_t rk_initial_infections_length;
   int64_t rk_n_bp_sd;
   int64_t rk_n_dp;
+  int64_t rk_n_dp_bvn;
+  int64_t rk_n_dp_flat;
+  int64_t rk_n_dp_free;
+  int64_t rk_n_dp_pos;
+  int64_t rk_n_np_est;
   int64_t rk_n_np_values;
+  int64_t rk_n_params;
   int64_t rk_n_rt;
   int64_t rk_obs_family_code;
   epinow2_inputs_outputs_rk_obs_weights rk_obs_weights;
   epinow2_inputs_outputs_rk_params_hi rk_params_hi;
-  int64_t rk_params_length;
   epinow2_inputs_outputs_rk_params_lo rk_params_lo;
   epinow2_inputs_outputs_rk_past_idx rk_past_idx;
   epinow2_inputs_outputs_rk_prior_code rk_prior_code;
@@ -583,10 +539,10 @@ static rk_cpp_workspace *rk_r_epinow2_inputs_workspace(void) {
     return workspace;
 }
 static void rk_r_epinow2_inputs_read(SEXP inputs, epinow2_inputs_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"delay_params_lower", "delay_params_mean", "delay_params_sd", "delay_params_groups", "delay_weight", "delay_prior_log", "delay_prior_corr", "delay_np_pmf_groups", "delay_np_est_alpha", "params_lower", "params_upper", "prior_dist", "prior_dist_params", "observation_family", "obs_weight", "cases", "n_time", "n_centre", "seeding_time", "estimate_r", "gp_on", "gp_type", "nu", "gp_M", "w0", "gp_stationary", "gp_future_fixed", "gp_fixed_from", "bp_n", "breakpoints", "rt_prior_dist", "rt_sdlog", "initial_window", "delay_id_generation_time", "gp_L"};
-    static const int rk_in_order[] = {28, 29, 15, 33, 8, 7, 3, 0, 1, 2, 6, 5, 4, 19, 34, 23, 27, 26, 20, 25, 21, 32, 17, 16, 22, 14, 13, 9, 10, 11, 12, 30, 31, 18, 24};
-    SEXP rk_in[35];
-    rk_r_inputs(inputs, 35, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_inputs");
+    static const char *const rk_in_keys[] = {"delay_params_lower", "delay_params_mean", "delay_params_sd", "delay_params_groups", "delay_weight", "delay_prior_log", "delay_prior_corr", "delay_np_pmf_groups", "delay_np_est_alpha", "params_lower", "params_upper", "prior_dist", "prior_dist_params", "observation_family", "obs_weight", "cases", "n_time", "n_centre", "seeding_time", "estimate_r", "gp_on", "gp_type", "nu", "gp_M", "w0", "gp_stationary", "gp_future_fixed", "gp_fixed_from", "bp_n", "breakpoints", "rt_prior_dist", "rt_sdlog", "initial_window", "delay_id_generation_time"};
+    static const int rk_in_order[] = {28, 29, 15, 33, 8, 7, 3, 0, 1, 2, 6, 5, 4, 19, 23, 27, 26, 20, 25, 21, 32, 17, 16, 22, 14, 13, 9, 10, 11, 12, 30, 31, 18, 24};
+    SEXP rk_in[34];
+    rk_r_inputs(inputs, 34, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_inputs");
     a->rk_delay_params_lower.data = rk_r_double_vector(rk_in[0], "delay_params_lower", "epinow2_inputs", &a->rk_delay_params_lower.length, protections);
     a->rk_delay_params_mean.data = rk_r_double_vector(rk_in[1], "delay_params_mean", "epinow2_inputs", &a->rk_delay_params_mean.length, protections);
     a->rk_delay_params_sd.data = rk_r_double_vector(rk_in[2], "delay_params_sd", "epinow2_inputs", &a->rk_delay_params_sd.length, protections);
@@ -621,9 +577,8 @@ static void rk_r_epinow2_inputs_read(SEXP inputs, epinow2_inputs_inputs *a, int 
     a->rk_rt_sdlog = rk_r_double(rk_in[31], "rt_sdlog", "epinow2_inputs");
     a->rk_initial_window = rk_r_int64(rk_in[32], "initial_window", "epinow2_inputs");
     a->rk_delay_id_generation_time = rk_r_int64(rk_in[33], "delay_id_generation_time", "epinow2_inputs");
-    a->rk_gp_L = rk_r_double(rk_in[34], "gp_L", "epinow2_inputs");
 }
-static int64_t rk_r_epinow2_inputs_sizes[32];
+static int64_t rk_r_epinow2_inputs_sizes[25];
 static int rk_r_epinow2_inputs_sized = 0;
 static void rk_r_epinow2_inputs_buffers(epinow2_inputs_outputs *o, const int64_t *sizes, SEXP *keep, int *protections) {
     memset(o, 0, sizeof *o);
@@ -643,211 +598,162 @@ static void rk_r_epinow2_inputs_buffers(epinow2_inputs_outputs *o, const int64_t
     }
     {
         int64_t c = sizes[2] > 0 ? sizes[2] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_inputs");
-        keep[2] = R_NilValue;
-        o->rk_bp_week_fit.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
-        o->rk_bp_week_fit.capacity = c;
-    }
-    {
-        int64_t c = sizes[3] > 0 ? sizes[3] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
-        keep[3] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_dp_bvn_mean.data = REAL(keep[3]);
+        keep[2] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_dp_bvn_mean.data = REAL(keep[2]);
         o->rk_dp_bvn_mean.capacity = c;
     }
     {
-        int64_t c = sizes[4] > 0 ? sizes[4] : 1;
+        int64_t c = sizes[3] > 0 ? sizes[3] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_inputs");
-        keep[4] = R_NilValue;
+        keep[3] = R_NilValue;
         o->rk_dp_bvn_pos.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
         o->rk_dp_bvn_pos.capacity = c;
+    }
+    {
+        int64_t c = sizes[4] > 0 ? sizes[4] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
+        keep[4] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_dp_bvn_rho.data = REAL(keep[4]);
+        o->rk_dp_bvn_rho.capacity = c;
     }
     {
         int64_t c = sizes[5] > 0 ? sizes[5] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
         keep[5] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_dp_bvn_rho.data = REAL(keep[5]);
-        o->rk_dp_bvn_rho.capacity = c;
+        o->rk_dp_bvn_s1.data = REAL(keep[5]);
+        o->rk_dp_bvn_s1.capacity = c;
     }
     {
         int64_t c = sizes[6] > 0 ? sizes[6] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
         keep[6] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_dp_bvn_s1.data = REAL(keep[6]);
-        o->rk_dp_bvn_s1.capacity = c;
+        o->rk_dp_bvn_s2.data = REAL(keep[6]);
+        o->rk_dp_bvn_s2.capacity = c;
     }
     {
         int64_t c = sizes[7] > 0 ? sizes[7] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
         keep[7] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_dp_bvn_s2.data = REAL(keep[7]);
-        o->rk_dp_bvn_s2.capacity = c;
-    }
-    {
-        int64_t c = sizes[8] > 0 ? sizes[8] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
-        keep[8] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_dp_flat_lo.data = REAL(keep[8]);
+        o->rk_dp_flat_lo.data = REAL(keep[7]);
         o->rk_dp_flat_lo.capacity = c;
     }
     {
-        int64_t c = sizes[9] > 0 ? sizes[9] : 1;
+        int64_t c = sizes[8] > 0 ? sizes[8] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_inputs");
-        keep[9] = R_NilValue;
+        keep[8] = R_NilValue;
         o->rk_dp_flat_pos.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
         o->rk_dp_flat_pos.capacity = c;
     }
     {
-        int64_t c = sizes[10] > 0 ? sizes[10] : 1;
+        int64_t c = sizes[9] > 0 ? sizes[9] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
-        keep[10] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_dp_free_mean.data = REAL(keep[10]);
+        keep[9] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_dp_free_mean.data = REAL(keep[9]);
         o->rk_dp_free_mean.capacity = c;
     }
     {
-        int64_t c = sizes[11] > 0 ? sizes[11] : 1;
+        int64_t c = sizes[10] > 0 ? sizes[10] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_inputs");
-        keep[11] = R_NilValue;
+        keep[10] = R_NilValue;
         o->rk_dp_free_pos.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
         o->rk_dp_free_pos.capacity = c;
+    }
+    {
+        int64_t c = sizes[11] > 0 ? sizes[11] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
+        keep[11] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_dp_free_sd.data = REAL(keep[11]);
+        o->rk_dp_free_sd.capacity = c;
     }
     {
         int64_t c = sizes[12] > 0 ? sizes[12] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
         keep[12] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_dp_free_sd.data = REAL(keep[12]);
-        o->rk_dp_free_sd.capacity = c;
-    }
-    {
-        int64_t c = sizes[13] > 0 ? sizes[13] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
-        keep[13] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_dp_pos_mean.data = REAL(keep[13]);
+        o->rk_dp_pos_mean.data = REAL(keep[12]);
         o->rk_dp_pos_mean.capacity = c;
     }
     {
-        int64_t c = sizes[14] > 0 ? sizes[14] : 1;
+        int64_t c = sizes[13] > 0 ? sizes[13] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_inputs");
-        keep[14] = R_NilValue;
+        keep[13] = R_NilValue;
         o->rk_dp_pos_pos.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
         o->rk_dp_pos_pos.capacity = c;
+    }
+    {
+        int64_t c = sizes[14] > 0 ? sizes[14] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
+        keep[14] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_dp_pos_sd.data = REAL(keep[14]);
+        o->rk_dp_pos_sd.capacity = c;
     }
     {
         int64_t c = sizes[15] > 0 ? sizes[15] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
         keep[15] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_dp_pos_sd.data = REAL(keep[15]);
-        o->rk_dp_pos_sd.capacity = c;
+        o->rk_gp_step.data = REAL(keep[15]);
+        o->rk_gp_step.capacity = c;
     }
     {
         int64_t c = sizes[16] > 0 ? sizes[16] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
         keep[16] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_gp_noise_boundary_fit.data = REAL(keep[16]);
-        o->rk_gp_noise_boundary_fit.capacity = c;
+        o->rk_obs_weights.data = REAL(keep[16]);
+        o->rk_obs_weights.capacity = c;
     }
     {
         int64_t c = sizes[17] > 0 ? sizes[17] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_inputs");
-        keep[17] = R_NilValue;
-        o->rk_gp_noise_kernel_fit.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
-        o->rk_gp_noise_kernel_fit.capacity = c;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
+        keep[17] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_params_hi.data = REAL(keep[17]);
+        o->rk_params_hi.capacity = c;
     }
     {
         int64_t c = sizes[18] > 0 ? sizes[18] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
         keep[18] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_gp_noise_kernels.data = REAL(keep[18]);
-        o->rk_gp_noise_kernels.capacity = c;
+        o->rk_params_lo.data = REAL(keep[18]);
+        o->rk_params_lo.capacity = c;
     }
     {
         int64_t c = sizes[19] > 0 ? sizes[19] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_inputs");
         keep[19] = R_NilValue;
-        o->rk_gp_noise_modes_fit.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
-        o->rk_gp_noise_modes_fit.capacity = c;
+        o->rk_past_idx.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_past_idx.capacity = c;
     }
     {
         int64_t c = sizes[20] > 0 ? sizes[20] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
-        keep[20] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_gp_noise_period_fit.data = REAL(keep[20]);
-        o->rk_gp_noise_period_fit.capacity = c;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_inputs");
+        keep[20] = R_NilValue;
+        o->rk_prior_code.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_prior_code.capacity = c;
     }
     {
         int64_t c = sizes[21] > 0 ? sizes[21] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
         keep[21] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_gp_step.data = REAL(keep[21]);
-        o->rk_gp_step.capacity = c;
+        o->rk_prior_gamma_scale.data = REAL(keep[21]);
+        o->rk_prior_gamma_scale.capacity = c;
     }
     {
         int64_t c = sizes[22] > 0 ? sizes[22] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
         keep[22] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_gp_step_fit.data = REAL(keep[22]);
-        o->rk_gp_step_fit.capacity = c;
+        o->rk_prior_p1.data = REAL(keep[22]);
+        o->rk_prior_p1.capacity = c;
     }
     {
         int64_t c = sizes[23] > 0 ? sizes[23] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
         keep[23] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_obs_weights.data = REAL(keep[23]);
-        o->rk_obs_weights.capacity = c;
-    }
-    {
-        int64_t c = sizes[24] > 0 ? sizes[24] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
-        keep[24] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_params_hi.data = REAL(keep[24]);
-        o->rk_params_hi.capacity = c;
-    }
-    {
-        int64_t c = sizes[25] > 0 ? sizes[25] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
-        keep[25] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_params_lo.data = REAL(keep[25]);
-        o->rk_params_lo.capacity = c;
-    }
-    {
-        int64_t c = sizes[26] > 0 ? sizes[26] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_inputs");
-        keep[26] = R_NilValue;
-        o->rk_past_idx.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
-        o->rk_past_idx.capacity = c;
-    }
-    {
-        int64_t c = sizes[27] > 0 ? sizes[27] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_inputs");
-        keep[27] = R_NilValue;
-        o->rk_prior_code.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
-        o->rk_prior_code.capacity = c;
-    }
-    {
-        int64_t c = sizes[28] > 0 ? sizes[28] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
-        keep[28] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_prior_gamma_scale.data = REAL(keep[28]);
-        o->rk_prior_gamma_scale.capacity = c;
-    }
-    {
-        int64_t c = sizes[29] > 0 ? sizes[29] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
-        keep[29] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_prior_p1.data = REAL(keep[29]);
-        o->rk_prior_p1.capacity = c;
-    }
-    {
-        int64_t c = sizes[30] > 0 ? sizes[30] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_inputs");
-        keep[30] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_prior_p2.data = REAL(keep[30]);
+        o->rk_prior_p2.data = REAL(keep[23]);
         o->rk_prior_p2.capacity = c;
     }
     {
-        int64_t c = sizes[31] > 0 ? sizes[31] : 1;
+        int64_t c = sizes[24] > 0 ? sizes[24] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_inputs");
-        keep[31] = R_NilValue;
+        keep[24] = R_NilValue;
         o->rk_rt_prior_codes.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
         o->rk_rt_prior_codes.capacity = c;
     }
@@ -855,36 +761,29 @@ static void rk_r_epinow2_inputs_buffers(epinow2_inputs_outputs *o, const int64_t
 static void rk_r_epinow2_inputs_measure(const epinow2_inputs_outputs *o, int64_t *sizes) {
     sizes[0] = o->rk_active_idx.length;
     sizes[1] = o->rk_bp_week.length;
-    sizes[2] = o->rk_bp_week_fit.length;
-    sizes[3] = o->rk_dp_bvn_mean.length;
-    sizes[4] = o->rk_dp_bvn_pos.length;
-    sizes[5] = o->rk_dp_bvn_rho.length;
-    sizes[6] = o->rk_dp_bvn_s1.length;
-    sizes[7] = o->rk_dp_bvn_s2.length;
-    sizes[8] = o->rk_dp_flat_lo.length;
-    sizes[9] = o->rk_dp_flat_pos.length;
-    sizes[10] = o->rk_dp_free_mean.length;
-    sizes[11] = o->rk_dp_free_pos.length;
-    sizes[12] = o->rk_dp_free_sd.length;
-    sizes[13] = o->rk_dp_pos_mean.length;
-    sizes[14] = o->rk_dp_pos_pos.length;
-    sizes[15] = o->rk_dp_pos_sd.length;
-    sizes[16] = o->rk_gp_noise_boundary_fit.length;
-    sizes[17] = o->rk_gp_noise_kernel_fit.length;
-    sizes[18] = o->rk_gp_noise_kernels.rows * o->rk_gp_noise_kernels.cols;
-    sizes[19] = o->rk_gp_noise_modes_fit.length;
-    sizes[20] = o->rk_gp_noise_period_fit.length;
-    sizes[21] = o->rk_gp_step.length;
-    sizes[22] = o->rk_gp_step_fit.length;
-    sizes[23] = o->rk_obs_weights.length;
-    sizes[24] = o->rk_params_hi.length;
-    sizes[25] = o->rk_params_lo.length;
-    sizes[26] = o->rk_past_idx.length;
-    sizes[27] = o->rk_prior_code.length;
-    sizes[28] = o->rk_prior_gamma_scale.length;
-    sizes[29] = o->rk_prior_p1.length;
-    sizes[30] = o->rk_prior_p2.length;
-    sizes[31] = o->rk_rt_prior_codes.length;
+    sizes[2] = o->rk_dp_bvn_mean.length;
+    sizes[3] = o->rk_dp_bvn_pos.length;
+    sizes[4] = o->rk_dp_bvn_rho.length;
+    sizes[5] = o->rk_dp_bvn_s1.length;
+    sizes[6] = o->rk_dp_bvn_s2.length;
+    sizes[7] = o->rk_dp_flat_lo.length;
+    sizes[8] = o->rk_dp_flat_pos.length;
+    sizes[9] = o->rk_dp_free_mean.length;
+    sizes[10] = o->rk_dp_free_pos.length;
+    sizes[11] = o->rk_dp_free_sd.length;
+    sizes[12] = o->rk_dp_pos_mean.length;
+    sizes[13] = o->rk_dp_pos_pos.length;
+    sizes[14] = o->rk_dp_pos_sd.length;
+    sizes[15] = o->rk_gp_step.length;
+    sizes[16] = o->rk_obs_weights.length;
+    sizes[17] = o->rk_params_hi.length;
+    sizes[18] = o->rk_params_lo.length;
+    sizes[19] = o->rk_past_idx.length;
+    sizes[20] = o->rk_prior_code.length;
+    sizes[21] = o->rk_prior_gamma_scale.length;
+    sizes[22] = o->rk_prior_p1.length;
+    sizes[23] = o->rk_prior_p2.length;
+    sizes[24] = o->rk_rt_prior_codes.length;
 }
 SEXP rk_r_epinow2_inputs(SEXP inputs) {
     int protections = 0;
@@ -892,14 +791,14 @@ SEXP rk_r_epinow2_inputs(SEXP inputs) {
     memset(&rk_r_record_in, 0, sizeof rk_r_record_in);
     rk_r_epinow2_inputs_read(inputs, &rk_r_record_in, &protections);
     epinow2_inputs_outputs rk_r_record_out;
-    SEXP rk_keep[32];
+    SEXP rk_keep[25];
     int status = 6;
     if (rk_r_epinow2_inputs_sized) {
         rk_r_epinow2_inputs_buffers(&rk_r_record_out, rk_r_epinow2_inputs_sizes, rk_keep, &protections);
         status = epinow2_inputs_ws(rk_r_epinow2_inputs_workspace(), &rk_r_record_in, &rk_r_record_out);
     }
     if (status == 6) {
-        int64_t sizes[32];
+        int64_t sizes[25];
         memset(&rk_r_record_out, 0, sizeof rk_r_record_out);
         rk_r_status(epinow2_inputs_ws(rk_r_epinow2_inputs_workspace(), &rk_r_record_in, &rk_r_record_out), "epinow2_inputs");
         rk_r_epinow2_inputs_measure(&rk_r_record_out, sizes);
@@ -909,155 +808,133 @@ SEXP rk_r_epinow2_inputs(SEXP inputs) {
     rk_r_status(status, "epinow2_inputs");
     rk_r_epinow2_inputs_measure(&rk_r_record_out, rk_r_epinow2_inputs_sizes);
     rk_r_epinow2_inputs_sized = 1;
-    SEXP rk_v332 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_R0_length, "epinow2_inputs"))); ++protections;
-    SEXP rk_v333 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_active_idx.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_active_idx.length); ++j) REAL(rk_v333)[j] = rk_r_from_int64(rk_r_record_out.rk_active_idx.data[j], "epinow2_inputs");
-    SEXP rk_v335 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_backcalc_days, "epinow2_inputs"))); ++protections;
-    SEXP rk_v336 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_backcalc_delay_id, "epinow2_inputs"))); ++protections;
-    SEXP rk_v337 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_backcalc_total_days, "epinow2_inputs"))); ++protections;
-    SEXP rk_v338 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_bp_sd_length, "epinow2_inputs"))); ++protections;
-    SEXP rk_v339 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week.length); ++j) REAL(rk_v339)[j] = rk_r_from_int64(rk_r_record_out.rk_bp_week.data[j], "epinow2_inputs");
-    SEXP rk_v341 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit.length); ++j) REAL(rk_v341)[j] = rk_r_from_int64(rk_r_record_out.rk_bp_week_fit.data[j], "epinow2_inputs");
-    SEXP rk_v343 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_np_est_raw_length, "epinow2_inputs"))); ++protections;
-    SEXP rk_v344 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_bvn_z_length, "epinow2_inputs"))); ++protections;
-    SEXP rk_v345 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_flat_length, "epinow2_inputs"))); ++protections;
-    SEXP rk_v346 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_free_length, "epinow2_inputs"))); ++protections;
-    SEXP rk_v347 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_pos_length, "epinow2_inputs"))); ++protections;
-    SEXP rk_v348 = rk_keep[3];
-    if (XLENGTH(rk_v348) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length) { rk_v348 = PROTECT(Rf_xlengthgets(rk_v348, (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length)); ++protections; }
-    SEXP rk_v350 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length); ++j) REAL(rk_v350)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_bvn_pos.data[j], "epinow2_inputs");
-    SEXP rk_v352 = rk_keep[5];
-    if (XLENGTH(rk_v352) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length) { rk_v352 = PROTECT(Rf_xlengthgets(rk_v352, (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length)); ++protections; }
-    SEXP rk_v354 = rk_keep[6];
-    if (XLENGTH(rk_v354) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length) { rk_v354 = PROTECT(Rf_xlengthgets(rk_v354, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length)); ++protections; }
-    SEXP rk_v356 = rk_keep[7];
-    if (XLENGTH(rk_v356) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length) { rk_v356 = PROTECT(Rf_xlengthgets(rk_v356, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length)); ++protections; }
-    SEXP rk_v358 = rk_keep[8];
-    if (XLENGTH(rk_v358) != (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length) { rk_v358 = PROTECT(Rf_xlengthgets(rk_v358, (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length)); ++protections; }
-    SEXP rk_v360 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length); ++j) REAL(rk_v360)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_flat_pos.data[j], "epinow2_inputs");
-    SEXP rk_v362 = rk_keep[10];
-    if (XLENGTH(rk_v362) != (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length) { rk_v362 = PROTECT(Rf_xlengthgets(rk_v362, (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length)); ++protections; }
-    SEXP rk_v364 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length); ++j) REAL(rk_v364)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_free_pos.data[j], "epinow2_inputs");
-    SEXP rk_v366 = rk_keep[12];
-    if (XLENGTH(rk_v366) != (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length) { rk_v366 = PROTECT(Rf_xlengthgets(rk_v366, (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length)); ++protections; }
-    SEXP rk_v368 = rk_keep[13];
-    if (XLENGTH(rk_v368) != (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length) { rk_v368 = PROTECT(Rf_xlengthgets(rk_v368, (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length)); ++protections; }
-    SEXP rk_v370 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length); ++j) REAL(rk_v370)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_pos_pos.data[j], "epinow2_inputs");
-    SEXP rk_v372 = rk_keep[15];
-    if (XLENGTH(rk_v372) != (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length) { rk_v372 = PROTECT(Rf_xlengthgets(rk_v372, (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length)); ++protections; }
-    SEXP rk_v374 = rk_keep[16];
-    if (XLENGTH(rk_v374) != (R_xlen_t)rk_r_record_out.rk_gp_noise_boundary_fit.length) { rk_v374 = PROTECT(Rf_xlengthgets(rk_v374, (R_xlen_t)rk_r_record_out.rk_gp_noise_boundary_fit.length)); ++protections; }
-    SEXP rk_v376 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_kernel_fit.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_kernel_fit.length); ++j) REAL(rk_v376)[j] = rk_r_from_int64(rk_r_record_out.rk_gp_noise_kernel_fit.data[j], "epinow2_inputs");
-    SEXP rk_v378 = rk_keep[18];
-    if (XLENGTH(rk_v378) != (R_xlen_t)(rk_r_record_out.rk_gp_noise_kernels.rows * rk_r_record_out.rk_gp_noise_kernels.cols)) { rk_v378 = PROTECT(Rf_xlengthgets(rk_v378, (R_xlen_t)(rk_r_record_out.rk_gp_noise_kernels.rows * rk_r_record_out.rk_gp_noise_kernels.cols))); ++protections; }
-    rk_r_set_dim(rk_v378, rk_r_record_out.rk_gp_noise_kernels.rows, rk_r_record_out.rk_gp_noise_kernels.cols, "epinow2_inputs");
-    SEXP rk_v381 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes_fit.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes_fit.length); ++j) REAL(rk_v381)[j] = rk_r_from_int64(rk_r_record_out.rk_gp_noise_modes_fit.data[j], "epinow2_inputs");
-    SEXP rk_v383 = rk_keep[20];
-    if (XLENGTH(rk_v383) != (R_xlen_t)rk_r_record_out.rk_gp_noise_period_fit.length) { rk_v383 = PROTECT(Rf_xlengthgets(rk_v383, (R_xlen_t)rk_r_record_out.rk_gp_noise_period_fit.length)); ++protections; }
-    SEXP rk_v385 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_gp_rho_scale)); ++protections;
-    SEXP rk_v386 = rk_keep[21];
-    if (XLENGTH(rk_v386) != (R_xlen_t)rk_r_record_out.rk_gp_step.length) { rk_v386 = PROTECT(Rf_xlengthgets(rk_v386, (R_xlen_t)rk_r_record_out.rk_gp_step.length)); ++protections; }
-    SEXP rk_v388 = rk_keep[22];
-    if (XLENGTH(rk_v388) != (R_xlen_t)rk_r_record_out.rk_gp_step_fit.length) { rk_v388 = PROTECT(Rf_xlengthgets(rk_v388, (R_xlen_t)rk_r_record_out.rk_gp_step_fit.length)); ++protections; }
-    SEXP rk_v390 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_initial_guess)); ++protections;
-    SEXP rk_v391 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_initial_infections_length, "epinow2_inputs"))); ++protections;
-    SEXP rk_v392 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_bp_sd, "epinow2_inputs"))); ++protections;
-    SEXP rk_v393 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp, "epinow2_inputs"))); ++protections;
-    SEXP rk_v394 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_np_values, "epinow2_inputs"))); ++protections;
-    SEXP rk_v395 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_rt, "epinow2_inputs"))); ++protections;
-    SEXP rk_v396 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_obs_family_code, "epinow2_inputs"))); ++protections;
-    SEXP rk_v397 = rk_keep[23];
-    if (XLENGTH(rk_v397) != (R_xlen_t)rk_r_record_out.rk_obs_weights.length) { rk_v397 = PROTECT(Rf_xlengthgets(rk_v397, (R_xlen_t)rk_r_record_out.rk_obs_weights.length)); ++protections; }
-    SEXP rk_v399 = rk_keep[24];
-    if (XLENGTH(rk_v399) != (R_xlen_t)rk_r_record_out.rk_params_hi.length) { rk_v399 = PROTECT(Rf_xlengthgets(rk_v399, (R_xlen_t)rk_r_record_out.rk_params_hi.length)); ++protections; }
-    SEXP rk_v401 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_params_length, "epinow2_inputs"))); ++protections;
-    SEXP rk_v402 = rk_keep[25];
-    if (XLENGTH(rk_v402) != (R_xlen_t)rk_r_record_out.rk_params_lo.length) { rk_v402 = PROTECT(Rf_xlengthgets(rk_v402, (R_xlen_t)rk_r_record_out.rk_params_lo.length)); ++protections; }
-    SEXP rk_v404 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_past_idx.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_past_idx.length); ++j) REAL(rk_v404)[j] = rk_r_from_int64(rk_r_record_out.rk_past_idx.data[j], "epinow2_inputs");
-    SEXP rk_v406 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_code.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_code.length); ++j) REAL(rk_v406)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_code.data[j], "epinow2_inputs");
-    SEXP rk_v408 = rk_keep[28];
-    if (XLENGTH(rk_v408) != (R_xlen_t)rk_r_record_out.rk_prior_gamma_scale.length) { rk_v408 = PROTECT(Rf_xlengthgets(rk_v408, (R_xlen_t)rk_r_record_out.rk_prior_gamma_scale.length)); ++protections; }
-    SEXP rk_v410 = rk_keep[29];
-    if (XLENGTH(rk_v410) != (R_xlen_t)rk_r_record_out.rk_prior_p1.length) { rk_v410 = PROTECT(Rf_xlengthgets(rk_v410, (R_xlen_t)rk_r_record_out.rk_prior_p1.length)); ++protections; }
-    SEXP rk_v412 = rk_keep[30];
-    if (XLENGTH(rk_v412) != (R_xlen_t)rk_r_record_out.rk_prior_p2.length) { rk_v412 = PROTECT(Rf_xlengthgets(rk_v412, (R_xlen_t)rk_r_record_out.rk_prior_p2.length)); ++protections; }
-    SEXP rk_v414 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_centre, "epinow2_inputs"))); ++protections;
-    SEXP rk_v415 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_days, "epinow2_inputs"))); ++protections;
-    SEXP rk_v416 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_delay_id, "epinow2_inputs"))); ++protections;
-    SEXP rk_v417 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_rt_gamma_scale)); ++protections;
-    SEXP rk_v418 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rt_prior_codes.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rt_prior_codes.length); ++j) REAL(rk_v418)[j] = rk_r_from_int64(rk_r_record_out.rk_rt_prior_codes.data[j], "epinow2_inputs");
-    SEXP rk_v420 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_seeding, "epinow2_inputs"))); ++protections;
-    SEXP rk_v421 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_dim, "epinow2_inputs"))); ++protections;
-    static const char *const result_labels[] = {"R0_length", "active_idx", "backcalc_days", "backcalc_delay_id", "backcalc_total_days", "bp_sd_length", "bp_week", "bp_week_fit", "delay_np_est_raw_length", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_pos_length", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "gp_noise_boundary_fit", "gp_noise_kernel_fit", "gp_noise_kernels", "gp_noise_modes_fit", "gp_noise_period_fit", "gp_rho_scale", "gp_step", "gp_step_fit", "initial_guess", "initial_infections_length", "n_bp_sd", "n_dp", "n_np_values", "n_rt", "obs_family_code", "obs_weights", "params_hi", "params_length", "params_lo", "past_idx", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2", "rt_centre", "rt_days", "rt_delay_id", "rt_gamma_scale", "rt_prior_codes", "rt_seeding", "gp_dim"};
-    SEXP result = rk_r_named_list(57, result_labels, &protections);
-    SET_VECTOR_ELT(result, 0, rk_v332);
-    SET_VECTOR_ELT(result, 1, rk_v333);
-    SET_VECTOR_ELT(result, 2, rk_v335);
-    SET_VECTOR_ELT(result, 3, rk_v336);
-    SET_VECTOR_ELT(result, 4, rk_v337);
-    SET_VECTOR_ELT(result, 5, rk_v338);
-    SET_VECTOR_ELT(result, 6, rk_v339);
-    SET_VECTOR_ELT(result, 7, rk_v341);
-    SET_VECTOR_ELT(result, 8, rk_v343);
-    SET_VECTOR_ELT(result, 9, rk_v344);
-    SET_VECTOR_ELT(result, 10, rk_v345);
-    SET_VECTOR_ELT(result, 11, rk_v346);
-    SET_VECTOR_ELT(result, 12, rk_v347);
-    SET_VECTOR_ELT(result, 13, rk_v348);
-    SET_VECTOR_ELT(result, 14, rk_v350);
-    SET_VECTOR_ELT(result, 15, rk_v352);
-    SET_VECTOR_ELT(result, 16, rk_v354);
-    SET_VECTOR_ELT(result, 17, rk_v356);
-    SET_VECTOR_ELT(result, 18, rk_v358);
-    SET_VECTOR_ELT(result, 19, rk_v360);
-    SET_VECTOR_ELT(result, 20, rk_v362);
-    SET_VECTOR_ELT(result, 21, rk_v364);
-    SET_VECTOR_ELT(result, 22, rk_v366);
-    SET_VECTOR_ELT(result, 23, rk_v368);
-    SET_VECTOR_ELT(result, 24, rk_v370);
-    SET_VECTOR_ELT(result, 25, rk_v372);
-    SET_VECTOR_ELT(result, 26, rk_v374);
-    SET_VECTOR_ELT(result, 27, rk_v376);
-    SET_VECTOR_ELT(result, 28, rk_v378);
-    SET_VECTOR_ELT(result, 29, rk_v381);
-    SET_VECTOR_ELT(result, 30, rk_v383);
-    SET_VECTOR_ELT(result, 31, rk_v385);
-    SET_VECTOR_ELT(result, 32, rk_v386);
-    SET_VECTOR_ELT(result, 33, rk_v388);
-    SET_VECTOR_ELT(result, 34, rk_v390);
-    SET_VECTOR_ELT(result, 35, rk_v391);
-    SET_VECTOR_ELT(result, 36, rk_v392);
-    SET_VECTOR_ELT(result, 37, rk_v393);
-    SET_VECTOR_ELT(result, 38, rk_v394);
-    SET_VECTOR_ELT(result, 39, rk_v395);
-    SET_VECTOR_ELT(result, 40, rk_v396);
-    SET_VECTOR_ELT(result, 41, rk_v397);
-    SET_VECTOR_ELT(result, 42, rk_v399);
-    SET_VECTOR_ELT(result, 43, rk_v401);
-    SET_VECTOR_ELT(result, 44, rk_v402);
-    SET_VECTOR_ELT(result, 45, rk_v404);
-    SET_VECTOR_ELT(result, 46, rk_v406);
-    SET_VECTOR_ELT(result, 47, rk_v408);
-    SET_VECTOR_ELT(result, 48, rk_v410);
-    SET_VECTOR_ELT(result, 49, rk_v412);
-    SET_VECTOR_ELT(result, 50, rk_v414);
-    SET_VECTOR_ELT(result, 51, rk_v415);
-    SET_VECTOR_ELT(result, 52, rk_v416);
-    SET_VECTOR_ELT(result, 53, rk_v417);
-    SET_VECTOR_ELT(result, 54, rk_v418);
-    SET_VECTOR_ELT(result, 55, rk_v420);
-    SET_VECTOR_ELT(result, 56, rk_v421);
+    SEXP rk_v275 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_active_idx.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_active_idx.length); ++j) REAL(rk_v275)[j] = rk_r_from_int64(rk_r_record_out.rk_active_idx.data[j], "epinow2_inputs");
+    SEXP rk_v277 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_backcalc_days, "epinow2_inputs"))); ++protections;
+    SEXP rk_v278 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_backcalc_delay_id, "epinow2_inputs"))); ++protections;
+    SEXP rk_v279 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_backcalc_total_days, "epinow2_inputs"))); ++protections;
+    SEXP rk_v280 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week.length); ++j) REAL(rk_v280)[j] = rk_r_from_int64(rk_r_record_out.rk_bp_week.data[j], "epinow2_inputs");
+    SEXP rk_v282 = rk_keep[2];
+    if (XLENGTH(rk_v282) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length) { rk_v282 = PROTECT(Rf_xlengthgets(rk_v282, (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length)); ++protections; }
+    SEXP rk_v284 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length); ++j) REAL(rk_v284)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_bvn_pos.data[j], "epinow2_inputs");
+    SEXP rk_v286 = rk_keep[4];
+    if (XLENGTH(rk_v286) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length) { rk_v286 = PROTECT(Rf_xlengthgets(rk_v286, (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length)); ++protections; }
+    SEXP rk_v288 = rk_keep[5];
+    if (XLENGTH(rk_v288) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length) { rk_v288 = PROTECT(Rf_xlengthgets(rk_v288, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length)); ++protections; }
+    SEXP rk_v290 = rk_keep[6];
+    if (XLENGTH(rk_v290) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length) { rk_v290 = PROTECT(Rf_xlengthgets(rk_v290, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length)); ++protections; }
+    SEXP rk_v292 = rk_keep[7];
+    if (XLENGTH(rk_v292) != (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length) { rk_v292 = PROTECT(Rf_xlengthgets(rk_v292, (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length)); ++protections; }
+    SEXP rk_v294 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length); ++j) REAL(rk_v294)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_flat_pos.data[j], "epinow2_inputs");
+    SEXP rk_v296 = rk_keep[9];
+    if (XLENGTH(rk_v296) != (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length) { rk_v296 = PROTECT(Rf_xlengthgets(rk_v296, (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length)); ++protections; }
+    SEXP rk_v298 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length); ++j) REAL(rk_v298)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_free_pos.data[j], "epinow2_inputs");
+    SEXP rk_v300 = rk_keep[11];
+    if (XLENGTH(rk_v300) != (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length) { rk_v300 = PROTECT(Rf_xlengthgets(rk_v300, (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length)); ++protections; }
+    SEXP rk_v302 = rk_keep[12];
+    if (XLENGTH(rk_v302) != (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length) { rk_v302 = PROTECT(Rf_xlengthgets(rk_v302, (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length)); ++protections; }
+    SEXP rk_v304 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length); ++j) REAL(rk_v304)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_pos_pos.data[j], "epinow2_inputs");
+    SEXP rk_v306 = rk_keep[14];
+    if (XLENGTH(rk_v306) != (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length) { rk_v306 = PROTECT(Rf_xlengthgets(rk_v306, (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length)); ++protections; }
+    SEXP rk_v308 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_code, "epinow2_inputs"))); ++protections;
+    SEXP rk_v309 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_k, "epinow2_inputs"))); ++protections;
+    SEXP rk_v310 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_gp_period)); ++protections;
+    SEXP rk_v311 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_gp_rho_scale)); ++protections;
+    SEXP rk_v312 = rk_keep[15];
+    if (XLENGTH(rk_v312) != (R_xlen_t)rk_r_record_out.rk_gp_step.length) { rk_v312 = PROTECT(Rf_xlengthgets(rk_v312, (R_xlen_t)rk_r_record_out.rk_gp_step.length)); ++protections; }
+    SEXP rk_v314 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_initial_guess)); ++protections;
+    SEXP rk_v315 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_bp_sd, "epinow2_inputs"))); ++protections;
+    SEXP rk_v316 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp, "epinow2_inputs"))); ++protections;
+    SEXP rk_v317 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_bvn, "epinow2_inputs"))); ++protections;
+    SEXP rk_v318 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_flat, "epinow2_inputs"))); ++protections;
+    SEXP rk_v319 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_free, "epinow2_inputs"))); ++protections;
+    SEXP rk_v320 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_pos, "epinow2_inputs"))); ++protections;
+    SEXP rk_v321 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_np_est, "epinow2_inputs"))); ++protections;
+    SEXP rk_v322 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_np_values, "epinow2_inputs"))); ++protections;
+    SEXP rk_v323 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_params, "epinow2_inputs"))); ++protections;
+    SEXP rk_v324 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_rt, "epinow2_inputs"))); ++protections;
+    SEXP rk_v325 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_obs_family_code, "epinow2_inputs"))); ++protections;
+    SEXP rk_v326 = rk_keep[16];
+    if (XLENGTH(rk_v326) != (R_xlen_t)rk_r_record_out.rk_obs_weights.length) { rk_v326 = PROTECT(Rf_xlengthgets(rk_v326, (R_xlen_t)rk_r_record_out.rk_obs_weights.length)); ++protections; }
+    SEXP rk_v328 = rk_keep[17];
+    if (XLENGTH(rk_v328) != (R_xlen_t)rk_r_record_out.rk_params_hi.length) { rk_v328 = PROTECT(Rf_xlengthgets(rk_v328, (R_xlen_t)rk_r_record_out.rk_params_hi.length)); ++protections; }
+    SEXP rk_v330 = rk_keep[18];
+    if (XLENGTH(rk_v330) != (R_xlen_t)rk_r_record_out.rk_params_lo.length) { rk_v330 = PROTECT(Rf_xlengthgets(rk_v330, (R_xlen_t)rk_r_record_out.rk_params_lo.length)); ++protections; }
+    SEXP rk_v332 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_past_idx.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_past_idx.length); ++j) REAL(rk_v332)[j] = rk_r_from_int64(rk_r_record_out.rk_past_idx.data[j], "epinow2_inputs");
+    SEXP rk_v334 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_code.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_code.length); ++j) REAL(rk_v334)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_code.data[j], "epinow2_inputs");
+    SEXP rk_v336 = rk_keep[21];
+    if (XLENGTH(rk_v336) != (R_xlen_t)rk_r_record_out.rk_prior_gamma_scale.length) { rk_v336 = PROTECT(Rf_xlengthgets(rk_v336, (R_xlen_t)rk_r_record_out.rk_prior_gamma_scale.length)); ++protections; }
+    SEXP rk_v338 = rk_keep[22];
+    if (XLENGTH(rk_v338) != (R_xlen_t)rk_r_record_out.rk_prior_p1.length) { rk_v338 = PROTECT(Rf_xlengthgets(rk_v338, (R_xlen_t)rk_r_record_out.rk_prior_p1.length)); ++protections; }
+    SEXP rk_v340 = rk_keep[23];
+    if (XLENGTH(rk_v340) != (R_xlen_t)rk_r_record_out.rk_prior_p2.length) { rk_v340 = PROTECT(Rf_xlengthgets(rk_v340, (R_xlen_t)rk_r_record_out.rk_prior_p2.length)); ++protections; }
+    SEXP rk_v342 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_centre, "epinow2_inputs"))); ++protections;
+    SEXP rk_v343 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_days, "epinow2_inputs"))); ++protections;
+    SEXP rk_v344 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_delay_id, "epinow2_inputs"))); ++protections;
+    SEXP rk_v345 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_rt_gamma_scale)); ++protections;
+    SEXP rk_v346 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rt_prior_codes.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rt_prior_codes.length); ++j) REAL(rk_v346)[j] = rk_r_from_int64(rk_r_record_out.rk_rt_prior_codes.data[j], "epinow2_inputs");
+    SEXP rk_v348 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rt_seeding, "epinow2_inputs"))); ++protections;
+    SEXP rk_v349 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_dim, "epinow2_inputs"))); ++protections;
+    static const char *const result_labels[] = {"active_idx", "backcalc_days", "backcalc_delay_id", "backcalc_total_days", "bp_week", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "gp_code", "gp_k", "gp_period", "gp_rho_scale", "gp_step", "initial_guess", "n_bp_sd", "n_dp", "n_dp_bvn", "n_dp_flat", "n_dp_free", "n_dp_pos", "n_np_est", "n_np_values", "n_params", "n_rt", "obs_family_code", "obs_weights", "params_hi", "params_lo", "past_idx", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2", "rt_centre", "rt_days", "rt_delay_id", "rt_gamma_scale", "rt_prior_codes", "rt_seeding", "gp_dim"};
+    SEXP result = rk_r_named_list(50, result_labels, &protections);
+    SET_VECTOR_ELT(result, 0, rk_v275);
+    SET_VECTOR_ELT(result, 1, rk_v277);
+    SET_VECTOR_ELT(result, 2, rk_v278);
+    SET_VECTOR_ELT(result, 3, rk_v279);
+    SET_VECTOR_ELT(result, 4, rk_v280);
+    SET_VECTOR_ELT(result, 5, rk_v282);
+    SET_VECTOR_ELT(result, 6, rk_v284);
+    SET_VECTOR_ELT(result, 7, rk_v286);
+    SET_VECTOR_ELT(result, 8, rk_v288);
+    SET_VECTOR_ELT(result, 9, rk_v290);
+    SET_VECTOR_ELT(result, 10, rk_v292);
+    SET_VECTOR_ELT(result, 11, rk_v294);
+    SET_VECTOR_ELT(result, 12, rk_v296);
+    SET_VECTOR_ELT(result, 13, rk_v298);
+    SET_VECTOR_ELT(result, 14, rk_v300);
+    SET_VECTOR_ELT(result, 15, rk_v302);
+    SET_VECTOR_ELT(result, 16, rk_v304);
+    SET_VECTOR_ELT(result, 17, rk_v306);
+    SET_VECTOR_ELT(result, 18, rk_v308);
+    SET_VECTOR_ELT(result, 19, rk_v309);
+    SET_VECTOR_ELT(result, 20, rk_v310);
+    SET_VECTOR_ELT(result, 21, rk_v311);
+    SET_VECTOR_ELT(result, 22, rk_v312);
+    SET_VECTOR_ELT(result, 23, rk_v314);
+    SET_VECTOR_ELT(result, 24, rk_v315);
+    SET_VECTOR_ELT(result, 25, rk_v316);
+    SET_VECTOR_ELT(result, 26, rk_v317);
+    SET_VECTOR_ELT(result, 27, rk_v318);
+    SET_VECTOR_ELT(result, 28, rk_v319);
+    SET_VECTOR_ELT(result, 29, rk_v320);
+    SET_VECTOR_ELT(result, 30, rk_v321);
+    SET_VECTOR_ELT(result, 31, rk_v322);
+    SET_VECTOR_ELT(result, 32, rk_v323);
+    SET_VECTOR_ELT(result, 33, rk_v324);
+    SET_VECTOR_ELT(result, 34, rk_v325);
+    SET_VECTOR_ELT(result, 35, rk_v326);
+    SET_VECTOR_ELT(result, 36, rk_v328);
+    SET_VECTOR_ELT(result, 37, rk_v330);
+    SET_VECTOR_ELT(result, 38, rk_v332);
+    SET_VECTOR_ELT(result, 39, rk_v334);
+    SET_VECTOR_ELT(result, 40, rk_v336);
+    SET_VECTOR_ELT(result, 41, rk_v338);
+    SET_VECTOR_ELT(result, 42, rk_v340);
+    SET_VECTOR_ELT(result, 43, rk_v342);
+    SET_VECTOR_ELT(result, 44, rk_v343);
+    SET_VECTOR_ELT(result, 45, rk_v344);
+    SET_VECTOR_ELT(result, 46, rk_v345);
+    SET_VECTOR_ELT(result, 47, rk_v346);
+    SET_VECTOR_ELT(result, 48, rk_v348);
+    SET_VECTOR_ELT(result, 49, rk_v349);
     UNPROTECT(protections);
     return result;
 }
@@ -1258,6 +1135,58 @@ typedef struct epinow2_lp_inputs_rk_prior_gamma_scale {
   const double* data;
   int64_t length;
 } epinow2_lp_inputs_rk_prior_gamma_scale;
+typedef struct epinow2_lp_inputs_rk_prior_input_delay_np_est_alpha {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_input_delay_np_est_alpha;
+typedef struct epinow2_lp_inputs_rk_prior_input_dp_flat_lo {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_input_dp_flat_lo;
+typedef struct epinow2_lp_inputs_rk_prior_input_dp_free_mean {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_input_dp_free_mean;
+typedef struct epinow2_lp_inputs_rk_prior_input_dp_free_sd {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_input_dp_free_sd;
+typedef struct epinow2_lp_inputs_rk_prior_input_dp_pos_mean {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_input_dp_pos_mean;
+typedef struct epinow2_lp_inputs_rk_prior_input_dp_pos_sd {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_input_dp_pos_sd;
+typedef struct epinow2_lp_inputs_rk_prior_input_params_hi {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_input_params_hi;
+typedef struct epinow2_lp_inputs_rk_prior_input_params_lo {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_input_params_lo;
+typedef struct epinow2_lp_inputs_rk_prior_input_prior_code {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_input_prior_code;
+typedef struct epinow2_lp_inputs_rk_prior_input_prior_gamma_scale {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_input_prior_gamma_scale;
+typedef struct epinow2_lp_inputs_rk_prior_input_prior_p1 {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_input_prior_p1;
+typedef struct epinow2_lp_inputs_rk_prior_input_prior_p2 {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_input_prior_p2;
+typedef struct epinow2_lp_inputs_rk_prior_input_rt_prior_codes {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_input_rt_prior_codes;
 typedef struct epinow2_lp_inputs_rk_prior_p1 {
   const double* data;
   int64_t length;
@@ -1294,6 +1223,58 @@ typedef struct epinow2_lp_inputs_rk_params_lower {
   const double* data;
   int64_t length;
 } epinow2_lp_inputs_rk_params_lower;
+typedef struct epinow2_lp_inputs_rk_prior_delay_np_est_alpha {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_delay_np_est_alpha;
+typedef struct epinow2_lp_inputs_rk_prior_dp_flat_lo {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_dp_flat_lo;
+typedef struct epinow2_lp_inputs_rk_prior_dp_free_mean {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_dp_free_mean;
+typedef struct epinow2_lp_inputs_rk_prior_dp_free_sd {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_dp_free_sd;
+typedef struct epinow2_lp_inputs_rk_prior_dp_pos_mean {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_dp_pos_mean;
+typedef struct epinow2_lp_inputs_rk_prior_dp_pos_sd {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_dp_pos_sd;
+typedef struct epinow2_lp_inputs_rk_prior_params_hi {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_params_hi;
+typedef struct epinow2_lp_inputs_rk_prior_params_lo {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_params_lo;
+typedef struct epinow2_lp_inputs_rk_prior_prior_code {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_prior_code;
+typedef struct epinow2_lp_inputs_rk_prior_prior_gamma_scale {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_prior_gamma_scale;
+typedef struct epinow2_lp_inputs_rk_prior_prior_p1 {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_prior_p1;
+typedef struct epinow2_lp_inputs_rk_prior_prior_p2 {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_prior_p2;
+typedef struct epinow2_lp_inputs_rk_prior_rt_prior_codes {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_prior_rt_prior_codes;
 typedef struct epinow2_lp_inputs_rk_rw_bp_raw_bp_week_rows_element {
   const int64_t* data;
   int64_t length;
@@ -1306,6 +1287,76 @@ typedef struct epinow2_lp_inputs_rk_rw_bp_raw_bp_week_bp_week {
   const int64_t* data;
   int64_t length;
 } epinow2_lp_inputs_rk_rw_bp_raw_bp_week_bp_week;
+typedef struct epinow2_lp_inputs_rk_gp_noise_spectral_scale_omega2 {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_lp_inputs_rk_gp_noise_spectral_scale_omega2;
+typedef struct epinow2_lp_inputs_rk_gp_noise_PHI {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_lp_inputs_rk_gp_noise_PHI;
+typedef struct epinow2_lp_inputs_rk_delay_components_np_est_starts {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_delay_components_np_est_starts;
+typedef struct epinow2_lp_inputs_rk_delay_components_np_est_stops {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_delay_components_np_est_stops;
+typedef struct epinow2_lp_inputs_rk_delay_components_p_offsets {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_delay_components_p_offsets;
+typedef struct epinow2_lp_inputs_rk_reporting_pmf_comp_lens {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_reporting_pmf_comp_lens;
+typedef struct epinow2_lp_inputs_rk_truncation_cmf_comp_lens {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_truncation_cmf_comp_lens;
+typedef struct epinow2_lp_inputs_rk_reporting_pmf_comp_starts {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_reporting_pmf_comp_starts;
+typedef struct epinow2_lp_inputs_rk_truncation_cmf_comp_starts {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_truncation_cmf_comp_starts;
+typedef struct epinow2_lp_inputs_rk_generation_pmf_comp_starts {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_generation_pmf_comp_starts;
+typedef struct epinow2_lp_inputs_rk_generation_pmf_comp_lens {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_generation_pmf_comp_lens;
+typedef struct epinow2_lp_inputs_rk__ppl_dirichlet_powers_day_of_week_simplex {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk__ppl_dirichlet_powers_day_of_week_simplex;
+typedef struct epinow2_lp_inputs_rk_gp_noise_spectral_scale_frequencies {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_gp_noise_spectral_scale_frequencies;
+typedef struct epinow2_lp_inputs_rk_reporting_pmf_comp_prev_n {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_reporting_pmf_comp_prev_n;
+typedef struct epinow2_lp_inputs_rk_truncation_cmf_comp_prev_n {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_truncation_cmf_comp_prev_n;
+typedef struct epinow2_lp_inputs_rk_generation_pmf_comp_prev_n {
+  const int64_t* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_generation_pmf_comp_prev_n;
+typedef struct epinow2_lp_inputs_rk_gp_noise_spectral_scale_orders {
+  const double* data;
+  int64_t length;
+} epinow2_lp_inputs_rk_gp_noise_spectral_scale_orders;
 typedef struct epinow2_lp_inputs {
   epinow2_lp_inputs_rk_unconstrained rk_unconstrained;
   int64_t rk_R0_length;
@@ -1397,6 +1448,19 @@ typedef struct epinow2_lp_inputs {
   double rk_pop_floor;
   epinow2_lp_inputs_rk_prior_code rk_prior_code;
   epinow2_lp_inputs_rk_prior_gamma_scale rk_prior_gamma_scale;
+  epinow2_lp_inputs_rk_prior_input_delay_np_est_alpha rk_prior_input_delay_np_est_alpha;
+  epinow2_lp_inputs_rk_prior_input_dp_flat_lo rk_prior_input_dp_flat_lo;
+  epinow2_lp_inputs_rk_prior_input_dp_free_mean rk_prior_input_dp_free_mean;
+  epinow2_lp_inputs_rk_prior_input_dp_free_sd rk_prior_input_dp_free_sd;
+  epinow2_lp_inputs_rk_prior_input_dp_pos_mean rk_prior_input_dp_pos_mean;
+  epinow2_lp_inputs_rk_prior_input_dp_pos_sd rk_prior_input_dp_pos_sd;
+  epinow2_lp_inputs_rk_prior_input_params_hi rk_prior_input_params_hi;
+  epinow2_lp_inputs_rk_prior_input_params_lo rk_prior_input_params_lo;
+  epinow2_lp_inputs_rk_prior_input_prior_code rk_prior_input_prior_code;
+  epinow2_lp_inputs_rk_prior_input_prior_gamma_scale rk_prior_input_prior_gamma_scale;
+  epinow2_lp_inputs_rk_prior_input_prior_p1 rk_prior_input_prior_p1;
+  epinow2_lp_inputs_rk_prior_input_prior_p2 rk_prior_input_prior_p2;
+  epinow2_lp_inputs_rk_prior_input_rt_prior_codes rk_prior_input_rt_prior_codes;
   epinow2_lp_inputs_rk_prior_p1 rk_prior_p1;
   epinow2_lp_inputs_rk_prior_p2 rk_prior_p2;
   double rk_reporting_overdispersion;
@@ -1422,9 +1486,46 @@ typedef struct epinow2_lp_inputs {
   epinow2_lp_inputs_rk_gp_noise_spectrum rk_gp_noise_spectrum;
   int64_t rk_gp_noise_weights;
   epinow2_lp_inputs_rk_params_lower rk_params_lower;
+  epinow2_lp_inputs_rk_prior_delay_np_est_alpha rk_prior_delay_np_est_alpha;
+  epinow2_lp_inputs_rk_prior_dp_flat_lo rk_prior_dp_flat_lo;
+  epinow2_lp_inputs_rk_prior_dp_free_mean rk_prior_dp_free_mean;
+  epinow2_lp_inputs_rk_prior_dp_free_sd rk_prior_dp_free_sd;
+  epinow2_lp_inputs_rk_prior_dp_pos_mean rk_prior_dp_pos_mean;
+  epinow2_lp_inputs_rk_prior_dp_pos_sd rk_prior_dp_pos_sd;
+  epinow2_lp_inputs_rk_prior_params_hi rk_prior_params_hi;
+  epinow2_lp_inputs_rk_prior_params_lo rk_prior_params_lo;
+  epinow2_lp_inputs_rk_prior_prior_code rk_prior_prior_code;
+  epinow2_lp_inputs_rk_prior_prior_gamma_scale rk_prior_prior_gamma_scale;
+  epinow2_lp_inputs_rk_prior_prior_p1 rk_prior_prior_p1;
+  epinow2_lp_inputs_rk_prior_prior_p2 rk_prior_prior_p2;
+  epinow2_lp_inputs_rk_prior_rt_prior_codes rk_prior_rt_prior_codes;
   int64_t rk_rw_bp_raw_bp_week_n;
   epinow2_lp_inputs_rk_rw_bp_raw_bp_week_rows rk_rw_bp_raw_bp_week_rows;
   epinow2_lp_inputs_rk_rw_bp_raw_bp_week_bp_week rk_rw_bp_raw_bp_week_bp_week;
+  epinow2_lp_inputs_rk_gp_noise_spectral_scale_omega2 rk_gp_noise_spectral_scale_omega2;
+  epinow2_lp_inputs_rk_gp_noise_PHI rk_gp_noise_PHI;
+  int64_t rk__ppl_last_day_of_week_simplex;
+  epinow2_lp_inputs_rk_delay_components_np_est_starts rk_delay_components_np_est_starts;
+  epinow2_lp_inputs_rk_delay_components_np_est_stops rk_delay_components_np_est_stops;
+  int64_t rk_delay_components_n_comp;
+  epinow2_lp_inputs_rk_delay_components_p_offsets rk_delay_components_p_offsets;
+  int64_t rk_reporting_pmf_out_len;
+  epinow2_lp_inputs_rk_reporting_pmf_comp_lens rk_reporting_pmf_comp_lens;
+  int64_t rk_truncation_cmf_out_len;
+  epinow2_lp_inputs_rk_truncation_cmf_comp_lens rk_truncation_cmf_comp_lens;
+  epinow2_lp_inputs_rk_reporting_pmf_comp_starts rk_reporting_pmf_comp_starts;
+  epinow2_lp_inputs_rk_truncation_cmf_comp_starts rk_truncation_cmf_comp_starts;
+  int64_t rk_generation_pmf_out_len;
+  epinow2_lp_inputs_rk_generation_pmf_comp_starts rk_generation_pmf_comp_starts;
+  epinow2_lp_inputs_rk_generation_pmf_comp_lens rk_generation_pmf_comp_lens;
+  bool rk__ppl_dirichlet_valid_day_of_week_simplex;
+  epinow2_lp_inputs_rk__ppl_dirichlet_powers_day_of_week_simplex rk__ppl_dirichlet_powers_day_of_week_simplex;
+  epinow2_lp_inputs_rk_gp_noise_spectral_scale_frequencies rk_gp_noise_spectral_scale_frequencies;
+  epinow2_lp_inputs_rk_reporting_pmf_comp_prev_n rk_reporting_pmf_comp_prev_n;
+  epinow2_lp_inputs_rk_truncation_cmf_comp_prev_n rk_truncation_cmf_comp_prev_n;
+  epinow2_lp_inputs_rk_generation_pmf_comp_prev_n rk_generation_pmf_comp_prev_n;
+  double rk__ppl_dirichlet_normalizer_day_of_week_simplex;
+  epinow2_lp_inputs_rk_gp_noise_spectral_scale_orders rk_gp_noise_spectral_scale_orders;
 } epinow2_lp_inputs;
 typedef struct epinow2_lp_outputs {
   double rk_sampler;
@@ -1448,10 +1549,10 @@ static rk_cpp_workspace *rk_r_epinow2_lp_workspace(void) {
     return workspace;
 }
 static void rk_r_epinow2_lp_read(SEXP inputs, epinow2_lp_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"unconstrained", "R0_length", "accumulate", "active_idx", "alpha_value", "any_accumulate", "backcalc_days", "backcalc_delay_id", "backcalc_prior", "backcalc_total_days", "bp_prior_sd", "bp_sd_length", "bp_week", "bp_week_fit", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_est_raw_length", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_groups", "delay_params_pos_length", "delay_params_sample", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "fraction_observed", "future_time", "gp_noise_boundary_fit", "gp_noise_kernel_fit", "gp_noise_kernels", "gp_noise_modes_fit", "gp_noise_period_fit", "gp_on", "gp_rho_scale", "gp_stationary", "gp_step", "gp_step_fit", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_guess", "initial_infections_length", "initial_sd", "n_bp_sd", "n_centre", "n_dp", "n_np_values", "n_rt", "obs_family_code", "obs_scale", "obs_weights", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_hi", "params_length", "params_lo", "past_idx", "pop", "pop_floor", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2", "reporting_overdispersion", "rho_value", "rt_centre", "rt_days", "rt_delay_id", "rt_gamma_scale", "rt_half_window", "rt_meanlog", "rt_prior_codes", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "rt_seeding", "seeding_time", "shifted_cases", "use_pop", "week_effect", "R0_lower", "bp_week_fit_levels", "gp_noise.modes", "gp_noise.spectrum", "gp_noise.weights", "params_lower", "rw_bp_raw_bp_week.n", "rw_bp_raw_bp_week.rows", "rw_bp_raw_bp_week_bp_week"};
-    static const int rk_in_order[] = {1, 109, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 110, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 111, 112, 113, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 114, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 115, 116, 117, 105, 106, 0, 107, 108};
-    SEXP rk_in[118];
-    rk_r_inputs(inputs, 118, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_lp");
+    static const char *const rk_in_keys[] = {"unconstrained", "R0_length", "accumulate", "active_idx", "alpha_value", "any_accumulate", "backcalc_days", "backcalc_delay_id", "backcalc_prior", "backcalc_total_days", "bp_prior_sd", "bp_sd_length", "bp_week", "bp_week_fit", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_est_raw_length", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_groups", "delay_params_pos_length", "delay_params_sample", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "fraction_observed", "future_time", "gp_noise_boundary_fit", "gp_noise_kernel_fit", "gp_noise_kernels", "gp_noise_modes_fit", "gp_noise_period_fit", "gp_on", "gp_rho_scale", "gp_stationary", "gp_step", "gp_step_fit", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_guess", "initial_infections_length", "initial_sd", "n_bp_sd", "n_centre", "n_dp", "n_np_values", "n_rt", "obs_family_code", "obs_scale", "obs_weights", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_hi", "params_length", "params_lo", "past_idx", "pop", "pop_floor", "prior_code", "prior_gamma_scale", "prior_input_delay_np_est_alpha", "prior_input_dp_flat_lo", "prior_input_dp_free_mean", "prior_input_dp_free_sd", "prior_input_dp_pos_mean", "prior_input_dp_pos_sd", "prior_input_params_hi", "prior_input_params_lo", "prior_input_prior_code", "prior_input_prior_gamma_scale", "prior_input_prior_p1", "prior_input_prior_p2", "prior_input_rt_prior_codes", "prior_p1", "prior_p2", "reporting_overdispersion", "rho_value", "rt_centre", "rt_days", "rt_delay_id", "rt_gamma_scale", "rt_half_window", "rt_meanlog", "rt_prior_codes", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "rt_seeding", "seeding_time", "shifted_cases", "use_pop", "week_effect", "R0_lower", "bp_week_fit_levels", "gp_noise.modes", "gp_noise.spectrum", "gp_noise.weights", "params_lower", "prior_delay_np_est_alpha", "prior_dp_flat_lo", "prior_dp_free_mean", "prior_dp_free_sd", "prior_dp_pos_mean", "prior_dp_pos_sd", "prior_params_hi", "prior_params_lo", "prior_prior_code", "prior_prior_gamma_scale", "prior_prior_p1", "prior_prior_p2", "prior_rt_prior_codes", "rw_bp_raw_bp_week.n", "rw_bp_raw_bp_week.rows", "rw_bp_raw_bp_week_bp_week", "gp_noise.spectral_scale.omega2", "gp_noise.PHI", "_ppl_last_day_of_week_simplex", "delay_components.np_est_starts", "delay_components.np_est_stops", "delay_components.n_comp", "delay_components.p_offsets", "reporting_pmf.out_len", "reporting_pmf.comp_lens", "truncation_cmf.out_len", "truncation_cmf.comp_lens", "reporting_pmf.comp_starts", "truncation_cmf.comp_starts", "generation_pmf.out_len", "generation_pmf.comp_starts", "generation_pmf.comp_lens", "_ppl_dirichlet_valid_day_of_week_simplex", "_ppl_dirichlet_powers_day_of_week_simplex", "gp_noise.spectral_scale.frequencies", "reporting_pmf.comp_prev_n", "truncation_cmf.comp_prev_n", "generation_pmf.comp_prev_n", "_ppl_dirichlet_normalizer_day_of_week_simplex", "gp_noise.spectral_scale.orders"};
+    static const int rk_in_order[] = {1, 122, 166, 161, 160, 146, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 123, 14, 15, 16, 149, 147, 148, 150, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 159, 165, 158, 157, 145, 124, 162, 144, 167, 125, 126, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 127, 85, 86, 87, 88, 128, 129, 130, 131, 132, 133, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 134, 135, 136, 137, 138, 139, 140, 105, 152, 163, 155, 151, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 141, 142, 143, 118, 119, 154, 164, 156, 153, 0, 120, 121};
+    SEXP rk_in[168];
+    rk_r_inputs(inputs, 168, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_lp");
     a->rk_unconstrained.data = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_lp", &a->rk_unconstrained.length, protections);
     a->rk_R0_length = rk_r_int64(rk_in[1], "R0_length", "epinow2_lp");
     a->rk_accumulate.data = rk_r_int64_vector(rk_in[2], "accumulate", "epinow2_lp", &a->rk_accumulate.length, protections);
@@ -1547,34 +1648,60 @@ static void rk_r_epinow2_lp_read(SEXP inputs, epinow2_lp_inputs *a, int *protect
     a->rk_pop_floor = rk_r_double(rk_in[87], "pop_floor", "epinow2_lp");
     a->rk_prior_code.data = rk_r_int64_vector(rk_in[88], "prior_code", "epinow2_lp", &a->rk_prior_code.length, protections);
     a->rk_prior_gamma_scale.data = rk_r_double_vector(rk_in[89], "prior_gamma_scale", "epinow2_lp", &a->rk_prior_gamma_scale.length, protections);
-    a->rk_prior_p1.data = rk_r_double_vector(rk_in[90], "prior_p1", "epinow2_lp", &a->rk_prior_p1.length, protections);
-    a->rk_prior_p2.data = rk_r_double_vector(rk_in[91], "prior_p2", "epinow2_lp", &a->rk_prior_p2.length, protections);
-    a->rk_reporting_overdispersion = rk_r_double(rk_in[92], "reporting_overdispersion", "epinow2_lp");
-    a->rk_rho_value = rk_r_double(rk_in[93], "rho_value", "epinow2_lp");
-    a->rk_rt_centre = rk_r_int64(rk_in[94], "rt_centre", "epinow2_lp");
-    a->rk_rt_days = rk_r_int64(rk_in[95], "rt_days", "epinow2_lp");
-    a->rk_rt_delay_id = rk_r_int64(rk_in[96], "rt_delay_id", "epinow2_lp");
-    a->rk_rt_gamma_scale = rk_r_double(rk_in[97], "rt_gamma_scale", "epinow2_lp");
-    a->rk_rt_half_window = rk_r_int64(rk_in[98], "rt_half_window", "epinow2_lp");
-    a->rk_rt_meanlog = rk_r_double(rk_in[99], "rt_meanlog", "epinow2_lp");
-    a->rk_rt_prior_codes.data = rk_r_int64_vector(rk_in[100], "rt_prior_codes", "epinow2_lp", &a->rk_rt_prior_codes.length, protections);
-    a->rk_rt_prior_lower = rk_r_double(rk_in[101], "rt_prior_lower", "epinow2_lp");
-    a->rk_rt_prior_upper = rk_r_double(rk_in[102], "rt_prior_upper", "epinow2_lp");
-    a->rk_rt_sdlog = rk_r_double(rk_in[103], "rt_sdlog", "epinow2_lp");
-    a->rk_rt_seeding = rk_r_int64(rk_in[104], "rt_seeding", "epinow2_lp");
-    a->rk_seeding_time = rk_r_int64(rk_in[105], "seeding_time", "epinow2_lp");
-    a->rk_shifted_cases.data = rk_r_double_vector(rk_in[106], "shifted_cases", "epinow2_lp", &a->rk_shifted_cases.length, protections);
-    a->rk_use_pop = rk_r_int64(rk_in[107], "use_pop", "epinow2_lp");
-    a->rk_week_effect = rk_r_int64(rk_in[108], "week_effect", "epinow2_lp");
-    a->rk_R0_lower.data = rk_r_double_vector(rk_in[109], "R0_lower", "epinow2_lp", &a->rk_R0_lower.length, protections);
-    a->rk_bp_week_fit_levels.data = rk_r_int64_vector(rk_in[110], "bp_week_fit_levels", "epinow2_lp", &a->rk_bp_week_fit_levels.length, protections);
-    a->rk_gp_noise_modes.data = rk_r_int64_vector(rk_in[111], "gp_noise.modes", "epinow2_lp", &a->rk_gp_noise_modes.length, protections);
-    a->rk_gp_noise_spectrum.data = rk_r_double_vector(rk_in[112], "gp_noise.spectrum", "epinow2_lp", &a->rk_gp_noise_spectrum.length, protections);
-    a->rk_gp_noise_weights = rk_r_int64(rk_in[113], "gp_noise.weights", "epinow2_lp");
-    a->rk_params_lower.data = rk_r_double_vector(rk_in[114], "params_lower", "epinow2_lp", &a->rk_params_lower.length, protections);
-    a->rk_rw_bp_raw_bp_week_n = rk_r_int64(rk_in[115], "rw_bp_raw_bp_week.n", "epinow2_lp");
+    a->rk_prior_input_delay_np_est_alpha.data = rk_r_double_vector(rk_in[90], "prior_input_delay_np_est_alpha", "epinow2_lp", &a->rk_prior_input_delay_np_est_alpha.length, protections);
+    a->rk_prior_input_dp_flat_lo.data = rk_r_double_vector(rk_in[91], "prior_input_dp_flat_lo", "epinow2_lp", &a->rk_prior_input_dp_flat_lo.length, protections);
+    a->rk_prior_input_dp_free_mean.data = rk_r_double_vector(rk_in[92], "prior_input_dp_free_mean", "epinow2_lp", &a->rk_prior_input_dp_free_mean.length, protections);
+    a->rk_prior_input_dp_free_sd.data = rk_r_double_vector(rk_in[93], "prior_input_dp_free_sd", "epinow2_lp", &a->rk_prior_input_dp_free_sd.length, protections);
+    a->rk_prior_input_dp_pos_mean.data = rk_r_double_vector(rk_in[94], "prior_input_dp_pos_mean", "epinow2_lp", &a->rk_prior_input_dp_pos_mean.length, protections);
+    a->rk_prior_input_dp_pos_sd.data = rk_r_double_vector(rk_in[95], "prior_input_dp_pos_sd", "epinow2_lp", &a->rk_prior_input_dp_pos_sd.length, protections);
+    a->rk_prior_input_params_hi.data = rk_r_double_vector(rk_in[96], "prior_input_params_hi", "epinow2_lp", &a->rk_prior_input_params_hi.length, protections);
+    a->rk_prior_input_params_lo.data = rk_r_double_vector(rk_in[97], "prior_input_params_lo", "epinow2_lp", &a->rk_prior_input_params_lo.length, protections);
+    a->rk_prior_input_prior_code.data = rk_r_int64_vector(rk_in[98], "prior_input_prior_code", "epinow2_lp", &a->rk_prior_input_prior_code.length, protections);
+    a->rk_prior_input_prior_gamma_scale.data = rk_r_double_vector(rk_in[99], "prior_input_prior_gamma_scale", "epinow2_lp", &a->rk_prior_input_prior_gamma_scale.length, protections);
+    a->rk_prior_input_prior_p1.data = rk_r_double_vector(rk_in[100], "prior_input_prior_p1", "epinow2_lp", &a->rk_prior_input_prior_p1.length, protections);
+    a->rk_prior_input_prior_p2.data = rk_r_double_vector(rk_in[101], "prior_input_prior_p2", "epinow2_lp", &a->rk_prior_input_prior_p2.length, protections);
+    a->rk_prior_input_rt_prior_codes.data = rk_r_int64_vector(rk_in[102], "prior_input_rt_prior_codes", "epinow2_lp", &a->rk_prior_input_rt_prior_codes.length, protections);
+    a->rk_prior_p1.data = rk_r_double_vector(rk_in[103], "prior_p1", "epinow2_lp", &a->rk_prior_p1.length, protections);
+    a->rk_prior_p2.data = rk_r_double_vector(rk_in[104], "prior_p2", "epinow2_lp", &a->rk_prior_p2.length, protections);
+    a->rk_reporting_overdispersion = rk_r_double(rk_in[105], "reporting_overdispersion", "epinow2_lp");
+    a->rk_rho_value = rk_r_double(rk_in[106], "rho_value", "epinow2_lp");
+    a->rk_rt_centre = rk_r_int64(rk_in[107], "rt_centre", "epinow2_lp");
+    a->rk_rt_days = rk_r_int64(rk_in[108], "rt_days", "epinow2_lp");
+    a->rk_rt_delay_id = rk_r_int64(rk_in[109], "rt_delay_id", "epinow2_lp");
+    a->rk_rt_gamma_scale = rk_r_double(rk_in[110], "rt_gamma_scale", "epinow2_lp");
+    a->rk_rt_half_window = rk_r_int64(rk_in[111], "rt_half_window", "epinow2_lp");
+    a->rk_rt_meanlog = rk_r_double(rk_in[112], "rt_meanlog", "epinow2_lp");
+    a->rk_rt_prior_codes.data = rk_r_int64_vector(rk_in[113], "rt_prior_codes", "epinow2_lp", &a->rk_rt_prior_codes.length, protections);
+    a->rk_rt_prior_lower = rk_r_double(rk_in[114], "rt_prior_lower", "epinow2_lp");
+    a->rk_rt_prior_upper = rk_r_double(rk_in[115], "rt_prior_upper", "epinow2_lp");
+    a->rk_rt_sdlog = rk_r_double(rk_in[116], "rt_sdlog", "epinow2_lp");
+    a->rk_rt_seeding = rk_r_int64(rk_in[117], "rt_seeding", "epinow2_lp");
+    a->rk_seeding_time = rk_r_int64(rk_in[118], "seeding_time", "epinow2_lp");
+    a->rk_shifted_cases.data = rk_r_double_vector(rk_in[119], "shifted_cases", "epinow2_lp", &a->rk_shifted_cases.length, protections);
+    a->rk_use_pop = rk_r_int64(rk_in[120], "use_pop", "epinow2_lp");
+    a->rk_week_effect = rk_r_int64(rk_in[121], "week_effect", "epinow2_lp");
+    a->rk_R0_lower.data = rk_r_double_vector(rk_in[122], "R0_lower", "epinow2_lp", &a->rk_R0_lower.length, protections);
+    a->rk_bp_week_fit_levels.data = rk_r_int64_vector(rk_in[123], "bp_week_fit_levels", "epinow2_lp", &a->rk_bp_week_fit_levels.length, protections);
+    a->rk_gp_noise_modes.data = rk_r_int64_vector(rk_in[124], "gp_noise.modes", "epinow2_lp", &a->rk_gp_noise_modes.length, protections);
+    a->rk_gp_noise_spectrum.data = rk_r_double_vector(rk_in[125], "gp_noise.spectrum", "epinow2_lp", &a->rk_gp_noise_spectrum.length, protections);
+    a->rk_gp_noise_weights = rk_r_int64(rk_in[126], "gp_noise.weights", "epinow2_lp");
+    a->rk_params_lower.data = rk_r_double_vector(rk_in[127], "params_lower", "epinow2_lp", &a->rk_params_lower.length, protections);
+    a->rk_prior_delay_np_est_alpha.data = rk_r_double_vector(rk_in[128], "prior_delay_np_est_alpha", "epinow2_lp", &a->rk_prior_delay_np_est_alpha.length, protections);
+    a->rk_prior_dp_flat_lo.data = rk_r_double_vector(rk_in[129], "prior_dp_flat_lo", "epinow2_lp", &a->rk_prior_dp_flat_lo.length, protections);
+    a->rk_prior_dp_free_mean.data = rk_r_double_vector(rk_in[130], "prior_dp_free_mean", "epinow2_lp", &a->rk_prior_dp_free_mean.length, protections);
+    a->rk_prior_dp_free_sd.data = rk_r_double_vector(rk_in[131], "prior_dp_free_sd", "epinow2_lp", &a->rk_prior_dp_free_sd.length, protections);
+    a->rk_prior_dp_pos_mean.data = rk_r_double_vector(rk_in[132], "prior_dp_pos_mean", "epinow2_lp", &a->rk_prior_dp_pos_mean.length, protections);
+    a->rk_prior_dp_pos_sd.data = rk_r_double_vector(rk_in[133], "prior_dp_pos_sd", "epinow2_lp", &a->rk_prior_dp_pos_sd.length, protections);
+    a->rk_prior_params_hi.data = rk_r_double_vector(rk_in[134], "prior_params_hi", "epinow2_lp", &a->rk_prior_params_hi.length, protections);
+    a->rk_prior_params_lo.data = rk_r_double_vector(rk_in[135], "prior_params_lo", "epinow2_lp", &a->rk_prior_params_lo.length, protections);
+    a->rk_prior_prior_code.data = rk_r_int64_vector(rk_in[136], "prior_prior_code", "epinow2_lp", &a->rk_prior_prior_code.length, protections);
+    a->rk_prior_prior_gamma_scale.data = rk_r_double_vector(rk_in[137], "prior_prior_gamma_scale", "epinow2_lp", &a->rk_prior_prior_gamma_scale.length, protections);
+    a->rk_prior_prior_p1.data = rk_r_double_vector(rk_in[138], "prior_prior_p1", "epinow2_lp", &a->rk_prior_prior_p1.length, protections);
+    a->rk_prior_prior_p2.data = rk_r_double_vector(rk_in[139], "prior_prior_p2", "epinow2_lp", &a->rk_prior_prior_p2.length, protections);
+    a->rk_prior_rt_prior_codes.data = rk_r_int64_vector(rk_in[140], "prior_rt_prior_codes", "epinow2_lp", &a->rk_prior_rt_prior_codes.length, protections);
+    a->rk_rw_bp_raw_bp_week_n = rk_r_int64(rk_in[141], "rw_bp_raw_bp_week.n", "epinow2_lp");
     {
-        SEXP rk_nested_value_4 = rk_in[116];
+        SEXP rk_nested_value_4 = rk_in[142];
         if (TYPEOF(rk_nested_value_4) != VECSXP) Rf_error("%s: input '%s' must be a list of numerical elements", "epinow2_lp", "rw_bp_raw_bp_week.rows");
         int64_t rk_nested_count_4 = rk_r_length(rk_nested_value_4, sizeof(epinow2_lp_inputs_rk_rw_bp_raw_bp_week_rows_element), "rw_bp_raw_bp_week.rows", "epinow2_lp");
         a->rk_rw_bp_raw_bp_week_rows.length = rk_nested_count_4;
@@ -1584,7 +1711,41 @@ static void rk_r_epinow2_lp_read(SEXP inputs, epinow2_lp_inputs *a, int *protect
             rk_nested_data_4[rk_nested_index_4].data = rk_r_int64_vector(VECTOR_ELT(rk_nested_value_4, rk_nested_index_4), "rw_bp_raw_bp_week.rows[]", "epinow2_lp", &rk_nested_data_4[rk_nested_index_4].length, protections);
         }
     }
-    a->rk_rw_bp_raw_bp_week_bp_week.data = rk_r_int64_vector(rk_in[117], "rw_bp_raw_bp_week_bp_week", "epinow2_lp", &a->rk_rw_bp_raw_bp_week_bp_week.length, protections);
+    a->rk_rw_bp_raw_bp_week_bp_week.data = rk_r_int64_vector(rk_in[143], "rw_bp_raw_bp_week_bp_week", "epinow2_lp", &a->rk_rw_bp_raw_bp_week_bp_week.length, protections);
+    {
+        SEXP rk_m = rk_in[144];
+        int64_t rk_n = 0;
+        rk_r_matrix(rk_m, "gp_noise.spectral_scale.omega2", "epinow2_lp", &a->rk_gp_noise_spectral_scale_omega2.rows, &a->rk_gp_noise_spectral_scale_omega2.cols);
+        a->rk_gp_noise_spectral_scale_omega2.data = rk_r_double_vector(rk_m, "gp_noise.spectral_scale.omega2", "epinow2_lp", &rk_n, protections);
+    }
+    {
+        SEXP rk_m = rk_in[145];
+        int64_t rk_n = 0;
+        rk_r_matrix(rk_m, "gp_noise.PHI", "epinow2_lp", &a->rk_gp_noise_PHI.rows, &a->rk_gp_noise_PHI.cols);
+        a->rk_gp_noise_PHI.data = rk_r_double_vector(rk_m, "gp_noise.PHI", "epinow2_lp", &rk_n, protections);
+    }
+    a->rk__ppl_last_day_of_week_simplex = rk_r_int64(rk_in[146], "_ppl_last_day_of_week_simplex", "epinow2_lp");
+    a->rk_delay_components_np_est_starts.data = rk_r_int64_vector(rk_in[147], "delay_components.np_est_starts", "epinow2_lp", &a->rk_delay_components_np_est_starts.length, protections);
+    a->rk_delay_components_np_est_stops.data = rk_r_int64_vector(rk_in[148], "delay_components.np_est_stops", "epinow2_lp", &a->rk_delay_components_np_est_stops.length, protections);
+    a->rk_delay_components_n_comp = rk_r_int64(rk_in[149], "delay_components.n_comp", "epinow2_lp");
+    a->rk_delay_components_p_offsets.data = rk_r_int64_vector(rk_in[150], "delay_components.p_offsets", "epinow2_lp", &a->rk_delay_components_p_offsets.length, protections);
+    a->rk_reporting_pmf_out_len = rk_r_int64(rk_in[151], "reporting_pmf.out_len", "epinow2_lp");
+    a->rk_reporting_pmf_comp_lens.data = rk_r_int64_vector(rk_in[152], "reporting_pmf.comp_lens", "epinow2_lp", &a->rk_reporting_pmf_comp_lens.length, protections);
+    a->rk_truncation_cmf_out_len = rk_r_int64(rk_in[153], "truncation_cmf.out_len", "epinow2_lp");
+    a->rk_truncation_cmf_comp_lens.data = rk_r_int64_vector(rk_in[154], "truncation_cmf.comp_lens", "epinow2_lp", &a->rk_truncation_cmf_comp_lens.length, protections);
+    a->rk_reporting_pmf_comp_starts.data = rk_r_int64_vector(rk_in[155], "reporting_pmf.comp_starts", "epinow2_lp", &a->rk_reporting_pmf_comp_starts.length, protections);
+    a->rk_truncation_cmf_comp_starts.data = rk_r_int64_vector(rk_in[156], "truncation_cmf.comp_starts", "epinow2_lp", &a->rk_truncation_cmf_comp_starts.length, protections);
+    a->rk_generation_pmf_out_len = rk_r_int64(rk_in[157], "generation_pmf.out_len", "epinow2_lp");
+    a->rk_generation_pmf_comp_starts.data = rk_r_int64_vector(rk_in[158], "generation_pmf.comp_starts", "epinow2_lp", &a->rk_generation_pmf_comp_starts.length, protections);
+    a->rk_generation_pmf_comp_lens.data = rk_r_int64_vector(rk_in[159], "generation_pmf.comp_lens", "epinow2_lp", &a->rk_generation_pmf_comp_lens.length, protections);
+    a->rk__ppl_dirichlet_valid_day_of_week_simplex = rk_r_bool(rk_in[160], "_ppl_dirichlet_valid_day_of_week_simplex", "epinow2_lp");
+    a->rk__ppl_dirichlet_powers_day_of_week_simplex.data = rk_r_double_vector(rk_in[161], "_ppl_dirichlet_powers_day_of_week_simplex", "epinow2_lp", &a->rk__ppl_dirichlet_powers_day_of_week_simplex.length, protections);
+    a->rk_gp_noise_spectral_scale_frequencies.data = rk_r_double_vector(rk_in[162], "gp_noise.spectral_scale.frequencies", "epinow2_lp", &a->rk_gp_noise_spectral_scale_frequencies.length, protections);
+    a->rk_reporting_pmf_comp_prev_n.data = rk_r_int64_vector(rk_in[163], "reporting_pmf.comp_prev_n", "epinow2_lp", &a->rk_reporting_pmf_comp_prev_n.length, protections);
+    a->rk_truncation_cmf_comp_prev_n.data = rk_r_int64_vector(rk_in[164], "truncation_cmf.comp_prev_n", "epinow2_lp", &a->rk_truncation_cmf_comp_prev_n.length, protections);
+    a->rk_generation_pmf_comp_prev_n.data = rk_r_int64_vector(rk_in[165], "generation_pmf.comp_prev_n", "epinow2_lp", &a->rk_generation_pmf_comp_prev_n.length, protections);
+    a->rk__ppl_dirichlet_normalizer_day_of_week_simplex = rk_r_double(rk_in[166], "_ppl_dirichlet_normalizer_day_of_week_simplex", "epinow2_lp");
+    a->rk_gp_noise_spectral_scale_orders.data = rk_r_double_vector(rk_in[167], "gp_noise.spectral_scale.orders", "epinow2_lp", &a->rk_gp_noise_spectral_scale_orders.length, protections);
 }
 static int64_t rk_r_epinow2_lp_sizes[1];
 static int rk_r_epinow2_lp_sized = 1;
@@ -1619,8 +1780,8 @@ SEXP rk_r_epinow2_lp(SEXP inputs) {
     rk_r_epinow2_lp_measure(&rk_r_record_out, rk_r_epinow2_lp_sizes);
     rk_r_epinow2_lp_sized = 1;
     (void)rk_keep;
-    SEXP rk_v177 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_sampler)); ++protections;
-    SEXP result = rk_v177;
+    SEXP rk_v237 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk_sampler)); ++protections;
+    SEXP result = rk_v237;
     UNPROTECT(protections);
     return result;
 }
@@ -1663,10 +1824,6 @@ typedef struct epinow2_data_inputs_rk_bp_week {
   const int64_t* data;
   int64_t length;
 } epinow2_data_inputs_rk_bp_week;
-typedef struct epinow2_data_inputs_rk_bp_week_fit {
-  const int64_t* data;
-  int64_t length;
-} epinow2_data_inputs_rk_bp_week_fit;
 typedef struct epinow2_data_inputs_rk_case_times {
   const int64_t* data;
   int64_t length;
@@ -1783,35 +1940,10 @@ typedef struct epinow2_data_inputs_rk_dp_pos_sd {
   const double* data;
   int64_t length;
 } epinow2_data_inputs_rk_dp_pos_sd;
-typedef struct epinow2_data_inputs_rk_gp_noise_boundary_fit {
-  const double* data;
-  int64_t length;
-} epinow2_data_inputs_rk_gp_noise_boundary_fit;
-typedef struct epinow2_data_inputs_rk_gp_noise_kernel_fit {
-  const int64_t* data;
-  int64_t length;
-} epinow2_data_inputs_rk_gp_noise_kernel_fit;
-typedef struct epinow2_data_inputs_rk_gp_noise_kernels {
-  const double* data;
-  int64_t rows;
-  int64_t cols;
-} epinow2_data_inputs_rk_gp_noise_kernels;
-typedef struct epinow2_data_inputs_rk_gp_noise_modes_fit {
-  const int64_t* data;
-  int64_t length;
-} epinow2_data_inputs_rk_gp_noise_modes_fit;
-typedef struct epinow2_data_inputs_rk_gp_noise_period_fit {
-  const double* data;
-  int64_t length;
-} epinow2_data_inputs_rk_gp_noise_period_fit;
 typedef struct epinow2_data_inputs_rk_gp_step {
   const double* data;
   int64_t length;
 } epinow2_data_inputs_rk_gp_step;
-typedef struct epinow2_data_inputs_rk_gp_step_fit {
-  const double* data;
-  int64_t length;
-} epinow2_data_inputs_rk_gp_step_fit;
 typedef struct epinow2_data_inputs_rk_obs_weights {
   const double* data;
   int64_t length;
@@ -1853,7 +1985,6 @@ typedef struct epinow2_data_inputs_rk_shifted_cases {
   int64_t length;
 } epinow2_data_inputs_rk_shifted_cases;
 typedef struct epinow2_data_inputs {
-  int64_t rk_R0_length;
   epinow2_data_inputs_rk_accumulate rk_accumulate;
   epinow2_data_inputs_rk_active_idx rk_active_idx;
   double rk_alpha_value;
@@ -1863,9 +1994,7 @@ typedef struct epinow2_data_inputs {
   int64_t rk_backcalc_prior;
   int64_t rk_backcalc_total_days;
   double rk_bp_prior_sd;
-  int64_t rk_bp_sd_length;
   epinow2_data_inputs_rk_bp_week rk_bp_week;
-  epinow2_data_inputs_rk_bp_week_fit rk_bp_week_fit;
   epinow2_data_inputs_rk_case_times rk_case_times;
   epinow2_data_inputs_rk_cases rk_cases;
   epinow2_data_inputs_rk_day_of_week rk_day_of_week;
@@ -1876,14 +2005,9 @@ typedef struct epinow2_data_inputs {
   epinow2_data_inputs_rk_delay_np_est_alpha rk_delay_np_est_alpha;
   epinow2_data_inputs_rk_delay_np_est_groups rk_delay_np_est_groups;
   epinow2_data_inputs_rk_delay_np_est_pos rk_delay_np_est_pos;
-  int64_t rk_delay_np_est_raw_length;
   epinow2_data_inputs_rk_delay_np_pmf rk_delay_np_pmf;
   epinow2_data_inputs_rk_delay_np_pmf_groups rk_delay_np_pmf_groups;
-  int64_t rk_delay_params_bvn_z_length;
-  int64_t rk_delay_params_flat_length;
-  int64_t rk_delay_params_free_length;
   epinow2_data_inputs_rk_delay_params_groups rk_delay_params_groups;
-  int64_t rk_delay_params_pos_length;
   epinow2_data_inputs_rk_delay_params_sample rk_delay_params_sample;
   epinow2_data_inputs_rk_delay_shift rk_delay_shift;
   epinow2_data_inputs_rk_delay_types_groups rk_delay_types_groups;
@@ -1904,27 +2028,30 @@ typedef struct epinow2_data_inputs {
   epinow2_data_inputs_rk_dp_pos_sd rk_dp_pos_sd;
   double rk_fraction_observed;
   int64_t rk_future_time;
-  epinow2_data_inputs_rk_gp_noise_boundary_fit rk_gp_noise_boundary_fit;
-  epinow2_data_inputs_rk_gp_noise_kernel_fit rk_gp_noise_kernel_fit;
-  epinow2_data_inputs_rk_gp_noise_kernels rk_gp_noise_kernels;
-  epinow2_data_inputs_rk_gp_noise_modes_fit rk_gp_noise_modes_fit;
-  epinow2_data_inputs_rk_gp_noise_period_fit rk_gp_noise_period_fit;
+  double rk_gp_L;
+  int64_t rk_gp_code;
+  int64_t rk_gp_k;
   bool rk_gp_on;
+  double rk_gp_period;
   double rk_gp_rho_scale;
   bool rk_gp_stationary;
   epinow2_data_inputs_rk_gp_step rk_gp_step;
-  epinow2_data_inputs_rk_gp_step_fit rk_gp_step_fit;
   int64_t rk_growth_max_steps;
   int64_t rk_growth_method;
   double rk_growth_tolerance;
   bool rk_initial_as_scale;
   double rk_initial_guess;
-  int64_t rk_initial_infections_length;
   double rk_initial_sd;
   int64_t rk_n_bp_sd;
   int64_t rk_n_centre;
   int64_t rk_n_dp;
+  int64_t rk_n_dp_bvn;
+  int64_t rk_n_dp_flat;
+  int64_t rk_n_dp_free;
+  int64_t rk_n_dp_pos;
+  int64_t rk_n_np_est;
   int64_t rk_n_np_values;
+  int64_t rk_n_params;
   int64_t rk_n_rt;
   int64_t rk_obs_family_code;
   bool rk_obs_scale;
@@ -1935,7 +2062,6 @@ typedef struct epinow2_data_inputs {
   int64_t rk_param_id_pop;
   int64_t rk_param_id_rho;
   epinow2_data_inputs_rk_params_hi rk_params_hi;
-  int64_t rk_params_length;
   epinow2_data_inputs_rk_params_lo rk_params_lo;
   epinow2_data_inputs_rk_past_idx rk_past_idx;
   double rk_pop;
@@ -1962,6 +2088,107 @@ typedef struct epinow2_data_inputs {
   int64_t rk_use_pop;
   int64_t rk_week_effect;
 } epinow2_data_inputs;
+typedef struct epinow2_data_outputs_rk_bp_week_fit {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_bp_week_fit;
+typedef struct epinow2_data_outputs_rk_gp_noise_boundary_fit {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_gp_noise_boundary_fit;
+typedef struct epinow2_data_outputs_rk_gp_noise_kernel_fit {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_gp_noise_kernel_fit;
+typedef struct epinow2_data_outputs_rk_gp_noise_kernels {
+  double* data;
+  int64_t capacity;
+  int64_t rows;
+  int64_t cols;
+} epinow2_data_outputs_rk_gp_noise_kernels;
+typedef struct epinow2_data_outputs_rk_gp_noise_modes_fit {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_gp_noise_modes_fit;
+typedef struct epinow2_data_outputs_rk_gp_noise_period_fit {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_gp_noise_period_fit;
+typedef struct epinow2_data_outputs_rk_gp_step_fit {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_gp_step_fit;
+typedef struct epinow2_data_outputs_rk_prior_input_delay_np_est_alpha {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_input_delay_np_est_alpha;
+typedef struct epinow2_data_outputs_rk_prior_input_dp_flat_lo {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_input_dp_flat_lo;
+typedef struct epinow2_data_outputs_rk_prior_input_dp_free_mean {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_input_dp_free_mean;
+typedef struct epinow2_data_outputs_rk_prior_input_dp_free_sd {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_input_dp_free_sd;
+typedef struct epinow2_data_outputs_rk_prior_input_dp_pos_mean {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_input_dp_pos_mean;
+typedef struct epinow2_data_outputs_rk_prior_input_dp_pos_sd {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_input_dp_pos_sd;
+typedef struct epinow2_data_outputs_rk_prior_input_params_hi {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_input_params_hi;
+typedef struct epinow2_data_outputs_rk_prior_input_params_lo {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_input_params_lo;
+typedef struct epinow2_data_outputs_rk_prior_input_prior_code {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_input_prior_code;
+typedef struct epinow2_data_outputs_rk_prior_input_prior_gamma_scale {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_input_prior_gamma_scale;
+typedef struct epinow2_data_outputs_rk_prior_input_prior_p1 {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_input_prior_p1;
+typedef struct epinow2_data_outputs_rk_prior_input_prior_p2 {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_input_prior_p2;
+typedef struct epinow2_data_outputs_rk_prior_input_rt_prior_codes {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_input_rt_prior_codes;
 typedef struct epinow2_data_outputs_rk_R0_lower {
   double* data;
   int64_t capacity;
@@ -1987,6 +2214,71 @@ typedef struct epinow2_data_outputs_rk_params_lower {
   int64_t capacity;
   int64_t length;
 } epinow2_data_outputs_rk_params_lower;
+typedef struct epinow2_data_outputs_rk_prior_delay_np_est_alpha {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_delay_np_est_alpha;
+typedef struct epinow2_data_outputs_rk_prior_dp_flat_lo {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_dp_flat_lo;
+typedef struct epinow2_data_outputs_rk_prior_dp_free_mean {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_dp_free_mean;
+typedef struct epinow2_data_outputs_rk_prior_dp_free_sd {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_dp_free_sd;
+typedef struct epinow2_data_outputs_rk_prior_dp_pos_mean {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_dp_pos_mean;
+typedef struct epinow2_data_outputs_rk_prior_dp_pos_sd {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_dp_pos_sd;
+typedef struct epinow2_data_outputs_rk_prior_params_hi {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_params_hi;
+typedef struct epinow2_data_outputs_rk_prior_params_lo {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_params_lo;
+typedef struct epinow2_data_outputs_rk_prior_prior_code {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_prior_code;
+typedef struct epinow2_data_outputs_rk_prior_prior_gamma_scale {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_prior_gamma_scale;
+typedef struct epinow2_data_outputs_rk_prior_prior_p1 {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_prior_p1;
+typedef struct epinow2_data_outputs_rk_prior_prior_p2 {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_prior_p2;
+typedef struct epinow2_data_outputs_rk_prior_rt_prior_codes {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_prior_rt_prior_codes;
 typedef struct epinow2_data_outputs_rk_rw_bp_raw_bp_week_rows_element {
   const int64_t* data;
   int64_t length;
@@ -2002,16 +2294,169 @@ typedef struct epinow2_data_outputs_rk_rw_bp_raw_bp_week_bp_week {
   int64_t capacity;
   int64_t length;
 } epinow2_data_outputs_rk_rw_bp_raw_bp_week_bp_week;
+typedef struct epinow2_data_outputs_rk_gp_noise_spectral_scale_omega2 {
+  double* data;
+  int64_t capacity;
+  int64_t rows;
+  int64_t cols;
+} epinow2_data_outputs_rk_gp_noise_spectral_scale_omega2;
+typedef struct epinow2_data_outputs_rk_gp_noise_PHI {
+  double* data;
+  int64_t capacity;
+  int64_t rows;
+  int64_t cols;
+} epinow2_data_outputs_rk_gp_noise_PHI;
+typedef struct epinow2_data_outputs_rk_delay_components_np_est_starts {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_delay_components_np_est_starts;
+typedef struct epinow2_data_outputs_rk_delay_components_np_est_stops {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_delay_components_np_est_stops;
+typedef struct epinow2_data_outputs_rk_delay_components_p_offsets {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_delay_components_p_offsets;
+typedef struct epinow2_data_outputs_rk_reporting_pmf_comp_lens {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_reporting_pmf_comp_lens;
+typedef struct epinow2_data_outputs_rk_truncation_cmf_comp_lens {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_truncation_cmf_comp_lens;
+typedef struct epinow2_data_outputs_rk_reporting_pmf_comp_starts {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_reporting_pmf_comp_starts;
+typedef struct epinow2_data_outputs_rk_truncation_cmf_comp_starts {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_truncation_cmf_comp_starts;
+typedef struct epinow2_data_outputs_rk_generation_pmf_comp_starts {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_generation_pmf_comp_starts;
+typedef struct epinow2_data_outputs_rk_generation_pmf_comp_lens {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_generation_pmf_comp_lens;
+typedef struct epinow2_data_outputs_rk__ppl_dirichlet_powers_day_of_week_simplex {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk__ppl_dirichlet_powers_day_of_week_simplex;
+typedef struct epinow2_data_outputs_rk_gp_noise_spectral_scale_frequencies {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_gp_noise_spectral_scale_frequencies;
+typedef struct epinow2_data_outputs_rk_reporting_pmf_comp_prev_n {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_reporting_pmf_comp_prev_n;
+typedef struct epinow2_data_outputs_rk_truncation_cmf_comp_prev_n {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_truncation_cmf_comp_prev_n;
+typedef struct epinow2_data_outputs_rk_generation_pmf_comp_prev_n {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_generation_pmf_comp_prev_n;
+typedef struct epinow2_data_outputs_rk_gp_noise_spectral_scale_orders {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_data_outputs_rk_gp_noise_spectral_scale_orders;
 typedef struct epinow2_data_outputs {
+  int64_t rk_R0_length;
+  int64_t rk_bp_sd_length;
+  epinow2_data_outputs_rk_bp_week_fit rk_bp_week_fit;
+  int64_t rk_delay_np_est_raw_length;
+  int64_t rk_delay_params_bvn_z_length;
+  int64_t rk_delay_params_flat_length;
+  int64_t rk_delay_params_free_length;
+  int64_t rk_delay_params_pos_length;
+  epinow2_data_outputs_rk_gp_noise_boundary_fit rk_gp_noise_boundary_fit;
+  epinow2_data_outputs_rk_gp_noise_kernel_fit rk_gp_noise_kernel_fit;
+  epinow2_data_outputs_rk_gp_noise_kernels rk_gp_noise_kernels;
+  epinow2_data_outputs_rk_gp_noise_modes_fit rk_gp_noise_modes_fit;
+  epinow2_data_outputs_rk_gp_noise_period_fit rk_gp_noise_period_fit;
+  epinow2_data_outputs_rk_gp_step_fit rk_gp_step_fit;
+  int64_t rk_initial_infections_length;
+  int64_t rk_params_length;
+  epinow2_data_outputs_rk_prior_input_delay_np_est_alpha rk_prior_input_delay_np_est_alpha;
+  epinow2_data_outputs_rk_prior_input_dp_flat_lo rk_prior_input_dp_flat_lo;
+  epinow2_data_outputs_rk_prior_input_dp_free_mean rk_prior_input_dp_free_mean;
+  epinow2_data_outputs_rk_prior_input_dp_free_sd rk_prior_input_dp_free_sd;
+  epinow2_data_outputs_rk_prior_input_dp_pos_mean rk_prior_input_dp_pos_mean;
+  epinow2_data_outputs_rk_prior_input_dp_pos_sd rk_prior_input_dp_pos_sd;
+  epinow2_data_outputs_rk_prior_input_params_hi rk_prior_input_params_hi;
+  epinow2_data_outputs_rk_prior_input_params_lo rk_prior_input_params_lo;
+  epinow2_data_outputs_rk_prior_input_prior_code rk_prior_input_prior_code;
+  epinow2_data_outputs_rk_prior_input_prior_gamma_scale rk_prior_input_prior_gamma_scale;
+  epinow2_data_outputs_rk_prior_input_prior_p1 rk_prior_input_prior_p1;
+  epinow2_data_outputs_rk_prior_input_prior_p2 rk_prior_input_prior_p2;
+  epinow2_data_outputs_rk_prior_input_rt_prior_codes rk_prior_input_rt_prior_codes;
   epinow2_data_outputs_rk_R0_lower rk_R0_lower;
   epinow2_data_outputs_rk_bp_week_fit_levels rk_bp_week_fit_levels;
   epinow2_data_outputs_rk_gp_noise_modes rk_gp_noise_modes;
   epinow2_data_outputs_rk_gp_noise_spectrum rk_gp_noise_spectrum;
   int64_t rk_gp_noise_weights;
   epinow2_data_outputs_rk_params_lower rk_params_lower;
+  epinow2_data_outputs_rk_prior_delay_np_est_alpha rk_prior_delay_np_est_alpha;
+  epinow2_data_outputs_rk_prior_dp_flat_lo rk_prior_dp_flat_lo;
+  epinow2_data_outputs_rk_prior_dp_free_mean rk_prior_dp_free_mean;
+  epinow2_data_outputs_rk_prior_dp_free_sd rk_prior_dp_free_sd;
+  epinow2_data_outputs_rk_prior_dp_pos_mean rk_prior_dp_pos_mean;
+  epinow2_data_outputs_rk_prior_dp_pos_sd rk_prior_dp_pos_sd;
+  epinow2_data_outputs_rk_prior_params_hi rk_prior_params_hi;
+  epinow2_data_outputs_rk_prior_params_lo rk_prior_params_lo;
+  epinow2_data_outputs_rk_prior_prior_code rk_prior_prior_code;
+  epinow2_data_outputs_rk_prior_prior_gamma_scale rk_prior_prior_gamma_scale;
+  epinow2_data_outputs_rk_prior_prior_p1 rk_prior_prior_p1;
+  epinow2_data_outputs_rk_prior_prior_p2 rk_prior_prior_p2;
+  epinow2_data_outputs_rk_prior_rt_prior_codes rk_prior_rt_prior_codes;
   int64_t rk_rw_bp_raw_bp_week_n;
   epinow2_data_outputs_rk_rw_bp_raw_bp_week_rows rk_rw_bp_raw_bp_week_rows;
   epinow2_data_outputs_rk_rw_bp_raw_bp_week_bp_week rk_rw_bp_raw_bp_week_bp_week;
+  epinow2_data_outputs_rk_gp_noise_spectral_scale_omega2 rk_gp_noise_spectral_scale_omega2;
+  epinow2_data_outputs_rk_gp_noise_PHI rk_gp_noise_PHI;
+  int64_t rk__ppl_last_day_of_week_simplex;
+  epinow2_data_outputs_rk_delay_components_np_est_starts rk_delay_components_np_est_starts;
+  epinow2_data_outputs_rk_delay_components_np_est_stops rk_delay_components_np_est_stops;
+  int64_t rk_delay_components_n_comp;
+  epinow2_data_outputs_rk_delay_components_p_offsets rk_delay_components_p_offsets;
+  int64_t rk_reporting_pmf_out_len;
+  epinow2_data_outputs_rk_reporting_pmf_comp_lens rk_reporting_pmf_comp_lens;
+  int64_t rk_truncation_cmf_out_len;
+  epinow2_data_outputs_rk_truncation_cmf_comp_lens rk_truncation_cmf_comp_lens;
+  epinow2_data_outputs_rk_reporting_pmf_comp_starts rk_reporting_pmf_comp_starts;
+  epinow2_data_outputs_rk_truncation_cmf_comp_starts rk_truncation_cmf_comp_starts;
+  int64_t rk_generation_pmf_out_len;
+  epinow2_data_outputs_rk_generation_pmf_comp_starts rk_generation_pmf_comp_starts;
+  epinow2_data_outputs_rk_generation_pmf_comp_lens rk_generation_pmf_comp_lens;
+  bool rk__ppl_dirichlet_valid_day_of_week_simplex;
+  epinow2_data_outputs_rk__ppl_dirichlet_powers_day_of_week_simplex rk__ppl_dirichlet_powers_day_of_week_simplex;
+  epinow2_data_outputs_rk_gp_noise_spectral_scale_frequencies rk_gp_noise_spectral_scale_frequencies;
+  epinow2_data_outputs_rk_reporting_pmf_comp_prev_n rk_reporting_pmf_comp_prev_n;
+  epinow2_data_outputs_rk_truncation_cmf_comp_prev_n rk_truncation_cmf_comp_prev_n;
+  epinow2_data_outputs_rk_generation_pmf_comp_prev_n rk_generation_pmf_comp_prev_n;
+  double rk__ppl_dirichlet_normalizer_day_of_week_simplex;
+  epinow2_data_outputs_rk_gp_noise_spectral_scale_orders rk_gp_noise_spectral_scale_orders;
 } epinow2_data_outputs;
 #ifdef __cplusplus
 extern "C" {
@@ -2030,194 +2475,583 @@ static rk_cpp_workspace *rk_r_epinow2_data_workspace(void) {
     return workspace;
 }
 static void rk_r_epinow2_data_read(SEXP inputs, epinow2_data_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"R0_length", "accumulate", "active_idx", "alpha_value", "any_accumulate", "backcalc_days", "backcalc_delay_id", "backcalc_prior", "backcalc_total_days", "bp_prior_sd", "bp_sd_length", "bp_week", "bp_week_fit", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_est_raw_length", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_groups", "delay_params_pos_length", "delay_params_sample", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "fraction_observed", "future_time", "gp_noise_boundary_fit", "gp_noise_kernel_fit", "gp_noise_kernels", "gp_noise_modes_fit", "gp_noise_period_fit", "gp_on", "gp_rho_scale", "gp_stationary", "gp_step", "gp_step_fit", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_guess", "initial_infections_length", "initial_sd", "n_bp_sd", "n_centre", "n_dp", "n_np_values", "n_rt", "obs_family_code", "obs_scale", "obs_weights", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_hi", "params_length", "params_lo", "past_idx", "pop", "pop_floor", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2", "reporting_overdispersion", "rho_value", "rt_centre", "rt_days", "rt_delay_id", "rt_gamma_scale", "rt_half_window", "rt_meanlog", "rt_prior_codes", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "rt_seeding", "seeding_time", "shifted_cases", "use_pop", "week_effect"};
-    static const int rk_in_order[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107};
-    SEXP rk_in[108];
-    rk_r_inputs(inputs, 108, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_data");
-    a->rk_R0_length = rk_r_int64(rk_in[0], "R0_length", "epinow2_data");
-    a->rk_accumulate.data = rk_r_int64_vector(rk_in[1], "accumulate", "epinow2_data", &a->rk_accumulate.length, protections);
-    a->rk_active_idx.data = rk_r_int64_vector(rk_in[2], "active_idx", "epinow2_data", &a->rk_active_idx.length, protections);
-    a->rk_alpha_value = rk_r_double(rk_in[3], "alpha_value", "epinow2_data");
-    a->rk_any_accumulate = rk_r_bool(rk_in[4], "any_accumulate", "epinow2_data");
-    a->rk_backcalc_days = rk_r_int64(rk_in[5], "backcalc_days", "epinow2_data");
-    a->rk_backcalc_delay_id = rk_r_int64(rk_in[6], "backcalc_delay_id", "epinow2_data");
-    a->rk_backcalc_prior = rk_r_int64(rk_in[7], "backcalc_prior", "epinow2_data");
-    a->rk_backcalc_total_days = rk_r_int64(rk_in[8], "backcalc_total_days", "epinow2_data");
-    a->rk_bp_prior_sd = rk_r_double(rk_in[9], "bp_prior_sd", "epinow2_data");
-    a->rk_bp_sd_length = rk_r_int64(rk_in[10], "bp_sd_length", "epinow2_data");
-    a->rk_bp_week.data = rk_r_int64_vector(rk_in[11], "bp_week", "epinow2_data", &a->rk_bp_week.length, protections);
-    a->rk_bp_week_fit.data = rk_r_int64_vector(rk_in[12], "bp_week_fit", "epinow2_data", &a->rk_bp_week_fit.length, protections);
-    a->rk_case_times.data = rk_r_int64_vector(rk_in[13], "case_times", "epinow2_data", &a->rk_case_times.length, protections);
-    a->rk_cases.data = rk_r_int64_vector(rk_in[14], "cases", "epinow2_data", &a->rk_cases.length, protections);
-    a->rk_day_of_week.data = rk_r_int64_vector(rk_in[15], "day_of_week", "epinow2_data", &a->rk_day_of_week.length, protections);
-    a->rk_delay_dist.data = rk_r_int64_vector(rk_in[16], "delay_dist", "epinow2_data", &a->rk_delay_dist.length, protections);
-    a->rk_delay_id_reporting = rk_r_int64(rk_in[17], "delay_id_reporting", "epinow2_data");
-    a->rk_delay_id_truncation = rk_r_int64(rk_in[18], "delay_id_truncation", "epinow2_data");
-    a->rk_delay_max.data = rk_r_int64_vector(rk_in[19], "delay_max", "epinow2_data", &a->rk_delay_max.length, protections);
-    a->rk_delay_np_est_alpha.data = rk_r_double_vector(rk_in[20], "delay_np_est_alpha", "epinow2_data", &a->rk_delay_np_est_alpha.length, protections);
-    a->rk_delay_np_est_groups.data = rk_r_int64_vector(rk_in[21], "delay_np_est_groups", "epinow2_data", &a->rk_delay_np_est_groups.length, protections);
-    a->rk_delay_np_est_pos.data = rk_r_int64_vector(rk_in[22], "delay_np_est_pos", "epinow2_data", &a->rk_delay_np_est_pos.length, protections);
-    a->rk_delay_np_est_raw_length = rk_r_int64(rk_in[23], "delay_np_est_raw_length", "epinow2_data");
-    a->rk_delay_np_pmf.data = rk_r_double_vector(rk_in[24], "delay_np_pmf", "epinow2_data", &a->rk_delay_np_pmf.length, protections);
-    a->rk_delay_np_pmf_groups.data = rk_r_int64_vector(rk_in[25], "delay_np_pmf_groups", "epinow2_data", &a->rk_delay_np_pmf_groups.length, protections);
-    a->rk_delay_params_bvn_z_length = rk_r_int64(rk_in[26], "delay_params_bvn_z_length", "epinow2_data");
-    a->rk_delay_params_flat_length = rk_r_int64(rk_in[27], "delay_params_flat_length", "epinow2_data");
-    a->rk_delay_params_free_length = rk_r_int64(rk_in[28], "delay_params_free_length", "epinow2_data");
-    a->rk_delay_params_groups.data = rk_r_int64_vector(rk_in[29], "delay_params_groups", "epinow2_data", &a->rk_delay_params_groups.length, protections);
-    a->rk_delay_params_pos_length = rk_r_int64(rk_in[30], "delay_params_pos_length", "epinow2_data");
-    a->rk_delay_params_sample.data = rk_r_double_vector(rk_in[31], "delay_params_sample", "epinow2_data", &a->rk_delay_params_sample.length, protections);
-    a->rk_delay_shift.data = rk_r_int64_vector(rk_in[32], "delay_shift", "epinow2_data", &a->rk_delay_shift.length, protections);
-    a->rk_delay_types_groups.data = rk_r_int64_vector(rk_in[33], "delay_types_groups", "epinow2_data", &a->rk_delay_types_groups.length, protections);
-    a->rk_delay_types_id.data = rk_r_int64_vector(rk_in[34], "delay_types_id", "epinow2_data", &a->rk_delay_types_id.length, protections);
-    a->rk_delay_types_p.data = rk_r_int64_vector(rk_in[35], "delay_types_p", "epinow2_data", &a->rk_delay_types_p.length, protections);
-    a->rk_dp_bvn_mean.data = rk_r_double_vector(rk_in[36], "dp_bvn_mean", "epinow2_data", &a->rk_dp_bvn_mean.length, protections);
-    a->rk_dp_bvn_pos.data = rk_r_int64_vector(rk_in[37], "dp_bvn_pos", "epinow2_data", &a->rk_dp_bvn_pos.length, protections);
-    a->rk_dp_bvn_rho.data = rk_r_double_vector(rk_in[38], "dp_bvn_rho", "epinow2_data", &a->rk_dp_bvn_rho.length, protections);
-    a->rk_dp_bvn_s1.data = rk_r_double_vector(rk_in[39], "dp_bvn_s1", "epinow2_data", &a->rk_dp_bvn_s1.length, protections);
-    a->rk_dp_bvn_s2.data = rk_r_double_vector(rk_in[40], "dp_bvn_s2", "epinow2_data", &a->rk_dp_bvn_s2.length, protections);
-    a->rk_dp_flat_lo.data = rk_r_double_vector(rk_in[41], "dp_flat_lo", "epinow2_data", &a->rk_dp_flat_lo.length, protections);
-    a->rk_dp_flat_pos.data = rk_r_int64_vector(rk_in[42], "dp_flat_pos", "epinow2_data", &a->rk_dp_flat_pos.length, protections);
-    a->rk_dp_free_mean.data = rk_r_double_vector(rk_in[43], "dp_free_mean", "epinow2_data", &a->rk_dp_free_mean.length, protections);
-    a->rk_dp_free_pos.data = rk_r_int64_vector(rk_in[44], "dp_free_pos", "epinow2_data", &a->rk_dp_free_pos.length, protections);
-    a->rk_dp_free_sd.data = rk_r_double_vector(rk_in[45], "dp_free_sd", "epinow2_data", &a->rk_dp_free_sd.length, protections);
-    a->rk_dp_pos_mean.data = rk_r_double_vector(rk_in[46], "dp_pos_mean", "epinow2_data", &a->rk_dp_pos_mean.length, protections);
-    a->rk_dp_pos_pos.data = rk_r_int64_vector(rk_in[47], "dp_pos_pos", "epinow2_data", &a->rk_dp_pos_pos.length, protections);
-    a->rk_dp_pos_sd.data = rk_r_double_vector(rk_in[48], "dp_pos_sd", "epinow2_data", &a->rk_dp_pos_sd.length, protections);
-    a->rk_fraction_observed = rk_r_double(rk_in[49], "fraction_observed", "epinow2_data");
-    a->rk_future_time = rk_r_int64(rk_in[50], "future_time", "epinow2_data");
-    a->rk_gp_noise_boundary_fit.data = rk_r_double_vector(rk_in[51], "gp_noise_boundary_fit", "epinow2_data", &a->rk_gp_noise_boundary_fit.length, protections);
-    a->rk_gp_noise_kernel_fit.data = rk_r_int64_vector(rk_in[52], "gp_noise_kernel_fit", "epinow2_data", &a->rk_gp_noise_kernel_fit.length, protections);
-    {
-        SEXP rk_m = rk_in[53];
-        int64_t rk_n = 0;
-        rk_r_matrix(rk_m, "gp_noise_kernels", "epinow2_data", &a->rk_gp_noise_kernels.rows, &a->rk_gp_noise_kernels.cols);
-        a->rk_gp_noise_kernels.data = rk_r_double_vector(rk_m, "gp_noise_kernels", "epinow2_data", &rk_n, protections);
-    }
-    a->rk_gp_noise_modes_fit.data = rk_r_int64_vector(rk_in[54], "gp_noise_modes_fit", "epinow2_data", &a->rk_gp_noise_modes_fit.length, protections);
-    a->rk_gp_noise_period_fit.data = rk_r_double_vector(rk_in[55], "gp_noise_period_fit", "epinow2_data", &a->rk_gp_noise_period_fit.length, protections);
-    a->rk_gp_on = rk_r_bool(rk_in[56], "gp_on", "epinow2_data");
-    a->rk_gp_rho_scale = rk_r_double(rk_in[57], "gp_rho_scale", "epinow2_data");
-    a->rk_gp_stationary = rk_r_bool(rk_in[58], "gp_stationary", "epinow2_data");
-    a->rk_gp_step.data = rk_r_double_vector(rk_in[59], "gp_step", "epinow2_data", &a->rk_gp_step.length, protections);
-    a->rk_gp_step_fit.data = rk_r_double_vector(rk_in[60], "gp_step_fit", "epinow2_data", &a->rk_gp_step_fit.length, protections);
-    a->rk_growth_max_steps = rk_r_int64(rk_in[61], "growth_max_steps", "epinow2_data");
-    a->rk_growth_method = rk_r_int64(rk_in[62], "growth_method", "epinow2_data");
-    a->rk_growth_tolerance = rk_r_double(rk_in[63], "growth_tolerance", "epinow2_data");
-    a->rk_initial_as_scale = rk_r_bool(rk_in[64], "initial_as_scale", "epinow2_data");
-    a->rk_initial_guess = rk_r_double(rk_in[65], "initial_guess", "epinow2_data");
-    a->rk_initial_infections_length = rk_r_int64(rk_in[66], "initial_infections_length", "epinow2_data");
-    a->rk_initial_sd = rk_r_double(rk_in[67], "initial_sd", "epinow2_data");
-    a->rk_n_bp_sd = rk_r_int64(rk_in[68], "n_bp_sd", "epinow2_data");
-    a->rk_n_centre = rk_r_int64(rk_in[69], "n_centre", "epinow2_data");
-    a->rk_n_dp = rk_r_int64(rk_in[70], "n_dp", "epinow2_data");
-    a->rk_n_np_values = rk_r_int64(rk_in[71], "n_np_values", "epinow2_data");
-    a->rk_n_rt = rk_r_int64(rk_in[72], "n_rt", "epinow2_data");
-    a->rk_obs_family_code = rk_r_int64(rk_in[73], "obs_family_code", "epinow2_data");
-    a->rk_obs_scale = rk_r_bool(rk_in[74], "obs_scale", "epinow2_data");
-    a->rk_obs_weights.data = rk_r_double_vector(rk_in[75], "obs_weights", "epinow2_data", &a->rk_obs_weights.length, protections);
-    a->rk_param_id_alpha = rk_r_int64(rk_in[76], "param_id_alpha", "epinow2_data");
-    a->rk_param_id_dispersion = rk_r_int64(rk_in[77], "param_id_dispersion", "epinow2_data");
-    a->rk_param_id_fraction = rk_r_int64(rk_in[78], "param_id_fraction", "epinow2_data");
-    a->rk_param_id_pop = rk_r_int64(rk_in[79], "param_id_pop", "epinow2_data");
-    a->rk_param_id_rho = rk_r_int64(rk_in[80], "param_id_rho", "epinow2_data");
-    a->rk_params_hi.data = rk_r_double_vector(rk_in[81], "params_hi", "epinow2_data", &a->rk_params_hi.length, protections);
-    a->rk_params_length = rk_r_int64(rk_in[82], "params_length", "epinow2_data");
-    a->rk_params_lo.data = rk_r_double_vector(rk_in[83], "params_lo", "epinow2_data", &a->rk_params_lo.length, protections);
-    a->rk_past_idx.data = rk_r_int64_vector(rk_in[84], "past_idx", "epinow2_data", &a->rk_past_idx.length, protections);
-    a->rk_pop = rk_r_double(rk_in[85], "pop", "epinow2_data");
-    a->rk_pop_floor = rk_r_double(rk_in[86], "pop_floor", "epinow2_data");
-    a->rk_prior_code.data = rk_r_int64_vector(rk_in[87], "prior_code", "epinow2_data", &a->rk_prior_code.length, protections);
-    a->rk_prior_gamma_scale.data = rk_r_double_vector(rk_in[88], "prior_gamma_scale", "epinow2_data", &a->rk_prior_gamma_scale.length, protections);
-    a->rk_prior_p1.data = rk_r_double_vector(rk_in[89], "prior_p1", "epinow2_data", &a->rk_prior_p1.length, protections);
-    a->rk_prior_p2.data = rk_r_double_vector(rk_in[90], "prior_p2", "epinow2_data", &a->rk_prior_p2.length, protections);
-    a->rk_reporting_overdispersion = rk_r_double(rk_in[91], "reporting_overdispersion", "epinow2_data");
-    a->rk_rho_value = rk_r_double(rk_in[92], "rho_value", "epinow2_data");
-    a->rk_rt_centre = rk_r_int64(rk_in[93], "rt_centre", "epinow2_data");
-    a->rk_rt_days = rk_r_int64(rk_in[94], "rt_days", "epinow2_data");
-    a->rk_rt_delay_id = rk_r_int64(rk_in[95], "rt_delay_id", "epinow2_data");
-    a->rk_rt_gamma_scale = rk_r_double(rk_in[96], "rt_gamma_scale", "epinow2_data");
-    a->rk_rt_half_window = rk_r_int64(rk_in[97], "rt_half_window", "epinow2_data");
-    a->rk_rt_meanlog = rk_r_double(rk_in[98], "rt_meanlog", "epinow2_data");
-    a->rk_rt_prior_codes.data = rk_r_int64_vector(rk_in[99], "rt_prior_codes", "epinow2_data", &a->rk_rt_prior_codes.length, protections);
-    a->rk_rt_prior_lower = rk_r_double(rk_in[100], "rt_prior_lower", "epinow2_data");
-    a->rk_rt_prior_upper = rk_r_double(rk_in[101], "rt_prior_upper", "epinow2_data");
-    a->rk_rt_sdlog = rk_r_double(rk_in[102], "rt_sdlog", "epinow2_data");
-    a->rk_rt_seeding = rk_r_int64(rk_in[103], "rt_seeding", "epinow2_data");
-    a->rk_seeding_time = rk_r_int64(rk_in[104], "seeding_time", "epinow2_data");
-    a->rk_shifted_cases.data = rk_r_double_vector(rk_in[105], "shifted_cases", "epinow2_data", &a->rk_shifted_cases.length, protections);
-    a->rk_use_pop = rk_r_int64(rk_in[106], "use_pop", "epinow2_data");
-    a->rk_week_effect = rk_r_int64(rk_in[107], "week_effect", "epinow2_data");
+    static const char *const rk_in_keys[] = {"accumulate", "active_idx", "alpha_value", "any_accumulate", "backcalc_days", "backcalc_delay_id", "backcalc_prior", "backcalc_total_days", "bp_prior_sd", "bp_week", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_params_sample", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "fraction_observed", "future_time", "gp_L", "gp_code", "gp_k", "gp_on", "gp_period", "gp_rho_scale", "gp_stationary", "gp_step", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_guess", "initial_sd", "n_bp_sd", "n_centre", "n_dp", "n_dp_bvn", "n_dp_flat", "n_dp_free", "n_dp_pos", "n_np_est", "n_np_values", "n_params", "n_rt", "obs_family_code", "obs_scale", "obs_weights", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_hi", "params_lo", "past_idx", "pop", "pop_floor", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2", "reporting_overdispersion", "rho_value", "rt_centre", "rt_days", "rt_delay_id", "rt_gamma_scale", "rt_half_window", "rt_meanlog", "rt_prior_codes", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "rt_seeding", "seeding_time", "shifted_cases", "use_pop", "week_effect"};
+    static const int rk_in_order[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101};
+    SEXP rk_in[102];
+    rk_r_inputs(inputs, 102, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_data");
+    a->rk_accumulate.data = rk_r_int64_vector(rk_in[0], "accumulate", "epinow2_data", &a->rk_accumulate.length, protections);
+    a->rk_active_idx.data = rk_r_int64_vector(rk_in[1], "active_idx", "epinow2_data", &a->rk_active_idx.length, protections);
+    a->rk_alpha_value = rk_r_double(rk_in[2], "alpha_value", "epinow2_data");
+    a->rk_any_accumulate = rk_r_bool(rk_in[3], "any_accumulate", "epinow2_data");
+    a->rk_backcalc_days = rk_r_int64(rk_in[4], "backcalc_days", "epinow2_data");
+    a->rk_backcalc_delay_id = rk_r_int64(rk_in[5], "backcalc_delay_id", "epinow2_data");
+    a->rk_backcalc_prior = rk_r_int64(rk_in[6], "backcalc_prior", "epinow2_data");
+    a->rk_backcalc_total_days = rk_r_int64(rk_in[7], "backcalc_total_days", "epinow2_data");
+    a->rk_bp_prior_sd = rk_r_double(rk_in[8], "bp_prior_sd", "epinow2_data");
+    a->rk_bp_week.data = rk_r_int64_vector(rk_in[9], "bp_week", "epinow2_data", &a->rk_bp_week.length, protections);
+    a->rk_case_times.data = rk_r_int64_vector(rk_in[10], "case_times", "epinow2_data", &a->rk_case_times.length, protections);
+    a->rk_cases.data = rk_r_int64_vector(rk_in[11], "cases", "epinow2_data", &a->rk_cases.length, protections);
+    a->rk_day_of_week.data = rk_r_int64_vector(rk_in[12], "day_of_week", "epinow2_data", &a->rk_day_of_week.length, protections);
+    a->rk_delay_dist.data = rk_r_int64_vector(rk_in[13], "delay_dist", "epinow2_data", &a->rk_delay_dist.length, protections);
+    a->rk_delay_id_reporting = rk_r_int64(rk_in[14], "delay_id_reporting", "epinow2_data");
+    a->rk_delay_id_truncation = rk_r_int64(rk_in[15], "delay_id_truncation", "epinow2_data");
+    a->rk_delay_max.data = rk_r_int64_vector(rk_in[16], "delay_max", "epinow2_data", &a->rk_delay_max.length, protections);
+    a->rk_delay_np_est_alpha.data = rk_r_double_vector(rk_in[17], "delay_np_est_alpha", "epinow2_data", &a->rk_delay_np_est_alpha.length, protections);
+    a->rk_delay_np_est_groups.data = rk_r_int64_vector(rk_in[18], "delay_np_est_groups", "epinow2_data", &a->rk_delay_np_est_groups.length, protections);
+    a->rk_delay_np_est_pos.data = rk_r_int64_vector(rk_in[19], "delay_np_est_pos", "epinow2_data", &a->rk_delay_np_est_pos.length, protections);
+    a->rk_delay_np_pmf.data = rk_r_double_vector(rk_in[20], "delay_np_pmf", "epinow2_data", &a->rk_delay_np_pmf.length, protections);
+    a->rk_delay_np_pmf_groups.data = rk_r_int64_vector(rk_in[21], "delay_np_pmf_groups", "epinow2_data", &a->rk_delay_np_pmf_groups.length, protections);
+    a->rk_delay_params_groups.data = rk_r_int64_vector(rk_in[22], "delay_params_groups", "epinow2_data", &a->rk_delay_params_groups.length, protections);
+    a->rk_delay_params_sample.data = rk_r_double_vector(rk_in[23], "delay_params_sample", "epinow2_data", &a->rk_delay_params_sample.length, protections);
+    a->rk_delay_shift.data = rk_r_int64_vector(rk_in[24], "delay_shift", "epinow2_data", &a->rk_delay_shift.length, protections);
+    a->rk_delay_types_groups.data = rk_r_int64_vector(rk_in[25], "delay_types_groups", "epinow2_data", &a->rk_delay_types_groups.length, protections);
+    a->rk_delay_types_id.data = rk_r_int64_vector(rk_in[26], "delay_types_id", "epinow2_data", &a->rk_delay_types_id.length, protections);
+    a->rk_delay_types_p.data = rk_r_int64_vector(rk_in[27], "delay_types_p", "epinow2_data", &a->rk_delay_types_p.length, protections);
+    a->rk_dp_bvn_mean.data = rk_r_double_vector(rk_in[28], "dp_bvn_mean", "epinow2_data", &a->rk_dp_bvn_mean.length, protections);
+    a->rk_dp_bvn_pos.data = rk_r_int64_vector(rk_in[29], "dp_bvn_pos", "epinow2_data", &a->rk_dp_bvn_pos.length, protections);
+    a->rk_dp_bvn_rho.data = rk_r_double_vector(rk_in[30], "dp_bvn_rho", "epinow2_data", &a->rk_dp_bvn_rho.length, protections);
+    a->rk_dp_bvn_s1.data = rk_r_double_vector(rk_in[31], "dp_bvn_s1", "epinow2_data", &a->rk_dp_bvn_s1.length, protections);
+    a->rk_dp_bvn_s2.data = rk_r_double_vector(rk_in[32], "dp_bvn_s2", "epinow2_data", &a->rk_dp_bvn_s2.length, protections);
+    a->rk_dp_flat_lo.data = rk_r_double_vector(rk_in[33], "dp_flat_lo", "epinow2_data", &a->rk_dp_flat_lo.length, protections);
+    a->rk_dp_flat_pos.data = rk_r_int64_vector(rk_in[34], "dp_flat_pos", "epinow2_data", &a->rk_dp_flat_pos.length, protections);
+    a->rk_dp_free_mean.data = rk_r_double_vector(rk_in[35], "dp_free_mean", "epinow2_data", &a->rk_dp_free_mean.length, protections);
+    a->rk_dp_free_pos.data = rk_r_int64_vector(rk_in[36], "dp_free_pos", "epinow2_data", &a->rk_dp_free_pos.length, protections);
+    a->rk_dp_free_sd.data = rk_r_double_vector(rk_in[37], "dp_free_sd", "epinow2_data", &a->rk_dp_free_sd.length, protections);
+    a->rk_dp_pos_mean.data = rk_r_double_vector(rk_in[38], "dp_pos_mean", "epinow2_data", &a->rk_dp_pos_mean.length, protections);
+    a->rk_dp_pos_pos.data = rk_r_int64_vector(rk_in[39], "dp_pos_pos", "epinow2_data", &a->rk_dp_pos_pos.length, protections);
+    a->rk_dp_pos_sd.data = rk_r_double_vector(rk_in[40], "dp_pos_sd", "epinow2_data", &a->rk_dp_pos_sd.length, protections);
+    a->rk_fraction_observed = rk_r_double(rk_in[41], "fraction_observed", "epinow2_data");
+    a->rk_future_time = rk_r_int64(rk_in[42], "future_time", "epinow2_data");
+    a->rk_gp_L = rk_r_double(rk_in[43], "gp_L", "epinow2_data");
+    a->rk_gp_code = rk_r_int64(rk_in[44], "gp_code", "epinow2_data");
+    a->rk_gp_k = rk_r_int64(rk_in[45], "gp_k", "epinow2_data");
+    a->rk_gp_on = rk_r_bool(rk_in[46], "gp_on", "epinow2_data");
+    a->rk_gp_period = rk_r_double(rk_in[47], "gp_period", "epinow2_data");
+    a->rk_gp_rho_scale = rk_r_double(rk_in[48], "gp_rho_scale", "epinow2_data");
+    a->rk_gp_stationary = rk_r_bool(rk_in[49], "gp_stationary", "epinow2_data");
+    a->rk_gp_step.data = rk_r_double_vector(rk_in[50], "gp_step", "epinow2_data", &a->rk_gp_step.length, protections);
+    a->rk_growth_max_steps = rk_r_int64(rk_in[51], "growth_max_steps", "epinow2_data");
+    a->rk_growth_method = rk_r_int64(rk_in[52], "growth_method", "epinow2_data");
+    a->rk_growth_tolerance = rk_r_double(rk_in[53], "growth_tolerance", "epinow2_data");
+    a->rk_initial_as_scale = rk_r_bool(rk_in[54], "initial_as_scale", "epinow2_data");
+    a->rk_initial_guess = rk_r_double(rk_in[55], "initial_guess", "epinow2_data");
+    a->rk_initial_sd = rk_r_double(rk_in[56], "initial_sd", "epinow2_data");
+    a->rk_n_bp_sd = rk_r_int64(rk_in[57], "n_bp_sd", "epinow2_data");
+    a->rk_n_centre = rk_r_int64(rk_in[58], "n_centre", "epinow2_data");
+    a->rk_n_dp = rk_r_int64(rk_in[59], "n_dp", "epinow2_data");
+    a->rk_n_dp_bvn = rk_r_int64(rk_in[60], "n_dp_bvn", "epinow2_data");
+    a->rk_n_dp_flat = rk_r_int64(rk_in[61], "n_dp_flat", "epinow2_data");
+    a->rk_n_dp_free = rk_r_int64(rk_in[62], "n_dp_free", "epinow2_data");
+    a->rk_n_dp_pos = rk_r_int64(rk_in[63], "n_dp_pos", "epinow2_data");
+    a->rk_n_np_est = rk_r_int64(rk_in[64], "n_np_est", "epinow2_data");
+    a->rk_n_np_values = rk_r_int64(rk_in[65], "n_np_values", "epinow2_data");
+    a->rk_n_params = rk_r_int64(rk_in[66], "n_params", "epinow2_data");
+    a->rk_n_rt = rk_r_int64(rk_in[67], "n_rt", "epinow2_data");
+    a->rk_obs_family_code = rk_r_int64(rk_in[68], "obs_family_code", "epinow2_data");
+    a->rk_obs_scale = rk_r_bool(rk_in[69], "obs_scale", "epinow2_data");
+    a->rk_obs_weights.data = rk_r_double_vector(rk_in[70], "obs_weights", "epinow2_data", &a->rk_obs_weights.length, protections);
+    a->rk_param_id_alpha = rk_r_int64(rk_in[71], "param_id_alpha", "epinow2_data");
+    a->rk_param_id_dispersion = rk_r_int64(rk_in[72], "param_id_dispersion", "epinow2_data");
+    a->rk_param_id_fraction = rk_r_int64(rk_in[73], "param_id_fraction", "epinow2_data");
+    a->rk_param_id_pop = rk_r_int64(rk_in[74], "param_id_pop", "epinow2_data");
+    a->rk_param_id_rho = rk_r_int64(rk_in[75], "param_id_rho", "epinow2_data");
+    a->rk_params_hi.data = rk_r_double_vector(rk_in[76], "params_hi", "epinow2_data", &a->rk_params_hi.length, protections);
+    a->rk_params_lo.data = rk_r_double_vector(rk_in[77], "params_lo", "epinow2_data", &a->rk_params_lo.length, protections);
+    a->rk_past_idx.data = rk_r_int64_vector(rk_in[78], "past_idx", "epinow2_data", &a->rk_past_idx.length, protections);
+    a->rk_pop = rk_r_double(rk_in[79], "pop", "epinow2_data");
+    a->rk_pop_floor = rk_r_double(rk_in[80], "pop_floor", "epinow2_data");
+    a->rk_prior_code.data = rk_r_int64_vector(rk_in[81], "prior_code", "epinow2_data", &a->rk_prior_code.length, protections);
+    a->rk_prior_gamma_scale.data = rk_r_double_vector(rk_in[82], "prior_gamma_scale", "epinow2_data", &a->rk_prior_gamma_scale.length, protections);
+    a->rk_prior_p1.data = rk_r_double_vector(rk_in[83], "prior_p1", "epinow2_data", &a->rk_prior_p1.length, protections);
+    a->rk_prior_p2.data = rk_r_double_vector(rk_in[84], "prior_p2", "epinow2_data", &a->rk_prior_p2.length, protections);
+    a->rk_reporting_overdispersion = rk_r_double(rk_in[85], "reporting_overdispersion", "epinow2_data");
+    a->rk_rho_value = rk_r_double(rk_in[86], "rho_value", "epinow2_data");
+    a->rk_rt_centre = rk_r_int64(rk_in[87], "rt_centre", "epinow2_data");
+    a->rk_rt_days = rk_r_int64(rk_in[88], "rt_days", "epinow2_data");
+    a->rk_rt_delay_id = rk_r_int64(rk_in[89], "rt_delay_id", "epinow2_data");
+    a->rk_rt_gamma_scale = rk_r_double(rk_in[90], "rt_gamma_scale", "epinow2_data");
+    a->rk_rt_half_window = rk_r_int64(rk_in[91], "rt_half_window", "epinow2_data");
+    a->rk_rt_meanlog = rk_r_double(rk_in[92], "rt_meanlog", "epinow2_data");
+    a->rk_rt_prior_codes.data = rk_r_int64_vector(rk_in[93], "rt_prior_codes", "epinow2_data", &a->rk_rt_prior_codes.length, protections);
+    a->rk_rt_prior_lower = rk_r_double(rk_in[94], "rt_prior_lower", "epinow2_data");
+    a->rk_rt_prior_upper = rk_r_double(rk_in[95], "rt_prior_upper", "epinow2_data");
+    a->rk_rt_sdlog = rk_r_double(rk_in[96], "rt_sdlog", "epinow2_data");
+    a->rk_rt_seeding = rk_r_int64(rk_in[97], "rt_seeding", "epinow2_data");
+    a->rk_seeding_time = rk_r_int64(rk_in[98], "seeding_time", "epinow2_data");
+    a->rk_shifted_cases.data = rk_r_double_vector(rk_in[99], "shifted_cases", "epinow2_data", &a->rk_shifted_cases.length, protections);
+    a->rk_use_pop = rk_r_int64(rk_in[100], "use_pop", "epinow2_data");
+    a->rk_week_effect = rk_r_int64(rk_in[101], "week_effect", "epinow2_data");
 }
-static int64_t rk_r_epinow2_data_sizes[8];
+static int64_t rk_r_epinow2_data_sizes[58];
 static int rk_r_epinow2_data_sized = 0;
 static void rk_r_epinow2_data_buffers(epinow2_data_outputs *o, const int64_t *sizes, SEXP *keep, int *protections) {
     memset(o, 0, sizeof *o);
     {
         int64_t c = sizes[0] > 0 ? sizes[0] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
-        keep[0] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_R0_lower.data = REAL(keep[0]);
-        o->rk_R0_lower.capacity = c;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[0] = R_NilValue;
+        o->rk_bp_week_fit.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_bp_week_fit.capacity = c;
     }
     {
         int64_t c = sizes[1] > 0 ? sizes[1] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
-        keep[1] = R_NilValue;
-        o->rk_bp_week_fit_levels.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
-        o->rk_bp_week_fit_levels.capacity = c;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[1] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_gp_noise_boundary_fit.data = REAL(keep[1]);
+        o->rk_gp_noise_boundary_fit.capacity = c;
     }
     {
         int64_t c = sizes[2] > 0 ? sizes[2] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
         keep[2] = R_NilValue;
-        o->rk_gp_noise_modes.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
-        o->rk_gp_noise_modes.capacity = c;
+        o->rk_gp_noise_kernel_fit.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_gp_noise_kernel_fit.capacity = c;
     }
     {
         int64_t c = sizes[3] > 0 ? sizes[3] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
         keep[3] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_gp_noise_spectrum.data = REAL(keep[3]);
-        o->rk_gp_noise_spectrum.capacity = c;
+        o->rk_gp_noise_kernels.data = REAL(keep[3]);
+        o->rk_gp_noise_kernels.capacity = c;
     }
     {
         int64_t c = sizes[4] > 0 ? sizes[4] : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
-        keep[4] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
-        o->rk_params_lower.data = REAL(keep[4]);
-        o->rk_params_lower.capacity = c;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[4] = R_NilValue;
+        o->rk_gp_noise_modes_fit.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_gp_noise_modes_fit.capacity = c;
     }
     {
         int64_t c = sizes[5] > 0 ? sizes[5] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[5] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_gp_noise_period_fit.data = REAL(keep[5]);
+        o->rk_gp_noise_period_fit.capacity = c;
+    }
+    {
+        int64_t c = sizes[6] > 0 ? sizes[6] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[6] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_gp_step_fit.data = REAL(keep[6]);
+        o->rk_gp_step_fit.capacity = c;
+    }
+    {
+        int64_t c = sizes[7] > 0 ? sizes[7] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[7] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_delay_np_est_alpha.data = REAL(keep[7]);
+        o->rk_prior_input_delay_np_est_alpha.capacity = c;
+    }
+    {
+        int64_t c = sizes[8] > 0 ? sizes[8] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[8] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_dp_flat_lo.data = REAL(keep[8]);
+        o->rk_prior_input_dp_flat_lo.capacity = c;
+    }
+    {
+        int64_t c = sizes[9] > 0 ? sizes[9] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[9] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_dp_free_mean.data = REAL(keep[9]);
+        o->rk_prior_input_dp_free_mean.capacity = c;
+    }
+    {
+        int64_t c = sizes[10] > 0 ? sizes[10] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[10] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_dp_free_sd.data = REAL(keep[10]);
+        o->rk_prior_input_dp_free_sd.capacity = c;
+    }
+    {
+        int64_t c = sizes[11] > 0 ? sizes[11] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[11] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_dp_pos_mean.data = REAL(keep[11]);
+        o->rk_prior_input_dp_pos_mean.capacity = c;
+    }
+    {
+        int64_t c = sizes[12] > 0 ? sizes[12] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[12] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_dp_pos_sd.data = REAL(keep[12]);
+        o->rk_prior_input_dp_pos_sd.capacity = c;
+    }
+    {
+        int64_t c = sizes[13] > 0 ? sizes[13] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[13] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_params_hi.data = REAL(keep[13]);
+        o->rk_prior_input_params_hi.capacity = c;
+    }
+    {
+        int64_t c = sizes[14] > 0 ? sizes[14] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[14] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_params_lo.data = REAL(keep[14]);
+        o->rk_prior_input_params_lo.capacity = c;
+    }
+    {
+        int64_t c = sizes[15] > 0 ? sizes[15] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[15] = R_NilValue;
+        o->rk_prior_input_prior_code.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_prior_input_prior_code.capacity = c;
+    }
+    {
+        int64_t c = sizes[16] > 0 ? sizes[16] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[16] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_prior_gamma_scale.data = REAL(keep[16]);
+        o->rk_prior_input_prior_gamma_scale.capacity = c;
+    }
+    {
+        int64_t c = sizes[17] > 0 ? sizes[17] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[17] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_prior_p1.data = REAL(keep[17]);
+        o->rk_prior_input_prior_p1.capacity = c;
+    }
+    {
+        int64_t c = sizes[18] > 0 ? sizes[18] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[18] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_prior_p2.data = REAL(keep[18]);
+        o->rk_prior_input_prior_p2.capacity = c;
+    }
+    {
+        int64_t c = sizes[19] > 0 ? sizes[19] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[19] = R_NilValue;
+        o->rk_prior_input_rt_prior_codes.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_prior_input_rt_prior_codes.capacity = c;
+    }
+    {
+        int64_t c = sizes[20] > 0 ? sizes[20] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[20] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_R0_lower.data = REAL(keep[20]);
+        o->rk_R0_lower.capacity = c;
+    }
+    {
+        int64_t c = sizes[21] > 0 ? sizes[21] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[21] = R_NilValue;
+        o->rk_bp_week_fit_levels.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_bp_week_fit_levels.capacity = c;
+    }
+    {
+        int64_t c = sizes[22] > 0 ? sizes[22] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[22] = R_NilValue;
+        o->rk_gp_noise_modes.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_gp_noise_modes.capacity = c;
+    }
+    {
+        int64_t c = sizes[23] > 0 ? sizes[23] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[23] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_gp_noise_spectrum.data = REAL(keep[23]);
+        o->rk_gp_noise_spectrum.capacity = c;
+    }
+    {
+        int64_t c = sizes[24] > 0 ? sizes[24] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[24] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_params_lower.data = REAL(keep[24]);
+        o->rk_params_lower.capacity = c;
+    }
+    {
+        int64_t c = sizes[25] > 0 ? sizes[25] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[25] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_delay_np_est_alpha.data = REAL(keep[25]);
+        o->rk_prior_delay_np_est_alpha.capacity = c;
+    }
+    {
+        int64_t c = sizes[26] > 0 ? sizes[26] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[26] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_dp_flat_lo.data = REAL(keep[26]);
+        o->rk_prior_dp_flat_lo.capacity = c;
+    }
+    {
+        int64_t c = sizes[27] > 0 ? sizes[27] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[27] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_dp_free_mean.data = REAL(keep[27]);
+        o->rk_prior_dp_free_mean.capacity = c;
+    }
+    {
+        int64_t c = sizes[28] > 0 ? sizes[28] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[28] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_dp_free_sd.data = REAL(keep[28]);
+        o->rk_prior_dp_free_sd.capacity = c;
+    }
+    {
+        int64_t c = sizes[29] > 0 ? sizes[29] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[29] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_dp_pos_mean.data = REAL(keep[29]);
+        o->rk_prior_dp_pos_mean.capacity = c;
+    }
+    {
+        int64_t c = sizes[30] > 0 ? sizes[30] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[30] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_dp_pos_sd.data = REAL(keep[30]);
+        o->rk_prior_dp_pos_sd.capacity = c;
+    }
+    {
+        int64_t c = sizes[31] > 0 ? sizes[31] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[31] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_params_hi.data = REAL(keep[31]);
+        o->rk_prior_params_hi.capacity = c;
+    }
+    {
+        int64_t c = sizes[32] > 0 ? sizes[32] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[32] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_params_lo.data = REAL(keep[32]);
+        o->rk_prior_params_lo.capacity = c;
+    }
+    {
+        int64_t c = sizes[33] > 0 ? sizes[33] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[33] = R_NilValue;
+        o->rk_prior_prior_code.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_prior_prior_code.capacity = c;
+    }
+    {
+        int64_t c = sizes[34] > 0 ? sizes[34] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[34] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_prior_gamma_scale.data = REAL(keep[34]);
+        o->rk_prior_prior_gamma_scale.capacity = c;
+    }
+    {
+        int64_t c = sizes[35] > 0 ? sizes[35] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[35] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_prior_p1.data = REAL(keep[35]);
+        o->rk_prior_prior_p1.capacity = c;
+    }
+    {
+        int64_t c = sizes[36] > 0 ? sizes[36] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[36] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_prior_p2.data = REAL(keep[36]);
+        o->rk_prior_prior_p2.capacity = c;
+    }
+    {
+        int64_t c = sizes[37] > 0 ? sizes[37] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[37] = R_NilValue;
+        o->rk_prior_rt_prior_codes.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_prior_rt_prior_codes.capacity = c;
+    }
+    {
+        int64_t c = sizes[38] > 0 ? sizes[38] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(epinow2_data_outputs_rk_rw_bp_raw_bp_week_rows_element), "epinow2_data");
-        keep[5] = R_NilValue;
+        keep[38] = R_NilValue;
         o->rk_rw_bp_raw_bp_week_rows.data = (epinow2_data_outputs_rk_rw_bp_raw_bp_week_rows_element *)rk_r_buffer(length, sizeof(epinow2_data_outputs_rk_rw_bp_raw_bp_week_rows_element));
         o->rk_rw_bp_raw_bp_week_rows.capacity = c;
     }
     {
-        int64_t c = sizes[6] > 0 ? sizes[6] : 1;
+        int64_t c = sizes[39] > 0 ? sizes[39] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
-        keep[6] = R_NilValue;
+        keep[39] = R_NilValue;
         o->rk_rw_bp_raw_bp_week_rows.values.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
         o->rk_rw_bp_raw_bp_week_rows.values.capacity = c;
     }
     {
-        int64_t c = sizes[7] > 0 ? sizes[7] : 1;
+        int64_t c = sizes[40] > 0 ? sizes[40] : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
-        keep[7] = R_NilValue;
+        keep[40] = R_NilValue;
         o->rk_rw_bp_raw_bp_week_bp_week.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
         o->rk_rw_bp_raw_bp_week_bp_week.capacity = c;
     }
+    {
+        int64_t c = sizes[41] > 0 ? sizes[41] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[41] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_gp_noise_spectral_scale_omega2.data = REAL(keep[41]);
+        o->rk_gp_noise_spectral_scale_omega2.capacity = c;
+    }
+    {
+        int64_t c = sizes[42] > 0 ? sizes[42] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[42] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_gp_noise_PHI.data = REAL(keep[42]);
+        o->rk_gp_noise_PHI.capacity = c;
+    }
+    {
+        int64_t c = sizes[43] > 0 ? sizes[43] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[43] = R_NilValue;
+        o->rk_delay_components_np_est_starts.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_delay_components_np_est_starts.capacity = c;
+    }
+    {
+        int64_t c = sizes[44] > 0 ? sizes[44] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[44] = R_NilValue;
+        o->rk_delay_components_np_est_stops.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_delay_components_np_est_stops.capacity = c;
+    }
+    {
+        int64_t c = sizes[45] > 0 ? sizes[45] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[45] = R_NilValue;
+        o->rk_delay_components_p_offsets.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_delay_components_p_offsets.capacity = c;
+    }
+    {
+        int64_t c = sizes[46] > 0 ? sizes[46] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[46] = R_NilValue;
+        o->rk_reporting_pmf_comp_lens.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_reporting_pmf_comp_lens.capacity = c;
+    }
+    {
+        int64_t c = sizes[47] > 0 ? sizes[47] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[47] = R_NilValue;
+        o->rk_truncation_cmf_comp_lens.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_truncation_cmf_comp_lens.capacity = c;
+    }
+    {
+        int64_t c = sizes[48] > 0 ? sizes[48] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[48] = R_NilValue;
+        o->rk_reporting_pmf_comp_starts.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_reporting_pmf_comp_starts.capacity = c;
+    }
+    {
+        int64_t c = sizes[49] > 0 ? sizes[49] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[49] = R_NilValue;
+        o->rk_truncation_cmf_comp_starts.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_truncation_cmf_comp_starts.capacity = c;
+    }
+    {
+        int64_t c = sizes[50] > 0 ? sizes[50] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[50] = R_NilValue;
+        o->rk_generation_pmf_comp_starts.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_generation_pmf_comp_starts.capacity = c;
+    }
+    {
+        int64_t c = sizes[51] > 0 ? sizes[51] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[51] = R_NilValue;
+        o->rk_generation_pmf_comp_lens.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_generation_pmf_comp_lens.capacity = c;
+    }
+    {
+        int64_t c = sizes[52] > 0 ? sizes[52] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[52] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk__ppl_dirichlet_powers_day_of_week_simplex.data = REAL(keep[52]);
+        o->rk__ppl_dirichlet_powers_day_of_week_simplex.capacity = c;
+    }
+    {
+        int64_t c = sizes[53] > 0 ? sizes[53] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[53] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_gp_noise_spectral_scale_frequencies.data = REAL(keep[53]);
+        o->rk_gp_noise_spectral_scale_frequencies.capacity = c;
+    }
+    {
+        int64_t c = sizes[54] > 0 ? sizes[54] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[54] = R_NilValue;
+        o->rk_reporting_pmf_comp_prev_n.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_reporting_pmf_comp_prev_n.capacity = c;
+    }
+    {
+        int64_t c = sizes[55] > 0 ? sizes[55] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[55] = R_NilValue;
+        o->rk_truncation_cmf_comp_prev_n.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_truncation_cmf_comp_prev_n.capacity = c;
+    }
+    {
+        int64_t c = sizes[56] > 0 ? sizes[56] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_data");
+        keep[56] = R_NilValue;
+        o->rk_generation_pmf_comp_prev_n.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_generation_pmf_comp_prev_n.capacity = c;
+    }
+    {
+        int64_t c = sizes[57] > 0 ? sizes[57] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_data");
+        keep[57] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_gp_noise_spectral_scale_orders.data = REAL(keep[57]);
+        o->rk_gp_noise_spectral_scale_orders.capacity = c;
+    }
 }
 static void rk_r_epinow2_data_measure(const epinow2_data_outputs *o, int64_t *sizes) {
-    sizes[0] = o->rk_R0_lower.length;
-    sizes[1] = o->rk_bp_week_fit_levels.length;
-    sizes[2] = o->rk_gp_noise_modes.length;
-    sizes[3] = o->rk_gp_noise_spectrum.length;
-    sizes[4] = o->rk_params_lower.length;
-    sizes[5] = o->rk_rw_bp_raw_bp_week_rows.length;
-    sizes[6] = o->rk_rw_bp_raw_bp_week_rows.values.length;
-    sizes[7] = o->rk_rw_bp_raw_bp_week_bp_week.length;
+    sizes[0] = o->rk_bp_week_fit.length;
+    sizes[1] = o->rk_gp_noise_boundary_fit.length;
+    sizes[2] = o->rk_gp_noise_kernel_fit.length;
+    sizes[3] = o->rk_gp_noise_kernels.rows * o->rk_gp_noise_kernels.cols;
+    sizes[4] = o->rk_gp_noise_modes_fit.length;
+    sizes[5] = o->rk_gp_noise_period_fit.length;
+    sizes[6] = o->rk_gp_step_fit.length;
+    sizes[7] = o->rk_prior_input_delay_np_est_alpha.length;
+    sizes[8] = o->rk_prior_input_dp_flat_lo.length;
+    sizes[9] = o->rk_prior_input_dp_free_mean.length;
+    sizes[10] = o->rk_prior_input_dp_free_sd.length;
+    sizes[11] = o->rk_prior_input_dp_pos_mean.length;
+    sizes[12] = o->rk_prior_input_dp_pos_sd.length;
+    sizes[13] = o->rk_prior_input_params_hi.length;
+    sizes[14] = o->rk_prior_input_params_lo.length;
+    sizes[15] = o->rk_prior_input_prior_code.length;
+    sizes[16] = o->rk_prior_input_prior_gamma_scale.length;
+    sizes[17] = o->rk_prior_input_prior_p1.length;
+    sizes[18] = o->rk_prior_input_prior_p2.length;
+    sizes[19] = o->rk_prior_input_rt_prior_codes.length;
+    sizes[20] = o->rk_R0_lower.length;
+    sizes[21] = o->rk_bp_week_fit_levels.length;
+    sizes[22] = o->rk_gp_noise_modes.length;
+    sizes[23] = o->rk_gp_noise_spectrum.length;
+    sizes[24] = o->rk_params_lower.length;
+    sizes[25] = o->rk_prior_delay_np_est_alpha.length;
+    sizes[26] = o->rk_prior_dp_flat_lo.length;
+    sizes[27] = o->rk_prior_dp_free_mean.length;
+    sizes[28] = o->rk_prior_dp_free_sd.length;
+    sizes[29] = o->rk_prior_dp_pos_mean.length;
+    sizes[30] = o->rk_prior_dp_pos_sd.length;
+    sizes[31] = o->rk_prior_params_hi.length;
+    sizes[32] = o->rk_prior_params_lo.length;
+    sizes[33] = o->rk_prior_prior_code.length;
+    sizes[34] = o->rk_prior_prior_gamma_scale.length;
+    sizes[35] = o->rk_prior_prior_p1.length;
+    sizes[36] = o->rk_prior_prior_p2.length;
+    sizes[37] = o->rk_prior_rt_prior_codes.length;
+    sizes[38] = o->rk_rw_bp_raw_bp_week_rows.length;
+    sizes[39] = o->rk_rw_bp_raw_bp_week_rows.values.length;
+    sizes[40] = o->rk_rw_bp_raw_bp_week_bp_week.length;
+    sizes[41] = o->rk_gp_noise_spectral_scale_omega2.rows * o->rk_gp_noise_spectral_scale_omega2.cols;
+    sizes[42] = o->rk_gp_noise_PHI.rows * o->rk_gp_noise_PHI.cols;
+    sizes[43] = o->rk_delay_components_np_est_starts.length;
+    sizes[44] = o->rk_delay_components_np_est_stops.length;
+    sizes[45] = o->rk_delay_components_p_offsets.length;
+    sizes[46] = o->rk_reporting_pmf_comp_lens.length;
+    sizes[47] = o->rk_truncation_cmf_comp_lens.length;
+    sizes[48] = o->rk_reporting_pmf_comp_starts.length;
+    sizes[49] = o->rk_truncation_cmf_comp_starts.length;
+    sizes[50] = o->rk_generation_pmf_comp_starts.length;
+    sizes[51] = o->rk_generation_pmf_comp_lens.length;
+    sizes[52] = o->rk__ppl_dirichlet_powers_day_of_week_simplex.length;
+    sizes[53] = o->rk_gp_noise_spectral_scale_frequencies.length;
+    sizes[54] = o->rk_reporting_pmf_comp_prev_n.length;
+    sizes[55] = o->rk_truncation_cmf_comp_prev_n.length;
+    sizes[56] = o->rk_generation_pmf_comp_prev_n.length;
+    sizes[57] = o->rk_gp_noise_spectral_scale_orders.length;
 }
 SEXP rk_r_epinow2_data(SEXP inputs) {
     int protections = 0;
@@ -2225,14 +3059,14 @@ SEXP rk_r_epinow2_data(SEXP inputs) {
     memset(&rk_r_record_in, 0, sizeof rk_r_record_in);
     rk_r_epinow2_data_read(inputs, &rk_r_record_in, &protections);
     epinow2_data_outputs rk_r_record_out;
-    SEXP rk_keep[8];
+    SEXP rk_keep[58];
     int status = 6;
     if (rk_r_epinow2_data_sized) {
         rk_r_epinow2_data_buffers(&rk_r_record_out, rk_r_epinow2_data_sizes, rk_keep, &protections);
         status = epinow2_data_ws(rk_r_epinow2_data_workspace(), &rk_r_record_in, &rk_r_record_out);
     }
     if (status == 6) {
-        int64_t sizes[8];
+        int64_t sizes[58];
         memset(&rk_r_record_out, 0, sizeof rk_r_record_out);
         rk_r_status(epinow2_data_ws(rk_r_epinow2_data_workspace(), &rk_r_record_in, &rk_r_record_out), "epinow2_data");
         rk_r_epinow2_data_measure(&rk_r_record_out, sizes);
@@ -2242,40 +3076,225 @@ SEXP rk_r_epinow2_data(SEXP inputs) {
     rk_r_status(status, "epinow2_data");
     rk_r_epinow2_data_measure(&rk_r_record_out, rk_r_epinow2_data_sizes);
     rk_r_epinow2_data_sized = 1;
-    SEXP rk_v218 = rk_keep[0];
-    if (XLENGTH(rk_v218) != (R_xlen_t)rk_r_record_out.rk_R0_lower.length) { rk_v218 = PROTECT(Rf_xlengthgets(rk_v218, (R_xlen_t)rk_r_record_out.rk_R0_lower.length)); ++protections; }
-    SEXP rk_v220 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit_levels.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit_levels.length); ++j) REAL(rk_v220)[j] = rk_r_from_int64(rk_r_record_out.rk_bp_week_fit_levels.data[j], "epinow2_data");
-    SEXP rk_v222 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes.length); ++j) REAL(rk_v222)[j] = rk_r_from_int64(rk_r_record_out.rk_gp_noise_modes.data[j], "epinow2_data");
-    SEXP rk_v224 = rk_keep[3];
-    if (XLENGTH(rk_v224) != (R_xlen_t)rk_r_record_out.rk_gp_noise_spectrum.length) { rk_v224 = PROTECT(Rf_xlengthgets(rk_v224, (R_xlen_t)rk_r_record_out.rk_gp_noise_spectrum.length)); ++protections; }
-    SEXP rk_v226 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_noise_weights, "epinow2_data"))); ++protections;
-    SEXP rk_v227 = rk_keep[4];
-    if (XLENGTH(rk_v227) != (R_xlen_t)rk_r_record_out.rk_params_lower.length) { rk_v227 = PROTECT(Rf_xlengthgets(rk_v227, (R_xlen_t)rk_r_record_out.rk_params_lower.length)); ++protections; }
-    SEXP rk_v229 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rw_bp_raw_bp_week_n, "epinow2_data"))); ++protections;
-    SEXP rk_v230 = PROTECT(Rf_allocVector(VECSXP, (R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.length)); ++protections;
-    for (R_xlen_t rk_v230_i = 0; rk_v230_i < (R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.length; ++rk_v230_i) {
-        int rk_v230_base = protections;
-        SEXP rk_v233 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.data[rk_v230_i].length))); ++protections;
-        for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.data[rk_v230_i].length); ++j) REAL(rk_v233)[j] = rk_r_from_int64(rk_r_record_out.rk_rw_bp_raw_bp_week_rows.data[rk_v230_i].data[j], "epinow2_data");
-        SET_VECTOR_ELT(rk_v230, rk_v230_i, rk_v233);
-        UNPROTECT(protections - rk_v230_base);
-        protections = rk_v230_base;
+    SEXP rk_v607 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_R0_length, "epinow2_data"))); ++protections;
+    SEXP rk_v608 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_bp_sd_length, "epinow2_data"))); ++protections;
+    SEXP rk_v609 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit.length); ++j) REAL(rk_v609)[j] = rk_r_from_int64(rk_r_record_out.rk_bp_week_fit.data[j], "epinow2_data");
+    SEXP rk_v611 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_np_est_raw_length, "epinow2_data"))); ++protections;
+    SEXP rk_v612 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_bvn_z_length, "epinow2_data"))); ++protections;
+    SEXP rk_v613 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_flat_length, "epinow2_data"))); ++protections;
+    SEXP rk_v614 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_free_length, "epinow2_data"))); ++protections;
+    SEXP rk_v615 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_pos_length, "epinow2_data"))); ++protections;
+    SEXP rk_v616 = rk_keep[1];
+    if (XLENGTH(rk_v616) != (R_xlen_t)rk_r_record_out.rk_gp_noise_boundary_fit.length) { rk_v616 = PROTECT(Rf_xlengthgets(rk_v616, (R_xlen_t)rk_r_record_out.rk_gp_noise_boundary_fit.length)); ++protections; }
+    SEXP rk_v618 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_kernel_fit.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_kernel_fit.length); ++j) REAL(rk_v618)[j] = rk_r_from_int64(rk_r_record_out.rk_gp_noise_kernel_fit.data[j], "epinow2_data");
+    SEXP rk_v620 = rk_keep[3];
+    if (XLENGTH(rk_v620) != (R_xlen_t)(rk_r_record_out.rk_gp_noise_kernels.rows * rk_r_record_out.rk_gp_noise_kernels.cols)) { rk_v620 = PROTECT(Rf_xlengthgets(rk_v620, (R_xlen_t)(rk_r_record_out.rk_gp_noise_kernels.rows * rk_r_record_out.rk_gp_noise_kernels.cols))); ++protections; }
+    rk_r_set_dim(rk_v620, rk_r_record_out.rk_gp_noise_kernels.rows, rk_r_record_out.rk_gp_noise_kernels.cols, "epinow2_data");
+    SEXP rk_v623 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes_fit.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes_fit.length); ++j) REAL(rk_v623)[j] = rk_r_from_int64(rk_r_record_out.rk_gp_noise_modes_fit.data[j], "epinow2_data");
+    SEXP rk_v625 = rk_keep[5];
+    if (XLENGTH(rk_v625) != (R_xlen_t)rk_r_record_out.rk_gp_noise_period_fit.length) { rk_v625 = PROTECT(Rf_xlengthgets(rk_v625, (R_xlen_t)rk_r_record_out.rk_gp_noise_period_fit.length)); ++protections; }
+    SEXP rk_v627 = rk_keep[6];
+    if (XLENGTH(rk_v627) != (R_xlen_t)rk_r_record_out.rk_gp_step_fit.length) { rk_v627 = PROTECT(Rf_xlengthgets(rk_v627, (R_xlen_t)rk_r_record_out.rk_gp_step_fit.length)); ++protections; }
+    SEXP rk_v629 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_initial_infections_length, "epinow2_data"))); ++protections;
+    SEXP rk_v630 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_params_length, "epinow2_data"))); ++protections;
+    SEXP rk_v631 = rk_keep[7];
+    if (XLENGTH(rk_v631) != (R_xlen_t)rk_r_record_out.rk_prior_input_delay_np_est_alpha.length) { rk_v631 = PROTECT(Rf_xlengthgets(rk_v631, (R_xlen_t)rk_r_record_out.rk_prior_input_delay_np_est_alpha.length)); ++protections; }
+    SEXP rk_v633 = rk_keep[8];
+    if (XLENGTH(rk_v633) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_flat_lo.length) { rk_v633 = PROTECT(Rf_xlengthgets(rk_v633, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_flat_lo.length)); ++protections; }
+    SEXP rk_v635 = rk_keep[9];
+    if (XLENGTH(rk_v635) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_mean.length) { rk_v635 = PROTECT(Rf_xlengthgets(rk_v635, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_mean.length)); ++protections; }
+    SEXP rk_v637 = rk_keep[10];
+    if (XLENGTH(rk_v637) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_sd.length) { rk_v637 = PROTECT(Rf_xlengthgets(rk_v637, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_sd.length)); ++protections; }
+    SEXP rk_v639 = rk_keep[11];
+    if (XLENGTH(rk_v639) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_mean.length) { rk_v639 = PROTECT(Rf_xlengthgets(rk_v639, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_mean.length)); ++protections; }
+    SEXP rk_v641 = rk_keep[12];
+    if (XLENGTH(rk_v641) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_sd.length) { rk_v641 = PROTECT(Rf_xlengthgets(rk_v641, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_sd.length)); ++protections; }
+    SEXP rk_v643 = rk_keep[13];
+    if (XLENGTH(rk_v643) != (R_xlen_t)rk_r_record_out.rk_prior_input_params_hi.length) { rk_v643 = PROTECT(Rf_xlengthgets(rk_v643, (R_xlen_t)rk_r_record_out.rk_prior_input_params_hi.length)); ++protections; }
+    SEXP rk_v645 = rk_keep[14];
+    if (XLENGTH(rk_v645) != (R_xlen_t)rk_r_record_out.rk_prior_input_params_lo.length) { rk_v645 = PROTECT(Rf_xlengthgets(rk_v645, (R_xlen_t)rk_r_record_out.rk_prior_input_params_lo.length)); ++protections; }
+    SEXP rk_v647 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_prior_code.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_prior_code.length); ++j) REAL(rk_v647)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_input_prior_code.data[j], "epinow2_data");
+    SEXP rk_v649 = rk_keep[16];
+    if (XLENGTH(rk_v649) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_gamma_scale.length) { rk_v649 = PROTECT(Rf_xlengthgets(rk_v649, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_gamma_scale.length)); ++protections; }
+    SEXP rk_v651 = rk_keep[17];
+    if (XLENGTH(rk_v651) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p1.length) { rk_v651 = PROTECT(Rf_xlengthgets(rk_v651, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p1.length)); ++protections; }
+    SEXP rk_v653 = rk_keep[18];
+    if (XLENGTH(rk_v653) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p2.length) { rk_v653 = PROTECT(Rf_xlengthgets(rk_v653, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p2.length)); ++protections; }
+    SEXP rk_v655 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_rt_prior_codes.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_rt_prior_codes.length); ++j) REAL(rk_v655)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_input_rt_prior_codes.data[j], "epinow2_data");
+    SEXP rk_v657 = rk_keep[20];
+    if (XLENGTH(rk_v657) != (R_xlen_t)rk_r_record_out.rk_R0_lower.length) { rk_v657 = PROTECT(Rf_xlengthgets(rk_v657, (R_xlen_t)rk_r_record_out.rk_R0_lower.length)); ++protections; }
+    SEXP rk_v659 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit_levels.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_bp_week_fit_levels.length); ++j) REAL(rk_v659)[j] = rk_r_from_int64(rk_r_record_out.rk_bp_week_fit_levels.data[j], "epinow2_data");
+    SEXP rk_v661 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_gp_noise_modes.length); ++j) REAL(rk_v661)[j] = rk_r_from_int64(rk_r_record_out.rk_gp_noise_modes.data[j], "epinow2_data");
+    SEXP rk_v663 = rk_keep[23];
+    if (XLENGTH(rk_v663) != (R_xlen_t)rk_r_record_out.rk_gp_noise_spectrum.length) { rk_v663 = PROTECT(Rf_xlengthgets(rk_v663, (R_xlen_t)rk_r_record_out.rk_gp_noise_spectrum.length)); ++protections; }
+    SEXP rk_v665 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_gp_noise_weights, "epinow2_data"))); ++protections;
+    SEXP rk_v666 = rk_keep[24];
+    if (XLENGTH(rk_v666) != (R_xlen_t)rk_r_record_out.rk_params_lower.length) { rk_v666 = PROTECT(Rf_xlengthgets(rk_v666, (R_xlen_t)rk_r_record_out.rk_params_lower.length)); ++protections; }
+    SEXP rk_v668 = rk_keep[25];
+    if (XLENGTH(rk_v668) != (R_xlen_t)rk_r_record_out.rk_prior_delay_np_est_alpha.length) { rk_v668 = PROTECT(Rf_xlengthgets(rk_v668, (R_xlen_t)rk_r_record_out.rk_prior_delay_np_est_alpha.length)); ++protections; }
+    SEXP rk_v670 = rk_keep[26];
+    if (XLENGTH(rk_v670) != (R_xlen_t)rk_r_record_out.rk_prior_dp_flat_lo.length) { rk_v670 = PROTECT(Rf_xlengthgets(rk_v670, (R_xlen_t)rk_r_record_out.rk_prior_dp_flat_lo.length)); ++protections; }
+    SEXP rk_v672 = rk_keep[27];
+    if (XLENGTH(rk_v672) != (R_xlen_t)rk_r_record_out.rk_prior_dp_free_mean.length) { rk_v672 = PROTECT(Rf_xlengthgets(rk_v672, (R_xlen_t)rk_r_record_out.rk_prior_dp_free_mean.length)); ++protections; }
+    SEXP rk_v674 = rk_keep[28];
+    if (XLENGTH(rk_v674) != (R_xlen_t)rk_r_record_out.rk_prior_dp_free_sd.length) { rk_v674 = PROTECT(Rf_xlengthgets(rk_v674, (R_xlen_t)rk_r_record_out.rk_prior_dp_free_sd.length)); ++protections; }
+    SEXP rk_v676 = rk_keep[29];
+    if (XLENGTH(rk_v676) != (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_mean.length) { rk_v676 = PROTECT(Rf_xlengthgets(rk_v676, (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_mean.length)); ++protections; }
+    SEXP rk_v678 = rk_keep[30];
+    if (XLENGTH(rk_v678) != (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_sd.length) { rk_v678 = PROTECT(Rf_xlengthgets(rk_v678, (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_sd.length)); ++protections; }
+    SEXP rk_v680 = rk_keep[31];
+    if (XLENGTH(rk_v680) != (R_xlen_t)rk_r_record_out.rk_prior_params_hi.length) { rk_v680 = PROTECT(Rf_xlengthgets(rk_v680, (R_xlen_t)rk_r_record_out.rk_prior_params_hi.length)); ++protections; }
+    SEXP rk_v682 = rk_keep[32];
+    if (XLENGTH(rk_v682) != (R_xlen_t)rk_r_record_out.rk_prior_params_lo.length) { rk_v682 = PROTECT(Rf_xlengthgets(rk_v682, (R_xlen_t)rk_r_record_out.rk_prior_params_lo.length)); ++protections; }
+    SEXP rk_v684 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_prior_code.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_prior_code.length); ++j) REAL(rk_v684)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_prior_code.data[j], "epinow2_data");
+    SEXP rk_v686 = rk_keep[34];
+    if (XLENGTH(rk_v686) != (R_xlen_t)rk_r_record_out.rk_prior_prior_gamma_scale.length) { rk_v686 = PROTECT(Rf_xlengthgets(rk_v686, (R_xlen_t)rk_r_record_out.rk_prior_prior_gamma_scale.length)); ++protections; }
+    SEXP rk_v688 = rk_keep[35];
+    if (XLENGTH(rk_v688) != (R_xlen_t)rk_r_record_out.rk_prior_prior_p1.length) { rk_v688 = PROTECT(Rf_xlengthgets(rk_v688, (R_xlen_t)rk_r_record_out.rk_prior_prior_p1.length)); ++protections; }
+    SEXP rk_v690 = rk_keep[36];
+    if (XLENGTH(rk_v690) != (R_xlen_t)rk_r_record_out.rk_prior_prior_p2.length) { rk_v690 = PROTECT(Rf_xlengthgets(rk_v690, (R_xlen_t)rk_r_record_out.rk_prior_prior_p2.length)); ++protections; }
+    SEXP rk_v692 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_rt_prior_codes.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_rt_prior_codes.length); ++j) REAL(rk_v692)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_rt_prior_codes.data[j], "epinow2_data");
+    SEXP rk_v694 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_rw_bp_raw_bp_week_n, "epinow2_data"))); ++protections;
+    SEXP rk_v695 = PROTECT(Rf_allocVector(VECSXP, (R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.length)); ++protections;
+    for (R_xlen_t rk_v695_i = 0; rk_v695_i < (R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.length; ++rk_v695_i) {
+        int rk_v695_base = protections;
+        SEXP rk_v698 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.data[rk_v695_i].length))); ++protections;
+        for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_rows.data[rk_v695_i].length); ++j) REAL(rk_v698)[j] = rk_r_from_int64(rk_r_record_out.rk_rw_bp_raw_bp_week_rows.data[rk_v695_i].data[j], "epinow2_data");
+        SET_VECTOR_ELT(rk_v695, rk_v695_i, rk_v698);
+        UNPROTECT(protections - rk_v695_base);
+        protections = rk_v695_base;
     }
-    SEXP rk_v239 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_bp_week.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_bp_week.length); ++j) REAL(rk_v239)[j] = rk_r_from_int64(rk_r_record_out.rk_rw_bp_raw_bp_week_bp_week.data[j], "epinow2_data");
-    static const char *const result_labels[] = {"R0_lower", "bp_week_fit_levels", "gp_noise.modes", "gp_noise.spectrum", "gp_noise.weights", "params_lower", "rw_bp_raw_bp_week.n", "rw_bp_raw_bp_week.rows", "rw_bp_raw_bp_week_bp_week"};
-    SEXP result = rk_r_named_list(9, result_labels, &protections);
-    SET_VECTOR_ELT(result, 0, rk_v218);
-    SET_VECTOR_ELT(result, 1, rk_v220);
-    SET_VECTOR_ELT(result, 2, rk_v222);
-    SET_VECTOR_ELT(result, 3, rk_v224);
-    SET_VECTOR_ELT(result, 4, rk_v226);
-    SET_VECTOR_ELT(result, 5, rk_v227);
-    SET_VECTOR_ELT(result, 6, rk_v229);
-    SET_VECTOR_ELT(result, 7, rk_v230);
-    SET_VECTOR_ELT(result, 8, rk_v239);
+    SEXP rk_v704 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_bp_week.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_rw_bp_raw_bp_week_bp_week.length); ++j) REAL(rk_v704)[j] = rk_r_from_int64(rk_r_record_out.rk_rw_bp_raw_bp_week_bp_week.data[j], "epinow2_data");
+    SEXP rk_v706 = rk_keep[41];
+    if (XLENGTH(rk_v706) != (R_xlen_t)(rk_r_record_out.rk_gp_noise_spectral_scale_omega2.rows * rk_r_record_out.rk_gp_noise_spectral_scale_omega2.cols)) { rk_v706 = PROTECT(Rf_xlengthgets(rk_v706, (R_xlen_t)(rk_r_record_out.rk_gp_noise_spectral_scale_omega2.rows * rk_r_record_out.rk_gp_noise_spectral_scale_omega2.cols))); ++protections; }
+    rk_r_set_dim(rk_v706, rk_r_record_out.rk_gp_noise_spectral_scale_omega2.rows, rk_r_record_out.rk_gp_noise_spectral_scale_omega2.cols, "epinow2_data");
+    SEXP rk_v709 = rk_keep[42];
+    if (XLENGTH(rk_v709) != (R_xlen_t)(rk_r_record_out.rk_gp_noise_PHI.rows * rk_r_record_out.rk_gp_noise_PHI.cols)) { rk_v709 = PROTECT(Rf_xlengthgets(rk_v709, (R_xlen_t)(rk_r_record_out.rk_gp_noise_PHI.rows * rk_r_record_out.rk_gp_noise_PHI.cols))); ++protections; }
+    rk_r_set_dim(rk_v709, rk_r_record_out.rk_gp_noise_PHI.rows, rk_r_record_out.rk_gp_noise_PHI.cols, "epinow2_data");
+    SEXP rk_v712 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk__ppl_last_day_of_week_simplex, "epinow2_data"))); ++protections;
+    SEXP rk_v713 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_starts.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_starts.length); ++j) REAL(rk_v713)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_np_est_starts.data[j], "epinow2_data");
+    SEXP rk_v715 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_stops.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_stops.length); ++j) REAL(rk_v715)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_np_est_stops.data[j], "epinow2_data");
+    SEXP rk_v717 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_components_n_comp, "epinow2_data"))); ++protections;
+    SEXP rk_v718 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_p_offsets.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_p_offsets.length); ++j) REAL(rk_v718)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_p_offsets.data[j], "epinow2_data");
+    SEXP rk_v720 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_out_len, "epinow2_data"))); ++protections;
+    SEXP rk_v721 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_lens.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_lens.length); ++j) REAL(rk_v721)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_lens.data[j], "epinow2_data");
+    SEXP rk_v723 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_out_len, "epinow2_data"))); ++protections;
+    SEXP rk_v724 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_lens.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_lens.length); ++j) REAL(rk_v724)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_lens.data[j], "epinow2_data");
+    SEXP rk_v726 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_starts.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_starts.length); ++j) REAL(rk_v726)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_starts.data[j], "epinow2_data");
+    SEXP rk_v728 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_starts.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_starts.length); ++j) REAL(rk_v728)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_starts.data[j], "epinow2_data");
+    SEXP rk_v730 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_generation_pmf_out_len, "epinow2_data"))); ++protections;
+    SEXP rk_v731 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_starts.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_starts.length); ++j) REAL(rk_v731)[j] = rk_r_from_int64(rk_r_record_out.rk_generation_pmf_comp_starts.data[j], "epinow2_data");
+    SEXP rk_v733 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_lens.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_lens.length); ++j) REAL(rk_v733)[j] = rk_r_from_int64(rk_r_record_out.rk_generation_pmf_comp_lens.data[j], "epinow2_data");
+    SEXP rk_v735 = PROTECT(Rf_ScalarLogical((rk_r_record_out.rk__ppl_dirichlet_valid_day_of_week_simplex ? 1 : 0))); ++protections;
+    SEXP rk_v736 = rk_keep[52];
+    if (XLENGTH(rk_v736) != (R_xlen_t)rk_r_record_out.rk__ppl_dirichlet_powers_day_of_week_simplex.length) { rk_v736 = PROTECT(Rf_xlengthgets(rk_v736, (R_xlen_t)rk_r_record_out.rk__ppl_dirichlet_powers_day_of_week_simplex.length)); ++protections; }
+    SEXP rk_v738 = rk_keep[53];
+    if (XLENGTH(rk_v738) != (R_xlen_t)rk_r_record_out.rk_gp_noise_spectral_scale_frequencies.length) { rk_v738 = PROTECT(Rf_xlengthgets(rk_v738, (R_xlen_t)rk_r_record_out.rk_gp_noise_spectral_scale_frequencies.length)); ++protections; }
+    SEXP rk_v740 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_prev_n.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_prev_n.length); ++j) REAL(rk_v740)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_prev_n.data[j], "epinow2_data");
+    SEXP rk_v742 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_prev_n.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_prev_n.length); ++j) REAL(rk_v742)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_prev_n.data[j], "epinow2_data");
+    SEXP rk_v744 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_prev_n.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_generation_pmf_comp_prev_n.length); ++j) REAL(rk_v744)[j] = rk_r_from_int64(rk_r_record_out.rk_generation_pmf_comp_prev_n.data[j], "epinow2_data");
+    SEXP rk_v746 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk__ppl_dirichlet_normalizer_day_of_week_simplex)); ++protections;
+    SEXP rk_v747 = rk_keep[57];
+    if (XLENGTH(rk_v747) != (R_xlen_t)rk_r_record_out.rk_gp_noise_spectral_scale_orders.length) { rk_v747 = PROTECT(Rf_xlengthgets(rk_v747, (R_xlen_t)rk_r_record_out.rk_gp_noise_spectral_scale_orders.length)); ++protections; }
+    static const char *const result_labels[] = {"R0_length", "bp_sd_length", "bp_week_fit", "delay_np_est_raw_length", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_pos_length", "gp_noise_boundary_fit", "gp_noise_kernel_fit", "gp_noise_kernels", "gp_noise_modes_fit", "gp_noise_period_fit", "gp_step_fit", "initial_infections_length", "params_length", "prior_input_delay_np_est_alpha", "prior_input_dp_flat_lo", "prior_input_dp_free_mean", "prior_input_dp_free_sd", "prior_input_dp_pos_mean", "prior_input_dp_pos_sd", "prior_input_params_hi", "prior_input_params_lo", "prior_input_prior_code", "prior_input_prior_gamma_scale", "prior_input_prior_p1", "prior_input_prior_p2", "prior_input_rt_prior_codes", "R0_lower", "bp_week_fit_levels", "gp_noise.modes", "gp_noise.spectrum", "gp_noise.weights", "params_lower", "prior_delay_np_est_alpha", "prior_dp_flat_lo", "prior_dp_free_mean", "prior_dp_free_sd", "prior_dp_pos_mean", "prior_dp_pos_sd", "prior_params_hi", "prior_params_lo", "prior_prior_code", "prior_prior_gamma_scale", "prior_prior_p1", "prior_prior_p2", "prior_rt_prior_codes", "rw_bp_raw_bp_week.n", "rw_bp_raw_bp_week.rows", "rw_bp_raw_bp_week_bp_week", "gp_noise.spectral_scale.omega2", "gp_noise.PHI", "_ppl_last_day_of_week_simplex", "delay_components.np_est_starts", "delay_components.np_est_stops", "delay_components.n_comp", "delay_components.p_offsets", "reporting_pmf.out_len", "reporting_pmf.comp_lens", "truncation_cmf.out_len", "truncation_cmf.comp_lens", "reporting_pmf.comp_starts", "truncation_cmf.comp_starts", "generation_pmf.out_len", "generation_pmf.comp_starts", "generation_pmf.comp_lens", "_ppl_dirichlet_valid_day_of_week_simplex", "_ppl_dirichlet_powers_day_of_week_simplex", "gp_noise.spectral_scale.frequencies", "reporting_pmf.comp_prev_n", "truncation_cmf.comp_prev_n", "generation_pmf.comp_prev_n", "_ppl_dirichlet_normalizer_day_of_week_simplex", "gp_noise.spectral_scale.orders"};
+    SEXP result = rk_r_named_list(75, result_labels, &protections);
+    SET_VECTOR_ELT(result, 0, rk_v607);
+    SET_VECTOR_ELT(result, 1, rk_v608);
+    SET_VECTOR_ELT(result, 2, rk_v609);
+    SET_VECTOR_ELT(result, 3, rk_v611);
+    SET_VECTOR_ELT(result, 4, rk_v612);
+    SET_VECTOR_ELT(result, 5, rk_v613);
+    SET_VECTOR_ELT(result, 6, rk_v614);
+    SET_VECTOR_ELT(result, 7, rk_v615);
+    SET_VECTOR_ELT(result, 8, rk_v616);
+    SET_VECTOR_ELT(result, 9, rk_v618);
+    SET_VECTOR_ELT(result, 10, rk_v620);
+    SET_VECTOR_ELT(result, 11, rk_v623);
+    SET_VECTOR_ELT(result, 12, rk_v625);
+    SET_VECTOR_ELT(result, 13, rk_v627);
+    SET_VECTOR_ELT(result, 14, rk_v629);
+    SET_VECTOR_ELT(result, 15, rk_v630);
+    SET_VECTOR_ELT(result, 16, rk_v631);
+    SET_VECTOR_ELT(result, 17, rk_v633);
+    SET_VECTOR_ELT(result, 18, rk_v635);
+    SET_VECTOR_ELT(result, 19, rk_v637);
+    SET_VECTOR_ELT(result, 20, rk_v639);
+    SET_VECTOR_ELT(result, 21, rk_v641);
+    SET_VECTOR_ELT(result, 22, rk_v643);
+    SET_VECTOR_ELT(result, 23, rk_v645);
+    SET_VECTOR_ELT(result, 24, rk_v647);
+    SET_VECTOR_ELT(result, 25, rk_v649);
+    SET_VECTOR_ELT(result, 26, rk_v651);
+    SET_VECTOR_ELT(result, 27, rk_v653);
+    SET_VECTOR_ELT(result, 28, rk_v655);
+    SET_VECTOR_ELT(result, 29, rk_v657);
+    SET_VECTOR_ELT(result, 30, rk_v659);
+    SET_VECTOR_ELT(result, 31, rk_v661);
+    SET_VECTOR_ELT(result, 32, rk_v663);
+    SET_VECTOR_ELT(result, 33, rk_v665);
+    SET_VECTOR_ELT(result, 34, rk_v666);
+    SET_VECTOR_ELT(result, 35, rk_v668);
+    SET_VECTOR_ELT(result, 36, rk_v670);
+    SET_VECTOR_ELT(result, 37, rk_v672);
+    SET_VECTOR_ELT(result, 38, rk_v674);
+    SET_VECTOR_ELT(result, 39, rk_v676);
+    SET_VECTOR_ELT(result, 40, rk_v678);
+    SET_VECTOR_ELT(result, 41, rk_v680);
+    SET_VECTOR_ELT(result, 42, rk_v682);
+    SET_VECTOR_ELT(result, 43, rk_v684);
+    SET_VECTOR_ELT(result, 44, rk_v686);
+    SET_VECTOR_ELT(result, 45, rk_v688);
+    SET_VECTOR_ELT(result, 46, rk_v690);
+    SET_VECTOR_ELT(result, 47, rk_v692);
+    SET_VECTOR_ELT(result, 48, rk_v694);
+    SET_VECTOR_ELT(result, 49, rk_v695);
+    SET_VECTOR_ELT(result, 50, rk_v704);
+    SET_VECTOR_ELT(result, 51, rk_v706);
+    SET_VECTOR_ELT(result, 52, rk_v709);
+    SET_VECTOR_ELT(result, 53, rk_v712);
+    SET_VECTOR_ELT(result, 54, rk_v713);
+    SET_VECTOR_ELT(result, 55, rk_v715);
+    SET_VECTOR_ELT(result, 56, rk_v717);
+    SET_VECTOR_ELT(result, 57, rk_v718);
+    SET_VECTOR_ELT(result, 58, rk_v720);
+    SET_VECTOR_ELT(result, 59, rk_v721);
+    SET_VECTOR_ELT(result, 60, rk_v723);
+    SET_VECTOR_ELT(result, 61, rk_v724);
+    SET_VECTOR_ELT(result, 62, rk_v726);
+    SET_VECTOR_ELT(result, 63, rk_v728);
+    SET_VECTOR_ELT(result, 64, rk_v730);
+    SET_VECTOR_ELT(result, 65, rk_v731);
+    SET_VECTOR_ELT(result, 66, rk_v733);
+    SET_VECTOR_ELT(result, 67, rk_v735);
+    SET_VECTOR_ELT(result, 68, rk_v736);
+    SET_VECTOR_ELT(result, 69, rk_v738);
+    SET_VECTOR_ELT(result, 70, rk_v740);
+    SET_VECTOR_ELT(result, 71, rk_v742);
+    SET_VECTOR_ELT(result, 72, rk_v744);
+    SET_VECTOR_ELT(result, 73, rk_v746);
+    SET_VECTOR_ELT(result, 74, rk_v747);
     UNPROTECT(protections);
     return result;
 }
@@ -2476,6 +3495,58 @@ typedef struct epinow2_paths_inputs_rk_prior_gamma_scale {
   const double* data;
   int64_t length;
 } epinow2_paths_inputs_rk_prior_gamma_scale;
+typedef struct epinow2_paths_inputs_rk_prior_input_delay_np_est_alpha {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_input_delay_np_est_alpha;
+typedef struct epinow2_paths_inputs_rk_prior_input_dp_flat_lo {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_input_dp_flat_lo;
+typedef struct epinow2_paths_inputs_rk_prior_input_dp_free_mean {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_input_dp_free_mean;
+typedef struct epinow2_paths_inputs_rk_prior_input_dp_free_sd {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_input_dp_free_sd;
+typedef struct epinow2_paths_inputs_rk_prior_input_dp_pos_mean {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_input_dp_pos_mean;
+typedef struct epinow2_paths_inputs_rk_prior_input_dp_pos_sd {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_input_dp_pos_sd;
+typedef struct epinow2_paths_inputs_rk_prior_input_params_hi {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_input_params_hi;
+typedef struct epinow2_paths_inputs_rk_prior_input_params_lo {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_input_params_lo;
+typedef struct epinow2_paths_inputs_rk_prior_input_prior_code {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_input_prior_code;
+typedef struct epinow2_paths_inputs_rk_prior_input_prior_gamma_scale {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_input_prior_gamma_scale;
+typedef struct epinow2_paths_inputs_rk_prior_input_prior_p1 {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_input_prior_p1;
+typedef struct epinow2_paths_inputs_rk_prior_input_prior_p2 {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_input_prior_p2;
+typedef struct epinow2_paths_inputs_rk_prior_input_rt_prior_codes {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_input_rt_prior_codes;
 typedef struct epinow2_paths_inputs_rk_prior_p1 {
   const double* data;
   int64_t length;
@@ -2512,6 +3583,58 @@ typedef struct epinow2_paths_inputs_rk_params_lower {
   const double* data;
   int64_t length;
 } epinow2_paths_inputs_rk_params_lower;
+typedef struct epinow2_paths_inputs_rk_prior_delay_np_est_alpha {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_delay_np_est_alpha;
+typedef struct epinow2_paths_inputs_rk_prior_dp_flat_lo {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_dp_flat_lo;
+typedef struct epinow2_paths_inputs_rk_prior_dp_free_mean {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_dp_free_mean;
+typedef struct epinow2_paths_inputs_rk_prior_dp_free_sd {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_dp_free_sd;
+typedef struct epinow2_paths_inputs_rk_prior_dp_pos_mean {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_dp_pos_mean;
+typedef struct epinow2_paths_inputs_rk_prior_dp_pos_sd {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_dp_pos_sd;
+typedef struct epinow2_paths_inputs_rk_prior_params_hi {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_params_hi;
+typedef struct epinow2_paths_inputs_rk_prior_params_lo {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_params_lo;
+typedef struct epinow2_paths_inputs_rk_prior_prior_code {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_prior_code;
+typedef struct epinow2_paths_inputs_rk_prior_prior_gamma_scale {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_prior_gamma_scale;
+typedef struct epinow2_paths_inputs_rk_prior_prior_p1 {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_prior_p1;
+typedef struct epinow2_paths_inputs_rk_prior_prior_p2 {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_prior_p2;
+typedef struct epinow2_paths_inputs_rk_prior_rt_prior_codes {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_prior_rt_prior_codes;
 typedef struct epinow2_paths_inputs_rk_rw_bp_raw_bp_week_rows_element {
   const int64_t* data;
   int64_t length;
@@ -2524,6 +3647,76 @@ typedef struct epinow2_paths_inputs_rk_rw_bp_raw_bp_week_bp_week {
   const int64_t* data;
   int64_t length;
 } epinow2_paths_inputs_rk_rw_bp_raw_bp_week_bp_week;
+typedef struct epinow2_paths_inputs_rk_gp_noise_spectral_scale_omega2 {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_paths_inputs_rk_gp_noise_spectral_scale_omega2;
+typedef struct epinow2_paths_inputs_rk_gp_noise_PHI {
+  const double* data;
+  int64_t rows;
+  int64_t cols;
+} epinow2_paths_inputs_rk_gp_noise_PHI;
+typedef struct epinow2_paths_inputs_rk_delay_components_np_est_starts {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_delay_components_np_est_starts;
+typedef struct epinow2_paths_inputs_rk_delay_components_np_est_stops {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_delay_components_np_est_stops;
+typedef struct epinow2_paths_inputs_rk_delay_components_p_offsets {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_delay_components_p_offsets;
+typedef struct epinow2_paths_inputs_rk_reporting_pmf_comp_lens {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_reporting_pmf_comp_lens;
+typedef struct epinow2_paths_inputs_rk_truncation_cmf_comp_lens {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_truncation_cmf_comp_lens;
+typedef struct epinow2_paths_inputs_rk_reporting_pmf_comp_starts {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_reporting_pmf_comp_starts;
+typedef struct epinow2_paths_inputs_rk_truncation_cmf_comp_starts {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_truncation_cmf_comp_starts;
+typedef struct epinow2_paths_inputs_rk_generation_pmf_comp_starts {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_generation_pmf_comp_starts;
+typedef struct epinow2_paths_inputs_rk_generation_pmf_comp_lens {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_generation_pmf_comp_lens;
+typedef struct epinow2_paths_inputs_rk__ppl_dirichlet_powers_day_of_week_simplex {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk__ppl_dirichlet_powers_day_of_week_simplex;
+typedef struct epinow2_paths_inputs_rk_gp_noise_spectral_scale_frequencies {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_gp_noise_spectral_scale_frequencies;
+typedef struct epinow2_paths_inputs_rk_reporting_pmf_comp_prev_n {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_reporting_pmf_comp_prev_n;
+typedef struct epinow2_paths_inputs_rk_truncation_cmf_comp_prev_n {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_truncation_cmf_comp_prev_n;
+typedef struct epinow2_paths_inputs_rk_generation_pmf_comp_prev_n {
+  const int64_t* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_generation_pmf_comp_prev_n;
+typedef struct epinow2_paths_inputs_rk_gp_noise_spectral_scale_orders {
+  const double* data;
+  int64_t length;
+} epinow2_paths_inputs_rk_gp_noise_spectral_scale_orders;
 typedef struct epinow2_paths_inputs {
   epinow2_paths_inputs_rk_unconstrained rk_unconstrained;
   int64_t rk_R0_length;
@@ -2615,6 +3808,19 @@ typedef struct epinow2_paths_inputs {
   double rk_pop_floor;
   epinow2_paths_inputs_rk_prior_code rk_prior_code;
   epinow2_paths_inputs_rk_prior_gamma_scale rk_prior_gamma_scale;
+  epinow2_paths_inputs_rk_prior_input_delay_np_est_alpha rk_prior_input_delay_np_est_alpha;
+  epinow2_paths_inputs_rk_prior_input_dp_flat_lo rk_prior_input_dp_flat_lo;
+  epinow2_paths_inputs_rk_prior_input_dp_free_mean rk_prior_input_dp_free_mean;
+  epinow2_paths_inputs_rk_prior_input_dp_free_sd rk_prior_input_dp_free_sd;
+  epinow2_paths_inputs_rk_prior_input_dp_pos_mean rk_prior_input_dp_pos_mean;
+  epinow2_paths_inputs_rk_prior_input_dp_pos_sd rk_prior_input_dp_pos_sd;
+  epinow2_paths_inputs_rk_prior_input_params_hi rk_prior_input_params_hi;
+  epinow2_paths_inputs_rk_prior_input_params_lo rk_prior_input_params_lo;
+  epinow2_paths_inputs_rk_prior_input_prior_code rk_prior_input_prior_code;
+  epinow2_paths_inputs_rk_prior_input_prior_gamma_scale rk_prior_input_prior_gamma_scale;
+  epinow2_paths_inputs_rk_prior_input_prior_p1 rk_prior_input_prior_p1;
+  epinow2_paths_inputs_rk_prior_input_prior_p2 rk_prior_input_prior_p2;
+  epinow2_paths_inputs_rk_prior_input_rt_prior_codes rk_prior_input_rt_prior_codes;
   epinow2_paths_inputs_rk_prior_p1 rk_prior_p1;
   epinow2_paths_inputs_rk_prior_p2 rk_prior_p2;
   double rk_reporting_overdispersion;
@@ -2640,9 +3846,46 @@ typedef struct epinow2_paths_inputs {
   epinow2_paths_inputs_rk_gp_noise_spectrum rk_gp_noise_spectrum;
   int64_t rk_gp_noise_weights;
   epinow2_paths_inputs_rk_params_lower rk_params_lower;
+  epinow2_paths_inputs_rk_prior_delay_np_est_alpha rk_prior_delay_np_est_alpha;
+  epinow2_paths_inputs_rk_prior_dp_flat_lo rk_prior_dp_flat_lo;
+  epinow2_paths_inputs_rk_prior_dp_free_mean rk_prior_dp_free_mean;
+  epinow2_paths_inputs_rk_prior_dp_free_sd rk_prior_dp_free_sd;
+  epinow2_paths_inputs_rk_prior_dp_pos_mean rk_prior_dp_pos_mean;
+  epinow2_paths_inputs_rk_prior_dp_pos_sd rk_prior_dp_pos_sd;
+  epinow2_paths_inputs_rk_prior_params_hi rk_prior_params_hi;
+  epinow2_paths_inputs_rk_prior_params_lo rk_prior_params_lo;
+  epinow2_paths_inputs_rk_prior_prior_code rk_prior_prior_code;
+  epinow2_paths_inputs_rk_prior_prior_gamma_scale rk_prior_prior_gamma_scale;
+  epinow2_paths_inputs_rk_prior_prior_p1 rk_prior_prior_p1;
+  epinow2_paths_inputs_rk_prior_prior_p2 rk_prior_prior_p2;
+  epinow2_paths_inputs_rk_prior_rt_prior_codes rk_prior_rt_prior_codes;
   int64_t rk_rw_bp_raw_bp_week_n;
   epinow2_paths_inputs_rk_rw_bp_raw_bp_week_rows rk_rw_bp_raw_bp_week_rows;
   epinow2_paths_inputs_rk_rw_bp_raw_bp_week_bp_week rk_rw_bp_raw_bp_week_bp_week;
+  epinow2_paths_inputs_rk_gp_noise_spectral_scale_omega2 rk_gp_noise_spectral_scale_omega2;
+  epinow2_paths_inputs_rk_gp_noise_PHI rk_gp_noise_PHI;
+  int64_t rk__ppl_last_day_of_week_simplex;
+  epinow2_paths_inputs_rk_delay_components_np_est_starts rk_delay_components_np_est_starts;
+  epinow2_paths_inputs_rk_delay_components_np_est_stops rk_delay_components_np_est_stops;
+  int64_t rk_delay_components_n_comp;
+  epinow2_paths_inputs_rk_delay_components_p_offsets rk_delay_components_p_offsets;
+  int64_t rk_reporting_pmf_out_len;
+  epinow2_paths_inputs_rk_reporting_pmf_comp_lens rk_reporting_pmf_comp_lens;
+  int64_t rk_truncation_cmf_out_len;
+  epinow2_paths_inputs_rk_truncation_cmf_comp_lens rk_truncation_cmf_comp_lens;
+  epinow2_paths_inputs_rk_reporting_pmf_comp_starts rk_reporting_pmf_comp_starts;
+  epinow2_paths_inputs_rk_truncation_cmf_comp_starts rk_truncation_cmf_comp_starts;
+  int64_t rk_generation_pmf_out_len;
+  epinow2_paths_inputs_rk_generation_pmf_comp_starts rk_generation_pmf_comp_starts;
+  epinow2_paths_inputs_rk_generation_pmf_comp_lens rk_generation_pmf_comp_lens;
+  bool rk__ppl_dirichlet_valid_day_of_week_simplex;
+  epinow2_paths_inputs_rk__ppl_dirichlet_powers_day_of_week_simplex rk__ppl_dirichlet_powers_day_of_week_simplex;
+  epinow2_paths_inputs_rk_gp_noise_spectral_scale_frequencies rk_gp_noise_spectral_scale_frequencies;
+  epinow2_paths_inputs_rk_reporting_pmf_comp_prev_n rk_reporting_pmf_comp_prev_n;
+  epinow2_paths_inputs_rk_truncation_cmf_comp_prev_n rk_truncation_cmf_comp_prev_n;
+  epinow2_paths_inputs_rk_generation_pmf_comp_prev_n rk_generation_pmf_comp_prev_n;
+  double rk__ppl_dirichlet_normalizer_day_of_week_simplex;
+  epinow2_paths_inputs_rk_gp_noise_spectral_scale_orders rk_gp_noise_spectral_scale_orders;
 } epinow2_paths_inputs;
 typedef struct epinow2_paths_outputs_rk_R {
   double* data;
@@ -2705,10 +3948,10 @@ static rk_cpp_workspace *rk_r_epinow2_paths_workspace(void) {
     return workspace;
 }
 static void rk_r_epinow2_paths_read(SEXP inputs, epinow2_paths_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"unconstrained", "R0_length", "accumulate", "active_idx", "alpha_value", "any_accumulate", "backcalc_days", "backcalc_delay_id", "backcalc_prior", "backcalc_total_days", "bp_prior_sd", "bp_sd_length", "bp_week", "bp_week_fit", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_est_raw_length", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_groups", "delay_params_pos_length", "delay_params_sample", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "fraction_observed", "future_time", "gp_noise_boundary_fit", "gp_noise_kernel_fit", "gp_noise_kernels", "gp_noise_modes_fit", "gp_noise_period_fit", "gp_on", "gp_rho_scale", "gp_stationary", "gp_step", "gp_step_fit", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_guess", "initial_infections_length", "initial_sd", "n_bp_sd", "n_centre", "n_dp", "n_np_values", "n_rt", "obs_family_code", "obs_scale", "obs_weights", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_hi", "params_length", "params_lo", "past_idx", "pop", "pop_floor", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2", "reporting_overdispersion", "rho_value", "rt_centre", "rt_days", "rt_delay_id", "rt_gamma_scale", "rt_half_window", "rt_meanlog", "rt_prior_codes", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "rt_seeding", "seeding_time", "shifted_cases", "use_pop", "week_effect", "R0_lower", "bp_week_fit_levels", "gp_noise.modes", "gp_noise.spectrum", "gp_noise.weights", "params_lower", "rw_bp_raw_bp_week.n", "rw_bp_raw_bp_week.rows", "rw_bp_raw_bp_week_bp_week"};
-    static const int rk_in_order[] = {1, 109, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 110, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 111, 112, 113, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 114, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 115, 116, 117, 105, 106, 0, 107, 108};
-    SEXP rk_in[118];
-    rk_r_inputs(inputs, 118, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_paths");
+    static const char *const rk_in_keys[] = {"unconstrained", "R0_length", "accumulate", "active_idx", "alpha_value", "any_accumulate", "backcalc_days", "backcalc_delay_id", "backcalc_prior", "backcalc_total_days", "bp_prior_sd", "bp_sd_length", "bp_week", "bp_week_fit", "case_times", "cases", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_est_raw_length", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_groups", "delay_params_pos_length", "delay_params_sample", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "fraction_observed", "future_time", "gp_noise_boundary_fit", "gp_noise_kernel_fit", "gp_noise_kernels", "gp_noise_modes_fit", "gp_noise_period_fit", "gp_on", "gp_rho_scale", "gp_stationary", "gp_step", "gp_step_fit", "growth_max_steps", "growth_method", "growth_tolerance", "initial_as_scale", "initial_guess", "initial_infections_length", "initial_sd", "n_bp_sd", "n_centre", "n_dp", "n_np_values", "n_rt", "obs_family_code", "obs_scale", "obs_weights", "param_id_alpha", "param_id_dispersion", "param_id_fraction", "param_id_pop", "param_id_rho", "params_hi", "params_length", "params_lo", "past_idx", "pop", "pop_floor", "prior_code", "prior_gamma_scale", "prior_input_delay_np_est_alpha", "prior_input_dp_flat_lo", "prior_input_dp_free_mean", "prior_input_dp_free_sd", "prior_input_dp_pos_mean", "prior_input_dp_pos_sd", "prior_input_params_hi", "prior_input_params_lo", "prior_input_prior_code", "prior_input_prior_gamma_scale", "prior_input_prior_p1", "prior_input_prior_p2", "prior_input_rt_prior_codes", "prior_p1", "prior_p2", "reporting_overdispersion", "rho_value", "rt_centre", "rt_days", "rt_delay_id", "rt_gamma_scale", "rt_half_window", "rt_meanlog", "rt_prior_codes", "rt_prior_lower", "rt_prior_upper", "rt_sdlog", "rt_seeding", "seeding_time", "shifted_cases", "use_pop", "week_effect", "R0_lower", "bp_week_fit_levels", "gp_noise.modes", "gp_noise.spectrum", "gp_noise.weights", "params_lower", "prior_delay_np_est_alpha", "prior_dp_flat_lo", "prior_dp_free_mean", "prior_dp_free_sd", "prior_dp_pos_mean", "prior_dp_pos_sd", "prior_params_hi", "prior_params_lo", "prior_prior_code", "prior_prior_gamma_scale", "prior_prior_p1", "prior_prior_p2", "prior_rt_prior_codes", "rw_bp_raw_bp_week.n", "rw_bp_raw_bp_week.rows", "rw_bp_raw_bp_week_bp_week", "gp_noise.spectral_scale.omega2", "gp_noise.PHI", "_ppl_last_day_of_week_simplex", "delay_components.np_est_starts", "delay_components.np_est_stops", "delay_components.n_comp", "delay_components.p_offsets", "reporting_pmf.out_len", "reporting_pmf.comp_lens", "truncation_cmf.out_len", "truncation_cmf.comp_lens", "reporting_pmf.comp_starts", "truncation_cmf.comp_starts", "generation_pmf.out_len", "generation_pmf.comp_starts", "generation_pmf.comp_lens", "_ppl_dirichlet_valid_day_of_week_simplex", "_ppl_dirichlet_powers_day_of_week_simplex", "gp_noise.spectral_scale.frequencies", "reporting_pmf.comp_prev_n", "truncation_cmf.comp_prev_n", "generation_pmf.comp_prev_n", "_ppl_dirichlet_normalizer_day_of_week_simplex", "gp_noise.spectral_scale.orders"};
+    static const int rk_in_order[] = {1, 122, 166, 161, 160, 146, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 123, 14, 15, 16, 149, 147, 148, 150, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 159, 165, 158, 157, 145, 124, 162, 144, 167, 125, 126, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 127, 85, 86, 87, 88, 128, 129, 130, 131, 132, 133, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 134, 135, 136, 137, 138, 139, 140, 105, 152, 163, 155, 151, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 141, 142, 143, 118, 119, 154, 164, 156, 153, 0, 120, 121};
+    SEXP rk_in[168];
+    rk_r_inputs(inputs, 168, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_paths");
     a->rk_unconstrained.data = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_paths", &a->rk_unconstrained.length, protections);
     a->rk_R0_length = rk_r_int64(rk_in[1], "R0_length", "epinow2_paths");
     a->rk_accumulate.data = rk_r_int64_vector(rk_in[2], "accumulate", "epinow2_paths", &a->rk_accumulate.length, protections);
@@ -2804,34 +4047,60 @@ static void rk_r_epinow2_paths_read(SEXP inputs, epinow2_paths_inputs *a, int *p
     a->rk_pop_floor = rk_r_double(rk_in[87], "pop_floor", "epinow2_paths");
     a->rk_prior_code.data = rk_r_int64_vector(rk_in[88], "prior_code", "epinow2_paths", &a->rk_prior_code.length, protections);
     a->rk_prior_gamma_scale.data = rk_r_double_vector(rk_in[89], "prior_gamma_scale", "epinow2_paths", &a->rk_prior_gamma_scale.length, protections);
-    a->rk_prior_p1.data = rk_r_double_vector(rk_in[90], "prior_p1", "epinow2_paths", &a->rk_prior_p1.length, protections);
-    a->rk_prior_p2.data = rk_r_double_vector(rk_in[91], "prior_p2", "epinow2_paths", &a->rk_prior_p2.length, protections);
-    a->rk_reporting_overdispersion = rk_r_double(rk_in[92], "reporting_overdispersion", "epinow2_paths");
-    a->rk_rho_value = rk_r_double(rk_in[93], "rho_value", "epinow2_paths");
-    a->rk_rt_centre = rk_r_int64(rk_in[94], "rt_centre", "epinow2_paths");
-    a->rk_rt_days = rk_r_int64(rk_in[95], "rt_days", "epinow2_paths");
-    a->rk_rt_delay_id = rk_r_int64(rk_in[96], "rt_delay_id", "epinow2_paths");
-    a->rk_rt_gamma_scale = rk_r_double(rk_in[97], "rt_gamma_scale", "epinow2_paths");
-    a->rk_rt_half_window = rk_r_int64(rk_in[98], "rt_half_window", "epinow2_paths");
-    a->rk_rt_meanlog = rk_r_double(rk_in[99], "rt_meanlog", "epinow2_paths");
-    a->rk_rt_prior_codes.data = rk_r_int64_vector(rk_in[100], "rt_prior_codes", "epinow2_paths", &a->rk_rt_prior_codes.length, protections);
-    a->rk_rt_prior_lower = rk_r_double(rk_in[101], "rt_prior_lower", "epinow2_paths");
-    a->rk_rt_prior_upper = rk_r_double(rk_in[102], "rt_prior_upper", "epinow2_paths");
-    a->rk_rt_sdlog = rk_r_double(rk_in[103], "rt_sdlog", "epinow2_paths");
-    a->rk_rt_seeding = rk_r_int64(rk_in[104], "rt_seeding", "epinow2_paths");
-    a->rk_seeding_time = rk_r_int64(rk_in[105], "seeding_time", "epinow2_paths");
-    a->rk_shifted_cases.data = rk_r_double_vector(rk_in[106], "shifted_cases", "epinow2_paths", &a->rk_shifted_cases.length, protections);
-    a->rk_use_pop = rk_r_int64(rk_in[107], "use_pop", "epinow2_paths");
-    a->rk_week_effect = rk_r_int64(rk_in[108], "week_effect", "epinow2_paths");
-    a->rk_R0_lower.data = rk_r_double_vector(rk_in[109], "R0_lower", "epinow2_paths", &a->rk_R0_lower.length, protections);
-    a->rk_bp_week_fit_levels.data = rk_r_int64_vector(rk_in[110], "bp_week_fit_levels", "epinow2_paths", &a->rk_bp_week_fit_levels.length, protections);
-    a->rk_gp_noise_modes.data = rk_r_int64_vector(rk_in[111], "gp_noise.modes", "epinow2_paths", &a->rk_gp_noise_modes.length, protections);
-    a->rk_gp_noise_spectrum.data = rk_r_double_vector(rk_in[112], "gp_noise.spectrum", "epinow2_paths", &a->rk_gp_noise_spectrum.length, protections);
-    a->rk_gp_noise_weights = rk_r_int64(rk_in[113], "gp_noise.weights", "epinow2_paths");
-    a->rk_params_lower.data = rk_r_double_vector(rk_in[114], "params_lower", "epinow2_paths", &a->rk_params_lower.length, protections);
-    a->rk_rw_bp_raw_bp_week_n = rk_r_int64(rk_in[115], "rw_bp_raw_bp_week.n", "epinow2_paths");
+    a->rk_prior_input_delay_np_est_alpha.data = rk_r_double_vector(rk_in[90], "prior_input_delay_np_est_alpha", "epinow2_paths", &a->rk_prior_input_delay_np_est_alpha.length, protections);
+    a->rk_prior_input_dp_flat_lo.data = rk_r_double_vector(rk_in[91], "prior_input_dp_flat_lo", "epinow2_paths", &a->rk_prior_input_dp_flat_lo.length, protections);
+    a->rk_prior_input_dp_free_mean.data = rk_r_double_vector(rk_in[92], "prior_input_dp_free_mean", "epinow2_paths", &a->rk_prior_input_dp_free_mean.length, protections);
+    a->rk_prior_input_dp_free_sd.data = rk_r_double_vector(rk_in[93], "prior_input_dp_free_sd", "epinow2_paths", &a->rk_prior_input_dp_free_sd.length, protections);
+    a->rk_prior_input_dp_pos_mean.data = rk_r_double_vector(rk_in[94], "prior_input_dp_pos_mean", "epinow2_paths", &a->rk_prior_input_dp_pos_mean.length, protections);
+    a->rk_prior_input_dp_pos_sd.data = rk_r_double_vector(rk_in[95], "prior_input_dp_pos_sd", "epinow2_paths", &a->rk_prior_input_dp_pos_sd.length, protections);
+    a->rk_prior_input_params_hi.data = rk_r_double_vector(rk_in[96], "prior_input_params_hi", "epinow2_paths", &a->rk_prior_input_params_hi.length, protections);
+    a->rk_prior_input_params_lo.data = rk_r_double_vector(rk_in[97], "prior_input_params_lo", "epinow2_paths", &a->rk_prior_input_params_lo.length, protections);
+    a->rk_prior_input_prior_code.data = rk_r_int64_vector(rk_in[98], "prior_input_prior_code", "epinow2_paths", &a->rk_prior_input_prior_code.length, protections);
+    a->rk_prior_input_prior_gamma_scale.data = rk_r_double_vector(rk_in[99], "prior_input_prior_gamma_scale", "epinow2_paths", &a->rk_prior_input_prior_gamma_scale.length, protections);
+    a->rk_prior_input_prior_p1.data = rk_r_double_vector(rk_in[100], "prior_input_prior_p1", "epinow2_paths", &a->rk_prior_input_prior_p1.length, protections);
+    a->rk_prior_input_prior_p2.data = rk_r_double_vector(rk_in[101], "prior_input_prior_p2", "epinow2_paths", &a->rk_prior_input_prior_p2.length, protections);
+    a->rk_prior_input_rt_prior_codes.data = rk_r_int64_vector(rk_in[102], "prior_input_rt_prior_codes", "epinow2_paths", &a->rk_prior_input_rt_prior_codes.length, protections);
+    a->rk_prior_p1.data = rk_r_double_vector(rk_in[103], "prior_p1", "epinow2_paths", &a->rk_prior_p1.length, protections);
+    a->rk_prior_p2.data = rk_r_double_vector(rk_in[104], "prior_p2", "epinow2_paths", &a->rk_prior_p2.length, protections);
+    a->rk_reporting_overdispersion = rk_r_double(rk_in[105], "reporting_overdispersion", "epinow2_paths");
+    a->rk_rho_value = rk_r_double(rk_in[106], "rho_value", "epinow2_paths");
+    a->rk_rt_centre = rk_r_int64(rk_in[107], "rt_centre", "epinow2_paths");
+    a->rk_rt_days = rk_r_int64(rk_in[108], "rt_days", "epinow2_paths");
+    a->rk_rt_delay_id = rk_r_int64(rk_in[109], "rt_delay_id", "epinow2_paths");
+    a->rk_rt_gamma_scale = rk_r_double(rk_in[110], "rt_gamma_scale", "epinow2_paths");
+    a->rk_rt_half_window = rk_r_int64(rk_in[111], "rt_half_window", "epinow2_paths");
+    a->rk_rt_meanlog = rk_r_double(rk_in[112], "rt_meanlog", "epinow2_paths");
+    a->rk_rt_prior_codes.data = rk_r_int64_vector(rk_in[113], "rt_prior_codes", "epinow2_paths", &a->rk_rt_prior_codes.length, protections);
+    a->rk_rt_prior_lower = rk_r_double(rk_in[114], "rt_prior_lower", "epinow2_paths");
+    a->rk_rt_prior_upper = rk_r_double(rk_in[115], "rt_prior_upper", "epinow2_paths");
+    a->rk_rt_sdlog = rk_r_double(rk_in[116], "rt_sdlog", "epinow2_paths");
+    a->rk_rt_seeding = rk_r_int64(rk_in[117], "rt_seeding", "epinow2_paths");
+    a->rk_seeding_time = rk_r_int64(rk_in[118], "seeding_time", "epinow2_paths");
+    a->rk_shifted_cases.data = rk_r_double_vector(rk_in[119], "shifted_cases", "epinow2_paths", &a->rk_shifted_cases.length, protections);
+    a->rk_use_pop = rk_r_int64(rk_in[120], "use_pop", "epinow2_paths");
+    a->rk_week_effect = rk_r_int64(rk_in[121], "week_effect", "epinow2_paths");
+    a->rk_R0_lower.data = rk_r_double_vector(rk_in[122], "R0_lower", "epinow2_paths", &a->rk_R0_lower.length, protections);
+    a->rk_bp_week_fit_levels.data = rk_r_int64_vector(rk_in[123], "bp_week_fit_levels", "epinow2_paths", &a->rk_bp_week_fit_levels.length, protections);
+    a->rk_gp_noise_modes.data = rk_r_int64_vector(rk_in[124], "gp_noise.modes", "epinow2_paths", &a->rk_gp_noise_modes.length, protections);
+    a->rk_gp_noise_spectrum.data = rk_r_double_vector(rk_in[125], "gp_noise.spectrum", "epinow2_paths", &a->rk_gp_noise_spectrum.length, protections);
+    a->rk_gp_noise_weights = rk_r_int64(rk_in[126], "gp_noise.weights", "epinow2_paths");
+    a->rk_params_lower.data = rk_r_double_vector(rk_in[127], "params_lower", "epinow2_paths", &a->rk_params_lower.length, protections);
+    a->rk_prior_delay_np_est_alpha.data = rk_r_double_vector(rk_in[128], "prior_delay_np_est_alpha", "epinow2_paths", &a->rk_prior_delay_np_est_alpha.length, protections);
+    a->rk_prior_dp_flat_lo.data = rk_r_double_vector(rk_in[129], "prior_dp_flat_lo", "epinow2_paths", &a->rk_prior_dp_flat_lo.length, protections);
+    a->rk_prior_dp_free_mean.data = rk_r_double_vector(rk_in[130], "prior_dp_free_mean", "epinow2_paths", &a->rk_prior_dp_free_mean.length, protections);
+    a->rk_prior_dp_free_sd.data = rk_r_double_vector(rk_in[131], "prior_dp_free_sd", "epinow2_paths", &a->rk_prior_dp_free_sd.length, protections);
+    a->rk_prior_dp_pos_mean.data = rk_r_double_vector(rk_in[132], "prior_dp_pos_mean", "epinow2_paths", &a->rk_prior_dp_pos_mean.length, protections);
+    a->rk_prior_dp_pos_sd.data = rk_r_double_vector(rk_in[133], "prior_dp_pos_sd", "epinow2_paths", &a->rk_prior_dp_pos_sd.length, protections);
+    a->rk_prior_params_hi.data = rk_r_double_vector(rk_in[134], "prior_params_hi", "epinow2_paths", &a->rk_prior_params_hi.length, protections);
+    a->rk_prior_params_lo.data = rk_r_double_vector(rk_in[135], "prior_params_lo", "epinow2_paths", &a->rk_prior_params_lo.length, protections);
+    a->rk_prior_prior_code.data = rk_r_int64_vector(rk_in[136], "prior_prior_code", "epinow2_paths", &a->rk_prior_prior_code.length, protections);
+    a->rk_prior_prior_gamma_scale.data = rk_r_double_vector(rk_in[137], "prior_prior_gamma_scale", "epinow2_paths", &a->rk_prior_prior_gamma_scale.length, protections);
+    a->rk_prior_prior_p1.data = rk_r_double_vector(rk_in[138], "prior_prior_p1", "epinow2_paths", &a->rk_prior_prior_p1.length, protections);
+    a->rk_prior_prior_p2.data = rk_r_double_vector(rk_in[139], "prior_prior_p2", "epinow2_paths", &a->rk_prior_prior_p2.length, protections);
+    a->rk_prior_rt_prior_codes.data = rk_r_int64_vector(rk_in[140], "prior_rt_prior_codes", "epinow2_paths", &a->rk_prior_rt_prior_codes.length, protections);
+    a->rk_rw_bp_raw_bp_week_n = rk_r_int64(rk_in[141], "rw_bp_raw_bp_week.n", "epinow2_paths");
     {
-        SEXP rk_nested_value_4 = rk_in[116];
+        SEXP rk_nested_value_4 = rk_in[142];
         if (TYPEOF(rk_nested_value_4) != VECSXP) Rf_error("%s: input '%s' must be a list of numerical elements", "epinow2_paths", "rw_bp_raw_bp_week.rows");
         int64_t rk_nested_count_4 = rk_r_length(rk_nested_value_4, sizeof(epinow2_paths_inputs_rk_rw_bp_raw_bp_week_rows_element), "rw_bp_raw_bp_week.rows", "epinow2_paths");
         a->rk_rw_bp_raw_bp_week_rows.length = rk_nested_count_4;
@@ -2841,7 +4110,41 @@ static void rk_r_epinow2_paths_read(SEXP inputs, epinow2_paths_inputs *a, int *p
             rk_nested_data_4[rk_nested_index_4].data = rk_r_int64_vector(VECTOR_ELT(rk_nested_value_4, rk_nested_index_4), "rw_bp_raw_bp_week.rows[]", "epinow2_paths", &rk_nested_data_4[rk_nested_index_4].length, protections);
         }
     }
-    a->rk_rw_bp_raw_bp_week_bp_week.data = rk_r_int64_vector(rk_in[117], "rw_bp_raw_bp_week_bp_week", "epinow2_paths", &a->rk_rw_bp_raw_bp_week_bp_week.length, protections);
+    a->rk_rw_bp_raw_bp_week_bp_week.data = rk_r_int64_vector(rk_in[143], "rw_bp_raw_bp_week_bp_week", "epinow2_paths", &a->rk_rw_bp_raw_bp_week_bp_week.length, protections);
+    {
+        SEXP rk_m = rk_in[144];
+        int64_t rk_n = 0;
+        rk_r_matrix(rk_m, "gp_noise.spectral_scale.omega2", "epinow2_paths", &a->rk_gp_noise_spectral_scale_omega2.rows, &a->rk_gp_noise_spectral_scale_omega2.cols);
+        a->rk_gp_noise_spectral_scale_omega2.data = rk_r_double_vector(rk_m, "gp_noise.spectral_scale.omega2", "epinow2_paths", &rk_n, protections);
+    }
+    {
+        SEXP rk_m = rk_in[145];
+        int64_t rk_n = 0;
+        rk_r_matrix(rk_m, "gp_noise.PHI", "epinow2_paths", &a->rk_gp_noise_PHI.rows, &a->rk_gp_noise_PHI.cols);
+        a->rk_gp_noise_PHI.data = rk_r_double_vector(rk_m, "gp_noise.PHI", "epinow2_paths", &rk_n, protections);
+    }
+    a->rk__ppl_last_day_of_week_simplex = rk_r_int64(rk_in[146], "_ppl_last_day_of_week_simplex", "epinow2_paths");
+    a->rk_delay_components_np_est_starts.data = rk_r_int64_vector(rk_in[147], "delay_components.np_est_starts", "epinow2_paths", &a->rk_delay_components_np_est_starts.length, protections);
+    a->rk_delay_components_np_est_stops.data = rk_r_int64_vector(rk_in[148], "delay_components.np_est_stops", "epinow2_paths", &a->rk_delay_components_np_est_stops.length, protections);
+    a->rk_delay_components_n_comp = rk_r_int64(rk_in[149], "delay_components.n_comp", "epinow2_paths");
+    a->rk_delay_components_p_offsets.data = rk_r_int64_vector(rk_in[150], "delay_components.p_offsets", "epinow2_paths", &a->rk_delay_components_p_offsets.length, protections);
+    a->rk_reporting_pmf_out_len = rk_r_int64(rk_in[151], "reporting_pmf.out_len", "epinow2_paths");
+    a->rk_reporting_pmf_comp_lens.data = rk_r_int64_vector(rk_in[152], "reporting_pmf.comp_lens", "epinow2_paths", &a->rk_reporting_pmf_comp_lens.length, protections);
+    a->rk_truncation_cmf_out_len = rk_r_int64(rk_in[153], "truncation_cmf.out_len", "epinow2_paths");
+    a->rk_truncation_cmf_comp_lens.data = rk_r_int64_vector(rk_in[154], "truncation_cmf.comp_lens", "epinow2_paths", &a->rk_truncation_cmf_comp_lens.length, protections);
+    a->rk_reporting_pmf_comp_starts.data = rk_r_int64_vector(rk_in[155], "reporting_pmf.comp_starts", "epinow2_paths", &a->rk_reporting_pmf_comp_starts.length, protections);
+    a->rk_truncation_cmf_comp_starts.data = rk_r_int64_vector(rk_in[156], "truncation_cmf.comp_starts", "epinow2_paths", &a->rk_truncation_cmf_comp_starts.length, protections);
+    a->rk_generation_pmf_out_len = rk_r_int64(rk_in[157], "generation_pmf.out_len", "epinow2_paths");
+    a->rk_generation_pmf_comp_starts.data = rk_r_int64_vector(rk_in[158], "generation_pmf.comp_starts", "epinow2_paths", &a->rk_generation_pmf_comp_starts.length, protections);
+    a->rk_generation_pmf_comp_lens.data = rk_r_int64_vector(rk_in[159], "generation_pmf.comp_lens", "epinow2_paths", &a->rk_generation_pmf_comp_lens.length, protections);
+    a->rk__ppl_dirichlet_valid_day_of_week_simplex = rk_r_bool(rk_in[160], "_ppl_dirichlet_valid_day_of_week_simplex", "epinow2_paths");
+    a->rk__ppl_dirichlet_powers_day_of_week_simplex.data = rk_r_double_vector(rk_in[161], "_ppl_dirichlet_powers_day_of_week_simplex", "epinow2_paths", &a->rk__ppl_dirichlet_powers_day_of_week_simplex.length, protections);
+    a->rk_gp_noise_spectral_scale_frequencies.data = rk_r_double_vector(rk_in[162], "gp_noise.spectral_scale.frequencies", "epinow2_paths", &a->rk_gp_noise_spectral_scale_frequencies.length, protections);
+    a->rk_reporting_pmf_comp_prev_n.data = rk_r_int64_vector(rk_in[163], "reporting_pmf.comp_prev_n", "epinow2_paths", &a->rk_reporting_pmf_comp_prev_n.length, protections);
+    a->rk_truncation_cmf_comp_prev_n.data = rk_r_int64_vector(rk_in[164], "truncation_cmf.comp_prev_n", "epinow2_paths", &a->rk_truncation_cmf_comp_prev_n.length, protections);
+    a->rk_generation_pmf_comp_prev_n.data = rk_r_int64_vector(rk_in[165], "generation_pmf.comp_prev_n", "epinow2_paths", &a->rk_generation_pmf_comp_prev_n.length, protections);
+    a->rk__ppl_dirichlet_normalizer_day_of_week_simplex = rk_r_double(rk_in[166], "_ppl_dirichlet_normalizer_day_of_week_simplex", "epinow2_paths");
+    a->rk_gp_noise_spectral_scale_orders.data = rk_r_double_vector(rk_in[167], "gp_noise.spectral_scale.orders", "epinow2_paths", &a->rk_gp_noise_spectral_scale_orders.length, protections);
 }
 static int64_t rk_r_epinow2_paths_sizes[7];
 static int rk_r_epinow2_paths_sized = 0;
@@ -2929,29 +4232,29 @@ SEXP rk_r_epinow2_paths(SEXP inputs) {
     rk_r_status(status, "epinow2_paths");
     rk_r_epinow2_paths_measure(&rk_r_record_out, rk_r_epinow2_paths_sizes);
     rk_r_epinow2_paths_sized = 1;
-    SEXP rk_v230 = rk_keep[0];
-    if (XLENGTH(rk_v230) != (R_xlen_t)rk_r_record_out.rk_R.length) { rk_v230 = PROTECT(Rf_xlengthgets(rk_v230, (R_xlen_t)rk_r_record_out.rk_R.length)); ++protections; }
-    SEXP rk_v232 = rk_keep[1];
-    if (XLENGTH(rk_v232) != (R_xlen_t)rk_r_record_out.rk_infections.length) { rk_v232 = PROTECT(Rf_xlengthgets(rk_v232, (R_xlen_t)rk_r_record_out.rk_infections.length)); ++protections; }
-    SEXP rk_v234 = rk_keep[2];
-    if (XLENGTH(rk_v234) != (R_xlen_t)rk_r_record_out.rk_reports.length) { rk_v234 = PROTECT(Rf_xlengthgets(rk_v234, (R_xlen_t)rk_r_record_out.rk_reports.length)); ++protections; }
-    SEXP rk_v236 = rk_keep[3];
-    if (XLENGTH(rk_v236) != (R_xlen_t)rk_r_record_out.rk_obs_reports.length) { rk_v236 = PROTECT(Rf_xlengthgets(rk_v236, (R_xlen_t)rk_r_record_out.rk_obs_reports.length)); ++protections; }
-    SEXP rk_v238 = rk_keep[4];
-    if (XLENGTH(rk_v238) != (R_xlen_t)rk_r_record_out.rk_R_adj.length) { rk_v238 = PROTECT(Rf_xlengthgets(rk_v238, (R_xlen_t)rk_r_record_out.rk_R_adj.length)); ++protections; }
-    SEXP rk_v240 = rk_keep[5];
-    if (XLENGTH(rk_v240) != (R_xlen_t)rk_r_record_out.rk_gen_R.length) { rk_v240 = PROTECT(Rf_xlengthgets(rk_v240, (R_xlen_t)rk_r_record_out.rk_gen_R.length)); ++protections; }
-    SEXP rk_v242 = rk_keep[6];
-    if (XLENGTH(rk_v242) != (R_xlen_t)rk_r_record_out.rk_r.length) { rk_v242 = PROTECT(Rf_xlengthgets(rk_v242, (R_xlen_t)rk_r_record_out.rk_r.length)); ++protections; }
+    SEXP rk_v290 = rk_keep[0];
+    if (XLENGTH(rk_v290) != (R_xlen_t)rk_r_record_out.rk_R.length) { rk_v290 = PROTECT(Rf_xlengthgets(rk_v290, (R_xlen_t)rk_r_record_out.rk_R.length)); ++protections; }
+    SEXP rk_v292 = rk_keep[1];
+    if (XLENGTH(rk_v292) != (R_xlen_t)rk_r_record_out.rk_infections.length) { rk_v292 = PROTECT(Rf_xlengthgets(rk_v292, (R_xlen_t)rk_r_record_out.rk_infections.length)); ++protections; }
+    SEXP rk_v294 = rk_keep[2];
+    if (XLENGTH(rk_v294) != (R_xlen_t)rk_r_record_out.rk_reports.length) { rk_v294 = PROTECT(Rf_xlengthgets(rk_v294, (R_xlen_t)rk_r_record_out.rk_reports.length)); ++protections; }
+    SEXP rk_v296 = rk_keep[3];
+    if (XLENGTH(rk_v296) != (R_xlen_t)rk_r_record_out.rk_obs_reports.length) { rk_v296 = PROTECT(Rf_xlengthgets(rk_v296, (R_xlen_t)rk_r_record_out.rk_obs_reports.length)); ++protections; }
+    SEXP rk_v298 = rk_keep[4];
+    if (XLENGTH(rk_v298) != (R_xlen_t)rk_r_record_out.rk_R_adj.length) { rk_v298 = PROTECT(Rf_xlengthgets(rk_v298, (R_xlen_t)rk_r_record_out.rk_R_adj.length)); ++protections; }
+    SEXP rk_v300 = rk_keep[5];
+    if (XLENGTH(rk_v300) != (R_xlen_t)rk_r_record_out.rk_gen_R.length) { rk_v300 = PROTECT(Rf_xlengthgets(rk_v300, (R_xlen_t)rk_r_record_out.rk_gen_R.length)); ++protections; }
+    SEXP rk_v302 = rk_keep[6];
+    if (XLENGTH(rk_v302) != (R_xlen_t)rk_r_record_out.rk_r.length) { rk_v302 = PROTECT(Rf_xlengthgets(rk_v302, (R_xlen_t)rk_r_record_out.rk_r.length)); ++protections; }
     static const char *const result_labels[] = {"R", "infections", "reports", "obs_reports", "R_adj", "gen_R", "r"};
     SEXP result = rk_r_named_list(7, result_labels, &protections);
-    SET_VECTOR_ELT(result, 0, rk_v230);
-    SET_VECTOR_ELT(result, 1, rk_v232);
-    SET_VECTOR_ELT(result, 2, rk_v234);
-    SET_VECTOR_ELT(result, 3, rk_v236);
-    SET_VECTOR_ELT(result, 4, rk_v238);
-    SET_VECTOR_ELT(result, 5, rk_v240);
-    SET_VECTOR_ELT(result, 6, rk_v242);
+    SET_VECTOR_ELT(result, 0, rk_v290);
+    SET_VECTOR_ELT(result, 1, rk_v292);
+    SET_VECTOR_ELT(result, 2, rk_v294);
+    SET_VECTOR_ELT(result, 3, rk_v296);
+    SET_VECTOR_ELT(result, 4, rk_v298);
+    SET_VECTOR_ELT(result, 5, rk_v300);
+    SET_VECTOR_ELT(result, 6, rk_v302);
     UNPROTECT(protections);
     return result;
 }
@@ -3143,11 +4446,6 @@ typedef struct epinow2_secondary_inputs_outputs_rk_prior_p2 {
   int64_t length;
 } epinow2_secondary_inputs_outputs_rk_prior_p2;
 typedef struct epinow2_secondary_inputs_outputs {
-  int64_t rk_delay_np_est_raw_length;
-  int64_t rk_delay_params_bvn_z_length;
-  int64_t rk_delay_params_flat_length;
-  int64_t rk_delay_params_free_length;
-  int64_t rk_delay_params_pos_length;
   epinow2_secondary_inputs_outputs_rk_dp_bvn_mean rk_dp_bvn_mean;
   epinow2_secondary_inputs_outputs_rk_dp_bvn_pos rk_dp_bvn_pos;
   epinow2_secondary_inputs_outputs_rk_dp_bvn_rho rk_dp_bvn_rho;
@@ -3163,11 +4461,16 @@ typedef struct epinow2_secondary_inputs_outputs {
   epinow2_secondary_inputs_outputs_rk_dp_pos_sd rk_dp_pos_sd;
   epinow2_secondary_inputs_outputs_rk_empty_past rk_empty_past;
   int64_t rk_n_dp;
+  int64_t rk_n_dp_bvn;
+  int64_t rk_n_dp_flat;
+  int64_t rk_n_dp_free;
+  int64_t rk_n_dp_pos;
+  int64_t rk_n_np_est;
   int64_t rk_n_np_values;
+  int64_t rk_n_params;
   int64_t rk_obs_family_code;
   epinow2_secondary_inputs_outputs_rk_obs_weights rk_obs_weights;
   epinow2_secondary_inputs_outputs_rk_params_hi rk_params_hi;
-  int64_t rk_params_length;
   epinow2_secondary_inputs_outputs_rk_params_lo rk_params_lo;
   epinow2_secondary_inputs_outputs_rk_prior_code rk_prior_code;
   epinow2_secondary_inputs_outputs_rk_prior_gamma_scale rk_prior_gamma_scale;
@@ -3410,47 +4713,47 @@ SEXP rk_r_epinow2_secondary_inputs(SEXP inputs) {
     rk_r_status(status, "epinow2_secondary_inputs");
     rk_r_epinow2_secondary_inputs_measure(&rk_r_record_out, rk_r_epinow2_secondary_inputs_sizes);
     rk_r_epinow2_secondary_inputs_sized = 1;
-    SEXP rk_v225 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_np_est_raw_length, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v226 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_bvn_z_length, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v227 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_flat_length, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v228 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_free_length, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v229 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_pos_length, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v230 = rk_keep[0];
-    if (XLENGTH(rk_v230) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length) { rk_v230 = PROTECT(Rf_xlengthgets(rk_v230, (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length)); ++protections; }
-    SEXP rk_v232 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length); ++j) REAL(rk_v232)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_bvn_pos.data[j], "epinow2_secondary_inputs");
-    SEXP rk_v234 = rk_keep[2];
-    if (XLENGTH(rk_v234) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length) { rk_v234 = PROTECT(Rf_xlengthgets(rk_v234, (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length)); ++protections; }
-    SEXP rk_v236 = rk_keep[3];
-    if (XLENGTH(rk_v236) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length) { rk_v236 = PROTECT(Rf_xlengthgets(rk_v236, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length)); ++protections; }
-    SEXP rk_v238 = rk_keep[4];
-    if (XLENGTH(rk_v238) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length) { rk_v238 = PROTECT(Rf_xlengthgets(rk_v238, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length)); ++protections; }
-    SEXP rk_v240 = rk_keep[5];
-    if (XLENGTH(rk_v240) != (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length) { rk_v240 = PROTECT(Rf_xlengthgets(rk_v240, (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length)); ++protections; }
-    SEXP rk_v242 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length); ++j) REAL(rk_v242)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_flat_pos.data[j], "epinow2_secondary_inputs");
-    SEXP rk_v244 = rk_keep[7];
-    if (XLENGTH(rk_v244) != (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length) { rk_v244 = PROTECT(Rf_xlengthgets(rk_v244, (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length)); ++protections; }
-    SEXP rk_v246 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length); ++j) REAL(rk_v246)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_free_pos.data[j], "epinow2_secondary_inputs");
-    SEXP rk_v248 = rk_keep[9];
-    if (XLENGTH(rk_v248) != (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length) { rk_v248 = PROTECT(Rf_xlengthgets(rk_v248, (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length)); ++protections; }
-    SEXP rk_v250 = rk_keep[10];
-    if (XLENGTH(rk_v250) != (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length) { rk_v250 = PROTECT(Rf_xlengthgets(rk_v250, (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length)); ++protections; }
-    SEXP rk_v252 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length))); ++protections;
-    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length); ++j) REAL(rk_v252)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_pos_pos.data[j], "epinow2_secondary_inputs");
-    SEXP rk_v254 = rk_keep[12];
-    if (XLENGTH(rk_v254) != (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length) { rk_v254 = PROTECT(Rf_xlengthgets(rk_v254, (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length)); ++protections; }
-    SEXP rk_v256 = rk_keep[13];
-    if (XLENGTH(rk_v256) != (R_xlen_t)rk_r_record_out.rk_empty_past.length) { rk_v256 = PROTECT(Rf_xlengthgets(rk_v256, (R_xlen_t)rk_r_record_out.rk_empty_past.length)); ++protections; }
-    SEXP rk_v258 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v225 = rk_keep[0];
+    if (XLENGTH(rk_v225) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length) { rk_v225 = PROTECT(Rf_xlengthgets(rk_v225, (R_xlen_t)rk_r_record_out.rk_dp_bvn_mean.length)); ++protections; }
+    SEXP rk_v227 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_bvn_pos.length); ++j) REAL(rk_v227)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_bvn_pos.data[j], "epinow2_secondary_inputs");
+    SEXP rk_v229 = rk_keep[2];
+    if (XLENGTH(rk_v229) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length) { rk_v229 = PROTECT(Rf_xlengthgets(rk_v229, (R_xlen_t)rk_r_record_out.rk_dp_bvn_rho.length)); ++protections; }
+    SEXP rk_v231 = rk_keep[3];
+    if (XLENGTH(rk_v231) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length) { rk_v231 = PROTECT(Rf_xlengthgets(rk_v231, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s1.length)); ++protections; }
+    SEXP rk_v233 = rk_keep[4];
+    if (XLENGTH(rk_v233) != (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length) { rk_v233 = PROTECT(Rf_xlengthgets(rk_v233, (R_xlen_t)rk_r_record_out.rk_dp_bvn_s2.length)); ++protections; }
+    SEXP rk_v235 = rk_keep[5];
+    if (XLENGTH(rk_v235) != (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length) { rk_v235 = PROTECT(Rf_xlengthgets(rk_v235, (R_xlen_t)rk_r_record_out.rk_dp_flat_lo.length)); ++protections; }
+    SEXP rk_v237 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_flat_pos.length); ++j) REAL(rk_v237)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_flat_pos.data[j], "epinow2_secondary_inputs");
+    SEXP rk_v239 = rk_keep[7];
+    if (XLENGTH(rk_v239) != (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length) { rk_v239 = PROTECT(Rf_xlengthgets(rk_v239, (R_xlen_t)rk_r_record_out.rk_dp_free_mean.length)); ++protections; }
+    SEXP rk_v241 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_free_pos.length); ++j) REAL(rk_v241)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_free_pos.data[j], "epinow2_secondary_inputs");
+    SEXP rk_v243 = rk_keep[9];
+    if (XLENGTH(rk_v243) != (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length) { rk_v243 = PROTECT(Rf_xlengthgets(rk_v243, (R_xlen_t)rk_r_record_out.rk_dp_free_sd.length)); ++protections; }
+    SEXP rk_v245 = rk_keep[10];
+    if (XLENGTH(rk_v245) != (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length) { rk_v245 = PROTECT(Rf_xlengthgets(rk_v245, (R_xlen_t)rk_r_record_out.rk_dp_pos_mean.length)); ++protections; }
+    SEXP rk_v247 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_dp_pos_pos.length); ++j) REAL(rk_v247)[j] = rk_r_from_int64(rk_r_record_out.rk_dp_pos_pos.data[j], "epinow2_secondary_inputs");
+    SEXP rk_v249 = rk_keep[12];
+    if (XLENGTH(rk_v249) != (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length) { rk_v249 = PROTECT(Rf_xlengthgets(rk_v249, (R_xlen_t)rk_r_record_out.rk_dp_pos_sd.length)); ++protections; }
+    SEXP rk_v251 = rk_keep[13];
+    if (XLENGTH(rk_v251) != (R_xlen_t)rk_r_record_out.rk_empty_past.length) { rk_v251 = PROTECT(Rf_xlengthgets(rk_v251, (R_xlen_t)rk_r_record_out.rk_empty_past.length)); ++protections; }
+    SEXP rk_v253 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v254 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_bvn, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v255 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_flat, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v256 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_free, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v257 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_dp_pos, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v258 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_np_est, "epinow2_secondary_inputs"))); ++protections;
     SEXP rk_v259 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_np_values, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v260 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_obs_family_code, "epinow2_secondary_inputs"))); ++protections;
-    SEXP rk_v261 = rk_keep[14];
-    if (XLENGTH(rk_v261) != (R_xlen_t)rk_r_record_out.rk_obs_weights.length) { rk_v261 = PROTECT(Rf_xlengthgets(rk_v261, (R_xlen_t)rk_r_record_out.rk_obs_weights.length)); ++protections; }
-    SEXP rk_v263 = rk_keep[15];
-    if (XLENGTH(rk_v263) != (R_xlen_t)rk_r_record_out.rk_params_hi.length) { rk_v263 = PROTECT(Rf_xlengthgets(rk_v263, (R_xlen_t)rk_r_record_out.rk_params_hi.length)); ++protections; }
-    SEXP rk_v265 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_params_length, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v260 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_n_params, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v261 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_obs_family_code, "epinow2_secondary_inputs"))); ++protections;
+    SEXP rk_v262 = rk_keep[14];
+    if (XLENGTH(rk_v262) != (R_xlen_t)rk_r_record_out.rk_obs_weights.length) { rk_v262 = PROTECT(Rf_xlengthgets(rk_v262, (R_xlen_t)rk_r_record_out.rk_obs_weights.length)); ++protections; }
+    SEXP rk_v264 = rk_keep[15];
+    if (XLENGTH(rk_v264) != (R_xlen_t)rk_r_record_out.rk_params_hi.length) { rk_v264 = PROTECT(Rf_xlengthgets(rk_v264, (R_xlen_t)rk_r_record_out.rk_params_hi.length)); ++protections; }
     SEXP rk_v266 = rk_keep[16];
     if (XLENGTH(rk_v266) != (R_xlen_t)rk_r_record_out.rk_params_lo.length) { rk_v266 = PROTECT(Rf_xlengthgets(rk_v266, (R_xlen_t)rk_r_record_out.rk_params_lo.length)); ++protections; }
     SEXP rk_v268 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_code.length))); ++protections;
@@ -3461,33 +4764,33 @@ SEXP rk_r_epinow2_secondary_inputs(SEXP inputs) {
     if (XLENGTH(rk_v272) != (R_xlen_t)rk_r_record_out.rk_prior_p1.length) { rk_v272 = PROTECT(Rf_xlengthgets(rk_v272, (R_xlen_t)rk_r_record_out.rk_prior_p1.length)); ++protections; }
     SEXP rk_v274 = rk_keep[20];
     if (XLENGTH(rk_v274) != (R_xlen_t)rk_r_record_out.rk_prior_p2.length) { rk_v274 = PROTECT(Rf_xlengthgets(rk_v274, (R_xlen_t)rk_r_record_out.rk_prior_p2.length)); ++protections; }
-    static const char *const result_labels[] = {"delay_np_est_raw_length", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_pos_length", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "empty_past", "n_dp", "n_np_values", "obs_family_code", "obs_weights", "params_hi", "params_length", "params_lo", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2"};
+    static const char *const result_labels[] = {"dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "empty_past", "n_dp", "n_dp_bvn", "n_dp_flat", "n_dp_free", "n_dp_pos", "n_np_est", "n_np_values", "n_params", "obs_family_code", "obs_weights", "params_hi", "params_lo", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2"};
     SEXP result = rk_r_named_list(30, result_labels, &protections);
     SET_VECTOR_ELT(result, 0, rk_v225);
-    SET_VECTOR_ELT(result, 1, rk_v226);
-    SET_VECTOR_ELT(result, 2, rk_v227);
-    SET_VECTOR_ELT(result, 3, rk_v228);
-    SET_VECTOR_ELT(result, 4, rk_v229);
-    SET_VECTOR_ELT(result, 5, rk_v230);
-    SET_VECTOR_ELT(result, 6, rk_v232);
-    SET_VECTOR_ELT(result, 7, rk_v234);
-    SET_VECTOR_ELT(result, 8, rk_v236);
-    SET_VECTOR_ELT(result, 9, rk_v238);
-    SET_VECTOR_ELT(result, 10, rk_v240);
-    SET_VECTOR_ELT(result, 11, rk_v242);
-    SET_VECTOR_ELT(result, 12, rk_v244);
-    SET_VECTOR_ELT(result, 13, rk_v246);
-    SET_VECTOR_ELT(result, 14, rk_v248);
-    SET_VECTOR_ELT(result, 15, rk_v250);
-    SET_VECTOR_ELT(result, 16, rk_v252);
-    SET_VECTOR_ELT(result, 17, rk_v254);
-    SET_VECTOR_ELT(result, 18, rk_v256);
+    SET_VECTOR_ELT(result, 1, rk_v227);
+    SET_VECTOR_ELT(result, 2, rk_v229);
+    SET_VECTOR_ELT(result, 3, rk_v231);
+    SET_VECTOR_ELT(result, 4, rk_v233);
+    SET_VECTOR_ELT(result, 5, rk_v235);
+    SET_VECTOR_ELT(result, 6, rk_v237);
+    SET_VECTOR_ELT(result, 7, rk_v239);
+    SET_VECTOR_ELT(result, 8, rk_v241);
+    SET_VECTOR_ELT(result, 9, rk_v243);
+    SET_VECTOR_ELT(result, 10, rk_v245);
+    SET_VECTOR_ELT(result, 11, rk_v247);
+    SET_VECTOR_ELT(result, 12, rk_v249);
+    SET_VECTOR_ELT(result, 13, rk_v251);
+    SET_VECTOR_ELT(result, 14, rk_v253);
+    SET_VECTOR_ELT(result, 15, rk_v254);
+    SET_VECTOR_ELT(result, 16, rk_v255);
+    SET_VECTOR_ELT(result, 17, rk_v256);
+    SET_VECTOR_ELT(result, 18, rk_v257);
     SET_VECTOR_ELT(result, 19, rk_v258);
     SET_VECTOR_ELT(result, 20, rk_v259);
     SET_VECTOR_ELT(result, 21, rk_v260);
     SET_VECTOR_ELT(result, 22, rk_v261);
-    SET_VECTOR_ELT(result, 23, rk_v263);
-    SET_VECTOR_ELT(result, 24, rk_v265);
+    SET_VECTOR_ELT(result, 23, rk_v262);
+    SET_VECTOR_ELT(result, 24, rk_v264);
     SET_VECTOR_ELT(result, 25, rk_v266);
     SET_VECTOR_ELT(result, 26, rk_v268);
     SET_VECTOR_ELT(result, 27, rk_v270);
@@ -3508,12 +4811,12 @@ typedef struct rk_cpp_workspace rk_cpp_workspace;
 #ifdef __cplusplus
 extern "C" {
 #endif
-int epinow2_secondary_lp(const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, int64_t rk_delay_np_est_raw_length, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_free_length, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, int64_t rk_delay_params_pos_length, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const double* rk_dp_bvn_mean_data, int64_t rk_dp_bvn_mean_size, const int64_t* rk_dp_bvn_pos_data, int64_t rk_dp_bvn_pos_size, const double* rk_dp_bvn_rho_data, int64_t rk_dp_bvn_rho_size, const double* rk_dp_bvn_s1_data, int64_t rk_dp_bvn_s1_size, const double* rk_dp_bvn_s2_data, int64_t rk_dp_bvn_s2_size, const double* rk_dp_flat_lo_data, int64_t rk_dp_flat_lo_size, const int64_t* rk_dp_flat_pos_data, int64_t rk_dp_flat_pos_size, const double* rk_dp_free_mean_data, int64_t rk_dp_free_mean_size, const int64_t* rk_dp_free_pos_data, int64_t rk_dp_free_pos_size, const double* rk_dp_free_sd_data, int64_t rk_dp_free_sd_size, const double* rk_dp_pos_mean_data, int64_t rk_dp_pos_mean_size, const int64_t* rk_dp_pos_pos_data, int64_t rk_dp_pos_pos_size, const double* rk_dp_pos_sd_data, int64_t rk_dp_pos_sd_size, const double* rk_empty_past_data, int64_t rk_empty_past_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_dp, int64_t rk_n_np_values, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, int64_t rk_obs_family_code, bool rk_obs_scale, const double* rk_obs_weights_data, int64_t rk_obs_weights_size, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_hi_data, int64_t rk_params_hi_size, int64_t rk_params_length, const double* rk_params_lo_data, int64_t rk_params_lo_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_code_data, int64_t rk_prior_code_size, const double* rk_prior_gamma_scale_data, int64_t rk_prior_gamma_scale_size, const double* rk_prior_p1_data, int64_t rk_prior_p1_size, const double* rk_prior_p2_data, int64_t rk_prior_p2_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const double* rk_params_lower_data, int64_t rk_params_lower_size, double* rk_result_data);
-int epinow2_secondary_lp_ws(rk_cpp_workspace* rk_workspace, const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, int64_t rk_delay_np_est_raw_length, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_free_length, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, int64_t rk_delay_params_pos_length, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const double* rk_dp_bvn_mean_data, int64_t rk_dp_bvn_mean_size, const int64_t* rk_dp_bvn_pos_data, int64_t rk_dp_bvn_pos_size, const double* rk_dp_bvn_rho_data, int64_t rk_dp_bvn_rho_size, const double* rk_dp_bvn_s1_data, int64_t rk_dp_bvn_s1_size, const double* rk_dp_bvn_s2_data, int64_t rk_dp_bvn_s2_size, const double* rk_dp_flat_lo_data, int64_t rk_dp_flat_lo_size, const int64_t* rk_dp_flat_pos_data, int64_t rk_dp_flat_pos_size, const double* rk_dp_free_mean_data, int64_t rk_dp_free_mean_size, const int64_t* rk_dp_free_pos_data, int64_t rk_dp_free_pos_size, const double* rk_dp_free_sd_data, int64_t rk_dp_free_sd_size, const double* rk_dp_pos_mean_data, int64_t rk_dp_pos_mean_size, const int64_t* rk_dp_pos_pos_data, int64_t rk_dp_pos_pos_size, const double* rk_dp_pos_sd_data, int64_t rk_dp_pos_sd_size, const double* rk_empty_past_data, int64_t rk_empty_past_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_dp, int64_t rk_n_np_values, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, int64_t rk_obs_family_code, bool rk_obs_scale, const double* rk_obs_weights_data, int64_t rk_obs_weights_size, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_hi_data, int64_t rk_params_hi_size, int64_t rk_params_length, const double* rk_params_lo_data, int64_t rk_params_lo_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_code_data, int64_t rk_prior_code_size, const double* rk_prior_gamma_scale_data, int64_t rk_prior_gamma_scale_size, const double* rk_prior_p1_data, int64_t rk_prior_p1_size, const double* rk_prior_p2_data, int64_t rk_prior_p2_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const double* rk_params_lower_data, int64_t rk_params_lower_size, double* rk_result_data);
+int epinow2_secondary_lp(const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, int64_t rk_delay_np_est_raw_length, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_free_length, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, int64_t rk_delay_params_pos_length, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const double* rk_dp_bvn_mean_data, int64_t rk_dp_bvn_mean_size, const int64_t* rk_dp_bvn_pos_data, int64_t rk_dp_bvn_pos_size, const double* rk_dp_bvn_rho_data, int64_t rk_dp_bvn_rho_size, const double* rk_dp_bvn_s1_data, int64_t rk_dp_bvn_s1_size, const double* rk_dp_bvn_s2_data, int64_t rk_dp_bvn_s2_size, const double* rk_dp_flat_lo_data, int64_t rk_dp_flat_lo_size, const int64_t* rk_dp_flat_pos_data, int64_t rk_dp_flat_pos_size, const double* rk_dp_free_mean_data, int64_t rk_dp_free_mean_size, const int64_t* rk_dp_free_pos_data, int64_t rk_dp_free_pos_size, const double* rk_dp_free_sd_data, int64_t rk_dp_free_sd_size, const double* rk_dp_pos_mean_data, int64_t rk_dp_pos_mean_size, const int64_t* rk_dp_pos_pos_data, int64_t rk_dp_pos_pos_size, const double* rk_dp_pos_sd_data, int64_t rk_dp_pos_sd_size, const double* rk_empty_past_data, int64_t rk_empty_past_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_dp, int64_t rk_n_np_values, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, int64_t rk_obs_family_code, bool rk_obs_scale, const double* rk_obs_weights_data, int64_t rk_obs_weights_size, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_hi_data, int64_t rk_params_hi_size, int64_t rk_params_length, const double* rk_params_lo_data, int64_t rk_params_lo_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_code_data, int64_t rk_prior_code_size, const double* rk_prior_gamma_scale_data, int64_t rk_prior_gamma_scale_size, const double* rk_prior_input_delay_np_est_alpha_data, int64_t rk_prior_input_delay_np_est_alpha_size, const double* rk_prior_input_dp_flat_lo_data, int64_t rk_prior_input_dp_flat_lo_size, const double* rk_prior_input_dp_free_mean_data, int64_t rk_prior_input_dp_free_mean_size, const double* rk_prior_input_dp_free_sd_data, int64_t rk_prior_input_dp_free_sd_size, const double* rk_prior_input_dp_pos_mean_data, int64_t rk_prior_input_dp_pos_mean_size, const double* rk_prior_input_dp_pos_sd_data, int64_t rk_prior_input_dp_pos_sd_size, const double* rk_prior_input_params_hi_data, int64_t rk_prior_input_params_hi_size, const double* rk_prior_input_params_lo_data, int64_t rk_prior_input_params_lo_size, const int64_t* rk_prior_input_prior_code_data, int64_t rk_prior_input_prior_code_size, const double* rk_prior_input_prior_gamma_scale_data, int64_t rk_prior_input_prior_gamma_scale_size, const double* rk_prior_input_prior_p1_data, int64_t rk_prior_input_prior_p1_size, const double* rk_prior_input_prior_p2_data, int64_t rk_prior_input_prior_p2_size, const double* rk_prior_p1_data, int64_t rk_prior_p1_size, const double* rk_prior_p2_data, int64_t rk_prior_p2_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_prior_delay_np_est_alpha_data, int64_t rk_prior_delay_np_est_alpha_size, const double* rk_prior_dp_flat_lo_data, int64_t rk_prior_dp_flat_lo_size, const double* rk_prior_dp_free_mean_data, int64_t rk_prior_dp_free_mean_size, const double* rk_prior_dp_free_sd_data, int64_t rk_prior_dp_free_sd_size, const double* rk_prior_dp_pos_mean_data, int64_t rk_prior_dp_pos_mean_size, const double* rk_prior_dp_pos_sd_data, int64_t rk_prior_dp_pos_sd_size, const double* rk_prior_params_hi_data, int64_t rk_prior_params_hi_size, const double* rk_prior_params_lo_data, int64_t rk_prior_params_lo_size, const int64_t* rk_prior_prior_code_data, int64_t rk_prior_prior_code_size, const double* rk_prior_prior_gamma_scale_data, int64_t rk_prior_prior_gamma_scale_size, const double* rk_prior_prior_p1_data, int64_t rk_prior_prior_p1_size, const double* rk_prior_prior_p2_data, int64_t rk_prior_prior_p2_size, int64_t rk__ppl_last_day_of_week_simplex, const int64_t* rk_delay_components_np_est_starts_data, int64_t rk_delay_components_np_est_starts_size, const int64_t* rk_delay_components_np_est_stops_data, int64_t rk_delay_components_np_est_stops_size, int64_t rk_delay_components_n_comp, const int64_t* rk_delay_components_p_offsets_data, int64_t rk_delay_components_p_offsets_size, int64_t rk_reporting_pmf_out_len, const int64_t* rk_reporting_pmf_comp_lens_data, int64_t rk_reporting_pmf_comp_lens_size, int64_t rk_truncation_cmf_out_len, const int64_t* rk_truncation_cmf_comp_lens_data, int64_t rk_truncation_cmf_comp_lens_size, const int64_t* rk_reporting_pmf_comp_starts_data, int64_t rk_reporting_pmf_comp_starts_size, const int64_t* rk_truncation_cmf_comp_starts_data, int64_t rk_truncation_cmf_comp_starts_size, bool rk__ppl_dirichlet_valid_day_of_week_simplex, const double* rk__ppl_dirichlet_powers_day_of_week_simplex_data, int64_t rk__ppl_dirichlet_powers_day_of_week_simplex_size, const int64_t* rk_reporting_pmf_comp_prev_n_data, int64_t rk_reporting_pmf_comp_prev_n_size, const int64_t* rk_truncation_cmf_comp_prev_n_data, int64_t rk_truncation_cmf_comp_prev_n_size, double rk__ppl_dirichlet_normalizer_day_of_week_simplex, double* rk_result_data);
+int epinow2_secondary_lp_ws(rk_cpp_workspace* rk_workspace, const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, int64_t rk_delay_np_est_raw_length, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_free_length, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, int64_t rk_delay_params_pos_length, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const double* rk_dp_bvn_mean_data, int64_t rk_dp_bvn_mean_size, const int64_t* rk_dp_bvn_pos_data, int64_t rk_dp_bvn_pos_size, const double* rk_dp_bvn_rho_data, int64_t rk_dp_bvn_rho_size, const double* rk_dp_bvn_s1_data, int64_t rk_dp_bvn_s1_size, const double* rk_dp_bvn_s2_data, int64_t rk_dp_bvn_s2_size, const double* rk_dp_flat_lo_data, int64_t rk_dp_flat_lo_size, const int64_t* rk_dp_flat_pos_data, int64_t rk_dp_flat_pos_size, const double* rk_dp_free_mean_data, int64_t rk_dp_free_mean_size, const int64_t* rk_dp_free_pos_data, int64_t rk_dp_free_pos_size, const double* rk_dp_free_sd_data, int64_t rk_dp_free_sd_size, const double* rk_dp_pos_mean_data, int64_t rk_dp_pos_mean_size, const int64_t* rk_dp_pos_pos_data, int64_t rk_dp_pos_pos_size, const double* rk_dp_pos_sd_data, int64_t rk_dp_pos_sd_size, const double* rk_empty_past_data, int64_t rk_empty_past_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_dp, int64_t rk_n_np_values, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, int64_t rk_obs_family_code, bool rk_obs_scale, const double* rk_obs_weights_data, int64_t rk_obs_weights_size, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_hi_data, int64_t rk_params_hi_size, int64_t rk_params_length, const double* rk_params_lo_data, int64_t rk_params_lo_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_code_data, int64_t rk_prior_code_size, const double* rk_prior_gamma_scale_data, int64_t rk_prior_gamma_scale_size, const double* rk_prior_input_delay_np_est_alpha_data, int64_t rk_prior_input_delay_np_est_alpha_size, const double* rk_prior_input_dp_flat_lo_data, int64_t rk_prior_input_dp_flat_lo_size, const double* rk_prior_input_dp_free_mean_data, int64_t rk_prior_input_dp_free_mean_size, const double* rk_prior_input_dp_free_sd_data, int64_t rk_prior_input_dp_free_sd_size, const double* rk_prior_input_dp_pos_mean_data, int64_t rk_prior_input_dp_pos_mean_size, const double* rk_prior_input_dp_pos_sd_data, int64_t rk_prior_input_dp_pos_sd_size, const double* rk_prior_input_params_hi_data, int64_t rk_prior_input_params_hi_size, const double* rk_prior_input_params_lo_data, int64_t rk_prior_input_params_lo_size, const int64_t* rk_prior_input_prior_code_data, int64_t rk_prior_input_prior_code_size, const double* rk_prior_input_prior_gamma_scale_data, int64_t rk_prior_input_prior_gamma_scale_size, const double* rk_prior_input_prior_p1_data, int64_t rk_prior_input_prior_p1_size, const double* rk_prior_input_prior_p2_data, int64_t rk_prior_input_prior_p2_size, const double* rk_prior_p1_data, int64_t rk_prior_p1_size, const double* rk_prior_p2_data, int64_t rk_prior_p2_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_prior_delay_np_est_alpha_data, int64_t rk_prior_delay_np_est_alpha_size, const double* rk_prior_dp_flat_lo_data, int64_t rk_prior_dp_flat_lo_size, const double* rk_prior_dp_free_mean_data, int64_t rk_prior_dp_free_mean_size, const double* rk_prior_dp_free_sd_data, int64_t rk_prior_dp_free_sd_size, const double* rk_prior_dp_pos_mean_data, int64_t rk_prior_dp_pos_mean_size, const double* rk_prior_dp_pos_sd_data, int64_t rk_prior_dp_pos_sd_size, const double* rk_prior_params_hi_data, int64_t rk_prior_params_hi_size, const double* rk_prior_params_lo_data, int64_t rk_prior_params_lo_size, const int64_t* rk_prior_prior_code_data, int64_t rk_prior_prior_code_size, const double* rk_prior_prior_gamma_scale_data, int64_t rk_prior_prior_gamma_scale_size, const double* rk_prior_prior_p1_data, int64_t rk_prior_prior_p1_size, const double* rk_prior_prior_p2_data, int64_t rk_prior_prior_p2_size, int64_t rk__ppl_last_day_of_week_simplex, const int64_t* rk_delay_components_np_est_starts_data, int64_t rk_delay_components_np_est_starts_size, const int64_t* rk_delay_components_np_est_stops_data, int64_t rk_delay_components_np_est_stops_size, int64_t rk_delay_components_n_comp, const int64_t* rk_delay_components_p_offsets_data, int64_t rk_delay_components_p_offsets_size, int64_t rk_reporting_pmf_out_len, const int64_t* rk_reporting_pmf_comp_lens_data, int64_t rk_reporting_pmf_comp_lens_size, int64_t rk_truncation_cmf_out_len, const int64_t* rk_truncation_cmf_comp_lens_data, int64_t rk_truncation_cmf_comp_lens_size, const int64_t* rk_reporting_pmf_comp_starts_data, int64_t rk_reporting_pmf_comp_starts_size, const int64_t* rk_truncation_cmf_comp_starts_data, int64_t rk_truncation_cmf_comp_starts_size, bool rk__ppl_dirichlet_valid_day_of_week_simplex, const double* rk__ppl_dirichlet_powers_day_of_week_simplex_data, int64_t rk__ppl_dirichlet_powers_day_of_week_simplex_size, const int64_t* rk_reporting_pmf_comp_prev_n_data, int64_t rk_reporting_pmf_comp_prev_n_size, const int64_t* rk_truncation_cmf_comp_prev_n_data, int64_t rk_truncation_cmf_comp_prev_n_size, double rk__ppl_dirichlet_normalizer_day_of_week_simplex, double* rk_result_data);
 rk_cpp_workspace* epinow2_secondary_lp_workspace_new(void);
 void epinow2_secondary_lp_workspace_free(rk_cpp_workspace* rk_workspace);
-int epinow2_secondary_lp_gradient(const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, int64_t rk_delay_np_est_raw_length, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_free_length, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, int64_t rk_delay_params_pos_length, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const double* rk_dp_bvn_mean_data, int64_t rk_dp_bvn_mean_size, const int64_t* rk_dp_bvn_pos_data, int64_t rk_dp_bvn_pos_size, const double* rk_dp_bvn_rho_data, int64_t rk_dp_bvn_rho_size, const double* rk_dp_bvn_s1_data, int64_t rk_dp_bvn_s1_size, const double* rk_dp_bvn_s2_data, int64_t rk_dp_bvn_s2_size, const double* rk_dp_flat_lo_data, int64_t rk_dp_flat_lo_size, const int64_t* rk_dp_flat_pos_data, int64_t rk_dp_flat_pos_size, const double* rk_dp_free_mean_data, int64_t rk_dp_free_mean_size, const int64_t* rk_dp_free_pos_data, int64_t rk_dp_free_pos_size, const double* rk_dp_free_sd_data, int64_t rk_dp_free_sd_size, const double* rk_dp_pos_mean_data, int64_t rk_dp_pos_mean_size, const int64_t* rk_dp_pos_pos_data, int64_t rk_dp_pos_pos_size, const double* rk_dp_pos_sd_data, int64_t rk_dp_pos_sd_size, const double* rk_empty_past_data, int64_t rk_empty_past_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_dp, int64_t rk_n_np_values, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, int64_t rk_obs_family_code, bool rk_obs_scale, const double* rk_obs_weights_data, int64_t rk_obs_weights_size, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_hi_data, int64_t rk_params_hi_size, int64_t rk_params_length, const double* rk_params_lo_data, int64_t rk_params_lo_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_code_data, int64_t rk_prior_code_size, const double* rk_prior_gamma_scale_data, int64_t rk_prior_gamma_scale_size, const double* rk_prior_p1_data, int64_t rk_prior_p1_size, const double* rk_prior_p2_data, int64_t rk_prior_p2_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const double* rk_params_lower_data, int64_t rk_params_lower_size, double* rk_result_data, double* rk_unconstrained_gradient);
-int epinow2_secondary_lp_gradient_ws(rk_cpp_workspace* rk_workspace, const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, int64_t rk_delay_np_est_raw_length, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_free_length, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, int64_t rk_delay_params_pos_length, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const double* rk_dp_bvn_mean_data, int64_t rk_dp_bvn_mean_size, const int64_t* rk_dp_bvn_pos_data, int64_t rk_dp_bvn_pos_size, const double* rk_dp_bvn_rho_data, int64_t rk_dp_bvn_rho_size, const double* rk_dp_bvn_s1_data, int64_t rk_dp_bvn_s1_size, const double* rk_dp_bvn_s2_data, int64_t rk_dp_bvn_s2_size, const double* rk_dp_flat_lo_data, int64_t rk_dp_flat_lo_size, const int64_t* rk_dp_flat_pos_data, int64_t rk_dp_flat_pos_size, const double* rk_dp_free_mean_data, int64_t rk_dp_free_mean_size, const int64_t* rk_dp_free_pos_data, int64_t rk_dp_free_pos_size, const double* rk_dp_free_sd_data, int64_t rk_dp_free_sd_size, const double* rk_dp_pos_mean_data, int64_t rk_dp_pos_mean_size, const int64_t* rk_dp_pos_pos_data, int64_t rk_dp_pos_pos_size, const double* rk_dp_pos_sd_data, int64_t rk_dp_pos_sd_size, const double* rk_empty_past_data, int64_t rk_empty_past_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_dp, int64_t rk_n_np_values, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, int64_t rk_obs_family_code, bool rk_obs_scale, const double* rk_obs_weights_data, int64_t rk_obs_weights_size, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_hi_data, int64_t rk_params_hi_size, int64_t rk_params_length, const double* rk_params_lo_data, int64_t rk_params_lo_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_code_data, int64_t rk_prior_code_size, const double* rk_prior_gamma_scale_data, int64_t rk_prior_gamma_scale_size, const double* rk_prior_p1_data, int64_t rk_prior_p1_size, const double* rk_prior_p2_data, int64_t rk_prior_p2_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const double* rk_params_lower_data, int64_t rk_params_lower_size, double* rk_result_data, double* rk_unconstrained_gradient);
+int epinow2_secondary_lp_gradient(const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, int64_t rk_delay_np_est_raw_length, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_free_length, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, int64_t rk_delay_params_pos_length, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const double* rk_dp_bvn_mean_data, int64_t rk_dp_bvn_mean_size, const int64_t* rk_dp_bvn_pos_data, int64_t rk_dp_bvn_pos_size, const double* rk_dp_bvn_rho_data, int64_t rk_dp_bvn_rho_size, const double* rk_dp_bvn_s1_data, int64_t rk_dp_bvn_s1_size, const double* rk_dp_bvn_s2_data, int64_t rk_dp_bvn_s2_size, const double* rk_dp_flat_lo_data, int64_t rk_dp_flat_lo_size, const int64_t* rk_dp_flat_pos_data, int64_t rk_dp_flat_pos_size, const double* rk_dp_free_mean_data, int64_t rk_dp_free_mean_size, const int64_t* rk_dp_free_pos_data, int64_t rk_dp_free_pos_size, const double* rk_dp_free_sd_data, int64_t rk_dp_free_sd_size, const double* rk_dp_pos_mean_data, int64_t rk_dp_pos_mean_size, const int64_t* rk_dp_pos_pos_data, int64_t rk_dp_pos_pos_size, const double* rk_dp_pos_sd_data, int64_t rk_dp_pos_sd_size, const double* rk_empty_past_data, int64_t rk_empty_past_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_dp, int64_t rk_n_np_values, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, int64_t rk_obs_family_code, bool rk_obs_scale, const double* rk_obs_weights_data, int64_t rk_obs_weights_size, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_hi_data, int64_t rk_params_hi_size, int64_t rk_params_length, const double* rk_params_lo_data, int64_t rk_params_lo_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_code_data, int64_t rk_prior_code_size, const double* rk_prior_gamma_scale_data, int64_t rk_prior_gamma_scale_size, const double* rk_prior_input_delay_np_est_alpha_data, int64_t rk_prior_input_delay_np_est_alpha_size, const double* rk_prior_input_dp_flat_lo_data, int64_t rk_prior_input_dp_flat_lo_size, const double* rk_prior_input_dp_free_mean_data, int64_t rk_prior_input_dp_free_mean_size, const double* rk_prior_input_dp_free_sd_data, int64_t rk_prior_input_dp_free_sd_size, const double* rk_prior_input_dp_pos_mean_data, int64_t rk_prior_input_dp_pos_mean_size, const double* rk_prior_input_dp_pos_sd_data, int64_t rk_prior_input_dp_pos_sd_size, const double* rk_prior_input_params_hi_data, int64_t rk_prior_input_params_hi_size, const double* rk_prior_input_params_lo_data, int64_t rk_prior_input_params_lo_size, const int64_t* rk_prior_input_prior_code_data, int64_t rk_prior_input_prior_code_size, const double* rk_prior_input_prior_gamma_scale_data, int64_t rk_prior_input_prior_gamma_scale_size, const double* rk_prior_input_prior_p1_data, int64_t rk_prior_input_prior_p1_size, const double* rk_prior_input_prior_p2_data, int64_t rk_prior_input_prior_p2_size, const double* rk_prior_p1_data, int64_t rk_prior_p1_size, const double* rk_prior_p2_data, int64_t rk_prior_p2_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_prior_delay_np_est_alpha_data, int64_t rk_prior_delay_np_est_alpha_size, const double* rk_prior_dp_flat_lo_data, int64_t rk_prior_dp_flat_lo_size, const double* rk_prior_dp_free_mean_data, int64_t rk_prior_dp_free_mean_size, const double* rk_prior_dp_free_sd_data, int64_t rk_prior_dp_free_sd_size, const double* rk_prior_dp_pos_mean_data, int64_t rk_prior_dp_pos_mean_size, const double* rk_prior_dp_pos_sd_data, int64_t rk_prior_dp_pos_sd_size, const double* rk_prior_params_hi_data, int64_t rk_prior_params_hi_size, const double* rk_prior_params_lo_data, int64_t rk_prior_params_lo_size, const int64_t* rk_prior_prior_code_data, int64_t rk_prior_prior_code_size, const double* rk_prior_prior_gamma_scale_data, int64_t rk_prior_prior_gamma_scale_size, const double* rk_prior_prior_p1_data, int64_t rk_prior_prior_p1_size, const double* rk_prior_prior_p2_data, int64_t rk_prior_prior_p2_size, int64_t rk__ppl_last_day_of_week_simplex, const int64_t* rk_delay_components_np_est_starts_data, int64_t rk_delay_components_np_est_starts_size, const int64_t* rk_delay_components_np_est_stops_data, int64_t rk_delay_components_np_est_stops_size, int64_t rk_delay_components_n_comp, const int64_t* rk_delay_components_p_offsets_data, int64_t rk_delay_components_p_offsets_size, int64_t rk_reporting_pmf_out_len, const int64_t* rk_reporting_pmf_comp_lens_data, int64_t rk_reporting_pmf_comp_lens_size, int64_t rk_truncation_cmf_out_len, const int64_t* rk_truncation_cmf_comp_lens_data, int64_t rk_truncation_cmf_comp_lens_size, const int64_t* rk_reporting_pmf_comp_starts_data, int64_t rk_reporting_pmf_comp_starts_size, const int64_t* rk_truncation_cmf_comp_starts_data, int64_t rk_truncation_cmf_comp_starts_size, bool rk__ppl_dirichlet_valid_day_of_week_simplex, const double* rk__ppl_dirichlet_powers_day_of_week_simplex_data, int64_t rk__ppl_dirichlet_powers_day_of_week_simplex_size, const int64_t* rk_reporting_pmf_comp_prev_n_data, int64_t rk_reporting_pmf_comp_prev_n_size, const int64_t* rk_truncation_cmf_comp_prev_n_data, int64_t rk_truncation_cmf_comp_prev_n_size, double rk__ppl_dirichlet_normalizer_day_of_week_simplex, double* rk_result_data, double* rk_unconstrained_gradient);
+int epinow2_secondary_lp_gradient_ws(rk_cpp_workspace* rk_workspace, const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, int64_t rk_delay_np_est_raw_length, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_free_length, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, int64_t rk_delay_params_pos_length, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const double* rk_dp_bvn_mean_data, int64_t rk_dp_bvn_mean_size, const int64_t* rk_dp_bvn_pos_data, int64_t rk_dp_bvn_pos_size, const double* rk_dp_bvn_rho_data, int64_t rk_dp_bvn_rho_size, const double* rk_dp_bvn_s1_data, int64_t rk_dp_bvn_s1_size, const double* rk_dp_bvn_s2_data, int64_t rk_dp_bvn_s2_size, const double* rk_dp_flat_lo_data, int64_t rk_dp_flat_lo_size, const int64_t* rk_dp_flat_pos_data, int64_t rk_dp_flat_pos_size, const double* rk_dp_free_mean_data, int64_t rk_dp_free_mean_size, const int64_t* rk_dp_free_pos_data, int64_t rk_dp_free_pos_size, const double* rk_dp_free_sd_data, int64_t rk_dp_free_sd_size, const double* rk_dp_pos_mean_data, int64_t rk_dp_pos_mean_size, const int64_t* rk_dp_pos_pos_data, int64_t rk_dp_pos_pos_size, const double* rk_dp_pos_sd_data, int64_t rk_dp_pos_sd_size, const double* rk_empty_past_data, int64_t rk_empty_past_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_dp, int64_t rk_n_np_values, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, int64_t rk_obs_family_code, bool rk_obs_scale, const double* rk_obs_weights_data, int64_t rk_obs_weights_size, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_hi_data, int64_t rk_params_hi_size, int64_t rk_params_length, const double* rk_params_lo_data, int64_t rk_params_lo_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_code_data, int64_t rk_prior_code_size, const double* rk_prior_gamma_scale_data, int64_t rk_prior_gamma_scale_size, const double* rk_prior_input_delay_np_est_alpha_data, int64_t rk_prior_input_delay_np_est_alpha_size, const double* rk_prior_input_dp_flat_lo_data, int64_t rk_prior_input_dp_flat_lo_size, const double* rk_prior_input_dp_free_mean_data, int64_t rk_prior_input_dp_free_mean_size, const double* rk_prior_input_dp_free_sd_data, int64_t rk_prior_input_dp_free_sd_size, const double* rk_prior_input_dp_pos_mean_data, int64_t rk_prior_input_dp_pos_mean_size, const double* rk_prior_input_dp_pos_sd_data, int64_t rk_prior_input_dp_pos_sd_size, const double* rk_prior_input_params_hi_data, int64_t rk_prior_input_params_hi_size, const double* rk_prior_input_params_lo_data, int64_t rk_prior_input_params_lo_size, const int64_t* rk_prior_input_prior_code_data, int64_t rk_prior_input_prior_code_size, const double* rk_prior_input_prior_gamma_scale_data, int64_t rk_prior_input_prior_gamma_scale_size, const double* rk_prior_input_prior_p1_data, int64_t rk_prior_input_prior_p1_size, const double* rk_prior_input_prior_p2_data, int64_t rk_prior_input_prior_p2_size, const double* rk_prior_p1_data, int64_t rk_prior_p1_size, const double* rk_prior_p2_data, int64_t rk_prior_p2_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_prior_delay_np_est_alpha_data, int64_t rk_prior_delay_np_est_alpha_size, const double* rk_prior_dp_flat_lo_data, int64_t rk_prior_dp_flat_lo_size, const double* rk_prior_dp_free_mean_data, int64_t rk_prior_dp_free_mean_size, const double* rk_prior_dp_free_sd_data, int64_t rk_prior_dp_free_sd_size, const double* rk_prior_dp_pos_mean_data, int64_t rk_prior_dp_pos_mean_size, const double* rk_prior_dp_pos_sd_data, int64_t rk_prior_dp_pos_sd_size, const double* rk_prior_params_hi_data, int64_t rk_prior_params_hi_size, const double* rk_prior_params_lo_data, int64_t rk_prior_params_lo_size, const int64_t* rk_prior_prior_code_data, int64_t rk_prior_prior_code_size, const double* rk_prior_prior_gamma_scale_data, int64_t rk_prior_prior_gamma_scale_size, const double* rk_prior_prior_p1_data, int64_t rk_prior_prior_p1_size, const double* rk_prior_prior_p2_data, int64_t rk_prior_prior_p2_size, int64_t rk__ppl_last_day_of_week_simplex, const int64_t* rk_delay_components_np_est_starts_data, int64_t rk_delay_components_np_est_starts_size, const int64_t* rk_delay_components_np_est_stops_data, int64_t rk_delay_components_np_est_stops_size, int64_t rk_delay_components_n_comp, const int64_t* rk_delay_components_p_offsets_data, int64_t rk_delay_components_p_offsets_size, int64_t rk_reporting_pmf_out_len, const int64_t* rk_reporting_pmf_comp_lens_data, int64_t rk_reporting_pmf_comp_lens_size, int64_t rk_truncation_cmf_out_len, const int64_t* rk_truncation_cmf_comp_lens_data, int64_t rk_truncation_cmf_comp_lens_size, const int64_t* rk_reporting_pmf_comp_starts_data, int64_t rk_reporting_pmf_comp_starts_size, const int64_t* rk_truncation_cmf_comp_starts_data, int64_t rk_truncation_cmf_comp_starts_size, bool rk__ppl_dirichlet_valid_day_of_week_simplex, const double* rk__ppl_dirichlet_powers_day_of_week_simplex_data, int64_t rk__ppl_dirichlet_powers_day_of_week_simplex_size, const int64_t* rk_reporting_pmf_comp_prev_n_data, int64_t rk_reporting_pmf_comp_prev_n_size, const int64_t* rk_truncation_cmf_comp_prev_n_data, int64_t rk_truncation_cmf_comp_prev_n_size, double rk__ppl_dirichlet_normalizer_day_of_week_simplex, double* rk_result_data, double* rk_unconstrained_gradient);
 #ifdef __cplusplus
 }
 #endif
@@ -3587,15 +4890,55 @@ typedef struct {
     const double *rk_60; int64_t rk_60_n;
     const double *rk_61; int64_t rk_61_n;
     const double *rk_62; int64_t rk_62_n;
-    double rk_63;
-    int64_t rk_64;
+    const double *rk_63; int64_t rk_63_n;
+    const double *rk_64; int64_t rk_64_n;
     const double *rk_65; int64_t rk_65_n;
+    const double *rk_66; int64_t rk_66_n;
+    const double *rk_67; int64_t rk_67_n;
+    const double *rk_68; int64_t rk_68_n;
+    const int64_t *rk_69; int64_t rk_69_n;
+    const double *rk_70; int64_t rk_70_n;
+    const double *rk_71; int64_t rk_71_n;
+    const double *rk_72; int64_t rk_72_n;
+    const double *rk_73; int64_t rk_73_n;
+    const double *rk_74; int64_t rk_74_n;
+    double rk_75;
+    int64_t rk_76;
+    const double *rk_77; int64_t rk_77_n;
+    const double *rk_78; int64_t rk_78_n;
+    const double *rk_79; int64_t rk_79_n;
+    const double *rk_80; int64_t rk_80_n;
+    const double *rk_81; int64_t rk_81_n;
+    const double *rk_82; int64_t rk_82_n;
+    const double *rk_83; int64_t rk_83_n;
+    const double *rk_84; int64_t rk_84_n;
+    const double *rk_85; int64_t rk_85_n;
+    const int64_t *rk_86; int64_t rk_86_n;
+    const double *rk_87; int64_t rk_87_n;
+    const double *rk_88; int64_t rk_88_n;
+    const double *rk_89; int64_t rk_89_n;
+    int64_t rk_90;
+    const int64_t *rk_91; int64_t rk_91_n;
+    const int64_t *rk_92; int64_t rk_92_n;
+    int64_t rk_93;
+    const int64_t *rk_94; int64_t rk_94_n;
+    int64_t rk_95;
+    const int64_t *rk_96; int64_t rk_96_n;
+    int64_t rk_97;
+    const int64_t *rk_98; int64_t rk_98_n;
+    const int64_t *rk_99; int64_t rk_99_n;
+    const int64_t *rk_100; int64_t rk_100_n;
+    bool rk_101;
+    const double *rk_102; int64_t rk_102_n;
+    const int64_t *rk_103; int64_t rk_103_n;
+    const int64_t *rk_104; int64_t rk_104_n;
+    double rk_105;
 } rk_r_epinow2_secondary_lp_inputs;
 static void rk_r_epinow2_secondary_lp_read(SEXP inputs, rk_r_epinow2_secondary_lp_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "any_accumulate", "case_times", "cases", "cumulative", "current", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_est_raw_length", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_groups", "delay_params_pos_length", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "empty_past", "fraction_observed", "historic", "n_dp", "n_np_values", "n_time", "obs", "obs_family_code", "obs_scale", "obs_weights", "param_id_dispersion", "param_id_fraction", "params_hi", "params_length", "params_lo", "predict", "primary", "primary_current_additive", "primary_hist_additive", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2", "reporting_overdispersion", "week_effect", "params_lower"};
-    static const int rk_in_order[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 65, 55, 56, 57, 58, 59, 60, 61, 62, 63, 0, 64};
-    SEXP rk_in[66];
-    rk_r_inputs(inputs, 66, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_secondary_lp");
+    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "any_accumulate", "case_times", "cases", "cumulative", "current", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_est_raw_length", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_groups", "delay_params_pos_length", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "empty_past", "fraction_observed", "historic", "n_dp", "n_np_values", "n_time", "obs", "obs_family_code", "obs_scale", "obs_weights", "param_id_dispersion", "param_id_fraction", "params_hi", "params_length", "params_lo", "predict", "primary", "primary_current_additive", "primary_hist_additive", "prior_code", "prior_gamma_scale", "prior_input_delay_np_est_alpha", "prior_input_dp_flat_lo", "prior_input_dp_free_mean", "prior_input_dp_free_sd", "prior_input_dp_pos_mean", "prior_input_dp_pos_sd", "prior_input_params_hi", "prior_input_params_lo", "prior_input_prior_code", "prior_input_prior_gamma_scale", "prior_input_prior_p1", "prior_input_prior_p2", "prior_p1", "prior_p2", "reporting_overdispersion", "week_effect", "params_lower", "prior_delay_np_est_alpha", "prior_dp_flat_lo", "prior_dp_free_mean", "prior_dp_free_sd", "prior_dp_pos_mean", "prior_dp_pos_sd", "prior_params_hi", "prior_params_lo", "prior_prior_code", "prior_prior_gamma_scale", "prior_prior_p1", "prior_prior_p2", "_ppl_last_day_of_week_simplex", "delay_components.np_est_starts", "delay_components.np_est_stops", "delay_components.n_comp", "delay_components.p_offsets", "reporting_pmf.out_len", "reporting_pmf.comp_lens", "truncation_cmf.out_len", "truncation_cmf.comp_lens", "reporting_pmf.comp_starts", "truncation_cmf.comp_starts", "_ppl_dirichlet_valid_day_of_week_simplex", "_ppl_dirichlet_powers_day_of_week_simplex", "reporting_pmf.comp_prev_n", "truncation_cmf.comp_prev_n", "_ppl_dirichlet_normalizer_day_of_week_simplex"};
+    static const int rk_in_order[] = {105, 102, 101, 90, 1, 2, 3, 4, 5, 6, 7, 93, 91, 92, 94, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 77, 55, 56, 57, 58, 59, 78, 79, 80, 81, 82, 83, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 84, 85, 86, 87, 88, 89, 75, 96, 103, 99, 95, 98, 104, 100, 97, 0, 76};
+    SEXP rk_in[106];
+    rk_r_inputs(inputs, 106, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_secondary_lp");
     a->rk_0 = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_secondary_lp", &a->rk_0_n, protections);
     a->rk_1 = rk_r_int64_vector(rk_in[1], "accumulate", "epinow2_secondary_lp", &a->rk_1_n, protections);
     a->rk_2 = rk_r_bool(rk_in[2], "any_accumulate", "epinow2_secondary_lp");
@@ -3657,18 +5000,58 @@ static void rk_r_epinow2_secondary_lp_read(SEXP inputs, rk_r_epinow2_secondary_l
     a->rk_58 = rk_r_bool(rk_in[58], "primary_hist_additive", "epinow2_secondary_lp");
     a->rk_59 = rk_r_int64_vector(rk_in[59], "prior_code", "epinow2_secondary_lp", &a->rk_59_n, protections);
     a->rk_60 = rk_r_double_vector(rk_in[60], "prior_gamma_scale", "epinow2_secondary_lp", &a->rk_60_n, protections);
-    a->rk_61 = rk_r_double_vector(rk_in[61], "prior_p1", "epinow2_secondary_lp", &a->rk_61_n, protections);
-    a->rk_62 = rk_r_double_vector(rk_in[62], "prior_p2", "epinow2_secondary_lp", &a->rk_62_n, protections);
-    a->rk_63 = rk_r_double(rk_in[63], "reporting_overdispersion", "epinow2_secondary_lp");
-    a->rk_64 = rk_r_int64(rk_in[64], "week_effect", "epinow2_secondary_lp");
-    a->rk_65 = rk_r_double_vector(rk_in[65], "params_lower", "epinow2_secondary_lp", &a->rk_65_n, protections);
+    a->rk_61 = rk_r_double_vector(rk_in[61], "prior_input_delay_np_est_alpha", "epinow2_secondary_lp", &a->rk_61_n, protections);
+    a->rk_62 = rk_r_double_vector(rk_in[62], "prior_input_dp_flat_lo", "epinow2_secondary_lp", &a->rk_62_n, protections);
+    a->rk_63 = rk_r_double_vector(rk_in[63], "prior_input_dp_free_mean", "epinow2_secondary_lp", &a->rk_63_n, protections);
+    a->rk_64 = rk_r_double_vector(rk_in[64], "prior_input_dp_free_sd", "epinow2_secondary_lp", &a->rk_64_n, protections);
+    a->rk_65 = rk_r_double_vector(rk_in[65], "prior_input_dp_pos_mean", "epinow2_secondary_lp", &a->rk_65_n, protections);
+    a->rk_66 = rk_r_double_vector(rk_in[66], "prior_input_dp_pos_sd", "epinow2_secondary_lp", &a->rk_66_n, protections);
+    a->rk_67 = rk_r_double_vector(rk_in[67], "prior_input_params_hi", "epinow2_secondary_lp", &a->rk_67_n, protections);
+    a->rk_68 = rk_r_double_vector(rk_in[68], "prior_input_params_lo", "epinow2_secondary_lp", &a->rk_68_n, protections);
+    a->rk_69 = rk_r_int64_vector(rk_in[69], "prior_input_prior_code", "epinow2_secondary_lp", &a->rk_69_n, protections);
+    a->rk_70 = rk_r_double_vector(rk_in[70], "prior_input_prior_gamma_scale", "epinow2_secondary_lp", &a->rk_70_n, protections);
+    a->rk_71 = rk_r_double_vector(rk_in[71], "prior_input_prior_p1", "epinow2_secondary_lp", &a->rk_71_n, protections);
+    a->rk_72 = rk_r_double_vector(rk_in[72], "prior_input_prior_p2", "epinow2_secondary_lp", &a->rk_72_n, protections);
+    a->rk_73 = rk_r_double_vector(rk_in[73], "prior_p1", "epinow2_secondary_lp", &a->rk_73_n, protections);
+    a->rk_74 = rk_r_double_vector(rk_in[74], "prior_p2", "epinow2_secondary_lp", &a->rk_74_n, protections);
+    a->rk_75 = rk_r_double(rk_in[75], "reporting_overdispersion", "epinow2_secondary_lp");
+    a->rk_76 = rk_r_int64(rk_in[76], "week_effect", "epinow2_secondary_lp");
+    a->rk_77 = rk_r_double_vector(rk_in[77], "params_lower", "epinow2_secondary_lp", &a->rk_77_n, protections);
+    a->rk_78 = rk_r_double_vector(rk_in[78], "prior_delay_np_est_alpha", "epinow2_secondary_lp", &a->rk_78_n, protections);
+    a->rk_79 = rk_r_double_vector(rk_in[79], "prior_dp_flat_lo", "epinow2_secondary_lp", &a->rk_79_n, protections);
+    a->rk_80 = rk_r_double_vector(rk_in[80], "prior_dp_free_mean", "epinow2_secondary_lp", &a->rk_80_n, protections);
+    a->rk_81 = rk_r_double_vector(rk_in[81], "prior_dp_free_sd", "epinow2_secondary_lp", &a->rk_81_n, protections);
+    a->rk_82 = rk_r_double_vector(rk_in[82], "prior_dp_pos_mean", "epinow2_secondary_lp", &a->rk_82_n, protections);
+    a->rk_83 = rk_r_double_vector(rk_in[83], "prior_dp_pos_sd", "epinow2_secondary_lp", &a->rk_83_n, protections);
+    a->rk_84 = rk_r_double_vector(rk_in[84], "prior_params_hi", "epinow2_secondary_lp", &a->rk_84_n, protections);
+    a->rk_85 = rk_r_double_vector(rk_in[85], "prior_params_lo", "epinow2_secondary_lp", &a->rk_85_n, protections);
+    a->rk_86 = rk_r_int64_vector(rk_in[86], "prior_prior_code", "epinow2_secondary_lp", &a->rk_86_n, protections);
+    a->rk_87 = rk_r_double_vector(rk_in[87], "prior_prior_gamma_scale", "epinow2_secondary_lp", &a->rk_87_n, protections);
+    a->rk_88 = rk_r_double_vector(rk_in[88], "prior_prior_p1", "epinow2_secondary_lp", &a->rk_88_n, protections);
+    a->rk_89 = rk_r_double_vector(rk_in[89], "prior_prior_p2", "epinow2_secondary_lp", &a->rk_89_n, protections);
+    a->rk_90 = rk_r_int64(rk_in[90], "_ppl_last_day_of_week_simplex", "epinow2_secondary_lp");
+    a->rk_91 = rk_r_int64_vector(rk_in[91], "delay_components.np_est_starts", "epinow2_secondary_lp", &a->rk_91_n, protections);
+    a->rk_92 = rk_r_int64_vector(rk_in[92], "delay_components.np_est_stops", "epinow2_secondary_lp", &a->rk_92_n, protections);
+    a->rk_93 = rk_r_int64(rk_in[93], "delay_components.n_comp", "epinow2_secondary_lp");
+    a->rk_94 = rk_r_int64_vector(rk_in[94], "delay_components.p_offsets", "epinow2_secondary_lp", &a->rk_94_n, protections);
+    a->rk_95 = rk_r_int64(rk_in[95], "reporting_pmf.out_len", "epinow2_secondary_lp");
+    a->rk_96 = rk_r_int64_vector(rk_in[96], "reporting_pmf.comp_lens", "epinow2_secondary_lp", &a->rk_96_n, protections);
+    a->rk_97 = rk_r_int64(rk_in[97], "truncation_cmf.out_len", "epinow2_secondary_lp");
+    a->rk_98 = rk_r_int64_vector(rk_in[98], "truncation_cmf.comp_lens", "epinow2_secondary_lp", &a->rk_98_n, protections);
+    a->rk_99 = rk_r_int64_vector(rk_in[99], "reporting_pmf.comp_starts", "epinow2_secondary_lp", &a->rk_99_n, protections);
+    a->rk_100 = rk_r_int64_vector(rk_in[100], "truncation_cmf.comp_starts", "epinow2_secondary_lp", &a->rk_100_n, protections);
+    a->rk_101 = rk_r_bool(rk_in[101], "_ppl_dirichlet_valid_day_of_week_simplex", "epinow2_secondary_lp");
+    a->rk_102 = rk_r_double_vector(rk_in[102], "_ppl_dirichlet_powers_day_of_week_simplex", "epinow2_secondary_lp", &a->rk_102_n, protections);
+    a->rk_103 = rk_r_int64_vector(rk_in[103], "reporting_pmf.comp_prev_n", "epinow2_secondary_lp", &a->rk_103_n, protections);
+    a->rk_104 = rk_r_int64_vector(rk_in[104], "truncation_cmf.comp_prev_n", "epinow2_secondary_lp", &a->rk_104_n, protections);
+    a->rk_105 = rk_r_double(rk_in[105], "_ppl_dirichlet_normalizer_day_of_week_simplex", "epinow2_secondary_lp");
 }
 SEXP rk_r_epinow2_secondary_lp(SEXP inputs) {
     int protections = 0;
     rk_r_epinow2_secondary_lp_inputs a;
     rk_r_epinow2_secondary_lp_read(inputs, &a, &protections);
     double value = 0;
-    rk_r_status(epinow2_secondary_lp_ws(rk_r_epinow2_secondary_lp_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_1_n, a.rk_2, a.rk_3, a.rk_3_n, a.rk_4, a.rk_4_n, a.rk_5, a.rk_6, a.rk_7, a.rk_7_n, a.rk_8, a.rk_8_n, a.rk_9, a.rk_10, a.rk_11, a.rk_11_n, a.rk_12, a.rk_12_n, a.rk_13, a.rk_13_n, a.rk_14, a.rk_14_n, a.rk_15, a.rk_16, a.rk_16_n, a.rk_17, a.rk_17_n, a.rk_18, a.rk_19, a.rk_20, a.rk_21, a.rk_21_n, a.rk_22, a.rk_23, a.rk_23_n, a.rk_24, a.rk_24_n, a.rk_25, a.rk_25_n, a.rk_26, a.rk_26_n, a.rk_27, a.rk_27_n, a.rk_28, a.rk_28_n, a.rk_29, a.rk_29_n, a.rk_30, a.rk_30_n, a.rk_31, a.rk_31_n, a.rk_32, a.rk_32_n, a.rk_33, a.rk_33_n, a.rk_34, a.rk_34_n, a.rk_35, a.rk_35_n, a.rk_36, a.rk_36_n, a.rk_37, a.rk_37_n, a.rk_38, a.rk_38_n, a.rk_39, a.rk_39_n, a.rk_40, a.rk_40_n, a.rk_41, a.rk_42, a.rk_43, a.rk_44, a.rk_45, a.rk_46, a.rk_46_n, a.rk_47, a.rk_48, a.rk_49, a.rk_49_n, a.rk_50, a.rk_51, a.rk_52, a.rk_52_n, a.rk_53, a.rk_54, a.rk_54_n, a.rk_55, a.rk_56, a.rk_56_n, a.rk_57, a.rk_58, a.rk_59, a.rk_59_n, a.rk_60, a.rk_60_n, a.rk_61, a.rk_61_n, a.rk_62, a.rk_62_n, a.rk_63, a.rk_64, a.rk_65, a.rk_65_n, &value), "epinow2_secondary_lp");
+    rk_r_status(epinow2_secondary_lp_ws(rk_r_epinow2_secondary_lp_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_1_n, a.rk_2, a.rk_3, a.rk_3_n, a.rk_4, a.rk_4_n, a.rk_5, a.rk_6, a.rk_7, a.rk_7_n, a.rk_8, a.rk_8_n, a.rk_9, a.rk_10, a.rk_11, a.rk_11_n, a.rk_12, a.rk_12_n, a.rk_13, a.rk_13_n, a.rk_14, a.rk_14_n, a.rk_15, a.rk_16, a.rk_16_n, a.rk_17, a.rk_17_n, a.rk_18, a.rk_19, a.rk_20, a.rk_21, a.rk_21_n, a.rk_22, a.rk_23, a.rk_23_n, a.rk_24, a.rk_24_n, a.rk_25, a.rk_25_n, a.rk_26, a.rk_26_n, a.rk_27, a.rk_27_n, a.rk_28, a.rk_28_n, a.rk_29, a.rk_29_n, a.rk_30, a.rk_30_n, a.rk_31, a.rk_31_n, a.rk_32, a.rk_32_n, a.rk_33, a.rk_33_n, a.rk_34, a.rk_34_n, a.rk_35, a.rk_35_n, a.rk_36, a.rk_36_n, a.rk_37, a.rk_37_n, a.rk_38, a.rk_38_n, a.rk_39, a.rk_39_n, a.rk_40, a.rk_40_n, a.rk_41, a.rk_42, a.rk_43, a.rk_44, a.rk_45, a.rk_46, a.rk_46_n, a.rk_47, a.rk_48, a.rk_49, a.rk_49_n, a.rk_50, a.rk_51, a.rk_52, a.rk_52_n, a.rk_53, a.rk_54, a.rk_54_n, a.rk_55, a.rk_56, a.rk_56_n, a.rk_57, a.rk_58, a.rk_59, a.rk_59_n, a.rk_60, a.rk_60_n, a.rk_61, a.rk_61_n, a.rk_62, a.rk_62_n, a.rk_63, a.rk_63_n, a.rk_64, a.rk_64_n, a.rk_65, a.rk_65_n, a.rk_66, a.rk_66_n, a.rk_67, a.rk_67_n, a.rk_68, a.rk_68_n, a.rk_69, a.rk_69_n, a.rk_70, a.rk_70_n, a.rk_71, a.rk_71_n, a.rk_72, a.rk_72_n, a.rk_73, a.rk_73_n, a.rk_74, a.rk_74_n, a.rk_75, a.rk_76, a.rk_77, a.rk_77_n, a.rk_78, a.rk_78_n, a.rk_79, a.rk_79_n, a.rk_80, a.rk_80_n, a.rk_81, a.rk_81_n, a.rk_82, a.rk_82_n, a.rk_83, a.rk_83_n, a.rk_84, a.rk_84_n, a.rk_85, a.rk_85_n, a.rk_86, a.rk_86_n, a.rk_87, a.rk_87_n, a.rk_88, a.rk_88_n, a.rk_89, a.rk_89_n, a.rk_90, a.rk_91, a.rk_91_n, a.rk_92, a.rk_92_n, a.rk_93, a.rk_94, a.rk_94_n, a.rk_95, a.rk_96, a.rk_96_n, a.rk_97, a.rk_98, a.rk_98_n, a.rk_99, a.rk_99_n, a.rk_100, a.rk_100_n, a.rk_101, a.rk_102, a.rk_102_n, a.rk_103, a.rk_103_n, a.rk_104, a.rk_104_n, a.rk_105, &value), "epinow2_secondary_lp");
     SEXP result = PROTECT(Rf_ScalarReal(value)); ++protections;
     UNPROTECT(protections);
     return result;
@@ -3683,7 +5066,7 @@ SEXP rk_r_epinow2_secondary_lp_gradient(SEXP inputs) {
     SEXP d0_r = Rf_allocVector(REALSXP, (R_xlen_t)a.rk_0_n);
     SET_VECTOR_ELT(gradient, 0, d0_r);
     double *d0 = a.rk_0_n ? REAL(d0_r) : NULL;
-    rk_r_status(epinow2_secondary_lp_gradient_ws(rk_r_epinow2_secondary_lp_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_1_n, a.rk_2, a.rk_3, a.rk_3_n, a.rk_4, a.rk_4_n, a.rk_5, a.rk_6, a.rk_7, a.rk_7_n, a.rk_8, a.rk_8_n, a.rk_9, a.rk_10, a.rk_11, a.rk_11_n, a.rk_12, a.rk_12_n, a.rk_13, a.rk_13_n, a.rk_14, a.rk_14_n, a.rk_15, a.rk_16, a.rk_16_n, a.rk_17, a.rk_17_n, a.rk_18, a.rk_19, a.rk_20, a.rk_21, a.rk_21_n, a.rk_22, a.rk_23, a.rk_23_n, a.rk_24, a.rk_24_n, a.rk_25, a.rk_25_n, a.rk_26, a.rk_26_n, a.rk_27, a.rk_27_n, a.rk_28, a.rk_28_n, a.rk_29, a.rk_29_n, a.rk_30, a.rk_30_n, a.rk_31, a.rk_31_n, a.rk_32, a.rk_32_n, a.rk_33, a.rk_33_n, a.rk_34, a.rk_34_n, a.rk_35, a.rk_35_n, a.rk_36, a.rk_36_n, a.rk_37, a.rk_37_n, a.rk_38, a.rk_38_n, a.rk_39, a.rk_39_n, a.rk_40, a.rk_40_n, a.rk_41, a.rk_42, a.rk_43, a.rk_44, a.rk_45, a.rk_46, a.rk_46_n, a.rk_47, a.rk_48, a.rk_49, a.rk_49_n, a.rk_50, a.rk_51, a.rk_52, a.rk_52_n, a.rk_53, a.rk_54, a.rk_54_n, a.rk_55, a.rk_56, a.rk_56_n, a.rk_57, a.rk_58, a.rk_59, a.rk_59_n, a.rk_60, a.rk_60_n, a.rk_61, a.rk_61_n, a.rk_62, a.rk_62_n, a.rk_63, a.rk_64, a.rk_65, a.rk_65_n, &value, d0), "epinow2_secondary_lp_gradient");
+    rk_r_status(epinow2_secondary_lp_gradient_ws(rk_r_epinow2_secondary_lp_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_1_n, a.rk_2, a.rk_3, a.rk_3_n, a.rk_4, a.rk_4_n, a.rk_5, a.rk_6, a.rk_7, a.rk_7_n, a.rk_8, a.rk_8_n, a.rk_9, a.rk_10, a.rk_11, a.rk_11_n, a.rk_12, a.rk_12_n, a.rk_13, a.rk_13_n, a.rk_14, a.rk_14_n, a.rk_15, a.rk_16, a.rk_16_n, a.rk_17, a.rk_17_n, a.rk_18, a.rk_19, a.rk_20, a.rk_21, a.rk_21_n, a.rk_22, a.rk_23, a.rk_23_n, a.rk_24, a.rk_24_n, a.rk_25, a.rk_25_n, a.rk_26, a.rk_26_n, a.rk_27, a.rk_27_n, a.rk_28, a.rk_28_n, a.rk_29, a.rk_29_n, a.rk_30, a.rk_30_n, a.rk_31, a.rk_31_n, a.rk_32, a.rk_32_n, a.rk_33, a.rk_33_n, a.rk_34, a.rk_34_n, a.rk_35, a.rk_35_n, a.rk_36, a.rk_36_n, a.rk_37, a.rk_37_n, a.rk_38, a.rk_38_n, a.rk_39, a.rk_39_n, a.rk_40, a.rk_40_n, a.rk_41, a.rk_42, a.rk_43, a.rk_44, a.rk_45, a.rk_46, a.rk_46_n, a.rk_47, a.rk_48, a.rk_49, a.rk_49_n, a.rk_50, a.rk_51, a.rk_52, a.rk_52_n, a.rk_53, a.rk_54, a.rk_54_n, a.rk_55, a.rk_56, a.rk_56_n, a.rk_57, a.rk_58, a.rk_59, a.rk_59_n, a.rk_60, a.rk_60_n, a.rk_61, a.rk_61_n, a.rk_62, a.rk_62_n, a.rk_63, a.rk_63_n, a.rk_64, a.rk_64_n, a.rk_65, a.rk_65_n, a.rk_66, a.rk_66_n, a.rk_67, a.rk_67_n, a.rk_68, a.rk_68_n, a.rk_69, a.rk_69_n, a.rk_70, a.rk_70_n, a.rk_71, a.rk_71_n, a.rk_72, a.rk_72_n, a.rk_73, a.rk_73_n, a.rk_74, a.rk_74_n, a.rk_75, a.rk_76, a.rk_77, a.rk_77_n, a.rk_78, a.rk_78_n, a.rk_79, a.rk_79_n, a.rk_80, a.rk_80_n, a.rk_81, a.rk_81_n, a.rk_82, a.rk_82_n, a.rk_83, a.rk_83_n, a.rk_84, a.rk_84_n, a.rk_85, a.rk_85_n, a.rk_86, a.rk_86_n, a.rk_87, a.rk_87_n, a.rk_88, a.rk_88_n, a.rk_89, a.rk_89_n, a.rk_90, a.rk_91, a.rk_91_n, a.rk_92, a.rk_92_n, a.rk_93, a.rk_94, a.rk_94_n, a.rk_95, a.rk_96, a.rk_96_n, a.rk_97, a.rk_98, a.rk_98_n, a.rk_99, a.rk_99_n, a.rk_100, a.rk_100_n, a.rk_101, a.rk_102, a.rk_102_n, a.rk_103, a.rk_103_n, a.rk_104, a.rk_104_n, a.rk_105, &value, d0), "epinow2_secondary_lp_gradient");
     static const char *const labels[] = {"value", "gradient"};
     SEXP result = rk_r_named_list(2, labels, &protections);
     SET_VECTOR_ELT(result, 0, Rf_ScalarReal(value));
@@ -3699,185 +5082,979 @@ SEXP rk_r_epinow2_secondary_lp_gradient(SEXP inputs) {
 #define RK_CPP_WORKSPACE_TYPEDEF
 typedef struct rk_cpp_workspace rk_cpp_workspace;
 #endif
-
+typedef struct epinow2_secondary_data_inputs_rk_accumulate {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_accumulate;
+typedef struct epinow2_secondary_data_inputs_rk_case_times {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_case_times;
+typedef struct epinow2_secondary_data_inputs_rk_cases {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_cases;
+typedef struct epinow2_secondary_data_inputs_rk_day_of_week {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_day_of_week;
+typedef struct epinow2_secondary_data_inputs_rk_delay_dist {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_delay_dist;
+typedef struct epinow2_secondary_data_inputs_rk_delay_max {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_delay_max;
+typedef struct epinow2_secondary_data_inputs_rk_delay_np_est_alpha {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_delay_np_est_alpha;
+typedef struct epinow2_secondary_data_inputs_rk_delay_np_est_groups {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_delay_np_est_groups;
+typedef struct epinow2_secondary_data_inputs_rk_delay_np_est_pos {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_delay_np_est_pos;
+typedef struct epinow2_secondary_data_inputs_rk_delay_np_pmf {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_delay_np_pmf;
+typedef struct epinow2_secondary_data_inputs_rk_delay_np_pmf_groups {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_delay_np_pmf_groups;
+typedef struct epinow2_secondary_data_inputs_rk_delay_params_groups {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_delay_params_groups;
+typedef struct epinow2_secondary_data_inputs_rk_delay_shift {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_delay_shift;
+typedef struct epinow2_secondary_data_inputs_rk_delay_types_groups {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_delay_types_groups;
+typedef struct epinow2_secondary_data_inputs_rk_delay_types_id {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_delay_types_id;
+typedef struct epinow2_secondary_data_inputs_rk_delay_types_p {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_delay_types_p;
+typedef struct epinow2_secondary_data_inputs_rk_dp_bvn_mean {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_dp_bvn_mean;
+typedef struct epinow2_secondary_data_inputs_rk_dp_bvn_pos {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_dp_bvn_pos;
+typedef struct epinow2_secondary_data_inputs_rk_dp_bvn_rho {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_dp_bvn_rho;
+typedef struct epinow2_secondary_data_inputs_rk_dp_bvn_s1 {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_dp_bvn_s1;
+typedef struct epinow2_secondary_data_inputs_rk_dp_bvn_s2 {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_dp_bvn_s2;
+typedef struct epinow2_secondary_data_inputs_rk_dp_flat_lo {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_dp_flat_lo;
+typedef struct epinow2_secondary_data_inputs_rk_dp_flat_pos {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_dp_flat_pos;
+typedef struct epinow2_secondary_data_inputs_rk_dp_free_mean {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_dp_free_mean;
+typedef struct epinow2_secondary_data_inputs_rk_dp_free_pos {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_dp_free_pos;
+typedef struct epinow2_secondary_data_inputs_rk_dp_free_sd {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_dp_free_sd;
+typedef struct epinow2_secondary_data_inputs_rk_dp_pos_mean {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_dp_pos_mean;
+typedef struct epinow2_secondary_data_inputs_rk_dp_pos_pos {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_dp_pos_pos;
+typedef struct epinow2_secondary_data_inputs_rk_dp_pos_sd {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_dp_pos_sd;
+typedef struct epinow2_secondary_data_inputs_rk_empty_past {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_empty_past;
+typedef struct epinow2_secondary_data_inputs_rk_obs {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_obs;
+typedef struct epinow2_secondary_data_inputs_rk_obs_weights {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_obs_weights;
+typedef struct epinow2_secondary_data_inputs_rk_params_hi {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_params_hi;
+typedef struct epinow2_secondary_data_inputs_rk_params_lo {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_params_lo;
+typedef struct epinow2_secondary_data_inputs_rk_primary {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_primary;
+typedef struct epinow2_secondary_data_inputs_rk_prior_code {
+  const int64_t* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_prior_code;
+typedef struct epinow2_secondary_data_inputs_rk_prior_gamma_scale {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_prior_gamma_scale;
+typedef struct epinow2_secondary_data_inputs_rk_prior_p1 {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_prior_p1;
+typedef struct epinow2_secondary_data_inputs_rk_prior_p2 {
+  const double* data;
+  int64_t length;
+} epinow2_secondary_data_inputs_rk_prior_p2;
+typedef struct epinow2_secondary_data_inputs {
+  epinow2_secondary_data_inputs_rk_accumulate rk_accumulate;
+  bool rk_any_accumulate;
+  epinow2_secondary_data_inputs_rk_case_times rk_case_times;
+  epinow2_secondary_data_inputs_rk_cases rk_cases;
+  bool rk_cumulative;
+  bool rk_current;
+  epinow2_secondary_data_inputs_rk_day_of_week rk_day_of_week;
+  epinow2_secondary_data_inputs_rk_delay_dist rk_delay_dist;
+  int64_t rk_delay_id_reporting;
+  int64_t rk_delay_id_truncation;
+  epinow2_secondary_data_inputs_rk_delay_max rk_delay_max;
+  epinow2_secondary_data_inputs_rk_delay_np_est_alpha rk_delay_np_est_alpha;
+  epinow2_secondary_data_inputs_rk_delay_np_est_groups rk_delay_np_est_groups;
+  epinow2_secondary_data_inputs_rk_delay_np_est_pos rk_delay_np_est_pos;
+  epinow2_secondary_data_inputs_rk_delay_np_pmf rk_delay_np_pmf;
+  epinow2_secondary_data_inputs_rk_delay_np_pmf_groups rk_delay_np_pmf_groups;
+  epinow2_secondary_data_inputs_rk_delay_params_groups rk_delay_params_groups;
+  epinow2_secondary_data_inputs_rk_delay_shift rk_delay_shift;
+  epinow2_secondary_data_inputs_rk_delay_types_groups rk_delay_types_groups;
+  epinow2_secondary_data_inputs_rk_delay_types_id rk_delay_types_id;
+  epinow2_secondary_data_inputs_rk_delay_types_p rk_delay_types_p;
+  epinow2_secondary_data_inputs_rk_dp_bvn_mean rk_dp_bvn_mean;
+  epinow2_secondary_data_inputs_rk_dp_bvn_pos rk_dp_bvn_pos;
+  epinow2_secondary_data_inputs_rk_dp_bvn_rho rk_dp_bvn_rho;
+  epinow2_secondary_data_inputs_rk_dp_bvn_s1 rk_dp_bvn_s1;
+  epinow2_secondary_data_inputs_rk_dp_bvn_s2 rk_dp_bvn_s2;
+  epinow2_secondary_data_inputs_rk_dp_flat_lo rk_dp_flat_lo;
+  epinow2_secondary_data_inputs_rk_dp_flat_pos rk_dp_flat_pos;
+  epinow2_secondary_data_inputs_rk_dp_free_mean rk_dp_free_mean;
+  epinow2_secondary_data_inputs_rk_dp_free_pos rk_dp_free_pos;
+  epinow2_secondary_data_inputs_rk_dp_free_sd rk_dp_free_sd;
+  epinow2_secondary_data_inputs_rk_dp_pos_mean rk_dp_pos_mean;
+  epinow2_secondary_data_inputs_rk_dp_pos_pos rk_dp_pos_pos;
+  epinow2_secondary_data_inputs_rk_dp_pos_sd rk_dp_pos_sd;
+  epinow2_secondary_data_inputs_rk_empty_past rk_empty_past;
+  double rk_fraction_observed;
+  bool rk_historic;
+  int64_t rk_n_dp;
+  int64_t rk_n_dp_bvn;
+  int64_t rk_n_dp_flat;
+  int64_t rk_n_dp_free;
+  int64_t rk_n_dp_pos;
+  int64_t rk_n_np_est;
+  int64_t rk_n_np_values;
+  int64_t rk_n_params;
+  int64_t rk_n_time;
+  epinow2_secondary_data_inputs_rk_obs rk_obs;
+  int64_t rk_obs_family_code;
+  bool rk_obs_scale;
+  epinow2_secondary_data_inputs_rk_obs_weights rk_obs_weights;
+  int64_t rk_param_id_dispersion;
+  int64_t rk_param_id_fraction;
+  epinow2_secondary_data_inputs_rk_params_hi rk_params_hi;
+  epinow2_secondary_data_inputs_rk_params_lo rk_params_lo;
+  int64_t rk_predict;
+  epinow2_secondary_data_inputs_rk_primary rk_primary;
+  bool rk_primary_current_additive;
+  bool rk_primary_hist_additive;
+  epinow2_secondary_data_inputs_rk_prior_code rk_prior_code;
+  epinow2_secondary_data_inputs_rk_prior_gamma_scale rk_prior_gamma_scale;
+  epinow2_secondary_data_inputs_rk_prior_p1 rk_prior_p1;
+  epinow2_secondary_data_inputs_rk_prior_p2 rk_prior_p2;
+  double rk_reporting_overdispersion;
+  int64_t rk_week_effect;
+} epinow2_secondary_data_inputs;
+typedef struct epinow2_secondary_data_outputs_rk_prior_input_delay_np_est_alpha {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_input_delay_np_est_alpha;
+typedef struct epinow2_secondary_data_outputs_rk_prior_input_dp_flat_lo {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_input_dp_flat_lo;
+typedef struct epinow2_secondary_data_outputs_rk_prior_input_dp_free_mean {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_input_dp_free_mean;
+typedef struct epinow2_secondary_data_outputs_rk_prior_input_dp_free_sd {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_input_dp_free_sd;
+typedef struct epinow2_secondary_data_outputs_rk_prior_input_dp_pos_mean {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_input_dp_pos_mean;
+typedef struct epinow2_secondary_data_outputs_rk_prior_input_dp_pos_sd {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_input_dp_pos_sd;
+typedef struct epinow2_secondary_data_outputs_rk_prior_input_params_hi {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_input_params_hi;
+typedef struct epinow2_secondary_data_outputs_rk_prior_input_params_lo {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_input_params_lo;
+typedef struct epinow2_secondary_data_outputs_rk_prior_input_prior_code {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_input_prior_code;
+typedef struct epinow2_secondary_data_outputs_rk_prior_input_prior_gamma_scale {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_input_prior_gamma_scale;
+typedef struct epinow2_secondary_data_outputs_rk_prior_input_prior_p1 {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_input_prior_p1;
+typedef struct epinow2_secondary_data_outputs_rk_prior_input_prior_p2 {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_input_prior_p2;
+typedef struct epinow2_secondary_data_outputs_rk_params_lower {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_params_lower;
+typedef struct epinow2_secondary_data_outputs_rk_prior_delay_np_est_alpha {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_delay_np_est_alpha;
+typedef struct epinow2_secondary_data_outputs_rk_prior_dp_flat_lo {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_dp_flat_lo;
+typedef struct epinow2_secondary_data_outputs_rk_prior_dp_free_mean {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_dp_free_mean;
+typedef struct epinow2_secondary_data_outputs_rk_prior_dp_free_sd {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_dp_free_sd;
+typedef struct epinow2_secondary_data_outputs_rk_prior_dp_pos_mean {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_dp_pos_mean;
+typedef struct epinow2_secondary_data_outputs_rk_prior_dp_pos_sd {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_dp_pos_sd;
+typedef struct epinow2_secondary_data_outputs_rk_prior_params_hi {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_params_hi;
+typedef struct epinow2_secondary_data_outputs_rk_prior_params_lo {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_params_lo;
+typedef struct epinow2_secondary_data_outputs_rk_prior_prior_code {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_prior_code;
+typedef struct epinow2_secondary_data_outputs_rk_prior_prior_gamma_scale {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_prior_gamma_scale;
+typedef struct epinow2_secondary_data_outputs_rk_prior_prior_p1 {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_prior_p1;
+typedef struct epinow2_secondary_data_outputs_rk_prior_prior_p2 {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_prior_prior_p2;
+typedef struct epinow2_secondary_data_outputs_rk_delay_components_np_est_starts {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_delay_components_np_est_starts;
+typedef struct epinow2_secondary_data_outputs_rk_delay_components_np_est_stops {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_delay_components_np_est_stops;
+typedef struct epinow2_secondary_data_outputs_rk_delay_components_p_offsets {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_delay_components_p_offsets;
+typedef struct epinow2_secondary_data_outputs_rk_reporting_pmf_comp_lens {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_reporting_pmf_comp_lens;
+typedef struct epinow2_secondary_data_outputs_rk_truncation_cmf_comp_lens {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_truncation_cmf_comp_lens;
+typedef struct epinow2_secondary_data_outputs_rk_reporting_pmf_comp_starts {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_reporting_pmf_comp_starts;
+typedef struct epinow2_secondary_data_outputs_rk_truncation_cmf_comp_starts {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_truncation_cmf_comp_starts;
+typedef struct epinow2_secondary_data_outputs_rk__ppl_dirichlet_powers_day_of_week_simplex {
+  double* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk__ppl_dirichlet_powers_day_of_week_simplex;
+typedef struct epinow2_secondary_data_outputs_rk_reporting_pmf_comp_prev_n {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_reporting_pmf_comp_prev_n;
+typedef struct epinow2_secondary_data_outputs_rk_truncation_cmf_comp_prev_n {
+  int64_t* data;
+  int64_t capacity;
+  int64_t length;
+} epinow2_secondary_data_outputs_rk_truncation_cmf_comp_prev_n;
+typedef struct epinow2_secondary_data_outputs {
+  int64_t rk_delay_np_est_raw_length;
+  int64_t rk_delay_params_bvn_z_length;
+  int64_t rk_delay_params_flat_length;
+  int64_t rk_delay_params_free_length;
+  int64_t rk_delay_params_pos_length;
+  int64_t rk_params_length;
+  epinow2_secondary_data_outputs_rk_prior_input_delay_np_est_alpha rk_prior_input_delay_np_est_alpha;
+  epinow2_secondary_data_outputs_rk_prior_input_dp_flat_lo rk_prior_input_dp_flat_lo;
+  epinow2_secondary_data_outputs_rk_prior_input_dp_free_mean rk_prior_input_dp_free_mean;
+  epinow2_secondary_data_outputs_rk_prior_input_dp_free_sd rk_prior_input_dp_free_sd;
+  epinow2_secondary_data_outputs_rk_prior_input_dp_pos_mean rk_prior_input_dp_pos_mean;
+  epinow2_secondary_data_outputs_rk_prior_input_dp_pos_sd rk_prior_input_dp_pos_sd;
+  epinow2_secondary_data_outputs_rk_prior_input_params_hi rk_prior_input_params_hi;
+  epinow2_secondary_data_outputs_rk_prior_input_params_lo rk_prior_input_params_lo;
+  epinow2_secondary_data_outputs_rk_prior_input_prior_code rk_prior_input_prior_code;
+  epinow2_secondary_data_outputs_rk_prior_input_prior_gamma_scale rk_prior_input_prior_gamma_scale;
+  epinow2_secondary_data_outputs_rk_prior_input_prior_p1 rk_prior_input_prior_p1;
+  epinow2_secondary_data_outputs_rk_prior_input_prior_p2 rk_prior_input_prior_p2;
+  epinow2_secondary_data_outputs_rk_params_lower rk_params_lower;
+  epinow2_secondary_data_outputs_rk_prior_delay_np_est_alpha rk_prior_delay_np_est_alpha;
+  epinow2_secondary_data_outputs_rk_prior_dp_flat_lo rk_prior_dp_flat_lo;
+  epinow2_secondary_data_outputs_rk_prior_dp_free_mean rk_prior_dp_free_mean;
+  epinow2_secondary_data_outputs_rk_prior_dp_free_sd rk_prior_dp_free_sd;
+  epinow2_secondary_data_outputs_rk_prior_dp_pos_mean rk_prior_dp_pos_mean;
+  epinow2_secondary_data_outputs_rk_prior_dp_pos_sd rk_prior_dp_pos_sd;
+  epinow2_secondary_data_outputs_rk_prior_params_hi rk_prior_params_hi;
+  epinow2_secondary_data_outputs_rk_prior_params_lo rk_prior_params_lo;
+  epinow2_secondary_data_outputs_rk_prior_prior_code rk_prior_prior_code;
+  epinow2_secondary_data_outputs_rk_prior_prior_gamma_scale rk_prior_prior_gamma_scale;
+  epinow2_secondary_data_outputs_rk_prior_prior_p1 rk_prior_prior_p1;
+  epinow2_secondary_data_outputs_rk_prior_prior_p2 rk_prior_prior_p2;
+  int64_t rk__ppl_last_day_of_week_simplex;
+  epinow2_secondary_data_outputs_rk_delay_components_np_est_starts rk_delay_components_np_est_starts;
+  epinow2_secondary_data_outputs_rk_delay_components_np_est_stops rk_delay_components_np_est_stops;
+  int64_t rk_delay_components_n_comp;
+  epinow2_secondary_data_outputs_rk_delay_components_p_offsets rk_delay_components_p_offsets;
+  int64_t rk_reporting_pmf_out_len;
+  epinow2_secondary_data_outputs_rk_reporting_pmf_comp_lens rk_reporting_pmf_comp_lens;
+  int64_t rk_truncation_cmf_out_len;
+  epinow2_secondary_data_outputs_rk_truncation_cmf_comp_lens rk_truncation_cmf_comp_lens;
+  epinow2_secondary_data_outputs_rk_reporting_pmf_comp_starts rk_reporting_pmf_comp_starts;
+  epinow2_secondary_data_outputs_rk_truncation_cmf_comp_starts rk_truncation_cmf_comp_starts;
+  bool rk__ppl_dirichlet_valid_day_of_week_simplex;
+  epinow2_secondary_data_outputs_rk__ppl_dirichlet_powers_day_of_week_simplex rk__ppl_dirichlet_powers_day_of_week_simplex;
+  epinow2_secondary_data_outputs_rk_reporting_pmf_comp_prev_n rk_reporting_pmf_comp_prev_n;
+  epinow2_secondary_data_outputs_rk_truncation_cmf_comp_prev_n rk_truncation_cmf_comp_prev_n;
+  double rk__ppl_dirichlet_normalizer_day_of_week_simplex;
+} epinow2_secondary_data_outputs;
 #ifdef __cplusplus
 extern "C" {
 #endif
-int epinow2_secondary_data(const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, int64_t rk_delay_np_est_raw_length, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_free_length, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, int64_t rk_delay_params_pos_length, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const double* rk_dp_bvn_mean_data, int64_t rk_dp_bvn_mean_size, const int64_t* rk_dp_bvn_pos_data, int64_t rk_dp_bvn_pos_size, const double* rk_dp_bvn_rho_data, int64_t rk_dp_bvn_rho_size, const double* rk_dp_bvn_s1_data, int64_t rk_dp_bvn_s1_size, const double* rk_dp_bvn_s2_data, int64_t rk_dp_bvn_s2_size, const double* rk_dp_flat_lo_data, int64_t rk_dp_flat_lo_size, const int64_t* rk_dp_flat_pos_data, int64_t rk_dp_flat_pos_size, const double* rk_dp_free_mean_data, int64_t rk_dp_free_mean_size, const int64_t* rk_dp_free_pos_data, int64_t rk_dp_free_pos_size, const double* rk_dp_free_sd_data, int64_t rk_dp_free_sd_size, const double* rk_dp_pos_mean_data, int64_t rk_dp_pos_mean_size, const int64_t* rk_dp_pos_pos_data, int64_t rk_dp_pos_pos_size, const double* rk_dp_pos_sd_data, int64_t rk_dp_pos_sd_size, const double* rk_empty_past_data, int64_t rk_empty_past_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_dp, int64_t rk_n_np_values, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, int64_t rk_obs_family_code, bool rk_obs_scale, const double* rk_obs_weights_data, int64_t rk_obs_weights_size, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_hi_data, int64_t rk_params_hi_size, int64_t rk_params_length, const double* rk_params_lo_data, int64_t rk_params_lo_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_code_data, int64_t rk_prior_code_size, const double* rk_prior_gamma_scale_data, int64_t rk_prior_gamma_scale_size, const double* rk_prior_p1_data, int64_t rk_prior_p1_size, const double* rk_prior_p2_data, int64_t rk_prior_p2_size, double rk_reporting_overdispersion, int64_t rk_week_effect, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
-int epinow2_secondary_data_ws(rk_cpp_workspace* rk_workspace, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, int64_t rk_delay_np_est_raw_length, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_free_length, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, int64_t rk_delay_params_pos_length, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const double* rk_dp_bvn_mean_data, int64_t rk_dp_bvn_mean_size, const int64_t* rk_dp_bvn_pos_data, int64_t rk_dp_bvn_pos_size, const double* rk_dp_bvn_rho_data, int64_t rk_dp_bvn_rho_size, const double* rk_dp_bvn_s1_data, int64_t rk_dp_bvn_s1_size, const double* rk_dp_bvn_s2_data, int64_t rk_dp_bvn_s2_size, const double* rk_dp_flat_lo_data, int64_t rk_dp_flat_lo_size, const int64_t* rk_dp_flat_pos_data, int64_t rk_dp_flat_pos_size, const double* rk_dp_free_mean_data, int64_t rk_dp_free_mean_size, const int64_t* rk_dp_free_pos_data, int64_t rk_dp_free_pos_size, const double* rk_dp_free_sd_data, int64_t rk_dp_free_sd_size, const double* rk_dp_pos_mean_data, int64_t rk_dp_pos_mean_size, const int64_t* rk_dp_pos_pos_data, int64_t rk_dp_pos_pos_size, const double* rk_dp_pos_sd_data, int64_t rk_dp_pos_sd_size, const double* rk_empty_past_data, int64_t rk_empty_past_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_dp, int64_t rk_n_np_values, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, int64_t rk_obs_family_code, bool rk_obs_scale, const double* rk_obs_weights_data, int64_t rk_obs_weights_size, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_hi_data, int64_t rk_params_hi_size, int64_t rk_params_length, const double* rk_params_lo_data, int64_t rk_params_lo_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_code_data, int64_t rk_prior_code_size, const double* rk_prior_gamma_scale_data, int64_t rk_prior_gamma_scale_size, const double* rk_prior_p1_data, int64_t rk_prior_p1_size, const double* rk_prior_p2_data, int64_t rk_prior_p2_size, double rk_reporting_overdispersion, int64_t rk_week_effect, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
+int epinow2_secondary_data(const epinow2_secondary_data_inputs* rk_inputs, epinow2_secondary_data_outputs* rk_outputs);
+int epinow2_secondary_data_ws(rk_cpp_workspace* rk_workspace, const epinow2_secondary_data_inputs* rk_inputs, epinow2_secondary_data_outputs* rk_outputs);
 rk_cpp_workspace* epinow2_secondary_data_workspace_new(void);
 void epinow2_secondary_data_workspace_free(rk_cpp_workspace* rk_workspace);
 #ifdef __cplusplus
 }
 #endif
 #endif
-static int64_t rk_r_epinow2_secondary_data_capacity = -1;
 static rk_cpp_workspace *rk_r_epinow2_secondary_data_workspace(void) {
     static rk_cpp_workspace *workspace = NULL;
     if (workspace == NULL) workspace = epinow2_secondary_data_workspace_new();
     return workspace;
 }
-typedef struct {
-    const int64_t *rk_0; int64_t rk_0_n;
-    bool rk_1;
-    const int64_t *rk_2; int64_t rk_2_n;
-    const int64_t *rk_3; int64_t rk_3_n;
-    bool rk_4;
-    bool rk_5;
-    const int64_t *rk_6; int64_t rk_6_n;
-    const int64_t *rk_7; int64_t rk_7_n;
-    int64_t rk_8;
-    int64_t rk_9;
-    const int64_t *rk_10; int64_t rk_10_n;
-    const double *rk_11; int64_t rk_11_n;
-    const int64_t *rk_12; int64_t rk_12_n;
-    const int64_t *rk_13; int64_t rk_13_n;
-    int64_t rk_14;
-    const double *rk_15; int64_t rk_15_n;
-    const int64_t *rk_16; int64_t rk_16_n;
-    int64_t rk_17;
-    int64_t rk_18;
-    int64_t rk_19;
-    const int64_t *rk_20; int64_t rk_20_n;
-    int64_t rk_21;
-    const int64_t *rk_22; int64_t rk_22_n;
-    const int64_t *rk_23; int64_t rk_23_n;
-    const int64_t *rk_24; int64_t rk_24_n;
-    const int64_t *rk_25; int64_t rk_25_n;
-    const double *rk_26; int64_t rk_26_n;
-    const int64_t *rk_27; int64_t rk_27_n;
-    const double *rk_28; int64_t rk_28_n;
-    const double *rk_29; int64_t rk_29_n;
-    const double *rk_30; int64_t rk_30_n;
-    const double *rk_31; int64_t rk_31_n;
-    const int64_t *rk_32; int64_t rk_32_n;
-    const double *rk_33; int64_t rk_33_n;
-    const int64_t *rk_34; int64_t rk_34_n;
-    const double *rk_35; int64_t rk_35_n;
-    const double *rk_36; int64_t rk_36_n;
-    const int64_t *rk_37; int64_t rk_37_n;
-    const double *rk_38; int64_t rk_38_n;
-    const double *rk_39; int64_t rk_39_n;
-    double rk_40;
-    bool rk_41;
-    int64_t rk_42;
-    int64_t rk_43;
-    int64_t rk_44;
-    const int64_t *rk_45; int64_t rk_45_n;
-    int64_t rk_46;
-    bool rk_47;
-    const double *rk_48; int64_t rk_48_n;
-    int64_t rk_49;
-    int64_t rk_50;
-    const double *rk_51; int64_t rk_51_n;
-    int64_t rk_52;
-    const double *rk_53; int64_t rk_53_n;
-    int64_t rk_54;
-    const double *rk_55; int64_t rk_55_n;
-    bool rk_56;
-    bool rk_57;
-    const int64_t *rk_58; int64_t rk_58_n;
-    const double *rk_59; int64_t rk_59_n;
-    const double *rk_60; int64_t rk_60_n;
-    const double *rk_61; int64_t rk_61_n;
-    double rk_62;
-    int64_t rk_63;
-} rk_r_epinow2_secondary_data_inputs;
-static void rk_r_epinow2_secondary_data_read(SEXP inputs, rk_r_epinow2_secondary_data_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"accumulate", "any_accumulate", "case_times", "cases", "cumulative", "current", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_est_raw_length", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_groups", "delay_params_pos_length", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "empty_past", "fraction_observed", "historic", "n_dp", "n_np_values", "n_time", "obs", "obs_family_code", "obs_scale", "obs_weights", "param_id_dispersion", "param_id_fraction", "params_hi", "params_length", "params_lo", "predict", "primary", "primary_current_additive", "primary_hist_additive", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2", "reporting_overdispersion", "week_effect"};
+static void rk_r_epinow2_secondary_data_read(SEXP inputs, epinow2_secondary_data_inputs *a, int *protections) {
+    static const char *const rk_in_keys[] = {"accumulate", "any_accumulate", "case_times", "cases", "cumulative", "current", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_groups", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "empty_past", "fraction_observed", "historic", "n_dp", "n_dp_bvn", "n_dp_flat", "n_dp_free", "n_dp_pos", "n_np_est", "n_np_values", "n_params", "n_time", "obs", "obs_family_code", "obs_scale", "obs_weights", "param_id_dispersion", "param_id_fraction", "params_hi", "params_lo", "predict", "primary", "primary_current_additive", "primary_hist_additive", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2", "reporting_overdispersion", "week_effect"};
     static const int rk_in_order[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63};
     SEXP rk_in[64];
     rk_r_inputs(inputs, 64, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_secondary_data");
-    a->rk_0 = rk_r_int64_vector(rk_in[0], "accumulate", "epinow2_secondary_data", &a->rk_0_n, protections);
-    a->rk_1 = rk_r_bool(rk_in[1], "any_accumulate", "epinow2_secondary_data");
-    a->rk_2 = rk_r_int64_vector(rk_in[2], "case_times", "epinow2_secondary_data", &a->rk_2_n, protections);
-    a->rk_3 = rk_r_int64_vector(rk_in[3], "cases", "epinow2_secondary_data", &a->rk_3_n, protections);
-    a->rk_4 = rk_r_bool(rk_in[4], "cumulative", "epinow2_secondary_data");
-    a->rk_5 = rk_r_bool(rk_in[5], "current", "epinow2_secondary_data");
-    a->rk_6 = rk_r_int64_vector(rk_in[6], "day_of_week", "epinow2_secondary_data", &a->rk_6_n, protections);
-    a->rk_7 = rk_r_int64_vector(rk_in[7], "delay_dist", "epinow2_secondary_data", &a->rk_7_n, protections);
-    a->rk_8 = rk_r_int64(rk_in[8], "delay_id_reporting", "epinow2_secondary_data");
-    a->rk_9 = rk_r_int64(rk_in[9], "delay_id_truncation", "epinow2_secondary_data");
-    a->rk_10 = rk_r_int64_vector(rk_in[10], "delay_max", "epinow2_secondary_data", &a->rk_10_n, protections);
-    a->rk_11 = rk_r_double_vector(rk_in[11], "delay_np_est_alpha", "epinow2_secondary_data", &a->rk_11_n, protections);
-    a->rk_12 = rk_r_int64_vector(rk_in[12], "delay_np_est_groups", "epinow2_secondary_data", &a->rk_12_n, protections);
-    a->rk_13 = rk_r_int64_vector(rk_in[13], "delay_np_est_pos", "epinow2_secondary_data", &a->rk_13_n, protections);
-    a->rk_14 = rk_r_int64(rk_in[14], "delay_np_est_raw_length", "epinow2_secondary_data");
-    a->rk_15 = rk_r_double_vector(rk_in[15], "delay_np_pmf", "epinow2_secondary_data", &a->rk_15_n, protections);
-    a->rk_16 = rk_r_int64_vector(rk_in[16], "delay_np_pmf_groups", "epinow2_secondary_data", &a->rk_16_n, protections);
-    a->rk_17 = rk_r_int64(rk_in[17], "delay_params_bvn_z_length", "epinow2_secondary_data");
-    a->rk_18 = rk_r_int64(rk_in[18], "delay_params_flat_length", "epinow2_secondary_data");
-    a->rk_19 = rk_r_int64(rk_in[19], "delay_params_free_length", "epinow2_secondary_data");
-    a->rk_20 = rk_r_int64_vector(rk_in[20], "delay_params_groups", "epinow2_secondary_data", &a->rk_20_n, protections);
-    a->rk_21 = rk_r_int64(rk_in[21], "delay_params_pos_length", "epinow2_secondary_data");
-    a->rk_22 = rk_r_int64_vector(rk_in[22], "delay_shift", "epinow2_secondary_data", &a->rk_22_n, protections);
-    a->rk_23 = rk_r_int64_vector(rk_in[23], "delay_types_groups", "epinow2_secondary_data", &a->rk_23_n, protections);
-    a->rk_24 = rk_r_int64_vector(rk_in[24], "delay_types_id", "epinow2_secondary_data", &a->rk_24_n, protections);
-    a->rk_25 = rk_r_int64_vector(rk_in[25], "delay_types_p", "epinow2_secondary_data", &a->rk_25_n, protections);
-    a->rk_26 = rk_r_double_vector(rk_in[26], "dp_bvn_mean", "epinow2_secondary_data", &a->rk_26_n, protections);
-    a->rk_27 = rk_r_int64_vector(rk_in[27], "dp_bvn_pos", "epinow2_secondary_data", &a->rk_27_n, protections);
-    a->rk_28 = rk_r_double_vector(rk_in[28], "dp_bvn_rho", "epinow2_secondary_data", &a->rk_28_n, protections);
-    a->rk_29 = rk_r_double_vector(rk_in[29], "dp_bvn_s1", "epinow2_secondary_data", &a->rk_29_n, protections);
-    a->rk_30 = rk_r_double_vector(rk_in[30], "dp_bvn_s2", "epinow2_secondary_data", &a->rk_30_n, protections);
-    a->rk_31 = rk_r_double_vector(rk_in[31], "dp_flat_lo", "epinow2_secondary_data", &a->rk_31_n, protections);
-    a->rk_32 = rk_r_int64_vector(rk_in[32], "dp_flat_pos", "epinow2_secondary_data", &a->rk_32_n, protections);
-    a->rk_33 = rk_r_double_vector(rk_in[33], "dp_free_mean", "epinow2_secondary_data", &a->rk_33_n, protections);
-    a->rk_34 = rk_r_int64_vector(rk_in[34], "dp_free_pos", "epinow2_secondary_data", &a->rk_34_n, protections);
-    a->rk_35 = rk_r_double_vector(rk_in[35], "dp_free_sd", "epinow2_secondary_data", &a->rk_35_n, protections);
-    a->rk_36 = rk_r_double_vector(rk_in[36], "dp_pos_mean", "epinow2_secondary_data", &a->rk_36_n, protections);
-    a->rk_37 = rk_r_int64_vector(rk_in[37], "dp_pos_pos", "epinow2_secondary_data", &a->rk_37_n, protections);
-    a->rk_38 = rk_r_double_vector(rk_in[38], "dp_pos_sd", "epinow2_secondary_data", &a->rk_38_n, protections);
-    a->rk_39 = rk_r_double_vector(rk_in[39], "empty_past", "epinow2_secondary_data", &a->rk_39_n, protections);
-    a->rk_40 = rk_r_double(rk_in[40], "fraction_observed", "epinow2_secondary_data");
-    a->rk_41 = rk_r_bool(rk_in[41], "historic", "epinow2_secondary_data");
-    a->rk_42 = rk_r_int64(rk_in[42], "n_dp", "epinow2_secondary_data");
-    a->rk_43 = rk_r_int64(rk_in[43], "n_np_values", "epinow2_secondary_data");
-    a->rk_44 = rk_r_int64(rk_in[44], "n_time", "epinow2_secondary_data");
-    a->rk_45 = rk_r_int64_vector(rk_in[45], "obs", "epinow2_secondary_data", &a->rk_45_n, protections);
-    a->rk_46 = rk_r_int64(rk_in[46], "obs_family_code", "epinow2_secondary_data");
-    a->rk_47 = rk_r_bool(rk_in[47], "obs_scale", "epinow2_secondary_data");
-    a->rk_48 = rk_r_double_vector(rk_in[48], "obs_weights", "epinow2_secondary_data", &a->rk_48_n, protections);
-    a->rk_49 = rk_r_int64(rk_in[49], "param_id_dispersion", "epinow2_secondary_data");
-    a->rk_50 = rk_r_int64(rk_in[50], "param_id_fraction", "epinow2_secondary_data");
-    a->rk_51 = rk_r_double_vector(rk_in[51], "params_hi", "epinow2_secondary_data", &a->rk_51_n, protections);
-    a->rk_52 = rk_r_int64(rk_in[52], "params_length", "epinow2_secondary_data");
-    a->rk_53 = rk_r_double_vector(rk_in[53], "params_lo", "epinow2_secondary_data", &a->rk_53_n, protections);
-    a->rk_54 = rk_r_int64(rk_in[54], "predict", "epinow2_secondary_data");
-    a->rk_55 = rk_r_double_vector(rk_in[55], "primary", "epinow2_secondary_data", &a->rk_55_n, protections);
-    a->rk_56 = rk_r_bool(rk_in[56], "primary_current_additive", "epinow2_secondary_data");
-    a->rk_57 = rk_r_bool(rk_in[57], "primary_hist_additive", "epinow2_secondary_data");
-    a->rk_58 = rk_r_int64_vector(rk_in[58], "prior_code", "epinow2_secondary_data", &a->rk_58_n, protections);
-    a->rk_59 = rk_r_double_vector(rk_in[59], "prior_gamma_scale", "epinow2_secondary_data", &a->rk_59_n, protections);
-    a->rk_60 = rk_r_double_vector(rk_in[60], "prior_p1", "epinow2_secondary_data", &a->rk_60_n, protections);
-    a->rk_61 = rk_r_double_vector(rk_in[61], "prior_p2", "epinow2_secondary_data", &a->rk_61_n, protections);
-    a->rk_62 = rk_r_double(rk_in[62], "reporting_overdispersion", "epinow2_secondary_data");
-    a->rk_63 = rk_r_int64(rk_in[63], "week_effect", "epinow2_secondary_data");
+    a->rk_accumulate.data = rk_r_int64_vector(rk_in[0], "accumulate", "epinow2_secondary_data", &a->rk_accumulate.length, protections);
+    a->rk_any_accumulate = rk_r_bool(rk_in[1], "any_accumulate", "epinow2_secondary_data");
+    a->rk_case_times.data = rk_r_int64_vector(rk_in[2], "case_times", "epinow2_secondary_data", &a->rk_case_times.length, protections);
+    a->rk_cases.data = rk_r_int64_vector(rk_in[3], "cases", "epinow2_secondary_data", &a->rk_cases.length, protections);
+    a->rk_cumulative = rk_r_bool(rk_in[4], "cumulative", "epinow2_secondary_data");
+    a->rk_current = rk_r_bool(rk_in[5], "current", "epinow2_secondary_data");
+    a->rk_day_of_week.data = rk_r_int64_vector(rk_in[6], "day_of_week", "epinow2_secondary_data", &a->rk_day_of_week.length, protections);
+    a->rk_delay_dist.data = rk_r_int64_vector(rk_in[7], "delay_dist", "epinow2_secondary_data", &a->rk_delay_dist.length, protections);
+    a->rk_delay_id_reporting = rk_r_int64(rk_in[8], "delay_id_reporting", "epinow2_secondary_data");
+    a->rk_delay_id_truncation = rk_r_int64(rk_in[9], "delay_id_truncation", "epinow2_secondary_data");
+    a->rk_delay_max.data = rk_r_int64_vector(rk_in[10], "delay_max", "epinow2_secondary_data", &a->rk_delay_max.length, protections);
+    a->rk_delay_np_est_alpha.data = rk_r_double_vector(rk_in[11], "delay_np_est_alpha", "epinow2_secondary_data", &a->rk_delay_np_est_alpha.length, protections);
+    a->rk_delay_np_est_groups.data = rk_r_int64_vector(rk_in[12], "delay_np_est_groups", "epinow2_secondary_data", &a->rk_delay_np_est_groups.length, protections);
+    a->rk_delay_np_est_pos.data = rk_r_int64_vector(rk_in[13], "delay_np_est_pos", "epinow2_secondary_data", &a->rk_delay_np_est_pos.length, protections);
+    a->rk_delay_np_pmf.data = rk_r_double_vector(rk_in[14], "delay_np_pmf", "epinow2_secondary_data", &a->rk_delay_np_pmf.length, protections);
+    a->rk_delay_np_pmf_groups.data = rk_r_int64_vector(rk_in[15], "delay_np_pmf_groups", "epinow2_secondary_data", &a->rk_delay_np_pmf_groups.length, protections);
+    a->rk_delay_params_groups.data = rk_r_int64_vector(rk_in[16], "delay_params_groups", "epinow2_secondary_data", &a->rk_delay_params_groups.length, protections);
+    a->rk_delay_shift.data = rk_r_int64_vector(rk_in[17], "delay_shift", "epinow2_secondary_data", &a->rk_delay_shift.length, protections);
+    a->rk_delay_types_groups.data = rk_r_int64_vector(rk_in[18], "delay_types_groups", "epinow2_secondary_data", &a->rk_delay_types_groups.length, protections);
+    a->rk_delay_types_id.data = rk_r_int64_vector(rk_in[19], "delay_types_id", "epinow2_secondary_data", &a->rk_delay_types_id.length, protections);
+    a->rk_delay_types_p.data = rk_r_int64_vector(rk_in[20], "delay_types_p", "epinow2_secondary_data", &a->rk_delay_types_p.length, protections);
+    a->rk_dp_bvn_mean.data = rk_r_double_vector(rk_in[21], "dp_bvn_mean", "epinow2_secondary_data", &a->rk_dp_bvn_mean.length, protections);
+    a->rk_dp_bvn_pos.data = rk_r_int64_vector(rk_in[22], "dp_bvn_pos", "epinow2_secondary_data", &a->rk_dp_bvn_pos.length, protections);
+    a->rk_dp_bvn_rho.data = rk_r_double_vector(rk_in[23], "dp_bvn_rho", "epinow2_secondary_data", &a->rk_dp_bvn_rho.length, protections);
+    a->rk_dp_bvn_s1.data = rk_r_double_vector(rk_in[24], "dp_bvn_s1", "epinow2_secondary_data", &a->rk_dp_bvn_s1.length, protections);
+    a->rk_dp_bvn_s2.data = rk_r_double_vector(rk_in[25], "dp_bvn_s2", "epinow2_secondary_data", &a->rk_dp_bvn_s2.length, protections);
+    a->rk_dp_flat_lo.data = rk_r_double_vector(rk_in[26], "dp_flat_lo", "epinow2_secondary_data", &a->rk_dp_flat_lo.length, protections);
+    a->rk_dp_flat_pos.data = rk_r_int64_vector(rk_in[27], "dp_flat_pos", "epinow2_secondary_data", &a->rk_dp_flat_pos.length, protections);
+    a->rk_dp_free_mean.data = rk_r_double_vector(rk_in[28], "dp_free_mean", "epinow2_secondary_data", &a->rk_dp_free_mean.length, protections);
+    a->rk_dp_free_pos.data = rk_r_int64_vector(rk_in[29], "dp_free_pos", "epinow2_secondary_data", &a->rk_dp_free_pos.length, protections);
+    a->rk_dp_free_sd.data = rk_r_double_vector(rk_in[30], "dp_free_sd", "epinow2_secondary_data", &a->rk_dp_free_sd.length, protections);
+    a->rk_dp_pos_mean.data = rk_r_double_vector(rk_in[31], "dp_pos_mean", "epinow2_secondary_data", &a->rk_dp_pos_mean.length, protections);
+    a->rk_dp_pos_pos.data = rk_r_int64_vector(rk_in[32], "dp_pos_pos", "epinow2_secondary_data", &a->rk_dp_pos_pos.length, protections);
+    a->rk_dp_pos_sd.data = rk_r_double_vector(rk_in[33], "dp_pos_sd", "epinow2_secondary_data", &a->rk_dp_pos_sd.length, protections);
+    a->rk_empty_past.data = rk_r_double_vector(rk_in[34], "empty_past", "epinow2_secondary_data", &a->rk_empty_past.length, protections);
+    a->rk_fraction_observed = rk_r_double(rk_in[35], "fraction_observed", "epinow2_secondary_data");
+    a->rk_historic = rk_r_bool(rk_in[36], "historic", "epinow2_secondary_data");
+    a->rk_n_dp = rk_r_int64(rk_in[37], "n_dp", "epinow2_secondary_data");
+    a->rk_n_dp_bvn = rk_r_int64(rk_in[38], "n_dp_bvn", "epinow2_secondary_data");
+    a->rk_n_dp_flat = rk_r_int64(rk_in[39], "n_dp_flat", "epinow2_secondary_data");
+    a->rk_n_dp_free = rk_r_int64(rk_in[40], "n_dp_free", "epinow2_secondary_data");
+    a->rk_n_dp_pos = rk_r_int64(rk_in[41], "n_dp_pos", "epinow2_secondary_data");
+    a->rk_n_np_est = rk_r_int64(rk_in[42], "n_np_est", "epinow2_secondary_data");
+    a->rk_n_np_values = rk_r_int64(rk_in[43], "n_np_values", "epinow2_secondary_data");
+    a->rk_n_params = rk_r_int64(rk_in[44], "n_params", "epinow2_secondary_data");
+    a->rk_n_time = rk_r_int64(rk_in[45], "n_time", "epinow2_secondary_data");
+    a->rk_obs.data = rk_r_int64_vector(rk_in[46], "obs", "epinow2_secondary_data", &a->rk_obs.length, protections);
+    a->rk_obs_family_code = rk_r_int64(rk_in[47], "obs_family_code", "epinow2_secondary_data");
+    a->rk_obs_scale = rk_r_bool(rk_in[48], "obs_scale", "epinow2_secondary_data");
+    a->rk_obs_weights.data = rk_r_double_vector(rk_in[49], "obs_weights", "epinow2_secondary_data", &a->rk_obs_weights.length, protections);
+    a->rk_param_id_dispersion = rk_r_int64(rk_in[50], "param_id_dispersion", "epinow2_secondary_data");
+    a->rk_param_id_fraction = rk_r_int64(rk_in[51], "param_id_fraction", "epinow2_secondary_data");
+    a->rk_params_hi.data = rk_r_double_vector(rk_in[52], "params_hi", "epinow2_secondary_data", &a->rk_params_hi.length, protections);
+    a->rk_params_lo.data = rk_r_double_vector(rk_in[53], "params_lo", "epinow2_secondary_data", &a->rk_params_lo.length, protections);
+    a->rk_predict = rk_r_int64(rk_in[54], "predict", "epinow2_secondary_data");
+    a->rk_primary.data = rk_r_double_vector(rk_in[55], "primary", "epinow2_secondary_data", &a->rk_primary.length, protections);
+    a->rk_primary_current_additive = rk_r_bool(rk_in[56], "primary_current_additive", "epinow2_secondary_data");
+    a->rk_primary_hist_additive = rk_r_bool(rk_in[57], "primary_hist_additive", "epinow2_secondary_data");
+    a->rk_prior_code.data = rk_r_int64_vector(rk_in[58], "prior_code", "epinow2_secondary_data", &a->rk_prior_code.length, protections);
+    a->rk_prior_gamma_scale.data = rk_r_double_vector(rk_in[59], "prior_gamma_scale", "epinow2_secondary_data", &a->rk_prior_gamma_scale.length, protections);
+    a->rk_prior_p1.data = rk_r_double_vector(rk_in[60], "prior_p1", "epinow2_secondary_data", &a->rk_prior_p1.length, protections);
+    a->rk_prior_p2.data = rk_r_double_vector(rk_in[61], "prior_p2", "epinow2_secondary_data", &a->rk_prior_p2.length, protections);
+    a->rk_reporting_overdispersion = rk_r_double(rk_in[62], "reporting_overdispersion", "epinow2_secondary_data");
+    a->rk_week_effect = rk_r_int64(rk_in[63], "week_effect", "epinow2_secondary_data");
+}
+static int64_t rk_r_epinow2_secondary_data_sizes[35];
+static int rk_r_epinow2_secondary_data_sized = 0;
+static void rk_r_epinow2_secondary_data_buffers(epinow2_secondary_data_outputs *o, const int64_t *sizes, SEXP *keep, int *protections) {
+    memset(o, 0, sizeof *o);
+    {
+        int64_t c = sizes[0] > 0 ? sizes[0] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[0] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_delay_np_est_alpha.data = REAL(keep[0]);
+        o->rk_prior_input_delay_np_est_alpha.capacity = c;
+    }
+    {
+        int64_t c = sizes[1] > 0 ? sizes[1] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[1] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_dp_flat_lo.data = REAL(keep[1]);
+        o->rk_prior_input_dp_flat_lo.capacity = c;
+    }
+    {
+        int64_t c = sizes[2] > 0 ? sizes[2] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[2] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_dp_free_mean.data = REAL(keep[2]);
+        o->rk_prior_input_dp_free_mean.capacity = c;
+    }
+    {
+        int64_t c = sizes[3] > 0 ? sizes[3] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[3] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_dp_free_sd.data = REAL(keep[3]);
+        o->rk_prior_input_dp_free_sd.capacity = c;
+    }
+    {
+        int64_t c = sizes[4] > 0 ? sizes[4] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[4] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_dp_pos_mean.data = REAL(keep[4]);
+        o->rk_prior_input_dp_pos_mean.capacity = c;
+    }
+    {
+        int64_t c = sizes[5] > 0 ? sizes[5] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[5] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_dp_pos_sd.data = REAL(keep[5]);
+        o->rk_prior_input_dp_pos_sd.capacity = c;
+    }
+    {
+        int64_t c = sizes[6] > 0 ? sizes[6] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[6] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_params_hi.data = REAL(keep[6]);
+        o->rk_prior_input_params_hi.capacity = c;
+    }
+    {
+        int64_t c = sizes[7] > 0 ? sizes[7] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[7] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_params_lo.data = REAL(keep[7]);
+        o->rk_prior_input_params_lo.capacity = c;
+    }
+    {
+        int64_t c = sizes[8] > 0 ? sizes[8] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_secondary_data");
+        keep[8] = R_NilValue;
+        o->rk_prior_input_prior_code.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_prior_input_prior_code.capacity = c;
+    }
+    {
+        int64_t c = sizes[9] > 0 ? sizes[9] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[9] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_prior_gamma_scale.data = REAL(keep[9]);
+        o->rk_prior_input_prior_gamma_scale.capacity = c;
+    }
+    {
+        int64_t c = sizes[10] > 0 ? sizes[10] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[10] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_prior_p1.data = REAL(keep[10]);
+        o->rk_prior_input_prior_p1.capacity = c;
+    }
+    {
+        int64_t c = sizes[11] > 0 ? sizes[11] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[11] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_input_prior_p2.data = REAL(keep[11]);
+        o->rk_prior_input_prior_p2.capacity = c;
+    }
+    {
+        int64_t c = sizes[12] > 0 ? sizes[12] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[12] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_params_lower.data = REAL(keep[12]);
+        o->rk_params_lower.capacity = c;
+    }
+    {
+        int64_t c = sizes[13] > 0 ? sizes[13] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[13] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_delay_np_est_alpha.data = REAL(keep[13]);
+        o->rk_prior_delay_np_est_alpha.capacity = c;
+    }
+    {
+        int64_t c = sizes[14] > 0 ? sizes[14] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[14] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_dp_flat_lo.data = REAL(keep[14]);
+        o->rk_prior_dp_flat_lo.capacity = c;
+    }
+    {
+        int64_t c = sizes[15] > 0 ? sizes[15] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[15] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_dp_free_mean.data = REAL(keep[15]);
+        o->rk_prior_dp_free_mean.capacity = c;
+    }
+    {
+        int64_t c = sizes[16] > 0 ? sizes[16] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[16] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_dp_free_sd.data = REAL(keep[16]);
+        o->rk_prior_dp_free_sd.capacity = c;
+    }
+    {
+        int64_t c = sizes[17] > 0 ? sizes[17] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[17] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_dp_pos_mean.data = REAL(keep[17]);
+        o->rk_prior_dp_pos_mean.capacity = c;
+    }
+    {
+        int64_t c = sizes[18] > 0 ? sizes[18] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[18] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_dp_pos_sd.data = REAL(keep[18]);
+        o->rk_prior_dp_pos_sd.capacity = c;
+    }
+    {
+        int64_t c = sizes[19] > 0 ? sizes[19] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[19] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_params_hi.data = REAL(keep[19]);
+        o->rk_prior_params_hi.capacity = c;
+    }
+    {
+        int64_t c = sizes[20] > 0 ? sizes[20] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[20] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_params_lo.data = REAL(keep[20]);
+        o->rk_prior_params_lo.capacity = c;
+    }
+    {
+        int64_t c = sizes[21] > 0 ? sizes[21] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_secondary_data");
+        keep[21] = R_NilValue;
+        o->rk_prior_prior_code.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_prior_prior_code.capacity = c;
+    }
+    {
+        int64_t c = sizes[22] > 0 ? sizes[22] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[22] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_prior_gamma_scale.data = REAL(keep[22]);
+        o->rk_prior_prior_gamma_scale.capacity = c;
+    }
+    {
+        int64_t c = sizes[23] > 0 ? sizes[23] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[23] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_prior_p1.data = REAL(keep[23]);
+        o->rk_prior_prior_p1.capacity = c;
+    }
+    {
+        int64_t c = sizes[24] > 0 ? sizes[24] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[24] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk_prior_prior_p2.data = REAL(keep[24]);
+        o->rk_prior_prior_p2.capacity = c;
+    }
+    {
+        int64_t c = sizes[25] > 0 ? sizes[25] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_secondary_data");
+        keep[25] = R_NilValue;
+        o->rk_delay_components_np_est_starts.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_delay_components_np_est_starts.capacity = c;
+    }
+    {
+        int64_t c = sizes[26] > 0 ? sizes[26] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_secondary_data");
+        keep[26] = R_NilValue;
+        o->rk_delay_components_np_est_stops.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_delay_components_np_est_stops.capacity = c;
+    }
+    {
+        int64_t c = sizes[27] > 0 ? sizes[27] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_secondary_data");
+        keep[27] = R_NilValue;
+        o->rk_delay_components_p_offsets.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_delay_components_p_offsets.capacity = c;
+    }
+    {
+        int64_t c = sizes[28] > 0 ? sizes[28] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_secondary_data");
+        keep[28] = R_NilValue;
+        o->rk_reporting_pmf_comp_lens.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_reporting_pmf_comp_lens.capacity = c;
+    }
+    {
+        int64_t c = sizes[29] > 0 ? sizes[29] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_secondary_data");
+        keep[29] = R_NilValue;
+        o->rk_truncation_cmf_comp_lens.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_truncation_cmf_comp_lens.capacity = c;
+    }
+    {
+        int64_t c = sizes[30] > 0 ? sizes[30] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_secondary_data");
+        keep[30] = R_NilValue;
+        o->rk_reporting_pmf_comp_starts.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_reporting_pmf_comp_starts.capacity = c;
+    }
+    {
+        int64_t c = sizes[31] > 0 ? sizes[31] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_secondary_data");
+        keep[31] = R_NilValue;
+        o->rk_truncation_cmf_comp_starts.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_truncation_cmf_comp_starts.capacity = c;
+    }
+    {
+        int64_t c = sizes[32] > 0 ? sizes[32] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
+        keep[32] = PROTECT(Rf_allocVector(REALSXP, length)); ++*protections;
+        o->rk__ppl_dirichlet_powers_day_of_week_simplex.data = REAL(keep[32]);
+        o->rk__ppl_dirichlet_powers_day_of_week_simplex.capacity = c;
+    }
+    {
+        int64_t c = sizes[33] > 0 ? sizes[33] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_secondary_data");
+        keep[33] = R_NilValue;
+        o->rk_reporting_pmf_comp_prev_n.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_reporting_pmf_comp_prev_n.capacity = c;
+    }
+    {
+        int64_t c = sizes[34] > 0 ? sizes[34] : 1;
+        R_xlen_t length = rk_r_result_length(c, sizeof(int64_t), "epinow2_secondary_data");
+        keep[34] = R_NilValue;
+        o->rk_truncation_cmf_comp_prev_n.data = (int64_t *)rk_r_buffer(length, sizeof(int64_t));
+        o->rk_truncation_cmf_comp_prev_n.capacity = c;
+    }
+}
+static void rk_r_epinow2_secondary_data_measure(const epinow2_secondary_data_outputs *o, int64_t *sizes) {
+    sizes[0] = o->rk_prior_input_delay_np_est_alpha.length;
+    sizes[1] = o->rk_prior_input_dp_flat_lo.length;
+    sizes[2] = o->rk_prior_input_dp_free_mean.length;
+    sizes[3] = o->rk_prior_input_dp_free_sd.length;
+    sizes[4] = o->rk_prior_input_dp_pos_mean.length;
+    sizes[5] = o->rk_prior_input_dp_pos_sd.length;
+    sizes[6] = o->rk_prior_input_params_hi.length;
+    sizes[7] = o->rk_prior_input_params_lo.length;
+    sizes[8] = o->rk_prior_input_prior_code.length;
+    sizes[9] = o->rk_prior_input_prior_gamma_scale.length;
+    sizes[10] = o->rk_prior_input_prior_p1.length;
+    sizes[11] = o->rk_prior_input_prior_p2.length;
+    sizes[12] = o->rk_params_lower.length;
+    sizes[13] = o->rk_prior_delay_np_est_alpha.length;
+    sizes[14] = o->rk_prior_dp_flat_lo.length;
+    sizes[15] = o->rk_prior_dp_free_mean.length;
+    sizes[16] = o->rk_prior_dp_free_sd.length;
+    sizes[17] = o->rk_prior_dp_pos_mean.length;
+    sizes[18] = o->rk_prior_dp_pos_sd.length;
+    sizes[19] = o->rk_prior_params_hi.length;
+    sizes[20] = o->rk_prior_params_lo.length;
+    sizes[21] = o->rk_prior_prior_code.length;
+    sizes[22] = o->rk_prior_prior_gamma_scale.length;
+    sizes[23] = o->rk_prior_prior_p1.length;
+    sizes[24] = o->rk_prior_prior_p2.length;
+    sizes[25] = o->rk_delay_components_np_est_starts.length;
+    sizes[26] = o->rk_delay_components_np_est_stops.length;
+    sizes[27] = o->rk_delay_components_p_offsets.length;
+    sizes[28] = o->rk_reporting_pmf_comp_lens.length;
+    sizes[29] = o->rk_truncation_cmf_comp_lens.length;
+    sizes[30] = o->rk_reporting_pmf_comp_starts.length;
+    sizes[31] = o->rk_truncation_cmf_comp_starts.length;
+    sizes[32] = o->rk__ppl_dirichlet_powers_day_of_week_simplex.length;
+    sizes[33] = o->rk_reporting_pmf_comp_prev_n.length;
+    sizes[34] = o->rk_truncation_cmf_comp_prev_n.length;
 }
 SEXP rk_r_epinow2_secondary_data(SEXP inputs) {
     int protections = 0;
-    rk_r_epinow2_secondary_data_inputs a;
-    rk_r_epinow2_secondary_data_read(inputs, &a, &protections);
-    int64_t n = 0, filled = 0;
+    epinow2_secondary_data_inputs rk_r_record_in;
+    memset(&rk_r_record_in, 0, sizeof rk_r_record_in);
+    rk_r_epinow2_secondary_data_read(inputs, &rk_r_record_in, &protections);
+    epinow2_secondary_data_outputs rk_r_record_out;
+    SEXP rk_keep[35];
     int status = 6;
-    SEXP result = R_NilValue;
-    if (rk_r_epinow2_secondary_data_capacity >= 0) {
-        int64_t c = rk_r_epinow2_secondary_data_capacity > 0 ? rk_r_epinow2_secondary_data_capacity : 1;
-        R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_data");
-        result = PROTECT(Rf_allocVector(REALSXP, length)); ++protections;
-        status = epinow2_secondary_data_ws(rk_r_epinow2_secondary_data_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_2, a.rk_2_n, a.rk_3, a.rk_3_n, a.rk_4, a.rk_5, a.rk_6, a.rk_6_n, a.rk_7, a.rk_7_n, a.rk_8, a.rk_9, a.rk_10, a.rk_10_n, a.rk_11, a.rk_11_n, a.rk_12, a.rk_12_n, a.rk_13, a.rk_13_n, a.rk_14, a.rk_15, a.rk_15_n, a.rk_16, a.rk_16_n, a.rk_17, a.rk_18, a.rk_19, a.rk_20, a.rk_20_n, a.rk_21, a.rk_22, a.rk_22_n, a.rk_23, a.rk_23_n, a.rk_24, a.rk_24_n, a.rk_25, a.rk_25_n, a.rk_26, a.rk_26_n, a.rk_27, a.rk_27_n, a.rk_28, a.rk_28_n, a.rk_29, a.rk_29_n, a.rk_30, a.rk_30_n, a.rk_31, a.rk_31_n, a.rk_32, a.rk_32_n, a.rk_33, a.rk_33_n, a.rk_34, a.rk_34_n, a.rk_35, a.rk_35_n, a.rk_36, a.rk_36_n, a.rk_37, a.rk_37_n, a.rk_38, a.rk_38_n, a.rk_39, a.rk_39_n, a.rk_40, a.rk_41, a.rk_42, a.rk_43, a.rk_44, a.rk_45, a.rk_45_n, a.rk_46, a.rk_47, a.rk_48, a.rk_48_n, a.rk_49, a.rk_50, a.rk_51, a.rk_51_n, a.rk_52, a.rk_53, a.rk_53_n, a.rk_54, a.rk_55, a.rk_55_n, a.rk_56, a.rk_57, a.rk_58, a.rk_58_n, a.rk_59, a.rk_59_n, a.rk_60, a.rk_60_n, a.rk_61, a.rk_61_n, a.rk_62, a.rk_63, REAL(result), c, &filled);
-        if (status != 6) rk_r_status(status, "epinow2_secondary_data");
-        n = filled;
+    if (rk_r_epinow2_secondary_data_sized) {
+        rk_r_epinow2_secondary_data_buffers(&rk_r_record_out, rk_r_epinow2_secondary_data_sizes, rk_keep, &protections);
+        status = epinow2_secondary_data_ws(rk_r_epinow2_secondary_data_workspace(), &rk_r_record_in, &rk_r_record_out);
     }
     if (status == 6) {
-        rk_r_status(epinow2_secondary_data_ws(rk_r_epinow2_secondary_data_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_2, a.rk_2_n, a.rk_3, a.rk_3_n, a.rk_4, a.rk_5, a.rk_6, a.rk_6_n, a.rk_7, a.rk_7_n, a.rk_8, a.rk_9, a.rk_10, a.rk_10_n, a.rk_11, a.rk_11_n, a.rk_12, a.rk_12_n, a.rk_13, a.rk_13_n, a.rk_14, a.rk_15, a.rk_15_n, a.rk_16, a.rk_16_n, a.rk_17, a.rk_18, a.rk_19, a.rk_20, a.rk_20_n, a.rk_21, a.rk_22, a.rk_22_n, a.rk_23, a.rk_23_n, a.rk_24, a.rk_24_n, a.rk_25, a.rk_25_n, a.rk_26, a.rk_26_n, a.rk_27, a.rk_27_n, a.rk_28, a.rk_28_n, a.rk_29, a.rk_29_n, a.rk_30, a.rk_30_n, a.rk_31, a.rk_31_n, a.rk_32, a.rk_32_n, a.rk_33, a.rk_33_n, a.rk_34, a.rk_34_n, a.rk_35, a.rk_35_n, a.rk_36, a.rk_36_n, a.rk_37, a.rk_37_n, a.rk_38, a.rk_38_n, a.rk_39, a.rk_39_n, a.rk_40, a.rk_41, a.rk_42, a.rk_43, a.rk_44, a.rk_45, a.rk_45_n, a.rk_46, a.rk_47, a.rk_48, a.rk_48_n, a.rk_49, a.rk_50, a.rk_51, a.rk_51_n, a.rk_52, a.rk_53, a.rk_53_n, a.rk_54, a.rk_55, a.rk_55_n, a.rk_56, a.rk_57, a.rk_58, a.rk_58_n, a.rk_59, a.rk_59_n, a.rk_60, a.rk_60_n, a.rk_61, a.rk_61_n, a.rk_62, a.rk_63, NULL, 0, &n), "epinow2_secondary_data");
-        R_xlen_t length = rk_r_result_length(n, sizeof(double), "epinow2_secondary_data");
-        result = PROTECT(Rf_allocVector(REALSXP, length)); ++protections;
-        if (length) { rk_r_status(epinow2_secondary_data_ws(rk_r_epinow2_secondary_data_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_2, a.rk_2_n, a.rk_3, a.rk_3_n, a.rk_4, a.rk_5, a.rk_6, a.rk_6_n, a.rk_7, a.rk_7_n, a.rk_8, a.rk_9, a.rk_10, a.rk_10_n, a.rk_11, a.rk_11_n, a.rk_12, a.rk_12_n, a.rk_13, a.rk_13_n, a.rk_14, a.rk_15, a.rk_15_n, a.rk_16, a.rk_16_n, a.rk_17, a.rk_18, a.rk_19, a.rk_20, a.rk_20_n, a.rk_21, a.rk_22, a.rk_22_n, a.rk_23, a.rk_23_n, a.rk_24, a.rk_24_n, a.rk_25, a.rk_25_n, a.rk_26, a.rk_26_n, a.rk_27, a.rk_27_n, a.rk_28, a.rk_28_n, a.rk_29, a.rk_29_n, a.rk_30, a.rk_30_n, a.rk_31, a.rk_31_n, a.rk_32, a.rk_32_n, a.rk_33, a.rk_33_n, a.rk_34, a.rk_34_n, a.rk_35, a.rk_35_n, a.rk_36, a.rk_36_n, a.rk_37, a.rk_37_n, a.rk_38, a.rk_38_n, a.rk_39, a.rk_39_n, a.rk_40, a.rk_41, a.rk_42, a.rk_43, a.rk_44, a.rk_45, a.rk_45_n, a.rk_46, a.rk_47, a.rk_48, a.rk_48_n, a.rk_49, a.rk_50, a.rk_51, a.rk_51_n, a.rk_52, a.rk_53, a.rk_53_n, a.rk_54, a.rk_55, a.rk_55_n, a.rk_56, a.rk_57, a.rk_58, a.rk_58_n, a.rk_59, a.rk_59_n, a.rk_60, a.rk_60_n, a.rk_61, a.rk_61_n, a.rk_62, a.rk_63, REAL(result), n, &filled), "epinow2_secondary_data"); n = filled; }
+        int64_t sizes[35];
+        memset(&rk_r_record_out, 0, sizeof rk_r_record_out);
+        rk_r_status(epinow2_secondary_data_ws(rk_r_epinow2_secondary_data_workspace(), &rk_r_record_in, &rk_r_record_out), "epinow2_secondary_data");
+        rk_r_epinow2_secondary_data_measure(&rk_r_record_out, sizes);
+        rk_r_epinow2_secondary_data_buffers(&rk_r_record_out, sizes, rk_keep, &protections);
+        status = epinow2_secondary_data_ws(rk_r_epinow2_secondary_data_workspace(), &rk_r_record_in, &rk_r_record_out);
     }
-    rk_r_epinow2_secondary_data_capacity = n;
-    if (XLENGTH(result) != (R_xlen_t)n) {
-        result = PROTECT(Rf_xlengthgets(result, (R_xlen_t)n)); ++protections;
-    }
+    rk_r_status(status, "epinow2_secondary_data");
+    rk_r_epinow2_secondary_data_measure(&rk_r_record_out, rk_r_epinow2_secondary_data_sizes);
+    rk_r_epinow2_secondary_data_sized = 1;
+    SEXP rk_v385 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_np_est_raw_length, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v386 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_bvn_z_length, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v387 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_flat_length, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v388 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_free_length, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v389 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_params_pos_length, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v390 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_params_length, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v391 = rk_keep[0];
+    if (XLENGTH(rk_v391) != (R_xlen_t)rk_r_record_out.rk_prior_input_delay_np_est_alpha.length) { rk_v391 = PROTECT(Rf_xlengthgets(rk_v391, (R_xlen_t)rk_r_record_out.rk_prior_input_delay_np_est_alpha.length)); ++protections; }
+    SEXP rk_v393 = rk_keep[1];
+    if (XLENGTH(rk_v393) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_flat_lo.length) { rk_v393 = PROTECT(Rf_xlengthgets(rk_v393, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_flat_lo.length)); ++protections; }
+    SEXP rk_v395 = rk_keep[2];
+    if (XLENGTH(rk_v395) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_mean.length) { rk_v395 = PROTECT(Rf_xlengthgets(rk_v395, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_mean.length)); ++protections; }
+    SEXP rk_v397 = rk_keep[3];
+    if (XLENGTH(rk_v397) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_sd.length) { rk_v397 = PROTECT(Rf_xlengthgets(rk_v397, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_free_sd.length)); ++protections; }
+    SEXP rk_v399 = rk_keep[4];
+    if (XLENGTH(rk_v399) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_mean.length) { rk_v399 = PROTECT(Rf_xlengthgets(rk_v399, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_mean.length)); ++protections; }
+    SEXP rk_v401 = rk_keep[5];
+    if (XLENGTH(rk_v401) != (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_sd.length) { rk_v401 = PROTECT(Rf_xlengthgets(rk_v401, (R_xlen_t)rk_r_record_out.rk_prior_input_dp_pos_sd.length)); ++protections; }
+    SEXP rk_v403 = rk_keep[6];
+    if (XLENGTH(rk_v403) != (R_xlen_t)rk_r_record_out.rk_prior_input_params_hi.length) { rk_v403 = PROTECT(Rf_xlengthgets(rk_v403, (R_xlen_t)rk_r_record_out.rk_prior_input_params_hi.length)); ++protections; }
+    SEXP rk_v405 = rk_keep[7];
+    if (XLENGTH(rk_v405) != (R_xlen_t)rk_r_record_out.rk_prior_input_params_lo.length) { rk_v405 = PROTECT(Rf_xlengthgets(rk_v405, (R_xlen_t)rk_r_record_out.rk_prior_input_params_lo.length)); ++protections; }
+    SEXP rk_v407 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_prior_code.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_input_prior_code.length); ++j) REAL(rk_v407)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_input_prior_code.data[j], "epinow2_secondary_data");
+    SEXP rk_v409 = rk_keep[9];
+    if (XLENGTH(rk_v409) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_gamma_scale.length) { rk_v409 = PROTECT(Rf_xlengthgets(rk_v409, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_gamma_scale.length)); ++protections; }
+    SEXP rk_v411 = rk_keep[10];
+    if (XLENGTH(rk_v411) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p1.length) { rk_v411 = PROTECT(Rf_xlengthgets(rk_v411, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p1.length)); ++protections; }
+    SEXP rk_v413 = rk_keep[11];
+    if (XLENGTH(rk_v413) != (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p2.length) { rk_v413 = PROTECT(Rf_xlengthgets(rk_v413, (R_xlen_t)rk_r_record_out.rk_prior_input_prior_p2.length)); ++protections; }
+    SEXP rk_v415 = rk_keep[12];
+    if (XLENGTH(rk_v415) != (R_xlen_t)rk_r_record_out.rk_params_lower.length) { rk_v415 = PROTECT(Rf_xlengthgets(rk_v415, (R_xlen_t)rk_r_record_out.rk_params_lower.length)); ++protections; }
+    SEXP rk_v417 = rk_keep[13];
+    if (XLENGTH(rk_v417) != (R_xlen_t)rk_r_record_out.rk_prior_delay_np_est_alpha.length) { rk_v417 = PROTECT(Rf_xlengthgets(rk_v417, (R_xlen_t)rk_r_record_out.rk_prior_delay_np_est_alpha.length)); ++protections; }
+    SEXP rk_v419 = rk_keep[14];
+    if (XLENGTH(rk_v419) != (R_xlen_t)rk_r_record_out.rk_prior_dp_flat_lo.length) { rk_v419 = PROTECT(Rf_xlengthgets(rk_v419, (R_xlen_t)rk_r_record_out.rk_prior_dp_flat_lo.length)); ++protections; }
+    SEXP rk_v421 = rk_keep[15];
+    if (XLENGTH(rk_v421) != (R_xlen_t)rk_r_record_out.rk_prior_dp_free_mean.length) { rk_v421 = PROTECT(Rf_xlengthgets(rk_v421, (R_xlen_t)rk_r_record_out.rk_prior_dp_free_mean.length)); ++protections; }
+    SEXP rk_v423 = rk_keep[16];
+    if (XLENGTH(rk_v423) != (R_xlen_t)rk_r_record_out.rk_prior_dp_free_sd.length) { rk_v423 = PROTECT(Rf_xlengthgets(rk_v423, (R_xlen_t)rk_r_record_out.rk_prior_dp_free_sd.length)); ++protections; }
+    SEXP rk_v425 = rk_keep[17];
+    if (XLENGTH(rk_v425) != (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_mean.length) { rk_v425 = PROTECT(Rf_xlengthgets(rk_v425, (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_mean.length)); ++protections; }
+    SEXP rk_v427 = rk_keep[18];
+    if (XLENGTH(rk_v427) != (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_sd.length) { rk_v427 = PROTECT(Rf_xlengthgets(rk_v427, (R_xlen_t)rk_r_record_out.rk_prior_dp_pos_sd.length)); ++protections; }
+    SEXP rk_v429 = rk_keep[19];
+    if (XLENGTH(rk_v429) != (R_xlen_t)rk_r_record_out.rk_prior_params_hi.length) { rk_v429 = PROTECT(Rf_xlengthgets(rk_v429, (R_xlen_t)rk_r_record_out.rk_prior_params_hi.length)); ++protections; }
+    SEXP rk_v431 = rk_keep[20];
+    if (XLENGTH(rk_v431) != (R_xlen_t)rk_r_record_out.rk_prior_params_lo.length) { rk_v431 = PROTECT(Rf_xlengthgets(rk_v431, (R_xlen_t)rk_r_record_out.rk_prior_params_lo.length)); ++protections; }
+    SEXP rk_v433 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_prior_code.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_prior_prior_code.length); ++j) REAL(rk_v433)[j] = rk_r_from_int64(rk_r_record_out.rk_prior_prior_code.data[j], "epinow2_secondary_data");
+    SEXP rk_v435 = rk_keep[22];
+    if (XLENGTH(rk_v435) != (R_xlen_t)rk_r_record_out.rk_prior_prior_gamma_scale.length) { rk_v435 = PROTECT(Rf_xlengthgets(rk_v435, (R_xlen_t)rk_r_record_out.rk_prior_prior_gamma_scale.length)); ++protections; }
+    SEXP rk_v437 = rk_keep[23];
+    if (XLENGTH(rk_v437) != (R_xlen_t)rk_r_record_out.rk_prior_prior_p1.length) { rk_v437 = PROTECT(Rf_xlengthgets(rk_v437, (R_xlen_t)rk_r_record_out.rk_prior_prior_p1.length)); ++protections; }
+    SEXP rk_v439 = rk_keep[24];
+    if (XLENGTH(rk_v439) != (R_xlen_t)rk_r_record_out.rk_prior_prior_p2.length) { rk_v439 = PROTECT(Rf_xlengthgets(rk_v439, (R_xlen_t)rk_r_record_out.rk_prior_prior_p2.length)); ++protections; }
+    SEXP rk_v441 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk__ppl_last_day_of_week_simplex, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v442 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_starts.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_starts.length); ++j) REAL(rk_v442)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_np_est_starts.data[j], "epinow2_secondary_data");
+    SEXP rk_v444 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_stops.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_np_est_stops.length); ++j) REAL(rk_v444)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_np_est_stops.data[j], "epinow2_secondary_data");
+    SEXP rk_v446 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_delay_components_n_comp, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v447 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_p_offsets.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_delay_components_p_offsets.length); ++j) REAL(rk_v447)[j] = rk_r_from_int64(rk_r_record_out.rk_delay_components_p_offsets.data[j], "epinow2_secondary_data");
+    SEXP rk_v449 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_out_len, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v450 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_lens.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_lens.length); ++j) REAL(rk_v450)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_lens.data[j], "epinow2_secondary_data");
+    SEXP rk_v452 = PROTECT(Rf_ScalarReal(rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_out_len, "epinow2_secondary_data"))); ++protections;
+    SEXP rk_v453 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_lens.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_lens.length); ++j) REAL(rk_v453)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_lens.data[j], "epinow2_secondary_data");
+    SEXP rk_v455 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_starts.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_starts.length); ++j) REAL(rk_v455)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_starts.data[j], "epinow2_secondary_data");
+    SEXP rk_v457 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_starts.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_starts.length); ++j) REAL(rk_v457)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_starts.data[j], "epinow2_secondary_data");
+    SEXP rk_v459 = PROTECT(Rf_ScalarLogical((rk_r_record_out.rk__ppl_dirichlet_valid_day_of_week_simplex ? 1 : 0))); ++protections;
+    SEXP rk_v460 = rk_keep[32];
+    if (XLENGTH(rk_v460) != (R_xlen_t)rk_r_record_out.rk__ppl_dirichlet_powers_day_of_week_simplex.length) { rk_v460 = PROTECT(Rf_xlengthgets(rk_v460, (R_xlen_t)rk_r_record_out.rk__ppl_dirichlet_powers_day_of_week_simplex.length)); ++protections; }
+    SEXP rk_v462 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_prev_n.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_reporting_pmf_comp_prev_n.length); ++j) REAL(rk_v462)[j] = rk_r_from_int64(rk_r_record_out.rk_reporting_pmf_comp_prev_n.data[j], "epinow2_secondary_data");
+    SEXP rk_v464 = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_prev_n.length))); ++protections;
+    for (R_xlen_t j = 0; j < (R_xlen_t)((R_xlen_t)rk_r_record_out.rk_truncation_cmf_comp_prev_n.length); ++j) REAL(rk_v464)[j] = rk_r_from_int64(rk_r_record_out.rk_truncation_cmf_comp_prev_n.data[j], "epinow2_secondary_data");
+    SEXP rk_v466 = PROTECT(Rf_ScalarReal(rk_r_record_out.rk__ppl_dirichlet_normalizer_day_of_week_simplex)); ++protections;
+    static const char *const result_labels[] = {"delay_np_est_raw_length", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_pos_length", "params_length", "prior_input_delay_np_est_alpha", "prior_input_dp_flat_lo", "prior_input_dp_free_mean", "prior_input_dp_free_sd", "prior_input_dp_pos_mean", "prior_input_dp_pos_sd", "prior_input_params_hi", "prior_input_params_lo", "prior_input_prior_code", "prior_input_prior_gamma_scale", "prior_input_prior_p1", "prior_input_prior_p2", "params_lower", "prior_delay_np_est_alpha", "prior_dp_flat_lo", "prior_dp_free_mean", "prior_dp_free_sd", "prior_dp_pos_mean", "prior_dp_pos_sd", "prior_params_hi", "prior_params_lo", "prior_prior_code", "prior_prior_gamma_scale", "prior_prior_p1", "prior_prior_p2", "_ppl_last_day_of_week_simplex", "delay_components.np_est_starts", "delay_components.np_est_stops", "delay_components.n_comp", "delay_components.p_offsets", "reporting_pmf.out_len", "reporting_pmf.comp_lens", "truncation_cmf.out_len", "truncation_cmf.comp_lens", "reporting_pmf.comp_starts", "truncation_cmf.comp_starts", "_ppl_dirichlet_valid_day_of_week_simplex", "_ppl_dirichlet_powers_day_of_week_simplex", "reporting_pmf.comp_prev_n", "truncation_cmf.comp_prev_n", "_ppl_dirichlet_normalizer_day_of_week_simplex"};
+    SEXP result = rk_r_named_list(47, result_labels, &protections);
+    SET_VECTOR_ELT(result, 0, rk_v385);
+    SET_VECTOR_ELT(result, 1, rk_v386);
+    SET_VECTOR_ELT(result, 2, rk_v387);
+    SET_VECTOR_ELT(result, 3, rk_v388);
+    SET_VECTOR_ELT(result, 4, rk_v389);
+    SET_VECTOR_ELT(result, 5, rk_v390);
+    SET_VECTOR_ELT(result, 6, rk_v391);
+    SET_VECTOR_ELT(result, 7, rk_v393);
+    SET_VECTOR_ELT(result, 8, rk_v395);
+    SET_VECTOR_ELT(result, 9, rk_v397);
+    SET_VECTOR_ELT(result, 10, rk_v399);
+    SET_VECTOR_ELT(result, 11, rk_v401);
+    SET_VECTOR_ELT(result, 12, rk_v403);
+    SET_VECTOR_ELT(result, 13, rk_v405);
+    SET_VECTOR_ELT(result, 14, rk_v407);
+    SET_VECTOR_ELT(result, 15, rk_v409);
+    SET_VECTOR_ELT(result, 16, rk_v411);
+    SET_VECTOR_ELT(result, 17, rk_v413);
+    SET_VECTOR_ELT(result, 18, rk_v415);
+    SET_VECTOR_ELT(result, 19, rk_v417);
+    SET_VECTOR_ELT(result, 20, rk_v419);
+    SET_VECTOR_ELT(result, 21, rk_v421);
+    SET_VECTOR_ELT(result, 22, rk_v423);
+    SET_VECTOR_ELT(result, 23, rk_v425);
+    SET_VECTOR_ELT(result, 24, rk_v427);
+    SET_VECTOR_ELT(result, 25, rk_v429);
+    SET_VECTOR_ELT(result, 26, rk_v431);
+    SET_VECTOR_ELT(result, 27, rk_v433);
+    SET_VECTOR_ELT(result, 28, rk_v435);
+    SET_VECTOR_ELT(result, 29, rk_v437);
+    SET_VECTOR_ELT(result, 30, rk_v439);
+    SET_VECTOR_ELT(result, 31, rk_v441);
+    SET_VECTOR_ELT(result, 32, rk_v442);
+    SET_VECTOR_ELT(result, 33, rk_v444);
+    SET_VECTOR_ELT(result, 34, rk_v446);
+    SET_VECTOR_ELT(result, 35, rk_v447);
+    SET_VECTOR_ELT(result, 36, rk_v449);
+    SET_VECTOR_ELT(result, 37, rk_v450);
+    SET_VECTOR_ELT(result, 38, rk_v452);
+    SET_VECTOR_ELT(result, 39, rk_v453);
+    SET_VECTOR_ELT(result, 40, rk_v455);
+    SET_VECTOR_ELT(result, 41, rk_v457);
+    SET_VECTOR_ELT(result, 42, rk_v459);
+    SET_VECTOR_ELT(result, 43, rk_v460);
+    SET_VECTOR_ELT(result, 44, rk_v462);
+    SET_VECTOR_ELT(result, 45, rk_v464);
+    SET_VECTOR_ELT(result, 46, rk_v466);
     UNPROTECT(protections);
     return result;
 }
@@ -3893,8 +6070,8 @@ typedef struct rk_cpp_workspace rk_cpp_workspace;
 #ifdef __cplusplus
 extern "C" {
 #endif
-int epinow2_secondary_paths(const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, int64_t rk_delay_np_est_raw_length, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_free_length, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, int64_t rk_delay_params_pos_length, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const double* rk_dp_bvn_mean_data, int64_t rk_dp_bvn_mean_size, const int64_t* rk_dp_bvn_pos_data, int64_t rk_dp_bvn_pos_size, const double* rk_dp_bvn_rho_data, int64_t rk_dp_bvn_rho_size, const double* rk_dp_bvn_s1_data, int64_t rk_dp_bvn_s1_size, const double* rk_dp_bvn_s2_data, int64_t rk_dp_bvn_s2_size, const double* rk_dp_flat_lo_data, int64_t rk_dp_flat_lo_size, const int64_t* rk_dp_flat_pos_data, int64_t rk_dp_flat_pos_size, const double* rk_dp_free_mean_data, int64_t rk_dp_free_mean_size, const int64_t* rk_dp_free_pos_data, int64_t rk_dp_free_pos_size, const double* rk_dp_free_sd_data, int64_t rk_dp_free_sd_size, const double* rk_dp_pos_mean_data, int64_t rk_dp_pos_mean_size, const int64_t* rk_dp_pos_pos_data, int64_t rk_dp_pos_pos_size, const double* rk_dp_pos_sd_data, int64_t rk_dp_pos_sd_size, const double* rk_empty_past_data, int64_t rk_empty_past_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_dp, int64_t rk_n_np_values, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, int64_t rk_obs_family_code, bool rk_obs_scale, const double* rk_obs_weights_data, int64_t rk_obs_weights_size, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_hi_data, int64_t rk_params_hi_size, int64_t rk_params_length, const double* rk_params_lo_data, int64_t rk_params_lo_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_code_data, int64_t rk_prior_code_size, const double* rk_prior_gamma_scale_data, int64_t rk_prior_gamma_scale_size, const double* rk_prior_p1_data, int64_t rk_prior_p1_size, const double* rk_prior_p2_data, int64_t rk_prior_p2_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const double* rk_params_lower_data, int64_t rk_params_lower_size, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
-int epinow2_secondary_paths_ws(rk_cpp_workspace* rk_workspace, const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, int64_t rk_delay_np_est_raw_length, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_free_length, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, int64_t rk_delay_params_pos_length, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const double* rk_dp_bvn_mean_data, int64_t rk_dp_bvn_mean_size, const int64_t* rk_dp_bvn_pos_data, int64_t rk_dp_bvn_pos_size, const double* rk_dp_bvn_rho_data, int64_t rk_dp_bvn_rho_size, const double* rk_dp_bvn_s1_data, int64_t rk_dp_bvn_s1_size, const double* rk_dp_bvn_s2_data, int64_t rk_dp_bvn_s2_size, const double* rk_dp_flat_lo_data, int64_t rk_dp_flat_lo_size, const int64_t* rk_dp_flat_pos_data, int64_t rk_dp_flat_pos_size, const double* rk_dp_free_mean_data, int64_t rk_dp_free_mean_size, const int64_t* rk_dp_free_pos_data, int64_t rk_dp_free_pos_size, const double* rk_dp_free_sd_data, int64_t rk_dp_free_sd_size, const double* rk_dp_pos_mean_data, int64_t rk_dp_pos_mean_size, const int64_t* rk_dp_pos_pos_data, int64_t rk_dp_pos_pos_size, const double* rk_dp_pos_sd_data, int64_t rk_dp_pos_sd_size, const double* rk_empty_past_data, int64_t rk_empty_past_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_dp, int64_t rk_n_np_values, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, int64_t rk_obs_family_code, bool rk_obs_scale, const double* rk_obs_weights_data, int64_t rk_obs_weights_size, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_hi_data, int64_t rk_params_hi_size, int64_t rk_params_length, const double* rk_params_lo_data, int64_t rk_params_lo_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_code_data, int64_t rk_prior_code_size, const double* rk_prior_gamma_scale_data, int64_t rk_prior_gamma_scale_size, const double* rk_prior_p1_data, int64_t rk_prior_p1_size, const double* rk_prior_p2_data, int64_t rk_prior_p2_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const double* rk_params_lower_data, int64_t rk_params_lower_size, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
+int epinow2_secondary_paths(const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, int64_t rk_delay_np_est_raw_length, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_free_length, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, int64_t rk_delay_params_pos_length, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const double* rk_dp_bvn_mean_data, int64_t rk_dp_bvn_mean_size, const int64_t* rk_dp_bvn_pos_data, int64_t rk_dp_bvn_pos_size, const double* rk_dp_bvn_rho_data, int64_t rk_dp_bvn_rho_size, const double* rk_dp_bvn_s1_data, int64_t rk_dp_bvn_s1_size, const double* rk_dp_bvn_s2_data, int64_t rk_dp_bvn_s2_size, const double* rk_dp_flat_lo_data, int64_t rk_dp_flat_lo_size, const int64_t* rk_dp_flat_pos_data, int64_t rk_dp_flat_pos_size, const double* rk_dp_free_mean_data, int64_t rk_dp_free_mean_size, const int64_t* rk_dp_free_pos_data, int64_t rk_dp_free_pos_size, const double* rk_dp_free_sd_data, int64_t rk_dp_free_sd_size, const double* rk_dp_pos_mean_data, int64_t rk_dp_pos_mean_size, const int64_t* rk_dp_pos_pos_data, int64_t rk_dp_pos_pos_size, const double* rk_dp_pos_sd_data, int64_t rk_dp_pos_sd_size, const double* rk_empty_past_data, int64_t rk_empty_past_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_dp, int64_t rk_n_np_values, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, int64_t rk_obs_family_code, bool rk_obs_scale, const double* rk_obs_weights_data, int64_t rk_obs_weights_size, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_hi_data, int64_t rk_params_hi_size, int64_t rk_params_length, const double* rk_params_lo_data, int64_t rk_params_lo_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_code_data, int64_t rk_prior_code_size, const double* rk_prior_gamma_scale_data, int64_t rk_prior_gamma_scale_size, const double* rk_prior_input_delay_np_est_alpha_data, int64_t rk_prior_input_delay_np_est_alpha_size, const double* rk_prior_input_dp_flat_lo_data, int64_t rk_prior_input_dp_flat_lo_size, const double* rk_prior_input_dp_free_mean_data, int64_t rk_prior_input_dp_free_mean_size, const double* rk_prior_input_dp_free_sd_data, int64_t rk_prior_input_dp_free_sd_size, const double* rk_prior_input_dp_pos_mean_data, int64_t rk_prior_input_dp_pos_mean_size, const double* rk_prior_input_dp_pos_sd_data, int64_t rk_prior_input_dp_pos_sd_size, const double* rk_prior_input_params_hi_data, int64_t rk_prior_input_params_hi_size, const double* rk_prior_input_params_lo_data, int64_t rk_prior_input_params_lo_size, const int64_t* rk_prior_input_prior_code_data, int64_t rk_prior_input_prior_code_size, const double* rk_prior_input_prior_gamma_scale_data, int64_t rk_prior_input_prior_gamma_scale_size, const double* rk_prior_input_prior_p1_data, int64_t rk_prior_input_prior_p1_size, const double* rk_prior_input_prior_p2_data, int64_t rk_prior_input_prior_p2_size, const double* rk_prior_p1_data, int64_t rk_prior_p1_size, const double* rk_prior_p2_data, int64_t rk_prior_p2_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_prior_delay_np_est_alpha_data, int64_t rk_prior_delay_np_est_alpha_size, const double* rk_prior_dp_flat_lo_data, int64_t rk_prior_dp_flat_lo_size, const double* rk_prior_dp_free_mean_data, int64_t rk_prior_dp_free_mean_size, const double* rk_prior_dp_free_sd_data, int64_t rk_prior_dp_free_sd_size, const double* rk_prior_dp_pos_mean_data, int64_t rk_prior_dp_pos_mean_size, const double* rk_prior_dp_pos_sd_data, int64_t rk_prior_dp_pos_sd_size, const double* rk_prior_params_hi_data, int64_t rk_prior_params_hi_size, const double* rk_prior_params_lo_data, int64_t rk_prior_params_lo_size, const int64_t* rk_prior_prior_code_data, int64_t rk_prior_prior_code_size, const double* rk_prior_prior_gamma_scale_data, int64_t rk_prior_prior_gamma_scale_size, const double* rk_prior_prior_p1_data, int64_t rk_prior_prior_p1_size, const double* rk_prior_prior_p2_data, int64_t rk_prior_prior_p2_size, int64_t rk__ppl_last_day_of_week_simplex, const int64_t* rk_delay_components_np_est_starts_data, int64_t rk_delay_components_np_est_starts_size, const int64_t* rk_delay_components_np_est_stops_data, int64_t rk_delay_components_np_est_stops_size, int64_t rk_delay_components_n_comp, const int64_t* rk_delay_components_p_offsets_data, int64_t rk_delay_components_p_offsets_size, int64_t rk_reporting_pmf_out_len, const int64_t* rk_reporting_pmf_comp_lens_data, int64_t rk_reporting_pmf_comp_lens_size, int64_t rk_truncation_cmf_out_len, const int64_t* rk_truncation_cmf_comp_lens_data, int64_t rk_truncation_cmf_comp_lens_size, const int64_t* rk_reporting_pmf_comp_starts_data, int64_t rk_reporting_pmf_comp_starts_size, const int64_t* rk_truncation_cmf_comp_starts_data, int64_t rk_truncation_cmf_comp_starts_size, bool rk__ppl_dirichlet_valid_day_of_week_simplex, const double* rk__ppl_dirichlet_powers_day_of_week_simplex_data, int64_t rk__ppl_dirichlet_powers_day_of_week_simplex_size, const int64_t* rk_reporting_pmf_comp_prev_n_data, int64_t rk_reporting_pmf_comp_prev_n_size, const int64_t* rk_truncation_cmf_comp_prev_n_data, int64_t rk_truncation_cmf_comp_prev_n_size, double rk__ppl_dirichlet_normalizer_day_of_week_simplex, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
+int epinow2_secondary_paths_ws(rk_cpp_workspace* rk_workspace, const double* rk_unconstrained_data, int64_t rk_unconstrained_size, const int64_t* rk_accumulate_data, int64_t rk_accumulate_size, bool rk_any_accumulate, const int64_t* rk_case_times_data, int64_t rk_case_times_size, const int64_t* rk_cases_data, int64_t rk_cases_size, bool rk_cumulative, bool rk_current, const int64_t* rk_day_of_week_data, int64_t rk_day_of_week_size, const int64_t* rk_delay_dist_data, int64_t rk_delay_dist_size, int64_t rk_delay_id_reporting, int64_t rk_delay_id_truncation, const int64_t* rk_delay_max_data, int64_t rk_delay_max_size, const double* rk_delay_np_est_alpha_data, int64_t rk_delay_np_est_alpha_size, const int64_t* rk_delay_np_est_groups_data, int64_t rk_delay_np_est_groups_size, const int64_t* rk_delay_np_est_pos_data, int64_t rk_delay_np_est_pos_size, int64_t rk_delay_np_est_raw_length, const double* rk_delay_np_pmf_data, int64_t rk_delay_np_pmf_size, const int64_t* rk_delay_np_pmf_groups_data, int64_t rk_delay_np_pmf_groups_size, int64_t rk_delay_params_bvn_z_length, int64_t rk_delay_params_flat_length, int64_t rk_delay_params_free_length, const int64_t* rk_delay_params_groups_data, int64_t rk_delay_params_groups_size, int64_t rk_delay_params_pos_length, const int64_t* rk_delay_shift_data, int64_t rk_delay_shift_size, const int64_t* rk_delay_types_groups_data, int64_t rk_delay_types_groups_size, const int64_t* rk_delay_types_id_data, int64_t rk_delay_types_id_size, const int64_t* rk_delay_types_p_data, int64_t rk_delay_types_p_size, const double* rk_dp_bvn_mean_data, int64_t rk_dp_bvn_mean_size, const int64_t* rk_dp_bvn_pos_data, int64_t rk_dp_bvn_pos_size, const double* rk_dp_bvn_rho_data, int64_t rk_dp_bvn_rho_size, const double* rk_dp_bvn_s1_data, int64_t rk_dp_bvn_s1_size, const double* rk_dp_bvn_s2_data, int64_t rk_dp_bvn_s2_size, const double* rk_dp_flat_lo_data, int64_t rk_dp_flat_lo_size, const int64_t* rk_dp_flat_pos_data, int64_t rk_dp_flat_pos_size, const double* rk_dp_free_mean_data, int64_t rk_dp_free_mean_size, const int64_t* rk_dp_free_pos_data, int64_t rk_dp_free_pos_size, const double* rk_dp_free_sd_data, int64_t rk_dp_free_sd_size, const double* rk_dp_pos_mean_data, int64_t rk_dp_pos_mean_size, const int64_t* rk_dp_pos_pos_data, int64_t rk_dp_pos_pos_size, const double* rk_dp_pos_sd_data, int64_t rk_dp_pos_sd_size, const double* rk_empty_past_data, int64_t rk_empty_past_size, double rk_fraction_observed, bool rk_historic, int64_t rk_n_dp, int64_t rk_n_np_values, int64_t rk_n_time, const int64_t* rk_obs_data, int64_t rk_obs_size, int64_t rk_obs_family_code, bool rk_obs_scale, const double* rk_obs_weights_data, int64_t rk_obs_weights_size, int64_t rk_param_id_dispersion, int64_t rk_param_id_fraction, const double* rk_params_hi_data, int64_t rk_params_hi_size, int64_t rk_params_length, const double* rk_params_lo_data, int64_t rk_params_lo_size, int64_t rk_predict, const double* rk_primary_data, int64_t rk_primary_size, bool rk_primary_current_additive, bool rk_primary_hist_additive, const int64_t* rk_prior_code_data, int64_t rk_prior_code_size, const double* rk_prior_gamma_scale_data, int64_t rk_prior_gamma_scale_size, const double* rk_prior_input_delay_np_est_alpha_data, int64_t rk_prior_input_delay_np_est_alpha_size, const double* rk_prior_input_dp_flat_lo_data, int64_t rk_prior_input_dp_flat_lo_size, const double* rk_prior_input_dp_free_mean_data, int64_t rk_prior_input_dp_free_mean_size, const double* rk_prior_input_dp_free_sd_data, int64_t rk_prior_input_dp_free_sd_size, const double* rk_prior_input_dp_pos_mean_data, int64_t rk_prior_input_dp_pos_mean_size, const double* rk_prior_input_dp_pos_sd_data, int64_t rk_prior_input_dp_pos_sd_size, const double* rk_prior_input_params_hi_data, int64_t rk_prior_input_params_hi_size, const double* rk_prior_input_params_lo_data, int64_t rk_prior_input_params_lo_size, const int64_t* rk_prior_input_prior_code_data, int64_t rk_prior_input_prior_code_size, const double* rk_prior_input_prior_gamma_scale_data, int64_t rk_prior_input_prior_gamma_scale_size, const double* rk_prior_input_prior_p1_data, int64_t rk_prior_input_prior_p1_size, const double* rk_prior_input_prior_p2_data, int64_t rk_prior_input_prior_p2_size, const double* rk_prior_p1_data, int64_t rk_prior_p1_size, const double* rk_prior_p2_data, int64_t rk_prior_p2_size, double rk_reporting_overdispersion, int64_t rk_week_effect, const double* rk_params_lower_data, int64_t rk_params_lower_size, const double* rk_prior_delay_np_est_alpha_data, int64_t rk_prior_delay_np_est_alpha_size, const double* rk_prior_dp_flat_lo_data, int64_t rk_prior_dp_flat_lo_size, const double* rk_prior_dp_free_mean_data, int64_t rk_prior_dp_free_mean_size, const double* rk_prior_dp_free_sd_data, int64_t rk_prior_dp_free_sd_size, const double* rk_prior_dp_pos_mean_data, int64_t rk_prior_dp_pos_mean_size, const double* rk_prior_dp_pos_sd_data, int64_t rk_prior_dp_pos_sd_size, const double* rk_prior_params_hi_data, int64_t rk_prior_params_hi_size, const double* rk_prior_params_lo_data, int64_t rk_prior_params_lo_size, const int64_t* rk_prior_prior_code_data, int64_t rk_prior_prior_code_size, const double* rk_prior_prior_gamma_scale_data, int64_t rk_prior_prior_gamma_scale_size, const double* rk_prior_prior_p1_data, int64_t rk_prior_prior_p1_size, const double* rk_prior_prior_p2_data, int64_t rk_prior_prior_p2_size, int64_t rk__ppl_last_day_of_week_simplex, const int64_t* rk_delay_components_np_est_starts_data, int64_t rk_delay_components_np_est_starts_size, const int64_t* rk_delay_components_np_est_stops_data, int64_t rk_delay_components_np_est_stops_size, int64_t rk_delay_components_n_comp, const int64_t* rk_delay_components_p_offsets_data, int64_t rk_delay_components_p_offsets_size, int64_t rk_reporting_pmf_out_len, const int64_t* rk_reporting_pmf_comp_lens_data, int64_t rk_reporting_pmf_comp_lens_size, int64_t rk_truncation_cmf_out_len, const int64_t* rk_truncation_cmf_comp_lens_data, int64_t rk_truncation_cmf_comp_lens_size, const int64_t* rk_reporting_pmf_comp_starts_data, int64_t rk_reporting_pmf_comp_starts_size, const int64_t* rk_truncation_cmf_comp_starts_data, int64_t rk_truncation_cmf_comp_starts_size, bool rk__ppl_dirichlet_valid_day_of_week_simplex, const double* rk__ppl_dirichlet_powers_day_of_week_simplex_data, int64_t rk__ppl_dirichlet_powers_day_of_week_simplex_size, const int64_t* rk_reporting_pmf_comp_prev_n_data, int64_t rk_reporting_pmf_comp_prev_n_size, const int64_t* rk_truncation_cmf_comp_prev_n_data, int64_t rk_truncation_cmf_comp_prev_n_size, double rk__ppl_dirichlet_normalizer_day_of_week_simplex, double* rk_result_data, int64_t rk_result_capacity, int64_t* rk_result_length);
 rk_cpp_workspace* epinow2_secondary_paths_workspace_new(void);
 void epinow2_secondary_paths_workspace_free(rk_cpp_workspace* rk_workspace);
 #ifdef __cplusplus
@@ -3971,15 +6148,55 @@ typedef struct {
     const double *rk_60; int64_t rk_60_n;
     const double *rk_61; int64_t rk_61_n;
     const double *rk_62; int64_t rk_62_n;
-    double rk_63;
-    int64_t rk_64;
+    const double *rk_63; int64_t rk_63_n;
+    const double *rk_64; int64_t rk_64_n;
     const double *rk_65; int64_t rk_65_n;
+    const double *rk_66; int64_t rk_66_n;
+    const double *rk_67; int64_t rk_67_n;
+    const double *rk_68; int64_t rk_68_n;
+    const int64_t *rk_69; int64_t rk_69_n;
+    const double *rk_70; int64_t rk_70_n;
+    const double *rk_71; int64_t rk_71_n;
+    const double *rk_72; int64_t rk_72_n;
+    const double *rk_73; int64_t rk_73_n;
+    const double *rk_74; int64_t rk_74_n;
+    double rk_75;
+    int64_t rk_76;
+    const double *rk_77; int64_t rk_77_n;
+    const double *rk_78; int64_t rk_78_n;
+    const double *rk_79; int64_t rk_79_n;
+    const double *rk_80; int64_t rk_80_n;
+    const double *rk_81; int64_t rk_81_n;
+    const double *rk_82; int64_t rk_82_n;
+    const double *rk_83; int64_t rk_83_n;
+    const double *rk_84; int64_t rk_84_n;
+    const double *rk_85; int64_t rk_85_n;
+    const int64_t *rk_86; int64_t rk_86_n;
+    const double *rk_87; int64_t rk_87_n;
+    const double *rk_88; int64_t rk_88_n;
+    const double *rk_89; int64_t rk_89_n;
+    int64_t rk_90;
+    const int64_t *rk_91; int64_t rk_91_n;
+    const int64_t *rk_92; int64_t rk_92_n;
+    int64_t rk_93;
+    const int64_t *rk_94; int64_t rk_94_n;
+    int64_t rk_95;
+    const int64_t *rk_96; int64_t rk_96_n;
+    int64_t rk_97;
+    const int64_t *rk_98; int64_t rk_98_n;
+    const int64_t *rk_99; int64_t rk_99_n;
+    const int64_t *rk_100; int64_t rk_100_n;
+    bool rk_101;
+    const double *rk_102; int64_t rk_102_n;
+    const int64_t *rk_103; int64_t rk_103_n;
+    const int64_t *rk_104; int64_t rk_104_n;
+    double rk_105;
 } rk_r_epinow2_secondary_paths_inputs;
 static void rk_r_epinow2_secondary_paths_read(SEXP inputs, rk_r_epinow2_secondary_paths_inputs *a, int *protections) {
-    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "any_accumulate", "case_times", "cases", "cumulative", "current", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_est_raw_length", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_groups", "delay_params_pos_length", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "empty_past", "fraction_observed", "historic", "n_dp", "n_np_values", "n_time", "obs", "obs_family_code", "obs_scale", "obs_weights", "param_id_dispersion", "param_id_fraction", "params_hi", "params_length", "params_lo", "predict", "primary", "primary_current_additive", "primary_hist_additive", "prior_code", "prior_gamma_scale", "prior_p1", "prior_p2", "reporting_overdispersion", "week_effect", "params_lower"};
-    static const int rk_in_order[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 65, 55, 56, 57, 58, 59, 60, 61, 62, 63, 0, 64};
-    SEXP rk_in[66];
-    rk_r_inputs(inputs, 66, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_secondary_paths");
+    static const char *const rk_in_keys[] = {"unconstrained", "accumulate", "any_accumulate", "case_times", "cases", "cumulative", "current", "day_of_week", "delay_dist", "delay_id_reporting", "delay_id_truncation", "delay_max", "delay_np_est_alpha", "delay_np_est_groups", "delay_np_est_pos", "delay_np_est_raw_length", "delay_np_pmf", "delay_np_pmf_groups", "delay_params_bvn_z_length", "delay_params_flat_length", "delay_params_free_length", "delay_params_groups", "delay_params_pos_length", "delay_shift", "delay_types_groups", "delay_types_id", "delay_types_p", "dp_bvn_mean", "dp_bvn_pos", "dp_bvn_rho", "dp_bvn_s1", "dp_bvn_s2", "dp_flat_lo", "dp_flat_pos", "dp_free_mean", "dp_free_pos", "dp_free_sd", "dp_pos_mean", "dp_pos_pos", "dp_pos_sd", "empty_past", "fraction_observed", "historic", "n_dp", "n_np_values", "n_time", "obs", "obs_family_code", "obs_scale", "obs_weights", "param_id_dispersion", "param_id_fraction", "params_hi", "params_length", "params_lo", "predict", "primary", "primary_current_additive", "primary_hist_additive", "prior_code", "prior_gamma_scale", "prior_input_delay_np_est_alpha", "prior_input_dp_flat_lo", "prior_input_dp_free_mean", "prior_input_dp_free_sd", "prior_input_dp_pos_mean", "prior_input_dp_pos_sd", "prior_input_params_hi", "prior_input_params_lo", "prior_input_prior_code", "prior_input_prior_gamma_scale", "prior_input_prior_p1", "prior_input_prior_p2", "prior_p1", "prior_p2", "reporting_overdispersion", "week_effect", "params_lower", "prior_delay_np_est_alpha", "prior_dp_flat_lo", "prior_dp_free_mean", "prior_dp_free_sd", "prior_dp_pos_mean", "prior_dp_pos_sd", "prior_params_hi", "prior_params_lo", "prior_prior_code", "prior_prior_gamma_scale", "prior_prior_p1", "prior_prior_p2", "_ppl_last_day_of_week_simplex", "delay_components.np_est_starts", "delay_components.np_est_stops", "delay_components.n_comp", "delay_components.p_offsets", "reporting_pmf.out_len", "reporting_pmf.comp_lens", "truncation_cmf.out_len", "truncation_cmf.comp_lens", "reporting_pmf.comp_starts", "truncation_cmf.comp_starts", "_ppl_dirichlet_valid_day_of_week_simplex", "_ppl_dirichlet_powers_day_of_week_simplex", "reporting_pmf.comp_prev_n", "truncation_cmf.comp_prev_n", "_ppl_dirichlet_normalizer_day_of_week_simplex"};
+    static const int rk_in_order[] = {105, 102, 101, 90, 1, 2, 3, 4, 5, 6, 7, 93, 91, 92, 94, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 77, 55, 56, 57, 58, 59, 78, 79, 80, 81, 82, 83, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 84, 85, 86, 87, 88, 89, 75, 96, 103, 99, 95, 98, 104, 100, 97, 0, 76};
+    SEXP rk_in[106];
+    rk_r_inputs(inputs, 106, rk_in_keys, rk_in_order, rk_in, NULL, "epinow2_secondary_paths");
     a->rk_0 = rk_r_double_vector(rk_in[0], "unconstrained", "epinow2_secondary_paths", &a->rk_0_n, protections);
     a->rk_1 = rk_r_int64_vector(rk_in[1], "accumulate", "epinow2_secondary_paths", &a->rk_1_n, protections);
     a->rk_2 = rk_r_bool(rk_in[2], "any_accumulate", "epinow2_secondary_paths");
@@ -4041,11 +6258,51 @@ static void rk_r_epinow2_secondary_paths_read(SEXP inputs, rk_r_epinow2_secondar
     a->rk_58 = rk_r_bool(rk_in[58], "primary_hist_additive", "epinow2_secondary_paths");
     a->rk_59 = rk_r_int64_vector(rk_in[59], "prior_code", "epinow2_secondary_paths", &a->rk_59_n, protections);
     a->rk_60 = rk_r_double_vector(rk_in[60], "prior_gamma_scale", "epinow2_secondary_paths", &a->rk_60_n, protections);
-    a->rk_61 = rk_r_double_vector(rk_in[61], "prior_p1", "epinow2_secondary_paths", &a->rk_61_n, protections);
-    a->rk_62 = rk_r_double_vector(rk_in[62], "prior_p2", "epinow2_secondary_paths", &a->rk_62_n, protections);
-    a->rk_63 = rk_r_double(rk_in[63], "reporting_overdispersion", "epinow2_secondary_paths");
-    a->rk_64 = rk_r_int64(rk_in[64], "week_effect", "epinow2_secondary_paths");
-    a->rk_65 = rk_r_double_vector(rk_in[65], "params_lower", "epinow2_secondary_paths", &a->rk_65_n, protections);
+    a->rk_61 = rk_r_double_vector(rk_in[61], "prior_input_delay_np_est_alpha", "epinow2_secondary_paths", &a->rk_61_n, protections);
+    a->rk_62 = rk_r_double_vector(rk_in[62], "prior_input_dp_flat_lo", "epinow2_secondary_paths", &a->rk_62_n, protections);
+    a->rk_63 = rk_r_double_vector(rk_in[63], "prior_input_dp_free_mean", "epinow2_secondary_paths", &a->rk_63_n, protections);
+    a->rk_64 = rk_r_double_vector(rk_in[64], "prior_input_dp_free_sd", "epinow2_secondary_paths", &a->rk_64_n, protections);
+    a->rk_65 = rk_r_double_vector(rk_in[65], "prior_input_dp_pos_mean", "epinow2_secondary_paths", &a->rk_65_n, protections);
+    a->rk_66 = rk_r_double_vector(rk_in[66], "prior_input_dp_pos_sd", "epinow2_secondary_paths", &a->rk_66_n, protections);
+    a->rk_67 = rk_r_double_vector(rk_in[67], "prior_input_params_hi", "epinow2_secondary_paths", &a->rk_67_n, protections);
+    a->rk_68 = rk_r_double_vector(rk_in[68], "prior_input_params_lo", "epinow2_secondary_paths", &a->rk_68_n, protections);
+    a->rk_69 = rk_r_int64_vector(rk_in[69], "prior_input_prior_code", "epinow2_secondary_paths", &a->rk_69_n, protections);
+    a->rk_70 = rk_r_double_vector(rk_in[70], "prior_input_prior_gamma_scale", "epinow2_secondary_paths", &a->rk_70_n, protections);
+    a->rk_71 = rk_r_double_vector(rk_in[71], "prior_input_prior_p1", "epinow2_secondary_paths", &a->rk_71_n, protections);
+    a->rk_72 = rk_r_double_vector(rk_in[72], "prior_input_prior_p2", "epinow2_secondary_paths", &a->rk_72_n, protections);
+    a->rk_73 = rk_r_double_vector(rk_in[73], "prior_p1", "epinow2_secondary_paths", &a->rk_73_n, protections);
+    a->rk_74 = rk_r_double_vector(rk_in[74], "prior_p2", "epinow2_secondary_paths", &a->rk_74_n, protections);
+    a->rk_75 = rk_r_double(rk_in[75], "reporting_overdispersion", "epinow2_secondary_paths");
+    a->rk_76 = rk_r_int64(rk_in[76], "week_effect", "epinow2_secondary_paths");
+    a->rk_77 = rk_r_double_vector(rk_in[77], "params_lower", "epinow2_secondary_paths", &a->rk_77_n, protections);
+    a->rk_78 = rk_r_double_vector(rk_in[78], "prior_delay_np_est_alpha", "epinow2_secondary_paths", &a->rk_78_n, protections);
+    a->rk_79 = rk_r_double_vector(rk_in[79], "prior_dp_flat_lo", "epinow2_secondary_paths", &a->rk_79_n, protections);
+    a->rk_80 = rk_r_double_vector(rk_in[80], "prior_dp_free_mean", "epinow2_secondary_paths", &a->rk_80_n, protections);
+    a->rk_81 = rk_r_double_vector(rk_in[81], "prior_dp_free_sd", "epinow2_secondary_paths", &a->rk_81_n, protections);
+    a->rk_82 = rk_r_double_vector(rk_in[82], "prior_dp_pos_mean", "epinow2_secondary_paths", &a->rk_82_n, protections);
+    a->rk_83 = rk_r_double_vector(rk_in[83], "prior_dp_pos_sd", "epinow2_secondary_paths", &a->rk_83_n, protections);
+    a->rk_84 = rk_r_double_vector(rk_in[84], "prior_params_hi", "epinow2_secondary_paths", &a->rk_84_n, protections);
+    a->rk_85 = rk_r_double_vector(rk_in[85], "prior_params_lo", "epinow2_secondary_paths", &a->rk_85_n, protections);
+    a->rk_86 = rk_r_int64_vector(rk_in[86], "prior_prior_code", "epinow2_secondary_paths", &a->rk_86_n, protections);
+    a->rk_87 = rk_r_double_vector(rk_in[87], "prior_prior_gamma_scale", "epinow2_secondary_paths", &a->rk_87_n, protections);
+    a->rk_88 = rk_r_double_vector(rk_in[88], "prior_prior_p1", "epinow2_secondary_paths", &a->rk_88_n, protections);
+    a->rk_89 = rk_r_double_vector(rk_in[89], "prior_prior_p2", "epinow2_secondary_paths", &a->rk_89_n, protections);
+    a->rk_90 = rk_r_int64(rk_in[90], "_ppl_last_day_of_week_simplex", "epinow2_secondary_paths");
+    a->rk_91 = rk_r_int64_vector(rk_in[91], "delay_components.np_est_starts", "epinow2_secondary_paths", &a->rk_91_n, protections);
+    a->rk_92 = rk_r_int64_vector(rk_in[92], "delay_components.np_est_stops", "epinow2_secondary_paths", &a->rk_92_n, protections);
+    a->rk_93 = rk_r_int64(rk_in[93], "delay_components.n_comp", "epinow2_secondary_paths");
+    a->rk_94 = rk_r_int64_vector(rk_in[94], "delay_components.p_offsets", "epinow2_secondary_paths", &a->rk_94_n, protections);
+    a->rk_95 = rk_r_int64(rk_in[95], "reporting_pmf.out_len", "epinow2_secondary_paths");
+    a->rk_96 = rk_r_int64_vector(rk_in[96], "reporting_pmf.comp_lens", "epinow2_secondary_paths", &a->rk_96_n, protections);
+    a->rk_97 = rk_r_int64(rk_in[97], "truncation_cmf.out_len", "epinow2_secondary_paths");
+    a->rk_98 = rk_r_int64_vector(rk_in[98], "truncation_cmf.comp_lens", "epinow2_secondary_paths", &a->rk_98_n, protections);
+    a->rk_99 = rk_r_int64_vector(rk_in[99], "reporting_pmf.comp_starts", "epinow2_secondary_paths", &a->rk_99_n, protections);
+    a->rk_100 = rk_r_int64_vector(rk_in[100], "truncation_cmf.comp_starts", "epinow2_secondary_paths", &a->rk_100_n, protections);
+    a->rk_101 = rk_r_bool(rk_in[101], "_ppl_dirichlet_valid_day_of_week_simplex", "epinow2_secondary_paths");
+    a->rk_102 = rk_r_double_vector(rk_in[102], "_ppl_dirichlet_powers_day_of_week_simplex", "epinow2_secondary_paths", &a->rk_102_n, protections);
+    a->rk_103 = rk_r_int64_vector(rk_in[103], "reporting_pmf.comp_prev_n", "epinow2_secondary_paths", &a->rk_103_n, protections);
+    a->rk_104 = rk_r_int64_vector(rk_in[104], "truncation_cmf.comp_prev_n", "epinow2_secondary_paths", &a->rk_104_n, protections);
+    a->rk_105 = rk_r_double(rk_in[105], "_ppl_dirichlet_normalizer_day_of_week_simplex", "epinow2_secondary_paths");
 }
 SEXP rk_r_epinow2_secondary_paths(SEXP inputs) {
     int protections = 0;
@@ -4058,15 +6315,15 @@ SEXP rk_r_epinow2_secondary_paths(SEXP inputs) {
         int64_t c = rk_r_epinow2_secondary_paths_capacity > 0 ? rk_r_epinow2_secondary_paths_capacity : 1;
         R_xlen_t length = rk_r_result_length(c, sizeof(double), "epinow2_secondary_paths");
         result = PROTECT(Rf_allocVector(REALSXP, length)); ++protections;
-        status = epinow2_secondary_paths_ws(rk_r_epinow2_secondary_paths_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_1_n, a.rk_2, a.rk_3, a.rk_3_n, a.rk_4, a.rk_4_n, a.rk_5, a.rk_6, a.rk_7, a.rk_7_n, a.rk_8, a.rk_8_n, a.rk_9, a.rk_10, a.rk_11, a.rk_11_n, a.rk_12, a.rk_12_n, a.rk_13, a.rk_13_n, a.rk_14, a.rk_14_n, a.rk_15, a.rk_16, a.rk_16_n, a.rk_17, a.rk_17_n, a.rk_18, a.rk_19, a.rk_20, a.rk_21, a.rk_21_n, a.rk_22, a.rk_23, a.rk_23_n, a.rk_24, a.rk_24_n, a.rk_25, a.rk_25_n, a.rk_26, a.rk_26_n, a.rk_27, a.rk_27_n, a.rk_28, a.rk_28_n, a.rk_29, a.rk_29_n, a.rk_30, a.rk_30_n, a.rk_31, a.rk_31_n, a.rk_32, a.rk_32_n, a.rk_33, a.rk_33_n, a.rk_34, a.rk_34_n, a.rk_35, a.rk_35_n, a.rk_36, a.rk_36_n, a.rk_37, a.rk_37_n, a.rk_38, a.rk_38_n, a.rk_39, a.rk_39_n, a.rk_40, a.rk_40_n, a.rk_41, a.rk_42, a.rk_43, a.rk_44, a.rk_45, a.rk_46, a.rk_46_n, a.rk_47, a.rk_48, a.rk_49, a.rk_49_n, a.rk_50, a.rk_51, a.rk_52, a.rk_52_n, a.rk_53, a.rk_54, a.rk_54_n, a.rk_55, a.rk_56, a.rk_56_n, a.rk_57, a.rk_58, a.rk_59, a.rk_59_n, a.rk_60, a.rk_60_n, a.rk_61, a.rk_61_n, a.rk_62, a.rk_62_n, a.rk_63, a.rk_64, a.rk_65, a.rk_65_n, REAL(result), c, &filled);
+        status = epinow2_secondary_paths_ws(rk_r_epinow2_secondary_paths_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_1_n, a.rk_2, a.rk_3, a.rk_3_n, a.rk_4, a.rk_4_n, a.rk_5, a.rk_6, a.rk_7, a.rk_7_n, a.rk_8, a.rk_8_n, a.rk_9, a.rk_10, a.rk_11, a.rk_11_n, a.rk_12, a.rk_12_n, a.rk_13, a.rk_13_n, a.rk_14, a.rk_14_n, a.rk_15, a.rk_16, a.rk_16_n, a.rk_17, a.rk_17_n, a.rk_18, a.rk_19, a.rk_20, a.rk_21, a.rk_21_n, a.rk_22, a.rk_23, a.rk_23_n, a.rk_24, a.rk_24_n, a.rk_25, a.rk_25_n, a.rk_26, a.rk_26_n, a.rk_27, a.rk_27_n, a.rk_28, a.rk_28_n, a.rk_29, a.rk_29_n, a.rk_30, a.rk_30_n, a.rk_31, a.rk_31_n, a.rk_32, a.rk_32_n, a.rk_33, a.rk_33_n, a.rk_34, a.rk_34_n, a.rk_35, a.rk_35_n, a.rk_36, a.rk_36_n, a.rk_37, a.rk_37_n, a.rk_38, a.rk_38_n, a.rk_39, a.rk_39_n, a.rk_40, a.rk_40_n, a.rk_41, a.rk_42, a.rk_43, a.rk_44, a.rk_45, a.rk_46, a.rk_46_n, a.rk_47, a.rk_48, a.rk_49, a.rk_49_n, a.rk_50, a.rk_51, a.rk_52, a.rk_52_n, a.rk_53, a.rk_54, a.rk_54_n, a.rk_55, a.rk_56, a.rk_56_n, a.rk_57, a.rk_58, a.rk_59, a.rk_59_n, a.rk_60, a.rk_60_n, a.rk_61, a.rk_61_n, a.rk_62, a.rk_62_n, a.rk_63, a.rk_63_n, a.rk_64, a.rk_64_n, a.rk_65, a.rk_65_n, a.rk_66, a.rk_66_n, a.rk_67, a.rk_67_n, a.rk_68, a.rk_68_n, a.rk_69, a.rk_69_n, a.rk_70, a.rk_70_n, a.rk_71, a.rk_71_n, a.rk_72, a.rk_72_n, a.rk_73, a.rk_73_n, a.rk_74, a.rk_74_n, a.rk_75, a.rk_76, a.rk_77, a.rk_77_n, a.rk_78, a.rk_78_n, a.rk_79, a.rk_79_n, a.rk_80, a.rk_80_n, a.rk_81, a.rk_81_n, a.rk_82, a.rk_82_n, a.rk_83, a.rk_83_n, a.rk_84, a.rk_84_n, a.rk_85, a.rk_85_n, a.rk_86, a.rk_86_n, a.rk_87, a.rk_87_n, a.rk_88, a.rk_88_n, a.rk_89, a.rk_89_n, a.rk_90, a.rk_91, a.rk_91_n, a.rk_92, a.rk_92_n, a.rk_93, a.rk_94, a.rk_94_n, a.rk_95, a.rk_96, a.rk_96_n, a.rk_97, a.rk_98, a.rk_98_n, a.rk_99, a.rk_99_n, a.rk_100, a.rk_100_n, a.rk_101, a.rk_102, a.rk_102_n, a.rk_103, a.rk_103_n, a.rk_104, a.rk_104_n, a.rk_105, REAL(result), c, &filled);
         if (status != 6) rk_r_status(status, "epinow2_secondary_paths");
         n = filled;
     }
     if (status == 6) {
-        rk_r_status(epinow2_secondary_paths_ws(rk_r_epinow2_secondary_paths_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_1_n, a.rk_2, a.rk_3, a.rk_3_n, a.rk_4, a.rk_4_n, a.rk_5, a.rk_6, a.rk_7, a.rk_7_n, a.rk_8, a.rk_8_n, a.rk_9, a.rk_10, a.rk_11, a.rk_11_n, a.rk_12, a.rk_12_n, a.rk_13, a.rk_13_n, a.rk_14, a.rk_14_n, a.rk_15, a.rk_16, a.rk_16_n, a.rk_17, a.rk_17_n, a.rk_18, a.rk_19, a.rk_20, a.rk_21, a.rk_21_n, a.rk_22, a.rk_23, a.rk_23_n, a.rk_24, a.rk_24_n, a.rk_25, a.rk_25_n, a.rk_26, a.rk_26_n, a.rk_27, a.rk_27_n, a.rk_28, a.rk_28_n, a.rk_29, a.rk_29_n, a.rk_30, a.rk_30_n, a.rk_31, a.rk_31_n, a.rk_32, a.rk_32_n, a.rk_33, a.rk_33_n, a.rk_34, a.rk_34_n, a.rk_35, a.rk_35_n, a.rk_36, a.rk_36_n, a.rk_37, a.rk_37_n, a.rk_38, a.rk_38_n, a.rk_39, a.rk_39_n, a.rk_40, a.rk_40_n, a.rk_41, a.rk_42, a.rk_43, a.rk_44, a.rk_45, a.rk_46, a.rk_46_n, a.rk_47, a.rk_48, a.rk_49, a.rk_49_n, a.rk_50, a.rk_51, a.rk_52, a.rk_52_n, a.rk_53, a.rk_54, a.rk_54_n, a.rk_55, a.rk_56, a.rk_56_n, a.rk_57, a.rk_58, a.rk_59, a.rk_59_n, a.rk_60, a.rk_60_n, a.rk_61, a.rk_61_n, a.rk_62, a.rk_62_n, a.rk_63, a.rk_64, a.rk_65, a.rk_65_n, NULL, 0, &n), "epinow2_secondary_paths");
+        rk_r_status(epinow2_secondary_paths_ws(rk_r_epinow2_secondary_paths_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_1_n, a.rk_2, a.rk_3, a.rk_3_n, a.rk_4, a.rk_4_n, a.rk_5, a.rk_6, a.rk_7, a.rk_7_n, a.rk_8, a.rk_8_n, a.rk_9, a.rk_10, a.rk_11, a.rk_11_n, a.rk_12, a.rk_12_n, a.rk_13, a.rk_13_n, a.rk_14, a.rk_14_n, a.rk_15, a.rk_16, a.rk_16_n, a.rk_17, a.rk_17_n, a.rk_18, a.rk_19, a.rk_20, a.rk_21, a.rk_21_n, a.rk_22, a.rk_23, a.rk_23_n, a.rk_24, a.rk_24_n, a.rk_25, a.rk_25_n, a.rk_26, a.rk_26_n, a.rk_27, a.rk_27_n, a.rk_28, a.rk_28_n, a.rk_29, a.rk_29_n, a.rk_30, a.rk_30_n, a.rk_31, a.rk_31_n, a.rk_32, a.rk_32_n, a.rk_33, a.rk_33_n, a.rk_34, a.rk_34_n, a.rk_35, a.rk_35_n, a.rk_36, a.rk_36_n, a.rk_37, a.rk_37_n, a.rk_38, a.rk_38_n, a.rk_39, a.rk_39_n, a.rk_40, a.rk_40_n, a.rk_41, a.rk_42, a.rk_43, a.rk_44, a.rk_45, a.rk_46, a.rk_46_n, a.rk_47, a.rk_48, a.rk_49, a.rk_49_n, a.rk_50, a.rk_51, a.rk_52, a.rk_52_n, a.rk_53, a.rk_54, a.rk_54_n, a.rk_55, a.rk_56, a.rk_56_n, a.rk_57, a.rk_58, a.rk_59, a.rk_59_n, a.rk_60, a.rk_60_n, a.rk_61, a.rk_61_n, a.rk_62, a.rk_62_n, a.rk_63, a.rk_63_n, a.rk_64, a.rk_64_n, a.rk_65, a.rk_65_n, a.rk_66, a.rk_66_n, a.rk_67, a.rk_67_n, a.rk_68, a.rk_68_n, a.rk_69, a.rk_69_n, a.rk_70, a.rk_70_n, a.rk_71, a.rk_71_n, a.rk_72, a.rk_72_n, a.rk_73, a.rk_73_n, a.rk_74, a.rk_74_n, a.rk_75, a.rk_76, a.rk_77, a.rk_77_n, a.rk_78, a.rk_78_n, a.rk_79, a.rk_79_n, a.rk_80, a.rk_80_n, a.rk_81, a.rk_81_n, a.rk_82, a.rk_82_n, a.rk_83, a.rk_83_n, a.rk_84, a.rk_84_n, a.rk_85, a.rk_85_n, a.rk_86, a.rk_86_n, a.rk_87, a.rk_87_n, a.rk_88, a.rk_88_n, a.rk_89, a.rk_89_n, a.rk_90, a.rk_91, a.rk_91_n, a.rk_92, a.rk_92_n, a.rk_93, a.rk_94, a.rk_94_n, a.rk_95, a.rk_96, a.rk_96_n, a.rk_97, a.rk_98, a.rk_98_n, a.rk_99, a.rk_99_n, a.rk_100, a.rk_100_n, a.rk_101, a.rk_102, a.rk_102_n, a.rk_103, a.rk_103_n, a.rk_104, a.rk_104_n, a.rk_105, NULL, 0, &n), "epinow2_secondary_paths");
         R_xlen_t length = rk_r_result_length(n, sizeof(double), "epinow2_secondary_paths");
         result = PROTECT(Rf_allocVector(REALSXP, length)); ++protections;
-        if (length) { rk_r_status(epinow2_secondary_paths_ws(rk_r_epinow2_secondary_paths_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_1_n, a.rk_2, a.rk_3, a.rk_3_n, a.rk_4, a.rk_4_n, a.rk_5, a.rk_6, a.rk_7, a.rk_7_n, a.rk_8, a.rk_8_n, a.rk_9, a.rk_10, a.rk_11, a.rk_11_n, a.rk_12, a.rk_12_n, a.rk_13, a.rk_13_n, a.rk_14, a.rk_14_n, a.rk_15, a.rk_16, a.rk_16_n, a.rk_17, a.rk_17_n, a.rk_18, a.rk_19, a.rk_20, a.rk_21, a.rk_21_n, a.rk_22, a.rk_23, a.rk_23_n, a.rk_24, a.rk_24_n, a.rk_25, a.rk_25_n, a.rk_26, a.rk_26_n, a.rk_27, a.rk_27_n, a.rk_28, a.rk_28_n, a.rk_29, a.rk_29_n, a.rk_30, a.rk_30_n, a.rk_31, a.rk_31_n, a.rk_32, a.rk_32_n, a.rk_33, a.rk_33_n, a.rk_34, a.rk_34_n, a.rk_35, a.rk_35_n, a.rk_36, a.rk_36_n, a.rk_37, a.rk_37_n, a.rk_38, a.rk_38_n, a.rk_39, a.rk_39_n, a.rk_40, a.rk_40_n, a.rk_41, a.rk_42, a.rk_43, a.rk_44, a.rk_45, a.rk_46, a.rk_46_n, a.rk_47, a.rk_48, a.rk_49, a.rk_49_n, a.rk_50, a.rk_51, a.rk_52, a.rk_52_n, a.rk_53, a.rk_54, a.rk_54_n, a.rk_55, a.rk_56, a.rk_56_n, a.rk_57, a.rk_58, a.rk_59, a.rk_59_n, a.rk_60, a.rk_60_n, a.rk_61, a.rk_61_n, a.rk_62, a.rk_62_n, a.rk_63, a.rk_64, a.rk_65, a.rk_65_n, REAL(result), n, &filled), "epinow2_secondary_paths"); n = filled; }
+        if (length) { rk_r_status(epinow2_secondary_paths_ws(rk_r_epinow2_secondary_paths_workspace(), a.rk_0, a.rk_0_n, a.rk_1, a.rk_1_n, a.rk_2, a.rk_3, a.rk_3_n, a.rk_4, a.rk_4_n, a.rk_5, a.rk_6, a.rk_7, a.rk_7_n, a.rk_8, a.rk_8_n, a.rk_9, a.rk_10, a.rk_11, a.rk_11_n, a.rk_12, a.rk_12_n, a.rk_13, a.rk_13_n, a.rk_14, a.rk_14_n, a.rk_15, a.rk_16, a.rk_16_n, a.rk_17, a.rk_17_n, a.rk_18, a.rk_19, a.rk_20, a.rk_21, a.rk_21_n, a.rk_22, a.rk_23, a.rk_23_n, a.rk_24, a.rk_24_n, a.rk_25, a.rk_25_n, a.rk_26, a.rk_26_n, a.rk_27, a.rk_27_n, a.rk_28, a.rk_28_n, a.rk_29, a.rk_29_n, a.rk_30, a.rk_30_n, a.rk_31, a.rk_31_n, a.rk_32, a.rk_32_n, a.rk_33, a.rk_33_n, a.rk_34, a.rk_34_n, a.rk_35, a.rk_35_n, a.rk_36, a.rk_36_n, a.rk_37, a.rk_37_n, a.rk_38, a.rk_38_n, a.rk_39, a.rk_39_n, a.rk_40, a.rk_40_n, a.rk_41, a.rk_42, a.rk_43, a.rk_44, a.rk_45, a.rk_46, a.rk_46_n, a.rk_47, a.rk_48, a.rk_49, a.rk_49_n, a.rk_50, a.rk_51, a.rk_52, a.rk_52_n, a.rk_53, a.rk_54, a.rk_54_n, a.rk_55, a.rk_56, a.rk_56_n, a.rk_57, a.rk_58, a.rk_59, a.rk_59_n, a.rk_60, a.rk_60_n, a.rk_61, a.rk_61_n, a.rk_62, a.rk_62_n, a.rk_63, a.rk_63_n, a.rk_64, a.rk_64_n, a.rk_65, a.rk_65_n, a.rk_66, a.rk_66_n, a.rk_67, a.rk_67_n, a.rk_68, a.rk_68_n, a.rk_69, a.rk_69_n, a.rk_70, a.rk_70_n, a.rk_71, a.rk_71_n, a.rk_72, a.rk_72_n, a.rk_73, a.rk_73_n, a.rk_74, a.rk_74_n, a.rk_75, a.rk_76, a.rk_77, a.rk_77_n, a.rk_78, a.rk_78_n, a.rk_79, a.rk_79_n, a.rk_80, a.rk_80_n, a.rk_81, a.rk_81_n, a.rk_82, a.rk_82_n, a.rk_83, a.rk_83_n, a.rk_84, a.rk_84_n, a.rk_85, a.rk_85_n, a.rk_86, a.rk_86_n, a.rk_87, a.rk_87_n, a.rk_88, a.rk_88_n, a.rk_89, a.rk_89_n, a.rk_90, a.rk_91, a.rk_91_n, a.rk_92, a.rk_92_n, a.rk_93, a.rk_94, a.rk_94_n, a.rk_95, a.rk_96, a.rk_96_n, a.rk_97, a.rk_98, a.rk_98_n, a.rk_99, a.rk_99_n, a.rk_100, a.rk_100_n, a.rk_101, a.rk_102, a.rk_102_n, a.rk_103, a.rk_103_n, a.rk_104, a.rk_104_n, a.rk_105, REAL(result), n, &filled), "epinow2_secondary_paths"); n = filled; }
     }
     rk_r_epinow2_secondary_paths_capacity = n;
     if (XLENGTH(result) != (R_xlen_t)n) {

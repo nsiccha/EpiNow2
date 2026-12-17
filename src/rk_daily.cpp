@@ -64,6 +64,7 @@ void epinow2_coordinate_layout_workspace_free(rk_cpp_workspace* rk_workspace);
 #include <cstdlib>
 #include <cstddef>
 #include <cstring>
+#include <string_view>
 #include <limits>
 #include <tuple>
 #include <type_traits>
@@ -87,8 +88,6 @@ namespace rk_cpp {
 // `ws` is the caller's workspace the blocks come from, or null for `malloc`
 // and `free`.
 using workspace = ::rk_cpp_workspace;
-// An exception message: a string literal, which a conditional can select.
-using message = const char*;
 struct owner { owner* next; size_t bytes; };
 struct context { int error; owner* first; workspace* ws; };
 constexpr size_t owner_header = (sizeof(owner) + alignof(std::max_align_t) - 1)
@@ -516,12 +515,13 @@ template<class T> RK_CPP_ALWAYS_INLINE auto loggamma(context& ctx, T x) {
 // What the workspace functions are, for static Enzyme, which then takes a
 // derivative's shadow of a block from the same workspace and gives it back
 // there, and defers or repeats the program's own frees as it does `free`'s:
-// `workspace_take` allocates its argument 1 bytes and `workspace_give(p, ws)`
-// frees `p` (as `free` does, the pointer first) with the call's argument 0.
-// Enzyme needs both: without the first it finds no derivative of the frees.
+// `workspace_take` allocates its argument 1 bytes, and `workspace_give` is its
+// deallocator, whose arguments are the block (-1) and the allocating call's
+// argument 0 ("-1,0"). Enzyme then treats each call of `workspace_give` as a
+// free, in Reverse, Forward and a callee's augmented forward pass, and reads
+// neither body (libEnzyme `f413cd6f` or later; before it, this registration
+// alone finds no derivative of the frees).
 #if defined(__clang__)
-static void* __enzyme_function_like_rk_cpp_workspace_give[2] __attribute__((used)) =
-    {(void*)&rk_cpp::workspace_give, (void*)"free"};
 static void* __enzyme_allocation_like_rk_cpp_workspace_take[4] __attribute__((used)) =
     {(void*)&rk_cpp::workspace_take, (void*)1, (void*)"-1,0", (void*)&rk_cpp::workspace_give};
 #endif
@@ -749,6 +749,7 @@ void epinow2_daily_carry_rotation_workspace_free(rk_cpp_workspace* rk_workspace)
 #include <cstdlib>
 #include <cstddef>
 #include <cstring>
+#include <string_view>
 #include <limits>
 #include <tuple>
 #include <type_traits>
@@ -772,8 +773,6 @@ namespace rk_cpp {
 // `ws` is the caller's workspace the blocks come from, or null for `malloc`
 // and `free`.
 using workspace = ::rk_cpp_workspace;
-// An exception message: a string literal, which a conditional can select.
-using message = const char*;
 struct owner { owner* next; size_t bytes; };
 struct context { int error; owner* first; workspace* ws; };
 constexpr size_t owner_header = (sizeof(owner) + alignof(std::max_align_t) - 1)
@@ -1201,12 +1200,13 @@ template<class T> RK_CPP_ALWAYS_INLINE auto loggamma(context& ctx, T x) {
 // What the workspace functions are, for static Enzyme, which then takes a
 // derivative's shadow of a block from the same workspace and gives it back
 // there, and defers or repeats the program's own frees as it does `free`'s:
-// `workspace_take` allocates its argument 1 bytes and `workspace_give(p, ws)`
-// frees `p` (as `free` does, the pointer first) with the call's argument 0.
-// Enzyme needs both: without the first it finds no derivative of the frees.
+// `workspace_take` allocates its argument 1 bytes, and `workspace_give` is its
+// deallocator, whose arguments are the block (-1) and the allocating call's
+// argument 0 ("-1,0"). Enzyme then treats each call of `workspace_give` as a
+// free, in Reverse, Forward and a callee's augmented forward pass, and reads
+// neither body (libEnzyme `f413cd6f` or later; before it, this registration
+// alone finds no derivative of the frees).
 #if defined(__clang__)
-static void* __enzyme_function_like_rk_cpp_workspace_give[2] __attribute__((used)) =
-    {(void*)&rk_cpp::workspace_give, (void*)"free"};
 static void* __enzyme_allocation_like_rk_cpp_workspace_take[4] __attribute__((used)) =
     {(void*)&rk_cpp::workspace_take, (void*)1, (void*)"-1,0", (void*)&rk_cpp::workspace_give};
 #endif
@@ -1257,6 +1257,73 @@ template<class T> RK_CPP_ALWAYS_INLINE T complex_abs2(std::complex<T> z) {
 }
 template<class T> RK_CPP_ALWAYS_INLINE T complex_abs(std::complex<T> z) {
   return std::hypot(z.real(), z.imag());
+}
+// Julia's scaled inversion, including signed zeros for infinite inputs.
+template<class T> RK_CPP_ALWAYS_INLINE std::complex<T> complex_inverse(std::complex<T> z) {
+  double c = z.real(), d = z.imag();
+  if (std::isinf(c) || std::isinf(d))
+    return std::complex<T>(std::copysign(T(0), c), -std::copysign(T(0), d));
+  if constexpr (sizeof(T) < sizeof(double)) {
+    const double mag = 1.0 / std::fma(c, c, d*d);
+    return std::complex<T>(c*mag, -d*mag);
+  }
+  const double ac = std::abs(c), ad = std::abs(d), largest = std::max(ac, ad);
+  const double smallest = std::min(ac, ad);
+  if (std::sqrt(std::numeric_limits<double>::min()/2) <= largest &&
+      largest <= std::sqrt(std::numeric_limits<double>::max()/2)) {
+    const double norm = std::fma(largest, largest, smallest*smallest);
+    return std::complex<T>(c/norm, -d/norm);
+  }
+  double scale = 1;
+  const double eps = std::numeric_limits<double>::epsilon(), big = 2/(eps*eps);
+  if (largest >= std::numeric_limits<double>::max()/2) {
+    c *= 0.5; d *= 0.5; scale = 0.5;
+  } else if (largest <= 2*std::numeric_limits<double>::min()/eps) {
+    c *= big; d *= big; scale = big;
+  }
+  if (ad <= ac) {
+    const double r = d/c, norm = std::fma(d, r, c);
+    return std::complex<T>(scale/norm, -r/norm*scale);
+  }
+  const double r = c/d, norm = std::fma(c, r, d);
+  return std::complex<T>(r/norm*scale, -scale/norm);
+}
+template<class T, class I> RK_CPP_ALWAYS_INLINE std::complex<T> complex_power_integer(std::complex<T> z, I p) {
+  using U = typename std::make_unsigned<I>::type;
+  const bool negative = std::is_signed<I>::value && p < 0;
+  U n = negative ? U(0) - static_cast<U>(p) : static_cast<U>(p);
+  if (negative) z = complex_inverse(z);
+  std::complex<T> result(T(1), T(0));
+  bool initialized = false;
+  while (n) {
+    if (n & U(1)) { result = initialized ? complex_multiply(result, z) : z; initialized = true; }
+    n >>= 1;
+    if (n) z = complex_multiply(z, z);
+  }
+  return result;
+}
+// Principal real power. Keep both components in the polar expression on
+// the real axis too: its imaginary component varies with the input phase.
+template<class T> RK_CPP_ALWAYS_INLINE std::complex<T> complex_power(std::complex<T> z, T p) {
+  if (z.real() == T(0) && z.imag() == T(0)) {
+    if (p == T(0)) return std::complex<T>(T(1), std::copysign(T(0), p) * std::copysign(T(1), z.imag()));
+    if (p > T(0)) return z;
+    return std::complex<T>(std::numeric_limits<T>::quiet_NaN(), std::numeric_limits<T>::quiet_NaN());
+  }
+  const T magnitude = std::pow(std::hypot(z.real(), z.imag()), p);
+  // Julia's integral-real-power path can overflow during squaring even
+  // when the polar magnitude only overflows at the final step.
+  if ((!std::isfinite(magnitude) || magnitude == T(0)) && z.imag() != T(0) &&
+      std::isfinite(p) && std::trunc(p) == p && std::abs(p) < T(INT32_MAX))
+    return complex_power_integer(z, static_cast<int64_t>(p));
+  if (z.imag() == T(0) && z.real() > T(0) && !std::isfinite(magnitude))
+    return std::complex<T>(std::pow(z.real(), p), std::copysign(T(0), z.imag()) * std::copysign(T(1), p));
+  const T phase = p * std::atan2(z.imag(), z.real());
+  if (!std::isfinite(phase)) {
+    if (magnitude == T(0)) return std::complex<T>(T(0), T(0));
+    return std::complex<T>(std::numeric_limits<T>::quiet_NaN(), std::numeric_limits<T>::quiet_NaN());
+  }
+  return std::complex<T>(magnitude * std::cos(phase), magnitude * std::sin(phase));
 }
 }
 #endif
@@ -6874,6 +6941,7 @@ void epinow2_daily_carry_recentre_workspace_free(rk_cpp_workspace* rk_workspace)
 #include <cstdlib>
 #include <cstddef>
 #include <cstring>
+#include <string_view>
 #include <limits>
 #include <tuple>
 #include <type_traits>
@@ -6897,8 +6965,6 @@ namespace rk_cpp {
 // `ws` is the caller's workspace the blocks come from, or null for `malloc`
 // and `free`.
 using workspace = ::rk_cpp_workspace;
-// An exception message: a string literal, which a conditional can select.
-using message = const char*;
 struct owner { owner* next; size_t bytes; };
 struct context { int error; owner* first; workspace* ws; };
 constexpr size_t owner_header = (sizeof(owner) + alignof(std::max_align_t) - 1)
@@ -7326,12 +7392,13 @@ template<class T> RK_CPP_ALWAYS_INLINE auto loggamma(context& ctx, T x) {
 // What the workspace functions are, for static Enzyme, which then takes a
 // derivative's shadow of a block from the same workspace and gives it back
 // there, and defers or repeats the program's own frees as it does `free`'s:
-// `workspace_take` allocates its argument 1 bytes and `workspace_give(p, ws)`
-// frees `p` (as `free` does, the pointer first) with the call's argument 0.
-// Enzyme needs both: without the first it finds no derivative of the frees.
+// `workspace_take` allocates its argument 1 bytes, and `workspace_give` is its
+// deallocator, whose arguments are the block (-1) and the allocating call's
+// argument 0 ("-1,0"). Enzyme then treats each call of `workspace_give` as a
+// free, in Reverse, Forward and a callee's augmented forward pass, and reads
+// neither body (libEnzyme `f413cd6f` or later; before it, this registration
+// alone finds no derivative of the frees).
 #if defined(__clang__)
-static void* __enzyme_function_like_rk_cpp_workspace_give[2] __attribute__((used)) =
-    {(void*)&rk_cpp::workspace_give, (void*)"free"};
 static void* __enzyme_allocation_like_rk_cpp_workspace_take[4] __attribute__((used)) =
     {(void*)&rk_cpp::workspace_take, (void*)1, (void*)"-1,0", (void*)&rk_cpp::workspace_give};
 #endif

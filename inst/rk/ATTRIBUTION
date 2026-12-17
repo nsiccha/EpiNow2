@@ -3,11 +3,11 @@ and src/rk_exports.cpp are generated from BayesianRegressionModels
 declarations in EpiNow2's source repository
 (inst/dev/rk/generated/brm_models.jl), which restate EpiNow2's own models
 (MIT, EpiForecasts). BayesianRegressionModels, with its EpiRenewal package,
-supplies their Gaussian process, random walk, delay convolution,
-primary-censored delay and observation terms
-(licences/BayesianRegressionModels-LICENSE.txt). The renewal equation is
-EpiNow2's own. The growth rate's Newton iteration follows R_to_r.hpp and
-CDCgov/Rt-without-renewal code under Apache-2.0
+supplies their Gaussian process, random walk, renewal equation, delay
+convolution, primary-censored delay and observation terms
+(licences/BayesianRegressionModels-LICENSE.txt). The renewal's susceptible
+depletion is EpiNow2's own. The growth rate's Newton iteration follows
+R_to_r.hpp and CDCgov/Rt-without-renewal code under Apache-2.0
 (licences/Apache-2.0-LICENSE.txt).
 
 ReactiveKernelsPPL (licences/ReactiveKernelsPPL-LICENSE.txt) turned the

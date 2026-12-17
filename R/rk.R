@@ -242,7 +242,6 @@
       data = .rk_epinow2_data, lp = .rk_epinow2_lp,
       lp_gradient = .rk_epinow2_lp_gradient, paths = .rk_epinow2_paths
     ),
-    # An entry of one value returns it without its name.
     estimate_secondary = list(
       map = function(stan_data, delay_params_sample) {
         if (length(delay_params_sample) > 0) {
@@ -251,11 +250,10 @@
         .rk_secondary_stan_data(stan_data)
       },
       inputs = .rk_epinow2_secondary_inputs,
-      data = function(inputs) {
-        list(params_lower = .rk_epinow2_secondary_data(inputs))
-      },
+      data = .rk_epinow2_secondary_data,
       lp = .rk_epinow2_secondary_lp,
       lp_gradient = .rk_epinow2_secondary_lp_gradient,
+      # An entry of one value returns it without its name.
       paths = function(inputs) {
         list(secondary = .rk_epinow2_secondary_paths(inputs))
       }

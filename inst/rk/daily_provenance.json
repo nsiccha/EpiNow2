@@ -3,10 +3,10 @@
   "package": "EpiNow2",
   "name": "rk_daily",
   "reactivekernels": {
-    "version": "0.1.704",
-    "rkppl_version": "0.1.411",
-    "commit": "fbc66da9a453bd4165f08b5c5890e937013fa340",
-    "rkppl_commit": "3ab017e69e899b2ec08d5d3f9f1621325dfbe725",
+    "version": "0.2.65",
+    "rkppl_version": "0.2.65",
+    "commit": "fbec36db4ea783d7c6fed670ae08b818b09bf7db",
+    "rkppl_commit": "73f46e89edf2caa02ee3517c409a449d29ed5da6",
     "dirty": false
   },
   "entries": [
@@ -33,9 +33,9 @@
   ],
   "files": {
     "inst/rk/DAILY_NOTICE": "9d45a492ad1b16f073e4fdfc61d6ffa399158be8cdd2bde2f4cc023f0fab6e43",
-    "src/rk_daily.cpp": "40344db735258348268cb5153bdeff930ff700a3fe783b0d80a4a7a7032807a2",
+    "src/rk_daily.cpp": "0db6605cf706ac9ac2a5d7ca755f98efd88e7a8b6ae806793ed5f5caa6bfca92",
     "src/rk_daily.h": "89744d2d8c75bc89a9ebb5df0f4ef0f8f3082868d55e331685a56cc29c3111bc",
-    "src/rk_daily_bindings.c": "5287f803fd4cd1560fe505ca3be5005e52e61d4c56f9cca96737308b6424de38",
+    "src/rk_daily_bindings.c": "a49121bfa97b92ebfa107ad8f9fb31032f0166ee08ac1ceca16c441180581973",
     "src/rk_daily_exports.cpp": "b24790bb581fe565577ac72f28996aafd8fda07c84e574fab15ce48e7e099d19"
   }
 }
