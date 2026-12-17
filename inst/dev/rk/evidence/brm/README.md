@@ -19,9 +19,8 @@ on `BayesianRegressionModels.jl`'s ReactiveKernels backend (`RKBRMI`) and its
   - `censored_pmf` (with integer `shift`) for primary-censored parametric delay
     PMFs;
   - `family_by`, `restricted`, and `weighted`.
-- **`EpiRenewal`** owns the plain renewal equation
-  (`renewal(generation_pmf, R, past)`), used where a declaration fixes
-  `mode = :renewal`, and reporting delay convolution
+- **`EpiRenewal`** owns the renewal equation
+  (`renewal(generation_pmf, R, past; infect)`) and reporting delay convolution
   (`delay(reporting_pmf, I, past)`), including multi-patch (`H × P` matrix
   `past`) execution and `per_patch`.
 - **EpiNow2** keeps its own domain helpers registered through BRM's
@@ -30,27 +29,42 @@ on `BayesianRegressionModels.jl`'s ReactiveKernels backend (`RKBRMI`) and its
   pushforward (`delay_params_bvn_z ~ Normal.(0, 1)`), truncation, weekly
   accumulation, converged Newton `R_to_r` (`epinow2_growth_rate`, Apache-2.0
   CDCgov provenance) and seeding (`epinow2_seeded_past`,
-  `epinow2_seeded_past_patches`), `S`-denominator susceptible depletion
-  (`use_pop ∈ {1, 2}`), back-calculation (`estimate_r == 0`), secondary report
-  dynamics (`epinow2_secondary_reports`), and Rt / growth-rate post-processing.
+  `epinow2_seeded_past_patches`), the rule for susceptible depletion
+  (`use_pop ∈ {1, 2}`) that it passes to `renewal` as `infect`,
+  back-calculation (`estimate_r == 0`), secondary report dynamics
+  (`epinow2_secondary_reports`), and Rt / growth-rate post-processing.
 
 ## Tested revisions
 
-The Stan checks, the compiled checks and the vendored kernel all use these
-revisions, on Julia 1.10.12:
+The vendored files and the compiled checks from R use these revisions, on
+Julia 1.10.12:
 
 | Dependency | Version | Commit |
 | --- | --- | --- |
-| `BayesianRegressionModels`, `EpiRenewal` | `0.3.2`, `0.1.0` | `dcb356003a8ab846fefa77a1124ca111ebb5b0af` |
-| `ReactiveKernels` | `0.1.704` | `fbc66da9a453bd4165f08b5c5890e937013fa340` |
-| `ReactiveKernelsPPL` (own repository) | `0.1.411` | `3ab017e69e899b2ec08d5d3f9f1621325dfbe725` |
-| `StanBlocks` | `0.2.102` | `e8750dd23b1d5af5e97a75c89170a969493081cf` |
-| `Enzyme` | `0.13.223` | `0b1958ee91c595a01e94d7d53bb948f3726fc9ba` |
+| `BayesianRegressionModels` | `0.3.46` | `7766d49b2bc70d03e3108f7595cca553db657931` |
+| `ReactiveKernels` | `0.2.77` | `6685fc0cbc7f6432e2399caba7b6c2bafe50363d` |
+| `ReactiveKernelsPPL` (own repository) | `0.2.65` | `73f46e89edf2caa02ee3517c409a449d29ed5da6` |
+| `StanBlocks` | `0.2.112` | `c997aa5e879554ac0f606614db5f970e9d403037` |
+| `Enzyme` | `0.13.224` | `d1fdb960d1f4ac4ad3808fd49457834f0c05d4e8` |
 
-`check_jax_and_drc.jl all` last ran on BRM 0.3.0
-(`90eb261ed865e1aaf6a6177853ea8981d97fbdaf`) with the other revisions above and
-`CHECK_ENZYME=1`. It passed: JAX for infections, secondary and the two-zone
-model, the comparison with `primary.jl`, and the secondary `cpp_entry`.
+`EpiRenewal` comes from the BayesianRegressionModels checkout. The Stan checks
+in Julia and in WebAssembly ran with ReactiveKernels 0.2.65
+(`fbec36db4ea783d7c6fed670ae08b818b09bf7db`), which emits the same C++ and
+`kernel.c` byte for byte. Only the R bindings differ.
+
+[check_jax_and_drc.jl](check_jax_and_drc.jl) ran with `CHECK_ENZYME=1`: the
+two-zone model at these revisions, the rest with ReactiveKernels 0.2.65. JAX
+matched native Julia for infections, secondary and the two-zone model, and the
+secondary `cpp_entry` was emitted. These declarations use the plain renewal
+equation, so JAX has not run the depletion rule.
+
+Its comparison with `primary.jl` (`part2_bvn`) fails its gradient bound,
+although neither model's gradient is wrong: each agrees with central
+differences to 6e-9, and the values agree to 1.4e-14. The comparison needs the
+derivative of `delta_rt_1`, for which ReactiveKernels' `prepare_ad_pullback`
+returns zero in the Gaussian process's magnitude, up to at least 0.2.77.
+`prepare_ad` gives the right derivative. The check stays as it is, so that it
+passes once the pullback is right.
 
 BRM 0.3 reads `@brm` model code outside predictor formulas as Julia. One law
 per observation is written with dots, as in
@@ -140,7 +154,12 @@ with ReactiveKernels 0.1.704 adds `cov_by` and `k = 0`, which the default
 declaration needs. The declarations are written for BRM 0.3. BRM 0.3.7 adds
 the data entry that takes only the declaration's data and derives BRM's own
 inputs from it, such as the length of each parameter block and the Gaussian
-process's settings, which [emit_cpp.jl](emit_cpp.jl) uses.
+process's settings, which [emit_cpp.jl](emit_cpp.jl) uses. From
+ReactiveKernelsPPL 0.2.61 the data entry also prepares what submodels derive
+from data alone, such as the Gaussian process's basis. Before it, the
+gradient rebuilt them at every call, which made it 1.4 to 3.6 times as slow
+as the hand-written kernel's with a Gaussian process. The `infect` rule
+needs BRM 0.3.44.
 
 ### Standalone export environment
 
@@ -154,11 +173,11 @@ standalone ReactiveKernelsPPL package and StanBlocks, in that order.
 ```sh
 build=$(mktemp -d)
 bash inst/dev/rk/evidence/rkppl/setup.sh \
-  fbc66da9a453bd4165f08b5c5890e937013fa340 \
-  0b1958ee91c595a01e94d7d53bb948f3726fc9ba \
-  dcb356003a8ab846fefa77a1124ca111ebb5b0af \
-  3ab017e69e899b2ec08d5d3f9f1621325dfbe725 \
-  e8750dd23b1d5af5e97a75c89170a969493081cf "$build"
+  6685fc0cbc7f6432e2399caba7b6c2bafe50363d \
+  d1fdb960d1f4ac4ad3808fd49457834f0c05d4e8 \
+  7766d49b2bc70d03e3108f7595cca553db657931 \
+  73f46e89edf2caa02ee3517c409a449d29ed5da6 \
+  c997aa5e879554ac0f606614db5f970e9d403037 "$build"
 ```
 
 These are the [tested revisions](#tested-revisions). To skip the package precompile
@@ -220,33 +239,35 @@ directory. The script does not replace package files.
 The static gradients used a Linux x86_64 LLVM 21.1.8 Enzyme plugin built
 from `nsiccha/Enzyme` `105f4496` (`LLVMEnzyme-21.so`, SHA-256
 `ef2835de8c7a51034fbd5de8f2444b7cc618cc149c6e1e27efec6e674030d17c`) with
-ordinary static reverse mode. The portable C came from LLVM CBE
-`b1f67b811` through [export_c.sh](../rkppl/export_c.sh)'s `export.py` call, on
-Julia 1.10.12 and the [environment above](#standalone-export-environment).
+ordinary static reverse mode. The portable C came from LLVM CBE `a13fcf3b`
+with ReactiveKernels' patches (SHA-256 `b4bb4b80…`),
+through [export_c.sh](../rkppl/export_c.sh)'s `export.py` call, on Julia
+1.10.12 and the [environment above](#standalone-export-environment).
 
 | Output | One program | Three modes | 17 combinations |
 | --- | --- | --- | --- |
-| `epinow2.cpp` | 3,591,900 | 6,596,249 | 27,577,956 |
-| `kernel.c` | 18,227,583 | 27,351,190 | 77,917,589 |
-| `kernel.c` with `gzip -9n` | 1,534,317 | 2,203,475 | 6,354,517 |
-| `kernel.h` | 92,816 | 155,609 | 726,050 |
-| GCC 15.2.0 shared object | 1,466,168 | 2,334,976 | 4,798,296 |
-| Clang 21.1.8 shared object | 1,708,600 | 2,617,160 | 7,621,568 |
-| Wasm module (`--matvec loop`, wasi-sdk 34.0) | 1,173,946 | not built | 4,527,332 |
+| `epinow2.cpp` | 4,494,113 | 6,596,249 | 27,577,956 |
+| `kernel.c` | 13,603,641 | 27,351,190 | 77,917,589 |
+| `kernel.c` with `gzip -9n` | 1,265,110 | 2,203,475 | 6,354,517 |
+| `kernel.h` | 154,713 | 155,609 | 726,050 |
+| GCC 15.2.0 shared object | 1,509,176 | 2,334,976 | 4,798,296 |
+| Clang 21.1.8 shared object | 1,537,640 | 2,617,160 | 7,621,568 |
+| Wasm module (`--matvec loop`, wasi-sdk 34.0) | 1,123,392 | not built | 4,527,332 |
 
-Sizes are in bytes and every unit includes secondary. Only the one-program unit
-has the input entries. The three-mode unit takes
+Sizes are in bytes and every unit includes secondary. The one-program unit is
+the vendored one. Only it has the input entries and prepares the submodels'
+arrays once. The three-mode unit takes
 the GP from data and fixes the mode. It was built for its size only, from the
 declaration before `epinow2_sampled_generation_pmf` skipped absent delay
 samples. The 17-combination unit came from BRM 0.2.581 and ReactiveKernels
-0.1.697. The vendored kernel, from `primary.jl`, is 19,755,662 bytes and
-1,723,504 compressed, in a vignette-built source archive of 3.93 MB against
-CRAN's 5 MB limit. The archive with the one-program kernel has not been built.
+0.1.697. The kernel vendored before, from `primary.jl`, was 19,755,662 bytes
+and 1,723,504 compressed. [The package's notes](../../package/README.md) give
+the size of the source archive.
 
-Enzyme's log (`export/enzyme.log`) holds 11 `Mismatched activity` warnings.
+Enzyme's log (`export/enzyme.log`) holds 7 `Mismatched activity` warnings.
 Each is at a pointer that can refer to memory Enzyme takes as constant or empty,
-whose derivative it then assumes to be zero. The log of the unit before the
-input entries has the same 11. No warning shows whether that assumption holds,
+whose derivative it then assumes to be zero. No warning shows whether that
+assumption holds,
 so the evidence for the gradient is its agreement with Stan and with central
 differences at every group below. GCC and Clang compiled
 `kernel.c` under `-std=c11 -O2 -Wall -pedantic -Werror -fPIC` and linked it with
@@ -268,6 +289,28 @@ Rscript --vanilla "$evidence/brm/time_gradient.R" \
 
 `package/build_check.sh` writes the points file. Each library holds one
 commit's `src/rk_kernel.c` and `src/rk_bindings.c`.
+
+The vendored kernel against the hand-written one it replaces and against Stan,
+as the median of 41 paired rounds with a 95 % bootstrap interval, at a load of
+36 to 43 on 32 CPUs. Below 1 the vendored kernel is faster:
+
+| Configuration | Vendored / hand-written | Vendored / Stan |
+| --- | --- | --- |
+| `matern32` (the package's default) | 1.02 (1.00 to 1.07) | 0.94 (0.90 to 0.99) |
+| `no_gp` | 0.90 (0.86 to 0.96) | 0.69 (0.68 to 0.82) |
+| `backcalc_infections` | 0.90 (0.85 to 0.96) | 0.95 (0.87 to 1.00) |
+| `backcalc_none` | 0.90 (0.87 to 0.94) | 0.91 (0.88 to 0.97) |
+| `se` | 0.89 (0.83 to 0.92) | 0.90 (0.81 to 0.95) |
+| `backcalc_reports` | 0.79 (0.77 to 0.82) | 0.85 (0.76 to 0.90) |
+| `matern12` | 0.73 (0.68 to 0.77) | 0.77 (0.73 to 0.89) |
+| `periodic` | 0.72 (0.69 to 0.73) | 0.66 (0.64 to 0.70) |
+| `matern52` | 0.64 (0.62 to 0.71) | 0.81 (0.75 to 0.84) |
+
+This needs R bindings from ReactiveKernels 0.2.77 or later, which remember
+where a named list's inputs are. Earlier ones search the list's 203 names on
+every call: with the same kernel, they made `matern32` 1.28 times as slow as the
+hand-written kernel. A caller that alternates between lists with different
+names still pays for the search.
 
 ### Compiled checks
 
