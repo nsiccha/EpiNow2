@@ -61,10 +61,16 @@ equation, so JAX has not run the depletion rule.
 Its comparison with `primary.jl` (`part2_bvn`) fails its gradient bound,
 although neither model's gradient is wrong: each agrees with central
 differences to 6e-9, and the values agree to 1.4e-14. The comparison needs the
-derivative of `delta_rt_1`, for which ReactiveKernels' `prepare_ad_pullback`
-returns zero in the Gaussian process's magnitude, up to at least 0.2.77.
-`prepare_ad` gives the right derivative. The check stays as it is, so that it
-passes once the pullback is right.
+derivative of `delta_rt_1`, which `prepare_ad_pullback` returns as zero in the
+Gaussian process's magnitude. The cause is in the tested Enzyme revision: a
+parameter read behind a branch (`id > 0 ? params[id] : value`) and then used in
+a matrix product can lose its derivative. The check stays as it is, so that it
+passes once Enzyme is repaired.
+
+The same defect can affect an ordinary gradient, and the compiled models read
+their optional parameters this way. The comparison with Stan's gradient covers
+it: the groups estimate each optional parameter at least once, and the
+magnitude and lengthscale under every kernel.
 
 BRM 0.3 reads `@brm` model code outside predictor formulas as Julia. One law
 per observation is written with dots, as in
