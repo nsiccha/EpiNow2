@@ -36,6 +36,10 @@ test_that("compiled estimate_secondary matches Stan's density and gradient", {
   expect_matches_stan("estimate_secondary")
 })
 
+test_that("compiled estimate_truncation matches Stan's density and gradient", {
+  expect_matches_stan("estimate_truncation")
+})
+
 test_that("compiled models return their trajectories by name", {
   reference <- references$estimate_infections
   prepared <- .rk_prepare(reference$stan_data)

@@ -9,12 +9,23 @@
 # alone, so the comparison stays independent of the compiled code: R0 is the
 # first entry of Stan's `R`, whose derivatives come from a five-point
 # difference.
+# Each group also gains `model`, the model EpiNow2 assembled its data for.
 # Usage: Rscript program_points.R POINTS.rds OUTPUT.rds
 args <- commandArgs(trailingOnly = TRUE)
 stopifnot(length(args) == 2L)
 suppressPackageStartupMessages(library(EpiNow2))
 prepare <- getFromNamespace(".rk_prepare", "EpiNow2")
 models <- getFromNamespace("stanmodels", "EpiNow2")
+
+model_of <- function(stan_data) {
+  if (!is.null(stan_data$estimate_r)) {
+    "estimate_infections"
+  } else if (!is.null(stan_data$obs_sets)) {
+    "estimate_truncation"
+  } else {
+    "estimate_secondary"
+  }
+}
 
 # The positions of consecutive blocks of the given lengths.
 block_positions <- function(lengths) {
@@ -29,7 +40,8 @@ program_order <- function(s, inputs, infections) {
     delay_params = s$delay_params_length,
     delay_np_est_raw = s$delay_np_est_length
   )
-  week <- c(day_of_week_simplex = s$week_effect - 1L)
+  # The truncation model has no day-of-week effect.
+  week <- c(day_of_week_simplex = max(s$week_effect, 1L) - 1L)
   at <- block_positions(if (infections) {
     c(
       params = s$n_params_variable,
@@ -140,18 +152,16 @@ groups <- readRDS(args[[1]])
 for (name in names(groups)) {
   group <- groups[[name]]
   s <- group$stan_data
-  infections <- !is.null(s$estimate_r)
-  prepared <- if (infections) {
-    prepare(s, group$data$delay_params_sample)
-  } else {
-    prepare(s, model = "estimate_secondary")
-  }
+  model <- model_of(s)
+  infections <- model == "estimate_infections"
+  prepared <- prepare(s, as.numeric(group$data$delay_params_sample), model)
   map <- program_order(s, prepared$inputs, infections)
   evaluator <- if (infections && s$estimate_r == 1L) {
     rstan::sampling(models$estimate_infections,
       data = s, chains = 0, refresh = 0
     )
   }
+  groups[[name]]$model <- model
   groups[[name]]$points <- lapply(
     group$points, convert_point, map, s, evaluator
   )

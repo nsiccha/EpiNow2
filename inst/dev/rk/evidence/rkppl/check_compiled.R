@@ -35,8 +35,8 @@
 # Usage: Rscript check_compiled.R LIBRARY INPUTS.json NATIVE.json OUTPUT.json
 #   [PROGRAM]
 # LIBRARY is a shared library, or package:EpiNow2 for the entries of the
-# installed package. PROGRAM is epinow2 (the default), epinow2_secondary or a BRM class name
-# from programs.tsv. Use - for NATIVE.json to omit the native comparison.
+# installed package. PROGRAM is epinow2 (the default), epinow2_secondary,
+# epinow2_truncation or a BRM class name from programs.tsv. Use - for NATIVE.json to omit the native comparison.
 args <- commandArgs(trailingOnly = TRUE)
 program <- if (length(args) >= 5) args[[5]] else "epinow2"
 installed <- grepl("^package:", args[[1]])
@@ -80,7 +80,13 @@ scaled <- function(a, b) max(c(0, abs(a - b) / (1 + abs(b))))
 paths <- paste0(program, "_paths")
 combined <- has_entry(paths)
 secondary <- program == "epinow2_secondary"
-cuts <- if (secondary) "secondary" else c("R_adj", "gen_R", "infections", "r")
+cuts <- switch(program,
+  epinow2_secondary = "secondary",
+  epinow2_truncation = c(
+    "truncation_cmf", "trunc_obs", "recon_obs", "pointwise"
+  ),
+  c("R_adj", "gen_R", "infections", "r")
+)
 trajectories <- if (combined) {
   paths
 } else if (secondary) {
@@ -296,6 +302,12 @@ refusals <- c(refusals, switch(program,
     `cumulative not a flag` = list(cumulative = 2L),
     `predict not an integer` = list(predict = 1.5),
     `reporting delay out of range` = list(delay_id_reporting = 99L)
+  ),
+  epinow2_truncation = list(
+    `observed counts emptied` = list(cases = integer()),
+    `latest snapshot emptied` = list(latest_reports = numeric()),
+    `sigma not a parameter` = list(param_id_sigma = 99L),
+    `truncation delay out of range` = list(delay_id_truncation = 99L)
   )))
 refusal_count <- 0L
 if (length(groups) > 0 && isTRUE(groups[[1]]$mapped)) {
