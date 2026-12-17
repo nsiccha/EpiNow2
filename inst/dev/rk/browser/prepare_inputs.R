@@ -23,7 +23,7 @@ source(file.path(here, "prepare_common.R"))
 ns <- load_epinow2(source_dir)
 
 # The example of man/estimate_infections.Rd, unchanged.
-reported_cases <- example_confirmed[1:40]
+reported_cases <- EpiNow2::example_confirmed[1:40]
 captured <- capture(example_options(reported_cases))
 s <- captured$data
 
@@ -60,19 +60,19 @@ model <- if (file.exists(cached)) {
 }
 evaluator <- rstan::sampling(model, data = s, chains = 0, refresh = 0)
 
+week <- s$week_effect - 1L
 parameter_draws <- lapply(seq_len(draws), function(k) {
   set.seed(5000 + k)
   initial <- captured$init()
-  mapped <- .rk_stan_data(s, as.numeric(initial$delay_params))
   u <- as.numeric(rstan::unconstrain_pars(evaluator, initial))
-  stopifnot(length(u) == length(mapped$order))
   # Stan's own trajectories at the same values, for the page's check.
   # constrain_pars also evaluates generated quantities in this RStan API;
   # only transformed parameters are kept and no chain or sampler runs.
   set.seed(6000 + k)
   stan <- rstan::constrain_pars(evaluator, u)
   list(
-    q = u[mapped$order],
+    # The page's model has the day-of-week coordinates, Stan's last, first.
+    q = c(tail(u, week), head(u, length(u) - week)),
     delay_params_sample = as.numeric(initial$delay_params),
     stan = lapply(
       stan[c("R", "infections", "reports", "obs_reports")], as.numeric
@@ -106,13 +106,13 @@ result <- list(
   observed_days = observed_days,
   horizon = s$horizon,
   seeding_time = s$seeding_time,
-  inputs = mapped$data,
+  inputs = mapped,
   draws = parameter_draws
 )
 jsonlite::write_json(result, output,
   auto_unbox = TRUE, digits = I(17), na = "string", pretty = FALSE
 )
 cat(
-  "wrote", output, "with", draws, "draws of", length(mapped$order),
-  "parameters and", length(mapped$data), "inputs\n"
+  "wrote", output, "with", draws, "draws of",
+  length(parameter_draws[[1]]$q), "parameters and", length(mapped), "inputs\n"
 )

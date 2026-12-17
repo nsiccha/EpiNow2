@@ -1,9 +1,12 @@
-# Private interface to the compiled entries of the ReactiveKernelsPPL models
-# (src/rk_*, generated from inst/dev/rk/generated/primary.jl by
+# Private interface to the compiled entries of the @brm models (src/rk_*,
+# generated from inst/dev/rk/generated/brm_models.jl by
 # inst/dev/rk/package/vendor.sh). The input is the data list EpiNow2 assembles
 # for estimate_infections.stan or estimate_secondary.stan. This file only
-# validates it, renames fields and permutes unconstrained coordinates: the
-# transforms, every model equation and the gradient are in the generated code.
+# validates it and renames fields: the models' own data, the transforms, every
+# model equation and the gradient are in the generated code. Unconstrained
+# points are in the compiled programs' coordinates, which differ from Stan's:
+# the infections program samples the initial reproduction number where Stan
+# samples the mean of log R, and standardised weekly steps.
 
 # Stan data fields both models read under upstream's names: the delays, the
 # estimated parameters and the observation model.
@@ -81,14 +84,13 @@
   )
 }
 
-#' Map estimate_infections Stan data onto the compiled model's data
+#' Rename estimate_infections Stan data to the compiled entries' fields
 #'
 #' @param stan_data The list `create_stan_data()` returns for
 #'   `estimate_infections`.
 #' @param delay_params_sample Sampled delay parameters, empty when the delays
 #'   are estimated.
-#' @return A list: `data`, the model's data by name, and `order`, for each of
-#'   the model's unconstrained coordinates, its position in Stan's.
+#' @return The fields by name.
 #' @keywords internal
 #' @noRd
 .rk_stan_data <- function(stan_data, delay_params_sample = numeric()) {
@@ -98,10 +100,9 @@
     "gp_type", "nu", "w0", "stationary", "future_fixed", "fixed_from",
     "bp_n", "model_type", "likelihood", "obs_weight", "n_params_variable",
     "params_fixed_lookup", "params_variable_lookup", "params_value",
-    "delay_params_length", "delay_np_est_length", "n_init_priors", "cases",
-    "case_times", "breakpoints", "use_pop", "pop_floor", "future_time",
-    "backcalc_prior", "shifted_cases", "rt_half_window", "growth_method",
-    "delay_id_generation_time"
+    "n_init_priors", "cases", "case_times", "breakpoints", "use_pop",
+    "pop_floor", "future_time", "backcalc_prior", "shifted_cases",
+    "rt_half_window", "growth_method", "delay_id_generation_time"
   ), "estimate_infections")
   variable <- lookup$variable
   fixed <- lookup$fixed
@@ -159,23 +160,14 @@
       rt_meanlog = 0, rt_sdlog = 1
     ))
   }
-  # Stan declares the day-of-week simplex last; the model lays it out first.
-  # Every other coordinate keeps Stan's order.
-  n <- s$n_params_variable +
-    (if (gp) s$M * (if (s$gp_type == 1L) 2L else 1L) else 0L) +
-    2L * s$estimate_r + s$bp_n + as.integer(s$bp_n > 0L) +
-    s$delay_params_length + s$delay_np_est_length + s$week_effect - 1L
-  week <- n - s$week_effect + 1L + seq_len(s$week_effect - 1L)
-  order <- c(week, setdiff(seq_len(n), week))
-  list(data = data, order = as.integer(order))
+  data
 }
 
-#' Map estimate_secondary Stan data onto the compiled model's data
+#' Rename estimate_secondary Stan data to the compiled entries' fields
 #'
 #' @param stan_data The list `estimate_secondary()` assembles for
 #'   `estimate_secondary`.
-#' @return A list: `data`, the model's data by name, and `order`, for each of
-#'   the model's unconstrained coordinates, its position in Stan's.
+#' @return The fields by name.
 #' @keywords internal
 #' @noRd
 .rk_secondary_stan_data <- function(stan_data) {
@@ -187,14 +179,13 @@
   lookup <- .rk_parameters(s, c(
     "t", "obs", "obs_time", "primary", "burn_in", flags, "model_type",
     "likelihood", "n_params_variable", "params_fixed_lookup",
-    "params_variable_lookup", "params_value", "delay_params_length",
-    "delay_np_est_length"
+    "params_variable_lookup", "params_value"
   ), "estimate_secondary")
   # Upstream scores the observations after the burn-in at obs_time, with
   # weight 1 whatever obs_weight is.
   times <- s$burn_in + as.integer(s$obs_time)
   data <- lapply(s[.rk_shared_fields], as.vector)
-  data <- c(data, lapply(s[flags], function(x) x != 0), list(
+  c(data, lapply(s[flags], function(x) x != 0), list(
     primary = as.numeric(s$primary), obs = as.integer(s$obs),
     n_time = s$t, predict = s$t,
     cases = as.integer(s$obs[times]), case_times = times,
@@ -205,58 +196,51 @@
     reporting_overdispersion = lookup$fixed("reporting_overdispersion", 0.25),
     fraction_observed = lookup$fixed("fraction_observed", 1)
   ), .rk_delay_extension(s))
-  # Stan declares the delays, the day-of-week simplex, then the parameters;
-  # the model lays the simplex out first.
-  n <- s$delay_params_length + s$delay_np_est_length + s$week_effect - 1L +
-    s$n_params_variable
-  week <- s$delay_params_length + s$delay_np_est_length +
-    seq_len(s$week_effect - 1L)
-  order <- c(week, setdiff(seq_len(n), week))
-  list(data = data, order = as.integer(order))
+}
+
+#' Add named values to a list of inputs, replacing those of the same name
+#' @keywords internal
+#' @noRd
+.rk_join <- function(inputs, values) {
+  inputs[names(values)] <- values
+  inputs
 }
 
 #' Prepare the compiled model for one data set
 #'
-#' Maps the Stan data and runs the model's data entry once, so that no later
-#' call rebuilds data-only work.
+#' Renames the Stan data's fields and runs the model's two data entries once,
+#' so that no later call rebuilds data-only work: the first derives the model's
+#' own data from upstream's, the second what the density needs of them.
 #'
 #' @inheritParams .rk_stan_data
 #' @param model The Stan model the data are for: `"estimate_infections"` or
 #'   `"estimate_secondary"`.
 #' @return A list: `inputs`, every entry's inputs but the unconstrained point,
-#'   `order` (see `.rk_stan_data()`) and `model`.
+#'   and `model`.
 #' @keywords internal
 #' @noRd
 .rk_prepare <- function(stan_data, delay_params_sample = numeric(),
                         model = "estimate_infections") {
   program <- .rk_program(model)
-  mapped <- program$map(stan_data, delay_params_sample)
-  list(
-    inputs = c(mapped$data, program$data(mapped$data)),
-    order = mapped$order,
-    model = model
-  )
+  inputs <- program$map(stan_data, delay_params_sample)
+  inputs <- .rk_join(inputs, program$inputs(inputs))
+  list(inputs = .rk_join(inputs, program$data(inputs)), model = model)
 }
 
 #' The compiled program of one Stan model
 #'
 #' @inheritParams .rk_prepare
-#' @return A list: `map`, the Stan data mapping; `data`, `lp` and
-#'   `lp_gradient`, the data, density and gradient entries; and
-#'   `trajectories`, the trajectory entries by name.
+#' @return A list: `map`, the renaming of Stan's data; `inputs` and `data`, the
+#'   data entries; `lp` and `lp_gradient`, the density and its gradient; and
+#'   `paths`, the trajectories by name.
 #' @keywords internal
 #' @noRd
 .rk_program <- function(model) {
   switch(model,
     estimate_infections = list(
-      map = .rk_stan_data, data = .rk_epinow2_data, lp = .rk_epinow2_lp,
-      lp_gradient = .rk_epinow2_lp_gradient,
-      trajectories = list(
-        R = .rk_epinow2_R, infections = .rk_epinow2_infections,
-        reports = .rk_epinow2_reports, obs_reports = .rk_epinow2_obs_reports,
-        R_adj = .rk_epinow2_R_adj, gen_R = .rk_epinow2_gen_R,
-        r = .rk_epinow2_r
-      )
+      map = .rk_stan_data, inputs = .rk_epinow2_inputs,
+      data = .rk_epinow2_data, lp = .rk_epinow2_lp,
+      lp_gradient = .rk_epinow2_lp_gradient, paths = .rk_epinow2_paths
     ),
     estimate_secondary = list(
       map = function(stan_data, delay_params_sample) {
@@ -265,49 +249,48 @@
         }
         .rk_secondary_stan_data(stan_data)
       },
-      data = .rk_epinow2_secondary_data, lp = .rk_epinow2_secondary_lp,
+      inputs = .rk_epinow2_secondary_inputs,
+      data = .rk_epinow2_secondary_data,
+      lp = .rk_epinow2_secondary_lp,
       lp_gradient = .rk_epinow2_secondary_lp_gradient,
-      trajectories = list(secondary = .rk_epinow2_secondary)
+      # An entry of one value returns it without its name.
+      paths = function(inputs) {
+        list(secondary = .rk_epinow2_secondary_paths(inputs))
+      }
     ),
     stop("no compiled program for ", model)
   )
 }
 
-#' The prepared inputs at an unconstrained point in Stan's order
+#' The prepared inputs at an unconstrained point
 #' @keywords internal
 #' @noRd
-.rk_at <- function(prepared, upars) {
-  if (!is.numeric(upars) || length(upars) != length(prepared$order)) {
-    stop(
-      "upars must be a numeric vector of length ",
-      length(prepared$order)
-    )
+.rk_at <- function(prepared, unconstrained) {
+  if (!is.numeric(unconstrained)) {
+    stop("the unconstrained point must be a numeric vector")
   }
-  inputs <- prepared$inputs
-  inputs$unconstrained <- as.numeric(upars)[prepared$order]
-  inputs
+  .rk_join(
+    prepared$inputs, list(unconstrained = as.numeric(unconstrained))
+  )
 }
 
 #' Log density, and optionally its gradient, of the compiled model
 #'
 #' @param prepared The result of `.rk_prepare()`.
-#' @param upars Unconstrained parameters in the order of Stan's
-#'   `log_prob()`.
+#' @param unconstrained A point in the compiled program's coordinates.
 #' @param gradient Whether to return the gradient as well.
 #' @return The log density, or with `gradient = TRUE` a list of `value` and
-#'   `gradient`, the gradient in Stan's order.
+#'   `gradient`.
 #' @keywords internal
 #' @noRd
-.rk_log_prob <- function(prepared, upars, gradient = FALSE) {
+.rk_log_prob <- function(prepared, unconstrained, gradient = FALSE) {
   program <- .rk_program(prepared$model)
-  inputs <- .rk_at(prepared, upars)
+  inputs <- .rk_at(prepared, unconstrained)
   if (!gradient) {
     return(program$lp(inputs))
   }
   result <- program$lp_gradient(inputs)
-  out <- numeric(length(upars))
-  out[prepared$order] <- result$gradient$unconstrained
-  list(value = result$value, gradient = out)
+  list(value = result$value, gradient = result$gradient$unconstrained)
 }
 
 #' Trajectories of the compiled model at one point
@@ -319,98 +302,53 @@
 #' @return A named list of the trajectories.
 #' @keywords internal
 #' @noRd
-.rk_trajectories <- function(prepared, upars, which = NULL) {
-  entries <- .rk_program(prepared$model)$trajectories
+.rk_trajectories <- function(prepared, unconstrained, which = NULL) {
+  paths <- .rk_program(prepared$model)$paths(.rk_at(prepared, unconstrained))
   if (is.null(which)) {
-    which <- names(entries)
+    return(paths)
   }
-  unknown <- setdiff(which, names(entries))
+  unknown <- setdiff(which, names(paths))
   if (length(unknown) > 0) {
     stop(
       prepared$model, " has no trajectory ",
       paste(unknown, collapse = ", ")
     )
   }
-  inputs <- .rk_at(prepared, upars)
-  lapply(entries[which], function(entry) entry(inputs))
+  paths[which]
 }
 
 # Coordinate block names of the compiled estimate_infections program, in the
-# order coordinate_layout (inst/dev/rk/generated/daily.jl) returns them.
+# order of its unconstrained points (COORDINATE_BLOCKS in
+# inst/dev/rk/generated/daily.jl).
 .rk_coordinate_blocks <- c(
-  "day_of_week_simplex", "params", "eta", "R_mean",
-  "initial_infections", "bp_sd", "bp_effects", "delay_params",
-  "delay_np_est_raw"
+  "day_of_week_simplex", "delay_params_free", "delay_params_pos",
+  "delay_params_flat", "delay_params_bvn_z", "delay_np_est_raw", "params",
+  "R0", "initial_infections", "bp_sd", "gp_noise", "bp_raw"
 )
 
 # Fields that must agree between the source and destination days of a daily
-# carry (same checks as inst/dev/rk/evidence/daily/carry.jl).
+# carry (the same as inst/dev/rk/browser/daily_carry.mjs checks).
 .rk_carry_shared_fields <- c(
   "week_effect", "gp_on", "gp_type", "estimate_r", "gp_stationary",
   "gp_future_fixed", "seeding_time", "gp_fixed_from", "bp_prior_sd",
-  "params_lower", "params_upper", "delay_params_lower", "delay_np_est_alpha"
+  "rt_prior_lower", "rt_prior_upper", "params_lower", "params_upper",
+  "delay_params_lower", "delay_np_est_alpha"
 )
 
 #' Coordinate layout of a prepared compiled estimate_infections model
 #'
-#' Calls the compiled `coordinate_layout` kernel so callers read block sizes,
-#' names and coordinate order as data instead of hard-coding positions.
-#'
 #' @param prepared The result of `.rk_prepare()` for `"estimate_infections"`.
-#' @return A list with `blocks` (named integer vector of the nine block lengths
-#'   in RK order), `starts` (1-based start index of each non-empty block in RK
-#'   order, `NA_integer_` when empty), `rk_names` and `stan_names` (per-element
-#'   coordinate labels in RK and Stan orders), `order` (RK-to-Stan index map),
-#'   and `n` (total unconstrained dimension).
+#' @return A list with `blocks`, the named lengths of the coordinate blocks in
+#'   the program's order, and `n`, the number of coordinates.
 #' @keywords internal
 #' @noRd
 .rk_coordinate_layout <- function(prepared) {
   if (!identical(prepared$model, "estimate_infections")) {
     stop("coordinate layout is only defined for estimate_infections")
   }
-  d <- prepared$inputs
-  lengths <- as.integer(.rk_epinow2_coordinate_layout(list(
-    week_effect = d$week_effect,
-    n_params = length(d$params_lower),
-    gp_on = d$gp_on,
-    gp_type = d$gp_type,
-    gp_M = d$gp_M,
-    estimate_r = d$estimate_r,
-    bp_n = d$bp_n,
-    n_delay_params = length(d$delay_params_lower),
-    n_delay_np_est = length(d$delay_np_est_alpha)
-  )))
-  names(lengths) <- .rk_coordinate_blocks
-  n <- sum(lengths)
-  if (n != length(prepared$order)) {
-    stop(
-      "compiled coordinate layout length (", n, ") does not match ",
-      "prepared order (", length(prepared$order), ")"
-    )
-  }
-  ends <- cumsum(lengths)
-  starts <- ends - lengths + 1L
-  starts[lengths == 0L] <- NA_integer_
-  names(starts) <- .rk_coordinate_blocks
-  rk_names <- unlist(Map(function(block, k) {
-    if (k == 0L) {
-      character()
-    } else if (k == 1L) {
-      block
-    } else {
-      paste0(block, "[", seq_len(k), "]")
-    }
-  }, .rk_coordinate_blocks, lengths), use.names = FALSE)
-  stan_names <- character(n)
-  stan_names[prepared$order] <- rk_names
-  list(
-    blocks = lengths,
-    starts = starts,
-    rk_names = rk_names,
-    stan_names = stan_names,
-    order = prepared$order,
-    n = n
-  )
+  blocks <- as.integer(.rk_epinow2_coordinate_layout(prepared$inputs))
+  names(blocks) <- .rk_coordinate_blocks
+  list(blocks = blocks, n = sum(blocks))
 }
 
 #' Number of new coordinates added by carrying from one day to a later day
@@ -421,38 +359,37 @@
 #' @keywords internal
 #' @noRd
 .rk_daily_carry_n_new <- function(src, dst) {
-  a <- .rk_coordinate_layout(src)$blocks
-  b <- .rk_coordinate_layout(dst)$blocks
-  n_new <- (b[["eta"]] - a[["eta"]]) +
-    (b[["bp_sd"]] - a[["bp_sd"]]) +
-    (b[["bp_effects"]] - a[["bp_effects"]])
+  n_new <- .rk_coordinate_layout(dst)$n - .rk_coordinate_layout(src)$n
   if (n_new < 0L) {
     stop("destination day has fewer coordinates than source day")
   }
-  as.integer(n_new)
+  n_new
 }
 
 #' Carry an unconstrained draw from an earlier day's model to a later day's
 #'
-#' Executes the unit-Jacobian daily carry compiled from
-#' `inst/dev/rk/generated/daily.jl`: FFT basis rotation and prior draws for
-#' added coordinates (`daily_carry_rotation`), `R` evaluation on both days, and
-#' log-R re-centring (`daily_carry_recentre`). Accepts and returns unconstrained
-#' coordinates in Stan's order, matching `.rk_log_prob()`.
+#' Executes the daily carry compiled from `inst/dev/rk/generated/daily.jl`:
+#' FFT basis rotation and prior draws for added coordinates
+#' (`daily_carry_rotation`), `R` evaluation on both days, and log-R re-centring
+#' (`daily_carry_recentre`).
 #'
 #' @param src,dst Prepared `"estimate_infections"` models from `.rk_prepare()`.
-#' @param upars Unconstrained draw of `src` in Stan's coordinate order.
+#' @param unconstrained A draw of `src` in the program's coordinates.
 #' @param new_normals Optional standard normal vector of length
 #'   `.rk_daily_carry_n_new(src, dst)`; drawn via `stats::rnorm()` if `NULL`.
-#' @param lp_src Optional log density of `src` at `upars`; computed via
-#'   `.rk_log_prob(src, upars)` when `NULL`.
+#' @param lp_src Optional log density of `src` at `unconstrained`; computed via
+#'   `.rk_log_prob()` when `NULL`.
 #' @param max_terms Maximum Taylor terms for the matrix-free `exp(G)` rotation.
-#' @return A list with `upars` (carried point in Stan's order for `dst`),
-#'   `log_new` (log prior density of the added coordinates), `p0` (exact
-#'   proposal log density `lp_src + log_new`), `lp_src`, and `new_normals`.
+#' @return A list with `unconstrained` (the carried point of `dst`), `log_new`
+#'   (log prior density of the added coordinates), `log_jacobian` (of the
+#'   carry, zero unless the initial Rt prior is bounded), `p0` (exact proposal
+#'   log density `lp_src + log_new - log_jacobian`), `lp_src`, and
+#'   `new_normals`. When re-centring moves the initial Rt outside its prior's
+#'   bounds, where `dst` has no density, its coordinate, `log_jacobian` and
+#'   `p0` are `NaN`.
 #' @keywords internal
 #' @noRd
-.rk_daily_carry <- function(src, dst, upars, new_normals = NULL,
+.rk_daily_carry <- function(src, dst, unconstrained, new_normals = NULL,
                             lp_src = NULL, max_terms = 400L) {
   if (!identical(src$model, "estimate_infections") ||
     !identical(dst$model, "estimate_infections")) {
@@ -469,74 +406,44 @@
   if (is.null(new_normals)) {
     new_normals <- stats::rnorm(n_new)
   } else if (!is.numeric(new_normals) || length(new_normals) != n_new ||
-    any(!is.finite(new_normals))) {
+    !all(is.finite(new_normals))) {
     stop("new_normals must be a finite numeric vector of length ", n_new)
-  } else {
-    new_normals <- as.numeric(new_normals)
   }
-  src_inputs <- .rk_at(src, upars)
-  u_src <- src_inputs$unconstrained
-  rot <- .rk_epinow2_daily_carry_rotation(list(
-    unconstrained = u_src,
-    new_normals = new_normals,
-    week_effect = s$week_effect,
-    n_params = length(s$params_lower),
-    gp_on = s$gp_on,
-    gp_type = s$gp_type,
-    estimate_r = s$estimate_r,
-    gp_stationary = s$gp_stationary,
-    gp_future_fixed = s$gp_future_fixed,
-    seeding_time = s$seeding_time,
-    gp_fixed_from = s$gp_fixed_from,
-    n_delay_params = length(s$delay_params_lower),
-    n_delay_np_est = length(s$delay_np_est_alpha),
-    bp_prior_sd = s$bp_prior_sd,
+  if (is.null(lp_src)) {
+    lp_src <- .rk_log_prob(src, unconstrained)
+  } else if (!is.numeric(lp_src) || length(lp_src) != 1L ||
+    !is.finite(lp_src)) {
+    stop("lp_src must be a single finite number")
+  }
+  src_layout <- .rk_coordinate_layout(src)$blocks
+  dst_layout <- .rk_coordinate_layout(dst)$blocks
+  rotated <- .rk_epinow2_daily_carry_rotation(list(
+    unconstrained = as.numeric(unconstrained),
+    new_normals = as.numeric(new_normals),
+    src_layout = src_layout, dst_layout = dst_layout,
+    gp_on = s$gp_on, gp_type = s$gp_type, bp_prior_sd = s$bp_prior_sd,
     max_terms = as.integer(max_terms),
-    src_gp_M = s$gp_M,
-    src_gp_L = s$gp_L,
-    src_n_time = s$n_time,
-    src_n_centre = s$n_centre,
-    src_bp_n = s$bp_n,
-    dst_gp_M = d$gp_M,
-    dst_gp_L = d$gp_L,
-    dst_n_time = d$n_time,
-    dst_n_centre = d$n_centre,
-    dst_bp_n = d$bp_n
+    src_gp_dim = s$gp_dim, src_gp_L = s$gp_L,
+    dst_gp_dim = d$gp_dim, dst_gp_L = d$gp_L
   ))
-  if (any(is.nan(rot$carried)) || is.nan(rot$log_new)) {
+  if (anyNA(rotated$carried) || is.nan(rotated$log_new)) {
     stop(
       "daily carry failed: incompatible days, unsupported model ",
       "(periodic GP or estimate_r == 0), or rotation did not converge"
     )
   }
-  src_R <- .rk_epinow2_R(src_inputs)
-  dst_inputs <- d
-  dst_inputs$unconstrained <- rot$carried
-  dst_R <- .rk_epinow2_R(dst_inputs)
   recentred <- .rk_epinow2_daily_carry_recentre(list(
-    carried = rot$carried,
-    src_R = src_R,
-    dst_R = dst_R,
-    src_n_centre = s$n_centre,
-    week_effect = s$week_effect,
-    n_params = length(s$params_lower),
-    gp_on = s$gp_on,
-    gp_type = s$gp_type,
-    dst_gp_M = d$gp_M
+    carried = rotated$carried,
+    src_R = .rk_trajectories(src, unconstrained, "R")$R,
+    dst_R = .rk_trajectories(dst, rotated$carried, "R")$R,
+    src_n_centre = s$n_centre, dst_layout = dst_layout,
+    rt_prior_lower = s$rt_prior_lower, rt_prior_upper = s$rt_prior_upper
   ))
-  out_upars <- numeric(length(dst$order))
-  out_upars[dst$order] <- recentred
-  if (is.null(lp_src)) {
-    lp_src <- .rk_epinow2_lp(src_inputs)
-  } else if (!is.numeric(lp_src) || length(lp_src) != 1L || !is.finite(lp_src)) {
-    stop("lp_src must be a single finite number")
-  } else {
-    lp_src <- as.numeric(lp_src)
-  }
   list(
-    upars = out_upars,
-    log_new = rot$log_new,
-    p0 = lp_src + rot$log_new,
+    unconstrained = recentred$recentred,
+    log_new = rotated$log_new,
+    log_jacobian = recentred$log_jacobian,
+    p0 = lp_src + rotated$log_new - recentred$log_jacobian,
     lp_src = lp_src,
     new_normals = new_normals
   )

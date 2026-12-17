@@ -388,7 +388,9 @@ function run_infections_gate(groups; output_json = nothing,
 
                 cut_diffs = Dict{String,Float64}()
                 if cuts_q !== nothing
-                    vals = cuts_q(u)
+                    # This function is older than the query, whose rules it
+                    # could not call directly.
+                    vals = Base.invokelatest(cuts_q, u)
                     vals = length(cut_names) == 1 ? (vals,) : vals
                     for (k, cname) in enumerate(cut_names)
                         cd = cut_difference(vals[k], pt.cuts[cname])
@@ -432,7 +434,8 @@ function run_infections_gate(groups; output_json = nothing,
                 gradient_exception = group.gradient_exception,
                 value_exception = group.value_exception,
                 points = pt_records))
-            push!(compiled_rows, compiled_group(group, plan, old_to_program,
+            push!(compiled_rows, compiled_group(group, bd,
+                keys(entry_data(rk0; derived = false)), old_to_program,
                 cpoints))
             push!(native_rows, (; group.name, points = npoints))
         end

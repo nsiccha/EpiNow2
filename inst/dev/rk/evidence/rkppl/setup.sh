@@ -4,7 +4,7 @@
 # The @brm build needs the standalone package, EpiRenewal from the BRM
 # checkout and StanBlocks. Both use Enzyme and EnzymeCore from one dogfood
 # repair line (native reverse needs its repairs; rkppl-use §14), plus
-# SpecialFunctions (check_carry.jl and reuse/referee.jl), AbstractFFTs
+# SpecialFunctions (reuse/referee.jl), AbstractFFTs
 # (daily.jl), ADTypes (the AD backend), JSON (reference points and results),
 # and BayesianRegressionModels, whose censored_pmf and StatisticalPreparation
 # helpers give the parametric delay PMFs, GP basis and spectral weights.
@@ -95,7 +95,7 @@ if sys.argv[2] == "brm":
     pins = {
         "Distributions": "7beed552589bfb593038b1055827724695c3b492",
         "SpecialFunctions": "51941d72276a8838a56c43b2cbe07df9faa1c6d4",
-        "StatsFuns": "794db63ef2237f09ab561ca7c525617dbbe70134",
+        "StatsFuns": "12e056b8a3c84f77bd773361f986d5dad3dcc1ab",
     }
     sources = tomllib.loads(s).get("sources", {})
     for name, rev in pins.items():

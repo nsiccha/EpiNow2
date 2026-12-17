@@ -31,7 +31,7 @@ for (name in names(groups)) {
   g <- groups[[name]]
   s <- g$stan_data
   if (g$program == "epinow2") {
-    data <- .rk_stan_data(s)$data
+    data <- .rk_stan_data(s)
     data$n_centre <- data$n_time
     data$any_accumulate <- FALSE
     data$initial_as_scale <- as.logical(g$initial_as_scale)
@@ -42,7 +42,7 @@ for (name in names(groups)) {
     )
     outputs <- c("infections", "reports", "r")
   } else {
-    data <- .rk_secondary_stan_data(s)$data
+    data <- .rk_secondary_stan_data(s)
     data$predict <- s$t - g$horizon + 1L
     data$any_accumulate <- FALSE
     given <- function(d) list(

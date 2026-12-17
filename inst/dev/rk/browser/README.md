@@ -154,6 +154,18 @@ table view lists every value for either initial draws or the posterior fit.
       out;
     - the cumulative and gap conservation of `epinow2_obs`;
     - the formatting of `prepareInputs`.
+- `daily_carry.mjs`, `epinow2_daily.wasm`, `epinow2_daily.bindings.mjs`,
+  `build_daily_wasm.{jl,sh}`, `daily_cases.R` and `test_daily_wasm.mjs` carry
+  yesterday's draws into today's model ([its notes](
+  ../evidence/daily/README.md)). Their draws are points of the `@brm`
+  declaration's program, not of the `@rkppl` one the fit below still runs.
+  - `build_daily_wasm.sh ENV RK_DIR PLUGIN WASI_SDK BOOST_INCLUDE WORK_DIR`
+    emits the same entries as the R package
+    (`../package/daily_entries.jl`) and records their sources in
+    `epinow2_daily.build.json`.
+  - `Rscript daily_cases.R results/daily_cases.json` records carries from the
+    installed package, and `node test_daily_wasm.mjs` repeats them in
+    WebAssembly.
 - `emit_fit_wasm.jl` and `build_fit_wasm.sh` emit and compile one
   self-contained wasm32 module (`epinow2.wasm`, 0 imports) directly from
   `../generated/primary.jl` using only upstream tools:

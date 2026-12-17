@@ -25,8 +25,7 @@ writeLines(c(
 ), out)
 for (name in names(groups)) {
   s <- groups[[name]]$stan_data
-  mapped <- .rk_secondary_stan_data(s)
-  data <- mapped$data
+  data <- .rk_secondary_stan_data(s)
   stan_names <- c(
     rep("delay_params", s$delay_params_length),
     rep("delay_np_est_raw", s$delay_np_est_length),

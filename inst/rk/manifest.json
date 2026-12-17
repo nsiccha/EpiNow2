@@ -1,9 +1,12 @@
 {
   "input": "${input_dir}/epinow2.cpp",
-  "input_sha256": "bcf22c68e7145e006d9642876e4279bc2c85eae6f929113b269901e5198b0822",
+  "input_sha256": "7e6861c66bcda1eecafb4006e0a5e9e3e7db091d0a7fafbf212782dcdc440c16",
   "enzyme_plugin": "${enzyme_plugin_dir}/LLVMEnzyme-21.so",
-  "enzyme_plugin_sha256": "9f20d0a8eee92335596ed6a3f1154241a6d154a19b2c5c40bb8b8528269d1854",
-  "enzyme_options": [],
+  "enzyme_plugin_sha256": "ef2835de8c7a51034fbd5de8f2444b7cc618cc149c6e1e27efec6e674030d17c",
+  "enzyme_options": [
+    "-enzyme-pool-allocations=caller"
+  ],
+  "matvec_backend": "loop",
   "isystem": [
     "${BH}"
   ],
@@ -26,7 +29,7 @@
     "cbe": {
       "program": "${cbe_dir}/llvm-cbe",
       "path": "${cbe_dir}/llvm-cbe",
-      "sha256": "fae67893dc4e6e143620195c6c83ba2dd9b9a9a50b2e7d16f9da9156c4bb6c48"
+      "sha256": "b4bb4b809515500e8f8c1af9b27a4f122c5ee24dbc5b5be47d8d6fa7677ee09b"
     }
   },
   "commands": [
@@ -39,6 +42,8 @@
       "-fno-unroll-loops",
       "-fno-builtin-fmax",
       "-fno-builtin-fmin",
+      "-DRK_CPP_MATVEC_LOOP",
+      "-DRK_CPP_ENZYME_POOL",
       "-ivfsoverlay",
       "${export}/include-overlay.json",
       "-isystem",
@@ -67,6 +72,7 @@
     [
       "${clang_dir}/opt",
       "-load-pass-plugin=${enzyme_plugin_dir}/LLVMEnzyme-21.so",
+      "-enzyme-pool-allocations=caller",
       "-passes=preserve-nvvm,enzyme,preserve-nvvm-end",
       "-S",
       "primal.ll",
@@ -96,12 +102,12 @@
     "${export}"
   ],
   "artifacts": {
-    "translation-unit.ii": "b5d43b38c7aeb0119cacaf881290db78f23ee7fd9243af133214530677115fec",
-    "primal.ll": "88cd296b587ad888d66d134d816055dbf210c82474fa5751ededfcd041fce732",
-    "enzyme.ll": "3af62b8989c88c466c1e21843692fb1f729377a2d5ed3a91120880d5bec68b68",
-    "optimized.ll": "94e8ac9114657a1076dc601aa4fcb079a96a86049db304dd2397994904ccabba",
-    "kernel.c": "a03a13d010d1d37916d2269fd19a3e5c17084e6501cbd500d3a4972b53ecaeb1",
-    "kernel.h": "f856a79eb66a3cc6864ff7909df36e023950579be344c6cf9cd7042b0487eff2"
+    "translation-unit.ii": "bc3ffea8a216967ae5397bfa386767ddbf3d1299a2165b0ff84b679dfb68a063",
+    "primal.ll": "d96ef186d30739be816d74cad250f6166a03d73052af52dd95d1854f2be8dedd",
+    "enzyme.ll": "226a2cbb66d9300dc5afd03c40b2ca0e717ee92c9329aa145d2312449d918d4e",
+    "optimized.ll": "849d45b755f9514764ca6e72a23eeedaff4c4330dce79ed9c40ecb34464f1e28",
+    "kernel.c": "2bde1ffaca3988ed91a019c31a693fcb51e16c1959e4425be1c050a9d83d83c0",
+    "kernel.h": "9fb7ac60b252d268385eb09a1b0dab6a4fcde9c966315429a6048e1dff5ab8d8"
   },
   "acceptance": "Source export only; numerical, error, ABI and platform checks are separate."
 }

@@ -2,9 +2,9 @@
 // entries epinow2_coordinate_layout, epinow2_daily_carry_rotation, epinow2_daily_carry_recentre, for a wasm32 module linked with the C export shim
 // generated with them.
 export const entries = {
-  ["epinow2_coordinate_layout"]: { inputs: [["week_effect", "i64", false], ["n_params", "i64", false], ["gp_on", "bool", false], ["gp_type", "i64", false], ["gp_M", "i64", false], ["estimate_r", "i64", false], ["bp_n", "i64", false], ["n_delay_params", "i64", false], ["n_delay_np_est", "i64", false]], result: "i64", vector: true, gradient: [] },
-  ["epinow2_daily_carry_rotation"]: { record: { inputs: { tuple: false, fields: [["unconstrained", { kind: "f64", at: 0, dims: 1 }], ["new_normals", { kind: "f64", at: 16, dims: 1 }], ["week_effect", { kind: "i64", at: 32 }], ["n_params", { kind: "i64", at: 40 }], ["gp_on", { kind: "bool", at: 48 }], ["gp_type", { kind: "i64", at: 56 }], ["estimate_r", { kind: "i64", at: 64 }], ["gp_stationary", { kind: "bool", at: 72 }], ["gp_future_fixed", { kind: "bool", at: 73 }], ["seeding_time", { kind: "i64", at: 80 }], ["gp_fixed_from", { kind: "i64", at: 88 }], ["n_delay_params", { kind: "i64", at: 96 }], ["n_delay_np_est", { kind: "i64", at: 104 }], ["bp_prior_sd", { kind: "f64", at: 112 }], ["max_terms", { kind: "i64", at: 120 }], ["src_gp_M", { kind: "i64", at: 128 }], ["src_gp_L", { kind: "f64", at: 136 }], ["src_n_time", { kind: "i64", at: 144 }], ["src_n_centre", { kind: "i64", at: 152 }], ["src_bp_n", { kind: "i64", at: 160 }], ["dst_gp_M", { kind: "i64", at: 168 }], ["dst_gp_L", { kind: "f64", at: 176 }], ["dst_n_time", { kind: "i64", at: 184 }], ["dst_n_centre", { kind: "i64", at: 192 }], ["dst_bp_n", { kind: "i64", at: 200 }]] }, outputs: { tuple: false, fields: [["carried", { kind: "f64", at: 0, dims: 1 }], ["log_new", { kind: "f64", at: 24 }]] }, sizes: [208, 32] }, gradient: [] },
-  ["epinow2_daily_carry_recentre"]: { inputs: [["carried", "f64", true], ["src_R", "f64", true], ["dst_R", "f64", true], ["src_n_centre", "i64", false], ["week_effect", "i64", false], ["n_params", "i64", false], ["gp_on", "bool", false], ["gp_type", "i64", false], ["dst_gp_M", "i64", false]], result: "f64", vector: true, gradient: [] },
+  ["epinow2_coordinate_layout"]: { inputs: [["week_effect", "i64", false], ["delay_params_free_length", "i64", false], ["delay_params_pos_length", "i64", false], ["delay_params_flat_length", "i64", false], ["delay_params_bvn_z_length", "i64", false], ["delay_np_est_raw_length", "i64", false], ["params_length", "i64", false], ["n_rt", "i64", false], ["n_bp_sd", "i64", false], ["bp_n", "i64", false], ["gp_on", "bool", false], ["gp_type", "i64", false], ["gp_M", "i64", false]], result: "i64", vector: true, gradient: [] },
+  ["epinow2_daily_carry_rotation"]: { record: { inputs: { tuple: false, fields: [["unconstrained", { kind: "f64", at: 0, dims: 1 }], ["new_normals", { kind: "f64", at: 16, dims: 1 }], ["src_layout", { kind: "i64", at: 32, dims: 1 }], ["dst_layout", { kind: "i64", at: 48, dims: 1 }], ["gp_on", { kind: "bool", at: 64 }], ["gp_type", { kind: "i64", at: 72 }], ["bp_prior_sd", { kind: "f64", at: 80 }], ["max_terms", { kind: "i64", at: 88 }], ["src_gp_dim", { kind: "i64", at: 96 }], ["src_gp_L", { kind: "f64", at: 104 }], ["dst_gp_dim", { kind: "i64", at: 112 }], ["dst_gp_L", { kind: "f64", at: 120 }]] }, outputs: { tuple: false, fields: [["carried", { kind: "f64", at: 0, dims: 1 }], ["log_new", { kind: "f64", at: 24 }]] }, sizes: [128, 32] }, gradient: [] },
+  ["epinow2_daily_carry_recentre"]: { record: { inputs: { tuple: false, fields: [["carried", { kind: "f64", at: 0, dims: 1 }], ["src_R", { kind: "f64", at: 16, dims: 1 }], ["dst_R", { kind: "f64", at: 32, dims: 1 }], ["src_n_centre", { kind: "i64", at: 48 }], ["dst_layout", { kind: "i64", at: 56, dims: 1 }], ["rt_prior_lower", { kind: "f64", at: 72 }], ["rt_prior_upper", { kind: "f64", at: 80 }]] }, outputs: { tuple: false, fields: [["recentred", { kind: "f64", at: 0, dims: 1 }], ["log_jacobian", { kind: "f64", at: 24 }]] }, sizes: [88, 32] }, gradient: [] },
 };
 const STATUS = ["success", "input shape", "length", "bounds", "domain", "allocation", "output capacity", "inexact conversion", "integer overflow", "ODE solve failure", "authored error"];
 const SIZE = { f64: 8, f32: 4, i64: 8, i32: 4, u64: 8, u32: 4, bool: 1 };
@@ -98,12 +98,31 @@ function extent(value, port, entry) {
   return n;
 }
 
-// Copy `n` elements of a vector input into a fresh buffer (none if empty).
+// The type name of a typed array, read from the array's own internal slot (so
+// an array from another realm is one and a proxy or look-alike is not), or
+// undefined for any other value.
+const typedArrayName = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Int8Array.prototype), Symbol.toStringTag).get;
+const NUMBER_ARRAYS = ['Float64Array', 'Float32Array', 'Float16Array', 'Int8Array', 'Uint8Array', 'Uint8ClampedArray',
+  'Int16Array', 'Uint16Array', 'Int32Array', 'Uint32Array'];
+// For each kind, the typed arrays every element of which `element` accepts
+// unchanged, and which `set` converts as assigning the elements one by one
+// would: `store` copies them in one step.
+const WHOLE = {
+  f64: new Set(NUMBER_ARRAYS), f32: new Set(NUMBER_ARRAYS),
+  i64: new Set(['BigInt64Array']), u64: new Set(['BigUint64Array']),
+  i32: new Set(['Int8Array', 'Uint8Array', 'Uint8ClampedArray', 'Int16Array', 'Uint16Array', 'Int32Array']),
+  u32: new Set(['Uint8Array', 'Uint8ClampedArray', 'Uint16Array', 'Uint32Array']),
+  bool: new Set(),
+};
+
+// Copy `n` elements of a vector input into a fresh buffer (none if empty): a
+// typed array of `WHOLE[kind]` in one step, anything else element by element.
 function store(ex, alloc, kind, value, n, port, entry) {
   if (!n) return 0;
   const ptr = alloc(n * SIZE[kind]);
   const target = view(ex, kind, ptr, n);
-  for (let j = 0; j < n; j++) target[j] = element(kind, value[j], port, entry);
+  if (WHOLE[kind].has(typedArrayName.call(value)) && value.length === n) target.set(value);
+  else for (let j = 0; j < n; j++) target[j] = element(kind, value[j], port, entry);
   return ptr;
 }
 
@@ -129,6 +148,21 @@ const ACCESS = {
 
 // Convert an input of record layout `node`, copying its arrays into fresh
 // buffers; its scalar fields are queued in `writes` as [kind, offset, value].
+function storeElements(ex, alloc, node, value, n, path, entry) {
+  if (!node.element) return store(ex, alloc, node.kind, value, n, path, entry);
+  if (!n) return 0;
+  const ptr = alloc(n * node.stride);
+  new Uint8Array(ex.memory.buffer, ptr, n * node.stride).fill(0);
+  for (let i = 0; i < n; ++i) {
+    const writes = [];
+    gather(ex, alloc, node.element, value[i], `${path}[${i + 1}]`, entry, writes);
+    // Recursive allocation can grow WebAssembly memory: reacquire the view.
+    const memory = new DataView(ex.memory.buffer);
+    for (const [kind, at, x] of writes) memory[ACCESS[kind][1]](ptr + i * node.stride + at, x, true);
+  }
+  return ptr;
+}
+
 function gather(ex, alloc, node, value, path, entry, writes) {
   if (node.fields) {
     node.fields.forEach(([key, child], k) =>
@@ -141,7 +175,7 @@ function gather(ex, alloc, node, value, path, entry, writes) {
   }
   if (node.dims === 1) {
     const n = extent(value, path, entry);
-    writes.push(['ptr', node.at, store(ex, alloc, node.kind, value, n, path, entry)], ['i64', node.at + 8, BigInt(n)]);
+    writes.push(['ptr', node.at, storeElements(ex, alloc, node, value, n, path, entry)], ['i64', node.at + 8, BigInt(n)]);
     return;
   }
   if (value === null || typeof value !== 'object')
@@ -156,25 +190,25 @@ function gather(ex, alloc, node, value, path, entry, writes) {
   const n = extent(value.data, `${path}.data`, entry);
   if (n !== dims[0] * dims[1])
     throw new RangeError(`${entry}: input '${path}' holds ${n} elements, not ${dims[0]} x ${dims[1]}`);
-  writes.push(['ptr', node.at, store(ex, alloc, node.kind, value.data, n, path, entry)],
+  writes.push(['ptr', node.at, storeElements(ex, alloc, node, value.data, n, path, entry)],
     ['i64', node.at + 8, BigInt(dims[0])], ['i64', node.at + 16, BigInt(dims[1])]);
 }
 
 // The arrays of an output layout, depth first.
 function arrays(node, list = []) {
   if (node.fields) for (const [, child] of node.fields) arrays(child, list);
-  else if (node.dims) list.push(node);
+  else if (node.dims) list.push(node, ...(node.pools ?? []));
   return list;
 }
 
 // The value of output layout `node` in the record at `base`: a named tuple is
 // an object, a tuple an array and a matrix `{ data, rows, cols }`; arrays are copied out.
-function emit(ex, memory, node, base) {
+function emit(ex, memory, node, base, descriptor = false) {
   if (node.fields) {
-    if (node.tuple) return node.fields.map(([, child]) => emit(ex, memory, child, base));
+    if (node.tuple) return node.fields.map(([, child]) => emit(ex, memory, child, base, descriptor));
     const out = {};
     for (const [key, child] of node.fields)
-      Object.defineProperty(out, key, { value: emit(ex, memory, child, base), enumerable: true, writable: true, configurable: true });
+      Object.defineProperty(out, key, { value: emit(ex, memory, child, base, descriptor), enumerable: true, writable: true, configurable: true });
     return out;
   }
   const at = base + node.at;
@@ -183,9 +217,15 @@ function emit(ex, memory, node, base) {
     return node.kind === 'bool' ? x !== 0 : x;
   }
   const ptr = memory.getUint32(at, true);
-  if (node.dims === 1) return result(node.kind, view(ex, node.kind, ptr, Number(memory.getBigInt64(at + 16, true))));
-  const rows = Number(memory.getBigInt64(at + 16, true)), cols = Number(memory.getBigInt64(at + 24, true));
-  return { data: result(node.kind, view(ex, node.kind, ptr, rows * cols)), rows, cols };
+  // Only caller-supplied buffers carry a capacity. Elements point into
+  // those buffers through the same read-only descriptors as on input.
+  const shape = at + (descriptor ? 8 : 16);
+  const rows = Number(memory.getBigInt64(shape, true));
+  const cols = node.dims === 1 ? 1 : Number(memory.getBigInt64(shape + 8, true));
+  const data = node.element
+    ? Array.from({ length: rows * cols }, (_, i) => emit(ex, memory, node.element, ptr + i * node.stride, true))
+    : result(node.kind, view(ex, node.kind, ptr, rows * cols));
+  return node.dims === 1 ? data : { data, rows, cols };
 }
 
 // A record-ABI call. Its array results are written into buffers of the sizes
@@ -214,7 +254,7 @@ function record(ex, name, entry, inputs, state) {
     const input = fill(ex, alloc, name, entry, inputs);
     const output = alloc(outputSize);
     const prepare = (sizes) => {
-      const buffers = sizes ? state.arrays.map((node, j) => alloc(Math.max(1, sizes[j]) * SIZE[node.kind])) : [];
+      const buffers = sizes ? state.arrays.map((node, j) => alloc(Math.max(1, sizes[j]) * (node.stride ?? SIZE[node.kind]))) : [];
       new Uint8Array(ex.memory.buffer, output, outputSize).fill(0);
       const m = new DataView(ex.memory.buffer);
       buffers.forEach((ptr, j) => {

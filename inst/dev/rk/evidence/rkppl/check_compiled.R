@@ -34,11 +34,17 @@
 #
 # Usage: Rscript check_compiled.R LIBRARY INPUTS.json NATIVE.json OUTPUT.json
 #   [PROGRAM]
-# PROGRAM is epinow2 (the default), epinow2_secondary or a BRM class name
+# LIBRARY is a shared library, or package:EpiNow2 for the entries of the
+# installed package. PROGRAM is epinow2 (the default), epinow2_secondary or a BRM class name
 # from programs.tsv. Use - for NATIVE.json to omit the native comparison.
 args <- commandArgs(trailingOnly = TRUE)
 program <- if (length(args) >= 5) args[[5]] else "epinow2"
-dll <- dyn.load(normalizePath(args[[1]]))
+installed <- grepl("^package:", args[[1]])
+if (installed) {
+  entries <- asNamespace(sub("^package:", "", args[[1]]))
+} else {
+  dll <- dyn.load(normalizePath(args[[1]]))
+}
 groups <- jsonlite::fromJSON(args[[2]], simplifyVector = FALSE)
 native <- if (args[[3]] == "-") {
   list()
@@ -56,11 +62,15 @@ number <- function(x) {
   as.numeric(x)
 }
 call_entry <- function(name, inputs) {
+  if (installed) return(get(paste0(".rk_", name), entries)(inputs))
   .Call(paste0("rk_r_", name), inputs, PACKAGE = dll[["name"]])
 }
+has_entry <- function(name) {
+  if (installed) return(exists(paste0(".rk_", name), entries))
+  is.loaded(paste0("rk_r_", name), PACKAGE = dll[["name"]])
+}
 lp <- paste0(program, "_lp")
-has_gradient <- is.loaded(paste0("rk_r_", lp, "_gradient"),
-                          PACKAGE = dll[["name"]])
+has_gradient <- has_entry(paste0(lp, "_gradient"))
 cat("gradient entry:", has_gradient, "\n")
 same_bits <- function(a, b) identical(serialize(a, NULL), serialize(b, NULL))
 scaled <- function(a, b) max(c(0, abs(a - b) / (1 + abs(b))))
@@ -68,7 +78,7 @@ scaled <- function(a, b) max(c(0, abs(a - b) / (1 + abs(b))))
 # BRM emits one trajectory entry per class. The generated binding returns
 # a vector for a single output and a named list for multiple outputs.
 paths <- paste0(program, "_paths")
-combined <- is.loaded(paste0("rk_r_", paths), PACKAGE = dll[["name"]])
+combined <- has_entry(paths)
 secondary <- program == "epinow2_secondary"
 cuts <- if (secondary) "secondary" else c("R_adj", "gen_R", "infections", "r")
 trajectories <- if (combined) {
@@ -81,12 +91,26 @@ trajectories <- if (combined) {
   stop("unknown program ", program)
 }
 
-prepare_inputs <- function(data) {
-  derived <- call_entry(paste0(program, "_data"), data)
-  if (combined && secondary) {
-    derived <- list(params_lower = derived)
+# The inputs as the package derives them: from upstream's fields by the
+# compiled input entry, equal to those the points record.
+derives <- has_entry(paste0(program, "_inputs"))
+cat("input entry:", derives, "\n")
+read_data <- function(group) {
+  data <- lapply(group$data, number)
+  if (!derives) return(data)
+  upstream <- lapply(group$upstream, number)
+  derived <- call_entry(paste0(program, "_inputs"), upstream)
+  made <- c(derived, upstream[setdiff(names(upstream), names(derived))])
+  for (name in names(data)) {
+    identical(as.numeric(made[[name]]), as.numeric(data[[name]])) &&
+      identical(dim(made[[name]]), dim(data[[name]])) ||
+      fail(group$name, "derived input", name)
   }
-  c(data, derived)
+  made[names(data)]
+}
+
+prepare_inputs <- function(data) {
+  c(data, call_entry(paste0(program, "_data"), data))
 }
 
 worst <- list()
@@ -210,8 +234,7 @@ check_group <- function(group) {
     return(invisible())
   }
   started <- Sys.time()
-  data <- lapply(group$data, number)
-  inputs <- prepare_inputs(data)
+  inputs <- prepare_inputs(read_data(group))
   map_old <- unlist(group$old_to_program)
   offsets <- numeric()
   points <- list()
@@ -316,6 +339,20 @@ if (length(groups) > 0 && isTRUE(groups[[1]]$mapped)) {
   }
   refused("a data field removed", paste0(program, "_data"),
           function() call_entry(paste0(program, "_data"), data[-1]))
+  if (derives) {
+    upstream <- lapply(group$upstream, number)
+    # One bound too many is malformed even without estimated parameters.
+    changes <- list(prior_dist = 5, delay_np_pmf_groups = numeric(),
+                    params_upper = c(upstream$params_upper, 1),
+                    delay_weight = NULL)
+    for (field in names(changes)) {
+      bad <- upstream
+      bad[field] <- changes[field]
+      if (is.null(changes[[field]])) bad[[field]] <- NULL
+      refused(paste("upstream", field), paste0(program, "_inputs"),
+              function() call_entry(paste0(program, "_inputs"), bad))
+    }
+  }
 }
 cat("refusals checked:", refusal_count, "\n")
 str(worst)

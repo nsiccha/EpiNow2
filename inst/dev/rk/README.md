@@ -1,30 +1,30 @@
 # Compiled EpiNow2 models
 
-The package builds both `epinow2` and `epinow2_secondary` from the
-ReactiveKernelsPPL programs in [primary.jl](generated/primary.jl).
-Composable `@brm` declarations for both `estimate_infections` and
-`estimate_secondary` on `BayesianRegressionModels.jl`'s RK backend (`RKBRMI`)
-and its `EpiRenewal` epi layer now live alongside it in
-[brm_models.jl](generated/brm_models.jl), with [full parity, JAX, and C++
-evidence](evidence/brm/README.md) (118/118 infections + 20/20 secondary Stan
-reference groups, Form-2 BVN parity vs `primary.jl`, standalone Python/JAX
-including 2-zone pooled DRC, and `estimate_secondary` `cpp_entry`). The
-[package build](package/README.md) records the source and checks for
-`src/rk_kernel.c`.
+The package ships compiled densities, gradients, data preparation and
+trajectories for `estimate_infections()` (`epinow2`) and
+`estimate_secondary()` (`epinow2_secondary`). Both are generated from the
+`@brm` declarations in [brm_models.jl](generated/brm_models.jl), which run on
+BayesianRegressionModels' ReactiveKernels backend. One declaration covers every
+data set: sizes, the Gaussian process and the choice between the renewal
+equation and back-calculation are run-time inputs.
 
-`primary.jl` covers the primary infection model, including its delay,
-observation, population, back-calculation and Gaussian process components.
-Its [check against Stan](evidence/rkppl/README.md) covers the program
-natively and compiled, with its static-Enzyme gradient. Another `@rkppl`
-program with its own priors [reuses its kernels](reuse/README.md) by
-including the file into a module. The
-[package integration](package/README.md) vendors the program's compiled
-density, gradient, data entry and trajectories into EpiNow2's own package.
-The NB2 generator and the depletion check still read the hand-written kernel
-`primary_rt_delay`, so they regenerate only from `dd5fd4a1` until they move
-to the program's C++. Static Enzyme differentiates the program, applying the
-derivative rules ReactiveKernels registers for six functions. Sizes
-and numerical settings remain runtime inputs. Validation uses fixed points,
+- [The declarations' notes](evidence/brm/README.md) record their checks
+  against Stan on 118 infection and 20 secondary reference groups, in Julia,
+  in compiled C and in WebAssembly.
+- [The package notes](package/README.md) describe how `src/rk_kernel.c` is
+  generated and how the installed package is checked.
+- [The daily update](evidence/daily/README.md) carries yesterday's draws into
+  today's model.
+
+[primary.jl](generated/primary.jl) holds the earlier ReactiveKernelsPPL
+programs of the same models. The [browser page](browser/README.md)'s fit still
+runs on them, and their [check against Stan](evidence/rkppl/README.md) and
+their [reuse in another program](reuse/README.md) are kept with them. The NB2
+generator and the depletion check read a still earlier hand-written kernel, so
+they regenerate only from `dd5fd4a1`.
+
+Static Enzyme differentiates the programs, applying the derivative rules
+ReactiveKernels registers for a few functions. Validation uses fixed points,
 with no fits or sampler chains.
 
 `inst/dev` is excluded from EpiNow2 source packages. The package integration

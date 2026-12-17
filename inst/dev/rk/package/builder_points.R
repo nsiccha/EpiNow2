@@ -1,15 +1,13 @@
 # Capture the real estimate_infections builders immediately before fitting.
 # No fitting method is entered. The installed package supplies its Stan model.
-# Usage: Rscript builder_points.R OUTPUT_RDS [MAPPING_R]
+# MAPPING_R holds the earlier interface's mapping onto the R oracle's data and
+# parameter order, which attribute_builders.R needs (build_check.sh writes it).
+# Usage: Rscript builder_points.R OUTPUT_RDS MAPPING_R
 args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) %in% 1:2)
+stopifnot(length(args) == 2L)
 suppressPackageStartupMessages(library(EpiNow2))
 suppressPackageStartupMessages(library(distspec))
-if (length(args) == 2L) {
-  source(args[2])
-} else {
-  .rk_stan_data <- getFromNamespace(".rk_stan_data", "EpiNow2")
-}
+source(args[2])
 capture <- function(options) {
   intercept <- function(stan, data, init, ...) {
     stop(structure(
@@ -163,7 +161,7 @@ for (i in seq_along(plans)) {
     transformed <- rstan::constrain_pars(evaluator, at)
     list(
       q = at[mapped$order], stan_q = at,
-      value = rstan::log_prob(evaluator, at, adjust_transform = TRUE),
+      stan_value = rstan::log_prob(evaluator, at, adjust_transform = TRUE),
       stan_gradient = as.numeric(rstan::grad_log_prob(
         evaluator, at,
         adjust_transform = TRUE

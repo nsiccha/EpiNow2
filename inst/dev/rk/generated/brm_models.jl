@@ -11,15 +11,14 @@
 #   `family_by` (data-chosen prior and observation families), `restricted`, and
 #   `weighted`.
 # - `EpiRenewal` supplies reporting delay convolution (`delay(pmf, I, past)`)
-#   and, where the declaration fixes `mode = :renewal`, the plain renewal
-#   equation (`renewal(gen_pmf, R, past)`). The data-chosen mode runs EpiNow2's
-#   own renewal scan, because EpiRenewal's susceptible pool follows another rule.
+#   and the renewal equation (`renewal(gen_pmf, R, past)`). EpiNow2's
+#   susceptible depletion is the rule passed to it as `infect`.
 # - EpiNow2 keeps its own domain helpers via BRM's `_rk_callable_source!` hook:
 #   delay-type composition, nonparametric Dirichlet-via-Gamma combining, Form-2
 #   correlated bivariate normal log-delay parameterization, truncation,
-#   accumulation, converged Newton `R_to_r` + seeding, `S`-denominator
-#   susceptible depletion (`use_pop ∈ {1, 2}`), back-calculation (`estimate_r = 0`),
-#   secondary report dynamics, and Rt / growth-rate post-processing.
+#   accumulation, converged Newton `R_to_r` + seeding, back-calculation
+#   (`estimate_r = 0`), secondary report dynamics, and Rt / growth-rate
+#   post-processing.
 #
 # Derived from EpiNow2 main `5f089a4d` (and `636d4b43` for `estimate_secondary`),
 # MIT EpiForecasts; `epinow2_growth_rate` carries Apache-2.0 CDCgov provenance.
@@ -50,7 +49,6 @@ function epinow2_rt_delta end
 function epinow2_growth_rate end
 function epinow2_seeded_past end
 function epinow2_seeded_past_patches end
-function epinow2_depletion_renewal end
 function epinow2_backcalc_infections end
 function epinow2_cori_rt end
 function epinow2_growth_rates end
@@ -743,39 +741,6 @@ function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_see
     :done
 end
 
-# EpiNow2's susceptible depletion renewal (`use_pop ∈ {1, 2}`: `S`-denominator with `pop_floor`
-# and forecast-only `use_pop == 1`). Plain `use_pop == 0` uses `EpiRenewal.renewal` directly.
-function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_depletion_renewal))
-    push!(definitions, :(ReactiveKernels.@kernel $entry(
-            gen_pmf::AbstractVector{Float64},
-            R::AbstractVector{Float64},
-            past::AbstractVector{Float64},
-            use_pop::Int64, future_time::Int64,
-            population::Float64, pop_floor::Float64) = begin
-        H = length(past)
-        G = length(gen_pmf)
-        n_time = length(R)
-        cum0 = sum(past)
-        path = ReactiveKernels.scan(R, eachindex(R); init = cum0, history = past) do cumulative, Rt, day, earlier
-            infectiousness = sum(
-                earlier[H + day - s] * gen_pmf[s]
-                for s in 1:min(G, H + day - 1); init = 0.0)
-            next = if use_pop == 2 || (use_pop == 1 && day > n_time - future_time)
-                remaining = population - cumulative
-                susceptible = remaining >= pop_floor ? remaining : pop_floor
-                infected = -expm1(-(Rt * infectiousness / susceptible))
-                susceptible * (infected >= 0.0 ? infected : 0.0)
-            else
-                Rt * infectiousness
-            end
-            (cumulative + next, next)
-        end
-        I = path[(H + 1):end]
-        return I
-    end))
-    :done
-end
-
 # EpiNow2's back-calculation (`estimate_r == 0`) latent infections over
 # `1:total_days`; none when `total_days == 0`.
 function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_backcalc_infections))
@@ -900,128 +865,342 @@ function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_gro
     :done
 end
 
-# ── Data preparation adapters (upstream EpiNow2 Stan data -> @brm data NamedTuple) ──
+# ── Data preparation (upstream EpiNow2 Stan data -> @brm data NamedTuple) ──
+#
+# Each preparation is a kernel of upstream's fields, so the compiled package
+# and the browser derive the declaration's data with the code Julia runs.
 
-function _epinow2_delay_brm_fields(d)
-    n_dp = length(d.delay_params_lower)
-    n_delays = length(d.delay_params_groups) - 1
-    delay_shift = hasproperty(d, :delay_shift) ? Int64.(d.delay_shift) : Int64[]
-    delay_prior_log = hasproperty(d, :delay_prior_log) ? Int64.(d.delay_prior_log) : Int64[]
-    delay_prior_corr = hasproperty(d, :delay_prior_corr) ? Float64.(d.delay_prior_corr) : Float64[]
+# The positions of `code` in `codes`.
+@kernel epinow2_rows(codes, code) = begin
+    rows = begin
+        n = 0
+        for j in 1:length(codes)
+            if codes[j] == code
+                n += 1
+            end
+        end
+        out = zeros(Int64, n)
+        at = 0
+        for j in 1:length(codes)
+            if codes[j] == code
+                at += 1
+                out[at] = j
+            end
+        end
+        out
+    end
+    return rows
+end
 
-    free_pos, pos_pos, flat_pos, bvn_pos = Int64[], Int64[], Int64[], Int64[]
-    free_mean, free_sd = Float64[], Float64[]
-    pos_mean, pos_sd = Float64[], Float64[]
-    flat_lo = Float64[]
-    bvn_mean, bvn_s1, bvn_s2, bvn_rho = Float64[], Float64[], Float64[], Float64[]
-
-    for k in 1:n_delays
-        g = d.delay_params_groups[k]
-        g_end = d.delay_params_groups[k + 1] - 1
-        w = Float64(d.delay_weight[k])
-        inv_sqrt_w = 1.0 / sqrt(w)
-        is_bvn = k <= length(delay_prior_log) && delay_prior_log[k] != 0
-        if is_bvn
-            g_end - g + 1 == 2 || error("Form-2 BVN delay $k must have 2 parameters")
-            rho = k <= length(delay_prior_corr) ? delay_prior_corr[k] : 0.0
-            push!(bvn_pos, g, g + 1)
-            push!(bvn_mean, Float64(d.delay_params_mean[g]), Float64(d.delay_params_mean[g + 1]))
-            push!(bvn_s1, Float64(d.delay_params_sd[g]) * inv_sqrt_w)
-            push!(bvn_s2, Float64(d.delay_params_sd[g + 1]) * inv_sqrt_w)
-            push!(bvn_rho, rho)
-        else
-            for j in g:g_end
-                sd = Float64(d.delay_params_sd[j])
-                lo = Float64(d.delay_params_lower[j])
-                if sd <= 0.0
-                    push!(flat_pos, j)
-                    push!(flat_lo, lo)
-                elseif !isfinite(lo)
-                    push!(free_pos, j)
-                    push!(free_mean, Float64(d.delay_params_mean[j]))
-                    push!(free_sd, sd * inv_sqrt_w)
-                else
-                    push!(pos_pos, j)
-                    push!(pos_mean, Float64(d.delay_params_mean[j]))
-                    push!(pos_sd, sd * inv_sqrt_w)
+# Delay parameters by the prior upstream gives them: 1 normal, 2 normal above
+# a finite lower bound, 3 flat (no standard deviation), 4 one of a correlated
+# pair. Each standard deviation is divided by the root of its delay's weight.
+@kernel epinow2_delay_inputs(delay_params_lower, delay_params_mean,
+    delay_params_sd, delay_params_groups, delay_weight, delay_prior_log,
+    delay_prior_corr, delay_np_pmf_groups, delay_np_est_alpha) = begin
+    n_dp = length(delay_params_lower)
+    dp_class = begin
+        if length(delay_params_mean) != n_dp || length(delay_params_sd) != n_dp
+            error("each delay parameter needs a mean, sd and lower bound")
+        end
+        out = zeros(Int64, n_dp)
+        for k in 1:(length(delay_params_groups) - 1)
+            first_j = delay_params_groups[k]
+            last_j = delay_params_groups[k + 1] - 1
+            paired = k <= length(delay_prior_log) && delay_prior_log[k] != 0
+            if paired && last_j - first_j != 1
+                error("a correlated delay prior needs two parameters")
+            end
+            for j in first_j:last_j
+                out[j] = paired ? 4 : delay_params_sd[j] <= 0.0 ? 3 :
+                    isfinite(delay_params_lower[j]) ? 2 : 1
+            end
+        end
+        out
+    end
+    dp_sd = begin
+        out = zeros(n_dp)
+        for k in 1:(length(delay_params_groups) - 1)
+            scale = 1.0 / sqrt(delay_weight[k])
+            for j in delay_params_groups[k]:(delay_params_groups[k + 1] - 1)
+                out[j] = delay_params_sd[j] * scale
+            end
+        end
+        out
+    end
+    dp_corr = begin
+        out = zeros(n_dp)
+        for k in 1:(length(delay_params_groups) - 1)
+            if k <= length(delay_prior_corr)
+                for j in delay_params_groups[k]:(delay_params_groups[k + 1] - 1)
+                    out[j] = delay_prior_corr[k]
                 end
             end
         end
+        out
     end
-    n_np_values = Int64(d.delay_np_pmf_groups[end] - 1)
-    (;
-        delay_shift = delay_shift,
-        n_dp = Int64(n_dp),
-        n_dp_free = Int64(length(free_pos)),
-        n_dp_pos = Int64(length(pos_pos)),
-        n_dp_flat = Int64(length(flat_pos)),
-        n_dp_bvn = Int64(length(bvn_pos)),
-        dp_free_pos = free_pos,
-        dp_pos_pos = pos_pos,
-        dp_flat_pos = flat_pos,
-        dp_bvn_pos = bvn_pos,
-        dp_free_mean = free_mean,
-        dp_free_sd = free_sd,
-        dp_pos_mean = pos_mean,
-        dp_pos_sd = pos_sd,
-        dp_flat_lo = flat_lo,
-        dp_bvn_mean = bvn_mean,
-        dp_bvn_s1 = bvn_s1,
-        dp_bvn_s2 = bvn_s2,
-        dp_bvn_rho = bvn_rho,
-        n_np_est = Int64(length(d.delay_np_est_alpha)),
-        n_np_values = n_np_values,
-    )
-end
-
-function _epinow2_param_brm_fields(d)
-    n_p = length(d.params_lower)
-    p1 = Float64[d.prior_dist_params[2 * i - 1] for i in 1:n_p]
-    p2 = Float64[d.prior_dist_params[2 * i] for i in 1:n_p]
-    lo = Float64.(d.params_lower)
-    hi = Float64.(d.params_upper)
-    ln_pos, gm_pos, nm_pos = Int64[], Int64[], Int64[]
-    ln_p1, ln_p2, ln_lo, ln_hi = Float64[], Float64[], Float64[], Float64[]
-    gm_p1, gm_sc, gm_lo, gm_hi = Float64[], Float64[], Float64[], Float64[]
-    nm_p1, nm_p2, nm_lo, nm_hi = Float64[], Float64[], Float64[], Float64[]
-    for i in 1:n_p
-        code = Int(d.prior_dist[i])
-        if code == 0
-            push!(ln_pos, i); push!(ln_p1, p1[i]); push!(ln_p2, p2[i])
-            push!(ln_lo, lo[i]); push!(ln_hi, hi[i])
-        elseif code == 1
-            push!(gm_pos, i); push!(gm_p1, p1[i]); push!(gm_sc, inv(p2[i]))
-            push!(gm_lo, lo[i]); push!(gm_hi, hi[i])
-        elseif code == 2
-            push!(nm_pos, i); push!(nm_p1, p1[i]); push!(nm_p2, p2[i])
-            push!(nm_lo, lo[i]); push!(nm_hi, hi[i])
-        else
-            error("unknown prior_dist code $code at param $i")
+    dp_free_pos = epinow2_rows(dp_class, 1)
+    dp_pos_pos = epinow2_rows(dp_class, 2)
+    dp_flat_pos = epinow2_rows(dp_class, 3)
+    dp_bvn_pos = epinow2_rows(dp_class, 4)
+    n_dp_free = length(dp_free_pos)
+    n_dp_pos = length(dp_pos_pos)
+    n_dp_flat = length(dp_flat_pos)
+    n_dp_bvn = length(dp_bvn_pos)
+    dp_free_mean = delay_params_mean[dp_free_pos]
+    dp_free_sd = dp_sd[dp_free_pos]
+    dp_pos_mean = delay_params_mean[dp_pos_pos]
+    dp_pos_sd = dp_sd[dp_pos_pos]
+    dp_flat_lo = delay_params_lower[dp_flat_pos]
+    dp_bvn_mean = delay_params_mean[dp_bvn_pos]
+    dp_bvn_s1 = begin
+        out = zeros(div(n_dp_bvn, 2))
+        for i in 1:length(out)
+            out[i] = dp_sd[dp_bvn_pos[2 * i - 1]]
         end
+        out
     end
+    dp_bvn_s2 = begin
+        out = zeros(div(n_dp_bvn, 2))
+        for i in 1:length(out)
+            out[i] = dp_sd[dp_bvn_pos[2 * i]]
+        end
+        out
+    end
+    dp_bvn_rho = begin
+        out = zeros(div(n_dp_bvn, 2))
+        for i in 1:length(out)
+            out[i] = dp_corr[dp_bvn_pos[2 * i]]
+        end
+        out
+    end
+    n_np_est = length(delay_np_est_alpha)
+    n_np_values = delay_np_pmf_groups[length(delay_np_pmf_groups)] - 1
+    return n_dp, n_dp_free, n_dp_pos, n_dp_flat, n_dp_bvn, dp_free_pos,
+        dp_pos_pos, dp_flat_pos, dp_bvn_pos, dp_free_mean, dp_free_sd,
+        dp_pos_mean, dp_pos_sd, dp_flat_lo, dp_bvn_mean, dp_bvn_s1, dp_bvn_s2,
+        dp_bvn_rho, n_np_est, n_np_values
+end
+
+# The parameters' priors and the observation model. Upstream codes a family
+# from 0 (lognormal, gamma, normal; Poisson, negative binomial), `family_by`
+# from 1, and upstream's gamma has a rate.
+@kernel epinow2_prior_inputs(params_lower, params_upper, prior_dist,
+    prior_dist_params, observation_family, obs_weight, cases) = begin
+    n_params = length(params_lower)
+    prior_code = begin
+        if length(params_upper) != n_params || length(prior_dist) != n_params ||
+                length(prior_dist_params) != 2 * n_params
+            error("each parameter needs two bounds, a prior and its arguments")
+        end
+        out = zeros(Int64, n_params)
+        for i in 1:n_params
+            if prior_dist[i] < 0 || prior_dist[i] > 2
+                error("a parameter prior is lognormal, gamma or normal")
+            end
+            out[i] = prior_dist[i] + 1
+        end
+        out
+    end
+    prior_p1 = begin
+        out = zeros(n_params)
+        for i in 1:n_params
+            out[i] = prior_dist_params[2 * i - 1]
+        end
+        out
+    end
+    prior_p2 = begin
+        out = zeros(n_params)
+        for i in 1:n_params
+            out[i] = prior_dist_params[2 * i]
+        end
+        out
+    end
+    prior_gamma_scale = 1.0 ./ prior_p2
+    params_lo = 1.0 .* params_lower
+    params_hi = 1.0 .* params_upper
+    obs_family_code = observation_family + 1
+    obs_weights = begin
+        out = zeros(length(cases))
+        for i in 1:length(cases)
+            out[i] = obs_weight
+        end
+        out
+    end
+    return n_params, prior_code, prior_p1, prior_p2, prior_gamma_scale,
+        params_lo, params_hi, obs_family_code, obs_weights
+end
+
+# The position of upstream's GP choice in `_EPINOW2_GP_KERNELS`; a switched-off
+# GP reads the first, with no basis functions.
+@kernel epinow2_gp_choice(gp_on, gp_type, nu) = begin
+    gp_code = begin
+        code = 1
+        if gp_on
+            if gp_type == 1
+                code = 5
+            elseif gp_type == 2
+                code = nu == 0.5 ? 2 : nu == 1.5 ? 3 : nu == 2.5 ? 4 : 0
+            elseif gp_type != 0
+                code = 0
+            end
+        end
+        if code == 0
+            error("unsupported Gaussian process kernel")
+        end
+        code
+    end
+    return gp_code
+end
+
+# The infections model's own data: the GP axis scaled to [-1, 1] as upstream's
+# `setup_gp` does, the weekly walk, and the sizes that leave either the Rt path
+# or the back-calculated path empty.
+@kernel epinow2_path_inputs(cases, n_time, n_centre, seeding_time,
+    estimate_r, gp_on, gp_type, nu, gp_M, w0, gp_stationary, gp_future_fixed,
+    gp_fixed_from, bp_n, breakpoints, rt_prior_dist, rt_sdlog, initial_window,
+    delay_id_generation_time) = begin
+    total_days = seeding_time + n_time
+    noise_time = estimate_r == 0 ? total_days :
+        gp_stationary ? n_time : n_time - 1
+    # A switched-off GP keeps its axis: with no basis functions (`gp_k = 0`)
+    # its path over these days is zero.
+    gp_dim = gp_on && gp_future_fixed ?
+        noise_time - (n_time - n_centre) + gp_fixed_from : noise_time
+    gp_rho_scale = gp_dim >= 2 ? 2.0 / (gp_dim - 1) : 1.0
+    gp_step = begin
+        centre = (gp_dim + 1) / 2.0
+        out = zeros(gp_dim >= 2 ? gp_dim : 0)
+        for t in 1:length(out)
+            out[t] = 2.0 * (t - centre) / (gp_dim - 1)
+        end
+        out
+    end
+    gp_code = epinow2_gp_choice(gp_on, gp_type, nu)
+    gp_k = begin
+        modes = 0
+        if gp_on
+            if gp_M < 1
+                error("a Gaussian process needs at least one basis function")
+            end
+            modes = gp_M
+        end
+        modes
+    end
+    gp_period = 2.0 * pi / w0
+    n_rt = estimate_r == 0 ? 0 : 1
+    n_bp_sd = bp_n > 0 ? n_rt : 0
+    bp_week = begin
+        out = ones(Int64, n_time)
+        if n_bp_sd == 1
+            if length(breakpoints) != n_time
+                error("each modelled day needs a breakpoint index")
+            end
+            for t in 1:n_time
+                out[t] = breakpoints[t]
+            end
+        end
+        out
+    end
+    rt_prior_code = rt_prior_dist + 1
+    rt_prior_codes = begin
+        out = zeros(Int64, n_rt)
+        for i in 1:n_rt
+            out[i] = rt_prior_dist + 1
+        end
+        out
+    end
+    rt_gamma_scale = 1.0 / rt_sdlog
+    # The log of the mean of the first `initial_window` counts, at least 0.
+    initial_guess = begin
+        n = min(length(cases), initial_window)
+        total = 0.0
+        for i in 1:n
+            total += cases[i]
+        end
+        total > 0.0 ? max(0.0, log(total / n)) : 0.0
+    end
+    rt_days = n_rt * n_time
+    rt_centre = n_rt * n_centre
+    rt_seeding = n_rt * seeding_time
+    rt_delay_id = n_rt * delay_id_generation_time
+    backcalc_days = (1 - n_rt) * n_time
+    backcalc_total_days = (1 - n_rt) * total_days
+    backcalc_delay_id = (1 - n_rt) * delay_id_generation_time
+    past_idx = begin
+        out = zeros(Int64, seeding_time)
+        for t in 1:seeding_time
+            out[t] = t
+        end
+        out
+    end
+    active_idx = begin
+        out = zeros(Int64, n_time)
+        for t in 1:n_time
+            out[t] = seeding_time + t
+        end
+        out
+    end
+    return gp_dim, gp_step, gp_rho_scale, gp_period, gp_code, gp_k, n_bp_sd,
+        bp_week, rt_prior_code, rt_prior_codes, rt_gamma_scale,
+        initial_guess, n_rt, rt_days, rt_centre, rt_seeding, rt_delay_id, backcalc_days,
+        backcalc_total_days, backcalc_delay_id, total_days, past_idx,
+        active_idx
+end
+
+# The types of upstream's fields at these kernels' inputs, in Julia and in the
+# compiled entries.
+const EPINOW2_INPUT_TYPES = (;
+    delay_params_lower = Vector{Float64}, delay_params_mean = Vector{Float64},
+    delay_params_sd = Vector{Float64}, delay_params_groups = Vector{Int64},
+    delay_weight = Vector{Int64}, delay_prior_log = Vector{Int64},
+    delay_prior_corr = Vector{Float64}, delay_np_pmf_groups = Vector{Int64},
+    delay_np_est_alpha = Vector{Float64}, params_lower = Vector{Float64},
+    params_upper = Vector{Float64}, prior_dist = Vector{Int64},
+    prior_dist_params = Vector{Float64}, observation_family = Int64,
+    obs_weight = Float64, cases = Vector{Int64}, n_time = Int64,
+    n_centre = Int64, seeding_time = Int64, estimate_r = Int64, gp_on = Bool,
+    gp_type = Int64, nu = Float64, gp_M = Int64, w0 = Float64,
+    gp_stationary = Bool, gp_future_fixed = Bool, gp_fixed_from = Int64,
+    bp_n = Int64, breakpoints = Vector{Int64}, rt_prior_dist = Int64,
+    rt_sdlog = Float64, initial_window = Int64,
+    delay_id_generation_time = Int64,
+)
+
+# Fields upstream's data may leave out, and what they then are.
+const _EPINOW2_OPTIONAL = (; delay_shift = Int64[], delay_prior_log = Int64[],
+    delay_prior_corr = Float64[])
+
+# What the preparation `kernel` returns for the data `d`, by name.
+function _epinow2_prepare(kernel, d)
+    fields = merge(_EPINOW2_OPTIONAL, d)
+    values = map(inputs(kernel)) do port
+        convert(EPINOW2_INPUT_TYPES[port.name], getproperty(fields, port.name))
+    end
+    names = map(port -> port.name, outputs(kernel))
+    NamedTuple{Tuple(names)}(kernel(values...))
+end
+
+# The parameters grouped by prior family, for `prior_dispatch = :split`.
+function _epinow2_split_params(d, prior)
+    rows(code) = findall(==(code), prior.prior_code)
+    ln_pos, gm_pos, nm_pos = rows(1), rows(2), rows(3)
     (;
-        n_params = Int64(n_p),
-        prior_code = Int64.(d.prior_dist) .+ 1,
-        prior_p1 = p1,
-        prior_p2 = p2,
-        prior_gamma_scale = inv.(p2),
-        params_lo = lo,
-        params_hi = hi,
-        n_p_ln = Int64(length(ln_pos)), p_ln_pos = ln_pos,
-        p_ln_p1 = ln_p1, p_ln_p2 = ln_p2, p_ln_lo = ln_lo, p_ln_hi = ln_hi,
-        n_p_gm = Int64(length(gm_pos)), p_gm_pos = gm_pos,
-        p_gm_p1 = gm_p1, p_gm_scale = gm_sc, p_gm_lo = gm_lo, p_gm_hi = gm_hi,
-        n_p_nm = Int64(length(nm_pos)), p_nm_pos = nm_pos,
-        p_nm_p1 = nm_p1, p_nm_p2 = nm_p2, p_nm_lo = nm_lo, p_nm_hi = nm_hi,
+        n_p_ln = length(ln_pos), p_ln_pos = ln_pos,
+        p_ln_p1 = prior.prior_p1[ln_pos], p_ln_p2 = prior.prior_p2[ln_pos],
+        p_ln_lo = prior.params_lo[ln_pos], p_ln_hi = prior.params_hi[ln_pos],
+        n_p_gm = length(gm_pos), p_gm_pos = gm_pos,
+        p_gm_p1 = prior.prior_p1[gm_pos],
+        p_gm_scale = prior.prior_gamma_scale[gm_pos],
+        p_gm_lo = prior.params_lo[gm_pos], p_gm_hi = prior.params_hi[gm_pos],
+        n_p_nm = length(nm_pos), p_nm_pos = nm_pos,
+        p_nm_p1 = prior.prior_p1[nm_pos], p_nm_p2 = prior.prior_p2[nm_pos],
+        p_nm_lo = prior.params_lo[nm_pos], p_nm_hi = prior.params_hi[nm_pos],
     )
 end
 
-function _epinow2_initial_guess(cases::AbstractVector, initial_window::Integer)
-    n = min(length(cases), Int(initial_window))
-    n == 0 && return 0.0
-    total = sum(Float64(cases[i]) for i in 1:n)
-    max(0.0, log(total / n))
-end
+# The kernels `cov_by` lists in the data-chosen GP, in code order.
+const _EPINOW2_GP_KERNELS = (:exp_quad, :matern12, :matern32, :matern52, :periodic)
 
 """
     epinow2_infections_config(d) -> (; gp, mode)
@@ -1030,32 +1209,20 @@ Infer the structural `(gp, mode)` arguments to [`epinow2_infections_model`](@ref
 from an upstream EpiNow2 `estimate_infections` Stan data NamedTuple `d`.
 """
 function epinow2_infections_config(d)
-    gp = if !Bool(d.gp_on)
-        :none
-    elseif Int(d.gp_type) == 0
-        :exp_quad
-    elseif Int(d.gp_type) == 1
-        :periodic
-    elseif Int(d.gp_type) == 2
-        nu = Float64(d.nu)
-        nu == 0.5 ? :matern12 : nu == 1.5 ? :matern32 : nu == 2.5 ? :matern52 :
-            error("unsupported Matérn smoothness nu=$nu")
-    else
-        error("unsupported gp_type=$(d.gp_type)")
-    end
+    code = epinow2_gp_choice(Bool(d.gp_on), Int64(d.gp_type), Float64(d.nu))
+    gp = Bool(d.gp_on) ? _EPINOW2_GP_KERNELS[code] : :none
     mode = Int(d.estimate_r) == 0 ? :backcalc :
         Int(d.use_pop) > 0 ? :depletion : :renewal
     (; gp, mode)
 end
 
-# The kernels `cov_by` lists in the data-chosen GP, in code order.
-const _EPINOW2_GP_KERNELS = (:exp_quad, :matern12, :matern32, :matern52, :periodic)
-
-# The position of upstream's GP choice in `_EPINOW2_GP_KERNELS`; a switched-off
-# GP reads the first, with no basis functions.
-function _epinow2_gp_code(d)
-    gp = epinow2_infections_config(d).gp
-    gp === :none ? Int64(1) : Int64(findfirst(==(gp), _EPINOW2_GP_KERNELS))
+# What both models' declarations read beside their own paths.
+function _epinow2_shared_data(d)
+    prior = _epinow2_prepare(epinow2_prior_inputs, d)
+    merge((; delay_shift = convert(Vector{Int64},
+            merge(_EPINOW2_OPTIONAL, d).delay_shift)),
+        _epinow2_prepare(epinow2_delay_inputs, d), prior,
+        _epinow2_split_params(d, prior))
 end
 
 """
@@ -1063,16 +1230,8 @@ end
 
 Prepare upstream `estimate_secondary` Stan data `d` for [`epinow2_secondary_model`](@ref).
 """
-function epinow2_secondary_brm_data(d)
-    merge(d,
-        _epinow2_delay_brm_fields(d),
-        _epinow2_param_brm_fields(d),
-        (;
-            empty_past = Float64[],
-            obs_family_code = Int64(d.observation_family) + 1,
-            obs_weights = fill(Float64(d.obs_weight), length(d.cases)),
-        ))
-end
+epinow2_secondary_brm_data(d) =
+    merge(d, _epinow2_shared_data(d), (; empty_past = Float64[]))
 
 """
     epinow2_infections_brm_data(d; domain = nothing) -> NamedTuple
@@ -1085,62 +1244,12 @@ Prepare upstream `estimate_infections` Stan data `d` for [`epinow2_infections_mo
   on the fixed approximation interval `(lo, hi)` (for next-day importance-sampling carry).
 """
 function epinow2_infections_brm_data(d; domain = nothing)
-    noise_time = Int(d.estimate_r) != 0 ?
-        (Bool(d.gp_stationary) ? Int(d.n_time) : Int(d.n_time) - 1) :
-        Int(d.seeding_time) + Int(d.n_time)
-    # A switched-off GP keeps its axis: with no basis functions (`gp_k = 0`)
-    # its path over these days is zero.
-    gp_dim = Bool(d.gp_on) && Bool(d.gp_future_fixed) ?
-        noise_time - (Int(d.n_time) - Int(d.n_centre)) + Int(d.gp_fixed_from) :
-        noise_time
-    if domain === nothing
-        centre = (gp_dim + 1) / 2.0
-        gp_step = gp_dim >= 2 ? Float64[2.0 * (t - centre) / (gp_dim - 1) for t in 1:gp_dim] : Float64[]
-        gp_rho_scale = gp_dim >= 2 ? 2.0 / (gp_dim - 1) : 1.0
-        gp_dom_lo = -Float64(d.gp_L)
-        gp_dom_hi = Float64(d.gp_L)
-    else
-        gp_step = Float64.(1:gp_dim)
-        gp_rho_scale = 1.0
-        gp_dom_lo = Float64(domain[1])
-        gp_dom_hi = Float64(domain[2])
-    end
-    est_r = Int(d.estimate_r) != 0
-    has_bp = Int(d.bp_n) > 0 && est_r
-    seeding = Int64(d.seeding_time)
-    nt = Int64(d.n_time)
-    merge(d,
-        _epinow2_delay_brm_fields(d),
-        _epinow2_param_brm_fields(d),
-        (;
-            gp_step = gp_step,
-            gp_rho_scale = gp_rho_scale,
-            gp_dom_lo = gp_dom_lo,
-            gp_dom_hi = gp_dom_hi,
-            gp_period = 2.0 * pi / Float64(d.w0),
-            gp_code = _epinow2_gp_code(d),
-            gp_k = Bool(d.gp_on) ? Int64(d.gp_M) : Int64(0),
-            empty_gp = Float64[],
-            n_bp_sd = Int64(has_bp ? 1 : 0),
-            bp_week = has_bp ? Int64.(d.breakpoints) : ones(Int64, nt),
-            rt_prior_code = Int64(d.rt_prior_dist) + 1,
-            rt_prior_codes = fill(Int64(d.rt_prior_dist) + 1, est_r ? 1 : 0),
-            rt_gamma_scale = inv(Float64(d.rt_sdlog)),
-            initial_guess = _epinow2_initial_guess(d.cases, d.initial_window),
-            n_rt = Int64(est_r ? 1 : 0),
-            rt_days = est_r ? nt : Int64(0),
-            rt_centre = est_r ? Int64(d.n_centre) : Int64(0),
-            rt_seeding = est_r ? seeding : Int64(0),
-            rt_delay_id = est_r ? Int64(d.delay_id_generation_time) : Int64(0),
-            backcalc_days = est_r ? Int64(0) : nt,
-            backcalc_total_days = est_r ? Int64(0) : seeding + nt,
-            backcalc_delay_id = est_r ? Int64(0) : Int64(d.delay_id_generation_time),
-            total_days = seeding + nt,
-            past_idx = collect(Int64, 1:seeding),
-            active_idx = collect(Int64, (seeding + 1):(seeding + nt)),
-            obs_family_code = Int64(d.observation_family) + 1,
-            obs_weights = fill(Float64(d.obs_weight), length(d.cases)),
-        ))
+    path = _epinow2_prepare(epinow2_path_inputs, d)
+    axis = domain === nothing ?
+        (; gp_dom_lo = -Float64(d.gp_L), gp_dom_hi = Float64(d.gp_L)) :
+        (; gp_step = Float64.(1:path.gp_dim), gp_rho_scale = 1.0,
+            gp_dom_lo = Float64(domain[1]), gp_dom_hi = Float64(domain[2]))
+    merge(d, _epinow2_shared_data(d), path, axis, (; empty_gp = Float64[]))
 end
 
 # ── Composable @brm fragments (assembled via Base.merge(::BRMBuilder, ...)) ──
@@ -1368,11 +1477,25 @@ const _EPINOW2_RT_PATH = @brm begin
         initial_as_scale)
 end
 
-# Infections of either kind: the renewal path (plain, or depleted with
-# `use_pop`) and the back-calculated path, of which one is empty.
+# The renewal path, plain or with EpiNow2's susceptible depletion: on every day
+# with `use_pop == 2`, on forecast days alone with `use_pop == 1`. The
+# susceptibles left never fall below `pop_floor`.
+const _EPINOW2_RENEWED = @brm begin
+    renewed = renewal(generation_pmf, R, rt_past; infect = (x, used, day) -> begin
+        if use_pop == 2 || (use_pop == 1 && day > rt_days - future_time)
+            remaining = population - used
+            susceptible = remaining >= pop_floor ? remaining : pop_floor
+            infected = -expm1(-(x / susceptible))
+            susceptible * (infected >= 0.0 ? infected : 0.0)
+        else
+            x
+        end
+    end)
+end
+
+# Infections of either kind: the renewal path and the back-calculated path, of
+# which one is empty.
 const _EPINOW2_MODE_DATA = @brm begin
-    renewed    = epinow2_depletion_renewal(
-        generation_pmf, R, rt_past, use_pop, future_time, population, pop_floor)
     backcalculated = epinow2_backcalc_infections(
         gp_on, backcalc_prior, shifted_cases, gp_noise, backcalc_total_days)
     infections = vcat(rt_past, renewed, backcalculated)
@@ -1400,8 +1523,7 @@ const _EPINOW2_MODE_RENEWAL = @brm begin
 end
 
 const _EPINOW2_MODE_DEPLETION = @brm begin
-    I          = epinow2_depletion_renewal(
-        generation_pmf, R, rt_past, use_pop, future_time, population, pop_floor)
+    I          = renewed
     infections = vcat(rt_past, I)
     convolved  = delay(reporting_pmf, I, rt_past)
     R_adj      = epinow2_cori_rt(infections, seeding_time, generation_pmf, 0, n_time)
@@ -1494,8 +1616,8 @@ model. The other values of `gp` and `mode` fix a choice in the declaration.
   - `:renewal` (`estimate_r = 1, use_pop = 0`): delegates the renewal
     equation directly to `EpiRenewal.renewal(generation_pmf, R, past)` and
     reporting convolution to `EpiRenewal.delay(reporting_pmf, I, past)`.
-  - `:depletion` (`estimate_r = 1, use_pop ∈ {1, 2}`): uses EpiNow2's
-    `S`-denominator susceptible-depletion scan and `EpiRenewal.delay`.
+  - `:depletion` (`estimate_r = 1, use_pop ∈ {1, 2}`): passes EpiNow2's
+    susceptible depletion to `EpiRenewal.renewal` as `infect`.
   - `:backcalc` (`estimate_r = 0`): uses EpiNow2's back-calculation path and
     `EpiRenewal.delay`.
 - `domain = false` (default): fits the HSGP boundary with `c = gp_L` (Stan
@@ -1534,13 +1656,14 @@ function epinow2_infections_model(; gp::Symbol = :data,
         gp_table[gp],
     ]
     if mode === :data
-        push!(frags, _EPINOW2_RT_START_DATA, _EPINOW2_RT_PATH, _EPINOW2_MODE_DATA)
+        push!(frags, _EPINOW2_RT_START_DATA, _EPINOW2_RT_PATH, _EPINOW2_RENEWED,
+            _EPINOW2_MODE_DATA)
     elseif mode === :renewal
         push!(frags, _EPINOW2_RT_PRIOR[rt_fam], _EPINOW2_RT_START, _EPINOW2_RT_PATH,
             _EPINOW2_MODE_RENEWAL)
     elseif mode === :depletion
         push!(frags, _EPINOW2_RT_PRIOR[rt_fam], _EPINOW2_RT_START, _EPINOW2_RT_PATH,
-            _EPINOW2_MODE_DEPLETION)
+            _EPINOW2_RENEWED, _EPINOW2_MODE_DEPLETION)
     else
         push!(frags, _EPINOW2_MODE_BACKCALC)
     end

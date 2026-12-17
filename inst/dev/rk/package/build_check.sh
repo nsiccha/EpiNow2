@@ -1,22 +1,24 @@
 #!/usr/bin/env bash
 # Whole-package validation on Linux; never runs fitting examples or chains.
 # Builds and installs the package with its vendored compiled model, captures
-# real estimate_infections and estimate_secondary configurations and runs
-# check_installed.R, then
+# real estimate_infections and estimate_secondary configurations, checks the
+# installed entries at the reference points (evidence/rkppl/check_compiled.R)
+# and the private R interface at the captured ones (check_installed.R), then
 # installs the binary again with compilers, Enzyme, llvm-cbe and the network
-# blocked (RK's check_binary.py) and repeats the check there, runs R CMD check
-# as CRAN runs it, and measures the generated C's compilation.
+# blocked (RK's check_binary.py) and repeats the second check there, runs
+# R CMD check as CRAN runs it, and measures the generated C's compilation.
+# POINTS_DIR holds the compiled checks' points, which check_infections.jl and
+# check_secondary.jl (evidence/brm) write.
 # Usage, from the worktree root:
-#   build_check.sh OUTPUT_DIR COMPILED_INPUTS.json DEVELOPER_BITS.json \
-#     RK_CHECKOUT LLVMEnzyme-21.so llvm-cbe
+#   build_check.sh OUTPUT_DIR POINTS_DIR RK_CHECKOUT LLVMEnzyme-21.so \
+#     llvm-cbe
 set -euo pipefail
 task_root=$PWD
 task_out=$(realpath -m "${1:?new output directory}")
-task_inputs=$(realpath "${2:?compiled inputs JSON}")
-task_bits=$(realpath "${3:?developer bits JSON}")
-task_rk=$(realpath "${4:?ReactiveKernels checkout}")
-task_enzyme=$(realpath "${5:?LLVMEnzyme-21.so}")
-task_cbe=$(realpath "${6:?llvm-cbe}")
+task_points=$(realpath "${2:?directory of compiled points}")
+task_rk=$(realpath "${3:?ReactiveKernels checkout}")
+task_enzyme=$(realpath "${4:?LLVMEnzyme-21.so}")
+task_cbe=$(realpath "${5:?llvm-cbe}")
 test ! -e "$task_out"
 mkdir -p "$task_out/library" "$task_out/check"
 test -s src/rk_kernel.c
@@ -58,19 +60,31 @@ Rscript --vanilla "$task_root/inst/dev/rk/package/builder_points.R" \
       "$task_out/secondary-stage$stage.rds" "$stage"
   done
 ) > secondary-points.log 2>&1
-task_secondary=("$task_out/secondary-stage1.rds" "$task_out/secondary-stage2.rds")
+for points in builder-attributed secondary-stage1 secondary-stage2; do
+  Rscript --vanilla "$task_root/inst/dev/rk/package/program_points.R" \
+    "$task_out/$points.rds" "$task_out/$points-program.rds"
+done > program-points.log 2>&1
+for program in epinow2 epinow2_secondary; do
+  Rscript --vanilla \
+    "$task_root/inst/dev/rk/evidence/rkppl/check_compiled.R" \
+    package:EpiNow2 "$task_points/$program-points.json" \
+    "$task_points/$program-native.json" "$task_out/$program-compiled.json" \
+    "$program"
+done > reference-points.log 2>&1
+task_converted=(
+  "$task_out/builder-attributed-program.rds"
+  "$task_out/secondary-stage1-program.rds"
+  "$task_out/secondary-stage2-program.rds"
+)
 task_check=$task_root/inst/dev/rk/package/check_installed.R
-task_helpers=$task_root/inst/dev/rk/package/developer_points.R
-Rscript --vanilla "$task_check" "$task_helpers" "$task_inputs" "$task_bits" \
-  "$task_out/builder-attributed.rds" "${task_secondary[@]}" \
+Rscript --vanilla "$task_check" "${task_converted[@]}" \
   > installed-checks.log 2>&1
 task_binary=$(realpath EpiNow2_*_R_*.tar.gz)
 R_LIBS_USER=$task_libraries python3 \
   "$task_rk/benchmark/cpp_export/check_binary.py" "$task_binary" \
   "$task_out/library/EpiNow2" "$task_out/isolation" --package EpiNow2 \
-  --check "$task_check" --input "$task_helpers" --input "$task_inputs" \
-  --input "$task_bits" --input "$task_out/builder-attributed.rds" \
-  --input "${task_secondary[0]}" --input "${task_secondary[1]}" \
+  --check "$task_check" --input "${task_converted[0]}" \
+  --input "${task_converted[1]}" --input "${task_converted[2]}" \
   --block "$task_enzyme" --block "$task_cbe" > isolation.log 2>&1
 # Complete the targeted numerical checks before the broader package check.
 set +e
