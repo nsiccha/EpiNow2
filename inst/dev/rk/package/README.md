@@ -193,6 +193,9 @@ notes](../evidence/brm/README.md#tested-revisions) list every revision.
   these entries: five for each model (inputs, data, density, gradient and
   trajectories) and three for the daily carry. It disables dynamic symbol
   lookup, and the namespace exports nothing beginning with `.rk_`.
+- **Regeneration.** `vendor.sh --verify` and `vendor_daily.sh --verify`, run
+  from an empty build directory, reproduced all eleven model files and all
+  five daily-update files byte for byte.
 - **The whole package.** `R CMD check --as-cran` ended with no error, two
   warnings and six notes, and the package's tests passed. Both warnings are
   the missing prebuilt vignettes of a `--no-build-vignettes` archive. No note
