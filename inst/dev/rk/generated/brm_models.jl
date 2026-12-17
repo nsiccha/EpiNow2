@@ -11,15 +11,14 @@
 #   `family_by` (data-chosen prior and observation families), `restricted`, and
 #   `weighted`.
 # - `EpiRenewal` supplies reporting delay convolution (`delay(pmf, I, past)`)
-#   and, where the declaration fixes `mode = :renewal`, the plain renewal
-#   equation (`renewal(gen_pmf, R, past)`). The data-chosen mode runs EpiNow2's
-#   own renewal scan, because EpiRenewal's susceptible pool follows another rule.
+#   and the renewal equation (`renewal(gen_pmf, R, past)`). EpiNow2's
+#   susceptible depletion is the rule passed to it as `infect`.
 # - EpiNow2 keeps its own domain helpers via BRM's `_rk_callable_source!` hook:
 #   delay-type composition, nonparametric Dirichlet-via-Gamma combining, Form-2
 #   correlated bivariate normal log-delay parameterization, truncation,
-#   accumulation, converged Newton `R_to_r` + seeding, `S`-denominator
-#   susceptible depletion (`use_pop ∈ {1, 2}`), back-calculation (`estimate_r = 0`),
-#   secondary report dynamics, and Rt / growth-rate post-processing.
+#   accumulation, converged Newton `R_to_r` + seeding, back-calculation
+#   (`estimate_r = 0`), secondary report dynamics, and Rt / growth-rate
+#   post-processing.
 #
 # Derived from EpiNow2 main `5f089a4d` (and `636d4b43` for `estimate_secondary`),
 # MIT EpiForecasts; `epinow2_growth_rate` carries Apache-2.0 CDCgov provenance.
@@ -50,7 +49,6 @@ function epinow2_rt_delta end
 function epinow2_growth_rate end
 function epinow2_seeded_past end
 function epinow2_seeded_past_patches end
-function epinow2_depletion_renewal end
 function epinow2_backcalc_infections end
 function epinow2_cori_rt end
 function epinow2_growth_rates end
@@ -739,39 +737,6 @@ function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_see
         end
         past = reshape(flat, H, P)
         return past
-    end))
-    :done
-end
-
-# EpiNow2's susceptible depletion renewal (`use_pop ∈ {1, 2}`: `S`-denominator with `pop_floor`
-# and forecast-only `use_pop == 1`). Plain `use_pop == 0` uses `EpiRenewal.renewal` directly.
-function _rk_callable_source!(definitions, bindings, entry, ::typeof(epinow2_depletion_renewal))
-    push!(definitions, :(ReactiveKernels.@kernel $entry(
-            gen_pmf::AbstractVector{Float64},
-            R::AbstractVector{Float64},
-            past::AbstractVector{Float64},
-            use_pop::Int64, future_time::Int64,
-            population::Float64, pop_floor::Float64) = begin
-        H = length(past)
-        G = length(gen_pmf)
-        n_time = length(R)
-        cum0 = sum(past)
-        path = ReactiveKernels.scan(R, eachindex(R); init = cum0, history = past) do cumulative, Rt, day, earlier
-            infectiousness = sum(
-                earlier[H + day - s] * gen_pmf[s]
-                for s in 1:min(G, H + day - 1); init = 0.0)
-            next = if use_pop == 2 || (use_pop == 1 && day > n_time - future_time)
-                remaining = population - cumulative
-                susceptible = remaining >= pop_floor ? remaining : pop_floor
-                infected = -expm1(-(Rt * infectiousness / susceptible))
-                susceptible * (infected >= 0.0 ? infected : 0.0)
-            else
-                Rt * infectiousness
-            end
-            (cumulative + next, next)
-        end
-        I = path[(H + 1):end]
-        return I
     end))
     :done
 end
@@ -1512,11 +1477,25 @@ const _EPINOW2_RT_PATH = @brm begin
         initial_as_scale)
 end
 
-# Infections of either kind: the renewal path (plain, or depleted with
-# `use_pop`) and the back-calculated path, of which one is empty.
+# The renewal path, plain or with EpiNow2's susceptible depletion: on every day
+# with `use_pop == 2`, on forecast days alone with `use_pop == 1`. The
+# susceptibles left never fall below `pop_floor`.
+const _EPINOW2_RENEWED = @brm begin
+    renewed = renewal(generation_pmf, R, rt_past; infect = (x, used, day) -> begin
+        if use_pop == 2 || (use_pop == 1 && day > rt_days - future_time)
+            remaining = population - used
+            susceptible = remaining >= pop_floor ? remaining : pop_floor
+            infected = -expm1(-(x / susceptible))
+            susceptible * (infected >= 0.0 ? infected : 0.0)
+        else
+            x
+        end
+    end)
+end
+
+# Infections of either kind: the renewal path and the back-calculated path, of
+# which one is empty.
 const _EPINOW2_MODE_DATA = @brm begin
-    renewed    = epinow2_depletion_renewal(
-        generation_pmf, R, rt_past, use_pop, future_time, population, pop_floor)
     backcalculated = epinow2_backcalc_infections(
         gp_on, backcalc_prior, shifted_cases, gp_noise, backcalc_total_days)
     infections = vcat(rt_past, renewed, backcalculated)
@@ -1544,8 +1523,7 @@ const _EPINOW2_MODE_RENEWAL = @brm begin
 end
 
 const _EPINOW2_MODE_DEPLETION = @brm begin
-    I          = epinow2_depletion_renewal(
-        generation_pmf, R, rt_past, use_pop, future_time, population, pop_floor)
+    I          = renewed
     infections = vcat(rt_past, I)
     convolved  = delay(reporting_pmf, I, rt_past)
     R_adj      = epinow2_cori_rt(infections, seeding_time, generation_pmf, 0, n_time)
@@ -1638,8 +1616,8 @@ model. The other values of `gp` and `mode` fix a choice in the declaration.
   - `:renewal` (`estimate_r = 1, use_pop = 0`): delegates the renewal
     equation directly to `EpiRenewal.renewal(generation_pmf, R, past)` and
     reporting convolution to `EpiRenewal.delay(reporting_pmf, I, past)`.
-  - `:depletion` (`estimate_r = 1, use_pop ∈ {1, 2}`): uses EpiNow2's
-    `S`-denominator susceptible-depletion scan and `EpiRenewal.delay`.
+  - `:depletion` (`estimate_r = 1, use_pop ∈ {1, 2}`): passes EpiNow2's
+    susceptible depletion to `EpiRenewal.renewal` as `infect`.
   - `:backcalc` (`estimate_r = 0`): uses EpiNow2's back-calculation path and
     `EpiRenewal.delay`.
 - `domain = false` (default): fits the HSGP boundary with `c = gp_L` (Stan
@@ -1678,13 +1656,14 @@ function epinow2_infections_model(; gp::Symbol = :data,
         gp_table[gp],
     ]
     if mode === :data
-        push!(frags, _EPINOW2_RT_START_DATA, _EPINOW2_RT_PATH, _EPINOW2_MODE_DATA)
+        push!(frags, _EPINOW2_RT_START_DATA, _EPINOW2_RT_PATH, _EPINOW2_RENEWED,
+            _EPINOW2_MODE_DATA)
     elseif mode === :renewal
         push!(frags, _EPINOW2_RT_PRIOR[rt_fam], _EPINOW2_RT_START, _EPINOW2_RT_PATH,
             _EPINOW2_MODE_RENEWAL)
     elseif mode === :depletion
         push!(frags, _EPINOW2_RT_PRIOR[rt_fam], _EPINOW2_RT_START, _EPINOW2_RT_PATH,
-            _EPINOW2_MODE_DEPLETION)
+            _EPINOW2_RENEWED, _EPINOW2_MODE_DEPLETION)
     else
         push!(frags, _EPINOW2_MODE_BACKCALC)
     end
