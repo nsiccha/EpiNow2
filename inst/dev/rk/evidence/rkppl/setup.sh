@@ -95,7 +95,7 @@ if sys.argv[2] == "brm":
     pins = {
         "Distributions": "7beed552589bfb593038b1055827724695c3b492",
         "SpecialFunctions": "51941d72276a8838a56c43b2cbe07df9faa1c6d4",
-        "StatsFuns": "794db63ef2237f09ab561ca7c525617dbbe70134",
+        "StatsFuns": "12e056b8a3c84f77bd773361f986d5dad3dcc1ab",
     }
     sources = tomllib.loads(s).get("sources", {})
     for name, rev in pins.items():

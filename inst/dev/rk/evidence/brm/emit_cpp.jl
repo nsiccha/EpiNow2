@@ -69,9 +69,8 @@ function emit_brm_cpp(dir, programs, names = getproperty.(programs, :name))
             name = Symbol(p.name, "_", suffix)
             println("Emitting ", name)
             flush(stdout)
-            # BRM's data entry takes no `gradient`, not even an empty one.
-            options = want === :sampler ? (; gradient = :unconstrained) : (;)
-            push!(entries, cpp_entry(rk; name, want, options...))
+            push!(entries,
+                cpp_entry(rk; name, want, gradient = entry_gradient(want)))
         end
     end
     write_entries(dir, entries)
