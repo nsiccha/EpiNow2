@@ -18,9 +18,12 @@ expect_matches_stan <- function(model) {
       results[[i]]$gradient, reference$points[[i]]$program_gradient,
       tolerance = 1e-6
     )
-    expect_identical(
+    # The density alone is compiled separately from the one with the gradient,
+    # so a platform that fuses multiplications may round them differently.
+    expect_equal(
       .rk_log_prob(prepared, reference$points[[i]]$unconstrained),
-      results[[i]]$value
+      results[[i]]$value,
+      tolerance = 1e-12
     )
   }
 }
