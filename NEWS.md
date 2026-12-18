@@ -30,6 +30,9 @@
   developer BRM declarations, and a package test holds them to Stan's density
   and gradient. `estimate_infections()` and `estimate_secondary()` still fit
   with Stan.
+- Added the model of `estimate_truncation()` to the private compiled models,
+  generated from its developer BRM declaration. The package test holds it to
+  Stan's density and gradient.
 - Updated the developer RK checks to compare gradients directly with Stan
   now that both differentiate the same Newton steps.
 - Updated the minimum version of `distspec` to 0.3.2. Fitting models,

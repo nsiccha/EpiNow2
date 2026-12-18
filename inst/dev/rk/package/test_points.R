@@ -1,12 +1,14 @@
-# Write the points of tests/testthat/test-rk.R: one estimate_infections and one
-# estimate_secondary data set, as the package's own builders write them for
-# Stan, each with two points in the compiled program's coordinates and Stan's
-# log density and gradient there. The infections data have a bounded initial
-# Rt prior, breakpoints, estimated delays, truncation and a day-of-week effect.
-# Both inputs come from program_points.R (build_check.sh keeps them).
-# Usage: Rscript test_points.R BUILDER_PROGRAM.rds SECONDARY_PROGRAM.rds
+# Write the points of tests/testthat/test-rk.R: one data set of each compiled
+# model, as the package's own builders write them for Stan, each with two
+# points in the compiled program's coordinates and Stan's log density and
+# gradient there. The infections data have a bounded initial Rt prior,
+# breakpoints, estimated delays, truncation and a day-of-week effect.
+# The inputs come from program_points.R (build_check.sh keeps them).
+# Usage:
+#   Rscript test_points.R BUILDER_PROGRAM.rds SECONDARY_PROGRAM.rds \
+#     TRUNCATION_PROGRAM.rds
 args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) == 2L)
+stopifnot(length(args) == 3L)
 keep <- function(group) {
   list(
     stan_data = group$stan_data,
@@ -17,7 +19,8 @@ keep <- function(group) {
 }
 points <- list(
   estimate_infections = keep(readRDS(args[[1]])$matern52),
-  estimate_secondary = keep(readRDS(args[[2]])$everything)
+  estimate_secondary = keep(readRDS(args[[2]])$everything),
+  estimate_truncation = keep(readRDS(args[[3]])$composed_delay)
 )
 output <- "tests/testthat/rk/points.rds"
 dir.create(dirname(output), showWarnings = FALSE)

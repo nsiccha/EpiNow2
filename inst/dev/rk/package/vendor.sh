@@ -2,7 +2,7 @@
 # Regenerate the compiled entries EpiNow2's package ships from the @brm
 # declarations, inst/dev/rk/generated/brm_models.jl, at named commits.
 #
-# evidence/brm/emit_cpp.jl translates both programs' entries, each bound to
+# evidence/brm/emit_cpp.jl translates every program's entries, each bound to
 # one reference group (one source serves every data set), with their R
 # bindings and Rcpp registration. export_c.sh differentiates the
 # densities with the static Enzyme plugin and lowers everything to portable C

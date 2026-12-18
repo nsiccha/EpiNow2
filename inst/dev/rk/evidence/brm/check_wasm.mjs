@@ -15,7 +15,8 @@ const api = bind(instance.exports);
 const groups = JSON.parse(readFileSync(pointsFile, "utf8"),
   (k, v) => v === "Inf" ? Infinity : v === "-Inf" ? -Infinity :
     v === "NaN" ? NaN : v);
-const known = new Set(["R_adj", "gen_R", "infections", "r", "secondary"]);
+const known = new Set(["R_adj", "gen_R", "infections", "r", "secondary",
+  "truncation_cmf", "trunc_obs", "recon_obs", "pointwise"]);
 let spread = 0, grad = 0, rel = 0, cut = 0, points = 0, oracle = 0;
 let spreadExcepted = 0, gradExcepted = 0;
 // A value or vector with plain numbers, whatever array type holds it.
@@ -61,6 +62,12 @@ for (const g of groups) {
     }
     const val = api[prefix + "_paths"](inputs);
     const traj = secondary ? { secondary: val } : val;
+    // `pointwise` holds one array per observed site; these programs observe
+    // `cases` alone.
+    if ("pointwise" in traj) {
+      assert.deepEqual(Object.keys(traj.pointwise), ["cases"], "pointwise");
+      traj.pointwise = traj.pointwise.cases;
+    }
     for (const [k, ref] of Object.entries(p.cuts)) {
       if (!known.has(k)) continue;
       assert.ok(k in traj, k);

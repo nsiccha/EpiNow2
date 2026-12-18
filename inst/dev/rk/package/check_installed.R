@@ -11,15 +11,16 @@
 #    program's coordinates, and the trajectories are within 1e-10 of Stan's
 #    (R, infections, reports, obs_reports) or of the R oracle (R_adj, gen_R,
 #    r).
-# 3. The same at points of real estimate_secondary configurations, built by
-#    the package's own builders (evidence/secondary/make_points.R), with the
-#    secondary series within 1e-10 of Stan's.
+# 3. The same at points of real estimate_secondary and estimate_truncation
+#    configurations, built by the package's own builders
+#    (evidence/{secondary,truncation}/make_points.R), with every trajectory
+#    within 1e-10 of Stan's.
 # 4. Malformed input is refused with an R error, after which the same call
 #    gives the same result.
 # 5. The daily carry on those configurations.
 #
 # Usage:
-#   Rscript check_installed.R BUILDER_PROGRAM.rds SECONDARY_PROGRAM.rds...
+#   Rscript check_installed.R BUILDER_PROGRAM.rds OTHER_PROGRAM.rds...
 args <- commandArgs(trailingOnly = TRUE)
 stopifnot(length(args) >= 2L)
 suppressPackageStartupMessages(library(EpiNow2))
@@ -92,12 +93,23 @@ for (name in names(builders)) {
   )
 }
 
-# 3. estimate_secondary builder configurations against the package's Stan
-# model.
-secondary <- do.call(c, lapply(args[-1], readRDS))
-for (name in names(secondary)) {
-  group <- secondary[[name]]
-  prepared <- prepare(group$stan_data, model = "estimate_secondary")
+# 3. The other models' builder configurations against the package's Stan
+# models. `stan_paths` names each trajectory by Stan's quantity.
+stan_paths <- list(
+  estimate_secondary = c(secondary = "secondary"),
+  estimate_truncation = c(
+    truncation_cmf = "trunc_rev_cmf", trunc_obs = "trunc_obs",
+    recon_obs = "recon_obs", pointwise = "log_lik"
+  )
+)
+others <- do.call(c, lapply(args[-1], readRDS))
+secondary <- Filter(function(g) g$model == "estimate_secondary", others)
+# The models share configuration names, so the groups go by position.
+for (i in seq_along(others)) {
+  name <- names(others)[[i]]
+  group <- others[[i]]
+  model <- group$model
+  prepared <- prepare(group$stan_data, model = model)
   kept <- bytes(prepared)
   offsets <- numeric()
   for (point in group$points) {
@@ -107,8 +119,16 @@ for (name in names(secondary)) {
     offsets <- c(offsets, point$program_value - result$value)
     check_gradient(name, point$program_gradient, result$gradient)
     paths <- trajectories(prepared, u)
-    if (scaled(paths$secondary, as.numeric(point$stan_secondary)) > 1e-10) {
-      stop("secondary differs from Stan: ", name)
+    stopifnot(setequal(names(paths), names(stan_paths[[model]])))
+    for (port in names(paths)) {
+      expected <- as.numeric(point$stan_paths[[stan_paths[[model]][[port]]]])
+      # Without a likelihood no count adds to the density.
+      if (port == "pointwise" && group$stan_data$likelihood == 0) {
+        expected <- 0 * expected
+      }
+      if (scaled(paths[[port]], expected) > 1e-10) {
+        stop(port, " differs from Stan: ", name)
+      }
     }
     stopifnot(
       identical(log_prob(prepared, u, gradient = TRUE), result),
@@ -121,7 +141,7 @@ for (name in names(secondary)) {
     stop("Stan minus the density is not constant: ", name)
   }
   cat(
-    "SECONDARY_PACKAGE_PASS", name, length(group$points), "points spread",
+    "OTHER_PACKAGE_PASS", model, name, length(group$points), "points spread",
     format(spread, digits = 3), "\n"
   )
 }
@@ -179,7 +199,22 @@ refused(prepare(
   model = "estimate_secondary"
 ))
 refused(prepare(secondary_group$stan_data, 1, model = "estimate_secondary"))
-cat("BOUNDARY_RECOVERY_PASS 19 cases; fits 0 chains 0\n")
+truncation_group <- others$lognormal_negbin
+truncation_prepared <- prepare(truncation_group$stan_data,
+  model = "estimate_truncation"
+)
+refused(log_prob(
+  truncation_prepared, truncation_group$points[[1]]$unconstrained[-1]
+))
+refused(prepare(
+  within(truncation_group$stan_data, obs <- obs[-1, ]),
+  model = "estimate_truncation"
+))
+refused(prepare(
+  within(truncation_group$stan_data, obs_dist[1] <- t),
+  model = "estimate_truncation"
+))
+cat("BOUNDARY_RECOVERY_PASS 22 cases; fits 0 chains 0\n")
 
 # 5. The daily carry.
 coord_layout <- get(".rk_coordinate_layout", ns)

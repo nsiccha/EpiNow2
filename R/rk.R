@@ -1,24 +1,29 @@
 # Private interface to the compiled entries of the @brm models (src/rk_*,
 # generated from inst/dev/rk/generated/brm_models.jl by
 # inst/dev/rk/package/vendor.sh). The input is the data list EpiNow2 assembles
-# for estimate_infections.stan or estimate_secondary.stan. This file only
-# validates it and renames fields: the models' own data, the transforms, every
-# model equation and the gradient are in the generated code. Unconstrained
-# points are in the compiled programs' coordinates, which differ from Stan's:
-# the infections program samples the initial reproduction number where Stan
-# samples the mean of log R, and standardised weekly steps.
+# for estimate_infections.stan, estimate_secondary.stan or
+# estimate_truncation.stan. This file only validates it and renames fields: the
+# models' own data, the transforms, every model equation and the gradient are in
+# the generated code. Unconstrained points are in the compiled programs'
+# coordinates, which differ from Stan's: the infections program samples the
+# initial reproduction number where Stan samples the mean of log R, and
+# standardised weekly steps.
 
-# Stan data fields both models read under upstream's names: the delays, the
-# estimated parameters and the observation model.
+# Stan data fields every model reads under upstream's names: the delays and the
+# estimated parameters.
+.rk_delay_fields <- c(
+  "delay_np_pmf", "delay_np_pmf_groups", "delay_types_groups",
+  "delay_types_id", "delay_np_est_groups", "delay_np_est_alpha",
+  "delay_np_est_pos", "delay_id_truncation", "delay_types_p", "delay_max",
+  "delay_dist", "delay_params_lower", "delay_params_mean", "delay_params_sd",
+  "delay_params_groups", "delay_weight", "params_lower", "params_upper",
+  "prior_dist", "prior_dist_params"
+)
+
+# Those the models of a reported series read as well: how it is reported.
 .rk_shared_fields <- c(
-  "week_effect", "day_of_week", "obs_scale", "delay_np_pmf",
-  "delay_np_pmf_groups", "delay_types_groups", "delay_types_id",
-  "delay_id_reporting", "delay_np_est_groups", "delay_np_est_alpha",
-  "delay_np_est_pos", "delay_id_truncation", "any_accumulate", "accumulate",
-  "delay_types_p", "delay_max", "delay_dist", "delay_params_lower",
-  "delay_params_mean", "delay_params_sd", "delay_params_groups",
-  "delay_weight", "params_lower", "params_upper", "prior_dist",
-  "prior_dist_params"
+  .rk_delay_fields, "week_effect", "day_of_week", "obs_scale",
+  "delay_id_reporting", "any_accumulate", "accumulate"
 )
 
 #' Check Stan data for the compiled models and look up its parameters
@@ -35,7 +40,7 @@
   if (!is.list(s) || is.null(names(s)) || anyDuplicated(names(s))) {
     stop("stan_data must be a list with unique names")
   }
-  missing <- setdiff(c(required, .rk_shared_fields), names(s))
+  missing <- setdiff(required, names(s))
   if (length(missing) > 0) {
     stop("stan_data is missing ", model, " fields: ", toString(missing))
   }
@@ -102,7 +107,8 @@
     "params_fixed_lookup", "params_variable_lookup", "params_value",
     "n_init_priors", "cases", "case_times", "breakpoints", "use_pop",
     "pop_floor", "future_time", "backcalc_prior", "shifted_cases",
-    "rt_half_window", "growth_method", "delay_id_generation_time"
+    "rt_half_window", "growth_method", "delay_id_generation_time",
+    .rk_shared_fields
   ), "estimate_infections")
   variable <- lookup$variable
   fixed <- lookup$fixed
@@ -179,7 +185,7 @@
   lookup <- .rk_parameters(s, c(
     "t", "obs", "obs_time", "primary", "burn_in", flags, "model_type",
     "likelihood", "n_params_variable", "params_fixed_lookup",
-    "params_variable_lookup", "params_value"
+    "params_variable_lookup", "params_value", .rk_shared_fields
   ), "estimate_secondary")
   # Upstream scores the observations after the burn-in at obs_time, with
   # weight 1 whatever obs_weight is.
@@ -198,6 +204,35 @@
   ), .rk_delay_extension(s))
 }
 
+#' Rename estimate_truncation Stan data to the compiled entries' fields
+#'
+#' @param stan_data The list `estimate_truncation()` assembles for
+#'   `estimate_truncation`.
+#' @return The fields by name.
+#' @keywords internal
+#' @noRd
+.rk_truncation_stan_data <- function(stan_data) {
+  s <- stan_data
+  lookup <- .rk_parameters(s, c(
+    "t", "obs_sets", "obs", "obs_dist", "model_type", "likelihood",
+    "n_params_variable", "params_fixed_lookup", "params_variable_lookup",
+    "params_value", .rk_delay_fields
+  ), "estimate_truncation")
+  if (!identical(dim(s$obs), as.integer(c(s$t, s$obs_sets)))) {
+    stop("obs must have a row for each day and a column for each snapshot")
+  }
+  c(lapply(s[.rk_delay_fields], as.vector), list(
+    snapshots = as.integer(s$obs), obs_dist = as.integer(s$obs_dist),
+    n_time = s$t, observation_family = s$model_type,
+    # Upstream's weight is 1 whatever obs_weight is.
+    obs_weight = if (s$likelihood != 0L) 1 else 0,
+    param_id_dispersion = lookup$variable("reporting_overdispersion"),
+    param_id_sigma = lookup$variable("sigma"),
+    reporting_overdispersion = lookup$fixed("reporting_overdispersion", 0.25),
+    sigma = lookup$fixed("sigma", 0)
+  ), .rk_delay_extension(s))
+}
+
 #' Add named values to a list of inputs, replacing those of the same name
 #' @keywords internal
 #' @noRd
@@ -213,8 +248,8 @@
 #' own data from upstream's, the second what the density needs of them.
 #'
 #' @inheritParams .rk_stan_data
-#' @param model The Stan model the data are for: `"estimate_infections"` or
-#'   `"estimate_secondary"`.
+#' @param model The Stan model the data are for: `"estimate_infections"`,
+#'   `"estimate_secondary"` or `"estimate_truncation"`.
 #' @return A list: `inputs`, every entry's inputs but the unconstrained point,
 #'   and `model`.
 #' @keywords internal
@@ -236,6 +271,14 @@
 #' @keywords internal
 #' @noRd
 .rk_program <- function(model) {
+  without_sample <- function(map) {
+    function(stan_data, delay_params_sample) {
+      if (length(delay_params_sample) > 0) {
+        stop(model, " takes no sampled delay parameters")
+      }
+      map(stan_data)
+    }
+  }
   switch(model,
     estimate_infections = list(
       map = .rk_stan_data, inputs = .rk_epinow2_inputs,
@@ -243,12 +286,7 @@
       lp_gradient = .rk_epinow2_lp_gradient, paths = .rk_epinow2_paths
     ),
     estimate_secondary = list(
-      map = function(stan_data, delay_params_sample) {
-        if (length(delay_params_sample) > 0) {
-          stop("estimate_secondary takes no sampled delay parameters")
-        }
-        .rk_secondary_stan_data(stan_data)
-      },
+      map = without_sample(.rk_secondary_stan_data),
       inputs = .rk_epinow2_secondary_inputs,
       data = .rk_epinow2_secondary_data,
       lp = .rk_epinow2_secondary_lp,
@@ -256,6 +294,20 @@
       # An entry of one value returns it without its name.
       paths = function(inputs) {
         list(secondary = .rk_epinow2_secondary_paths(inputs))
+      }
+    ),
+    estimate_truncation = list(
+      map = without_sample(.rk_truncation_stan_data),
+      inputs = .rk_epinow2_truncation_inputs,
+      data = .rk_epinow2_truncation_data,
+      lp = .rk_epinow2_truncation_lp,
+      lp_gradient = .rk_epinow2_truncation_lp_gradient,
+      # The program keys each count's log likelihood by observed site, and
+      # this model observes `cases` alone.
+      paths = function(inputs) {
+        paths <- .rk_epinow2_truncation_paths(inputs)
+        paths[["pointwise"]] <- paths[["pointwise"]][["cases"]]
+        paths
       }
     ),
     stop("no compiled program for ", model)
@@ -298,7 +350,11 @@
 #' @inheritParams .rk_log_prob
 #' @param which The trajectories to return, by default all of the model's:
 #'   `R`, `infections`, `reports`, `obs_reports`, `R_adj`, `gen_R` and `r` for
-#'   `estimate_infections`, `secondary` for `estimate_secondary`.
+#'   `estimate_infections`, `secondary` for `estimate_secondary`, and for
+#'   `estimate_truncation` the expected counts of the earlier snapshots
+#'   `trunc_obs`, every snapshot reconstructed `recon_obs`, the reversed
+#'   cumulative delay `truncation_cmf` and each count's log likelihood
+#'   `pointwise`.
 #' @return A named list of the trajectories.
 #' @keywords internal
 #' @noRd

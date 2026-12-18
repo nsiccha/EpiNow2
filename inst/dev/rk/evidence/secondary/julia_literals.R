@@ -6,7 +6,7 @@ int_vectors <- c(
   "delay_types_id", "breakpoints", "day_of_week", "delay_np_est_groups",
   "delay_np_est_pos", "accumulate", "delay_types_p", "delay_max",
   "delay_dist", "delay_params_groups", "delay_weight", "delay_shift",
-  "delay_prior_log", "prior_dist", "obs"
+  "delay_prior_log", "prior_dist", "obs", "snapshots", "obs_dist"
 )
 float_vectors <- c(
   "delay_np_pmf", "delay_np_est_alpha", "delay_params_lower",
@@ -21,13 +21,13 @@ ints <- c(
   "growth_max_steps", "bp_n", "n_centre", "gp_M", "gp_fixed_from", "use_pop",
   "future_time", "estimate_r", "backcalc_prior", "rt_half_window",
   "growth_method", "gp_type", "param_id_alpha", "param_id_rho",
-  "param_id_pop", "rt_prior_dist"
+  "param_id_pop", "rt_prior_dist", "param_id_sigma"
 )
 floats <- c(
   "obs_weight", "reporting_overdispersion", "fraction_observed",
   "initial_sd", "growth_tolerance", "bp_prior_sd", "gp_L", "rt_meanlog",
   "rt_sdlog", "rt_prior_lower", "rt_prior_upper", "nu", "w0", "alpha_value",
-  "rho_value", "pop", "pop_floor"
+  "rho_value", "pop", "pop_floor", "sigma"
 )
 bools <- c(
   "obs_scale", "any_accumulate", "cumulative", "historic",
