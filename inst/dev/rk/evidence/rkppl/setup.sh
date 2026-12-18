@@ -126,6 +126,6 @@ for m in (ReactiveKernels, ReactiveKernelsPPL,
         BayesianRegressionModels)
     println(m, "=", pkgversion(m))
 end
-Enzyme.require_dogfood_repairs(:const_slot_reloads;
-    requester = "EpiNow2 @rkppl check")
+Enzyme.require_dogfood_repairs(:const_slot_reloads,
+    :reverse_only_array_shadows; requester = "EpiNow2 @rkppl and @brm checks")
 println(Enzyme.dogfood_libenzyme())'

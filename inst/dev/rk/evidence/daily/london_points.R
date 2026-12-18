@@ -1,24 +1,30 @@
-# EpiNow2's model of London's first t days, for each t in FIRST..LAST: the
-# Stan data estimate_infections() writes for the series cut to its first t days
+# EpiNow2's model of London's first t days, for each t in DAYS: the Stan data
+# estimate_infections() writes for the series cut to its first t days
 # (captured before fitting, as package/builder_points.R does), and Stan's log
 # density and gradient at a few of EpiNow2's initial points. No sampling.
 #
-# The options are those of the London retrospective configuration that the
-# daily-update research used: rt_opts(rw = 7), gp_opts(basis_prop = 1), the
-# example generation time, incubation period and reporting delay, reporting
-# scale Normal(0.4, 0.1), no truncation and no forecast.
+# The options are those of the research's London fits: rt_opts(rw = 7),
+# EpiNow2's default GP (the number of basis functions follows from the
+# length-scale prior), the example generation time, incubation period and
+# reporting delay, reporting scale Normal(0.4, 0.1), no truncation and no
+# forecast.
 #
 # package/program_points.R converts the result to the compiled program's
 # coordinates, for check_london.R.
-# Usage: Rscript london_points.R CASES.csv FIRST LAST OUTPUT.rds [POINTS]
+# Usage: Rscript london_points.R CASES.csv DAYS OUTPUT.rds [POINTS]
+# DAYS is a comma-separated list of days and ranges, for example 20-51,60-61.
 args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) %in% 4:5)
+stopifnot(length(args) %in% 3:4)
 suppressPackageStartupMessages({
   library(EpiNow2)
   library(data.table)
 })
-days <- seq(as.integer(args[2]), as.integer(args[3]))
-n_points <- if (length(args) == 5) as.integer(args[5]) else 2L
+days <- unlist(lapply(strsplit(strsplit(args[2], ",")[[1]], "-"), function(r) {
+  r <- as.integer(r)
+  seq(r[1], r[length(r)])
+}))
+stopifnot(length(days) > 0, !anyNA(days), !anyDuplicated(days))
+n_points <- if (length(args) == 4) as.integer(args[4]) else 2L
 model <- getFromNamespace("stanmodels", "EpiNow2")$estimate_infections
 
 all_cases <- fread(args[1])
@@ -38,7 +44,7 @@ capture <- function(cases) {
         generation_time = gt_opts(example_generation_time),
         delays = delay_opts(example_incubation_period +
           example_reporting_delay),
-        rt = rt_opts(rw = 7), gp = gp_opts(basis_prop = 1),
+        rt = rt_opts(rw = 7),
         obs = obs_opts(scale = Normal(0.4, 0.1)),
         forecast = forecast_opts(horizon = 0), verbose = FALSE
       ),
@@ -87,5 +93,5 @@ groups <- lapply(setNames(days, paste0("day", days)), function(t) {
     data = list(delay_params_sample = numeric()), points = points
   )
 })
-saveRDS(groups, args[4])
-cat("LONDON_POINTS", range(days), "points per day", n_points, "\n")
+saveRDS(groups, args[3])
+cat("LONDON_POINTS", args[2], "points per day", n_points, "\n")

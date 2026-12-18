@@ -11,17 +11,25 @@
 # 3. The carry of each day's model to the next day's: the rotation against the
 #    dense matrix exponential within 1e-12, the map's log |det| by central
 #    differences within 1e-6 of the log Jacobian it returns, and the mean of
-#    log R over the source's days kept within 1e-12.
-# 4. The share of the research's stored draws for day t still worth counting
-#    after the carry to day t + 1 with plain Pareto-smoothed weights,
-#    1 / (N sum of squared normalised weights), with every Pareto k below 0.7.
-#    The research found a median share of 74.5 %.
+#    log R over the source's days kept within 1e-12. A day with posterior
+#    draws is checked at its draws, the others at Stan's points.
+# 4. Where DRAWS_DIR holds posterior draws of day t: the share of them still
+#    worth counting after the carry to day t + 1 with plain Pareto-smoothed
+#    weights, 1 / (N sum of squared normalised weights), with every Pareto k
+#    below 0.7.
 #
-# DRAWS_DIR holds the draws as convert_draws.py writes them.
+# DRAWS_DIR holds draws in Stan's coordinates as convert_draws.py writes them.
+# package/stan_coordinates.R converts them to the program's, with R0 from
+# Stan's R at each draw, which the program's R must then match within 1e-8.
 # Usage: Rscript check_london.R LONDON_PROGRAM.rds DRAWS_DIR OUTPUT.json [LIMIT]
 args <- commandArgs(trailingOnly = TRUE)
 stopifnot(length(args) %in% 3:4)
 suppressPackageStartupMessages(library(EpiNow2))
+here <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE),
+  value = TRUE
+)[1]))
+source(file.path(here, "..", "..", "package", "stan_coordinates.R"))
+models <- getFromNamespace("stanmodels", "EpiNow2")
 groups <- readRDS(args[[1]])
 draws_dir <- args[[2]]
 limit <- if (length(args) == 4) as.integer(args[[4]]) else Inf
@@ -88,18 +96,9 @@ cat(sprintf(
   max(field(days, "newest_left_out"))
 ))
 
-# The research's draws. Its day-of-week coordinates are
-# log w = log_softmax(Q dow_u), Q the QR factor of [1, I[, 1:6]] without its
-# first column; Stan's and the program's are an isometric sum-to-zero map of
-# another basis.
-research_week <- qr.Q(qr(cbind(1, diag(7)[, 1:6])))[, -1]
-stan_week <- vapply(1:6, function(k) {
-  w <- 1 / sqrt(k * (k + 1))
-  c(rep(w, k), -k * w, rep(0, 6 - k))
-}, numeric(7))
-
-read_draws <- function(t) {
-  con <- file(file.path(draws_dir, sprintf("day%d_x.npy", t)), "rb")
+# A float32 array of draws x coordinates from an NPY file.
+read_npy <- function(path) {
+  con <- file(path, "rb")
   on.exit(close(con))
   start <- readBin(con, "raw", 8L)
   stopifnot(start[7] == 1, identical(rawToChar(start[2:6]), "NUMPY"))
@@ -109,38 +108,37 @@ read_draws <- function(t) {
   shape <- as.integer(strsplit(
     gsub("[^0-9,]", "", sub(".*'shape': \\(([^)]*)\\).*", "\\1", header)), ","
   )[[1]])
+  stopifnot(length(shape) == 2L)
   x <- readBin(con, "numeric", prod(shape), 4L, endian = "little")
-  names <- jsonlite::fromJSON(
-    file.path(draws_dir, sprintf("day%d_names.json", t))
-  )
-  matrix(x,
-    ncol = shape[3], byrow = TRUE, dimnames = list(NULL, names)
-  )
+  matrix(x, ncol = shape[2], byrow = TRUE)
 }
 
-# One research draw in the program's coordinates: its log_R_mean is the mean
-# of log R over the observed days, and its walk steps have the walk's scale.
-to_program <- function(x, day) {
-  inputs <- day$inputs
-  blocks <- layout(day)$blocks
-  indexed <- function(name, at) x[sprintf("%s[%d]", name, at)]
-  u <- c(
-    crossprod(stan_week, research_week %*% indexed("dow_u", 1:6)),
-    indexed("delay_u", c(
-      inputs$dp_free_pos, inputs$dp_pos_pos, inputs$dp_flat_pos
-    )),
-    x[c("log_alpha", "rho_u", "log_fraction", "log_dispersion")],
-    0, x["initial_infections"], if (blocks[["bp_sd"]]) x["log_bp_sd"],
-    indexed("eta", seq_len(blocks[["gp_noise"]])),
-    if (blocks[["bp_raw"]]) {
-      indexed("bp_effects", seq_len(blocks[["bp_raw"]])) / exp(x["log_bp_sd"])
-    }
+# Day t's posterior draws in the program's coordinates, or NULL without any,
+# and the largest relative difference between the program's R and Stan's.
+program_draws <- function(t) {
+  path <- file.path(draws_dir, sprintf("day%d_q.npy", t))
+  if (!file.exists(path)) {
+    return(NULL)
+  }
+  q <- read_npy(path)
+  q <- q[seq_len(min(nrow(q), limit)), , drop = FALSE]
+  s <- groups[[paste0("day", t)]]$stan_data
+  day <- prepared[[paste0("day", t)]]
+  map <- program_order(s, day$inputs, TRUE)
+  stopifnot(ncol(q) == length(map$order))
+  evaluator <- rstan::sampling(models$estimate_infections,
+    data = s, chains = 0, refresh = 0
   )
-  stopifnot(length(u) == length(x), length(u) == sum(blocks), !anyNA(u))
-  u <- unname(u)
-  at <- sum(blocks[1:8])
-  u[at] <- x["log_R_mean"] - mean(log_R(day, u, seq_len(inputs$n_centre)))
-  u
+  converted <- apply(q, 1, function(x) {
+    R <- rstan::constrain_pars(evaluator, x)$R
+    u <- program_values(x, map, s, log(R[[1L]]))[map$order]
+    gap <- max(abs(trajectories(day, u, "R")$R[seq_along(R)] / R - 1))
+    c(u, gap)
+  })
+  list(
+    u = t(converted[-nrow(converted), , drop = FALSE]),
+    R_gap = max(converted[nrow(converted), ])
+  )
 }
 
 # The GP coefficients' map from one day's basis to the next day's, by the dense
@@ -170,16 +168,25 @@ dense_rotation <- function(from, to, M) {
   total
 }
 
+# The half-width in days of a day's basis interval.
+half_width <- function(day) day$inputs$gp_L * (day$inputs$gp_dim - 1) / 2
+
 # 3 and 4. Each day's model to the next day's.
 check_pair <- function(t) {
   src <- prepared[[paste0("day", t)]]
   dst <- prepared[[paste0("day", t + 1)]]
   added <- n_new(src, dst)
-  draws <- read_draws(t)
-  draws <- draws[seq_len(min(nrow(draws), limit)), , drop = FALSE]
+  draws <- program_draws(t)
+  points <- if (is.null(draws)) {
+    do.call(rbind, lapply(
+      groups[[paste0("day", t)]]$points, `[[`, "unconstrained"
+    ))
+  } else {
+    draws$u
+  }
   source_days <- seq_len(src$inputs$n_centre)
 
-  u <- to_program(draws[1, ], src)
+  u <- points[1, ]
   z <- rnorm(added)
   blocks <- list(src = layout(src)$blocks, dst = layout(dst)$blocks)
   coefficients <- function(b) sum(b[1:10]) + seq_len(b[["gp_noise"]])
@@ -204,8 +211,7 @@ check_pair <- function(t) {
   log_det <- as.numeric(determinant(jacobian)$modulus) +
     if (scale_added) log(abs(z[length(new) + 1])) else 0
 
-  weighed <- apply(draws, 1, function(x) {
-    u <- to_program(x, src)
+  weighed <- apply(points, 1, function(u) {
     to <- carry(src, dst, u)
     before <- log_R(src, u, source_days)
     after <- log_R(dst, to$unconstrained, source_days)
@@ -215,26 +221,40 @@ check_pair <- function(t) {
       change = sqrt(sum((after - before)^2) / sum((before - mean(before))^2))
     )
   })
-  smoothed <- suppressWarnings(loo::psis(weighed["log_ratio", ], r_eff = 1))
-  w <- weights(smoothed, log = FALSE)
   row <- list(
-    t = t, draws = ncol(weighed), added = added,
+    t = t, draws = if (is.null(draws)) 0L else ncol(weighed),
+    points = ncol(weighed), added = added,
+    M = c(blocks$src[["gp_noise"]], blocks$dst[["gp_noise"]]),
+    half_width = c(half_width(src), half_width(dst)),
     rotation = max(abs(
       step$unconstrained[coefficients(blocks$dst)] - rotated
     )),
     jacobian = abs(log_det - step$log_jacobian),
     mean_gap = max(weighed["mean_gap", ]),
-    log_R_change = median(weighed["change", ]),
-    share = 1 / (length(w) * sum(w^2)),
-    pareto_k = unname(loo::pareto_k_values(smoothed))
+    log_R_change = median(weighed["change", ])
   )
+  shared <- ""
+  if (!is.null(draws)) {
+    smoothed <- suppressWarnings(
+      loo::psis(weighed["log_ratio", ], r_eff = 1)
+    )
+    w <- weights(smoothed, log = FALSE)
+    row$R_gap <- draws$R_gap
+    row$share <- 1 / (length(w) * sum(w^2))
+    row$pareto_k <- unname(loo::pareto_k_values(smoothed))
+    shared <- sprintf(
+      ", %d draws: share %.1f%%, Pareto k %.2f, R against Stan %.1e",
+      row$draws, 100 * row$share, row$pareto_k, row$R_gap
+    )
+  }
   cat(sprintf(
     paste(
-      "day %d to %d: added %d, share %.1f%%, Pareto k %.2f, rotation %.1e,",
-      "Jacobian %.1e, mean log R %.1e, log R change %.3f%%\n"
+      "day %d to %d: M %d to %d, half-width %.2f to %.2f days, added %d,",
+      "rotation %.1e, Jacobian %.1e, mean log R %.1e, log R change %.3f%%%s\n"
     ),
-    t, t + 1L, added, 100 * row$share, row$pareto_k, row$rotation,
-    row$jacobian, row$mean_gap, 100 * row$log_R_change
+    t, t + 1L, row$M[1], row$M[2], row$half_width[1], row$half_width[2],
+    added, row$rotation, row$jacobian, row$mean_gap,
+    100 * row$log_R_change, shared
   ))
   row
 }
@@ -249,13 +269,18 @@ jsonlite::write_json(
   args[[3]],
   auto_unbox = TRUE, digits = NA, pretty = TRUE
 )
+sampled <- Filter(function(r) r$draws > 0L, pairs)
 stopifnot(
   field(pairs, "rotation") < 1e-12, field(pairs, "jacobian") < 1e-6,
-  field(pairs, "mean_gap") < 1e-12, field(pairs, "pareto_k") < 0.7
+  field(pairs, "mean_gap") < 1e-12, length(sampled) > 0,
+  field(sampled, "pareto_k") < 0.7, field(sampled, "R_gap") < 1e-8
 )
-shares <- field(pairs, "share")
+shares <- field(sampled, "share")
 cat(sprintf(
-  "LONDON_CARRY_PASS pairs %d median %.1f%% lowest %.1f%% highest_k %.2f\n",
-  length(pairs), 100 * median(shares), 100 * min(shares),
-  max(field(pairs, "pareto_k"))
+  paste(
+    "LONDON_CARRY_PASS pairs %d, with draws %d: median share %.1f%%",
+    "lowest %.1f%% highest_k %.2f\n"
+  ),
+  length(pairs), length(sampled), 100 * median(shares), 100 * min(shares),
+  max(field(sampled, "pareto_k"))
 ))

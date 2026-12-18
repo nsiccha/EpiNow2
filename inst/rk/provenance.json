@@ -12,7 +12,7 @@
     "dirty": false
   },
   "export": {
-    "manifest_sha256": "3ef062472b5cb8e2754bb04a01358cd26ade53134db7a220d596042e66fca54f",
+    "manifest_sha256": "f8f07d0c26916182a0a1df4bc8edd85627eb0ddcd6fb5bbebd7d133848b7eb7e",
     "input_sha256": "d692d2197ca4c4ac40d077038b754b289b4e41879a430a7c29ffcbe281bfd3f6",
     "enzyme_plugin_sha256": "ef2835de8c7a51034fbd5de8f2444b7cc618cc149c6e1e27efec6e674030d17c",
     "versions": {
@@ -75,7 +75,7 @@
     "brm_commit": "7766d49b2bc70d03e3108f7595cca553db657931",
     "rkppl_commit": "73f46e89edf2caa02ee3517c409a449d29ed5da6",
     "stanblocks_commit": "c997aa5e879554ac0f606614db5f970e9d403037",
-    "enzyme_jl_dogfood": "d1fdb960d1f4ac4ad3808fd49457834f0c05d4e8",
+    "enzyme_jl_dogfood": "589c06f925ea17a5f9ee5c70ab481e2c701b2b57",
     "static_enzyme_plugin_sha256": "ef2835de8c7a51034fbd5de8f2444b7cc618cc149c6e1e27efec6e674030d17c",
     "static_enzyme_plugin_commit": "105f4496809d24aacc6453dd5b578f568f1c4697"
   }
