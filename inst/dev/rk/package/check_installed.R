@@ -104,8 +104,10 @@ stan_paths <- list(
 )
 others <- do.call(c, lapply(args[-1], readRDS))
 secondary <- Filter(function(g) g$model == "estimate_secondary", others)
-for (name in names(others)) {
-  group <- others[[name]]
+# The models share configuration names, so the groups go by position.
+for (i in seq_along(others)) {
+  name <- names(others)[[i]]
+  group <- others[[i]]
   model <- group$model
   prepared <- prepare(group$stan_data, model = model)
   kept <- bytes(prepared)
