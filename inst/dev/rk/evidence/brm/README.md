@@ -45,31 +45,36 @@ Julia 1.10.12:
 | `ReactiveKernels` | `0.2.77` | `6685fc0cbc7f6432e2399caba7b6c2bafe50363d` |
 | `ReactiveKernelsPPL` (own repository) | `0.2.65` | `73f46e89edf2caa02ee3517c409a449d29ed5da6` |
 | `StanBlocks` | `0.2.112` | `c997aa5e879554ac0f606614db5f970e9d403037` |
-| `Enzyme` | `0.13.224` | `d1fdb960d1f4ac4ad3808fd49457834f0c05d4e8` |
+| `Enzyme` | `0.13.224` | `589c06f925ea17a5f9ee5c70ab481e2c701b2b57` |
 
 `EpiRenewal` comes from the BayesianRegressionModels checkout. The Stan checks
 of all three programs, in Julia, from R and in WebAssembly, ran with these
-revisions too.
+revisions too, except Enzyme.jl, which was `d1fdb960`. Regenerating the
+vendored files with `589c06f9` gives the same bytes.
 
-[check_jax_and_drc.jl](check_jax_and_drc.jl) ran with `CHECK_ENZYME=1`: the
-two-zone model at these revisions, the rest with ReactiveKernels 0.2.65. JAX
-matched native Julia for infections, secondary and the two-zone model, and the
-secondary `cpp_entry` was emitted. These declarations use the plain renewal
-equation, so JAX has not run the depletion rule.
+[check_jax_and_drc.jl](check_jax_and_drc.jl) ran with `CHECK_ENZYME=1` at
+these revisions, and every part passed. JAX matched native Julia for
+infections, secondary and the two-zone model, and the secondary `cpp_entry`
+was emitted. These declarations use the plain renewal equation, so JAX has
+not run the depletion rule.
 
-Its comparison with `primary.jl` (`part2_bvn`) fails its gradient bound,
-although neither model's gradient is wrong: each agrees with central
-differences to 6e-9, and the values agree to 1.4e-14. The comparison needs the
-derivative of `delta_rt_1`, which `prepare_ad_pullback` returns as zero in the
-Gaussian process's magnitude. The cause is in the tested Enzyme revision: a
-parameter read behind a branch (`id > 0 ? params[id] : value`) and then used in
-a matrix product can lose its derivative. The check stays as it is, so that it
-passes once Enzyme is repaired.
+Its comparison with `primary.jl` (`part2_bvn`) needs Enzyme.jl `589c06f9` or
+later, which loads libEnzyme `9e85705d`. [setup.sh](../rkppl/setup.sh)
+requires that repair, `reverse_only_array_shadows`, and so refuses an older
+commit. On Julia 1.10 an older one can lose the derivative of a parameter
+that is read behind a branch, as in `id > 0 ? params[id] : value`, and then
+used in a matrix product. With it `prepare_ad_pullback` returned zero for the
+derivative of `delta_rt_1` in the Gaussian process's magnitude, which the
+comparison needs. With the repair the values agree to 1.4e-14 and the
+gradients to 2.1e-14.
 
-The same defect can affect an ordinary gradient, and the compiled models read
-their optional parameters this way. The comparison with Stan's gradient covers
-it: the groups estimate each optional parameter at least once, and the
-magnitude and lengthscale under every kernel.
+The compiled models read their optional parameters this way, so the defect
+could also affect an ordinary gradient in Julia. The comparisons with Stan's
+gradient, which ran with `d1fdb960`, cover it: the groups estimate each
+optional parameter at least once, and the magnitude and lengthscale under
+every kernel. The vendored C kernel cannot carry the defect. The static
+plugin's libEnzyme applies the faulty rule only with `-enzyme-julia-addr-load`
+and to Julia's tracked pointers, and the export uses neither.
 
 BRM 0.3 reads `@brm` model code outside predictor formulas as Julia. One law
 per observation is written with dots, as in
@@ -179,7 +184,7 @@ standalone ReactiveKernelsPPL package and StanBlocks, in that order.
 build=$(mktemp -d)
 bash inst/dev/rk/evidence/rkppl/setup.sh \
   6685fc0cbc7f6432e2399caba7b6c2bafe50363d \
-  d1fdb960d1f4ac4ad3808fd49457834f0c05d4e8 \
+  589c06f925ea17a5f9ee5c70ab481e2c701b2b57 \
   7766d49b2bc70d03e3108f7595cca553db657931 \
   73f46e89edf2caa02ee3517c409a449d29ed5da6 \
   c997aa5e879554ac0f606614db5f970e9d403037 "$build"
