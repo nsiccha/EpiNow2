@@ -54,30 +54,60 @@ A periodic GP and back-calculation (`estimate_r = 0`) have no carry.
 
 ## Results
 
-Run on 14 December 2026 through the installed package, whose kernels
+Run on 18 December 2026 through the installed package, whose kernels
 `inst/rk/provenance.json` and `inst/rk/daily_provenance.json` describe.
 
-**Against Stan** (London, days 20 to 51, two points per day): one compiled
-library passes all 32 days.
+**The configuration** is the research's London fits': `rt_opts(rw = 7)`,
+EpiNow2's default GP, the example generation time, incubation period and
+reporting delay, and reporting scale `Normal(0.4, 0.1)`. With the default,
+`gp_basis_settings()` takes the number of basis functions from the
+length-scale prior: 45 functions on an interval of fixed half-width
+(152.75 days) up to day 256, after which the interval widens by 0.6 days a
+day and a function is added every 5 to 6 days (46 from day 259).
+
+**Against Stan** (London, days 20 to 51, 60 to 61, 204 to 205 and 256 to 260,
+two points per day): one compiled library passes all 41 days.
 
 | Check | Largest | Required |
 | --- | --- | --- |
-| Spread of Stan's density minus the program's | 6.6e-9 | 1e-9 + 1e-12 × the density |
-| Gradient against Stan's, scaled | 4.2e-9 | 2e-7 |
-| Density without the newest count, against the full one minus its likelihood | 2.6e-11 | 1e-9 |
+| Spread of Stan's density minus the program's | 2.9e-7 (day 258; every day within 4% of its bound) | 1e-9 + 1e-12 × the density |
+| Gradient against Stan's, scaled | 1.1e-7 | 2e-7 |
+| Density without the newest count, against the full one minus its likelihood | 4.1e-10 | 1e-9 |
 
-**The carry** (31 day pairs, the research's 2,400 stored draws per day):
+**The carry** (37 day pairs; the pairs from day 256 include a widening
+interval and, at 258 to 259, an added function):
 
 | Check | Result | Required |
 | --- | --- | --- |
-| `exp(G)` against the dense matrix exponential | at most 1.3e-15 | 1e-12 |
-| Log Jacobian against central differences | at most 1.4e-10 | 1e-6 |
-| Mean of log R over the source's days kept | at most 3.3e-16 | 1e-12 |
-| Median share of draws worth counting | 73.9% (lowest 47.7%) | research: 74.5% |
-| Highest Pareto k | 0.19 | 0.7 |
+| `exp(G)` against the dense matrix exponential | at most 8.9e-16 | 1e-12 |
+| Log Jacobian against central differences | at most 8.1e-11 | 1e-6 |
+| Mean of log R over the source's days kept | at most 4.4e-16 | 1e-12 |
 
-The carried path of log R over the source's days changes by 0.03% to 0.74% of
-its variation, less on later days.
+The carried path of log R over the source's days changes by 0.005% to 0.40%
+of its variation, most where a function is added.
+
+**Draws worth counting.** No London fit exists for every day under the
+default. The research's comparison fits at days 30, 60 and 204 do, each with
+the default and with one function per day (`gp_opts(basis_prop = 1)`). The
+check uses 2,400 of each fit's draws. Their R matches Stan's within 4.3e-15
+once converted. The one-function-per-day column adds
+`gp = gp_opts(basis_prop = 1)` to the options in `london_points.R`.
+
+| Pair | Default basis: share | Pareto k | One function per day: share | Pareto k |
+| --- | --- | --- | --- | --- |
+| 30 to 31 | 79.4% | 0.04 | 79.7% | -0.04 |
+| 60 to 61 | 71.6% | -0.21 | 72.3% | -0.12 |
+| 204 to 205 | 23.8% | -0.30 | 25.6% | -0.30 |
+
+The two settings agree within two percentage points, so the default basis
+does not lower the share. The low share at 204 to 205 comes from that day,
+under both settings. The Pareto k stays far below 0.7 throughout.
+
+**Earlier result, one function per day.** On 14 December, with
+`gp_opts(basis_prop = 1)` and the research's stored draws for every day from
+20 to 51, the median share over 31 pairs was 73.9% (lowest 47.7%; research:
+74.5%) and the highest Pareto k 0.19. The scripts at `de44b0ce` read those
+draws.
 
 **WebAssembly.** `test_daily_wasm.mjs` repeats seven carries recorded from the
 installed package, among them a widening basis, a first weekly step and a
@@ -85,18 +115,25 @@ bounded R0 prior, and agrees within 3.9e-16.
 
 ## Running
 
-Convert the research's draws first, since R cannot read their compressed
-archives:
+The research's draws are in Stan's unconstrained coordinates with the six
+day-of-week coordinates first, the order of the program that sampled them.
+Convert them first, since R cannot read their compressed archives;
+`convert_draws.py` also moves the day-of-week block last:
 
 ```sh
-python3 -I convert_draws.py XB_DIR DRAWS_DIR 20 51
+python3 -I convert_draws.py DRAWS_DIR 2400 6 30=30_default_s1.npz \
+  60=60_default_s1.npz 204=204_default_s1.npz
 ```
 
 Then record the days, convert the points to the program's coordinates and
-check them, with EpiNow2 installed and from the worktree root:
+check them, with EpiNow2 installed and from the worktree root.
+`check_london.R` converts the draws to the program's coordinates with
+[`package/stan_coordinates.R`](../../package/stan_coordinates.R), which
+`program_points.R` uses too:
 
 ```sh
-Rscript inst/dev/rk/evidence/daily/london_points.R CASES.csv 20 51 london.rds
+Rscript inst/dev/rk/evidence/daily/london_points.R CASES.csv \
+  20-51,60-61,204-205,256-260 london.rds
 Rscript inst/dev/rk/package/program_points.R london.rds london-program.rds
 Rscript inst/dev/rk/evidence/daily/check_london.R london-program.rds \
   DRAWS_DIR check-london.json
