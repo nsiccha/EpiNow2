@@ -80,17 +80,20 @@ interval and, at 258 to 259, an added function):
 | Check | Result | Required |
 | --- | --- | --- |
 | `exp(G)` against the dense matrix exponential | at most 8.9e-16 | 1e-12 |
-| Log Jacobian against central differences | at most 8.1e-11 | 1e-6 |
+| Log Jacobian against central differences | at most 1.2e-10 | 1e-6 |
 | Mean of log R over the source's days kept | at most 4.4e-16 | 1e-12 |
 
-The carried path of log R over the source's days changes by 0.005% to 0.40%
-of its variation, most where a function is added.
+The carried path of log R over the source's days changes by 0.005% to 0.19%
+of its variation. Where a function is added it changes by 0.07% at the
+258-day fit's draws, and by 0.40% at Stan's starting points.
 
 **Draws worth counting.** No London fit exists for every day under the
 default. The research's comparison fits at days 30, 60 and 204 do, each with
-the default and with one function per day (`gp_opts(basis_prop = 1)`). The
-check uses 2,400 of each fit's draws. Their R matches Stan's within 4.3e-15
-once converted. The one-function-per-day column adds
+the default and with one function per day (`gp_opts(basis_prop = 1)`). A fit
+of the first 258 days on the default basis, made with the same comparison
+fit script, covers the pair at which the default adds a function. The check
+uses 2,400 of each fit's draws. Their R matches Stan's within 4.3e-15 once
+converted. The one-function-per-day column adds
 `gp = gp_opts(basis_prop = 1)` to the options in `london_points.R`.
 
 | Pair | Default basis: share | Pareto k | One function per day: share | Pareto k |
@@ -98,10 +101,19 @@ once converted. The one-function-per-day column adds
 | 30 to 31 | 79.4% | 0.04 | 79.7% | -0.04 |
 | 60 to 61 | 71.6% | -0.21 | 72.3% | -0.12 |
 | 204 to 205 | 23.8% | -0.30 | 25.6% | -0.30 |
+| 258 to 259, a function added | 68.7% (all draws: 74.0%) | 0.66 (0.60) | not fitted | |
 
 The two settings agree within two percentage points, so the default basis
 does not lower the share. The low share at 204 to 205 comes from that day,
-under both settings. The Pareto k stays far below 0.7 throughout.
+under both settings. Up to day 205 the Pareto k stays far below 0.7.
+
+At 258 to 259 the share is in the range of the earlier days, but the Pareto
+k, 0.60 and 0.66, is close to the limit. The 258-day fit stopped at its
+40-minute time limit with a worst R-hat of 1.097: one of its 16 chains spent
+its first half at a GP magnitude near zero, then joined the others. Without
+that chain the worst rank-normalised R-hat is 1.003, and on every chain's
+second half 1.006. The first share uses the other 15 chains and that chain's
+second half; the second, in brackets, uses every draw.
 
 **Earlier result, one function per day.** On 14 December, with
 `gp_opts(basis_prop = 1)` and the research's stored draws for every day from
