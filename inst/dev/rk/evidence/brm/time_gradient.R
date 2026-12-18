@@ -51,7 +51,14 @@ results <- lapply(setNames(names(groups), names(groups)), function(name) {
   if (is.null(sampled)) sampled <- numeric()
   old <- builds$old$.rk_prepare(s, sampled)
   old_inputs <- old$inputs
-  old_inputs$unconstrained <- point$stan_q[old$order]
+  # The hand-written kernel takes Stan's coordinates in the order its
+  # `.rk_prepare` gives, and a generated kernel the program's.
+  old_point <- if (is.null(old$order)) {
+    list(q = point$unconstrained, gradient = point$program_gradient)
+  } else {
+    list(q = point$stan_q[old$order], gradient = point$stan_gradient[old$order])
+  }
+  old_inputs$unconstrained <- old_point$q
   new <- builds$new$.rk_prepare(s, sampled)
   new_inputs <- new$inputs
   new_inputs$unconstrained <- point$unconstrained
@@ -67,8 +74,7 @@ results <- lapply(setNames(names(groups), names(groups)), function(name) {
   stopifnot(
     max(abs(calls$new()$gradient$unconstrained - point$program_gradient)) <
       5e-7,
-    max(abs(calls$old()$gradient$unconstrained -
-      point$stan_gradient[old$order])) < 5e-7
+    max(abs(calls$old()$gradient$unconstrained - old_point$gradient)) < 5e-7
   )
   batch <- function(call, count) {
     started <- proc.time()[["elapsed"]]
