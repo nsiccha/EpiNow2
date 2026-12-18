@@ -207,6 +207,14 @@ check_trajectories <- function(group, point, inputs) {
     if (secondary) {
       values <- list(secondary = values)
     }
+    # `pointwise` holds one array per observed site; these programs observe
+    # `cases` alone.
+    if (!is.null(values[["pointwise"]])) {
+      if (!identical(names(values[["pointwise"]]), "cases")) {
+        stop("pointwise has the sites ", toString(names(values[["pointwise"]])))
+      }
+      values[["pointwise"]] <- values[["pointwise"]][["cases"]]
+    }
   }
   if (!length(available)) {
     return(differences)

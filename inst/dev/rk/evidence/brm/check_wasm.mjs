@@ -62,6 +62,12 @@ for (const g of groups) {
     }
     const val = api[prefix + "_paths"](inputs);
     const traj = secondary ? { secondary: val } : val;
+    // `pointwise` holds one array per observed site; these programs observe
+    // `cases` alone.
+    if ("pointwise" in traj) {
+      assert.deepEqual(Object.keys(traj.pointwise), ["cases"], "pointwise");
+      traj.pointwise = traj.pointwise.cases;
+    }
     for (const [k, ref] of Object.entries(p.cuts)) {
       if (!known.has(k)) continue;
       assert.ok(k in traj, k);

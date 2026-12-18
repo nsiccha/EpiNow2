@@ -302,7 +302,13 @@
       data = .rk_epinow2_truncation_data,
       lp = .rk_epinow2_truncation_lp,
       lp_gradient = .rk_epinow2_truncation_lp_gradient,
-      paths = .rk_epinow2_truncation_paths
+      # The program keys each count's log likelihood by observed site, and
+      # this model observes `cases` alone.
+      paths = function(inputs) {
+        paths <- .rk_epinow2_truncation_paths(inputs)
+        paths[["pointwise"]] <- paths[["pointwise"]][["cases"]]
+        paths
+      }
     ),
     stop("no compiled program for ", model)
   )
