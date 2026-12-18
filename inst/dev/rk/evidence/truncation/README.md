@@ -65,3 +65,30 @@ Rscript inst/dev/rk/evidence/truncation/points_jl.R points.rds \
 julia --startup-file=no --project="$build/env" \
   inst/dev/rk/evidence/brm/check_truncation.jl "$points"
 ```
+
+## Results
+
+The program was checked at all 42 points with the revisions of
+[the declarations' notes](../brm/README.md#tested-revisions). One declaration
+was bound to `lognormal_negbin` and moved to the other 13 configurations with
+`reprocess`.
+
+| Largest difference | Julia | C from R | Wasm from Node |
+| --- | --- | --- | --- |
+| Stan density offset spread | 2.33e-10 | 2.33e-10 | 2.33e-10 |
+| Absolute gradient residual | 2.20e-8 | 2.20e-8 | 2.20e-8 |
+| Scaled gradient residual | 1.22e-10 | 1.22e-10 | 1.22e-10 |
+| Trajectory cut, scaled | 2.04e-12 | 2.19e-12 | 2.39e-12 |
+| Oracle density, scaled | 3.34e-13 | 2.42e-13 | 3.49e-13 |
+
+The compiled values and gradients matched native Julia to 1.92e-13 and
+6.77e-13 (scaled), and the gradients matched central differences to 7.24e-6.
+The compiled checker refused 15 malformed inputs. The installed package passed
+every configuration through `R/rk.R` as well
+([the package's notes](../../package/README.md#results)), and the package's
+test holds `composed_delay` to Stan.
+
+The compiled entry returns `pointwise` keyed by observed site, as the
+program's `:pointwise` query does. `R/rk.R` and the checks take its one site,
+`cases`. Without a likelihood the program's pointwise terms are zero, while
+Stan's `log_lik` still holds each count's log likelihood.

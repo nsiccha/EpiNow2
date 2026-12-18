@@ -1,16 +1,19 @@
 # Compiled EpiNow2 models
 
 The package ships compiled densities, gradients, data preparation and
-trajectories for `estimate_infections()` (`epinow2`) and
-`estimate_secondary()` (`epinow2_secondary`). Both are generated from the
-`@brm` declarations in [brm_models.jl](generated/brm_models.jl), which run on
+trajectories for `estimate_infections()` (`epinow2`),
+`estimate_secondary()` (`epinow2_secondary`) and `estimate_truncation()`
+(`epinow2_truncation`). All three are generated from the `@brm` declarations
+in [brm_models.jl](generated/brm_models.jl), which run on
 BayesianRegressionModels' ReactiveKernels backend. One declaration covers every
 data set: sizes, the Gaussian process and the choice between the renewal
 equation and back-calculation are run-time inputs.
 
 - [The declarations' notes](evidence/brm/README.md) record their checks
-  against Stan on 118 infection and 20 secondary reference groups, in Julia,
-  in compiled C and in WebAssembly.
+  against Stan on 118 infection, 20 secondary and 14 truncation reference
+  groups, in Julia, in compiled C and in WebAssembly.
+- [The truncation model's notes](evidence/truncation/README.md) describe its
+  declaration and reference points.
 - [The package notes](package/README.md) describe how `src/rk_kernel.c` is
   generated and how the installed package is checked.
 - [The daily update](evidence/daily/README.md) carries yesterday's draws into
@@ -153,8 +156,8 @@ naming stopped `R CMD check` before package checks. The log also reports 2,410
 compiler warnings. `platform/assessment.json` retains this partial result.
 The naming repair is checked locally; the revised script has not run on macOS.
 
-The other model entry points (`estimate_truncation`,
-`estimate_dist`, `dist_fit`, `simulate_infections` and `simulate_secondary`)
+The other model entry points (`estimate_dist`, `dist_fit`,
+`simulate_infections` and `simulate_secondary`)
 still need package integration. Production integration needs the option and data
 builders, initialisation, fit extraction and prediction interfaces to work
 across those configurations, with reference comparisons for each branch.

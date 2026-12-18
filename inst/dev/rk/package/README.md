@@ -1,9 +1,9 @@
 # Private compiled models in EpiNow2
 
-EpiNow2's package ships the compiled entries of two
+EpiNow2's package ships the compiled entries of three
 [`@brm` declarations](../generated/brm_models.jl): `epinow2`, the model of
-`estimate_infections()`, and `epinow2_secondary`, that of
-`estimate_secondary()`. Each has:
+`estimate_infections()`, `epinow2_secondary`, that of `estimate_secondary()`,
+and `epinow2_truncation`, that of `estimate_truncation()`. Each has:
 
 - an input entry that derives the model's own data from the list the package
   passes to Stan;
@@ -12,14 +12,16 @@ EpiNow2's package ships the compiled entries of two
 - the log density over the program's unconstrained parameters, with its
   gradient;
 - an entry returning its trajectories: `R`, `infections`, `reports`,
-  `obs_reports`, `R_adj`, `gen_R` and `r` for `epinow2`, and `secondary` for
-  `epinow2_secondary`.
+  `obs_reports`, `R_adj`, `gen_R` and `r` for `epinow2`, `secondary` for
+  `epinow2_secondary`, and `truncation_cmf`, `trunc_obs`, `recon_obs` and
+  `pointwise` for `epinow2_truncation`.
 
 The daily update's three carry entries ([daily.jl](../generated/daily.jl)) are
 shipped beside them.
 
 They are private. The package exports no new function or option, and
-`estimate_infections()` and `estimate_secondary()` still fit with Stan.
+`estimate_infections()`, `estimate_secondary()` and `estimate_truncation()`
+still fit with Stan.
 Validation uses fixed points, with no fits or sampler chains, on Linux
 x86_64.
 
@@ -35,7 +37,8 @@ recording the tools' hashes:
    rstantools already defines `R_init_EpiNow2`, so the bindings are
    registered as Rcpp attributes beside the Stan modules. Sizes, the Gaussian
    process and the infections model stay run-time inputs, so one source serves
-   every data set. Both programs' entries go into one translation unit.
+   every data set. All three programs' entries go into one translation
+   unit.
 2. [`export_c.sh`](../evidence/rkppl/export_c.sh) runs RK's exporter. It
    compiles the C++ with clang 21, differentiates the densities with static
    Enzyme (an LLVM 21 plugin, default options), optimises at O2 and writes
@@ -71,11 +74,11 @@ hand-written derivative. `inst/rk/ATTRIBUTION` names the model's sources and
 these rules.
 
 [`R/rk.R`](../../../../R/rk.R) passes the package's own Stan data, the list
-`estimate_infections()` gives to Stan, to the programs under their field names:
+each model's function gives to Stan, to the programs under their field names:
 
 - `.rk_prepare(stan_data, delay_params_sample, model)` runs the input and data
-  entries once, for `model = "estimate_infections"` (the default) or
-  `"estimate_secondary"`;
+  entries once, for `model = "estimate_infections"` (the default),
+  `"estimate_secondary"` or `"estimate_truncation"`;
 - `.rk_log_prob(prepared, unconstrained, gradient = FALSE)` evaluates the
   density, and its gradient, at a point in the program's coordinates;
 - `.rk_trajectories(prepared, unconstrained, which)` evaluates the
@@ -98,8 +101,9 @@ densities and gradients for the checks, using Stan alone.
 vignettes, installs it with the ordinary R toolchain and runs:
 
 - **Reference points.** [`check_compiled.R`](../evidence/rkppl/check_compiled.R)
-  holds the installed entries to the 118 infection and 20 secondary reference
-  groups that [the declarations' checks](../evidence/brm/README.md) write:
+  holds the installed entries to the 118 infection, 20 secondary and 14
+  truncation reference groups that
+  [the declarations' checks](../evidence/brm/README.md) write:
   Stan's density and gradient, native Julia's results, the trajectories and
   the derived inputs, and refused malformed input.
 - **Real configurations.** [`builder_points.R`](builder_points.R) captures
@@ -118,6 +122,11 @@ vignettes, installs it with the ordinary R toolchain and runs:
   captures the data of twenty `estimate_secondary()` configurations and
   records the package's own Stan model's density, gradient and secondary
   series at three points each, held to the same bounds.
+- **Truncation configurations.** `make_points.R` (evidence/truncation)
+  does the same for the fourteen `estimate_truncation()` configurations
+  [its notes](../evidence/truncation/README.md) list, with the cumulative
+  delay, the expected and reconstructed snapshots and the pointwise log
+  likelihood. Without a likelihood, every pointwise term must be zero.
 - **Malformed input.** Malformed calls must each fail with an R error, and the
   same valid call must then return the same result. A case that replaces an
   input must name one the entry reads, since an entry ignores an input it does
@@ -170,59 +179,70 @@ be lognormal, gamma, fixed, or nonparametric"). The reference points cover it.
 0.2.77 and BayesianRegressionModels 0.3.46, on Linux x86_64 with R 4.5.2 and
 GCC 15.2, running no fits or chains. [The declarations'
 notes](../evidence/brm/README.md#tested-revisions) list every revision.
+`test_points.R` writes the package test's points from that run's captures, so
+its first `R CMD check` failed the one test whose points were not yet written.
+With them written, `test-rk.R` passed against the installed package and
+`R CMD check` passed on a rebuilt archive holding them.
 
-- **Reference points.** The installed entries passed all 118 infection and 20
-  secondary groups. Stan minus the density varied by at most `5.85e-11` and
-  `5.82e-11` within a group, outside the recorded Stan exceptions. The
-  entries matched native Julia within `1.33e-14` (values) and `2.02e-12`
-  (gradients), scaled, and refused 11 and 17 malformed inputs.
+- **Reference points.** The installed entries passed all 118 infection, 20
+  secondary and 14 truncation groups. Stan minus the density varied by at
+  most `5.85e-11`, `5.82e-11` and `2.33e-10` within a group, outside the
+  recorded Stan exceptions. The entries matched native Julia within
+  `1.92e-13` (values) and `2.02e-12` (gradients), scaled, and refused 11, 17
+  and 15 malformed inputs.
 - **Real configurations.** All nine passed at their three points. Stan minus
   the density varied by at most `8.53e-13` within a configuration
   (`matern52`).
 - **Secondary configurations.** All twenty passed at their three points. Stan
   minus the density varied by at most `5.82e-11` within a configuration
   (`week_effect_prevalence_poisson`).
-- **Malformed input.** All nineteen calls failed with an R error, and the
+- **Truncation configurations.** All fourteen passed at their three points.
+  Stan minus the density varied by at most `2.33e-10` within a configuration
+  (`lognormal_poisson`).
+- **Malformed input.** All twenty-two calls failed with an R error, and the
   valid call after each returned the same result.
 - **Daily carry.** Both configurations passed. The mean of log Rt moved by at
   most `1.25e-16`.
 - **Binary isolation.** The binary package installed and passed the same
   checks in a separate network namespace, with compilers and generation tools
   blocked.
-- **Registration.** The library registers thirteen compiled routines for
+- **Registration.** The library registers eighteen compiled routines for
   these entries: five for each model (inputs, data, density, gradient and
   trajectories) and three for the daily carry. It disables dynamic symbol
   lookup, and the namespace exports nothing beginning with `.rk_`.
 - **Regeneration.** `vendor.sh --verify` and `vendor_daily.sh --verify`, run
-  from an empty build directory, reproduced all eleven model files and all
-  five daily-update files byte for byte.
+  again in the regeneration's build directory, reproduced all eleven model
+  files and all five daily-update files byte for byte. At the same pins, a
+  run from an empty build directory reproduced the kernel before the
+  truncation program.
 - **The whole package.** `R CMD check --as-cran` ended with no error, two
-  warnings and six notes, and the package's tests passed. Both warnings are
+  warnings and five notes, and the package's tests passed. Both warnings are
   the missing prebuilt vignettes of a `--no-build-vignettes` archive. No note
   concerns the vendored code itself: they are the incoming metadata and
-  links, the unverifiable current time, `.I` in `filter_leading_zeros()`, the
+  links, `.I` in `filter_leading_zeros()`, the
   S3 usage in `get_parameters_methods.Rd`, the distribution's
   `-mno-omit-leaf-frame-pointer` flag, and the stripped library in which the
   check cannot see the registration described above.
 
 | Artefact | Bytes |
 | --- | ---: |
-| Source archive, with vignettes (`R CMD build --no-manual`) | 3,838,163 |
-| Source archive, without vignettes (`build_check.sh`) | 3,473,780 |
-| Binary archive | 7,422,835 |
-| Installed package | 14,765,603 |
-| Shared library | 10,765,640 |
-| `src/rk_kernel.c` | 13,603,641 |
+| Source archive, with vignettes (`R CMD build --no-manual`), estimated | 4,161,484 |
+| Source archive, without vignettes (`build_check.sh`) | 3,797,101 |
+| Binary archive | 7,542,762 |
+| Installed package | 15,088,915 |
+| Shared library | 11,085,128 |
+| `src/rk_kernel.c` | 16,984,769 |
 | `src/rk_daily.cpp` | 343,872 |
 
-The archive with vignettes is below CRAN's 5,000,000-byte threshold. It was
-built with the R bindings of ReactiveKernels 0.2.65, which are 3,250 bytes
-smaller uncompressed. `src/rk_kernel.c` is 1,265,110 bytes at `gzip -9`.
+The archive with vignettes was not rebuilt, since building them fits the
+models. With the kernel before the truncation program, the vignettes added
+364,383 bytes to the archive, which puts it below CRAN's 5,000,000-byte
+threshold. `src/rk_kernel.c` is 1,565,249 bytes at `gzip -9`.
 
-R's compilation of `rk_kernel.c`, repeated alone, took 2 minutes 4 seconds
-(104 seconds of user CPU) and peaked at 1,061,984 kB. The whole install took
-17 minutes 50 seconds and peaked at 5,572,096 kB. `R CMD check`, reusing that
-install, took 5 minutes 16 seconds. The host was shared, so elapsed times are
+R's compilation of `rk_kernel.c`, repeated alone, took 2 minutes 37 seconds
+(143 seconds of user CPU) and peaked at 1,066,444 kB. The whole install took
+21 minutes 6 seconds and peaked at 5,571,320 kB. `R CMD check`, reusing that
+install, took 5 minutes 59 seconds. The host was shared, so elapsed times are
 indicative only.
 
 `rk_kernel.c` compiles without warnings under `-std=c11 -O2 -Wall -pedantic
