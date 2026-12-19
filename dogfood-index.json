@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "prepared_at": "2026-12-12T21:39:34Z",
+  "prepared_at": "2026-12-19T21:36:46Z",
   "line": {
     "repo": "nsiccha/EpiNow2",
     "ref": "dogfood",
-    "sha": "204e3de31eeb4920187f589c4fde19758f377271"
+    "sha": "82940715be76c9569f72b763b9b4ee85e17b0c73"
   },
   "upstream": {
     "repo": "epiforecasts/EpiNow2",
     "ref": "main",
-    "sha": "d9d40241301642ed42d76302924bd995ef42a6d5"
+    "sha": "13fdbce63f4a231018dadd6651ec161b5b16d642"
   },
   "problems": [
     {
@@ -34,7 +34,7 @@
       "requires": [],
       "validation": [
         {
-          "base": "204e3de31eeb4920187f589c4fde19758f377271",
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
           "tests": [
             "Selected tests in tests/testthat/test-extract_posterior_samples.R"
           ],
@@ -347,7 +347,8 @@
           "d45b33df0d65d1cabbaf612765be70d03d27fad5",
           "ff559069ace6af8edf87b9cbbe4272d7b3d577db",
           "bf43f7047aa268d1ad6e4d0f431960b265c3a934",
-          "1085baf632bddf2a6731d2f0bd31266f60c68cd2"
+          "1085baf632bddf2a6731d2f0bd31266f60c68cd2",
+          "6edec5dda2f1979b9b3ba6e556030f5847111434"
         ],
         "commits": []
       },
@@ -393,7 +394,7 @@
       "requires": [],
       "validation": [
         {
-          "base": "204e3de31eeb4920187f589c4fde19758f377271",
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
           "tests": [
             "Selected tests in tests/testthat/test-create_shifted_cases.R"
           ],
@@ -434,12 +435,549 @@
       "requires": [],
       "validation": [
         {
-          "base": "204e3de31eeb4920187f589c4fde19758f377271",
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
           "tests": [
             "Selected tests in tests/testthat/test-preprocessing.R"
           ],
           "result": "passed",
           "detail": "22 checks passed with the R source loaded directly. No Stan model was compiled."
+        }
+      ]
+    },
+    {
+      "id": "private-package",
+      "title": "Serve the compiled model through a private R interface",
+      "summary": "The package carries generated C for the model with its provenance and licences. The build scripts regenerate it and check an installed copy against the accepted library.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "9f850839ddd882fe3a918a22963d3c7f958882bc",
+          "dbdc76c226998842edd30858b7ee4f67dc9ce972",
+          "73cec09e173abd6b7a26053376c7ab8d83170e6d",
+          "bbb0a50f4abd6d25c9ed915ea0c8b43746cbc24f",
+          "6e0d89bae1f53b5a6cc954ce3691fa120fdb685f",
+          "6a8474322a1102377e3252923732d0feddf55c56",
+          "714541b182025e15f6a9debc9ef92a74336bbad9",
+          "d13857e1e2519c30842b4f7d4846c45bbcd3aa2f",
+          "eb808b26b99ebe9b6bfc72cf57e7974505ace038",
+          "f31f852d56a1007fff210cc21b73cdc2fae1348a",
+          "f634c252b462665e8d98f7bb1876c4a5cb70f363",
+          "5d87f1f4ee048f32259542512dacfdf6a5e92ca0",
+          "194243bc2a1539b7adffd0cf5d2b4c8b25b6f38e",
+          "b44ef80bed2cab543282e8c22d5f74537663beb9",
+          "43b90048a8e7f7944349ba545b12304ff55c7401",
+          "4bf8245b5100df1fc4f4ba2ec3293505deb656d5",
+          "cfd59260499f7e5c7be1b33f1303a2c71f42fe8b",
+          "4b53ab6acdad5969256872e7fad3c5a01a6c25ab",
+          "29f385b4370a527b87cdd2ca83585c783d0f1e40",
+          "e887fc10e544a13fdd579cf130017ddc54a3c259",
+          "9ffb4acfb7d733adb25e92a521b6a24ed0ec474b",
+          "9153e179e244b847fd3a7624018ccd02608d312f",
+          "e4881de788d5751d6583380a90315234eb16d773",
+          "8efcde3622b8b368dafbda0c0833eb02507f820c",
+          "0e4f6514b940a4e97a35813e5cbcd6fe195d4110",
+          "e21775cab9fb15e3dda4e756a3bf90de46f75ebc",
+          "6a6530c6127554a5d7eeec6a5b26e3b296ec8ada",
+          "264c246a77d758c7ec0bb7cd52132c2702bca5c5",
+          "3e742e1ae38a4800e535746e6b2ed5228b83b679",
+          "26f97e865426ab29bf574d6eff18f1ce447a9ce5",
+          "fd703d5c370373ed0ad6115efc375291b126d443",
+          "a95e07887e1602dde054d664752c54aa46ea61e1",
+          "376cacba2fe0714c21b917bdc0a9899188e0d523"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "rkppl-model"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "prepared-inputs",
+      "title": "Prepare fixed model inputs once per data set",
+      "summary": "The density rebuilt the Gaussian process basis and the count normalizer on every call even though both depend only on data. They are now separate inputs.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "78a230fde218d6cd8f1444d3879c4e76a22af80e",
+          "a05c3af3e60221e9749d453803f118ac43fae575",
+          "a8c186131907f407ff853d42fcdb7c98808a3bd4",
+          "74724488a188bf53026589f5f9c72e6e896276cc",
+          "7c1526b1d1d505aa30163a7c15e7053bc4299f74",
+          "f9edb59b5b84a3079aa265aeffe34c65393bc011",
+          "fbcdff7dec3cb895dc976defaf8e75374b5875a8"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "gp-priors"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "rkppl-model",
+      "title": "Write the infection model as one program",
+      "summary": "A single source replaces the hand-written transforms, priors and parameter layout. Values and gradients are compared with Stan natively and through R.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "39277c1cbcdd7c564b1320f6c514a359fa465394",
+          "40a265e213d0b706c3ef9184c60279c554ff0e84",
+          "6f5cc8a84b7c23a677dcb79b9a26027c7c1ac995",
+          "13b1c911ed5b4c1d8a39ed4be3f909834427a3ad",
+          "3b4994e41738755975538ddecb8cd844bd851ef5",
+          "1cc9865df05835feb574ad95b411ecfb67634003",
+          "374773b9cd3a013fbcd1bbf10b47f58e3b0aeea8",
+          "c87903e0a67a40e62769a4f0f4b3d785b6f42783",
+          "6bdeb0cfd81b7e14d58eb0139e970c32a1cd9a36",
+          "4e276633e54452f5e80710e9a0aea5f0e6987d3b",
+          "aebadfa3bf1b539f0c0a1e6cecb404a72ea67d22",
+          "c77ee7b08e5f16c6f3d448b2448aecacadc7848f",
+          "5d85569480e1eea2bca457492544dd1e3be1403e",
+          "75cf11d4df87bde36277c2b4e073e9be9ae56869",
+          "c687decb39103afbce0eeee8ad5cdaacd807a184",
+          "54fcebe2012669642ac0e1633fd851caab2e0818",
+          "dda74e6e71a7070e5f4e7a3805ea3f41425476c3",
+          "d2e886f2adf6161e676d93baba1001fbb256bf18",
+          "f747ba988e2791e4e71667437773c98170e433ae",
+          "636f47b92c2143fd79da677a7da14912c74591f6",
+          "1f185a11e55a1ee4cc90be55ba7140df5722d1fb",
+          "1dacbb7a72c5958ca19ed78b94b02db89deb897a"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "prepared-inputs"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "kernel-reuse",
+      "title": "Reuse the model components in another program",
+      "summary": "An example builds a second model from the same components and compares it with a high-precision reference.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "2d053a44ad2989334556670117ff1535f6471c70",
+          "f1cb889843140ff7693f72e80e44db2c73dac391",
+          "ac489b0c1d4759a7e9dda59b2baca4284c888743",
+          "54f031bbee9a1404b0943c6be16dc47b37f5e6a1",
+          "73844b24814a2fe62650791a14959b0f1fc7e2fc",
+          "0ba74edeb40a83d391a779b9e45bf66ee5d16472",
+          "be037e594124fec9a9ac227e8902ea912fb62dfc",
+          "0f530606daac23740c0e6f6d6c34a8e02ae2a537"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "rkppl-model"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "delay-tail",
+      "title": "Give no mass where a delay distribution has saturated",
+      "summary": "For a narrow delay the cumulative probability reaches one and the difference of two equal logarithms is undefined. The model now assigns zero mass to those days.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "ae12be834bdeeab7596ab9f54fda62208c9e49fc"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "rkppl-model"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "title": "Run the model in a browser",
+      "summary": "The compiled model runs as WebAssembly with matching data preparation, file readers and a check against Stan in three browser engines.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "52b9c30e15538df52042c6f3b8bd0511fbb8ae4b",
+          "bca728d888df98e76a0d27546edf065aadf249e4",
+          "bd082088d812eaf1c040209b7658cf68ab8de139",
+          "28dac89cd1646426a80b477e82fb8e3b4157e305",
+          "b6d7e76a44b81b0f282ff6905aab18d6a6cc0d73",
+          "a52d75dfb9382298ff71927360e56ad69794b841",
+          "3c705d268170e6991e0310a424a58f0a9c1c9f88",
+          "777b13f39f6f9130a50ca30e63c3fe4ac49df823",
+          "dd5fd4a1399d0fef0cee63aaac0d441abba81389",
+          "c4578f997f7d7c42a8923a162c0c5754f2510ec2",
+          "193384c141683f4c75d04ac8349232cf9798cc93",
+          "4d1749fba7b48066b6466463810499b3e3617891",
+          "98cf722ea7edb898711e26c9a1da8e5cd0115bba",
+          "b8701a794555f38c10daf12075a46e9007fabbcd",
+          "346f6208995b0dbd044979b8d6d98a2f2f195c8c",
+          "21ff27cc9aef759208be70c89e16afa02f0fc0ba",
+          "bb8363bac4da559f922634cc3422f4f7fdeb7e2a",
+          "4140e1fb5049a95f3f9199564e82872b5bf7ec31",
+          "27d243f3d79e023ed7fc571aade71f8307f5b0a8",
+          "df7e652022fcb02a40c8233c9550c2059a06aec1",
+          "1d9aa13d2284428841ced70bd42a9720d77fe94d",
+          "bd307a820032a309f23fbc17513ce6da4ba61847",
+          "79d88b5e437999c2568439ae827642ba44f10b8a",
+          "67c201b771664a9bbe1fe862b106f775e57506ba",
+          "547c35f7854de2209251e5647cee8a2dff6db551"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "rkppl-model"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "secondary",
+      "title": "Evaluate secondary observations in the shared model",
+      "summary": "The secondary model reuses the infection components. Week effects, truncation, accumulation and delay types are compared with Stan.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "77e998031898fdc3a8ac721189f7d77ce5106c85",
+          "282999b49d159676a44ed0d8eede7db641b99c5a",
+          "d0f498e86c11df31c4df05817b239225369a738f",
+          "a090e4dbc2da0705a65f3e69d9c9c7db3d69a94e",
+          "96335b53549f78de2505cdd5955f66081f166dde",
+          "dd898f94b4880124e0ce9840ab239da9c3c6fb47",
+          "10dc426f91d2012a303a5b9c86c2d203769e191e",
+          "a86a77898d2306a4c8488653df5d1de8419d3975",
+          "94994aea212f339e6dc4a55e725c647bfaaafbbc",
+          "7e8c11774ba3bb54218b4d1267f6c2c345eaeee9"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "rkppl-model"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "simulations",
+      "title": "Simulate from the shared model",
+      "summary": "Simulations evaluate the same components as the fitted models and accept initial infections on their own scale.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "181e0d40ba1aabd1fbe9412282f07b0f855eaacd",
+          "e28eeb389fe6d7c7e1006596b3ed05f27419202c",
+          "7bc12565d7a0599e640acb7f82c47ea2da26e5ff",
+          "97c26d6ec0c29a1c7102f05c90581969930c99c7"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "secondary"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "daily-update",
+      "title": "Update a fit with one more day of data",
+      "summary": "Saved intermediate values let a fitted model absorb a new day without evaluating the earlier days again.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "064f3a58c6a49dcd015c15bbb4c78ec42471dfa7",
+          "0675ebb963237b0e0fea1deae7d86387b8766166",
+          "b723042a6b305bac5056649188b219a814f374c0",
+          "78be2cbb80d116e20449a6845669cf60d80b09d7",
+          "21bd9293b574fa9489f1b430a59bdb38a96380f2",
+          "1fb87d18fdfd9abfdba6ac94b50a500322f64a2b",
+          "795d367c3b615229cf8a633e2580ced631008914"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "rkppl-model"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "delay-priors",
+      "title": "Support shifted delays and correlated delay priors",
+      "summary": "Delays can start later than day zero and their two parameters can share a correlated prior on the log scale.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "1f80c874aeb0f520af05de5dae338eea3cb443b8",
+          "f42fde6393dfbf3fe9a155d2bf5e77ae5bbac4f2"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "secondary",
+        "simulations",
+        "daily-update"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "model-declarations",
+      "title": "Declare both models with shared regression components",
+      "summary": "Both models are rebuilt as regression declarations that take the Gaussian process and delay formulas from one maintained package.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "2a6bc446ca34a034602f43dfbbaf37168ba763ee",
+          "b6981c95d681021b6a6252ff47e565fdb6506d1e",
+          "2119fcd837c0473c8bb21d3aaa32081dfd95f288"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "delay-priors"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "ineffective-arguments",
+      "title": "Warn about arguments that have no effect",
+      "summary": "Several estimation and simulation functions accepted arguments that they never used. They now warn and name the replacement.",
+      "role": "fix",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "c53f184a2b74da221be9915be63dcf5d73940c3b",
+          "a5c607e0f822960a77ebb98ae0bd94a1acc30ad4",
+          "2dbc76f405caf38ee9403ab1650193724e94ca03"
+        ],
+        "commits": []
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "package-size",
+      "title": "Reduce the size of the package",
+      "summary": "Stored example results and eight vignettes with many figures made up a large part of the package. The results use stronger compression and the vignettes move to the website. Upstream decided separately which vignettes to ship.",
+      "role": "fix",
+      "upstream_refs": [
+        {
+          "url": "https://github.com/epiforecasts/EpiNow2/pull/1631",
+          "relation": "related"
+        }
+      ],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "35f77968b46b781a6efa7a6f963fe429f59a178c",
+          "b7c9da96ae5e097a6179397ca840426d8a4e123f",
+          "90cd32e42d96b1b2de566f8f17cdf6bc4fd67982",
+          "3d7384428dc732658dca069931bb9517996d1aa2"
+        ],
+        "commits": []
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "release-notes",
+      "title": "Combine the distspec release notes",
+      "summary": "The release notes described the same distspec requirement in several entries.",
+      "role": "shared",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "9c941d1b8e701ef25e08fbca743c968695e00d97"
+        ],
+        "commits": []
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
+        }
+      ]
+    },
+    {
+      "id": "overdispersion-check",
+      "title": "Check reporting overdispersion against Stan draws",
+      "summary": "A regression compares the reported overdispersion with the draws of the fitted Stan model.",
+      "role": "regression",
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "742d4317761268ad984780ac9e90ad625200e5e4"
+        ],
+        "commits": []
+      },
+      "depends_on": [
+        "joint-draws"
+      ],
+      "requires": [],
+      "validation": [
+        {
+          "base": "82940715be76c9569f72b763b9b4ee85e17b0c73",
+          "tests": [
+            "Affected regression suite"
+          ],
+          "result": "not-run",
+          "detail": "No execution result for this check in the current review."
         }
       ]
     }
